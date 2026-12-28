@@ -111,7 +111,7 @@ redirect: true             # optional, unit overviews only: left out of the numb
 did the writing, which may be a subagent's model rather than the session's. Reviews, fixes and polish leave it
 alone unless they replace most of the text. When a page is split, each child keeps the parent's value.
 Readers see it only as a badge under the page's title: "Human" for `human`, "AI" for any model, never
-which model. `content/about.md`, `content/introduction.mdx` and `content/history.mdx` carry the field too.
+which model. `content/about.md` and `content/history.mdx` carry the field too.
 
 `est_minutes` is a hand-set estimate that the checker uses to flag pages to split. Readers never see
 it: the reading times on the site come from each page's word count (`tools/lib/prose.mjs`). The words

@@ -11,6 +11,9 @@ const redirects = Object.fromEntries(
   units.flatMap((u) => (u.formerly ?? []).map((old) => [`/units/${old}`, `/units/${u.id}/`])),
 );
 
+// The Introduction page was folded into the Contents page.
+redirects['/introduction'] = '/units/';
+
 // Set SITE_URL / SITE_BASE when deploying under a sub-path (e.g. GitHub Pages project sites).
 export default defineConfig({
   site: process.env.SITE_URL || 'https://example.org',
