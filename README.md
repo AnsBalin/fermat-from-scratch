@@ -22,7 +22,6 @@ CLAUDE.md                      rules for AI sessions
 schema/node.schema.json        JSON Schema for node front matter (source of truth)
 content/nodes/<ID>-<slug>.mdx  one file per node
 content/about.md               the text of the About page (plain Markdown)
-content/history.mdx            the text of the history page; its pictures are in site/public/history/
 content/units.yaml             the units (courses) that group the nodes
 content/id-blocks.yaml         ledger of claimed id blocks
 docs/                          playbook, style guide, prompt templates, exemplar nodes

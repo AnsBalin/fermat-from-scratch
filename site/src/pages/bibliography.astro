@@ -1,8 +1,6 @@
 ---
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import Base from '../layouts/Base.astro';
-import { getGraph, getUnits, nodeUrl, withBase } from '../lib/graph';
+import { getGraph, getUnits, nodeUrl } from '../lib/graph';
 import { getReferences, refAnchor, fullReference, parseSource, parseResultSource } from '../lib/references';
 import { renderInlineTex, texToPlain } from '../lib/tex';
 
@@ -16,7 +14,6 @@ for (const n of g.nodes) {
   const keys = new Set([...resultSources.map((s) => s.key), ...(n.data.sources ?? []).map((s: string) => parseSource(s).key), ...[...(n.body ?? '').matchAll(/<Cite\s[^>]*?key="([^"]+)"/g)].map((m) => m[1])]);
   for (const k of keys) (citedBy.get(k) ?? citedBy.set(k, []).get(k)!).push(n.id);
 }
-const inHistory = new Set([...readFileSync(resolve(process.cwd(), '../content/history.mdx'), 'utf8').matchAll(/<Cite key="([^"]+)"/g)].map((m) => m[1]));
 const sortKey = (r: any) => `${(r.authors?.[0] ?? r.editors?.[0] ?? r.title ?? '').toLowerCase()} ${r.year ?? ''} ${r.key}`;
 const entries = [...list].filter((r) => r?.key).sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
 ---
@@ -38,7 +35,7 @@ const entries = [...list].filter((r) => r?.key).sort((a, b) => sortKey(a).locale
                   <a href={String(r.url)}>View online</a>
                 </>
               )}
-              {(pages.length > 0 || inHistory.has(r.key)) && (
+              {pages.length > 0 && (
                 <span class="bibliography__cited">
                   Cited on{' '}
                   {pages.map((id, i) => (
@@ -47,7 +44,6 @@ const entries = [...list].filter((r) => r?.key).sort((a, b) => sortKey(a).locale
                       <a href={nodeUrl(id)} title={texToPlain(g.byId.get(id)!.data.title)}>{units.refs.get(id) ?? id}</a>
                     </>
                   ))}
-                  {inHistory.has(r.key) && <>{pages.length > 0 && ', '}<a href={withBase('/history/')}>History</a></>}
                 </span>
               )}
             </li>

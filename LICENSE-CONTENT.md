@@ -18,9 +18,6 @@ from and adapt the material, including commercially, provided that you
 Short excerpts of Lean code quoted on some pages come from the Anthropic Fermat's Last Theorem proof
 and from Mathlib, and remain under the Apache License 2.0; see [`NOTICE`](NOTICE).
 
-The photographs and scans on the history page (`site/public/history/`) are not covered by this licence.
-Each keeps its own, listed in [`NOTICE`](NOTICE) and given beside the picture.
-
 For permission to use the material in ways this licence does not allow, open an issue on the
 repository.
 

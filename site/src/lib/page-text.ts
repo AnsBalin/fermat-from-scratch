@@ -13,8 +13,6 @@ export interface TextNames {
   cite(key: string, at?: string): string;
   /** The value of a result's `source` attribute as text. */
   source(source: string): string;
-  /** Text for <Unit id />. */
-  unit(id: string): string;
 }
 
 type Attrs = Record<string, string>;
@@ -50,11 +48,8 @@ export function pageText(mdx: string, names: TextNames): string {
   s = replace(s, 'Notation', () => '');
   s = replace(s, 'Ref', (a, text) => names.ref(a.id, { number: 'number' in a, long: 'long' in a, text: text || undefined }));
   s = replace(s, 'Cite', (a) => names.cite(a.key, a.at));
-  s = replace(s, 'Unit', (a) => names.unit(a.id));
   s = replace(s, 'Diagram', (a, inner) => block(`[Diagram: ${a.alt}]\n\n${a.caption ?? ''}${inner.trim()}`));
   s = replace(s, 'Figure', (a, inner) => block(`[Figure: ${a.alt ?? ''}]\n\n${a.caption ?? ''}${inner.trim()}`));
-  s = replace(s, 'Picture', (a, inner) => block(`[Picture: ${a.alt}]\n\n${inner.trim()}`));
-  s = replace(s, 'Pictures', (_, inner) => block(inner.trim()));
   s = replace(s, 'Interactive', (a) => block(`[Interactive figure. ${[a.question, a.caption].filter(Boolean).join(' ')}]`));
   s = replace(s, 'Hint', (_, inner) => block(`**Hint.** ${inner.trim()}`));
   s = replace(s, 'Solution', (a, inner) => block(`**${a.label ?? 'Solution'}.** ${inner.trim()}`));
