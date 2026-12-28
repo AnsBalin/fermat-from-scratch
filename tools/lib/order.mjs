@@ -89,7 +89,7 @@ export function layoutUnits(nodes, units) {
     const pages = ordered.filter((p) => p !== u.overview && !byId.get(p).redirect);
     const hidden = ordered.filter((p) => p !== u.overview && byId.get(p).redirect);
     if (u.code) {
-      if (u.overview && byId.has(u.overview)) refs.set(u.overview, u.code);
+      if (u.overview && byId.has(u.overview)) refs.set(u.overview, `${u.code}.0`);
       pages.forEach((p, i) => refs.set(p, `${u.code}.${i + 1}`));
     }
     return { id, code: u.code, overview: u.overview, pages, hidden, needs: [...needs.get(id)] };
