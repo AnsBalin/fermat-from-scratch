@@ -6,7 +6,7 @@ export const siteConfig = {
   /** The line under the title on the front page, and the description of any page without its own. */
   tagline: 'A complete standalone proof, from elementary number theory to Taylor-Wiles.',
   /** Where "Start here" on the front page goes: the Contents page. */
-  start: '/units/',
+  start: '/contents/',
   /** The node the map opens centred on, at a zoom where labels are readable. */
   mapCentre: '0000',
 } as const;

@@ -41,7 +41,7 @@ site/                          Astro site that renders content/nodes
   src/components/mdx/          components usable in node bodies
   src/lib/search.ts            the search: matching and ranking, in the reader's browser
   src/lib/bookmarks.ts         bookmarks, kept in the reader's browser (bookmark-store.ts reads and writes them)
-  src/lib/ai-text.ts           plain text copies for AI tools: /llms.txt, /nodes/<id>.md, /units/<id>.md (page-text.ts turns components into text)
+  src/lib/ai-text.ts           plain text copies for AI tools: /llms.txt, /nodes/<id>.md, /contents/<id>.md (page-text.ts turns components into text)
   src/components/interactives/ React widgets for <Interactive name="..." />, see registry.ts
   src/pages/                   / (contents), /nodes/[id], /map
   public/diagrams/             SVG diagrams for <Figure>

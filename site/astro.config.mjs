@@ -8,11 +8,11 @@ import { parse as parseYaml } from 'yaml';
 // Old unit ids (`formerly` in content/units.yaml) keep working: their URLs redirect.
 const units = parseYaml(readFileSync(new URL('../content/units.yaml', import.meta.url), 'utf8')) ?? [];
 const redirects = Object.fromEntries(
-  units.flatMap((u) => (u.formerly ?? []).map((old) => [`/units/${old}`, `/units/${u.id}/`])),
+  units.flatMap((u) => (u.formerly ?? []).map((old) => [`/contents/${old}`, `/contents/${u.id}/`])),
 );
 
 // The Introduction page was folded into the Contents page.
-redirects['/introduction'] = '/units/';
+redirects['/introduction'] = '/contents/';
 
 // Set SITE_URL / SITE_BASE when deploying under a sub-path (e.g. GitHub Pages project sites).
 export default defineConfig({

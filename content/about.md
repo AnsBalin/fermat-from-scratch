@@ -12,7 +12,7 @@ Fermat's Last Theorem states that the equation a<sup>n</sup> + b<sup>n</sup> = c
 
 It is intended to be entirely self-contained, meaning that it does not rely on any prerequisite knowledge or imported theorems. The result is this---frankly---_huge_ book, which spans a great deal of undergraduate and graduate mathematics before even getting into Ribet's theorem or the modularity theorem.
 
-How huge, you ask? Certainly larger than I had assumed it would be _a priori_. At the time of writing, the text runs to around 3.7 million words (not including mathematical symbols), spread across 800 pages and grouped into 45 '[Units](/units/)'. That makes it longer than Proust's _In Search of Lost Time_ and even Steven Erikson's _Malazan Book of the Fallen_ (though, mercifully, shorter than Robert Jordan's _The Wheel of Time_).
+How huge, you ask? Certainly larger than I had assumed it would be _a priori_. At the time of writing, the text runs to around 3.7 million words (not including mathematical symbols), spread across 800 pages and grouped into 45 '[Units](/contents/)'. That makes it longer than Proust's _In Search of Lost Time_ and even Steven Erikson's _Malazan Book of the Fallen_ (though, mercifully, shorter than Robert Jordan's _The Wheel of Time_).
 
 ## Why is this?
 
@@ -38,7 +38,7 @@ While I believe this tradeoff has value, it is certainly not the only way people
 
 ## How to use this book
 
-The book is organised into around eight hundred **pages** (think 'chapters'), each about one topic, for example: [Pythagorean triples](/nodes/0002/), [Cauchy's theorem](/nodes/00A3/) or [The 3-5 switch](/nodes/000U/). These are grouped into **units** (think 'courses'): [Linear algebra](/units/linear-algebra/), [Galois theory](/units/galois-theory/), [Shimura curves](/units/shimura-curves/) and so on. The early units cover undergraduate mathematics, and the later ones build the proof.
+The book is organised into around eight hundred **pages** (think 'chapters'), each about one topic, for example: [Pythagorean triples](/nodes/0002/), [Cauchy's theorem](/nodes/00A3/) or [The 3-5 switch](/nodes/000U/). These are grouped into **units** (think 'courses'): [Linear algebra](/contents/linear-algebra/), [Galois theory](/contents/galois-theory/), [Shimura curves](/contents/shimura-curves/) and so on. The early units cover undergraduate mathematics, and the later ones build the proof.
 
 Each page consists of a preamble, a series of definitions, theorems and proofs, and ends with examples and exercises.
 
@@ -48,8 +48,8 @@ It's worth first having a look at the [Map](/map/) to get a sense of this book's
 
 As for where to start:
 
-- **The Beginning.** The first unit is [Elementary Number Theory](/units/number-theory/), which leads to [Groups](/units/groups/), [Rings](/units/rings/) and the first step of the proof: [Fermat for exponent 3](/units/fermat-three/).
-- **Anywhere.** Depending on your mathematical background you may want to start from anywhere in the [Contents](/units/).
+- **The Beginning.** The first unit is [Elementary Number Theory](/contents/number-theory/), which leads to [Groups](/contents/groups/), [Rings](/contents/rings/) and the first step of the proof: [Fermat for exponent 3](/contents/fermat-three/).
+- **Anywhere.** Depending on your mathematical background you may want to start from anywhere in the [Contents](/contents/).
 - **The end.** Work backwards from the [outline of the proof](/nodes/0000/). The dependencies are clearly labelled and linked.
 
 When you reach a step in a proof that relies on a definition or lemma from a prior page, a hover-over box with a link is provided so you can remind yourself.
