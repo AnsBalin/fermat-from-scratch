@@ -1,0 +1,1053 @@
+---
+id: "00NI"
+title: "Uniform convergence and power series"
+summary: "Uniform and locally uniform convergence, the Weierstrass M-test, limits of integrals and derivatives, radius of convergence, and the real exponential, logarithm and trigonometric functions."
+kind: theorem
+area: analysis
+level: undergrad
+unit: analysis
+requires: ["00NJ", "00NF"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "rudin-pma Ch. 7-8"
+  - "abbott Ch. 6"
+lean:
+  - "TendstoUniformly"
+  - "Real.exp"
+  - "Real.log"
+  - "Real.cos"
+  - "Real.sin"
+  - "Real.pi"
+tags: []
+---
+
+Consider the functions $f_n(x) = x^n$ on the interval $[0, 1]$. Each of them is a polynomial, so each
+is continuous. Fix a point $x$ and let $n$ grow. If $0 \le x \lt 1$, the numbers $x^n$ tend to $0$. If
+$x = 1$, they are all equal to $1$. So at every point the values converge, and the limit function is $0$
+on $[0, 1)$ and jumps to $1$ at the end. A limit of continuous functions has failed to be continuous.
+
+Nothing went wrong at any single point. To see where the trouble lies, we ask how long we must wait until
+$x^n$ is less than $\tfrac1{10}$. For $x = 0.9$ we need $n \ge 22$. For $x = 0.99$ we need $n \ge 230$, and
+for $x = 0.999$ we need $n \ge 2302$. The closer $x$ is to $1$, the longer the wait, and there is no $n$
+that serves all points of $[0, 1)$ at once.
+
+This suggests the remedy. We ask for convergence at a rate that does not depend on the point. Such
+convergence is called *uniform*, and it is the subject of the first half of this chapter. We shall see that
+a uniform limit of continuous functions is continuous, and that the integral of a uniform limit is the limit
+of the integrals. For derivatives the matter is more delicate, and we shall find the right condition for
+them too.
+
+These questions are not idle, because many functions can only be reached as limits of simpler ones. The
+first example is the geometric series. For $\lvert x\rvert \lt 1$ the polynomials
+$$
+1 + x + x^2 + \dots + x^N = \frac{1 - x^{N+1}}{1 - x}
+$$
+tend to $1/(1 - x)$ as $N$ grows. A series of the shape $\sum a_n x^n$ is called a *power series*. Suppose
+we would like a function $f$ with $f(0) = 1$ that is equal to its own derivative. No polynomial will do,
+because differentiation lowers the degree. But the series
+$1 + x + \tfrac{x^2}{2} + \tfrac{x^3}{6} + \cdots$, with $x^n/n!$ as its general term, looks promising: the
+derivative of the constant term is $0$, and the derivative of every other term is the term before it. If we
+may differentiate the sum term by term, we have found our function. The results on uniform convergence will
+show that we may.
+
+In this way the second half of the chapter constructs the exponential function, the sine and the cosine,
+none of which has yet been defined in this book. We then define the logarithm and the number $\pi$, and
+prove the familiar properties of all of them from the definitions alone.
+
+## Uniform convergence
+
+Throughout, $X$ is a set and $(Y, d)$ is a metric space (<Ref id="00NG" />). Complex numbers are
+written $z = x + iy$, and $\mathbb{C}$ carries the distance $\lvert z - w\rvert$; as a metric space
+it is $\mathbb{R}^2$ with the Euclidean distance. For a function $g \colon X \to \mathbb{C}$ we write
+$$
+\lVert g\rVert_\infty = \sup_{x \in X} \lvert g(x)\rvert \in [0, \infty],
+$$
+which is the *sup norm* of <Ref id="00NG" /> when $g$ is bounded, and $\infty$ when it is not.
+
+<Definition id="01OD" name="Pointwise and uniform convergence">
+Let $f_n \colon X \to Y$ for $n \ge 1$, and $f \colon X \to Y$.
+
+1. $(f_n)$ *converges pointwise* to $f$ if $f_n(x) \to f(x)$ for every $x \in X$.
+2. $(f_n)$ *converges uniformly* to $f$ on $X$ if for every $\varepsilon > 0$ there is $N$ such
+   that $d(f_n(x), f(x)) \lt \varepsilon$ for all $n \ge N$ and **all** $x \in X$.
+3. $(f_n)$ is *uniformly Cauchy* if for every $\varepsilon > 0$ there is $N$ such that
+   $d(f_n(x), f_m(x)) \lt \varepsilon$ for all $m, n \ge N$ and all $x \in X$.
+4. If $X$ is a metric space, $(f_n)$ *converges locally uniformly* to $f$ if every point of $X$ has
+   an open ball around it on which $(f_n)$ converges uniformly to $f$.
+
+A series $\sum_n g_n$ of functions $g_n \colon X \to \mathbb{C}$ converges pointwise, uniformly or
+locally uniformly if its partial sums $s_N = \sum_{n \le N} g_n$ do.
+</Definition>
+
+Pointwise and uniform convergence differ in the order of two choices. For pointwise convergence we are
+given $\varepsilon$ and the point $x$, and then look for $N$; it may depend on both. For uniform
+convergence we are given only $\varepsilon$, and the $N$ we find must serve every $x$. For functions with
+values in $\mathbb{C}$, uniform convergence says that $\lVert f_n - f\rVert_\infty \to 0$, the norm being
+finite for all large $n$.
+
+Uniform convergence implies locally uniform convergence, because we may take any ball around any point.
+Locally uniform convergence implies pointwise convergence, because each point lies in its own ball.
+
+Here are two examples to keep in mind. The first is the one we began with.
+
+- On $[0, 1]$ the functions $x^n$ do *not* converge uniformly to their limit. For every $n$ the point
+  $x = 2^{-1/n} \lt 1$ has $x^n = \tfrac12$, while the limit is $0$ there. So the largest gap is always at
+  least $\tfrac12$.
+- On $\mathbb{R}$ the functions $\sqrt{x^2 + 1/n}$ converge uniformly to $\lvert x\rvert$. Indeed, multiplying
+  and dividing by $\sqrt{x^2 + 1/n} + \lvert x\rvert$ gives
+  $$
+  0 \le \sqrt{x^2 + \tfrac1n} - \lvert x\rvert = \frac{1/n}{\sqrt{x^2 + 1/n} + \lvert x\rvert} \le \frac{1/n}{1/\sqrt n} = \frac{1}{\sqrt n},
+  $$
+  and the bound $1/\sqrt n$ does not depend on $x$.
+
+For real functions, uniform convergence can be drawn. Around the graph of $f$ we draw the band of points at
+vertical distance less than $\varepsilon$ from it. Uniform convergence means that, for every
+$\varepsilon$, the whole graph of $f_n$ lies in the band as soon as $n$ is large.
+
+<Diagram name="00NI-band" alt="Two graphs side by side. On the left, the graph of the absolute value of x with a shaded band of half-width one quarter around it; the smooth curve square root of x squared plus one twenty-fifth lies inside the band, a little above the corner. On the right, on the interval from 0 to 1, a shaded band of half-width one quarter around the horizontal axis, and the curves x to the 3, x to the 8 and x to the 30; each of them leaves the band before reaching the point (1, 1).">
+Bands of half-width $\varepsilon = \tfrac14$. On the left, $\sqrt{x^2 + \frac1{25}}$ stays in the band around
+$\lvert x\rvert$. On the right, every $x^n$ leaves the band around the limit $0$ before $x$ reaches $1$: a
+larger $n$ only makes it leave later.
+</Diagram>
+
+The right-hand picture also shows what is still true of $x^n$. If we stop at some $r \lt 1$, then
+$0 \le x^n \le r^n$ for all $x \in [0, r]$, and $r^n \to 0$. So the convergence is uniform on each interval
+$[0, r]$. Every point of $[0, 1)$ has a ball in $[0, 1)$ that lies inside such an interval, so on $[0, 1)$ the
+convergence is locally uniform, though not uniform. This is the typical situation for power series.
+
+<Exercise id="02ZE" kind="check">
+Does $f_n(x) = x/n$ converge uniformly on $\mathbb{R}$? Locally uniformly?
+<Solution>It converges pointwise to $0$. Not uniformly: for every $n$, $\lvert f_n(n)\rvert = 1$.
+Locally uniformly, yes: on the ball $\lvert x - x_0\rvert \lt 1$ we have
+$\lvert f_n(x)\rvert \le (\lvert x_0\rvert + 1)/n$, which tends to $0$ independently of $x$.</Solution>
+</Exercise>
+
+We can now show that uniform convergence repairs what went wrong at the start.
+
+<Theorem id="01OE" name="Uniform limits of continuous functions">
+Let $X$ be a metric space, and let $f_n \colon X \to Y$ converge uniformly to $f$. If every $f_n$
+is continuous at a point $a \in X$, then $f$ is continuous at $a$. Consequently, a locally uniform
+limit of continuous functions is continuous.
+</Theorem>
+
+The idea is to compare $f$ with a single function $f_N$ that is close to it everywhere, and to borrow the
+continuity of that one function. To get from $f(x)$ to $f(a)$ we take three short steps: from $f(x)$ to
+$f_N(x)$, then to $f_N(a)$, and then to $f(a)$.
+
+<Proof>
+Let $\varepsilon > 0$. By uniform convergence there is $N$ with $d(f_N(x), f(x)) \lt \varepsilon/3$ for
+**every** $x \in X$. Since $f_N$ is continuous at $a$, there is $\delta > 0$ with
+$d(f_N(x), f_N(a)) \lt \varepsilon/3$ whenever the distance from $x$ to $a$ in $X$ is less than $\delta$.
+For such $x$ the triangle inequality gives
+$$
+d(f(x), f(a)) \le d(f(x), f_N(x)) + d(f_N(x), f_N(a)) + d(f_N(a), f(a))
+\lt \tfrac{\varepsilon}{3} + \tfrac{\varepsilon}{3} + \tfrac{\varepsilon}{3} = \varepsilon .
+$$
+So $f$ is continuous at $a$.
+
+For the last sentence, let $a \in X$. Locally uniform convergence gives an open ball $B$ around $a$
+on which $f_n \to f$ uniformly. Each restriction $f_n|_B$ is continuous, so $f|_B$ is continuous at $a$ by
+what we have just shown. Since $B$ contains every point within some positive distance of $a$, the function
+$f$ itself is continuous at $a$.
+</Proof>
+
+The first and the last of the three steps were short because one $N$ works both at $x$ and at $a$. With only
+pointwise convergence, the $N$ needed at $x$ could grow as $x$ approaches $a$. This is what happens for $x^n$
+as $x$ approaches $1$. In fact the theorem gives a second proof that the convergence of $x^n$ on $[0, 1]$ is
+not uniform: the limit is not continuous.
+
+To prove uniform convergence straight from the definition, we must already know the limit function. For
+sequences of numbers, the Cauchy criterion freed us from this need. The same is possible here, and it is what
+we use when the limit is a function that has no other name than "the sum of this series".
+
+<Theorem id="01OF" name="Uniform Cauchy criterion">
+If $Y$ is complete (<Ref id="00NH" />), a sequence $f_n \colon X \to Y$ converges uniformly to some
+function if and only if it is uniformly Cauchy.
+</Theorem>
+
+<Proof>
+Suppose first that $f_n \to f$ uniformly. Given $\varepsilon > 0$, take $N$ with
+$d(f_n(x), f(x)) \lt \varepsilon/2$ for $n \ge N$ and all $x$. The triangle inequality gives
+$d(f_n(x), f_m(x)) \lt \varepsilon$ for $m, n \ge N$ and all $x$.
+
+Conversely, let $(f_n)$ be uniformly Cauchy. For each $x$ the sequence $(f_n(x))$ is Cauchy in $Y$, so it
+converges since $Y$ is complete; call the limit $f(x)$. This defines a function $f$, and it remains to show
+that the convergence is uniform. Given $\varepsilon > 0$, take $N$ with
+$d(f_n(x), f_m(x)) \lt \varepsilon$ for all $m, n \ge N$ and all $x$. Fix $n \ge N$ and $x$, and let
+$m \to \infty$. The distance is continuous (<Ref id="01NW" number />), so $d(f_n(x), f(x)) \le \varepsilon$.
+This holds for all $x$ and all $n \ge N$, with the same $N$. As $\varepsilon$ was arbitrary, $f_n \to f$
+uniformly.
+</Proof>
+
+## Bounded continuous functions and the M-test
+
+There is a more geometric way to look at these two theorems. We may regard a whole function as a single
+point of a space, and the largest gap between two functions as their distance. Uniform convergence is then
+simply convergence in that space. For a metric space $X$, let $C_b(X)$ be the set of bounded continuous
+functions $X \to \mathbb{C}$. Sums and multiples of such functions are again bounded and continuous, so
+$C_b(X)$ is a vector space over $\mathbb{C}$. For $X \ne \varnothing$ it is a subspace of the space
+$\ell^\infty(X)$ of all bounded functions, and $\lVert \cdot\rVert_\infty$ is a norm on it
+(<Ref id="01NX" number />, part 3). For $X = \varnothing$ it consists of one element, of norm $0$.
+
+<Theorem id="01OG" name="Bounded continuous functions form a Banach space" label="Corollary">
+For every metric space $X$, the normed space $(C_b(X), \lVert\cdot\rVert_\infty)$ is complete. The
+same holds for real-valued bounded continuous functions.
+</Theorem>
+
+<Proof>
+If $X$ is empty the space is a single point. Otherwise the space $\ell^\infty(X)$ of all bounded functions
+$X \to \mathbb{C}$ is complete, and a closed subset of a complete metric space is complete
+(<Ref id="01O6" number />, parts 4 and 2). So it is enough to see that $C_b(X)$ is closed in
+$\ell^\infty(X)$. Let bounded continuous $f_n$ converge to a bounded function $f$ in the sup norm. This is
+uniform convergence, so $f$ is continuous by <Ref id="01OE" number />. Hence $C_b(X)$ contains the limits
+of its convergent sequences, and it is closed (<Ref id="01O1" number />, part 4). The real case is the same,
+with real-valued bounded functions.
+</Proof>
+
+This means that theorems about complete metric spaces can be applied to spaces of functions. The
+contraction mapping theorem (<Ref id="01O7" number />), for instance, can be used to find functions that
+solve an equation.
+
+For series there is a simple test, which will do almost all the work in the rest of the chapter. Suppose that
+the $n$-th term of a series of functions is bounded by a number $M_n$, the same for all points, and that the
+numbers $M_n$ have a finite sum. Then what remains of the series after $K$ terms is at most
+$M_{K+1} + M_{K+2} + \cdots$, at every point at once.
+
+<Theorem id="01OH" name="Weierstrass M-test">
+Let $g_n \colon X \to \mathbb{C}$ and let $M_n \ge 0$ be real numbers with
+$\lvert g_n(x)\rvert \le M_n$ for all $x \in X$ and all $n$. If $\sum_n M_n$ converges, then
+$\sum_n g_n$ converges uniformly on $X$, and $\sum_n \lvert g_n(x)\rvert$ converges for every $x$.
+</Theorem>
+
+<Proof>
+For each $x$, the series $\sum_n \lvert g_n(x)\rvert$ has terms bounded by
+$M_n$, so it converges by comparison (<Ref id="01MD" number />, part 4). Let $s_N = \sum_{n \le N} g_n$. For
+$N > K$ and every $x$,
+$$
+\lvert s_N(x) - s_K(x)\rvert = \Bigl\lvert \sum_{n=K+1}^{N} g_n(x)\Bigr\rvert
+\le \sum_{n=K+1}^{N} M_n .
+$$
+Since $\sum M_n$ converges, the right-hand side is less than any given $\varepsilon > 0$ once $K$ is large
+(<Ref id="01MD" number />, part 1), and it does not involve $x$. So $(s_N)$ is uniformly Cauchy, and it
+converges uniformly by <Ref id="01OF" number />, because $\mathbb{C}$ is complete.
+</Proof>
+
+For example, the geometric series $\sum_{n \ge 0} x^n$ converges uniformly on $[-r, r]$ for each $r \lt 1$: take
+$M_n = r^n$. It does not converge uniformly on the whole of $(-1, 1)$. Its partial sums satisfy
+$\lvert s_N(x)\rvert \le N + 1$ there, so they are bounded, whereas the sum $1/(1 - x)$ is not bounded. A bounded
+function cannot stay within distance $1$ of an unbounded one.
+
+## Locally uniform convergence
+
+The geometric series on $(-1, 1)$ behaves like $x^n$ on $[0, 1)$. The convergence is not uniform on the whole
+interval, but it is uniform as long as we keep away from the ends. "Keeping away from the edge" can be
+expressed in two ways. We can look at a small ball around each point, as in the definition of locally uniform
+convergence, or we can look at compact subsets. On open subsets of $\mathbb{R}^n$, and so of
+$\mathbb{C} = \mathbb{R}^2$, the two ways agree.
+
+<Theorem id="01OI" name="Locally uniform means uniform on compact sets">
+Let $X$ be a metric space and $f_n, f \colon X \to Y$.
+
+1. If $f_n \to f$ locally uniformly, then $f_n \to f$ uniformly on every compact subset of $X$.
+2. If $X$ is an open subset of $\mathbb{R}^n$ and $f_n \to f$ uniformly on every compact subset of
+   $X$, then $f_n \to f$ locally uniformly.
+</Theorem>
+
+<Proof>
+**Part 1.** Let $K \subseteq X$ be compact and $\varepsilon > 0$.
+Each $x \in K$ has an open ball $B_x$ on which the convergence is uniform. The balls $B_x$ cover
+$K$, so finitely many of them, $B_{x_1}, \dots, B_{x_r}$, already do (<Ref id="01OV" number />). On
+$B_{x_j}$ there is $N_j$ with $d(f_n(x), f(x)) \lt \varepsilon$ for $n \ge N_j$ and $x \in B_{x_j}$. The
+largest of the finitely many numbers $N_1, \dots, N_r$ works on all of $K$. (If $K$ is empty, any $N$ works.)
+
+**Part 2.** Let $a \in X$. As $X$ is open, some open ball $B(a, 2r)$ with $r > 0$ lies in $X$. The closed ball
+$\lbrace x : \lVert x - a\rVert \le r\rbrace$ is then a closed and bounded subset of
+$\mathbb{R}^n$ contained in $X$, so it is compact by the Heine-Borel theorem (<Ref id="01P0" number />).
+The convergence is uniform on it, hence on the open ball $B(a, r)$ inside it.
+</Proof>
+
+In practice we use part 2 to prove locally uniform convergence, since a closed interval or a closed disc can
+often be handled by a single estimate. We use part 1 to apply it, for instance when we integrate over a closed
+interval.
+
+## Dini's theorem
+
+Sometimes uniform convergence comes at no cost. If the functions increase with $n$ at every point, the limit
+is continuous and the space is compact, then pointwise convergence is enough. This will be useful when we
+integrate over regions with curved edges, where we approximate a function from below.
+
+<Theorem id="01OJ" name="Dini's theorem">
+Let $K$ be a compact metric space and $f_n, f \colon K \to \mathbb{R}$ continuous functions with
+$f_1(x) \le f_2(x) \le \cdots$ and $f_n(x) \to f(x)$ for every $x \in K$. Then $f_n \to f$
+uniformly on $K$.
+</Theorem>
+
+Once the gap between $f_n$ and $f$ is less than $\varepsilon$ at a point, it stays so for all later $n$,
+because the functions increase, and it is also less than $\varepsilon$ in a neighbourhood of the point, by
+continuity. Compactness then lets finitely many neighbourhoods, and so a single $n$, suffice.
+
+<Proof>
+Put $g_n = f - f_n$. These functions are continuous, $g_n \ge g_{n+1} \ge 0$, and
+$g_n(x) \to 0$ for each $x$. Let $\varepsilon > 0$ and
+$E_n = \lbrace x \in K : g_n(x) \lt \varepsilon\rbrace$.
+Each $E_n$ is open, being the preimage of the open set $(-\infty, \varepsilon)$ under a continuous function
+(<Ref id="01O2" number />). The sets increase with $n$, because $g_{n+1} \le g_n$. They cover $K$, because
+$g_n(x) \to 0$ for each $x$. By compactness finitely many of them cover $K$, and since they increase, a single
+$E_N$ equals $K$. Then for $n \ge N$ and all $x$ we have $0 \le g_n(x) \le g_N(x) \lt \varepsilon$.
+</Proof>
+
+Each hypothesis is needed.
+
+- *The limit is continuous.* On $[0, 1]$ the functions $1 - x^n$ are continuous and increase with $n$, but
+  their limit is not continuous, and the convergence is not uniform.
+- *The space is compact.* On $[0, 1)$ the functions $-x^n$ increase to the continuous limit $0$, and the
+  convergence is not uniform, by the points $2^{-1/n}$ again.
+- *Each $f_n$ is continuous.* On $[0, 1]$ let $f_n(x) = -1$ for $0 \lt x \lt 1/n$ and $f_n(x) = 0$ otherwise.
+  These functions increase to $0$, but $f_n$ always takes the value $-1$ somewhere.
+- *The sequence increases.* The next section contains a sequence of continuous functions on $[0, 1]$ whose
+  limit is $0$ at every point, but whose integrals do not tend to $0$. The convergence cannot be uniform.
+
+## Integrals and derivatives of limits
+
+Suppose that $f_n \to f$. Does it follow that $\int f_n \to \int f$? Pointwise convergence is not
+enough. Take $f_n(x) = nx(1 - x^2)^n$ on $[0, 1]$. At $x = 0$ and at $x = 1$ every $f_n$ vanishes. For
+$0 \lt x \lt 1$ put $q = 1 - x^2$, so that $0 \lt q \lt 1$. The series $\sum nq^n$ converges by the ratio
+test (<Ref id="01ME" number />), since the ratio $q(n+1)/n$ of consecutive terms tends to $q$. Hence
+$nq^n \to 0$, and $f_n(x) \to 0$. So the limit function is $0$, and its integral is $0$. But $f_n$ has the
+antiderivative $-\frac{n}{2(n+1)}(1 - x^2)^{n+1}$, and so
+$$
+\int_0^1 nx(1 - x^2)^n\,dx = \frac{n}{2(n+1)} \to \frac12 .
+$$
+
+<Diagram name="00NI-bumps" alt="Three curves over the interval from 0 to 1, for n equal to 4, 16 and 64. Each starts at 0, rises to a peak and falls back to 0. As n grows the peak becomes higher and narrower and moves towards the vertical axis: it is about 0.8 high at one third for n equal to 4, and about 3.4 high near 0.09 for n equal to 64.">
+The functions $nx(1 - x^2)^n$ for $n = 4, 16, 64$. The hump moves towards $0$, so each fixed point $x > 0$ is
+eventually left behind and the values there tend to $0$. But the hump grows higher as it grows narrower, and
+the area under it tends to $\tfrac12$.
+</Diagram>
+
+Uniform convergence forbids this. If $f_n$ lies in a band of half-width $\varepsilon$ around $f$, the two areas
+over $[a, b]$ differ by at most $\varepsilon(b - a)$. Integrals here are those of <Ref id="00NF" />. A
+function $f \colon [a, b] \to \mathbb{C}$ is integrable when its real and imaginary parts are, and then
+$\int_a^b f = \int_a^b \operatorname{Re} f + i \int_a^b \operatorname{Im} f$.
+
+<Theorem id="01OK" name="Limits of integrals">
+Let $a \lt b$ and let $f_n \colon [a, b] \to \mathbb{C}$ be integrable functions converging
+uniformly to $f$. Then $f$ is integrable and $\int_a^b f_n \to \int_a^b f$. In particular, if
+$\sum_n g_n$ is a uniformly convergent series of integrable functions on $[a, b]$, then
+$\int_a^b \sum_n g_n = \sum_n \int_a^b g_n$.
+</Theorem>
+
+Part of the statement is that $f$ is integrable at all. For this we compare the upper and lower sums of $f$
+with those of a nearby $f_n$.
+
+<Proof>
+**Real functions.** First let the $f_n$ be real-valued. Put
+$\varepsilon_n = \sup_x \lvert f_n(x) - f(x)\rvert$, which is finite for large $n$ and tends to
+$0$. For such $n$,
+$$
+f_n(x) - \varepsilon_n \le f(x) \le f_n(x) + \varepsilon_n \quad \text{for all } x \in [a, b].
+$$
+In particular $f$ is bounded, because the integrable function $f_n$ is. Let $P$ be a partition of
+$[a, b]$, and write $U(\cdot, P)$ and $L(\cdot, P)$ for the upper and lower sums
+(<Ref id="01N8" number />). On each piece the supremum of $f$ is at most the supremum of $f_n$ plus
+$\varepsilon_n$, and the lengths of the pieces add up to $b - a$. So
+$$
+U(f, P) \le U(f_n, P) + \varepsilon_n (b - a), \qquad L(f, P) \ge L(f_n, P) - \varepsilon_n (b - a),
+$$
+the second inequality following in the same way from the infima. Subtracting,
+$$
+U(f, P) - L(f, P) \le U(f_n, P) - L(f_n, P) + 2\varepsilon_n(b - a).
+$$
+Given $\varepsilon > 0$, choose first $n$ with $2\varepsilon_n(b - a) \lt \varepsilon/2$, and then, as $f_n$
+is integrable, a partition $P$ with $U(f_n, P) - L(f_n, P) \lt \varepsilon/2$. For this $P$ we get
+$U(f, P) - L(f, P) \lt \varepsilon$. So $f$ is integrable by Riemann's criterion (<Ref id="01ND" number />).
+
+Now $f - f_n$ is integrable and lies between $-\varepsilon_n$ and $\varepsilon_n$, so by
+<Ref id="01NF" number />, parts 1 and 4,
+$$
+\Bigl\lvert \int_a^b f - \int_a^b f_n \Bigr\rvert \le \varepsilon_n (b - a) \to 0 .
+$$
+
+**Complex functions.** For complex-valued $f_n$ we have
+$\lvert \operatorname{Re} f_n - \operatorname{Re} f\rvert \le \lvert f_n - f\rvert$, and similarly for
+imaginary parts. So the real and imaginary parts converge uniformly, and the real case applies to
+each.
+
+**Series.** The statement about series is the statement about the partial sums $s_N$, since
+$\int_a^b s_N = \sum_{n \le N} \int_a^b g_n$ by linearity of the integral.
+</Proof>
+
+So the humps $nx(1 - x^2)^n$ do not converge uniformly to $0$. The converse of the theorem is false:
+$\int_0^1 x^n\,dx = 1/(n + 1)$ does tend to $0$, which is the integral of the limit function, although the
+convergence of $x^n$ on $[0, 1]$ is not uniform. Uniform convergence is sufficient for exchanging limit and
+integral, but not necessary.
+
+For derivatives the situation is different. A function that is uniformly small can still be steep: the graph of
+$f_n$ may wiggle rapidly within its narrow band. Even without wiggles, a corner can form in the limit. We met an
+example above. The functions $\sqrt{x^2 + 1/n}$ are differentiable on $\mathbb{R}$ and converge uniformly to
+$\lvert x\rvert$, which is not differentiable at $0$. So uniform convergence of the functions is not the right
+hypothesis. We should ask for uniform convergence of the derivatives.
+
+<Theorem id="01OL" name="Limits of derivatives">
+Let $I = (a, b)$ be a bounded open interval with $a \lt b$, and let $f_n \colon I \to \mathbb{R}$ be
+differentiable. Suppose that $(f_n')$ converges uniformly on $I$ to a function $g$, and that
+$(f_n(x_0))$ converges for some $x_0 \in I$. Then $(f_n)$ converges uniformly on $I$ to a
+differentiable function $f$, and $f' = g$.
+
+More generally, if $I$ is any open interval, the $f_n$ are differentiable on $I$, $(f_n')$
+converges locally uniformly on $I$ to $g$, and $(f_n(x_0))$ converges for some $x_0 \in I$, then
+$(f_n)$ converges locally uniformly on $I$ to a differentiable $f$ with $f' = g$.
+</Theorem>
+
+If the derivatives $f_n'$ were continuous, we could deduce this from the theorem on integrals, because $f_n$ is
+then the integral of $f_n'$ up to a constant. The theorem does not assume continuity, so we use the mean value
+theorem instead. It converts a bound on a derivative into a bound on differences of values. We apply it to the
+functions $f_n - f_m$, whose derivatives are uniformly small.
+
+<Proof>
+If $h$ is differentiable on $I$ and $s, t \in I$, then the mean value theorem (<Ref id="01N1" number />) gives
+$h(t) - h(s) = h'(\xi)(t - s)$ for some $\xi$ between $s$ and $t$, and so
+$$
+\lvert h(t) - h(s)\rvert \le \lvert t - s\rvert \sup_I \lvert h'\rvert . \tag{1}
+$$
+For $m, n \ge 1$ put $\eta_{mn} = \sup_I \lvert f_n' - f_m'\rvert$. Since $(f_n')$ converges uniformly, it is
+uniformly Cauchy, so $\eta_{mn}$ is as small as we like when $m$ and $n$ are both large.
+
+**Step 1: $(f_n)$ converges uniformly.** Apply (1) to $h = f_n - f_m$ with $s = x_0$. As
+$\lvert x - x_0\rvert \lt b - a$, we get
+$$
+\lvert f_n(x) - f_m(x)\rvert \le \lvert f_n(x_0) - f_m(x_0)\rvert + (b - a)\,\eta_{mn}
+\quad \text{for all } x \in I .
+$$
+Both terms on the right are small for large $m, n$, independently of $x$. So $(f_n)$ is uniformly
+Cauchy, and it converges uniformly to some $f \colon I \to \mathbb{R}$ by <Ref id="01OF" number />.
+
+**Step 2: $f'(x) = g(x)$.** Fix $x \in I$. For $t \in I$ with $t \ne x$ consider the difference
+quotients
+$$
+q_n(t) = \frac{f_n(t) - f_n(x)}{t - x}, \qquad q(t) = \frac{f(t) - f(x)}{t - x} .
+$$
+Applying (1) to $h = f_n - f_m$ with $s = x$, and dividing by $\lvert t - x\rvert$, gives
+$\lvert q_n(t) - q_m(t)\rvert \le \eta_{mn}$ for all $t \ne x$. So the difference quotients converge
+uniformly in $t$, and this is what lets us exchange the two limits $n \to \infty$ and $t \to x$.
+
+In detail, let $\varepsilon > 0$, and choose $N$ so that $\eta_{mN} \le \varepsilon$ for
+$m \ge N$ and $\sup_I \lvert f_N' - g\rvert \le \varepsilon$. Letting $m \to \infty$ in
+$\lvert q_N(t) - q_m(t)\rvert \le \varepsilon$ gives $\lvert q_N(t) - q(t)\rvert \le \varepsilon$
+for all $t \ne x$. Since $f_N$ is differentiable at $x$, there is $\delta > 0$ with
+$\lvert q_N(t) - f_N'(x)\rvert \lt \varepsilon$ whenever $t \in I$ and
+$0 \lt \lvert t - x\rvert \lt \delta$. For such $t$,
+$$
+\lvert q(t) - g(x)\rvert \le \lvert q(t) - q_N(t)\rvert + \lvert q_N(t) - f_N'(x)\rvert
++ \lvert f_N'(x) - g(x)\rvert \lt 3\varepsilon .
+$$
+So $q(t) \to g(x)$ as $t \to x$, that is, $f'(x) = g(x)$.
+
+**The general case.** Let $I$ be any open interval, and let $[s, t] \subseteq I$ with
+$s \lt x_0 \lt t$. The interval $[s, t]$ is compact, so $f_n' \to g$ uniformly on it by
+<Ref id="01OI" number />, hence on $(s, t)$. The bounded case gives uniform convergence of $(f_n)$ on
+$(s, t)$ to a function with derivative $g$ there. Every point of $I$ lies in such an interval
+$(s, t)$, and the limit function does not depend on the interval, since it is the pointwise limit.
+So $f_n \to f$ locally uniformly on $I$ and $f' = g$.
+</Proof>
+
+It is worth checking what the theorem says about our examples. For $f_n(x) = \sqrt{x^2 + 1/n}$ the derivatives
+$f_n'(x) = x/\sqrt{x^2 + 1/n}$ converge pointwise to $-1$, $0$ or $1$, according to the sign of $x$. This limit
+is not continuous at $0$, although each $f_n'$ is. So the convergence of $(f_n')$ is not uniform on any interval
+around $0$, and the theorem does not apply there, as it must not. On $(0, \infty)$ the derivatives do converge
+locally uniformly to $1$, which is the derivative of $\lvert x\rvert$ there.
+
+The condition that $(f_n(x_0))$ converges at one point is also needed. The constant functions
+$f_n = n$ on $(0, 1)$ have derivatives $f_n' = 0$, which converge uniformly, but the $f_n$
+themselves do not converge anywhere. Derivatives determine a function only up to a
+constant, and the condition at $x_0$ pins that constant down.
+
+## Power series
+
+We now apply all this to series $\sum a_n z^n$. Two of them are familiar. The geometric series
+$\sum z^n$ converges for $\lvert z\rvert \lt 1$ and diverges for $\lvert z\rvert \ge 1$. Replacing $z$ by $2z$, we
+see that $\sum 2^n z^n$ converges for $\lvert z\rvert \lt \tfrac12$ and diverges for $\lvert z\rvert \ge \tfrac12$.
+The larger the coefficients, the smaller the region of convergence. The rate at which the coefficients
+grow is measured by the numbers $\lvert a_n\rvert^{1/n}$, which are all equal to $2$ in the second example.
+
+In general these numbers need not converge. Let $a_n = 2^n$ for even $n$ and $a_n = 1$ for odd $n$. Then
+$\lvert a_n\rvert^{1/n}$ alternates between $2$ and $1$. At a point with $\lvert z\rvert > \tfrac12$ the terms with
+even $n$ are already unbounded, whatever the others do. So it is the largest growth that occurs again and again
+which decides, and this is what the upper limit measures.
+
+Recall from <Ref id="01M3" number /> that
+$\limsup_n b_n = \inf_{N} \sup_{n \ge N} b_n$ for a sequence $(b_n)$ of real numbers, where we read
+$\sup_{n \ge N} b_n = +\infty$ when the sequence is not bounded above; so
+$\limsup_n b_n \in [-\infty, +\infty]$. We use two properties, which follow directly from this definition.
+
+- If $\limsup_n b_n \lt s$, then some $\sup_{n \ge N} b_n$ is less than $s$, so $b_n \lt s$ for all $n \ge N$.
+- If $\limsup_n b_n > s$, then every $\sup_{n \ge N} b_n$ is greater than $s$, so $b_n > s$ for
+  infinitely many $n$.
+
+<Definition id="01OM" name="Power series and radius of convergence">
+A *power series* centred at $c \in \mathbb{C}$ is a series $\sum_{n \ge 0} a_n (z - c)^n$ with
+$a_n \in \mathbb{C}$, regarded as a series of functions of $z \in \mathbb{C}$. Its *radius of
+convergence* is
+$$
+R = \frac{1}{\limsup_n \lvert a_n\rvert^{1/n}} \in [0, \infty],
+$$
+with the conventions $1/0 = \infty$ and $1/\infty = 0$. Here $\lvert a_n\rvert^{1/n}$, for $n \ge 1$, is the
+nonnegative $n$-th root of <Ref id="01LV" number />.
+</Definition>
+
+In the three examples just given, $R$ is $1$, $\tfrac12$ and $\tfrac12$.
+
+<Theorem id="01ON" name="Cauchy-Hadamard">
+Let $\sum a_n (z - c)^n$ have radius of convergence $R$.
+
+1. For every real $r$ with $0 \le r \lt R$, the series converges uniformly on the closed disc
+   $\lvert z - c\rvert \le r$, and $\sum_n \lvert a_n\rvert\,\lvert z - c\rvert^n$ converges there.
+   Hence the series converges absolutely and locally uniformly on the open disc
+   $\lvert z - c\rvert \lt R$, and its sum is continuous there.
+2. If $\lvert z - c\rvert > R$, the terms $a_n (z - c)^n$ are not bounded, and the series
+   diverges.
+3. $R$ is the only element of $[0, \infty]$ with the properties in (1) and (2): if the series
+   converges at every $z$ with $\lvert z - c\rvert \lt R'$ and diverges at every $z$ with
+   $\lvert z - c\rvert > R'$, then $R' = R$.
+</Theorem>
+
+The proof compares the series with a geometric series. If $\lvert z - c\rvert \le r \lt \rho \lt R$, then the
+definition of $R$ says that $\lvert a_n\rvert$ is at most $1/\rho^n$ for large $n$, so the $n$-th term is at most
+$(r/\rho)^n$.
+
+<Proof>
+Write $L = \limsup_n \lvert a_n\rvert^{1/n} \in [0, \infty]$, so $R = 1/L$.
+
+**Part 1.** Let $0 \le r \lt R$, and pick a real $\rho$ with $r \lt \rho \lt R$, so $\rho > 0$. Then
+$1/\rho > L$, so by the first property of the upper limit there is $N \ge 1$ with
+$\lvert a_n\rvert^{1/n} \lt 1/\rho$ for all $n \ge N$. For $\lvert z - c\rvert \le r$ and
+$n \ge N$ this gives
+$$
+\lvert a_n (z - c)^n\rvert \le \Bigl(\frac{r}{\rho}\Bigr)^n .
+$$
+For $n \lt N$ we use the bound $\lvert a_n\rvert r^n$. These bounds do not depend on $z$, and
+their sum converges, because from $n = N$ on it is a geometric series with ratio $r/\rho \lt 1$.
+The M-test (<Ref id="01OH" number />) gives uniform and absolute convergence on the closed disc of radius $r$.
+
+Every $z_0$ with $\lvert z_0 - c\rvert \lt R$ has an open ball around it inside such a closed disc:
+take any $r$ with $\lvert z_0 - c\rvert \lt r \lt R$ and the ball of radius
+$r - \lvert z_0 - c\rvert$ around $z_0$. So the convergence is locally uniform on the open disc. The partial
+sums are polynomials, hence continuous, and so the sum is continuous by <Ref id="01OE" number />.
+
+**Part 2.** Let $\lvert z - c\rvert > R$. Choose a real number $s$ with $R \lt s \lt \lvert z - c\rvert$. Then
+$L > 1/s$, so by the second property of the upper limit $\lvert a_n\rvert^{1/n} > 1/s$ for infinitely
+many $n$. For these $n$ we have $\lvert a_n\rvert > s^{-n}$, and so
+$$
+\lvert a_n(z - c)^n\rvert > \Bigl(\frac{\lvert z - c\rvert}{s}\Bigr)^n .
+$$
+The number in the bracket is greater than $1$, so its powers are unbounded, and the terms of the series are not
+bounded. In particular they do not tend to $0$, and the series diverges (<Ref id="01MD" number />, part 2).
+
+**Part 3.** Suppose $R' \lt R$. Pick $z$ with $R' \lt \lvert z - c\rvert \lt R$. By part 1 the series
+converges at $z$, but by the hypothesis on $R'$ it diverges there. The case $R' > R$ is the same
+with the roles exchanged. So $R' = R$.
+</Proof>
+
+So the region of convergence of a power series is always a disc, apart from its boundary circle, and for real
+$z$ it is an interval with midpoint $c$. Part 3 is often the most convenient way to find $R$: we need only
+find out where the series converges, by any means, and need not compute an upper limit. On the circle
+$\lvert z - c\rvert = R$ itself the theorem says nothing, and indeed anything can happen there (Exercise 4).
+
+Inside the disc a power series may be treated like a polynomial. We prove this for real series; the complex case
+is taken up in complex analysis.
+
+<Theorem id="01OO" name="Termwise differentiation and integration">
+Let $a_n$ and $c$ be real, and let $\sum a_n (x - c)^n$ have radius of convergence $R > 0$. Put
+$I = \lbrace x \in \mathbb{R} : \lvert x - c\rvert \lt R\rbrace$ and
+$f(x) = \sum_{n \ge 0} a_n (x - c)^n$ for $x \in I$.
+
+1. The series $\sum_{n \ge 1} n a_n (x - c)^{n-1}$ and $\sum_{n \ge 0} \frac{a_n}{n+1}(x - c)^{n+1}$
+   also have radius of convergence $R$.
+2. $f$ is differentiable on $I$ with $f'(x) = \sum_{n \ge 1} n a_n (x - c)^{n-1}$.
+3. Hence $f$ has derivatives of all orders on $I$, and $a_n = f^{(n)}(c)/n!$ for every $n$.
+4. $F(x) = \sum_{n \ge 0} \frac{a_n}{n+1}(x - c)^{n+1}$ satisfies $F' = f$ on $I$, and
+   $\int_c^x f = F(x)$ for every $x \in I$.
+</Theorem>
+
+The main point is part 1. Differentiation multiplies the $n$-th coefficient by $n$, and this could conceivably
+spoil the convergence. It does not, because inside the disc the terms decrease like a geometric series, and a
+factor $n$ is no match for that.
+
+<Proof>
+**Part 1.** We call $\sum_{n \ge 1} na_n(x - c)^{n-1}$ the *derived series*. We show that it converges at $x$ if
+$\lvert x - c\rvert \lt R$ and diverges if $\lvert x - c\rvert > R$, where $x$ may now be complex. By part 3 of
+<Ref id="01ON" number /> its radius is then $R$. This argument will not use that $R > 0$.
+
+Let $\lvert x - c\rvert \lt R$. If $x = c$, all terms but the first are $0$. Otherwise choose $r$ with
+$\lvert x - c\rvert \lt r \lt R$. The series $\sum \lvert a_n\rvert r^n$ converges by
+part 1 of <Ref id="01ON" number />, so its terms are bounded, say $\lvert a_n\rvert r^n \le M$. Put
+$q = \lvert x - c\rvert / r$, so $0 \lt q \lt 1$. Then
+$$
+\lvert n a_n (x - c)^{n-1}\rvert \le \frac{M}{r}\, n q^{n-1},
+$$
+and $\sum n q^{n-1}$ converges by the ratio test (<Ref id="01ME" number />, part 2), since
+$(n+1)q^n / (n q^{n-1}) = q(n+1)/n \to q \lt 1$. So the derived series converges at $x$.
+
+If $\lvert x - c\rvert > R$, then $x \ne c$, and for $n \ge 1$
+$$
+\lvert n a_n (x - c)^{n-1}\rvert \ge \frac{\lvert a_n (x - c)^n\rvert}{\lvert x - c\rvert},
+$$
+which is unbounded by part 2 of <Ref id="01ON" number />. So the derived series diverges at $x$.
+
+Now consider the integrated series $\sum \frac{a_n}{n+1}(x - c)^{n+1}$. Its derived series is the original
+series, of radius $R$. By what we have just proved, a series and its derived series have the same radius. So
+the integrated series has radius $R$.
+
+**Part 2.** Fix $x \in I$ and choose $r$ with $\lvert x - c\rvert \lt r \lt R$. On the interval
+$J = (c - r, c + r)$ the partial sums $s_N(t) = \sum_{n \le N} a_n (t - c)^n$ are differentiable,
+and $s_N'$ is a partial sum of the derived series, consisting of its first $N$ terms. By part 1 and
+<Ref id="01ON" number />, the derived series converges uniformly on $J$. Also $s_N(c) = a_0$ converges.
+So <Ref id="01OL" number /> applies on $J$, and it gives
+$f'(x) = \sum_{n \ge 1} n a_n (x - c)^{n-1}$.
+
+**Part 3.** By parts 1 and 2, $f'$ is again given by a power series of radius $R$ on $I$, so we may repeat.
+By induction, $f^{(k)}(x) = \sum_{n \ge k} n(n-1)\cdots(n-k+1)\,a_n (x - c)^{n-k}$. At $x = c$
+only the term $n = k$ survives, giving $f^{(k)}(c) = k!\,a_k$.
+
+**Part 4.** By parts 1 and 2 applied to the integrated series, $F$ is differentiable on $I$ with $F' = f$.
+Since $f$ is continuous, the fundamental theorem of calculus (<Ref id="01NG" number />, part 2) gives
+$\int_c^x f = F(x) - F(c) = F(x)$ for $x > c$. For $x \lt c$ it gives $\int_x^c f = F(c) - F(x) = -F(x)$, which
+says the same, since $\int_c^x f = -\int_x^c f$.
+</Proof>
+
+For the geometric series this gives new series at no cost. Differentiating
+$\sum_{n \ge 0} x^n = 1/(1 - x)$ we get
+$$
+\sum_{n \ge 1} n x^{n-1} = \frac{1}{(1 - x)^2} \quad \text{for } \lvert x\rvert \lt 1,
+$$
+and at $x = \tfrac12$ this says $1 + \tfrac22 + \tfrac34 + \tfrac48 + \tfrac5{16} + \cdots = 4$. Integrating a
+geometric series leads to the logarithm, as we shall see in Exercise 5.
+
+The radius does not change, but the behaviour at the ends of the interval may. The series $\sum x^n/n^2$
+converges at $x = 1$ (<Ref id="01MG" number />), while its derived series $\sum x^{n-1}/n$ is the harmonic series
+there and diverges.
+
+Part 3 has an important consequence. If two power series centred at $c$, of positive radius, have the same sum
+near $c$, then they have the same coefficients, because the coefficients can be read off from the derivatives of
+the sum at $c$. So a function can be written as a power series around a given point in at most one way.
+
+## The exponential function and the logarithm
+
+In the opening we looked for a function that equals its own derivative and has the value $1$ at $0$. If it is
+given by a power series centred at $0$, then every derivative at $0$ is $1$, and part 3 of the last theorem
+leaves no choice: the coefficients must be $a_n = 1/n!$.
+
+The sine and the cosine can be found in the same way. We cannot define them here as ratios of sides of a
+triangle, because we have no theory of angles. What we want from them is $\sin' = \cos$, $\cos' = -\sin$,
+$\sin 0 = 0$ and $\cos 0 = 1$. Then the successive derivatives of $\cos$ at $0$ are
+$1, 0, -1, 0, 1, 0, -1, \dots$, and those of $\sin$ are $0, 1, 0, -1, 0, 1, 0, \dots$. Dividing by $n!$ we
+obtain the coefficients. We take the resulting series as definitions, and everything else, including the number
+$\pi$, will be derived from them.
+
+<Definition id="01OP" name="Exponential, sine and cosine">
+For real $x$ put
+$$
+\exp x = \sum_{n \ge 0} \frac{x^n}{n!}, \qquad
+\cos x = \sum_{k \ge 0} (-1)^k \frac{x^{2k}}{(2k)!}, \qquad
+\sin x = \sum_{k \ge 0} (-1)^k \frac{x^{2k+1}}{(2k+1)!} .
+$$
+</Definition>
+
+<Theorem id="01OQ" name="The exponential and the logarithm">
+1. The three series converge absolutely for every real $x$ (indeed for every complex $x$), so they
+   have radius of convergence $\infty$.
+2. $\exp' = \exp$, $\exp 0 = 1$, and $\exp(x + y) = \exp x \exp y$ for all real $x, y$.
+3. $\exp x > 0$ for every $x$, and $\exp \colon \mathbb{R} \to (0, \infty)$ is a strictly
+   increasing bijection.
+4. Its inverse $\log \colon (0, \infty) \to \mathbb{R}$ is continuous and differentiable with
+   $\log' y = 1/y$, and $\log(yw) = \log y + \log w$ for $y, w > 0$.
+</Theorem>
+
+The addition formula in part 2 could be proved by multiplying two series. There is a shorter way, which uses only
+the differential equation $\exp' = \exp$. To show that two expressions agree, we form a combination of them whose
+derivative is $0$. We shall use the same device for the sine and the cosine.
+
+<Proof>
+**Part 1.** For $x \ne 0$ the ratio of consecutive terms of
+$\sum \lvert x\rvert^n / n!$ is $\lvert x\rvert/(n+1)$, which tends to $0$. So the series converges by the ratio
+test (<Ref id="01ME" number />, part 2). The absolute values of the terms of the other two series occur among
+the terms of $\sum \lvert x\rvert^n/n!$, so these series converge absolutely too. Nothing here uses that $x$ is
+real. By part 3 of <Ref id="01ON" number />, all three radii are $\infty$.
+
+**Part 2.** By termwise differentiation,
+$$
+\exp' x = \sum_{n \ge 1} \frac{n x^{n-1}}{n!} = \sum_{n \ge 1} \frac{x^{n-1}}{(n-1)!} = \exp x ,
+$$
+and $\exp 0 = 1$ since only the term $n = 0$ is nonzero. For the addition formula fix $y$ and put
+$g(x) = \exp(x + y)\exp(-x)$. By the product and chain rules,
+$$
+g'(x) = \exp(x + y)\exp(-x) - \exp(x + y)\exp(-x) = 0 ,
+$$
+so $g$ is constant on $\mathbb{R}$ (<Ref id="01N2" number />, part 1), equal to $g(0) = \exp y$. Thus
+$$
+\exp(x + y)\exp(-x) = \exp y \quad \text{for all } x, y .
+$$
+With $y = 0$ this says $\exp x \exp(-x) = 1$, so $\exp x \ne 0$ and $\exp(-x) = 1/\exp x$. Substituting this
+value of $\exp(-x)$ and multiplying by $\exp x$ gives $\exp(x + y) = \exp x \exp y$.
+
+**Part 3.** We have $\exp x = \exp(x/2)^2 \ge 0$, and $\exp x \ne 0$, so $\exp x > 0$. Hence
+$\exp' = \exp > 0$, and $\exp$ is strictly increasing (<Ref id="01N2" number />, part 2). In particular it is
+injective. It remains to show that every $y > 0$ is a value.
+
+For $x \ge 0$ all terms of the series are nonnegative, so $\exp x \ge 1 + x$. Thus $\exp$ is unbounded above,
+and $\exp(-x) = 1/\exp x$ takes values as close to $0$ as we like. Given $y > 0$ we can therefore choose
+$x_1 \lt x_2$ with $\exp x_1 \lt y \lt \exp x_2$. The function $\exp$ is continuous, so the intermediate value
+theorem (<Ref id="01MU" number />) gives $x$ with $\exp x = y$.
+
+**Part 4.** A continuous strictly increasing function on an interval has a continuous inverse on its image
+(<Ref id="01MY" number />), so $\log$ is continuous. Since $\exp' x = \exp x \ne 0$, the rule for the
+derivative of an inverse function (<Ref id="01MZ" number />, part 5) gives
+$\log' y = 1/\exp(\log y) = 1/y$. Finally
+$\exp(\log y + \log w) = \exp(\log y)\exp(\log w) = yw$, and applying $\log$ gives
+$\log(yw) = \log y + \log w$.
+</Proof>
+
+So the function we looked for exists, and it is the only one. If $f \colon \mathbb{R} \to \mathbb{R}$ is
+differentiable with $f' = f$ and $f(0) = 1$, then $f(x)\exp(-x)$ has derivative
+$f(x)\exp(-x) - f(x)\exp(-x) = 0$. So it is constant, equal to $1$, and $f = \exp$.
+
+The series is also a practical way to compute. Put $e = \exp 1 = \sum 1/n!$. The terms up to $n = 5$ add up to
+$\tfrac{163}{60} = 2.7166\ldots$. For $n \ge 6$ each term is at most $\tfrac17$ times the one before, apart from
+the first of them, $\tfrac1{720}$, so together they add at most
+$\tfrac1{720}\cdot\tfrac{1}{1 - 1/7} = \tfrac{7}{4320} \lt 0.0017$. Hence $2.716 \lt e \lt 2.719$.
+
+The exponential function also grows faster than every power of $x$. For $x > 0$ and any integer $n \ge 0$, a single
+term of the series already gives $\exp x \ge x^{n+1}/(n+1)!$, and so $x^n/\exp x \le (n+1)!/x$, which tends to $0$ as
+$x \to \infty$.
+
+With the logarithm we can define $a^x$ for every real exponent $x$. For integers $n$ we shall see that
+$a^n = \exp(n\log a)$, and the right-hand side makes sense for all real numbers in place of $n$.
+
+<Definition id="01OR" name="Real powers">
+For $a > 0$ and $x \in \mathbb{R}$ put $a^x = \exp(x \log a)$, and $e = \exp 1$.
+</Definition>
+
+<Theorem id="01OS" name="Laws of powers">
+Let $a, b > 0$ and $x, y \in \mathbb{R}$.
+
+1. For an integer $n$, $a^n$ in the sense just defined is the usual power (the product of $n$
+   copies of $a$, or of $\lvert n\rvert$ copies of $a^{-1}$ if $n \lt 0$), and for an integer
+   $q \ge 1$, $a^{1/q}$ is the positive $q$-th root of <Ref id="00NC" />.
+2. $a^{x + y} = a^x a^y$, $(ab)^x = a^x b^x$, $(a^x)^y = a^{xy}$ and $e^x = \exp x$.
+3. $x \mapsto a^x$ is differentiable with derivative $(\log a)\,a^x$; it is strictly increasing if
+   $a > 1$. For fixed real $s$, $x \mapsto x^s$ is differentiable on $(0, \infty)$ with derivative
+   $s x^{s-1}$.
+</Theorem>
+
+<Proof>
+**Part 1.** From the addition formula, $\exp(n u) = (\exp u)^n$ for integers $n \ge 0$
+by induction on $n$, and then for $n \lt 0$ because $\exp(-u) = 1/\exp u$. With $u = \log a$ this
+gives $\exp(n\log a) = a^n$, the usual power of $a$. For $q \ge 1$, the number $a^{1/q} = \exp(\tfrac1q\log a)$
+is positive, and its $q$-th power is $\exp(q \cdot \tfrac1q \log a) = a$ by the case just proved. So it is
+the unique positive $q$-th root of $a$ (<Ref id="01LV" number />).
+
+**Part 2.** First, $a^{x+y} = \exp(x \log a + y \log a) = a^x a^y$. Next, $\log(ab) = \log a + \log b$ gives
+$(ab)^x = \exp(x \log a + x \log b) = a^x b^x$. Since $\log(a^x) = x \log a$, we get
+$(a^x)^y = \exp(y x \log a) = a^{xy}$. Finally $\log e = 1$, so $e^x = \exp x$.
+
+**Part 3.** By the chain rule, the derivative of $\exp(x \log a)$ is $(\log a)\exp(x \log a)$. If $a > 1$,
+then $\log a > \log 1 = 0$, so the derivative is positive and the function is strictly
+increasing. For $x^s = \exp(s \log x)$ the chain rule gives the derivative
+$\exp(s \log x) \cdot s/x = s\, x^s x^{-1} = s x^{s-1}$, using part 2.
+</Proof>
+
+## Sine, cosine and the number pi
+
+The number $\pi$ is usually introduced through the circle. From the series alone we have to find it in another
+way. The cosine starts at $\cos 0 = 1$ and decreases at first. We shall show that it reaches $0$ before
+$x = 2$, and we define $\pi$ to be twice the point where this happens.
+
+<Theorem id="01OT" name="Sine, cosine and pi">
+1. $\sin' = \cos$, $\cos' = -\sin$, $\cos 0 = 1$, $\sin 0 = 0$; $\cos$ is even and $\sin$ is odd.
+2. $\sin^2 x + \cos^2 x = 1$ for every real $x$.
+3. For all real $x, y$:
+   $\sin(x + y) = \sin x \cos y + \cos x \sin y$ and $\cos(x + y) = \cos x \cos y - \sin x \sin y$.
+4. $\cos$ has exactly one zero in the interval $(0, 2)$, and this is its least positive zero. We
+   define $\pi$ to be twice this zero.
+5. $\sin(\pi/2) = 1$, $\cos(x + \pi/2) = -\sin x$, $\sin(x + \pi/2) = \cos x$, and $\sin$ and
+   $\cos$ are periodic with period $2\pi$.
+6. $\sin x > 0$ for $0 \lt x \lt \pi$, and $\sin x = 0$ exactly when $x \in \pi\mathbb{Z}$.
+</Theorem>
+
+To locate the zero in part 4 we group the terms of the alternating series in pairs, so that all the pairs have the
+same sign. If we stop the series for the cosine after a positive term, the omitted pairs are negative; if we stop
+after a negative term, they are positive. So the partial sums lie alternately above and below the cosine.
+
+<Diagram name="00NI-cosine" alt="The graph of the cosine from 0 to 2.2, starting at height 1 and crossing the horizontal axis at pi over 2. The parabola 1 minus x squared over 2 lies below it and crosses the axis at the square root of 2. The quartic polynomial 1 minus x squared over 2 plus x to the fourth over 24 lies above it and crosses the axis a little to the right of pi over 2, near 1.59.">
+On $(0, 2]$ the cosine lies above $1 - \tfrac{x^2}{2}$ and below $1 - \tfrac{x^2}{2} + \tfrac{x^4}{24}$. The first of
+these vanishes at $\sqrt 2 = 1.41\ldots$ and the second at $\sqrt{6 - \sqrt{12}} = 1.59\ldots$, so the zero $\pi/2$ of
+the cosine is trapped between the two.
+</Diagram>
+
+<Proof>
+**Part 1.** Termwise differentiation of the series gives
+$\sin' x = \sum_{k \ge 0} (-1)^k x^{2k}/(2k)! = \cos x$ and
+$$
+\cos' x = \sum_{k \ge 1} (-1)^k \frac{x^{2k-1}}{(2k-1)!} = -\sum_{j \ge 0} (-1)^j\frac{x^{2j+1}}{(2j+1)!} = -\sin x,
+$$
+with $k = j + 1$. The values at $0$, and the parity (only even powers in $\cos$, only odd powers in $\sin$), are
+read off from the series.
+
+**Part 2.** The derivative of $\sin^2 + \cos^2$ is $2 \sin \cos - 2 \cos \sin = 0$, so the function is
+constant, equal to its value $1$ at $0$.
+
+**Part 3.** Fix $y$, and let $A$ and $B$ be the differences that we want to be $0$:
+$$
+\begin{aligned}
+A(x) &= \sin(x + y) - \sin x \cos y - \cos x \sin y, \\
+B(x) &= \cos(x + y) - \cos x \cos y + \sin x \sin y .
+\end{aligned}
+$$
+Differentiating with part 1 gives $A' = B$ and $B' = -A$. So $(A^2 + B^2)' = 2AB - 2BA = 0$, and
+$A^2 + B^2$ is constant. At $x = 0$ we have $A(0) = \sin y - \sin y = 0$ and
+$B(0) = \cos y - \cos y = 0$. Hence $A^2 + B^2 = 0$ everywhere, so $A = B = 0$, which are the two
+formulas.
+
+**Part 4, the sine is positive on $(0, 2]$.** Group the terms of the convergent series
+for $\sin x$ in pairs. The partial sums of the grouped series are a subsequence of the partial sums
+of the original series, so they have the same limit:
+$$
+\sin x = \sum_{j \ge 0} \frac{x^{4j+1}}{(4j+1)!}\Bigl(1 - \frac{x^2}{(4j+2)(4j+3)}\Bigr).
+$$
+For $0 \lt x \le 2$ we have $x^2 \le 4 \lt 6 \le (4j+2)(4j+3)$, so every bracket is positive and
+$\sin x > 0$.
+
+**Part 4, $\cos 2$ is negative.** Write $t_k = 2^{2k}/(2k)!$, so that
+$\cos 2 = \sum_k (-1)^k t_k$, with $t_0 = 1$, $t_1 = 2$ and $t_2 = \tfrac23$. For $k \ge 1$,
+$t_{k+1}/t_k = 4/((2k+1)(2k+2)) \le \tfrac13$, so the $t_k$ decrease from $k = 1$ on. Grouping as before,
+$$
+\cos 2 = 1 - 2 + \tfrac23 - (t_3 - t_4) - (t_5 - t_6) - \cdots \lt -\tfrac13 ,
+$$
+since every bracket is positive.
+
+**Part 4, conclusion.** We have $\cos' = -\sin \lt 0$ on $(0, 2]$, so $\cos$ is strictly
+decreasing on $[0, 2]$. As $\cos 0 = 1 > 0 > \cos 2$, the intermediate value theorem gives a
+zero in $(0, 2)$, and strict monotonicity makes it the only zero in $[0, 2]$. Hence it is the least positive
+zero.
+
+**Part 5.** By part 2, $\sin^2(\pi/2) = 1 - \cos^2(\pi/2) = 1$, and $\sin(\pi/2) > 0$ because
+$0 \lt \pi/2 \lt 2$; so $\sin(\pi/2) = 1$. The addition formulas with $y = \pi/2$ give
+$\cos(x + \pi/2) = -\sin x$ and $\sin(x + \pi/2) = \cos x$. Applying these twice gives
+$\cos(x + \pi) = -\cos x$ and $\sin(x + \pi) = -\sin x$, and applying those twice gives period
+$2\pi$.
+
+**Part 6.** If $0 \lt x \le \pi/2$, then $x \le 2$, so $\sin x > 0$. If $\pi/2 \lt x \lt \pi$, then
+$\sin x = \cos(x - \pi/2)$ by part 5. Here $0 \lt x - \pi/2 \lt \pi/2$, and between $0$ and its first zero
+$\pi/2$ the cosine is positive. So $\sin x > 0$.
+For the zeros, any real $x$ can be written $x = k\pi + s$ with $k \in \mathbb{Z}$ and
+$0 \le s \lt \pi$: take $k$ to be the largest integer with $k\pi \le x$, which exists by the Archimedean
+property (<Ref id="01LT" number />). Then $\sin x = (-1)^k \sin s$ by part 5, and this vanishes exactly when
+$s = 0$.
+</Proof>
+
+We can now make the connection with the circle. By part 2, the point $(\cos t, \sin t)$ lies on the unit
+circle $u^2 + v^2 = 1$ for every $t$. By part 5 it returns to the same place when $t$ increases by $2\pi$.
+The next theorem says that during one period it meets every point of the circle, and meets it only once. So a
+point of the circle has a well-defined angle in $[0, 2\pi)$. This is what makes polar coordinates possible.
+
+<Theorem id="01OU" name="Angles">
+For every pair of real numbers $(u, v)$ with $u^2 + v^2 = 1$ there is exactly one $t \in [0, 2\pi)$
+with $(\cos t, \sin t) = (u, v)$. Moreover $t = 0$ exactly when $(u, v) = (1, 0)$.
+</Theorem>
+
+<Proof>
+Since $\cos' = -\sin \lt 0$ on $(0, \pi)$, the cosine is strictly decreasing on $[0, \pi]$,
+from $\cos 0 = 1$ to $\cos \pi = -1$. Let $u^2 + v^2 = 1$, so $-1 \le u \le 1$. By the intermediate
+value theorem there is exactly one $s \in [0, \pi]$ with $\cos s = u$, and then
+$\sin s = \sqrt{1 - u^2} = \lvert v\rvert$, because $\sin s \ge 0$ on $[0, \pi]$ and
+$\sin^2 s = 1 - u^2$.
+
+**Existence.** The angle $s$ is right for a point on the upper half of the circle. If $v \ge 0$, take $t = s$.
+If $v \lt 0$, then $\lvert u\rvert \lt 1$, so $0 \lt s \lt \pi$, and we reflect: take
+$t = 2\pi - s \in (\pi, 2\pi)$. Using the period and the parity,
+$\cos t = \cos(-s) = \cos s = u$ and $\sin t = \sin(-s) = -\sin s = -\lvert v\rvert = v$.
+
+**Uniqueness.** Suppose $t, t' \in [0, 2\pi)$ both work, and put $w = t - t'$, so
+$-2\pi \lt w \lt 2\pi$. By the addition formulas, with $\cos(-t') = \cos t'$ and
+$\sin(-t') = -\sin t'$,
+$$
+\cos w = \cos t \cos t' + \sin t \sin t' = u^2 + v^2 = 1, \qquad
+\sin w = \sin t \cos t' - \cos t \sin t' = vu - uv = 0 .
+$$
+By part 6 of <Ref id="01OT" number />, $w$ is one of $-\pi, 0, \pi$. Since $\cos(\pm\pi) = -1 \ne 1$, we get
+$w = 0$.
+
+Finally, $(\cos 0, \sin 0) = (1, 0)$, so by uniqueness $t = 0$ exactly when $(u, v) = (1, 0)$.
+</Proof>
+
+## Examples
+
+**Integrals that miss the limit.** We return to the humps $f_n(x) = nx(1 - x^2)^n$ on $[0, 1]$. The theorem on
+limits of integrals showed indirectly that they do not converge uniformly to $0$. With the logarithm we can also
+see how high they rise. At $x = 1/\sqrt n$ we have $f_n(1/\sqrt n) = \sqrt n\,(1 - 1/n)^n$, and we need a lower
+bound for the second factor. For $0 \lt y \lt 1$ the mean value theorem gives
+$\log(1 - y) = -y/(1 - \xi)$ for some $\xi \in (0, y)$, so $\log(1 - y) \ge -y/(1 - y)$. With
+$y = 1/n$ and $n \ge 2$ this gives $n \log(1 - 1/n) \ge -n/(n - 1) \ge -2$, so
+$(1 - 1/n)^n \ge e^{-2}$. Hence $\lVert f_n\rVert_\infty \ge \sqrt n\, e^{-2}$, which tends to $\infty$.
+
+**A Dirichlet series.** Not every useful series of functions is a power series. For real $s > 1$ put
+$\zeta(s) = \sum_{n \ge 1} n^{-s}$, with $n^{-s}$ as defined above. This function, and series like it, will play a
+large part later in the book. We show that the series converges locally uniformly on $(1, \infty)$, so that
+$\zeta$ is continuous there.
+
+Fix $s_0 > 1$. The function $x \mapsto x^{-s_0}$ is positive and decreasing on $[1, \infty)$,
+since its derivative $-s_0 x^{-s_0 - 1}$ is negative. It has the antiderivative
+$x^{1 - s_0}/(1 - s_0)$, so
+$$
+\int_1^T x^{-s_0}\,dx = \frac{1 - T^{1 - s_0}}{s_0 - 1} \le \frac{1}{s_0 - 1} \quad \text{for } T \ge 1 .
+$$
+These integrals are bounded, so $\int_1^\infty x^{-s_0}\,dx$ converges, and by the integral test
+(<Ref id="01NJ" number />, parts 1 and 4) $\sum n^{-s_0}$ converges. For $s \ge s_0$ and $n \ge 1$
+we have $n^{-s} = \exp(-s \log n) \le \exp(-s_0 \log n) = n^{-s_0}$, because $\log n \ge 0$ and
+$\exp$ is increasing. So the M-test with $M_n = n^{-s_0}$ gives uniform convergence on $[s_0, \infty)$. Every
+point of $(1, \infty)$ has a ball around it inside some such interval.
+
+The convergence is not uniform on all of $(1, \infty)$. For any $N$, the harmonic series diverges,
+so there is $M > N$ with $\sum_{n = N+1}^{M} 1/n > 2$. The finite sum
+$\sum_{n = N+1}^{M} n^{-s}$ is continuous in $s$ and tends to $\sum_{n = N+1}^{M} 1/n$ as $s \to 1$. So for some
+$s > 1$ the tail $\sum_{n > N} n^{-s}$ exceeds $1$. No $N$ makes all tails small at once.
+
+**The size of $\pi$.** The figure above suggests how to estimate $\pi$. Let $0 \lt x \le 2$. In the series for
+$\cos x$ the ratio of the absolute values of consecutive terms, from the term $x^2/2$ on, is
+$x^2/((2k+1)(2k+2)) \le \tfrac13$ with $k \ge 1$. So these terms decrease, and grouping in pairs gives
+$$
+1 - \frac{x^2}{2} + \frac{x^4}{24} - \frac{x^6}{720} \;\lt\; \cos x \;\lt\; 1 - \frac{x^2}{2} + \frac{x^4}{24} .
+$$
+At $x = \tfrac32$ the left side is $\tfrac{359}{5120} > 0$. At $x = \tfrac85$ the right side is
+$-\tfrac{13}{1875} \lt 0$. As the cosine is strictly decreasing on $[0, 2]$, its zero $\pi/2$ lies between
+$\tfrac32$ and $\tfrac85$, and so $3 \lt \pi \lt 3.2$. More terms give more digits: $\pi = 3.14159\ldots$
+
+## Exercises
+
+<Exercise id="02ZF" difficulty="1">
+Show that $f(x) = \sum_{n \ge 1} \sin(nx)/n^2$ defines a continuous function on $\mathbb{R}$. Is
+$f$ periodic?
+
+<Solution>
+Put $g_n(x) = \sin(nx)/n^2$. Each $g_n$ is continuous, and $\lvert g_n(x)\rvert \le 1/n^2$ for all
+$x$, since $\lvert \sin\rvert \le 1$ by $\sin^2 + \cos^2 = 1$. The series $\sum 1/n^2$ converges
+(<Ref id="01MG" number />), so by the M-test the series converges uniformly on $\mathbb{R}$. Its partial
+sums are continuous, so $f$ is continuous by <Ref id="01OE" number />. Each $g_n$ has period
+$2\pi$ (because $n \cdot 2\pi$ is a multiple of the period $2\pi$ of the sine), so every partial sum has period $2\pi$,
+and so does the limit: $f(x + 2\pi) = f(x)$.
+</Solution>
+</Exercise>
+
+<Exercise id="02ZG" difficulty="2">
+Show that $\exp$ is not a polynomial function, and that $\exp x > 1 + x$ for every real
+$x \ne 0$.
+
+<Solution>
+If $\exp$ agreed with a polynomial $p$ of degree $d$ on $\mathbb{R}$ (or with the zero polynomial),
+then its $(d+1)$-st derivative would be $0$. But $\exp' = \exp$, so every derivative of $\exp$ is
+$\exp$, which is positive. This is a contradiction.
+
+For the inequality put $h(x) = \exp x - 1 - x$. Then $h(0) = 0$ and $h'(x) = \exp x - 1$. Since
+$\exp$ is strictly increasing with $\exp 0 = 1$, we have $h' \lt 0$ on $(-\infty, 0)$ and
+$h' > 0$ on $(0, \infty)$. By the mean value theorem, for $x > 0$ we get
+$h(x) = h(x) - h(0) = h'(\xi)\,x > 0$ for some $\xi \in (0, x)$, and for $x \lt 0$ we get
+$h(x) = h'(\xi)\,x > 0$ for some $\xi \in (x, 0)$, as both factors are negative.
+</Solution>
+</Exercise>
+
+<Exercise id="02ZH" difficulty="2">
+Let $f_n(x) = x/(1 + n x^2)$ on $\mathbb{R}$. Show that $f_n \to 0$ uniformly on $\mathbb{R}$, that
+$f_n'(x)$ converges for every $x$, but that $\lim_n f_n'(0) \ne 0$. Which hypothesis of the theorem
+on limits of derivatives fails?
+
+<Solution>
+For $x \ne 0$, the inequality $2\sqrt n\,\lvert x\rvert \le 1 + n x^2$ (which is
+$(1 - \sqrt n\,\lvert x\rvert)^2 \ge 0$) gives $\lvert f_n(x)\rvert \le 1/(2\sqrt n)$, and this also
+holds at $x = 0$. So $\lVert f_n\rVert_\infty \le 1/(2\sqrt n) \to 0$, with equality at
+$x = 1/\sqrt n$. By the quotient rule
+$$
+f_n'(x) = \frac{(1 + n x^2) - 2 n x^2}{(1 + n x^2)^2} = \frac{1 - n x^2}{(1 + n x^2)^2} .
+$$
+At $x = 0$ this is $1$ for every $n$. For $x \ne 0$ the numerator is at most
+$1 + n x^2$ in absolute value, so $\lvert f_n'(x)\rvert \le 1/(1 + n x^2) \to 0$. Thus $f_n'$
+converges pointwise to the function equal to $1$ at $0$ and $0$ elsewhere, which is not the
+derivative $0$ of the limit. The failing hypothesis is uniform convergence of $(f_n')$: its pointwise
+limit is not continuous, while a uniform limit of the continuous functions $f_n'$ would be.
+</Solution>
+</Exercise>
+
+<Exercise id="02ZI" difficulty="1">
+Find the radius of convergence of $\sum_{n \ge 0} n!\,z^n$, of $\sum_{n \ge 1} z^n/n^2$ and of
+$\sum_{n \ge 0} z^{n^2}$ (the power series whose coefficient of $z^m$ is $1$ when $m$ is a square and
+$0$ otherwise). In each case, what happens on the circle $\lvert z\rvert = R$?
+
+<Solution>
+We find out where each series converges, and use part 3 of <Ref id="01ON" number />.
+
+For $\sum n!\,z^n$ and $z \ne 0$, the ratio of consecutive terms has absolute value
+$(n+1)\lvert z\rvert \to \infty$, so from some point on each term is at least twice the previous one
+in absolute value, and the terms do not tend to $0$. The series diverges for every $z \ne 0$ and
+converges at $z = 0$, so $R = 0$. The circle $\lvert z\rvert = 0$ is the single point $0$, where it
+converges.
+
+For $\sum z^n/n^2$: if $\lvert z\rvert \le 1$ the terms are bounded by $1/n^2$, so the series
+converges absolutely. If $\lvert z\rvert > 1$, the ratio of consecutive absolute values is
+$\lvert z\rvert\, n^2/(n+1)^2 \to \lvert z\rvert > 1$, so the terms eventually grow and do not tend
+to $0$. So $R = 1$, and the series converges at every point of the circle $\lvert z\rvert = 1$.
+
+For $\sum z^{n^2}$: if $\lvert z\rvert \lt 1$, the absolute values form a subseries of the
+convergent geometric series $\sum \lvert z\rvert^m$, so the series converges absolutely. If
+$\lvert z\rvert \ge 1$, every term has absolute value at least $1$, so it diverges. So $R = 1$, and
+the series diverges at every point of the circle.
+
+Compare $\sum z^n/n$, also of radius $1$: it diverges at $z = 1$ (the harmonic series) but
+converges at $z = -1$ (<Ref id="01MF" number />). So the circle can hold convergence at every point,
+at no point, or at some points only.
+</Solution>
+</Exercise>
+
+<Exercise id="02ZJ" difficulty="2">
+Show that for $-1 \lt x \lt 1$,
+$$
+\log(1 + x) = \sum_{n \ge 1} \frac{(-1)^{n+1}}{n} x^n .
+$$
+
+<Hint>
+
+Compare derivatives.
+
+</Hint>
+
+<Solution>
+Let $g(x) = \sum_{n \ge 1} (-1)^{n+1} x^n / n$. Its derived series is
+$\sum_{n \ge 1} (-1)^{n+1} x^{n-1} = \sum_{m \ge 0} (-x)^m$, a geometric series converging exactly
+for $\lvert x\rvert \lt 1$, so by part 1 of <Ref id="01OO" number /> both series have radius $1$.
+By part 2, for $\lvert x\rvert \lt 1$,
+$$
+g'(x) = \sum_{m \ge 0} (-x)^m = \frac{1}{1 + x} .
+$$
+On the other hand, $x \mapsto \log(1 + x)$ is differentiable on $(-1, \infty)$ with derivative
+$1/(1 + x)$, by the chain rule and $\log' y = 1/y$. So $h(x) = \log(1 + x) - g(x)$ has $h' = 0$ on
+$(-1, 1)$, hence is constant there, equal to $h(0) = \log 1 - 0 = 0$.
+</Solution>
+</Exercise>
+
+## Where this leads
+
+This chapter gave us a tool and a supply of functions. The tool is uniform convergence, together with its
+weaker and more common form, locally uniform convergence. Under it, continuity and integrals pass to the limit,
+and derivatives do so when the derivatives themselves converge locally uniformly. The functions are the sums of
+power series, and among them the exponential, the sine and the cosine; the logarithm and $\pi$ came with them.
+
+Polar coordinates, which rest on <Ref id="01OU" number />, are used in <Ref id="00NO" /> to compute the Gaussian
+integral $\int e^{-x^2}\,dx = \sqrt\pi$; Dini's theorem is used there too. In complex analysis,
+<Ref id="00NQ" /> shows that a power series is complex differentiable inside its disc of
+convergence and extends $\exp$, $\sin$ and $\cos$ to complex arguments, with
+$e^{i\theta} = \cos\theta + i\sin\theta$. Later, <Ref id="00NU" /> combines locally uniform
+convergence with Cauchy's theorem to show that locally uniform limits of holomorphic functions
+are holomorphic. That theorem is what makes Eisenstein series, Dirichlet series such as $\zeta(s)$,
+and the $q$-expansions of modular forms well behaved.

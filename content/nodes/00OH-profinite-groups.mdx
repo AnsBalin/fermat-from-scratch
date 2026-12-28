@@ -1,0 +1,694 @@
+---
+id: "00OH"
+title: 'Profinite groups'
+summary: 'Inverse limits of finite groups, their compact totally disconnected topology, open and closed subgroups, and the examples $\hat{\mathbb{Z}}$, $\mathbb{Z}_p$ and $\mathbb{Z}_p^\times$.'
+kind: definition
+area: galois-theory
+level: grad
+unit: galois-theory
+requires: ["00A4", "00NM"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "neukirch Ch. IV §1"
+  - "ribes-zalesskii Ch. 2"
+  - "milne-fields Ch. 7"
+lean:
+  - 'ProfiniteGrp'
+tags: []
+---
+
+Is there a number that leaves remainder $1$ on division by $2$, by $4$, by $8$ and by every higher power of $2$, and remainder $0$ on
+division by $3$, by $9$, by $5$, and by every other power of an odd prime? No integer does this. An integer divisible by every power of
+$3$ is $0$, because a nonzero integer $a$ is not divisible by any power of $3$ larger than $\lvert a\rvert$; and $0$ does not leave remainder $1$ on division by $2$.
+
+Yet the conditions never contradict each other. For any one modulus $n$ they can be met. Take $n = 12$. A residue
+modulo $12$ that is $0$ modulo $3$ is one of $0, 3, 6, 9$, and among these only $9$ is $1$ modulo $4$. So we put $z_{12} = 9$. In the same way
+we find $z_2 = 1$, $z_3 = 0$, $z_4 = 1$ and $z_6 = 3$. These answers fit together: whenever $m$ divides $n$, the residue $z_n$ reduces modulo $m$
+to $z_m$.
+
+<Diagram name="00OH-divisors-of-12" alt="Six boxes, one for each divisor of 12, joined by arrows from each divisor to the next smaller ones. At the top z12 = 9. Below it z4 = 1 on the left and z6 = 3 on the right. Below them z2 = 1 on the left and z3 = 0 on the right, and at the bottom z1 = 0. Arrows go from z12 to z4 and z6, from z4 to z2, from z6 to z2 and z3, and from z2 and z3 to z1.">
+Each arrow is a reduction, for example $9 \bmod 4 = 1$ and $9 \bmod 6 = 3$. The residue at the top determines all those below it. It is itself determined by the residue
+modulo $24$, and so on without end.
+</Diagram>
+
+So there is a compatible family of residues $z = (z_n)_{n \ge 1}$ with the required properties, although no integer has them. In <Ref id="00NM" /> the
+set of all compatible families $(x_n)_{n \ge 1}$ with $x_n \in \mathbb{Z}/n$ was made into a ring $\hat{\mathbb{Z}}$, with a topology in which two families are close when
+they agree modulo an integer $n$ with many divisors. The ring of $p$-adic integers $\mathbb{Z}_p$ was built in the same way from the residues modulo the powers of one prime $p$. The
+first of these rings contains $z$, and in it we may add and multiply with $z$ as with an integer.
+
+Groups built in this way from finite pieces are everywhere in the rest of the book. An automorphism of the field of all algebraic numbers is an
+enormous object, but it is determined by what it does on the finite extensions of $\mathbb{Q}$. What it does on a larger one determines what it
+does on a smaller one, just as $z_{12}$ determines $z_4$. So such an automorphism is a compatible family of automorphisms of finite extensions, and the group of
+all of them is a limit of finite groups. Before meeting these Galois groups we study limits of finite groups, the *profinite groups*, on their own.
+Our guiding examples are $\hat{\mathbb{Z}}$, with its element $z$, and $\mathbb{Z}_p$.
+
+The topology is not an ornament. We shall see that a profinite group can have a subgroup of index $2$ that is invisible to all the finite pieces from which the group is built. The
+subgroups that the finite pieces do control are the closed ones, and much of this chapter is about recognising and handling them.
+
+## Profinite groups
+
+We use the language of <Ref id="00NM" />: a directed set $I$, an inverse system $(G_i, \varphi_{ij})$
+over $I$ with transition maps $\varphi_{ij} \colon G_j \to G_i$ for $i \le j$, and its inverse limit
+$\varprojlim G_i$, the set of compatible families inside the product $\prod_i G_i$. Topological
+groups and isomorphisms of topological groups are as in <Ref id="00NL" />. In the example of $\hat{\mathbb{Z}}$ the index set is $\mathbb{Z}_{\ge 1}$, ordered
+by divisibility, and the transition maps are the reductions $\mathbb{Z}/n \to \mathbb{Z}/m$ for $m \mid n$. The divisors of $12$ in the figure are a small part of
+this index set. It is directed, because $m$ and $n$ both divide $mn$, but it is not a chain.
+
+<Definition id="01XP" name="Profinite group">
+A *profinite group* is a topological group $G$ that is isomorphic, as a topological group, to the
+inverse limit $\varprojlim G_i$ of an inverse system of finite groups $G_i$ over a directed set,
+where every $G_i$ has the discrete topology and every transition map $\varphi_{ij}$ is a group
+homomorphism.
+</Definition>
+
+By part 1 of <Ref id="01Q3" number />, such a limit is a topological group, so the definition makes sense. Here are the first examples.
+
+- A finite group $F$ with the discrete topology is profinite. Take $I$ to be a one-point set and $G_i = F$.
+- The additive groups of the rings $\mathbb{Z}_p = \varprojlim_n \mathbb{Z}/p^n$ and
+  $\hat{\mathbb{Z}} = \varprojlim_n \mathbb{Z}/n$ of <Ref id="00NM" />, Example 5, are profinite.
+- The groups of units of these two rings are profinite as well. We prove this below, and take the group $\mathbb{Z}_p^\times$ apart.
+
+It is as useful to know what is not profinite. The discrete group $\mathbb{Z}$ is not, because it has too many open sets. The circle group $\mathbb{R}/\mathbb{Z}$ is not, because it has too few open subgroups. To see it we need to know what the topology of a profinite group looks like.
+
+## The topology of a profinite group
+
+Throughout, $G$ is a topological group with identity $e$.
+
+In $\hat{\mathbb{Z}}$ there is a simple way to say that an element is close to $0$: its residue modulo $n$ is $0$ for some $n$ with many divisors. So the
+kernels of the projections $\hat{\mathbb{Z}} \to \mathbb{Z}/n$ are the basic neighbourhoods of $0$. Each of them is not merely an open set but an open subgroup, of
+finite index $n$. The next theorem says that every profinite group looks like this near its identity.
+
+<Theorem id="01XR" name="The topology of a profinite group">
+Let $G$ be a profinite group.
+
+1. $G$ is compact, Hausdorff and totally disconnected.
+2. The open normal subgroups of $G$ form a basis of neighbourhoods of $e$: every neighbourhood of
+   $e$ contains one of them. In particular every open subgroup contains an open normal subgroup.
+3. A subgroup of $G$ is open if and only if it is closed and of finite index.
+</Theorem>
+
+<Proof>
+Fix an isomorphism of topological groups $G \cong \varprojlim G_i$ as in the
+definition. Every property in the statement is defined using only the group structure and the
+topology, so it passes along this isomorphism, and we may assume $G = \varprojlim G_i$.
+
+**Part 1.** An inverse limit of finite discrete spaces is compact, Hausdorff and totally disconnected, by part 5 of <Ref id="01Q2" number />.
+
+**Part 2.** By part 2 of <Ref id="01Q3" number />, the kernels $K_i$ of the projections $G \to G_i$ are open
+normal subgroups, and every neighbourhood of $e$ contains one of them. An open subgroup is a
+neighbourhood of $e$, so it contains some $K_i$.
+
+**Part 3.** An open subgroup of any topological group is closed (<Ref id="01PP" number />, part 4), and an open subgroup of a compact group has finite index
+(<Ref id="01Q3" number />, part 3). Conversely, a closed subgroup of finite index is open, by part 4 of <Ref id="01PP" number /> again.
+</Proof>
+
+In part 3 neither condition on the right can be dropped. The subgroup $\lbrace 0\rbrace$ of $\mathbb{Z}_p$ is closed but has infinite index, and it is not open,
+since every neighbourhood of $0$ contains $p^n$ for large $n$. That a subgroup of finite index need not be closed is harder to see, because no such
+subgroup can be written down explicitly. We construct one in Example 4.
+
+Part 1 already rules out $\mathbb{Z}$ with the discrete topology, which is not compact. Exercise 3 gives the details, and looks at another topology on $\mathbb{Z}$.
+
+The circle group $\mathbb{R}/\mathbb{Z}$ is compact and Hausdorff (<Ref id="00NM" />, Example 3), but it fails part 2. It is connected, being the image of the connected space $\mathbb{R}$ under a continuous map
+(<Ref id="01PG" number />, part 2). An open subgroup is also closed, and in a connected space the only nonempty set that is both open and closed
+is the whole space. So the only open subgroup of $\mathbb{R}/\mathbb{Z}$ is $\mathbb{R}/\mathbb{Z}$ itself, and a small arc around $0$ contains no open subgroup.
+
+<Exercise id="1UWC" kind="check">
+Is $\mathbb{Q}$, with its usual topology as a subspace of $\mathbb{R}$, a profinite group under addition?
+
+<Solution>
+
+No. A profinite group is compact, and a compact subset of $\mathbb{R}$ is bounded. The set $\mathbb{Q}$ is not bounded.
+
+</Solution>
+</Exercise>
+
+## Recognising a profinite group
+
+The definition of a profinite group asks us to produce an inverse system. Often a group arrives without one. The next theorem says that the property in part 2 of
+the last theorem is enough to recognise a profinite group, once the group is known to be compact and Hausdorff. The inverse system is then built from the group itself: it consists of all its quotients by
+open normal subgroups.
+
+For $\hat{\mathbb{Z}}$ this gives nothing new. The quotient by the kernel of $\hat{\mathbb{Z}} \to \mathbb{Z}/n$ is $\mathbb{Z}/n$, and we recover the system we started from. For a general $G$, the
+theorem says that an element is known completely once we know its coset modulo every open normal subgroup, and that every compatible choice of cosets comes from an element.
+
+<Theorem id="01XS" name="Recognising a profinite group">
+Let $G$ be a compact Hausdorff topological group in which the open normal subgroups form a basis of
+neighbourhoods of $e$. Let $\mathcal{N}$ be the set of open normal subgroups, ordered by
+$U \le V$ when $V \subseteq U$. Then $\mathcal{N}$ is a directed set, each $G/U$ is a finite group,
+and the map
+$$
+G \longrightarrow \varprojlim_{U \in \mathcal{N}} G/U, \qquad g \longmapsto (gU)_{U \in \mathcal{N}},
+$$
+where each $G/U$ is discrete and the transition maps are $gV \mapsto gU$ for $V \subseteq U$, is an
+isomorphism of topological groups. In particular $G$ is profinite. Together with <Ref id="01XR" number />, a
+topological group is profinite if and only if it is compact, Hausdorff, and its open normal subgroups
+form a basis of neighbourhoods of $e$.
+</Theorem>
+
+The order on $\mathcal{N}$ looks reversed, but it agrees with the example. A smaller subgroup $V$ has a larger quotient $G/V$, which carries more information, so it comes later
+in the system. The difficult point of the proof is surjectivity: given compatible cosets, we must find one element lying in all of them. We do not construct it. We show
+that the image of $G$ is closed, by compactness, and that it meets every nonempty open set. Such an image is everything.
+
+<Proof>
+**Step 1: the index set.** If $U, V \in \mathcal{N}$, then $U \cap V$ is open and normal, so it
+lies in $\mathcal{N}$, and it is an upper bound of $U$ and $V$ for the order $\le$. So $\mathcal{N}$ is
+directed; it is nonempty since $G \in \mathcal{N}$. For $U \in \mathcal{N}$ the subgroup $U$ is open
+in the compact group $G$, so it has finite index (<Ref id="01Q3" number />, part 3), and $G/U$ is a
+finite group. Let $V \subseteq U$. If $gV = g'V$ then $g^{-1}g' \in V \subseteq U$ and $gU = g'U$, so the map $gV \mapsto gU$ is well defined. It is a homomorphism, and for
+$W \subseteq V \subseteq U$ the composite $gW \mapsto gV \mapsto gU$ is the transition map from $G/W$ to $G/U$. So we have an inverse system of finite groups. Let $L$ be its limit.
+
+**Step 2: the map.** Write $\varphi(g) = (gU)_U$. The transition maps send $gV$ to $gU$, so this family is compatible. Hence $\varphi$ is a map into
+$L$, and it is a homomorphism. Each coordinate $g \mapsto gU$ is continuous into the discrete
+group $G/U$, because the preimage of any subset is a union of cosets of $U$, and these are open
+(<Ref id="01PP" number />, part 1). By the universal property (<Ref id="01Q2" number />,
+part 1) $\varphi$ is continuous.
+
+**Step 3: $\varphi$ is injective.** Let $g \ne e$. As $G$ is Hausdorff there is an open set $W \ni e$ with $g \notin W$.
+By hypothesis $W$ contains some $U \in \mathcal{N}$. So $g \notin U$, that is $gU \ne U$, and
+$\varphi(g) \ne \varphi(e)$. The kernel of $\varphi$ is trivial.
+
+**Step 4: $\varphi$ is surjective.** The image $\varphi(G)$ is compact (<Ref id="01PU" number />, part 4). It lies inside the
+Hausdorff space $L$, so it is closed (<Ref id="01PU" number />, part 3). By part 5 of <Ref id="01Q2" number />, the sets $\lbrace x \in L : x_U = a\rbrace$ with $U \in \mathcal{N}$ and $a \in G/U$ form a
+basis of the topology of $L$. Each $a$ has the form $gU$, so this basic set contains $\varphi(g)$. Hence every
+nonempty open subset of $L$ meets $\varphi(G)$. The complement of $\varphi(G)$ is open and does not meet $\varphi(G)$, so it is empty, and $\varphi(G) = L$.
+
+**Step 5: conclusion.** Now $\varphi$ is a continuous bijection from a compact space to a Hausdorff space, so it is
+a homeomorphism (<Ref id="01PU" number />, part 5), and it is a group isomorphism. The last
+sentence of the theorem combines this with parts 1 and 2 of <Ref id="01XR" number />.
+</Proof>
+
+Each of the three hypotheses is needed.
+
+- *Compact.* Give $\mathbb{Z}$ the topology in which the subgroups $n\mathbb{Z}$ with $n \ge 1$ are the basic neighbourhoods of $0$. It is Hausdorff, and its open subgroups form a basis
+  of neighbourhoods of $0$ by construction, but the limit of its finite quotients is $\hat{\mathbb{Z}}$, which is larger. The family $z$ of the opening is one
+  of the elements that are missing. Exercise 3 works this out.
+- *Hausdorff.* Take a group with two elements in which only the empty set and the whole group are open. It is compact, and its only open subgroup, the whole group, is a basis of neighbourhoods of $e$. The
+  limit is the trivial group, and the map is not injective.
+- *Enough open normal subgroups.* The circle $\mathbb{R}/\mathbb{Z}$ is compact and Hausdorff, but it has only one open subgroup, itself. Again the limit is trivial.
+
+<Aside kind="note">
+A stronger converse is true: every compact, Hausdorff, totally disconnected topological group is
+profinite. Its proof needs a further fact about compact totally disconnected spaces (that their
+clopen sets form a basis of the topology), and this book never uses it, so we leave it aside; see
+Ribes-Zalesskii, Ch. 2.
+</Aside>
+
+## Closed subgroups
+
+Each open normal subgroup $U$ of a profinite group $G$ gives a finite quotient $G/U$. When we speak of the finite quotients of $G$, we mean these. We now turn to subgroups $H$ that may have infinite index. Which subgroups can the finite quotients describe? For an open
+normal subgroup $U$, the image of $H$ in $G/U$ consists of the cosets $hU$ with $h \in H$, and the elements of $G$ whose coset lies in this image are those of
+$$
+HU = \lbrace hu : h \in H,\ u \in U\rbrace .
+$$
+So the intersection of all the sets $HU$ is the set of those elements that cannot be told apart from $H$ in any finite quotient. The next theorem says that this is exactly
+the closure of $H$.
+
+For an example take $H = \iota(\mathbb{Z})$ in $\hat{\mathbb{Z}}$, where $\iota$ sends an integer $a$ to the family $(a \bmod n)_n$. Let $U$ be the kernel of $\hat{\mathbb{Z}} \to \mathbb{Z}/n$. Every residue modulo $n$ is the
+residue of an integer, so the image of $H$ in $\hat{\mathbb{Z}}/U = \mathbb{Z}/n$ is everything, and $H + U = \hat{\mathbb{Z}}$. This holds for every $n$. No finite quotient distinguishes
+$\iota(\mathbb{Z})$ from $\hat{\mathbb{Z}}$, and correspondingly $\iota(\mathbb{Z})$ is dense in $\hat{\mathbb{Z}}$. But it is not all of $\hat{\mathbb{Z}}$, since it does not contain $z$.
+
+<Theorem id="01XT" name="Closed subgroups">
+Let $G$ be a profinite group, $\mathcal{N}$ its set of open normal subgroups, and $H$ a subgroup of
+$G$. Then
+$$
+\overline{H} = \bigcap_{U \in \mathcal{N}} HU,
+$$
+and each $HU$ is an open subgroup. Consequently $H$ is closed if and only if it is an intersection of
+open subgroups.
+</Theorem>
+
+<Proof>
+**The sets $HU$.** Let $U \in \mathcal{N}$. Because $U$ is normal, $hU = Uh$ for every $h$, so $HU = UH$. Hence
+$(HU)(HU) = H(UH)U = H(HU)U = HU$ and $(HU)^{-1} = U^{-1}H^{-1} = UH = HU$, so $HU$ is a subgroup. It is open,
+being the union of the open cosets $hU$ with $h \in H$.
+
+**The closure lies in the intersection.** An open subgroup is closed (<Ref id="01PP" number />,
+part 4). So $\bigcap_U HU$ is a closed set containing $H$, and it contains $\overline{H}$.
+
+**The intersection lies in the closure.** Let $g \notin \overline{H}$. We look for a $U$ with $g \notin HU$. The set $G \setminus \overline{H}$ is
+open and contains $g$, so $g^{-1}(G \setminus \overline{H})$ is a neighbourhood of $e$, and by part 2 of
+<Ref id="01XR" number /> it contains some $U \in \mathcal{N}$. Thus $gU$ does not meet $H$. If $g$
+were in $HU$, say $g = hu$, then $h = gu^{-1}$ would lie in $gU \cap H$, which is impossible. So
+$g \notin HU$.
+
+**The last sentence.** If $H$ is closed, then $H = \overline{H}$ is the intersection of the open
+subgroups $HU$. Conversely, open subgroups are closed, so an intersection of them is closed.
+</Proof>
+
+So a closed subgroup is known once its images in all finite quotients are known. When we come to Galois groups, an open subgroup will belong to a finite extension, and an intersection of open subgroups
+to the field that these finite extensions generate together. That is how closed subgroups will come to correspond to fields.
+
+## Subgroups, quotients and products
+
+New profinite groups can be made from old ones, provided that the subgroups involved are closed.
+
+<Theorem id="01XU" name="Subgroups, quotients and products">
+1. A closed subgroup of a profinite group, with the subspace topology, is profinite.
+2. If $N$ is a closed normal subgroup of a profinite group $G$, then $G/N$, with the quotient
+   topology, is profinite.
+3. A product $\prod_{j \in J} G_j$ of profinite groups, with the product topology, is profinite.
+</Theorem>
+
+<Proof>
+In each part we check the hypotheses of <Ref id="01XS" number />: the group is a topological group, it is compact and Hausdorff, and every neighbourhood of $e$ contains an open normal subgroup.
+
+**Part 1.** Let $H \subseteq G$ be a closed subgroup. It is a topological group (<Ref id="01PP" number />, part 6). It is compact, as a closed subset of a compact space (<Ref id="01PU" number />,
+part 2), and Hausdorff, as a subspace of a Hausdorff space. A neighbourhood of $e$ in $H$ contains a
+set $W \cap H$ with $W$ open in $G$ and $e \in W$. By part 2 of <Ref id="01XR" number />, $W$ contains an open normal
+subgroup $U$ of $G$, and then $U \cap H$ is an open normal subgroup of $H$ inside $W \cap H$.
+
+**Part 2.** Let $q \colon G \to G/N$ be the quotient map. Since $N$ is normal, $G/N$ is a topological group
+and $q$ is a continuous open homomorphism; since $N$ is closed, $G/N$ is Hausdorff
+(<Ref id="01PQ" number />, parts 2 and 3). It is compact as the continuous image of $G$ (<Ref id="01PU" number />, part 4). If $W$
+is an open neighbourhood of $e$ in $G/N$, then $q^{-1}(W)$ is an open neighbourhood of $e$ in $G$, so
+it contains an open normal subgroup $U$. Then $q(U)$ is open because $q$ is open, it is normal because $q$
+is surjective, and it is contained in $W$.
+
+**Part 3.** The product is a topological group (<Ref id="01PP" number />, part 6). It is compact by Tychonoff's
+theorem (<Ref id="01PY" number />) and Hausdorff by part 3 of <Ref id="01PN" number />. A
+neighbourhood of $e$ contains a box $\prod_j W_j$ with $W_j$ an open neighbourhood of $e$ in $G_j$
+and $W_j = G_j$ for $j$ outside a finite set $S$. For $j \in S$ choose an open normal subgroup
+$U_j \subseteq W_j$ (<Ref id="01XR" number />, part 2), and put $U_j = G_j$ for $j \notin S$. Then $\prod_j U_j$ is a
+box, hence open. It is a normal subgroup, and it lies inside $\prod_j W_j$.
+</Proof>
+
+The word *closed* in parts 1 and 2 is necessary. The subgroup $\iota(\mathbb{Z})$ of $\hat{\mathbb{Z}}$ is dense and not everything, so it is not closed. With its subspace topology it is not compact, because a compact subset
+of a Hausdorff space is closed, and so it is not profinite. The quotient $\hat{\mathbb{Z}}/\iota(\mathbb{Z})$ is not profinite either: it is not Hausdorff, by part 2 of <Ref id="01PQ" number />.
+
+## Continuous homomorphisms
+
+The homomorphisms between profinite groups that we meet later, such as restriction maps between
+Galois groups, are continuous. Continuity says that elements which agree in a large finite quotient of the first group have images which are close to each other in the second. The next
+theorem says that it is enough to test open normal subgroups, and that the image of a continuous
+homomorphism is again a group of the same kind.
+
+<Theorem id="01XV" name="Continuous homomorphisms">
+Let $G$ and $G'$ be profinite groups and $f \colon G \to G'$ a group homomorphism.
+
+1. $f$ is continuous if and only if $f^{-1}(U')$ is open for every open normal subgroup $U'$ of
+   $G'$. If $G'$ is finite with the discrete topology, $f$ is continuous if and only if
+   $\ker f$ is open.
+2. If $f$ is continuous, then $f(G)$ is a closed subgroup of $G'$, and if moreover $f$ is
+   bijective, it is an isomorphism of topological groups.
+</Theorem>
+
+<Proof>
+**Part 1.** If $f$ is continuous, the preimage of the open set $U'$ is open. Conversely,
+suppose every $f^{-1}(U')$ is open. By part 3 of <Ref id="01PP" number />, it suffices to show that
+$f$ is continuous at $e$. A neighbourhood $W'$ of $e$ in $G'$ contains an open normal subgroup $U'$
+(<Ref id="01XR" number />, part 2), and $f^{-1}(U')$ is a neighbourhood of $e$ that $f$ maps into $W'$.
+
+If $G'$ is finite and discrete, then $\lbrace e\rbrace$ is an open normal subgroup, so continuity forces
+$\ker f = f^{-1}(\lbrace e\rbrace)$ to be open. Conversely, if $\ker f$ is open, then every
+$f^{-1}(U')$ is a union of cosets of $\ker f$, hence open, and the first claim applies.
+
+**Part 2.** The image $f(G)$ is compact, so it is closed in the Hausdorff space $G'$
+(<Ref id="01PU" number />, parts 3 and 4), and it is a subgroup. If $f$ is bijective, it is a
+continuous bijection from a compact space to a Hausdorff space, hence a homeomorphism
+(<Ref id="01PU" number />, part 5).
+</Proof>
+
+By part 2, a bijective continuous homomorphism of profinite groups has a continuous inverse automatically. We use this
+below for the units of $\mathbb{Z}_p$, and again for Galois groups, to avoid checking the inverse by hand. For groups that are not compact it is false. The identity map from the discrete group $\mathbb{R}$ to $\mathbb{R}$ with its usual topology is a continuous bijective homomorphism, and its inverse
+is not continuous.
+
+Continuity is a real restriction. In Example 4 we shall find a homomorphism from a profinite group onto a group with two elements whose kernel is not open, and by part 1 such a homomorphism is not continuous.
+
+## The profinite integers
+
+Let us return to the element $z$ of $\hat{\mathbb{Z}}$. We described it one prime at a time: it is $1$ modulo the powers of $2$, and $0$ modulo the powers of
+every other prime. Every element of $\hat{\mathbb{Z}}$ can be described in this way. A residue modulo $n$
+is the same as a list of residues modulo the prime powers dividing $n$, by the Chinese remainder
+theorem. So a compatible family of residues modulo all $n$ should be the same as one compatible
+family modulo the powers of $p$ for each prime $p$, that is, one element of $\mathbb{Z}_p$ for each $p$. There are no conditions linking different primes.
+
+First we need the Chinese remainder theorem for several factors. For a positive integer $n$ write
+$n = \prod_{p \mid n} p^{e_p}$ for its factorisation into primes.
+
+<Theorem id="01XX" name="Chinese remainder theorem for several primes" label="Lemma">
+Let $n \ge 1$ with factorisation $n = \prod_{p \mid n} p^{e_p}$. The map
+$\mathbb{Z}/n \to \prod_{p \mid n} \mathbb{Z}/p^{e_p}$, $x \bmod n \mapsto (x \bmod p^{e_p})_{p \mid n}$,
+is a ring isomorphism.
+</Theorem>
+
+<Proof>
+The map is well defined since each $p^{e_p}$ divides $n$, and it respects sums, products and $1$ since
+reduction does. We show that it is bijective by induction on the number $r$ of primes dividing $n$.
+For $r = 0$ we have $n = 1$, and both sides are the ring with one element. For $r = 1$ the map is the identity. For $r \ge 2$
+choose a prime $q \mid n$ and write $n = q^{e_q} m$, so that $\gcd(q^{e_q}, m) = 1$. By
+part 2 of <Ref id="01AS" number />, $x \bmod n \mapsto (x \bmod q^{e_q}, x \bmod m)$ is
+bijective, and by induction $x \bmod m \mapsto (x \bmod p^{e_p})_{p \mid m}$ is bijective. Composing the two
+gives the claim.
+</Proof>
+
+<Theorem id="01XW" name="The profinite integers">
+The map $\Phi \colon \hat{\mathbb{Z}} \to \prod_{p} \mathbb{Z}_p$, over all primes $p$, defined by
+$$
+\Phi(x) = \big( (x_{p^k})_{k \ge 1} \big)_{p},
+$$
+is an isomorphism of rings and a homeomorphism. Its inverse sends $(y_p)_p$ to the family whose
+$n$-th coordinate is the unique $x_n \in \mathbb{Z}/n$ with image $y_{p, e_p}$ in
+$\mathbb{Z}/p^{e_p}$ for every prime $p \mid n$, where $y_p = (y_{p,k})_{k \ge 1}$.
+</Theorem>
+
+The map $\Phi$ keeps the coordinates of $x$ at prime powers and forgets the others. The proof shows that nothing is lost, because the lemma recovers each $x_n$ from the
+coordinates at the prime powers dividing $n$.
+
+<Proof>
+**Step 1: $\Phi$ is a well-defined ring homomorphism.** For a prime $p$ and $j \le k$ we have $p^j \mid p^k$, and the transition
+map of $\hat{\mathbb{Z}}$ from $\mathbb{Z}/p^k$ to $\mathbb{Z}/p^j$ is reduction. So
+$(x_{p^k})_{k \ge 1}$ is a compatible family, a point $\Phi_p(x)$ of $\mathbb{Z}_p$. The ring operations
+are coordinatewise on both sides, so $\Phi$ is a ring homomorphism.
+
+**Step 2: $\Phi$ is continuous.** The coordinates of $\Phi_p$ are the projections $x \mapsto x_{p^k}$, which are
+continuous. So $\Phi_p$ is continuous by the universal property of the limit
+(<Ref id="01Q2" number />, part 1), and $\Phi$ is continuous by that of the product
+(<Ref id="01PN" number />, part 2).
+
+**Step 3: $\Phi$ is injective.** Suppose $\Phi(x) = 0$, and let $n \ge 1$. For each prime $p \mid n$ the image of $x_n$
+in $\mathbb{Z}/p^{e_p}$ is $x_{p^{e_p}}$ by compatibility, and this is $0$. By <Ref id="01XX" number />, $x_n = 0$. So $x = 0$.
+
+**Step 4: $\Phi$ is surjective.** Let $(y_p)_p$ be given and define $x_n$ as in the statement; it exists and is unique by <Ref id="01XX" number />. We check that the $x_n$ are compatible. Let
+$m \mid n$, with $m = \prod p^{f_p}$ and $f_p \le e_p$. For $p \mid m$, the image of $x_n$ in
+$\mathbb{Z}/p^{f_p}$ is the reduction of $y_{p, e_p}$, which is $y_{p, f_p}$ because $y_p$ is
+compatible. So $x_n \bmod m$ has the property that defines $x_m$, and by uniqueness
+$x_n \bmod m = x_m$. Thus $x = (x_n)$ lies in $\hat{\mathbb{Z}}$. By construction $x_{p^k} = y_{p,k}$, so $\Phi(x) = (y_p)$. This also proves the description of the inverse.
+
+**Step 5: $\Phi$ is a homeomorphism.** The space $\hat{\mathbb{Z}}$ is compact, and the product of the Hausdorff spaces $\mathbb{Z}_p$ is
+Hausdorff (<Ref id="01PN" number />, part 3). So the continuous bijection $\Phi$ is a homeomorphism (<Ref id="01PU" number />,
+part 5).
+</Proof>
+
+The theorem now gives a clean proof that the family $z$ of the opening exists. It is the element with $\Phi(z) = (1, 0, 0, 0, \dots)$, where the first coordinate belongs to the prime $2$. More generally we may
+prescribe an element of $\mathbb{Z}_p$ for each prime $p$ independently, and exactly one element of $\hat{\mathbb{Z}}$ has these coordinates. To use the
+theorem in practice, we answer a question in each $\mathbb{Z}_p$ separately.
+
+## The units of the p-adic integers
+
+The group that matters most to us after $\hat{\mathbb{Z}}$ is the group of units of $\mathbb{Z}_p$. It will be the Galois group of the field generated by all roots of unity of $p$-power order. We
+begin with a general remark on units, which applies to $\hat{\mathbb{Z}}$ as well.
+
+<Theorem id="1UWD" name="Units of an inverse limit of finite rings" label="Lemma">
+Let $A = \varprojlim A_i$ be the inverse limit of an inverse system of finite discrete commutative rings and ring homomorphisms $\varphi_{ij}$ over a directed set.
+
+1. An element $x = (x_i)$ of $A$ is a unit of $A$ if and only if $x_i$ is a unit of $A_i$ for every $i$.
+2. The transition maps restrict to homomorphisms $A_j^\times \to A_i^\times$, and $A^\times = \varprojlim A_i^\times$ inside $\prod_i A_i$. With the subspace topology from $A$, the group
+   $A^\times$ is profinite.
+</Theorem>
+
+<Proof>
+**Part 1.** If $xy = 1$ in $A$, then $x_iy_i = 1$ for every $i$. Conversely, let every $x_i$ be a unit. For $i \le j$ the ring homomorphism $\varphi_{ij}$ sends $x_jx_j^{-1} = 1$ to
+$x_i\,\varphi_{ij}(x_j^{-1}) = 1$, so $\varphi_{ij}(x_j^{-1}) = x_i^{-1}$, because an element of a ring has at most one inverse. So the inverses form a compatible family, and this family is an inverse of $x$ in $A$.
+
+**Part 2.** We have just seen that $\varphi_{ij}$ maps units to units. A compatible family of units is an element of $A$ all of whose coordinates are units, and by part 1
+these elements are the units of $A$. So $A^\times$ and $\varprojlim A_i^\times$ are the same subgroup. The limit $\varprojlim A_i^\times$ carries the subspace topology from $\prod_i A_i^\times$, and this product carries
+the subspace topology from $\prod_i A_i$ (<Ref id="01PN" number />, part 4). So the topology of the limit is the subspace topology from $\prod_i A_i$, and hence from $A$. The groups $A_i^\times$ are finite, so the limit is profinite.
+</Proof>
+
+<Definition id="01XQ" name="The units of the p-adic integers">
+Let $p$ be a prime. The group $\mathbb{Z}_p^\times$ is the group of units of the ring $\mathbb{Z}_p$,
+with the subspace topology from $\mathbb{Z}_p$. Inside it we single out
+$$
+1 + p\mathbb{Z}_p = \lbrace x \in \mathbb{Z}_p : x_1 = 1 \rbrace
+\quad\text{and}\quad
+\mu_{p-1}(\mathbb{Z}_p) = \lbrace x \in \mathbb{Z}_p : x^{p-1} = 1 \rbrace,
+$$
+where $x_1 \in \mathbb{Z}/p$ is the first coordinate of $x = (x_n)_{n \ge 1}$.
+</Definition>
+
+By the lemma, $\mathbb{Z}_p^\times = \varprojlim_n (\mathbb{Z}/p^n)^\times$ is a profinite group. Its elements are recognised by their first coordinate. The class $x_n$ is a unit of $\mathbb{Z}/p^n$ exactly when it is not divisible by $p$, that is, when its reduction $x_1$ modulo $p$ is
+not $0$. So $\mathbb{Z}_p^\times = \lbrace x \in \mathbb{Z}_p : x_1 \ne 0\rbrace$. This contains the set $1 + p\mathbb{Z}_p$. The notation for that set is justified by Exercise 1: the families with $x_1 = 0$ are exactly the multiples
+$py$ with $y \in \mathbb{Z}_p$. Both sets in the definition are subgroups of $\mathbb{Z}_p^\times$, as kernels of the homomorphisms $x \mapsto x_1$ from $\mathbb{Z}_p^\times$ to $(\mathbb{Z}/p)^\times$ and $x \mapsto x^{p-1}$ from $\mathbb{Z}_p^\times$ to itself.
+
+A unit $x$ has two features: its residue $x_1$ modulo $p$, for which there are $p - 1$ possibilities, and the finer information modulo higher powers of $p$. We would like to separate the two, by writing $x$ as a standard unit with the
+residue $x_1$ times a unit with residue $1$. For this we need a standard choice of a unit with a given residue. The roots of unity in $\mathbb{Z}_p$ provide one.
+
+<Theorem id="1UWE" name="Structure of the units of the p-adic integers">
+Let $p$ be a prime.
+
+1. Multiplication $(t, u) \mapsto tu$ is an isomorphism of topological groups
+   $$
+   \mu_{p-1}(\mathbb{Z}_p) \times (1 + p\mathbb{Z}_p) \longrightarrow \mathbb{Z}_p^\times .
+   $$
+2. The map $x \mapsto x_1$ restricts to an isomorphism $\mu_{p-1}(\mathbb{Z}_p) \to (\mathbb{Z}/p)^\times$. For an integer $a$ not divisible by $p$, the element of $\mu_{p-1}(\mathbb{Z}_p)$ that reduces to $a$ modulo $p$ has
+   $n$-th coordinate $a^{p^{n-1}} \bmod p^n$.
+</Theorem>
+
+The idea is to separate the two factors at each finite level. The group $(\mathbb{Z}/p^n)^\times$ has order $(p-1)p^{n-1}$. Raising to the power $p^{n-1}$ sends every element of $p$-power order to $1$, and, by Fermat's little theorem, it does not change the residue modulo $p$. So the power $x^{p^{n-1}}$ keeps the residue of $x$ and nothing else.
+
+<Proof>
+Write $G_n = (\mathbb{Z}/p^n)^\times$, and let
+$$
+T_n = \lbrace t \in G_n : t^{p-1} = 1\rbrace, \qquad U_n = \lbrace u \in G_n : u \equiv 1 \pmod p\rbrace .
+$$
+Both are subgroups of $G_n$. The group $G_n$ has order $\varphi(p^n) = (p - 1)p^{n-1}$ (<Ref id="018C" number />), and $U_n$ has the $p^{n-1}$ elements $1 + pk$ with $0 \le k \lt p^{n-1}$.
+
+**Step 1: every $x \in G_n$ is a product of an element of $T_n$ and one of $U_n$.** Put
+$$
+t = x^{p^{n-1}}, \qquad u = x^{1 - p^{n-1}}, \qquad\text{so that } x = tu.
+$$
+By Euler's theorem (<Ref id="0189" number />), $t^{p-1} = x^{(p-1)p^{n-1}} = 1$, so $t \in T_n$. By Fermat's
+little theorem (<Ref id="018A" number />) applied $n - 1$ times, $x^{p^{n-1}} \equiv x \pmod p$. So $u \equiv 1 \pmod p$ and
+$u \in U_n$.
+
+**Step 2: $T_n \cap U_n = \lbrace 1\rbrace$.** The order of an element of $T_n$ divides $p - 1$, and the order of an element of $U_n$ divides $p^{n-1}$ by Lagrange's theorem (<Ref id="018Q" number />, part 1). These numbers are coprime, so an
+element of both groups has order $1$. It follows that the factorisation $x = tu$ is unique: if $tu = t'u'$, then $t'^{-1}t = u'u^{-1}$ lies in both groups and is $1$. It also follows that reduction $T_n \to G_1$ is injective, since its kernel is $T_n \cap U_n$.
+
+**Step 3: passing to the limit.** Reduction maps $T_{n+1}$ into $T_n$ and $U_{n+1}$ into $U_n$. Let $x \in \mathbb{Z}_p^\times$ and write $x_n = t_nu_n$ as in Step 1. Reducing $x_{n+1} = t_{n+1}u_{n+1}$ modulo $p^n$ gives a factorisation of $x_n$ of the same kind,
+so by uniqueness $t_{n+1}$ reduces to $t_n$ and $u_{n+1}$ to $u_n$. Hence $t = (t_n)$ and $u = (u_n)$ are elements of $\mathbb{Z}_p$. We have $t^{p-1} = 1$ and $u_1 = 1$ and $x = tu$. So multiplication
+$\mu_{p-1}(\mathbb{Z}_p) \times (1 + p\mathbb{Z}_p) \to \mathbb{Z}_p^\times$ is surjective. It is a homomorphism since the groups are abelian. If $tu = 1$, then in every coordinate $t_n = u_n^{-1}$ lies in $T_n \cap U_n$, so $t = u = 1$. So it is bijective.
+
+**Step 4: the topology.** The subgroup $\mu_{p-1}(\mathbb{Z}_p)$ is closed, as the set where the two continuous maps $x \mapsto x^{p-1}$ and $x \mapsto 1$ agree (<Ref id="01PE" number />), and $1 + p\mathbb{Z}_p$ is closed, as the preimage of a point under the continuous
+map $x \mapsto x_1$ to a discrete space. So both are profinite, and so is their product (<Ref id="01XU" number />). Multiplication is a continuous bijective homomorphism of profinite groups, so it is an isomorphism of topological groups by part 2 of <Ref id="01XV" number />. This proves part 1 of the theorem.
+
+**Step 5: the roots of unity.** The map $\mu_{p-1}(\mathbb{Z}_p) \to (\mathbb{Z}/p)^\times$, $x \mapsto x_1$, is a homomorphism with kernel $\mu_{p-1}(\mathbb{Z}_p) \cap (1 + p\mathbb{Z}_p) = \lbrace 1\rbrace$, so it is injective. Let $a$ be an integer with $p \nmid a$, and put
+$t_n = a^{p^{n-1}} \bmod p^n$. By Step 1, $t_n$ lies in $T_n$ and is congruent to $a$ modulo $p$. The reduction of $t_{n+1}$ modulo $p^n$ also lies in $T_n$ and is congruent to $a$ modulo $p$. By Step 2 the two are equal. So $(t_n)$ is a compatible family. It lies in $\mu_{p-1}(\mathbb{Z}_p)$ and maps to the class of $a$, which
+proves surjectivity and the formula.
+</Proof>
+
+<Diagram name="00OH-units-mod-25" alt="A table with four rows and five columns containing the twenty units modulo 25. The first row, marked U2, is 1, 6, 11, 16, 21. The first column, marked T2, is 1, 7, 18, 24. The second row is 7, 17, 2, 12, 22; the third 18, 8, 23, 13, 3; the fourth 24, 19, 14, 9, 4. The rows are labelled residue 1, 2, 3 and 4 modulo 5.">
+The case $p = 5$, $n = 2$. Each entry is the product, modulo $25$, of the first entry of its row and the first entry of its column. Every unit modulo $25$ occurs once. The first row is $U_2$. The first column is $T_2$, the fourth roots of unity modulo $25$, one in each residue class modulo $5$.
+</Diagram>
+
+For example, $13$ stands in the row of $18$ and the column of $16$. The proof finds this without the table: $13^5 \equiv 18 \pmod{25}$, and $18 \cdot 16 = 288 \equiv 13 \pmod{25}$.
+
+For $p = 2$ the first factor is trivial, and the theorem says only that $\mathbb{Z}_2^\times = 1 + 2\mathbb{Z}_2$. Indeed the only nonzero residue modulo $2$ is $1$.
+
+## Examples
+
+**Example 1: finite groups.** A finite group $F$ with the discrete topology is profinite, and its open
+normal subgroups are all its normal subgroups. With any other topology a finite group is not
+profinite. Indeed, a profinite group is Hausdorff, so its points are closed. In a finite Hausdorff space every subset is a finite union of points, hence closed, and so every subset is
+open.
+
+**Example 2: $\mathbb{Z}$ inside $\hat{\mathbb{Z}}$.** The map $\iota \colon \mathbb{Z} \to \hat{\mathbb{Z}}$,
+$a \mapsto (a \bmod n)_n$, is an injective ring homomorphism with dense image (<Ref id="00NM" />,
+Example 5). It is not surjective, because the element $z$ of the opening is not in the image. We repeat the argument in terms of <Ref id="01XW" number />. By definition $\Phi(z)$ is $1$ in the coordinate $\mathbb{Z}_2$ and $0$ in every other coordinate. Suppose
+$z = \iota(a)$ for an integer $a$. The $\mathbb{Z}_3$-coordinate of $\Phi(\iota(a))$ is
+$(a \bmod 3^k)_k$. It is $0$, so $3^k \mid a$ for every $k$, and $a = 0$. But the
+$\mathbb{Z}_2$-coordinate is $(a \bmod 2^k)_k$. It is $1$, so $a$ is odd. This contradiction shows
+$z \notin \iota(\mathbb{Z})$.
+
+The same element shows that $\hat{\mathbb{Z}}$, unlike $\mathbb{Z}$, has zero divisors. We have
+$z \ne 0$ and $1 - z \ne 0$, but $z(1 - z) = 0$, since $\Phi(z(1 - z))$ is $1 \cdot 0$ or $0 \cdot 1$ in
+every coordinate. Modulo $12$ this says that $9 \cdot (1 - 9) = -72$ is divisible by $12$.
+
+**Example 3: a fourth root of unity in $\mathbb{Z}_5$.** By the theorem on the structure of the units, $\mathbb{Z}_5$ contains exactly four fourth roots of unity, one for each nonzero residue modulo $5$. The one that reduces to $2$ is
+$$
+\omega = (2,\ 2^5 \bmod 25,\ 2^{25} \bmod 125,\ 2^{125} \bmod 625,\ \dots) = (2,\ 7,\ 57,\ 182,\ \dots) .
+$$
+These are the numbers that we found in <Ref id="00NM" /> by solving $x^2 \equiv -1$ modulo higher and higher powers of $5$. The theorem explains why the two computations agree. The residue $2$ has order $4$ in $(\mathbb{Z}/5)^\times$, since $2^2 = 4 \equiv -1$. So
+$\omega$ has order $4$, and $\omega^2$ has order $2$. The element $-1$ also has order $2$ in $\mu_4(\mathbb{Z}_5)$. This group is isomorphic to the cyclic group $(\mathbb{Z}/5)^\times$ of order $4$, which has only one
+element of order $2$, so $\omega^2 = -1$. The other two roots are $-\omega$, which reduces to $3$, and $1$; the four roots modulo $25$ are $1$, $7$, $18 = -7$ and $24 = -1$, the first column of the figure.
+
+**Example 4: a subgroup of index $2$ that is not open.** Let $P = \prod_{n \in \mathbb{N}} \mathbb{Z}/2$,
+a profinite group by part 3 of <Ref id="01XU" number />. In a profinite group every open subgroup has finite index.
+We now show that the converse fails. Finding a subgroup of index $2$ in $P$ is not hard: the sequences with $x_0 = 0$ form one. But this subgroup is open, and so is any other that is described by finitely many coordinates. We need one that depends on infinitely many coordinates at once.
+
+The group $P$ is a vector
+space over $\mathbb{F}_2$ (<Ref id="00N0" />), and its subgroups are exactly its subspaces, since
+multiplication by $0$ or $1$ is expressed by addition. Let $D \subseteq P$ be the subspace of
+sequences with only finitely many nonzero terms, and let $v = (1, 1, 1, \dots) \notin D$. The plan is to find a subspace of index $2$ that contains $D$ and not $v$.
+
+*The subspace $D$ is dense.* A nonempty open set of $P$ contains a set
+$\lbrace x : x_{n_1} = a_1, \dots, x_{n_r} = a_r\rbrace$ (a box, each factor being discrete), and the
+sequence with these entries and $0$ elsewhere lies in $D$.
+
+*Construction of the subgroup.* Let $\mathcal{S}$ be the set of subspaces $W$ of $P$ with $D \subseteq W$ and $v \notin W$, ordered by
+inclusion. It contains $D$. The union of a nonempty chain in $\mathcal{S}$ is a subspace, since any
+two of its elements lie in a common member of the chain, and it contains $D$ and not $v$. By Zorn's
+lemma (<Ref id="01PW" number />) there is a maximal $W \in \mathcal{S}$. Let $x \in P \setminus W$. Then
+$W + \mathbb{F}_2x = W \cup (x + W)$ is a subspace strictly larger than $W$ and containing $D$, so by
+maximality it contains $v$. As $v \notin W$, we get $v \in x + W$, that is $x \in v + W$. Hence
+$P = W \cup (v + W)$, and $W$ has index $2$.
+
+*It is not open.* If $W$ were closed, it would contain the closure of $D$, which is $P$; but $v \notin W$. So $W$ is not
+closed, and therefore not open (<Ref id="01XR" number />, part 3).
+
+The finite quotients of $P$ do not notice that $W$ is smaller than $P$. For every open normal subgroup $U$ we have $WU = P$, because $\overline{W} = P$ and <Ref id="01XT" number /> says that $\overline{W}$ is the intersection of the sets $WU$. The proof
+also gives no description of $W$: Zorn's
+lemma provides it without saying what it is.
+
+The homomorphism $P \to P/W \cong \mathbb{Z}/2$ has kernel $W$, which is not open. By part 1 of <Ref id="01XV" number />, it is a homomorphism between profinite groups that is not continuous.
+
+## Exercises
+
+<Exercise id="0349" difficulty="1">
+Let $p$ be a prime and $n \ge 1$. Show that the kernel of the projection
+$\operatorname{pr}_n \colon \mathbb{Z}_p \to \mathbb{Z}/p^n$ is $p^n\mathbb{Z}_p$, so that
+$\mathbb{Z}_p/p^n\mathbb{Z}_p \cong \mathbb{Z}/p^n$. Deduce that $\mathbb{Z}_p$ is torsion-free:
+if $m \ge 1$ and $mx = 0$, then $x = 0$.
+
+<Solution>
+If $x = p^ny$, then $x_n = p^ny_n = 0$ in $\mathbb{Z}/p^n$. Conversely, let $x_n = 0$. For $k \ge 1$
+the class $x_{n+k}$ reduces to $x_n = 0$ modulo $p^n$, so it is represented by $p^nb_k$ for an integer
+$b_k$, well defined modulo $p^k$. Put $y_k = b_k \bmod p^k$. If $j \le k$, then $p^nb_k \equiv p^nb_j$
+modulo $p^{n+j}$ by compatibility, so $b_k \equiv b_j \pmod{p^j}$, and $(y_k)$ is a compatible family
+$y \in \mathbb{Z}_p$. Its $k$-th coordinate satisfies $p^ny_k = p^nb_k \bmod p^k$, and
+$p^nb_k \equiv x_{n+k} \equiv x_k \pmod{p^k}$. So $p^ny = x$. Since $\operatorname{pr}_n$ is
+surjective (<Ref id="00NM" />, Example 5), the first isomorphism theorem (<Ref id="0190" number />) gives
+$\mathbb{Z}_p/p^n\mathbb{Z}_p \cong \mathbb{Z}/p^n$.
+
+For torsion, write $m = p^am'$ with $p \nmid m'$. The integer $m'$ is a unit in every $\mathbb{Z}/p^n$,
+so $\iota(m')$ is a unit of $\mathbb{Z}_p$ by the lemma on units of an inverse limit. From $mx = 0$ we get $p^ax = 0$. Then for every
+$n$, the coordinate $p^ax_{n+a}$ is $0$ in $\mathbb{Z}/p^{n+a}$, so $x_{n+a} \equiv 0 \pmod{p^n}$, and
+$x_n = 0$. So $x = 0$.
+</Solution>
+</Exercise>
+
+<Exercise id="034A" difficulty="2">
+Let $n \ge 1$. Show that $n\hat{\mathbb{Z}}$ is the kernel of the projection $\hat{\mathbb{Z}} \to \mathbb{Z}/n$,
+hence an open subgroup of index $n$. Deduce that every subgroup of finite index in $\hat{\mathbb{Z}}$
+equals $n\hat{\mathbb{Z}}$ for some $n$, and in particular is open. (Compare Example 4, where a
+product of copies of $\mathbb{Z}/2$ has subgroups of finite index that are not open.)
+
+<Solution>
+If $x = ny$ then $x_n = ny_n = 0$. Conversely, suppose $x_n = 0$. For $m \ge 1$ the class $x_{nm}$
+reduces to $x_n = 0$ modulo $n$, so it is represented by $nb_m$ with $b_m \in \mathbb{Z}$ well defined
+modulo $m$. Put $y_m = b_m \bmod m$. For $m \mid m'$ compatibility gives $nb_{m'} \equiv nb_m
+\pmod{nm}$, so $b_{m'} \equiv b_m \pmod m$, and $y = (y_m)$ lies in $\hat{\mathbb{Z}}$. Its multiple
+$ny$ has $m$-th coordinate $nb_m \bmod m$, and $nb_m \equiv x_{nm} \equiv x_m \pmod m$, so $ny = x$.
+
+The kernel of a projection is open (<Ref id="01Q3" number />, part 2), and the projection
+$\hat{\mathbb{Z}} \to \mathbb{Z}/n$ is surjective, since $\iota(a)$ maps to $a \bmod n$. So
+$\hat{\mathbb{Z}}/n\hat{\mathbb{Z}} \cong \mathbb{Z}/n$ and the index is $n$.
+
+Now let $H$ have finite index $n$. The quotient $\hat{\mathbb{Z}}/H$ is an abelian group of order $n$,
+so by Lagrange's theorem (<Ref id="018Q" number />, part 1) every element has order dividing $n$, and $nx \in H$ for
+every $x$. Thus $n\hat{\mathbb{Z}} \subseteq H$. Both have index $n$, so $H/n\hat{\mathbb{Z}}$ is a
+subgroup of index $n$ in the group $\hat{\mathbb{Z}}/n\hat{\mathbb{Z}}$ of order $n$; it is trivial,
+and $H = n\hat{\mathbb{Z}}$.
+</Solution>
+</Exercise>
+
+<Exercise id="034B" difficulty="1">
+(a) Show that $\mathbb{Z}$ with the discrete topology is not a profinite group.
+(b) Give $\mathbb{Z}$ the profinite topology of <Ref id="00NL" />, Example 5, in which the subgroups
+$n\mathbb{Z}$, $n \ge 1$, are open. Show that $\mathbb{Z}$ is then a Hausdorff topological group
+whose open normal subgroups form a basis of neighbourhoods of $0$, but that it is still not
+profinite. Which hypothesis of <Ref id="01XS" number /> fails?
+
+<Solution>
+(a) A profinite group is compact (<Ref id="01XR" number />). The one-point sets form an open cover of discrete
+$\mathbb{Z}$ with no finite subcover, so it is not compact.
+
+(b) By <Ref id="01PR" number />, $\mathbb{Z}$ is a Hausdorff topological group in which the
+cosets of the subgroups $n\mathbb{Z}$ form a basis, so every neighbourhood of $0$ contains some
+$n\mathbb{Z}$, which is open and normal. The hypothesis that fails is compactness. Suppose
+$\mathbb{Z}$ were compact. The map $\iota \colon \mathbb{Z} \to \hat{\mathbb{Z}}$ is continuous for this
+topology, because the preimage of the basic open set $\lbrace x : x_n = a \bmod n\rbrace$ is the coset
+$a + n\mathbb{Z}$. So $\iota(\mathbb{Z})$ would be compact, hence closed in the Hausdorff space
+$\hat{\mathbb{Z}}$. It is also dense (Example 2), so it would be all of $\hat{\mathbb{Z}}$, contradicting
+Example 2. So $\mathbb{Z}$ is not compact, and not profinite.
+</Solution>
+</Exercise>
+
+<Exercise id="034C" difficulty="3">
+Let $G$ be a profinite group and $g \in G$. Show that there is exactly one continuous homomorphism
+$f \colon \hat{\mathbb{Z}} \to G$ with $f(1) = g$. (So $f(\iota(a)) = g^a$, and $f$ extends
+$a \mapsto g^a$ from the dense subgroup $\mathbb{Z}$ to $\hat{\mathbb{Z}}$.)
+
+<Hint>
+
+For uniqueness, use density. For existence, use <Ref id="01XS" number />: it is enough to give compatible
+continuous homomorphisms $\hat{\mathbb{Z}} \to G/U$ for the open normal subgroups $U$.
+
+</Hint>
+
+<Solution>
+*Uniqueness.* Two continuous homomorphisms $f, f'$ with $f(1) = f'(1) = g$ agree on $\iota(a)$ for
+every $a \in \mathbb{Z}$, as both give $g^a$. The set where they agree is closed, as $G$ is Hausdorff
+(<Ref id="01PE" number />), and it contains the dense set $\iota(\mathbb{Z})$ (Example 2), so it is
+all of $\hat{\mathbb{Z}}$.
+
+*Existence.* For an open normal subgroup $U$ of $G$, the group $G/U$ is finite (<Ref id="01XS" number />), so $gU$
+has a finite order $d_U$. Define $f_U \colon \hat{\mathbb{Z}} \to G/U$ by $f_U(x) = g^{a}U$, where $a$ is
+any integer representing $x_{d_U} \in \mathbb{Z}/d_U$. This is well defined, since $g^{d_U} \in U$, and
+it is a homomorphism. Its kernel contains the kernel of the projection to $\mathbb{Z}/d_U$, which is
+open, so $f_U$ is continuous by <Ref id="01XV" number />, part 1 (a union of cosets of an open subgroup is open).
+
+If $V \subseteq U$, then $(gU)^{d_V} = g^{d_V}U = U$, since $g^{d_V} \in V$, so $d_U \mid d_V$. An
+integer representing $x_{d_V}$ also represents $x_{d_U}$, by compatibility, so $f_U(x)$ is the image of
+$f_V(x)$ under $G/V \to G/U$. By the universal property of the limit (<Ref id="01Q2" number />, part 1, and <Ref id="01Q3" number />, part 1) the
+$f_U$ define a continuous homomorphism $\hat{\mathbb{Z}} \to \varprojlim G/U$, and composing with the
+inverse of the isomorphism of <Ref id="01XS" number /> gives a continuous homomorphism $f \colon \hat{\mathbb{Z}} \to G$.
+For $x = 1$ we may take $a = 1$ in every coordinate, so $f(1)$ is the element whose image in every
+$G/U$ is $gU$, namely $g$.
+</Solution>
+</Exercise>
+
+<Exercise id="1UWF" difficulty="1">
+(a) Let $w \in \hat{\mathbb{Z}}$ be the element for which $\Phi(w)$ is $1$ in the coordinate $\mathbb{Z}_3$ and $0$ in every other coordinate. Find $w_{12}$, $w_{18}$ and $w_{45}$, and compute $zw$ for the element $z$ of the opening.
+
+(b) Write the class of $8$ in $(\mathbb{Z}/25)^\times$ as a product $tu$ with $t^4 = 1$ and $u \equiv 1 \pmod 5$, by the method of the proof and not by the figure.
+
+<Solution>
+(a) The residue $w_{12}$ is $1$ modulo $3$ and $0$ modulo $4$, so $w_{12} = 4$. The residue $w_{18}$ is $1$ modulo $9$ and even, so $w_{18} = 10$. The residue $w_{45}$ is $1$ modulo $9$ and $0$ modulo $5$, so $w_{45} = 10$. In every coordinate of $\Phi$ at least one of $\Phi(z)$ and $\Phi(w)$ is
+$0$, so $\Phi(zw) = 0$ and $zw = 0$. Modulo $12$ we can see this directly: $9 \cdot 4 = 36 \equiv 0$.
+
+(b) With $p = 5$ and $n = 2$ the proof gives $t = 8^5$ and $u = 8^{1 - 5} = 8^{-4}$. We have $8^2 = 64 \equiv 14$ and $8^4 \equiv 14^2 = 196 \equiv 21 \pmod{25}$, so $t = 8^4 \cdot 8 \equiv 168 \equiv 18$. Since $21 \cdot 6 = 126 \equiv 1$, we get $u = 6$. As a check, $18 \cdot 6 = 108 \equiv 8 \pmod{25}$.
+</Solution>
+</Exercise>
+
+<Exercise id="1UWG" difficulty="2">
+Let $G$ be an infinite profinite group. Show that $G$ is uncountable. Deduce that $\mathbb{Z}$ is not a profinite group for any topology whatever.
+
+<Hint>
+
+Build a sequence of open normal subgroups $U_0 \supsetneq U_1 \supsetneq U_2 \supsetneq \cdots$. Every coset of $U_k$ then contains at least two cosets of $U_{k+1}$.
+
+</Hint>
+
+<Solution>
+*The chain.* Put $U_0 = G$. Suppose the open normal subgroup $U_k$ has been found. It has finite index in the infinite group $G$, so it is infinite, and it contains some $g \ne e$. As $G$ is Hausdorff, there is a neighbourhood of $e$ not containing $g$, and by part 2 of <Ref id="01XR" number />
+it contains an open normal subgroup $V$. Put $U_{k+1} = U_k \cap V$. This is an open normal subgroup contained in $U_k$, and it does not contain $g$, so it is strictly smaller.
+
+*Following a path.* Let $xU_k$ be a coset of $U_k$. It is a union of cosets of $U_{k+1}$, and there are at least two of them because $U_{k+1} \ne U_k$. Choose two different ones for each coset and label them $0$ and $1$. Starting from $U_0 = G$, every
+sequence $s = (s_0, s_1, \dots)$ of zeros and ones then determines a chain of cosets $C_0 \supseteq C_1 \supseteq C_2 \supseteq \cdots$, where $C_{k+1}$ is the coset inside $C_k$ with label $s_k$. The $C_k$ are nonempty, and closed because their complements are unions of cosets of the open subgroup $U_k$. The intersection of finitely many of them is the smallest one, which is not empty. Since $G$ is
+compact, there is a point $g_s$ in all of them (<Ref id="01PV" number />).
+
+*Counting.* If $s \ne s'$, let $k$ be the first place where they differ. The two chains agree up to $C_k$, and then $g_s$ and $g_{s'}$ lie in different cosets of $U_{k+1}$, so $g_s \ne g_{s'}$. So $G$ contains at least as many elements as there are sequences of zeros and ones. These sequences cannot be listed: given a list $s^{(0)}, s^{(1)}, \dots$ of such sequences, the sequence whose $k$-th term is $1 - s^{(k)}_k$
+is not on it. So $G$ is uncountable.
+
+The group $\mathbb{Z}$ is infinite and countable, so no topology makes it profinite.
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The Galois group of an infinite Galois extension is a profinite group. <Ref id="00OI" /> shows this,
+with the restrictions to finite subextensions playing the role of the residues $x_n$, and proves that
+intermediate fields correspond to closed subgroups. The description of closed subgroups in <Ref id="01XT" number /> is what makes them
+manageable there. Example 4 reappears as the reason why the correspondence must be restricted to closed subgroups.
+
+Both of our guiding examples turn up as Galois groups. The group $\operatorname{Gal}(\overline{\mathbb{F}}_p/\mathbb{F}_p)$ is
+$\hat{\mathbb{Z}}$, with the Frobenius automorphism corresponding to $1$. Exercise 4 is what allows us to speak of its
+powers $\operatorname{Frob}^x$ with exponents $x \in \hat{\mathbb{Z}}$, such as the element $z$ of the opening. The group $\mathbb{Z}_p^\times$ is the Galois group over $\mathbb{Q}$ of the field generated by all roots of unity of $p$-power order.
+
+Later, the cohomology of profinite groups (<Ref id="00QN" />) is built from continuous cochains, and
+Galois representations are continuous homomorphisms from profinite Galois groups into groups such as
+$\operatorname{GL}_2(\mathbb{Z}_p)$.

@@ -1,0 +1,653 @@
+---
+id: "00OO"
+title: 'Characters and the orthogonality relations'
+summary: "The character of a complex representation of a finite group, its inner product, the orthogonality of irreducible characters, and the determination of a representation by its character."
+kind: theorem
+area: representation-theory
+level: undergrad
+unit: finite-group-representations
+requires: ["00ON", "00A9", "00NS"]
+recommended: ["00AD", "00B0"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "serre-linear-reps Ch. 2"
+  - "fulton-harris Part I, Ch. 2"
+  - "dummit-foote Ch. 18-19"
+lean:
+  - 'FDRep.character'
+  - 'FDRep.char_orthonormal'
+tags: []
+---
+
+The symmetric group $S_3$ acts on $\mathbb{C}^3$ by permuting coordinates: a permutation $\sigma$
+sends the basis vector $e_i$ to $e_{\sigma(i)}$. This gives a list of six $3 \times 3$ matrices, one for each
+permutation. If we choose another basis of $\mathbb{C}^3$, all six matrices change, and the new list may look nothing
+like the old one. Given two such lists, it is hard to tell whether they describe the same representation.
+
+One number attached to each matrix does not change, namely its trace, because conjugate matrices
+have the same trace. For a permutation matrix the trace counts the $1$s on the diagonal, and this is
+the number of points that the permutation fixes. So the identity has trace $3$, each of the three transpositions has trace $1$,
+and each of the two $3$-cycles has trace $0$.
+
+We know from <Ref id="00ON" /> that this representation is a direct sum of two smaller ones. The line $L$ spanned by
+$(1, 1, 1)$ is preserved, and so is the plane $P$ given by $x + y + z = 0$, and $\mathbb{C}^3 = L \oplus P$. In a basis made of a vector of $L$
+and two vectors of $P$, each matrix has a block of size $1$ and a block of size $2$. So its trace is the sum of the traces on $L$ and
+on $P$. On $L$ every permutation acts as the identity, with trace $1$. By subtraction we find the traces on $P$, without choosing a basis of it.
+
+| | identity | transpositions | $3$-cycles |
+| --- | --- | --- | --- |
+| number of elements | $1$ | $3$ | $2$ |
+| trace on $\mathbb{C}^3$ | $3$ | $1$ | $0$ |
+| trace on $L$ | $1$ | $1$ | $1$ |
+| trace on $P$ | $2$ | $0$ | $-1$ |
+
+A list of traces is much smaller than a list of matrices, so we should expect it to contain less information. For an infinite group
+it does. If $m \in \mathbb{Z}$ acts on $\mathbb{C}^2$ by $\begin{pmatrix} 1 & m \\ 0 & 1 \end{pmatrix}$, every element has trace $2$, just as in the trivial representation of
+dimension $2$, but the two representations are not isomorphic. The main result of this chapter is that for a finite group acting on complex vector
+spaces nothing is lost: two representations with the same traces are isomorphic. We shall also find a short sum over the group that computes, from the traces alone, how many
+times each irreducible representation occurs.
+
+## Characters
+
+Throughout this chapter $G$ is a finite group with identity $e$, and every representation is a
+finite-dimensional representation of $G$ over $\mathbb{C}$. For a representation $V$ we write
+$\rho_V \colon G \to \operatorname{GL}(V)$ for the action, and often $gv$ for $\rho_V(g)v$.
+Representations, $G$-maps, $\operatorname{Hom}_G(V, W)$, direct sums, duals, tensor products and
+irreducibility are as in <Ref id="00OK" />. A bar over a complex number, as in $\overline{z}$,
+means its complex conjugate.
+
+<Definition id="01Z7" name="Character">
+The *character* of a representation $V$ is the function
+$$
+\chi_V \colon G \to \mathbb{C}, \qquad \chi_V(g) = \operatorname{tr}\rho_V(g).
+$$
+Its value $\chi_V(e) = \dim V$ is the *degree* of $\chi_V$. A character is *irreducible* if it is
+the character of an irreducible representation.
+</Definition>
+
+The trace of a linear map is the trace of its matrix in any basis (<Ref id="01JQ" number />), so
+$\chi_V$ does not depend on any choice. The value at $e$ is the trace of the identity matrix of size $\dim V$, which is $\dim V$.
+
+A one-dimensional representation is a homomorphism
+$\lambda \colon G \to \mathbb{C}^\times$. Its character is $\lambda$ itself, since the trace of
+a $1 \times 1$ matrix is its entry. The *trivial character* $\mathbf{1}$ is the character of the
+trivial one-dimensional representation: $\mathbf{1}(g) = 1$ for every $g$. For $S_n$ we also have the sign character
+$\operatorname{sgn}$. A character of degree greater than $1$ is never a homomorphism to $\mathbb{C}^\times$, because its value at $e$ is not $1$. It can even take the value $0$, as the
+trace on $P$ of a transposition does in the table above.
+
+## Class functions and their inner product
+
+In the table we gave one trace for all three transpositions. This was no loss, because
+$$
+\operatorname{tr}\rho_V(xgx^{-1}) = \operatorname{tr}\bigl(\rho_V(x)\rho_V(g)\rho_V(x)^{-1}\bigr) = \operatorname{tr}\rho_V(g) .
+$$
+A character takes the same value at any two conjugate elements. Functions with this property form a vector space, and we shall see
+that the characters of $G$ sit in it in a very orderly way.
+
+<Definition id="01Z8" name="Class functions and their inner product">
+A *class function* on $G$ is a function $f \colon G \to \mathbb{C}$ with $f(xgx^{-1}) = f(g)$ for
+all $g, x \in G$. The class functions form a complex vector space $\operatorname{CF}(G)$. For any
+two functions $\varphi, \psi \colon G \to \mathbb{C}$ put
+$$
+\langle \varphi, \psi\rangle = \frac{1}{\#G}\sum_{g \in G}\varphi(g)\,\overline{\psi(g)}.
+$$
+</Definition>
+
+A class function is the same as a function on the set of conjugacy classes of $G$, which partition
+$G$ (<Ref id="01BI" number />). Let $h$ be the number of conjugacy classes. The $h$ functions that are $1$ on one
+class and $0$ on the others form a basis of $\operatorname{CF}(G)$, so
+$$
+\dim \operatorname{CF}(G) = h .
+$$
+For $S_3$ the classes are the three columns of the table, so $\dim\operatorname{CF}(S_3) = 3$. We write a class function on $S_3$ as the triple of its values
+at the identity, at a transposition and at a $3$-cycle.
+
+The pairing $\langle\ ,\ \rangle$ is an inner product. It is linear in the first variable, and
+$\langle\psi, \varphi\rangle = \overline{\langle\varphi, \psi\rangle}$, so it is conjugate-linear in the second. It is positive
+definite, because $\langle\varphi, \varphi\rangle = \frac{1}{\#G}\sum_g \lvert\varphi(g)\rvert^2$ is a sum
+of non-negative real terms and is $0$ only when $\varphi = 0$. For class functions we may group the sum by classes. If
+$C_1, \dots, C_h$ are the classes and $g_j \in C_j$, then
+$$
+\langle\varphi, \psi\rangle = \frac{1}{\#G}\sum_{j=1}^{h} \#C_j\,\varphi(g_j)\overline{\psi(g_j)} . \tag{1}
+$$
+This is the form in which we compute. Each class counts as often as it has elements. Let $\chi = (3, 1, 0)$ be the character of $S_3$ on $\mathbb{C}^3$, and let $\psi = (2, 0, -1)$ be its character on
+the plane $P$. Then
+$$
+\langle\chi, \mathbf{1}\rangle = \tfrac16(1 \cdot 3 + 3 \cdot 1 + 2 \cdot 0) = 1, \qquad
+\langle\psi, \mathbf{1}\rangle = \tfrac16(1 \cdot 2 + 3 \cdot 0 + 2 \cdot (-1)) = 0,
+$$
+$$
+\langle\chi, \chi\rangle = \tfrac16(1 \cdot 9 + 3 \cdot 1 + 2 \cdot 0) = 2, \qquad
+\langle\psi, \psi\rangle = \tfrac16(1 \cdot 4 + 3 \cdot 0 + 2 \cdot 1) = 1 .
+$$
+All four are non-negative integers, although nothing in the formula suggests that they should be. The main theorem of this chapter explains it: each of them is the
+dimension of a space of $G$-maps.
+
+<Exercise id="1UWS" kind="check">
+Compute $\langle\operatorname{sgn}, \mathbf{1}\rangle$ and $\langle\psi, \operatorname{sgn}\rangle$ for $S_3$, where $\operatorname{sgn} = (1, -1, 1)$.
+
+<Solution>
+
+By (1), $\langle\operatorname{sgn}, \mathbf{1}\rangle = \frac16(1 - 3 + 2) = 0$ and
+$\langle\psi, \operatorname{sgn}\rangle = \frac16(2 + 0 - 2) = 0$.
+
+</Solution>
+</Exercise>
+
+## First properties of characters
+
+We need to know how characters behave under the constructions of <Ref id="00OK" />, and what the finiteness of $G$ says about the individual matrices
+$\rho_V(g)$. The second point is part 2 of the next theorem. If $g$ has order $n$, then $\rho_V(g)$ satisfies $X^n = 1$, and this makes it diagonalisable, with
+roots of unity as eigenvalues.
+
+<Theorem id="01Z9" name="First properties of characters">
+Let $V$ and $W$ be representations of $G$.
+
+1. Isomorphic representations have the same character, and $\chi_V$ is a class function.
+2. For every $g \in G$ of order $n$, the map $\rho_V(g)$ is diagonalisable, and each of its
+   eigenvalues $\lambda$ satisfies $\lambda^n = 1$. Consequently
+   $\chi_V(g^{-1}) = \overline{\chi_V(g)}$.
+3. $\chi_{V \oplus W} = \chi_V + \chi_W$, $\chi_{V \otimes W} = \chi_V\chi_W$ and
+   $\chi_{V^*} = \overline{\chi_V}$.
+4. The representation $\operatorname{Hom}_{\mathbb{C}}(V, W)$ of <Ref id="01YF" number /> has character
+   $g \mapsto \overline{\chi_V(g)}\,\chi_W(g)$.
+</Theorem>
+
+<Proof>
+**Part 1.** If $\theta \colon V \to W$ is an isomorphism of representations, then
+$\rho_W(g) = \theta\rho_V(g)\theta^{-1}$ for every $g$. In bases that correspond under $\theta$, the two maps have the same matrix, so they have the same
+trace. That $\chi_V$ is a class function was shown before the definition of class functions: $\rho_V(xgx^{-1}) =
+\rho_V(x)\rho_V(g)\rho_V(x)^{-1}$ because $\rho_V$ is a homomorphism, and conjugate maps have the same trace (<Ref id="01JQ" number />, part 2).
+
+**Part 2.** Since $g^n = e$, we have $\rho_V(g)^n = \operatorname{id}_V$, so $\rho_V(g)$ is a
+root of the polynomial $X^n - 1$. The $n$ complex numbers $\zeta^k$ with $\zeta = e^{2\pi i/n}$ and
+$0 \le k \le n - 1$ are distinct, and they are roots of $X^n - 1$. A monic polynomial of degree $n$ with $n$
+distinct roots is the product of the corresponding linear factors, so
+$X^n - 1 = \prod_{k=0}^{n-1}(X - \zeta^k)$. The factors are distinct, so $\rho_V(g)$
+is diagonalisable (<Ref id="01K3" number />, part 3). If $v \ne 0$ is an eigenvector with eigenvalue $\lambda$, then
+$v = \rho_V(g)^n v = \lambda^n v$, so $\lambda^n = 1$.
+
+Choose a basis of eigenvectors, with eigenvalues $\lambda_1, \dots, \lambda_d$. From $\lvert\lambda_j\rvert^n = 1$ we get
+$\lvert\lambda_j\rvert = 1$, that is, $\lambda_j\overline{\lambda_j} = 1$. So
+$\lambda_j^{-1} = \overline{\lambda_j}$. In the same basis $\rho_V(g^{-1}) = \rho_V(g)^{-1}$ is
+diagonal with entries $\lambda_j^{-1}$. Hence
+$$
+\chi_V(g^{-1}) = \sum_j \lambda_j^{-1} = \sum_j \overline{\lambda_j} = \overline{\chi_V(g)} .
+$$
+
+**Part 3.** Take a basis of $V \oplus W$ made of a basis of $V$ followed by a basis of $W$. The matrix of
+$g$ is block diagonal, with the matrices of $\rho_V(g)$ and $\rho_W(g)$ as blocks. So its trace is
+$\chi_V(g) + \chi_W(g)$.
+
+On $V \otimes W$ the element $g$ acts as $\rho_V(g) \otimes \rho_W(g)$
+(<Ref id="01YF" number />). In the basis of products of basis vectors its matrix is the Kronecker product
+of the two matrices, whose trace is the product of the two traces (<Ref id="021Z" number />).
+
+On $V^*$ the matrix of $g$ in the dual basis is the transpose of the matrix of $\rho_V(g)^{-1} = \rho_V(g^{-1})$ (<Ref id="01YJ" number />, part 2). A matrix and its transpose have the same diagonal. So $\chi_{V^*}(g) = \chi_V(g^{-1}) =
+\overline{\chi_V(g)}$ by part 2.
+
+**Part 4.** By <Ref id="01YJ" number />, part 4, $\operatorname{Hom}_{\mathbb{C}}(V, W) \cong V^* \otimes W$ as
+representations. By parts 1 and 3 its character is
+$\chi_{V^*}\chi_W = \overline{\chi_V}\,\chi_W$.
+</Proof>
+
+Part 2 lets us picture a value of a character. The number $\chi_V(g)$ is a sum of $\dim V$ complex numbers of absolute value $1$, so we reach it from $0$ by a path of $\dim V$ steps of length $1$. Passing from $g$ to $g^{-1}$
+reflects every step in the real axis. The figure shows a representation of $\mathbb{Z}/6$ on $\mathbb{C}^3$ in which a generator $g$ acts with
+eigenvalues $1$, $\zeta$ and $\zeta^2$, where $\zeta = e^{2\pi i/6}$.
+
+<Diagram name="00OO-trace-as-path" alt="Left: the unit circle with the eigenvalues 1, zeta and zeta squared of g, at angles 0, 60 and 120 degrees, marked by discs, and the eigenvalues zeta to the minus 1 and zeta to the minus 2 of the inverse of g, marked by squares below the real axis. Right: from the origin a step 1 to the right, then two solid steps zeta and zeta squared leading up to chi(g), and two dashed steps leading down to chi of g inverse, the mirror image in the real axis.">
+The value $\chi(g) = 1 + \zeta + \zeta^2 = 1 + i\sqrt 3$ as the end of a path of three unit steps, and its mirror image
+$\chi(g^{-1})$. The path has length $3$, so $\lvert\chi(g)\rvert$ could be $3$ only if all the steps pointed in the same direction.
+</Diagram>
+
+The finiteness of $G$ is essential in part 2. If $m \in \mathbb{Z}$ acts on $\mathbb{C}$ by multiplication by $2^m$, the group element $1$ has trace $2$ and its inverse $-1$ has trace
+$\frac12$, which is not the conjugate of $2$. And the matrix $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ of the opening is not diagonalisable, since its
+only eigenvalue is $1$ and it is not the identity.
+
+## Invariants
+
+The step from traces to information about subspaces uses the averaging of <Ref id="00ON" />. For a representation $V$, recall the
+subspace of fixed vectors (<Ref id="01YF" number />), also called the *invariants* of $V$:
+$$
+V^G = \lbrace v \in V : gv = v \text{ for every } g \in G\rbrace .
+$$
+Averaging the vectors $gv$ over the group projects $V$ onto $V^G$. The trace of a projection is the dimension of its image. And the
+trace of an average is the average of the traces. Together these facts compute $\dim V^G$ from the character.
+
+<Theorem id="01ZA" name="Invariants and the averaging operator">
+Let $V$ be a representation of $G$ and put
+$$
+\pi_V = \frac{1}{\#G}\sum_{g \in G}\rho_V(g) \in \operatorname{End}_{\mathbb{C}}(V),
+$$
+the action on $V$ of the averaging idempotent $\varepsilon$ of <Ref id="01Z3" number />. Then $\pi_V$ is a
+projection of $V$ onto $V^G$: its image is $V^G$ and $\pi_V v = v$ for every $v \in V^G$.
+Consequently
+$$
+\dim V^G = \langle \chi_V, \mathbf{1}\rangle = \frac{1}{\#G}\sum_{g \in G}\chi_V(g).
+$$
+</Theorem>
+
+<Proof>
+The characteristic of $\mathbb{C}$ is $0$, so it does not divide $\#G$, and the averaging idempotent
+$\varepsilon = \frac{1}{\#G}\sum_{g \in G} g \in \mathbb{C}[G]$ is defined. It acts on $V$ as $\pi_V$ (<Ref id="01YH" number />). By <Ref id="01Z3" number />, $\pi_V$ is a
+projection onto $V^G$, and $V = V^G \oplus \ker\pi_V$.
+
+Take a basis of $V^G$ followed by a
+basis of $\ker\pi_V$. In this basis the matrix of $\pi_V$ is diagonal, with $\dim V^G$ entries equal to $1$ and the others equal to $0$. So
+$\operatorname{tr}\pi_V = \dim V^G$. On the other hand the trace is linear, so
+$$
+\operatorname{tr}\pi_V = \frac{1}{\#G}\sum_{g \in G}\chi_V(g) = \frac{1}{\#G}\sum_{g \in G}\chi_V(g)\overline{\mathbf{1}(g)} = \langle\chi_V, \mathbf{1}\rangle .
+$$
+</Proof>
+
+For $S_3$ on $\mathbb{C}^3$ we found $\langle\chi, \mathbf{1}\rangle = 1$, and indeed the vectors fixed by all permutations are those with three equal coordinates, which form the line $L$. On the plane $P$ we found
+$\langle\psi, \mathbf{1}\rangle = 0$, so $P$ contains no fixed vector except $0$.
+
+## The orthogonality relations
+
+We can now count fixed vectors. We would like to count more, for example how often a given irreducible representation $W$ occurs in $V$. The link between
+the two is the representation $\operatorname{Hom}_{\mathbb{C}}(V, W)$ of all linear maps from $V$ to $W$. Its fixed vectors are exactly the $G$-maps (<Ref id="01YJ" number />, part 3),
+and we know its character. So the formula for $\dim V^G$ counts $G$-maps.
+
+<Theorem id="01ZB" name="Orthogonality relations">
+For any representations $V$ and $W$ of $G$,
+$$
+\langle \chi_W, \chi_V\rangle = \dim_{\mathbb{C}}\operatorname{Hom}_G(V, W).
+$$
+In particular, if $V$ and $W$ are irreducible, then
+$$
+\langle \chi_V, \chi_W\rangle = \begin{cases} 1 & \text{if } V \cong W, \\ 0 & \text{otherwise.} \end{cases}
+$$
+</Theorem>
+
+<Proof>
+**The first formula.** Let $H = \operatorname{Hom}_{\mathbb{C}}(V, W)$, with $G$ acting by
+$(g\varphi)(v) = g\varphi(g^{-1}v)$. Then $H^G = \operatorname{Hom}_G(V, W)$ by <Ref id="01YJ" number />, part 3. By
+<Ref id="01ZA" number /> and part 4 of <Ref id="01Z9" number />,
+$$
+\dim\operatorname{Hom}_G(V, W) = \dim H^G = \frac{1}{\#G}\sum_{g \in G}\overline{\chi_V(g)}\,\chi_W(g) = \langle\chi_W, \chi_V\rangle .
+$$
+
+**Irreducible representations.** Now let $V$ and $W$ be irreducible. By Schur's lemma (<Ref id="01YP" number />), a nonzero $G$-map between them is an isomorphism. So if $V \not\cong W$, then
+$\operatorname{Hom}_G(V, W) = 0$ and $\langle\chi_W, \chi_V\rangle = 0$.
+
+Suppose $V \cong W$, and let $\theta \colon V \to W$ be an isomorphism. Then $\varphi \mapsto \theta^{-1}\circ\varphi$ is a linear
+bijection from $\operatorname{Hom}_G(V, W)$ to $\operatorname{End}_G(V)$, with inverse
+$\psi \mapsto \theta\circ\psi$. The field $\mathbb{C}$ is algebraically closed, by the fundamental theorem of algebra (<Ref id="01RV" number />). So part 3 of
+Schur's lemma gives $\operatorname{End}_G(V) = \mathbb{C}\cdot\operatorname{id}_V$,
+which has dimension $1$. Hence $\langle\chi_W, \chi_V\rangle = 1$.
+
+In both cases the value is real, so it equals its conjugate $\langle\chi_V, \chi_W\rangle$.
+</Proof>
+
+The first formula also shows that $\langle\chi_V, \chi_W\rangle = \overline{\langle\chi_W, \chi_V\rangle} = \dim\operatorname{Hom}_G(V, W)$ for all $V$ and $W$, since a dimension is a real number. So the
+inner product of two characters is a non-negative integer, and it is symmetric.
+
+Let us test this on $\langle\chi, \chi\rangle = 2$ for $S_3$ acting on $\mathbb{C}^3$. The theorem says that the $3 \times 3$ matrices commuting with all permutation matrices form a space of
+dimension $2$. A matrix $A = (a_{ij})$ commutes with the matrix of $\sigma$ exactly when $a_{\sigma(i)\sigma(j)} = a_{ij}$ for all $i, j$. If this holds for all $\sigma \in S_3$, the diagonal entries are all
+equal, and so are the entries off the diagonal, since a permutation can move any pair $(i, j)$ with $i \ne j$ to any other such pair. So
+$$
+A = \begin{pmatrix} a & b & b \\ b & a & b \\ b & b & a \end{pmatrix},
+$$
+with two free parameters $a$ and $b$, as predicted.
+
+## Characters determine representations
+
+By the orthogonality relations, the irreducible characters are orthonormal vectors in the space $\operatorname{CF}(G)$. The character of any
+representation is a combination of them with non-negative integer coefficients. The coefficients can be read off by inner products, as in any space with an orthonormal family. The next theorem collects the
+consequences.
+
+<Theorem id="01ZC" name="Characters determine representations">
+1. Let $W_1, \dots, W_r$ be pairwise non-isomorphic irreducible representations and
+   $V \cong W_1^{m_1} \oplus \dots \oplus W_r^{m_r}$. Then $m_i = \langle \chi_V, \chi_{W_i}\rangle$
+   for each $i$, and $\langle\chi_V, \chi_W\rangle = 0$ for every irreducible $W$ isomorphic to
+   none of the $W_i$. In particular the multiplicities $m_i$ do not depend on the decomposition.
+2. Every representation $V$ has such a decomposition, and two representations $V$ and $V'$ are
+   isomorphic if and only if $\chi_V = \chi_{V'}$.
+3. With $V$ as in part 1, $\langle\chi_V, \chi_V\rangle = m_1^2 + \dots + m_r^2$. A representation
+   $V$ is irreducible if and only if $\langle\chi_V, \chi_V\rangle = 1$.
+4. The characters of pairwise non-isomorphic irreducible representations form an orthonormal set
+   in $\operatorname{CF}(G)$. Hence $G$ has at most $h$ irreducible representations up to
+   isomorphism, where $h$ is the number of conjugacy classes of $G$.
+</Theorem>
+
+<Proof>
+**Part 1.** By part 3 of <Ref id="01Z9" number />,
+$\chi_V = \sum_i m_i\chi_{W_i}$. For an irreducible $W$, linearity in the first variable gives
+$$
+\langle\chi_V, \chi_W\rangle = \sum_{i=1}^{r} m_i\langle\chi_{W_i}, \chi_W\rangle .
+$$
+By <Ref id="01ZB" number />, $\langle\chi_{W_i}, \chi_W\rangle$ is $1$ if $W_i \cong W$ and $0$
+otherwise. Since the $W_i$ are pairwise non-isomorphic, at most one of them is isomorphic to $W$.
+Taking $W = W_i$ gives $m_i$, and taking $W$ isomorphic to no $W_i$ gives $0$. The inner product $\langle\chi_V, \chi_{W_i}\rangle$
+does not mention the decomposition, so $m_i$ does not depend on it.
+
+**Part 2.** The characteristic $0$ of $\mathbb{C}$ does not divide $\#G$, so every representation
+of $G$ is semisimple by Maschke's theorem (<Ref id="01Z2" number />). That is, it is a
+direct sum of irreducible subrepresentations. Grouping isomorphic summands
+gives a decomposition as in part 1.
+
+Isomorphic representations have equal characters by part 1 of
+<Ref id="01Z9" number />. Conversely, suppose $\chi_V = \chi_{V'}$. Choose decompositions of $V$ and of $V'$ into irreducibles. Let $W_1, \dots, W_r$ be pairwise
+non-isomorphic irreducible representations such that every summand in either decomposition
+is isomorphic to one of them. Then $V \cong \bigoplus_i W_i^{m_i}$ and
+$V' \cong \bigoplus_i W_i^{m'_i}$, where multiplicity $0$ is allowed. By part 1,
+$$
+m_i = \langle\chi_V, \chi_{W_i}\rangle = \langle\chi_{V'}, \chi_{W_i}\rangle = m'_i
+$$
+for every $i$, so $V \cong V'$.
+
+**Part 3.** Expanding both variables,
+$$
+\langle\chi_V, \chi_V\rangle = \sum_{i,j} m_i m_j\langle\chi_{W_i}, \chi_{W_j}\rangle = \sum_i m_i^2 ,
+$$
+because only the terms with $i = j$ survive, and those inner products are $1$. If $V$ is irreducible, it is its own decomposition, with $r = 1$ and $m_1 = 1$, and the sum is
+$1$. Conversely, suppose $\sum_i m_i^2 = 1$. The $m_i$ are non-negative integers, so exactly one of them is $1$
+and the others are $0$, and $V \cong W_i$ is irreducible.
+
+**Part 4.** Orthonormality is <Ref id="01ZB" number />. An orthonormal set is linearly independent: if
+$\sum_j c_j\chi_j = 0$, taking the inner product with $\chi_k$ gives $c_k = 0$. A linearly
+independent subset of $\operatorname{CF}(G)$ has at most $\dim\operatorname{CF}(G) = h$ elements.
+By part 2, non-isomorphic irreducible representations have different characters, so there are at
+most $h$ of them up to isomorphism.
+</Proof>
+
+We now have a method for decomposing a representation $V$ of $G$ without looking for subspaces of $V$. Compute the traces, and take inner
+products with the irreducible characters that are known. The number $\langle\chi_V, \chi_V\rangle$ shows whether any are missing. In
+particular, to prove that a representation is irreducible we do not have to search for invariant subspaces. We compute one sum and see whether it is $1$.
+
+We write $\operatorname{Irr}(G)$ for the set of irreducible characters of $G$. By part 2 it is in
+bijection with the set of isomorphism classes of irreducible representations, and by part 4 it is
+finite. The next chapter, <Ref id="00OP" />, shows that it has exactly $h$ elements.
+
+<Exercise id="1UWT" kind="check">
+A character $\chi$ of a finite group has $\langle\chi, \chi\rangle = 3$. Into how many irreducible representations does the corresponding representation decompose? What are the possibilities if
+$\langle\chi, \chi\rangle = 4$?
+
+<Solution>
+
+The number $\langle\chi, \chi\rangle$ is a sum of squares $m_i^2$ of positive integers. The only way to write $3$ is $1 + 1 + 1$, so there are three summands, pairwise non-isomorphic. For $4$ there are two ways, $1 + 1 + 1 + 1$ and $2^2$. So
+either there are four pairwise non-isomorphic summands, or the representation is the sum of two copies of one irreducible representation.
+
+</Solution>
+</Exercise>
+
+## Examples
+
+**The representations of $S_3$.** We return to the opening. For $\chi = (3, 1, 0)$ we computed $\langle\chi, \chi\rangle = 2$. By part 3 of the
+last theorem $\sum m_i^2 = 2 = 1^2 + 1^2$, so $\mathbb{C}^3$ is
+the sum of two non-isomorphic irreducible representations. One of them is trivial, since
+$\langle\chi, \mathbf{1}\rangle = 1$. The decomposition $\mathbb{C}^3 = L \oplus P$ shows that the other is the plane $P$, with character
+$\psi = \chi - \mathbf{1} = (2, 0, -1)$. So $P$ is irreducible, and we did not have to look for invariant lines inside it. The value
+$\langle\psi, \psi\rangle = 1$ says the same.
+
+The sign homomorphism $\operatorname{sgn} \colon S_3 \to \lbrace\pm 1\rbrace \subseteq \mathbb{C}^\times$
+gives a third irreducible character $(1, -1, 1)$, different from the other two. Since $S_3$ has three conjugacy classes, part 4
+says that there are no more. The irreducible characters of $S_3$ are therefore the following.
+
+| | $e$ | $(1\,2)$ | $(1\,2\,3)$ |
+| --- | --- | --- | --- |
+| class size | $1$ | $3$ | $2$ |
+| $\mathbf{1}$ | $1$ | $1$ | $1$ |
+| $\operatorname{sgn}$ | $1$ | $-1$ | $1$ |
+| $\psi$ | $2$ | $0$ | $-1$ |
+
+Any two different rows are orthogonal when the columns are weighted by the class sizes, for example $\langle\psi, \operatorname{sgn}\rangle = \frac16(2 + 0 - 2) = 0$.
+
+**Tensor products of representations of $S_3$.** Decomposing a tensor product by hand means finding invariant subspaces in a space of
+larger dimension. With characters we multiply functions. The character of $\psi \otimes \operatorname{sgn}$ is
+$$
+(2 \cdot 1,\ 0 \cdot (-1),\ (-1) \cdot 1) = (2, 0, -1) = \psi .
+$$
+By part 2 of the last theorem, the plane twisted by the sign is isomorphic to the plane itself. The character of $P \otimes P$ is
+$\psi^2 = (4, 0, 1)$. Its inner products with the three irreducible
+characters are
+$$
+\begin{aligned}
+\langle\psi^2, \mathbf{1}\rangle &= \tfrac16(4 + 0 + 2) = 1, \\
+\langle\psi^2, \operatorname{sgn}\rangle &= \tfrac16(4 + 0 + 2) = 1, \\
+\langle\psi^2, \psi\rangle &= \tfrac16(8 + 0 - 2) = 1 .
+\end{aligned}
+$$
+So $P \otimes P$ is the direct sum of the trivial representation, the sign representation and $P$. The dimensions agree, since
+$4 = 1 + 1 + 2$.
+
+**Cyclic groups.** Let $G = \langle g\rangle$ be cyclic of order $n$ and $\zeta = e^{2\pi i/n}$. For
+each $j$ with $0 \le j \le n - 1$ there is a homomorphism $\chi_j \colon G \to \mathbb{C}^\times$
+with $\chi_j(g^k) = \zeta^{jk}$. It is well defined because $\zeta^{jn} = 1$. These are $n$
+different one-dimensional characters, since their values $\zeta^j$ at $g$ differ, and a one-dimensional representation is irreducible. A cyclic group is
+abelian, so each class has one element and $h = n$. By part 4 there are no other irreducible
+characters. The orthogonality relations are here a sum of a geometric progression: for
+$j \ne l$,
+$$
+\langle\chi_j, \chi_l\rangle = \frac1n\sum_{k=0}^{n-1}\zeta^{(j - l)k} = \frac1n\cdot\frac{\zeta^{(j-l)n} - 1}{\zeta^{j - l} - 1} = 0,
+$$
+since $\zeta^{j - l} \ne 1$ and $\zeta^{(j - l)n} = 1$. In <Ref id="00AD" /> the orthogonality relations are proved directly for all finite abelian groups.
+
+Now let $G$ act on $\mathbb{C}^n$, with basis $e_0, \dots, e_{n-1}$, by $g e_k = e_{k+1}$, with indices
+modulo $n$. The element $g^m$ moves every basis vector unless $m \equiv 0 \pmod n$, so the
+character $\chi$ is $n$ at $e$ and $0$ elsewhere. Hence $\langle\chi, \chi_j\rangle = \frac1n\cdot n = 1$
+for every $j$, and $\mathbb{C}^n$ is the direct sum of $n$ lines on which $G$ acts through
+$\chi_0, \dots, \chi_{n-1}$, each once.
+
+Here we can also find the lines explicitly. Put
+$f_j = \sum_{k=0}^{n-1}\zeta^{-jk}e_k$. Replacing $k$ by $k - 1$ in the sum, which is allowed because
+$\zeta^{-jk}$ depends only on $k$ modulo $n$, we get
+$$
+g f_j = \sum_{k}\zeta^{-jk}e_{k+1} = \sum_{k}\zeta^{-j(k-1)}e_k = \zeta^j f_j .
+$$
+So $g$ acts on the line spanned by $f_j$ through $\chi_j$. Writing a vector in the basis
+$f_0, \dots, f_{n-1}$ is known as the discrete Fourier transform.
+
+## Other fields
+
+The proofs rest on two properties of the complex numbers. The first is that the characteristic is $0$. Maschke's theorem and the averaging idempotent need a characteristic that does not divide $\#G$, and
+we also used that a multiplicity, which is an integer, can be read off from its value in the field. The second is that $\mathbb{C}$ is algebraically closed. Schur's
+lemma in the form $\operatorname{End}_G(V) = \mathbb{C}$ for irreducible $V$ needs this. We look at what goes wrong without each of the two.
+
+**A field that is not algebraically closed.** Let $G = \mathbb{Z}/4$ act on $\mathbb{R}^2$, with the
+generator acting as the quarter turn $R = \begin{pmatrix} 0 & -1 \\ 1 & 0\end{pmatrix}$.
+The traces of $I$, $R$, $R^2 = -I$ and $R^3 = -R$ are $2, 0, -2, 0$, so the same formula gives
+$$
+\langle\chi, \chi\rangle = \tfrac14(4 + 0 + 4 + 0) = 2 .
+$$
+Yet this real representation is
+irreducible. An invariant line would be spanned by a real eigenvector of $R$, and $R$ has none,
+since its characteristic polynomial $X^2 + 1$ has no real root. So over $\mathbb{R}$ a representation can be irreducible with $\langle\chi, \chi\rangle \ne 1$. The formula
+$\langle\chi_W, \chi_V\rangle = \dim\operatorname{Hom}_G(V, W)$ is still right. But $\operatorname{End}_G(V)$ is no longer one-dimensional for every irreducible $V$. Here it contains the identity and also $R$, and
+its dimension is $2$, as we computed in <Ref id="00OL" />.
+
+Over $\mathbb{C}$ the same matrices act on $\mathbb{C}^2$, and $R$ has the eigenvectors $(1, -i)$ and
+$(1, i)$ with eigenvalues $i$ and $-i$. So $\mathbb{C}^2$ is the sum of two non-isomorphic lines, with the characters $\chi_1$
+and $\chi_3$ of the previous example for $n = 4$, as $\langle\chi, \chi\rangle = 2$ predicts.
+
+**Characteristic $p$.** Over $\mathbb{F}_p$, the direct sum of $p$ copies of the trivial representation has trace $p = 0$ at every element, the same as
+the zero representation. So traces do not determine a representation, even a semisimple one, over a field of characteristic $p$. The remedy is to compare the characteristic
+polynomials of all the $\rho(g)$, and not only their traces. By the Brauer-Nesbitt theorem (<Ref id="016V" number />) these determine every semisimple representation, over any field.
+
+## Exercises
+
+<Exercise id="0352" difficulty="1">
+The group $S_4$ acts on $\mathbb{C}^4$ by permuting the coordinates. Its conjugacy classes are given
+by cycle type (<Ref id="00B0" />): the identity, $6$ transpositions, $3$ products of two disjoint
+transpositions, $8$ three-cycles and $6$ four-cycles. Compute the character $\chi$ of
+$\mathbb{C}^4$, and use $\langle\chi, \chi\rangle$ and $\langle\chi, \mathbf{1}\rangle$ to show that
+the hyperplane $x_1 + x_2 + x_3 + x_4 = 0$ is an irreducible representation of $S_4$.
+
+<Solution>
+
+The trace of a permutation matrix is the number of fixed points, so on the five classes, in the
+order given, $\chi = (4, 2, 0, 1, 0)$. Then
+$$
+\begin{aligned}
+\langle\chi, \chi\rangle &= \tfrac{1}{24}\bigl(16 + 6\cdot 4 + 3\cdot 0 + 8\cdot 1 + 6\cdot 0\bigr) = \tfrac{48}{24} = 2, \\
+\langle\chi, \mathbf{1}\rangle &= \tfrac{1}{24}\bigl(4 + 6 \cdot 2 + 3 \cdot 0 + 8 \cdot 1 + 6 \cdot 0\bigr) = 1 .
+\end{aligned}
+$$
+By part 3 of <Ref id="01ZC" number />, $\mathbb{C}^4$ is a sum of two
+non-isomorphic irreducibles, each with multiplicity $1$, and by part 1 one of them is the trivial
+representation.
+
+The line spanned by $(1, 1, 1, 1)$ is a trivial subrepresentation, and the
+hyperplane $U$ is a subrepresentation complementary to it: if $s$ is the sum of the coordinates of $v$, then
+$v = \frac{s}{4}(1,1,1,1) + \bigl(v - \frac s4(1,1,1,1)\bigr)$, and the second term lies in $U$.
+So $\chi_U = \chi - \mathbf{1} = (3, 1, -1, 0, -1)$. This is the character of the remaining
+irreducible summand, so $U$ is irreducible by part 2. As a check,
+$\langle\chi_U, \chi_U\rangle = \frac{1}{24}(9 + 6 + 3 + 0 + 6) = 1$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0353" difficulty="2">
+Let $V$ be a representation of $G$. Show that $\chi_V$ takes only real values if and only if
+$V \cong V^*$. Deduce that every representation of $S_3$ is isomorphic to its dual.
+
+<Solution>
+
+By part 3 of <Ref id="01Z9" number />, $\chi_{V^*} = \overline{\chi_V}$. By part 2 of <Ref id="01ZC" number />, $V \cong V^*$ if and only if $\chi_V = \chi_{V^*}$, that is,
+$\chi_V(g) = \overline{\chi_V(g)}$ for every $g$. This says that every value is real.
+
+The irreducible characters of $S_3$ found in the examples, $\mathbf{1}$, $\operatorname{sgn}$ and $\psi$,
+are real-valued, and there are no others. Every representation of $S_3$ is a direct sum of
+irreducibles, so its character is a sum of these and is real-valued. By the first part it is
+isomorphic to its dual.
+
+By contrast, for $G = \mathbb{Z}/3$ the character $\chi_1$, whose value at the generator is $\zeta = e^{2\pi i/3}$,
+is not real. So the representation $\chi_1$ is not isomorphic to its dual, which is $\chi_2 = \overline{\chi_1}$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0354" difficulty="2">
+Let $V$ be a representation of $G$ of dimension $d$ and let $g \in G$.
+
+(a) Show that $\lvert\chi_V(g)\rvert \le d$, with equality if and only if $\rho_V(g)$ is a scalar
+multiple of the identity.
+
+(b) Show that $\chi_V(g) = d$ if and only if $\rho_V(g) = \operatorname{id}_V$. Deduce that the
+kernel of $\rho_V$ is $\lbrace g \in G : \chi_V(g) = \chi_V(e)\rbrace$, so that the character
+determines the kernel.
+
+<Solution>
+
+If $d = 0$ all statements hold, since $V = 0$. Let $d \ge 1$.
+
+(a) By part 2 of <Ref id="01Z9" number />, in a suitable basis $\rho_V(g)$ is diagonal with entries
+$\lambda_1, \dots, \lambda_d$ of absolute value $1$. By the triangle inequality,
+$\lvert\chi_V(g)\rvert = \lvert\lambda_1 + \dots + \lambda_d\rvert \le \lvert\lambda_1\rvert + \dots + \lvert\lambda_d\rvert = d$.
+If $\rho_V(g) = \lambda\operatorname{id}$, the eigenvalues are all $\lambda$ and
+$\lvert\chi_V(g)\rvert = d\lvert\lambda\rvert = d$.
+
+Conversely suppose equality holds, and write
+$\chi_V(g) = d\mu$ with $\lvert\mu\rvert = 1$. Then
+$\sum_j \operatorname{Re}(\overline{\mu}\lambda_j) = \operatorname{Re}(\overline{\mu}\chi_V(g)) = d$.
+Each of the $d$ terms satisfies $\operatorname{Re}(\overline{\mu}\lambda_j) \le \lvert\overline\mu\lambda_j\rvert = 1$,
+so every term equals $1$. A complex number $z = \overline{\mu}\lambda_j$ with $\lvert z\rvert = 1$
+and real part $1$ has imaginary part $0$, so $z = 1$ and $\lambda_j = \mu$ for every $j$. A
+diagonal matrix with all diagonal entries $\mu$ is $\mu I$, so $\rho_V(g) = \mu\operatorname{id}$. In the figure of the path of unit steps, this is the case in which all steps
+point the same way.
+
+(b) If $\rho_V(g) = \operatorname{id}$, then $\chi_V(g) = d$. Conversely, if $\chi_V(g) = d$, then
+$\lvert\chi_V(g)\rvert = d$, so by (a) $\rho_V(g) = \mu\operatorname{id}$, and $d\mu = d$ gives
+$\mu = 1$. Since $\chi_V(e) = d$, this says that $g \in \ker\rho_V$ exactly when
+$\chi_V(g) = \chi_V(e)$.
+
+For example, the character $\psi = (2, 0, -1)$ of $S_3$ takes the value $2$ only at $e$, so $\rho_P$ is injective on $S_3$. The sign character takes the value
+$1 = \operatorname{sgn}(e)$ exactly on the even permutations, and its kernel is $A_3$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0355" difficulty="2">
+(Counting orbits.) Let $G$ act on a finite set $X$, and let $\mathbb{C}[X]$ be the permutation
+representation, with basis $(e_x)_{x \in X}$ and $ge_x = e_{gx}$. For $g \in G$ let
+$\operatorname{Fix}(g)$ be the number of $x \in X$ with $gx = x$.
+
+(a) Show that $\chi_{\mathbb{C}[X]}(g) = \operatorname{Fix}(g)$.
+
+(b) Show that $\mathbb{C}[X]^G$ has a basis consisting of the sums $\sum_{x \in O}e_x$, one for each
+orbit $O$ of $G$ on $X$.
+
+(c) Deduce that the number of orbits of $G$ on $X$ is $\frac{1}{\#G}\sum_{g \in G}\operatorname{Fix}(g)$.
+Check this for $S_3$ acting on $\lbrace 1, 2, 3\rbrace$.
+
+<Solution>
+
+(a) In the basis $(e_x)$, the matrix of $g$ has a $1$ in row $gx$ and column $x$ for each $x$, and
+$0$ elsewhere. The diagonal entry in position $(x, x)$ is $1$ if $gx = x$ and $0$ otherwise. So the
+trace is the number of fixed points.
+
+(b) Write $v = \sum_x a_x e_x$. Then $gv = \sum_x a_x e_{gx} = \sum_y a_{g^{-1}y}e_y$. So
+$gv = v$ for all $g$ if and only if $a_{g^{-1}y} = a_y$ for all $g$ and $y$, that is, if and only
+if $x \mapsto a_x$ is constant on each orbit. Such a $v$ is $\sum_O c_O\sum_{x \in O}e_x$, where
+$c_O$ is the common value of $a_x$ on $O$. So the orbit sums span $\mathbb{C}[X]^G$. They are
+linearly independent, because the orbits are disjoint and so the sums involve disjoint sets of basis vectors.
+
+(c) By (b), $\dim\mathbb{C}[X]^G$ is the number of orbits. By <Ref id="01ZA" number /> and (a),
+it is $\langle\chi_{\mathbb{C}[X]}, \mathbf{1}\rangle = \frac{1}{\#G}\sum_g\operatorname{Fix}(g)$.
+For $S_3$ on $\lbrace 1, 2, 3\rbrace$ the number of fixed points is $3$ once, $1$ three times and $0$
+twice, and $\frac16(3 + 3 + 0) = 1$. There is one orbit, as the action is transitive.
+
+This count is often called Burnside's lemma. It was proved by counting pairs in an exercise of <Ref id="00A2" />. The same method, applied to $G$ acting on
+$X \times X$, finds irreducible characters inside permutation representations in <Ref id="00OQ" />.
+
+</Solution>
+</Exercise>
+
+<Exercise id="1UWU" difficulty="1" about="01ZC">
+(a) A representation $V$ of $S_3$ has the character $(8, -2, 2)$, with the classes in the order $e$, $(1\,2)$, $(1\,2\,3)$. Decompose $V$ into irreducible
+representations.
+
+(b) Is there a representation of $S_3$ with character $(3, 1, 1)$?
+
+<Solution>
+
+(a) The multiplicities are the inner products with the three irreducible characters:
+$$
+\begin{aligned}
+\langle\chi_V, \mathbf{1}\rangle &= \tfrac16(8 - 6 + 4) = 1, \\
+\langle\chi_V, \operatorname{sgn}\rangle &= \tfrac16(8 + 6 + 4) = 3, \\
+\langle\chi_V, \psi\rangle &= \tfrac16(16 + 0 - 4) = 2 .
+\end{aligned}
+$$
+So $V \cong \mathbf{1} \oplus \operatorname{sgn}^{3} \oplus P^{2}$. The dimensions add up to $1 + 3 + 4 = 8$, as they should.
+
+(b) No. The multiplicity of the trivial representation would be $\frac16(3 + 3 + 2) = \frac43$, which is not an integer.
+
+</Solution>
+</Exercise>
+
+<Exercise id="1UWV" difficulty="2" about="01ZB">
+Let $V$ and $W$ be irreducible representations of $G$. Show that the trivial representation occurs in $V \otimes W$ exactly once if $W \cong V^*$, and not at all otherwise.
+
+<Solution>
+
+By part 1 of <Ref id="01ZC" number />, the multiplicity of the trivial representation in $V \otimes W$ is
+$$
+\langle\chi_V\chi_W, \mathbf{1}\rangle = \frac{1}{\#G}\sum_{g \in G}\chi_V(g)\chi_W(g) = \langle\chi_W, \overline{\chi_V}\rangle = \langle\chi_W, \chi_{V^*}\rangle .
+$$
+The representation $V^*$ is irreducible, because $\langle\overline{\chi_V}, \overline{\chi_V}\rangle = \overline{\langle\chi_V, \chi_V\rangle} = 1$. So by the orthogonality relations the last inner product is $1$ if
+$W \cong V^*$ and $0$ otherwise. For $S_3$ and $V = W = P$ this agrees with the multiplicity $1$ of $\mathbf{1}$ in $P \otimes P$ found above, since $P \cong P^*$.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+- <Ref id="00OP" /> applies the orthogonality relations to the regular representation. It shows
+  that every irreducible representation $W$ occurs in it $\dim W$ times, and that the irreducible
+  characters form an orthonormal basis of $\operatorname{CF}(G)$. So the number of
+  irreducible representations equals the number of conjugacy classes.
+- <Ref id="00OQ" /> uses these tools to compute the character tables of small groups, among them
+  $S_4$, whose representations reappear through $\operatorname{PGL}_2(\mathbb{F}_3) \cong S_4$ in
+  the Langlands-Tunnell theorem.
+- <Ref id="00OR" /> computes the character of an induced representation and turns Frobenius
+  reciprocity into an identity between inner products of characters.
+- Later in the book, a Galois group acts on a complex vector space through a finite quotient. This is a
+  representation of a finite group, so all of this applies to it. Such a representation is matched
+  with a modular form by comparing numbers: the traces of special elements of the Galois group, the
+  Frobenius elements, against coefficients of the modular form. So the proof of Fermat's Last Theorem can compare
+  traces where one might expect it to compare matrices.

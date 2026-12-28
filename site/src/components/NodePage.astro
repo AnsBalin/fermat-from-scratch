@@ -1,0 +1,186 @@
+---
+// A page of the book: src/pages/nodes/[id].astro, and src/pages/compare/[id]/new.astro for a rewritten one.
+import Base from '../layouts/Base.astro';
+import PageBody from './PageBody.astro';
+import Bookmarks from './Bookmarks.astro';
+import CopyForAI from './CopyForAI.astro';
+import Pager from './Pager.astro';
+import WrittenBy from './WrittenBy.astro';
+import { renderBody } from '../lib/page-body.mjs';
+import {
+  getGraph,
+  withBase,
+  nodeUrl,
+  minutesLabel,
+  readingMinutes,
+  READING_TIME_NOTE,
+  DIFFICULTY_LABEL,
+  getUnits,
+  readingSteps,
+  unitUrl,
+  type NodeEntry,
+} from '../lib/graph';
+import { renderInlineTex, texToPlain } from '../lib/tex';
+import { compareUrl, getRewrites, rewriteUrl } from '../lib/rewrites';
+import { leanLink } from '../lib/lean';
+import { getReferences, parseSource, refUrl, fullReference } from '../lib/references';
+
+interface Props {
+  node: NodeEntry;
+  /** `node` is the rewritten version of a page, on show beside the original. */
+  rewrite?: boolean;
+}
+
+const { node, rewrite = false } = Astro.props;
+if (rewrite) Astro.locals.rewrites = true;
+const rewrites = rewrite ? await getRewrites() : undefined;
+const urlOf = (id: string) => (rewrites?.has(id) ? rewriteUrl(id) : nodeUrl(id));
+const d = node.data;
+const g = await getGraph();
+const body = renderBody(node.body ?? '', node.filePath ?? node.id);
+
+const lookup = (ids: string[]) => ids.filter((x) => g.byId.has(x)).map((x) => g.byId.get(x)!);
+const recommended = lookup(d.recommended);
+const usedBy = lookup(g.usedBy.get(node.id) ?? []);
+
+// Where this page sits in its unit, and the pages on either side of it.
+const units = await getUnits();
+const unit = units.byId.get(d.unit)!;
+const ref = units.refs.get(node.id);
+const isOverview = unit.overview?.id === node.id;
+// An overview requires the pages of its own unit, which are its contents. What comes before it is earlier units.
+const prereqs = isOverview ? [] : lookup(d.requires);
+const unitsBefore = isOverview ? unit.after.map((id) => units.byId.get(id)!) : [];
+const { prev, next } = await readingSteps(unit, node.id, urlOf);
+const position = unit.pages.findIndex((p) => p.id === node.id) + 1;
+const here = {
+  text: isOverview ? 'Introduction' : `Page ${position} of ${unit.pages.length}`,
+  url: unitUrl(unit.id),
+  title: `All pages of ${unit.title}`,
+};
+---
+
+<Base title={d.title} description={d.summary} noindex={rewrite}>
+  {rewrite && <p class="rewrite-note">Rewritten version. <a href={compareUrl(node.id)}>Compare with the original</a></p>}
+  <article class="page">
+    <Pager place="top" prev={prev} next={next} here={here} />
+    <p class="eyebrow">
+      {ref && <span class="ref" title="Unit code and page number">{ref}</span>}
+      <span><a href={unitUrl(unit.id)} title={`Unit ${unit.number}: ${unit.summary}`}>{unit.title}</a></span>
+    </p>
+    <h1 set:html={renderInlineTex(d.title)} />
+    <p class="dek" set:html={renderInlineTex(d.summary)} />
+
+    <ul class="badges" aria-label="About this page">
+      {d.written_by && <WrittenBy by={d.written_by} />}
+      <li class="badge" title="Level" data-difficulty={unit.difficulty}><span class="difficulty-dot"></span>{DIFFICULTY_LABEL[unit.difficulty]}</li>
+      {unit.optional && <li class="badge" title="Not needed for the proof">Optional</li>}
+      <li class="badge" title={READING_TIME_NOTE}>{minutesLabel(readingMinutes(node))}</li>
+      {!rewrite && !d.redirect && <li><Bookmarks page={node.id} /></li>}
+      {!rewrite && <li><CopyForAI page={node.id} /></li>}
+    </ul>
+
+    {
+      unitsBefore.length > 0 && (
+        <p class="before-you-start">
+          <span class="before-you-start__label">Prerequisites</span>
+          {unitsBefore.map((u, i) => (
+            <>
+              {i > 0 && <span class="sep" aria-hidden="true">·</span>}
+              <a href={unitUrl(u.id)} title={u.summary}>{u.title}</a>
+            </>
+          ))}
+        </p>
+      )
+    }
+
+    {
+      (prereqs.length > 0 || recommended.length > 0) && (
+        <p class="before-you-start">
+          <span class="before-you-start__label">Prerequisites</span>
+          {prereqs.map((p, i) => (
+            <>
+              {i > 0 && <span class="sep" aria-hidden="true">·</span>}
+              <a href={urlOf(p.id)} title={texToPlain(p.data.summary)} set:html={renderInlineTex(p.data.title)} />
+            </>
+          ))}
+          {recommended.map((p, i) => (
+            <>
+              {(prereqs.length > 0 || i > 0) && <span class="sep" aria-hidden="true">·</span>}
+              <a class="soft" href={urlOf(p.id)} title={`Optional: ${texToPlain(p.data.summary)}`} set:html={renderInlineTex(p.data.title)} />
+              <span class="soft-label">(optional)</span>
+            </>
+          ))}
+        </p>
+      )
+    }
+
+    <div class="prose">
+      <PageBody parts={body} />
+    </div>
+
+    <Pager place="bottom" prev={prev} next={next} />
+
+    <nav class="leads-to" aria-label="Where this leads">
+      {
+        usedBy.length > 0 && (
+          <>
+            <h2 class="leads-to__title">Used in</h2>
+            <ul>
+              {usedBy.map((p) => (
+                <li>
+                  <a href={urlOf(p.id)} title={texToPlain(p.data.summary)} set:html={renderInlineTex(p.data.title)} />
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      }
+      <a class="leads-to__map" href={withBase(`/map/?focus=${node.id}`)}>Show on the map →</a>
+    </nav>
+
+    <dl class="node-meta">
+      {
+        d.sources.length > 0 && (
+          <>
+            <dt>Sources</dt>
+            <dd>
+              <ul class="sources">
+                {d.sources.map((s: string) => {
+                  const { key, at } = parseSource(s);
+                  const r = getReferences().byKey.get(key);
+                  return r ? (
+                    <li>
+                      <a href={refUrl(key)} set:html={renderInlineTex(fullReference(r))} />
+                      {at && <>, <span set:html={renderInlineTex(at)} /></>}
+                    </li>
+                  ) : (
+                    <li>{s}</li>
+                  );
+                })}
+              </ul>
+            </dd>
+          </>
+        )
+      }
+      {
+        d.lean.length > 0 && (
+          <>
+            <dt>In the Lean proof</dt>
+            <dd>
+              {d.lean.map((l, i) => {
+                const link = leanLink(l);
+                return (
+                  <>
+                    {i > 0 && ', '}
+                    {link ? <a href={link.url} title={`In ${link.source}`}><code>{l}</code></a> : <code>{l}</code>}
+                  </>
+                );
+              })}
+            </dd>
+          </>
+        )
+      }
+    </dl>
+  </article>
+</Base>

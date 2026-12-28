@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Frey curve</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<style>
+  :root {
+    --ink: #1d1c1a; --paper: #fbfaf7; --muted: #6b6b6b; --rule: #d9d5cc; --panel: #f3f1ec;
+    --blue: #0072B2; --verm: #D55E00; --green: #009E73; --purple: #CC79A7;
+    --serif: "STIX Two Text", "STIXGeneral", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --ink: #e8e6e1; --paper: #16171a; --muted: #9a9a9a; --rule: #3a3b40; --panel: #1f2024;
+      --blue: #56B4E9; --verm: #F0A04B; --green: #3CC79A; --purple: #E3A3C9; }
+  }
+  :root[data-theme="dark"] { --ink: #e8e6e1; --paper: #16171a; --muted: #9a9a9a; --rule: #3a3b40; --panel: #1f2024;
+    --blue: #56B4E9; --verm: #F0A04B; --green: #3CC79A; --purple: #E3A3C9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--serif); font-size: 1.125rem; line-height: 1.6; }
+  main { max-width: 76rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+  h1 { font-weight: 600; font-size: 2rem; margin: 0 0 .25rem; }
+  h2 { font-weight: 600; font-size: 1.2rem; margin: 1.2rem 0 .4rem; }
+  .lede { max-width: 68ch; color: var(--muted); margin: 0 0 1rem; }
+  .katex { font-size: 1.06em; }
+  form { display: flex; flex-wrap: wrap; gap: .8rem; align-items: end; font-family: var(--sans); font-size: .9rem; margin-bottom: 1rem; }
+  form label { display: grid; gap: .15rem; }
+  input, button { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: .35rem .55rem; }
+  input { width: 8rem; font-family: var(--mono); }
+  input#p { width: 4.5rem; }
+  button { cursor: pointer; font-family: var(--sans); }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 24rem; gap: 1.5rem; align-items: start; }
+  @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+  .figure { border: 1px solid var(--rule); border-radius: 6px; }
+  svg { display: block; width: 100%; height: auto; }
+  aside.panel { background: var(--panel); border-radius: 6px; padding: .4rem 1.1rem 1rem; font-size: 1rem; max-width: 68ch; }
+  table { border-collapse: collapse; width: 100%; font-family: var(--sans); font-size: .9rem; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: .3rem .4rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  .big { font-family: var(--mono); font-size: .85rem; word-break: break-all; }
+  .ok { color: var(--green); } .warn { color: var(--verm); font-weight: 600; }
+  .tag { display: inline-block; font-family: var(--sans); font-size: .8rem; padding: 0 .4rem; border-radius: 3px; border: 1px solid currentColor; }
+  ul.checks { list-style: none; padding: 0; font-family: var(--sans); font-size: .92rem; }
+  ul.checks li { margin: .2rem 0; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<main>
+  <h1>The Frey curve</h1>
+  <p class="lede">Given <i>a</i>, <i>b</i>, <i>c</i> and a prime <i>p</i>, this page builds the curve
+    <i>y</i>² = <i>x</i>(<i>x</i> − <i>a<sup>p</sup></i>)(<i>x</i> + <i>b<sup>p</sup></i>) and checks, with exact
+    integer arithmetic, the properties that would make it impossible if <i>a<sup>p</sup></i> + <i>b<sup>p</sup></i> = <i>c<sup>p</sup></i>.
+    No such solution exists, so try near misses and see which property breaks.</p>
+
+  <form id="form" aria-describedby="form-help">
+    <label>a <input id="a" inputmode="numeric" value="3" aria-label="a"></label>
+    <label>b <input id="b" inputmode="numeric" value="2" aria-label="b"></label>
+    <label>c <input id="c" inputmode="numeric" value="3" aria-label="c"></label>
+    <label>p <input id="p" inputmode="numeric" value="5" aria-label="p"></label>
+    <button type="submit">Compute</button>
+    <button type="button" id="normalise" title="Swap, move and negate so that a ≡ −1 mod 4 and b is even">Normalise</button>
+    <button type="button" id="theme">Light / dark</button>
+  </form>
+  <p id="form-help" class="sr-only">Enter integers. If a to the p plus b to the p is not c to the p, the page uses the triple
+    a to the p, b to the p, and their sum instead.</p>
+  <p id="live" aria-live="polite" style="font-family:var(--sans);font-size:.95rem"></p>
+
+  <div class="layout">
+    <div>
+      <div class="figure">
+        <svg id="plot" viewBox="0 0 640 420" role="img" aria-labelledby="plot-title plot-desc">
+          <title id="plot-title">Real points of the Frey curve, rescaled</title>
+          <desc id="plot-desc"></desc>
+        </svg>
+      </div>
+      <h2>Bad primes</h2>
+      <div id="primes"></div>
+      <h2>Invariants</h2>
+      <div id="invariants"></div>
+    </div>
+    <aside class="panel" aria-label="Explanation">
+      <h2>What is being checked</h2>
+      <ul class="checks" id="checks"></ul>
+      <h2>Why it matters</h2>
+      <p>For a genuine Frey package the minimal discriminant is
+        <span data-tex="\Delta_{\min} = 2^{-8}(abc)^{2p}">Δ<sub>min</sub> = 2<sup>−8</sup>(abc)<sup>2p</sup></span>.
+        Every odd prime then appears to an exponent divisible by <i>p</i>, which makes the <i>p</i>-torsion of the
+        curve unramified there. The curve is semistable, so by Wiles and Taylor–Wiles it is modular of level
+        rad(<i>abc</i>), and Ribet's theorem lowers the level to 2. There are no weight-2 cusp forms of level 2,
+        a contradiction.</p>
+      <p>For a near miss, <i>a<sup>p</sup></i> + <i>b<sup>p</sup></i> is not a <i>p</i>-th power, and the table shows
+        the primes whose exponents are not multiples of <i>p</i>: those are exactly the places where the argument
+        would get no traction.</p>
+      <h2>Rescaling</h2>
+      <p>The roots 0, <i>a<sup>p</sup></i>, −<i>b<sup>p</sup></i> can be astronomically large, so the plot shows
+        <span data-tex="Y^2 = X(X-\alpha)(X+\beta)">Y² = X(X − α)(X + β)</span> with <i>x</i> = <i>sX</i>,
+        <i>y</i> = <i>s</i><sup>3/2</sup><i>Y</i> and <i>s</i> = max(|<i>a<sup>p</sup></i>|, |<i>b<sup>p</sup></i>|), a real
+        change of variables that does not change the shape.</p>
+    </aside>
+  </div>
+</main>
+
+<script type="module">
+// ==== MATH START ====
+// Exact arithmetic with BigInt. No DOM.
+const abs = n => (n < 0n ? -n : n);
+const modB = (n, m) => ((n % m) + m) % m;
+function gcdB(a, b) { a = abs(a); b = abs(b); while (b) [a, b] = [b, a % b]; return a; }
+function powMod(b, e, m) { let r = 1n; b = modB(b, m); while (e > 0n) { if (e & 1n) r = r * b % m; b = b * b % m; e >>= 1n; } return r; }
+function isPrime(n) {
+  n = abs(n);
+  if (n < 2n) return false;
+  for (const q of [2n, 3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n, 37n]) { if (n === q) return true; if (n % q === 0n) return false; }
+  let d = n - 1n, s = 0n; while ((d & 1n) === 0n) { d >>= 1n; s++; }
+  // These bases are deterministic for n < 3.3e24 and a strong probable-prime test beyond.
+  for (const a of [2n, 3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n, 37n, 41n]) {
+    let x = powMod(a, d, n);
+    if (x === 1n || x === n - 1n) continue;
+    let comp = true;
+    for (let r = 1n; r < s; r++) { x = x * x % n; if (x === n - 1n) { comp = false; break; } }
+    if (comp) return false;
+  }
+  return true;
+}
+// Pollard-Brent rho with an iteration budget; returns a nontrivial factor or null.
+function rho(n, budget) {
+  if (n % 2n === 0n) return 2n;
+  for (let c = 1n; c < 20n; c++) {
+    let y = 2n, x = 2n, d = 1n, q = 1n, r = 1n, ys = 2n, g = 1n;
+    const f = v => (v * v + c) % n;
+    while (g === 1n) {
+      x = y; for (let i = 0n; i < r; i++) y = f(y);
+      let k = 0n;
+      while (k < r && g === 1n) {
+        ys = y;
+        for (let i = 0n; i < 64n && i < r - k; i++) { y = f(y); q = q * abs(x - y) % n; }
+        g = gcdB(q, n); k += 64n;
+        if ((budget -= 64) < 0) return null;
+      }
+      r *= 2n;
+    }
+    if (g === n) { do { ys = f(ys); g = gcdB(abs(x - ys), n); } while (g === 1n); }
+    if (g !== n) return g;
+  }
+  return null;
+}
+// Factor |n| into a Map prime -> exponent; composite parts that resist the budget go to `rest`.
+function factor(n, budget = 400000) {
+  n = abs(n);
+  const out = new Map(), rest = [];
+  const add = (q, e = 1n) => out.set(q, (out.get(q) || 0n) + e);
+  if (n === 0n) return { primes: out, rest: [0n] };
+  for (let q = 2n; q < 10000n && q * q <= n; q += (q === 2n ? 1n : 2n)) while (n % q === 0n) { add(q); n /= q; }
+  const stack = n > 1n ? [n] : [];
+  while (stack.length) {
+    const m = stack.pop();
+    if (m === 1n) continue;
+    if (isPrime(m)) { add(m); continue; }
+    const d = rho(m, budget);
+    if (d === null) { rest.push(m); continue; }
+    stack.push(d, m / d);
+  }
+  return { primes: new Map([...out.entries()].sort((x, y) => (x[0] < y[0] ? -1 : 1))), rest };
+}
+function val(n, l) { if (n === 0n) return Infinity; let v = 0n; n = abs(n); while (n % l === 0n) { n /= l; v++; } return v; }
+function rad(fact) { let r = 1n; for (const q of fact.keys()) r *= q; return r; }
+// Standard invariants of y^2 + a1 xy + a3 y = x^3 + a2 x^2 + a4 x + a6 (Silverman III.1).
+function invariants([a1, a2, a3, a4, a6]) {
+  const b2 = a1 * a1 + 4n * a2, b4 = 2n * a4 + a1 * a3, b6 = a3 * a3 + 4n * a6;
+  const b8 = a1 * a1 * a6 + 4n * a2 * a6 - a1 * a3 * a4 + a2 * a3 * a3 - a4 * a4;
+  const c4 = b2 * b2 - 24n * b4, c6 = -b2 * b2 * b2 + 36n * b2 * b4 - 216n * b6;
+  const disc = -b2 * b2 * b8 - 8n * b4 * b4 * b4 - 27n * b6 * b6 + 9n * b2 * b4 * b6;
+  return { b2, b4, b6, b8, c4, c6, disc };
+}
+// Frey model y^2 = x(x - A)(x + B) = x^3 + (B - A)x^2 - AB x.
+function freyModel(A, B) { return [0n, B - A, 0n, -A * B, 0n]; }
+// Integral model via x = 4X, y = 8Y + 4X, when it has integer coefficients.
+function freyIntegralModel(A, B) {
+  if (modB(B - 1n - A, 4n) !== 0n || modB(A * B, 16n) !== 0n) return null;
+  return [1n, (B - 1n - A) / 4n, 0n, -(A * B) / 16n, 0n];
+}
+// Reduction type at l of a model with integer coefficients and invariants inv.
+function reductionAt(l, inv) {
+  let vc4 = inv.c4 === 0n ? 99n : val(inv.c4, l), vc6 = inv.c6 === 0n ? 99n : val(inv.c6, l), vD = val(inv.disc, l);
+  if (vD === 0n) return { type: "good", vD: 0n, minimal: true };
+  if (vc4 === 0n) return { type: "multiplicative", vD, minimal: true };
+  if (l >= 5n) {
+    // Over Z_l with l >= 5, a model is non-minimal iff l^4 | c4, l^6 | c6, l^12 | disc.
+    let k = vc4 / 4n; if (vc6 / 6n < k) k = vc6 / 6n; if (vD / 12n < k) k = vD / 12n;
+    vc4 -= 4n * k; vD -= 12n * k;
+    if (vD === 0n) return { type: "good", vD, minimal: k === 0n };
+    return { type: vc4 === 0n ? "multiplicative" : "additive", vD, minimal: k === 0n };
+  }
+  if (vD < 12n) return { type: "additive", vD, minimal: true };
+  return { type: "unknown", vD, minimal: null };   // l = 2, 3: would need Tate's algorithm
+}
+function normaliseTriple(a, b, c, p) {
+  // Exercise 2 of the node: make b the even entry, then a = -1 mod 4. Valid because p is odd.
+  if (a % 2n === 0n && b % 2n !== 0n) [a, b] = [b, a];
+  else if (c % 2n === 0n && b % 2n !== 0n) [b, c] = [-c, -b];
+  if (modB(a, 4n) === 1n) { a = -a; b = -b; c = -c; }
+  return [a, b, c];
+}
+function analyse(a, b, c, p) {
+  const P = BigInt(p);
+  const A = a ** P, B = b ** P, Cp = c ** P, C = A + B;
+  const isSolution = C === Cp;
+  const model = freyModel(A, B), inv = invariants(model);
+  const imodel = freyIntegralModel(A, B), iinv = imodel ? invariants(imodel) : null;
+  const use = iinv || inv;
+  const fa = factor(a), fb = factor(b), fC = isSolution ? null : factor(C), fc = isSolution ? factor(c) : null;
+  const primes = new Set([...fa.primes.keys(), ...fb.primes.keys(), ...(isSolution ? fc.primes.keys() : fC.primes.keys())]);
+  if (!iinv) primes.add(2n);
+  const rows = [...primes].sort((x, y) => (x < y ? -1 : 1)).map(l => {
+    const red = reductionAt(l, use);
+    return { l, ...red, divisibleByP: red.vD % P === 0n };
+  });
+  const semistable = rows.every(r => r.type === "good" || r.type === "multiplicative") && !(fC && fC.rest.length);
+  const checks = {
+    pPrime: isPrime(P), pAtLeast5: P >= 5n, nonzero: a !== 0n && b !== 0n && c !== 0n,
+    coprime: gcdB(a, b) === 1n, aMinus1Mod4: modB(a, 4n) === 3n, bEven: b % 2n === 0n, isSolution,
+  };
+  return { A, B, C, Cp, inv, iinv, imodel, rows, semistable, checks, fa, fb, fc, fC,
+           conductor: semistable ? rows.filter(r => r.type === "multiplicative").reduce((x, r) => x * r.l, 1n) : null };
+}
+// ==== MATH END ====
+
+// ---------- UI ----------
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (parent) parent.appendChild(e); return e; };
+const sup = n => `<sup>${n}</sup>`;
+const factStr = f => { const parts = [...f.primes].map(([q, e]) => e === 1n ? `${q}` : `${q}${sup(e)}`); for (const r of f.rest) parts.push(`(${r}, not fully factored)`); return parts.join(" · ") || "1"; };
+const big = n => { const s = n.toString(); return s.length > 60 ? `${s.slice(0, 28)}…${s.slice(-24)} <span class="tag">${s.length} digits</span>` : s; };
+const tick = (ok, text, note = "") => `<li><span class="${ok ? "ok" : "warn"}">${ok ? "✓" : "✗"}</span> ${text}${note ? ` <span style="color:var(--muted)">${note}</span>` : ""}</li>`;
+
+function plot(A, B) {
+  const svg = $("plot"), W = 640, H = 420;
+  [...svg.querySelectorAll("g")].forEach(g => g.remove());
+  // Scale with BigInt division first so huge A, B do not overflow doubles.
+  const sB = abs(A) > abs(B) ? abs(A) : abs(B);
+  const ratio = n => Number((n * 1000000n) / (sB === 0n ? 1n : sB)) / 1e6;
+  const roots = [0, ratio(A), -ratio(B)].sort((x, y) => x - y);
+  const f = X => (X - roots[0]) * (X - roots[1]) * (X - roots[2]);
+  const X0 = -1.35, X1 = 1.65, Y = (H / W) * (X1 - X0) / 2;
+  const sx = x => (x - X0) / (X1 - X0) * W, sy = y => H / 2 - y / Y * (H / 2);
+  const g = el("g", {}, svg);
+  for (let x = -1; x <= 1.5; x += 0.5) el("line", { x1: sx(x), x2: sx(x), y1: 0, y2: H, stroke: "var(--rule)", "stroke-width": x === 0 ? 1.3 : .6 }, g);
+  el("line", { x1: 0, x2: W, y1: sy(0), y2: sy(0), stroke: "var(--rule)", "stroke-width": 1.3 }, g);
+  const branch = (lo, hi, n, sign) => { const pts = []; for (let k = 0; k <= n; k++) { const t = k / n, x = lo + (hi - lo) * (1 - Math.cos(Math.PI * t)) / 2; pts.push([sx(x), sy(sign * Math.sqrt(Math.max(0, f(x))))]); } return pts; };
+  const path = pts => pts.map((q, i) => (i ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1)).join("");
+  if (roots[1] > roots[0]) {
+    const up = branch(roots[0], roots[1], 200, 1), dn = branch(roots[0], roots[1], 200, -1).reverse();
+    el("path", { d: path(up.concat(dn)) + "Z", fill: "none", stroke: "var(--ink)", "stroke-width": 2.2 }, g);
+  }
+  const ub = [], lb = [];
+  for (let k = 0; k <= 300; k++) { const t = k / 300, x = roots[2] + (X1 + 0.1 - roots[2]) * t * t; const y = Math.sqrt(Math.max(0, f(x))); ub.push([sx(x), sy(y)]); lb.push([sx(x), sy(-y)]); }
+  el("path", { d: path(lb.reverse().concat(ub)), fill: "none", stroke: "var(--ink)", "stroke-width": 2.2 }, g);
+  const marks = [[0, "0", "var(--blue)"], [ratio(A), "aᵖ/s", "var(--verm)"], [-ratio(B), "−bᵖ/s", "var(--green)"]];
+  marks.forEach(([x, label, col], i) => {
+    el("circle", { cx: sx(x), cy: sy(0), r: 6, fill: col, stroke: "var(--paper)", "stroke-width": 1.5 }, g);
+    const t = el("text", { x: sx(x), y: sy(0) + (i === 0 ? -14 : 24), "text-anchor": "middle", "font-size": 15, fill: col, "font-style": "italic" }, g);
+    t.textContent = label;
+  });
+  $("plot-desc").textContent = `Rescaled roots at ${roots.map(r => r.toFixed(4)).join(", ")}. ` +
+    (roots[1] - roots[0] < 0.01 || roots[2] - roots[1] < 0.01 ? "Two roots are very close, so on this scale the oval is almost pinched." : "The curve has an oval and an unbounded branch.");
+}
+
+function run() {
+  let a, b, c, p;
+  try { [a, b, c] = ["a", "b", "c"].map(id => BigInt($(id).value.trim())); p = parseInt($("p").value, 10); }
+  catch { $("live").innerHTML = '<span class="warn">Please enter integers.</span>'; return; }
+  if (!(p >= 2 && p <= 400)) { $("live").innerHTML = '<span class="warn">Choose p between 2 and 400 for this demo.</span>'; return; }
+  if (a === 0n || b === 0n || a ** BigInt(p) + b ** BigInt(p) === 0n) { $("live").innerHTML = '<span class="warn">a<sup>p</sup>, b<sup>p</sup> and a<sup>p</sup> + b<sup>p</sup> must be nonzero, or the curve is singular.</span>'; return; }
+  const R = analyse(a, b, c, p), k = R.checks;
+  $("checks").innerHTML =
+    tick(k.pPrime && k.pAtLeast5, `<i>p</i> = ${p} is a prime ≥ 5`) +
+    tick(k.nonzero, "<i>a</i>, <i>b</i>, <i>c</i> nonzero") +
+    tick(k.coprime, "gcd(<i>a</i>, <i>b</i>) = 1", k.coprime ? "" : "(common primes give additive reduction)") +
+    tick(k.aMinus1Mod4, "<i>a</i> ≡ −1 (mod 4)") +
+    tick(k.bEven, "<i>b</i> even") +
+    tick(k.isSolution, `<i>a</i><sup>p</sup> + <i>b</i><sup>p</sup> = <i>c</i><sup>p</sup>`, k.isSolution ? "" : "(not a solution; using C = a^p + b^p)") +
+    tick(!!R.imodel, "integral model <i>Y</i>² + <i>XY</i> = <i>X</i>³ + ((<i>B</i>−1−<i>A</i>)/4)<i>X</i>² − (<i>AB</i>/16)<i>X</i> exists") +
+    tick(R.semistable, "semistable (every bad prime multiplicative)") +
+    tick(R.rows.filter(r => r.l !== 2n && r.type === "multiplicative").every(r => r.divisibleByP), "every odd bad prime has <i>p</i> | v(Δ<sub>min</sub>)");
+  $("primes").innerHTML = `<table><caption class="sr-only">Reduction at each prime dividing abc</caption>
+    <thead><tr><th scope="col">prime ℓ</th><th scope="col">reduction</th><th scope="col">v<sub>ℓ</sub>(Δ<sub>min</sub>)</th><th scope="col">divisible by p?</th></tr></thead><tbody>` +
+    R.rows.map(r => `<tr><th scope="row">${r.l}</th>
+      <td class="${r.type === "multiplicative" ? "ok" : "warn"}">${r.type === "unknown" ? "not decided here (needs Tate's algorithm)" : r.type}${r.minimal === false ? " (after minimising)" : ""}</td>
+      <td>${r.vD}</td><td>${r.type === "good" ? "–" : r.divisibleByP ? '<span class="ok">yes ✓</span>' : '<span class="warn">no</span>'}</td></tr>`).join("") +
+    "</tbody></table>" +
+    `<p style="font-family:var(--sans);font-size:.92rem">a = ${factStr(R.fa)}; b = ${factStr(R.fb)}; ${R.checks.isSolution ? `c = ${factStr(R.fc)}` : `a<sup>p</sup> + b<sup>p</sup> = ${factStr(R.fC)}`}.<br>
+     Conductor: ${R.conductor !== null ? `<b>${R.conductor}</b> (product of the bad primes)` : "not computed: the curve is not semistable here."}</p>`;
+  const inv = R.iinv || R.inv;
+  $("invariants").innerHTML = `<table><tbody>
+    <tr><th scope="row">A = a<sup>p</sup></th><td class="big">${big(R.A)}</td></tr>
+    <tr><th scope="row">B = b<sup>p</sup></th><td class="big">${big(R.B)}</td></tr>
+    <tr><th scope="row">C = A + B</th><td class="big">${big(R.C)}</td></tr>
+    <tr><th scope="row">Δ = 16(ABC)<sup>2</sup></th><td class="big">${big(R.inv.disc)} ${R.inv.disc === 16n * (R.A * R.B * R.C) ** 2n ? '<span class="ok">✓ equals 16(ABC)²</span>' : '<span class="warn">mismatch</span>'}</td></tr>
+    <tr><th scope="row">c<sub>4</sub></th><td class="big">${big(R.inv.c4)}</td></tr>
+    ${R.iinv ? `<tr><th scope="row">integral model</th><td class="big">a₂ = ${big(R.imodel[1])}, a₄ = ${big(R.imodel[3])}</td></tr>
+    <tr><th scope="row">Δ′ = 2<sup>−8</sup>(ABC)<sup>2</sup></th><td class="big">${big(R.iinv.disc)} ${R.iinv.disc * 256n === (R.A * R.B * R.C) ** 2n ? '<span class="ok">✓</span>' : '<span class="warn">mismatch</span>'}</td></tr>
+    <tr><th scope="row">c<sub>4</sub>′ = A² + AB + B²</th><td class="big">${big(R.iinv.c4)}</td></tr>` : ""}
+    </tbody></table>`;
+  plot(R.A, R.B);
+  $("live").innerHTML = (k.isSolution ? "This is a solution, which FLT says cannot happen for p ≥ 3 with abc ≠ 0. " : `Not a solution: ${a < 0n ? `(${a})` : a}^${p} + ${b < 0n ? `(${b})` : b}^${p} ≠ ${c < 0n ? `(${c})` : c}^${p}. Showing the curve for the triple (a^p, b^p, a^p + b^p). `) +
+    (R.semistable ? `The curve is semistable with conductor ${R.conductor}.` : "The curve is not semistable (or this page could not decide).");
+}
+
+$("form").addEventListener("submit", e => { e.preventDefault(); run(); });
+$("normalise").addEventListener("click", () => {
+  try {
+    const [a, b, c] = normaliseTriple(...["a", "b", "c"].map(id => BigInt($(id).value.trim())), +$("p").value);
+    $("a").value = a; $("b").value = b; $("c").value = c; run();
+  } catch { /* ignore bad input; run() reports it */ run(); }
+});
+$("theme").addEventListener("click", () => { const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; r.dataset.theme = dark ? "light" : "dark"; });
+run();
+
+// Optional: typeset the few formulas with KaTeX if the CDN answers within 3 s. The page is complete without it.
+Promise.race([import("https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.mjs"), new Promise((_, rej) => setTimeout(rej, 3000))])
+  .then(mod => { const katex = mod.default || mod; document.querySelectorAll("[data-tex]").forEach(n => katex.render(n.dataset.tex, n, { throwOnError: false })); })
+  .catch(() => {});
+</script>
+</body>
+</html>

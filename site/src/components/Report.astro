@@ -1,0 +1,212 @@
+---
+// "Report a problem" at the foot of every page. The report goes to report-worker/, which emails it.
+// Built only when the bot check has its key, so without one there is no form (report-worker/README.md).
+const siteKey = import.meta.env.PUBLIC_REPORT_SITE_KEY;
+---
+
+{
+  siteKey && (
+    <>
+      <p class="report-open" hidden>
+        <span>Found a mistake, or something that doesn't work?</span>
+        <button class="btn" type="button" aria-haspopup="dialog">Report a problem</button>
+      </p>
+      <dialog class="report" id="report" aria-labelledby="report-title" data-key={siteKey}>
+        <form novalidate>
+          <h2 id="report-title">Report a problem</h2>
+          <p class="report__page">Page: <span /></p>
+          <label for="report-message">What's wrong?</label>
+          <textarea id="report-message" name="message" rows="5" maxlength="4000" required />
+          <label for="report-email">Your email address <span>(optional)</span></label>
+          <input id="report-email" name="email" type="email" maxlength="254" autocomplete="email" aria-describedby="report-email-use" />
+          <p class="report__note" id="report-email-use">Only used to reply to you.</p>
+          <div class="report__trap" aria-hidden="true">
+            <label for="report-website">Leave this empty</label>
+            <input id="report-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+          <div class="report__check" />
+          <p class="report__status" role="status" />
+          <div class="report__foot">
+            <button class="btn btn--primary" type="submit">Send</button>
+            <button class="btn" type="button" data-do="close">Cancel</button>
+          </div>
+          <p class="report__note">
+            Cloudflare filters out spam (<a href="https://www.cloudflare.com/turnstile-privacy-policy/" target="_blank" rel="noopener">privacy terms</a>).
+          </p>
+        </form>
+        <div class="report__done" tabindex="-1" hidden>
+          <h2>Thank you</h2>
+          <p>Your report has been sent.</p>
+          <button class="btn" type="button" data-do="close">Close</button>
+        </div>
+      </dialog>
+    </>
+  )
+}
+
+<script>
+  /** The one address where the program that sends the reports answers. */
+  const HOST = 'fermatfromscratch.org';
+  const CHECK = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  const WAIT = 20_000;
+
+  interface Turnstile {
+    render(box: HTMLElement, options: Record<string, unknown>): string;
+    reset(id: string): void;
+  }
+  const turnstile = () => (window as unknown as { turnstile?: Turnstile }).turnstile;
+
+  const opener = document.querySelector<HTMLElement>('.report-open');
+  const dialog = document.querySelector<HTMLDialogElement>('#report');
+  if (opener && dialog && location.hostname === HOST) {
+    const find = <T extends HTMLElement>(selector: string) => dialog.querySelector<T>(selector)!;
+    const form = find<HTMLFormElement>('form');
+    const message = find<HTMLTextAreaElement>('[name="message"]');
+    const email = find<HTMLInputElement>('[name="email"]');
+    const website = find<HTMLInputElement>('[name="website"]');
+    const status = find('.report__status');
+    const send = find<HTMLButtonElement>('[type="submit"]');
+    const done = find('.report__done');
+    // The site's name follows the page's in the title.
+    const title = document.title.split(' · ')[0];
+    find('.report__page span').textContent = title;
+
+    // The bot check is fetched when a reader opens the form, not before.
+    let loading: Promise<void> | undefined;
+    let widget: string | undefined;
+    let token = '';
+    let failed = false;
+    let wake = () => {};
+    const load = () =>
+      (loading ??= new Promise<void>((resolve, reject) => {
+        const script = Object.assign(document.createElement('script'), { src: CHECK, async: true });
+        script.addEventListener('load', () => resolve());
+        script.addEventListener('error', () => {
+          script.remove();
+          reject(new Error('blocked'));
+        });
+        document.head.append(script);
+      }));
+    async function check() {
+      failed = false;
+      try {
+        await load();
+        if (widget !== undefined) return;
+        const theme = document.documentElement.dataset.theme;
+        widget = turnstile()!.render(find('.report__check'), {
+          sitekey: dialog!.dataset.key,
+          action: 'report',
+          appearance: 'interaction-only',
+          size: 'flexible',
+          theme: theme === 'light' || theme === 'dark' ? theme : 'auto',
+          callback: (t: string) => {
+            token = t;
+            failed = false;
+            wake();
+          },
+          'expired-callback': () => (token = ''),
+          'error-callback': () => {
+            token = '';
+            failed = true;
+            wake();
+          },
+        });
+      } catch {
+        loading = undefined; // the next try fetches it again
+        failed = true;
+        wake();
+      }
+    }
+    const reset = () => {
+      token = '';
+      failed = false;
+      if (widget !== undefined) turnstile()?.reset(widget);
+    };
+    /** The check's token, once there is one; '' if it failed or the wait ran out. */
+    const getToken = async () => {
+      if (failed) {
+        if (widget === undefined) void check();
+        else reset();
+      }
+      if (!token && !failed) {
+        await new Promise<void>((resolve) => {
+          const timer = setTimeout(resolve, WAIT);
+          wake = () => {
+            clearTimeout(timer);
+            resolve();
+          };
+        });
+      }
+      return token;
+    };
+
+    const say = (text: string, wrong = false) => {
+      status.textContent = text;
+      status.classList.toggle('is-wrong', wrong);
+    };
+    const point = (field: HTMLElement, text: string) => {
+      field.setAttribute('aria-invalid', 'true');
+      say(text, true);
+      field.focus();
+    };
+    const PROBLEM: Record<string, string> = {
+      busy: 'Too many reports at once. Please try again in a minute.',
+      check: 'The spam check failed. Please press Send again.',
+      noCheck: 'The spam check could not load, perhaps because of an ad blocker. Your report is still here, so you can try again.',
+    };
+    const OTHER = 'Your report could not be sent. It is still here, so please try again later.';
+
+    opener.hidden = false;
+    opener.querySelector('button')!.addEventListener('click', () => {
+      if (form.hidden) {
+        form.hidden = false;
+        done.hidden = true;
+      }
+      say('');
+      dialog.showModal();
+      message.focus();
+      if (widget === undefined) void check();
+    });
+    dialog.addEventListener('click', (e) => {
+      if ((e.target as Element).closest('[data-do="close"]')) dialog.close();
+    });
+    for (const field of [message, email]) field.addEventListener('input', () => field.removeAttribute('aria-invalid'));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (send.disabled) return;
+      message.removeAttribute('aria-invalid');
+      email.removeAttribute('aria-invalid');
+      if (!message.value.trim()) return point(message, "Please say what's wrong.");
+      if (!email.validity.valid) return point(email, "That email address doesn't look right. You can also leave it empty.");
+      send.disabled = true;
+      say('Sending…');
+      let problem = '';
+      try {
+        const passed = await getToken();
+        if (!passed) problem = 'noCheck';
+        else {
+          const response = await fetch('/api/report', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ message: message.value, email: email.value, website: website.value, page: location.pathname, title, token: passed }),
+          });
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok || !result.ok) problem = result.error || 'other';
+          reset(); // a token works once
+        }
+      } catch {
+        problem = 'other';
+        reset();
+      }
+      send.disabled = false;
+      if (problem === 'email') return point(email, "That email address doesn't look right. You can also leave it empty.");
+      if (problem) return say(PROBLEM[problem] ?? OTHER, true);
+      say('');
+      message.value = '';
+      form.hidden = true;
+      done.hidden = false;
+      if (dialog.open) done.focus();
+    });
+  }
+</script>

@@ -1,0 +1,842 @@
+---
+id: "0694"
+title: "The Lebesgue integral and monotone convergence"
+summary: "The integral of nonnegative measurable functions, the monotone convergence theorem, Fatou's lemma, integrable functions and the integral against an image measure."
+kind: definition
+area: analysis
+level: grad
+unit: measure-theory
+requires: ["0693"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 90
+sources:
+  - "folland-real-analysis §2.2-2.3"
+  - "rudin-rca Ch. 1"
+lean: []
+tags: []
+---
+
+The Riemann integral of <Ref id="00NF" /> is built by cutting the domain. We divide $[a, b]$ into
+short intervals, take the least value of $f$ on each, and add up value times length. This works well
+when $f$ changes little over a short interval, and it is exactly that assumption which fails for the
+functions a limit can produce.
+
+Here is the standard example. List the rational numbers of $[0, 1]$ as $q_1, q_2, q_3, \dots$, and let
+$f_n$ be the function that is $1$ at $q_1, \dots, q_n$ and $0$ elsewhere. Each $f_n$ is Riemann
+integrable with integral $0$, since it differs from $0$ at only finitely many points. The functions
+increase with $n$, and at each point they converge to the indicator function of $\mathbb{Q} \cap [0, 1]$.
+That limit is not Riemann integrable at all. Every interval of positive length contains both a
+rational and an irrational number, so every lower sum is $0$ and every upper sum is $1$. The integrals
+of the $f_n$ converge to $0$, but the limit has no integral to converge to.
+
+Lebesgue's idea is to cut the range instead of the domain. Fix a height $t$ and ask for the set of
+points where $f \ge t$. If we can measure that set, then we can build a function that lies below $f$
+and is constant on such sets, and we can add up value times measure. In Figure 1 the heights are
+$0.5, 1, 1.5, \dots$, and the slab between heights $t - 0.5$ and $t$ lies over the set where
+$f \ge t$. These sets need not be intervals: the set where $f \ge 2$ is a union of two. Because a
+measure can handle very complicated sets, this construction does not care how wildly $f$ oscillates.
+It only needs the sets $\lbrace f \ge t\rbrace$ to be measurable, and that is what it means for $f$ to be
+a measurable function (<Ref id="0693" />).
+
+<Diagram name="0694-cutting-domain-and-range" alt="Two copies of the graph of a function on an interval. On the left the area under it is approximated by eight vertical strips, each as high as the least value of the function on the strip. On the right it is approximated by horizontal slabs of height one half; the slab between two heights lies over the set where the function is at least the upper height, and the set where the function is at least 2 is marked on the axis as a union of two intervals.">
+Left: a lower Riemann sum uses the least value of $f$ on each strip of the domain. Right: the
+approximation from below cuts the range at the heights $0.5, 1, \dots, 3$, and each slab lies over a set
+$\lbrace f \ge t\rbrace$, which may consist of several pieces.
+</Diagram>
+
+The reward for this change of viewpoint is the monotone convergence theorem. If nonnegative
+measurable functions increase to a limit, then their integrals increase to the integral of the limit,
+with no further conditions. In the example above, the limit has Lebesgue integral $0$, as it should.
+Almost every later argument with integrals, from Fubini's theorem to the existence of Haar measure,
+uses this theorem or one of its consequences.
+
+## Integrals of nonnegative simple functions
+
+Throughout this chapter $(X, \mathcal{M}, \mu)$ is a measure space. Values of measures and integrals
+lie in $[0, \infty]$, with the arithmetic of <Ref id="0720" />: $a + \infty = \infty$ for every
+$a \in [0, \infty]$, $a \cdot \infty = \infty$ for $a \gt 0$, and $0 \cdot \infty = 0$.
+With these conventions, sums and products of elements of $[0, \infty]$ are associative, commutative
+and distributive, and every series of elements of $[0, \infty]$ has a sum in $[0, \infty]$ (the limit
+of its nondecreasing partial sums), which does not depend on the order of the terms (<Ref id="06AA" />).
+
+Recall from <Ref id="06GA" /> that a *simple function* is a measurable function that takes only
+finitely many values. In this
+section a simple function has values in $[0, \infty)$. If its distinct values are $a_1, \dots, a_k$ and
+$E_j = \phi^{-1}(a_j)$, then the sets $E_j$ are measurable, pairwise disjoint, cover $X$, and
+$$
+\phi = \sum_{j=1}^k a_j \mathbf{1}_{E_j} .
+$$
+This is the *canonical form* of $\phi$.
+
+<Definition id="06I0" name="Integral of a nonnegative simple function">
+Let $\phi \colon X \to [0, \infty)$ be simple, with canonical form $\phi = \sum_{j=1}^k a_j\mathbf{1}_{E_j}$.
+Its *integral* is
+$$
+\int \phi\,d\mu = \sum_{j=1}^k a_j\,\mu(E_j) \in [0, \infty] .
+$$
+</Definition>
+
+A term with $a_j = 0$ contributes $0$ even when $\mu(E_j) = \infty$, by the convention
+$0 \cdot \infty = 0$. That is what we want: the zero function on $\mathbb{R}$ should have integral $0$.
+
+The canonical form is a fixed choice, but in practice simple functions arrive written in other ways,
+for example as $2\cdot\mathbf{1}_{[0,1]} + 3\cdot\mathbf{1}_{[1/2, 2]}$, where the sets overlap. The next
+lemma says that any such expression gives the right integral.
+
+<Theorem id="06I1" name="Properties of the simple integral" label="Lemma">
+Let $\phi, \psi \colon X \to [0, \infty)$ be simple and $c \in [0, \infty)$.
+
+1. If $\phi = \sum_{i=1}^m b_i\mathbf{1}_{F_i}$ with $b_i \in [0, \infty)$ and $F_1, \dots, F_m \in \mathcal{M}$
+   pairwise disjoint, then $\int \phi\,d\mu = \sum_{i=1}^m b_i\,\mu(F_i)$.
+2. The functions $c\phi$ and $\phi + \psi$ are simple, $\int c\phi\,d\mu = c\int\phi\,d\mu$, and
+   $\int(\phi + \psi)\,d\mu = \int \phi\,d\mu + \int\psi\,d\mu$.
+3. If $\phi \le \psi$ everywhere, then $\int\phi\,d\mu \le \int\psi\,d\mu$.
+4. If $\phi = \sum_{i=1}^m c_i\mathbf{1}_{A_i}$ with $c_i \in [0, \infty)$ and $A_i \in \mathcal{M}$, not
+   necessarily disjoint, then $\int\phi\,d\mu = \sum_{i=1}^m c_i\,\mu(A_i)$.
+5. The function $\nu(E) = \int \phi\mathbf{1}_E\,d\mu$ on $\mathcal{M}$ is a measure.
+</Theorem>
+
+<Proof>
+Throughout, $\phi = \sum_{j=1}^k a_j\mathbf{1}_{E_j}$ and $\psi = \sum_{l=1}^{r} b'_l\mathbf{1}_{G_l}$ are the
+canonical forms.
+
+(1) A term with $b_i = 0$ or with $F_i = \varnothing$ contributes $0$ to the sum, so we may drop all
+such terms. Every remaining $F_i$ is nonempty, and at a point of $F_i$ the function $\phi$ takes the value
+$b_i$, because the $F_i$ are disjoint. So each remaining $b_i$ is one of the nonzero values $a_j$. Fix
+$j$ with $a_j \ne 0$. A point $x$ has $\phi(x) = a_j$ exactly when it lies in some remaining $F_i$ with
+$b_i = a_j$: points outside all the $F_i$ have $\phi(x) = 0$. Hence $E_j$ is the disjoint union of the
+remaining $F_i$ with $b_i = a_j$, and finite additivity of $\mu$ gives
+$a_j\mu(E_j) = \sum_{i \colon b_i = a_j} b_i\,\mu(F_i)$. Summing over the $j$ with $a_j \ne 0$ accounts
+for every remaining term once, and the terms with $a_j = 0$ contribute $0$ to $\int\phi\,d\mu$.
+
+(2) Measurability of $c\phi$ and $\phi + \psi$ follows from <Ref id="06G7" />, and they take
+finitely many values. If $c = 0$ both sides of the first formula are $0$. If $c \gt 0$, the canonical form
+of $c\phi$ is $\sum_j ca_j\mathbf{1}_{E_j}$, and $\sum_j ca_j\mu(E_j) = c\sum_j a_j\mu(E_j)$. For the sum,
+the sets $E_j \cap G_l$ are measurable, pairwise disjoint and cover $X$, and on $E_j \cap G_l$ the function
+$\phi + \psi$ equals $a_j + b'_l$. By (1),
+$$
+\int(\phi + \psi)\,d\mu = \sum_{j, l}(a_j + b'_l)\,\mu(E_j \cap G_l)
+= \sum_j a_j\sum_l\mu(E_j \cap G_l) + \sum_l b'_l\sum_j\mu(E_j \cap G_l) .
+$$
+Since the $G_l$ partition $X$, finite additivity gives $\sum_l \mu(E_j \cap G_l) = \mu(E_j)$, and likewise
+$\sum_j\mu(E_j \cap G_l) = \mu(G_l)$. So the right side is $\int\phi\,d\mu + \int\psi\,d\mu$.
+
+(3) With the same sets, if $E_j \cap G_l \ne \varnothing$ then evaluating at one of its points gives
+$a_j \le b'_l$. By (1),
+$\int\phi\,d\mu = \sum_{j, l} a_j\,\mu(E_j \cap G_l) \le \sum_{j, l} b'_l\,\mu(E_j \cap G_l) = \int\psi\,d\mu$,
+comparing term by term (empty intersections contribute $0$ to both sides).
+
+(4) Each $c_i\mathbf{1}_{A_i}$ is simple, with integral $c_i\mu(A_i)$ by (1) applied to the single set
+$A_i$. Apply (2) $m - 1$ times.
+
+(5) Since $\phi\mathbf{1}_E = \sum_j a_j\mathbf{1}_{E_j \cap E}$ with disjoint sets, (1) gives
+$\nu(E) = \sum_j a_j\,\mu(E_j \cap E)$. For each $j$, the function $E \mapsto \mu(E_j \cap E)$ is a
+measure: it vanishes on $\varnothing$, and if $E = \bigsqcup_n F_n$ with $F_n \in \mathcal{M}$ disjoint,
+then $E_j \cap E = \bigsqcup_n (E_j \cap F_n)$, so countable additivity of $\mu$ applies. A finite sum of
+measures multiplied by constants in $[0, \infty)$ is a measure (<Ref id="06AC" />, part 3).
+</Proof>
+
+<Exercise id="06I2" kind="check">
+On $\mathbb{R}$ with Lebesgue measure $\lambda$, compute $\int \phi\,d\lambda$ for
+$\phi = 2\cdot\mathbf{1}_{[0,1]} + 3\cdot\mathbf{1}_{[1/2, 2]}$ in two ways: from the canonical form and from (4).
+<Solution>
+The function is $2$ on $[0, \tfrac12)$, $5$ on $[\tfrac12, 1]$, $3$ on $(1, 2]$ and $0$ elsewhere, so the
+canonical form gives $2\cdot\tfrac12 + 5\cdot\tfrac12 + 3\cdot 1 = \tfrac{13}{2}$. Part (4) gives
+$2\lambda([0, 1]) + 3\lambda([\tfrac12, 2]) = 2 + \tfrac92 = \tfrac{13}{2}$.
+</Solution>
+</Exercise>
+
+## The integral of a nonnegative function
+
+A measurable function $f \colon X \to [0, \infty]$ can be approached from below by simple functions,
+as in Figure 1. We define its integral as the best such approximation.
+
+<Definition id="06I3" name="Integral of a nonnegative measurable function" notation="$\int f\,d\mu$ $\int_E f\,d\mu$">
+Let $f \colon X \to [0, \infty]$ be measurable. Its *integral* is
+$$
+\int f\,d\mu = \sup\Bigl\lbrace \int\phi\,d\mu : \phi \text{ simple},\ 0 \le \phi \le f \Bigr\rbrace \in [0, \infty] .
+$$
+For $E \in \mathcal{M}$ we write $\int_E f\,d\mu = \int f\mathbf{1}_E\,d\mu$. We also write
+$\int f(x)\,d\mu(x)$, and for Lebesgue measure on $\mathbb{R}^n$ simply $\int f(x)\,dx$.
+</Definition>
+
+If $f$ is itself simple, the supremum is attained at $\phi = f$, and by (3) of the lemma no simple
+$\phi \le f$ does better. So the new definition agrees with the old one on simple functions. Three
+facts follow at once from the definition.
+
+- *Monotonicity.* If $f \le g$ are measurable with values in $[0, \infty]$, then every simple $\phi \le f$
+  also satisfies $\phi \le g$, so $\int f\,d\mu \le \int g\,d\mu$. In particular
+  $\int_E f\,d\mu \le \int_F f\,d\mu$ when $E \subseteq F$.
+- *Scaling.* For $c \in (0, \infty)$, a simple $\phi$ satisfies $\phi \le f$ exactly when $c\phi \le cf$,
+  so by (2) of the lemma $\int cf\,d\mu = c\int f\,d\mu$. This also holds for $c = 0$, both sides being $0$.
+- *Indicators.* For $E \in \mathcal{M}$ and $c \in [0, \infty)$, $\int c\mathbf{1}_E\,d\mu = c\,\mu(E)$.
+
+Additivity, $\int(f + g) = \int f + \int g$, is not clear from the definition: a simple function below
+$f + g$ need not split as a simple function below $f$ plus one below $g$. We obtain it from the main
+theorem of the chapter.
+
+### Monotone convergence
+
+<Theorem id="06I4" name="Monotone convergence theorem" lean="MeasureTheory.lintegral_iSup">
+Let $f_1, f_2, \dots \colon X \to [0, \infty]$ be measurable with $f_1 \le f_2 \le f_3 \le \cdots$
+everywhere, and let $f(x) = \lim_n f_n(x)$ for each $x \in X$. Then $f$ is measurable and
+$$
+\int f\,d\mu = \lim_{n \to \infty}\int f_n\,d\mu .
+$$
+</Theorem>
+
+The limit exists at each point because a nondecreasing sequence in $[0, \infty]$ converges to its
+supremum. The inequality $\lim\int f_n \le \int f$ is immediate. For the reverse, we take a simple
+$\phi \le f$ and must show that the $f_n$ eventually capture almost all of $\int\phi$. They need not
+reach $\phi$ itself: if $f_n \lt f = \phi$ at some point for every $n$, no $f_n$ is ever $\ge \phi$ there.
+So we aim slightly lower, at $t\phi$ with $t \lt 1$, and use continuity of a measure from below.
+
+<Proof>
+The function $f = \sup_n f_n$ is measurable by <Ref id="06G8" />.
+By monotonicity, $\int f_n\,d\mu \le \int f_{n+1}\,d\mu \le \int f\,d\mu$ for every $n$. So the integrals
+form a nondecreasing sequence in $[0, \infty]$, and its limit $L$ satisfies $L \le \int f\,d\mu$.
+
+For the reverse inequality, let $\phi = \sum_{j=1}^k a_j\mathbf{1}_{E_j}$ be simple with $0 \le \phi \le f$
+(canonical form), and let $0 \lt t \lt 1$. Put
+$$
+A_n = \lbrace x \in X : f_n(x) \ge t\phi(x)\rbrace = \bigcup_{j=1}^k \bigl(E_j \cap \lbrace f_n \ge ta_j\rbrace\bigr) .
+$$
+Each set $\lbrace f_n \ge ta_j\rbrace$ is measurable since $f_n$ is (<Ref id="06G5" />), so
+$A_n \in \mathcal{M}$. Since $f_n \le f_{n+1}$, we have $A_n \subseteq A_{n+1}$.
+
+The sets $A_n$ cover $X$. Indeed, let $x \in X$. If $\phi(x) = 0$, then $x \in A_1$. If $\phi(x) \gt 0$, then
+$t\phi(x) \lt \phi(x) \le f(x)$, because $\phi(x)$ is finite and $t \lt 1$. As $f_n(x) \to f(x)$, there is
+an $n$ with $f_n(x) \gt t\phi(x)$, that is, $x \in A_n$. This is the only place where $t \lt 1$ is used.
+
+Now $f_n \ge f_n\mathbf{1}_{A_n} \ge t\phi\mathbf{1}_{A_n}$ everywhere, so by monotonicity and scaling
+$$
+\int f_n\,d\mu \ge t\int\phi\mathbf{1}_{A_n}\,d\mu = t\,\nu(A_n),
+$$
+where $\nu(E) = \int\phi\mathbf{1}_E\,d\mu$ is the measure of (5) of <Ref id="06I1" />. By continuity from below
+(<Ref id="06AD" />, part 4), $\nu(A_n) \to \nu(X) = \int\phi\,d\mu$.
+Letting $n \to \infty$ gives $L \ge t\int\phi\,d\mu$. Letting $t \to 1$ gives $L \ge \int\phi\,d\mu$, and
+taking the supremum over all simple $\phi \le f$ gives $L \ge \int f\,d\mu$.
+</Proof>
+
+The hypothesis that the sequence is nondecreasing cannot be dropped. On $\mathbb{R}$ the functions
+$\mathbf{1}_{[n, n+1]}$ converge to $0$ at every point, since each point lies in $[n, n+1]$ for at most two
+values of $n$, yet each of them has integral $1$. Nor can "nondecreasing" be replaced by
+"nonincreasing": the functions $\mathbf{1}_{[n, \infty)}$ decrease to $0$ at every point, while each has
+integral $\infty$. Both examples are drawn and discussed in the Examples below (Figure 2). Nonnegativity
+matters as well, and for now it is built into the definition: so far only nonnegative functions have an
+integral. <Ref id="06IJ" /> shows what goes wrong for Fatou's lemma, the next theorem of this
+kind, once negative values are allowed.
+
+Every measurable $f \colon X \to [0, \infty]$ is the pointwise limit of a nondecreasing sequence of simple
+functions $0 \le \phi_1 \le \phi_2 \le \cdots$ (<Ref id="06GB" />).
+So the monotone convergence theorem gives $\int f\,d\mu = \lim_n\int\phi_n\,d\mu$ for *any* such
+sequence, and this is how integrals are usually handled in proofs: prove a statement for indicator
+functions, extend it to simple functions by linearity, and pass to the limit. The next results all
+follow this pattern.
+
+<Theorem id="06I5" name="Additivity and series of nonnegative functions" label="Corollary">
+Let $f, g, f_1, f_2, \dots \colon X \to [0, \infty]$ be measurable.
+
+1. $\int(f + g)\,d\mu = \int f\,d\mu + \int g\,d\mu$.
+2. The function $\sum_{n=1}^\infty f_n$ (summed pointwise in $[0, \infty]$) is measurable, and
+   $$
+   \int\sum_{n=1}^\infty f_n\,d\mu = \sum_{n=1}^\infty\int f_n\,d\mu .
+   $$
+3. For $E \in \mathcal{M}$ and $c \in [0, \infty]$, $\int c\mathbf{1}_E\,d\mu = c\,\mu(E)$.
+</Theorem>
+
+<Proof>
+(1) Choose simple functions $\phi_n$ increasing to $f$ and $\psi_n$ increasing to $g$. Then
+$\phi_n + \psi_n$ is simple, the sequence is nondecreasing, and it converges to $f + g$ at every point
+(if one of the limits is $\infty$, so are both sides). In particular $f + g$ is measurable, as a pointwise
+limit of measurable functions. The monotone convergence theorem, applied three times, and (2) of the
+lemma give
+$$
+\int(f + g)\,d\mu = \lim_n\int(\phi_n + \psi_n)\,d\mu = \lim_n\Bigl(\int\phi_n\,d\mu + \int\psi_n\,d\mu\Bigr) = \int f\,d\mu + \int g\,d\mu .
+$$
+(2) The partial sums $s_N = f_1 + \cdots + f_N$ are measurable and, by (1) and induction, satisfy
+$\int s_N\,d\mu = \sum_{n=1}^N\int f_n\,d\mu$. They increase to $\sum_n f_n$, which is therefore measurable,
+and the monotone convergence theorem lets us pass to the limit $N \to \infty$ on both sides.
+
+(3) For finite $c$ this was noted after the definition. For $c = \infty$, the functions $n\mathbf{1}_E$
+increase to $\infty\cdot\mathbf{1}_E$ (which is $\infty$ on $E$ and $0$ off $E$), so the integral is
+$\lim_n n\mu(E)$. This is $0$ if $\mu(E) = 0$ and $\infty$ otherwise, which is $\infty\cdot\mu(E)$.
+</Proof>
+
+The series formula is a strong statement: it lets us integrate term by term with no convergence
+hypothesis at all, as long as the terms are nonnegative.
+
+### Measures with a density
+
+A nonnegative measurable function can be used to reweight a measure. On $\mathbb{R}$, for example,
+$E \mapsto \int_E 2\mathbf{1}_{[0,1]}(x)\,dx$ counts the length inside $[0,1]$ twice and ignores
+everything outside.
+
+<Theorem id="06I6" name="Measure with density" notation="$f\,d\mu$">
+Let $f \colon X \to [0, \infty]$ be measurable, and define $\nu(E) = \int_E f\,d\mu$ for $E \in \mathcal{M}$.
+Then $\nu$ is a measure on $\mathcal{M}$, and for every measurable $g \colon X \to [0, \infty]$,
+$$
+\int g\,d\nu = \int gf\,d\mu . \tag{1}
+$$
+We write $d\nu = f\,d\mu$, and call $f$ a *density* of $\nu$ with respect to $\mu$.
+</Theorem>
+
+<Proof>
+By definition, $\nu(\varnothing) = \int 0\,d\mu = 0$. Let $E = \bigsqcup_n E_n$ with
+$E_n \in \mathcal{M}$ pairwise disjoint. At each point at most one of the functions $f\mathbf{1}_{E_n}$ is
+nonzero, so $f\mathbf{1}_E = \sum_n f\mathbf{1}_{E_n}$ pointwise, and (2) of <Ref id="06I5" /> gives
+$\nu(E) = \sum_n\nu(E_n)$. So $\nu$ is a measure.
+
+For (1), first let $g = \mathbf{1}_E$. Then both sides equal $\nu(E)$, by definition. Next let
+$g = \sum_j c_j\mathbf{1}_{E_j}$ be simple. By (4) of the lemma, applied to $\nu$, and by additivity and
+scaling for $\mu$,
+$$
+\int g\,d\nu = \sum_j c_j\nu(E_j) = \sum_j c_j\int f\mathbf{1}_{E_j}\,d\mu = \int\sum_j c_jf\mathbf{1}_{E_j}\,d\mu = \int gf\,d\mu .
+$$
+Finally let $g$ be arbitrary, and choose simple $\phi_n$ increasing to $g$. Then $\phi_nf$ increases to
+$gf$ at every point. This needs a word where $f$ or $g$ is infinite: if $f(x) = 0$, all terms are $0 = g(x)f(x)$;
+if $f(x) = \infty$, then $\phi_n(x)f(x)$ is $0$ while $\phi_n(x) = 0$ and $\infty$ afterwards, and it is
+eventually $\infty$ exactly when $g(x) \gt 0$; if $0 \lt f(x) \lt \infty$, multiplication by $f(x)$ preserves
+limits in $[0, \infty]$. So $gf$ is measurable as a pointwise limit of measurable functions, and the
+monotone convergence theorem, applied to $\nu$ on the left and to $\mu$ on the right, gives (1) for $g$.
+</Proof>
+
+## Null sets and Markov's inequality
+
+Recall from <Ref id="06AE" /> that a statement about points of $X$ holds *almost everywhere*
+($\mu$-a.e.) if the set of points where it fails is contained in a measurable set of measure $0$.
+Two facts tie this notion to the integral. A function with finite integral can be large only on a set
+of small measure, which is Markov's inequality below. And changing a function on a null set does not
+change its integral, which we deduce afterwards.
+
+<Theorem id="06I7" name="Markov's inequality" label="Proposition">
+Let $f \colon X \to [0, \infty]$ be measurable and $0 \lt t \lt \infty$. Then
+$$
+\mu\bigl(\lbrace x : f(x) \ge t\rbrace\bigr) \le \frac1t\int f\,d\mu .
+$$
+</Theorem>
+
+<Proof>
+The set $A = \lbrace f \ge t\rbrace$ is measurable, and $t\mathbf{1}_A \le f$ everywhere. By monotonicity,
+$t\mu(A) = \int t\mathbf{1}_A\,d\mu \le \int f\,d\mu$. Divide by $t$.
+</Proof>
+
+<Theorem id="06I8" name="Integrals and null sets" label="Proposition">
+Let $f, g \colon X \to [0, \infty]$ be measurable.
+
+1. If $N \in \mathcal{M}$ and $\mu(N) = 0$, then $\int_N f\,d\mu = 0$.
+2. $\int f\,d\mu = 0$ if and only if $f = 0$ a.e.
+3. If $\int f\,d\mu \lt \infty$, then $f \lt \infty$ a.e.
+4. If $f = g$ a.e., then $\int f\,d\mu = \int g\,d\mu$.
+</Theorem>
+
+<Proof>
+(1) Let $\phi = \sum_j a_j\mathbf{1}_{E_j}$ be simple with $\phi \le f\mathbf{1}_N$. Every $E_j$ with $a_j \gt 0$
+lies in $N$, so has measure $0$, and $\int\phi\,d\mu = 0$. Taking the supremum, $\int_N f\,d\mu = 0$.
+
+(2) Suppose $f = 0$ a.e., so that $\lbrace f \gt 0\rbrace \subseteq N$ for some $N \in \mathcal{M}$ with
+$\mu(N) = 0$. Then $f = f\mathbf{1}_N$, and (1) gives $\int f\,d\mu = 0$. Conversely suppose $\int f\,d\mu = 0$.
+Markov's inequality (<Ref id="06I7" />) gives $\mu(\lbrace f \ge 1/k\rbrace) \le k\cdot 0 = 0$ for every $k \ge 1$. The set
+$\lbrace f \gt 0\rbrace$ is the union of these countably many measurable sets, so it is measurable with
+measure $0$ by countable subadditivity (<Ref id="06AD" />, part 3).
+
+(3) The set $\lbrace f = \infty\rbrace$ is measurable and contained in $\lbrace f \ge t\rbrace$ for every
+$t \gt 0$. By Markov's inequality its measure is at most $t^{-1}\int f\,d\mu$ for every $t$, and this
+tends to $0$ as $t \to \infty$ because $\int f\,d\mu$ is finite.
+
+(4) Let $N \in \mathcal{M}$ with $\mu(N) = 0$ contain the set where $f \ne g$. Then
+$f = f\mathbf{1}_{X \setminus N} + f\mathbf{1}_N$ and $f\mathbf{1}_{X \setminus N} = g\mathbf{1}_{X \setminus N}$. By
+additivity and (1),
+$\int f\,d\mu = \int f\mathbf{1}_{X \setminus N}\,d\mu = \int g\mathbf{1}_{X \setminus N}\,d\mu = \int g\,d\mu$.
+</Proof>
+
+Because of (4), the monotone convergence theorem survives when its hypotheses hold only almost
+everywhere. In the statement below the limit $f$ is assumed to be measurable, rather than deduced to
+be. That cannot be avoided: if $\mu$ is not complete, an a.e. limit of measurable functions, defined
+arbitrarily on the exceptional set, need not be measurable (<Ref id="06GD" /> and the example after it).
+
+<Theorem id="06I9" name="Monotone convergence almost everywhere" label="Corollary">
+Let $f, f_1, f_2, \dots \colon X \to [0, \infty]$ be measurable. Suppose that for each $n$ we have
+$f_n \le f_{n+1}$ a.e., and that $f_n \to f$ a.e. Then $\int f_n\,d\mu \to \int f\,d\mu$. Likewise, if
+$f = \sum_n f_n$ a.e., then $\int f\,d\mu = \sum_n\int f_n\,d\mu$.
+</Theorem>
+
+<Proof>
+Each of the countably many statements "$f_n \le f_{n+1}$" and "$f_n \to f$" fails only on a subset of
+a measurable null set. Let $N$ be the union of these null sets; it is measurable and null, by countable
+subadditivity. The functions $f_n\mathbf{1}_{X \setminus N}$ are nondecreasing everywhere and converge to
+$f\mathbf{1}_{X \setminus N}$ everywhere. By <Ref id="06I4" /> and (4) of <Ref id="06I8" />,
+$$
+\int f_n\,d\mu = \int f_n\mathbf{1}_{X \setminus N}\,d\mu \to \int f\mathbf{1}_{X \setminus N}\,d\mu = \int f\,d\mu .
+$$
+The statement about series follows in the same way from (2) of the corollary on additivity.
+</Proof>
+
+## Fatou's lemma
+
+When a sequence of nonnegative functions is not monotone, its integrals need not converge to the
+integral of the limit. What survives is an inequality: in the limit, the integral can drop but never rise.
+
+<Theorem id="06IA" name="Fatou's lemma" lean="MeasureTheory.lintegral_liminf_le">
+Let $f_1, f_2, \dots \colon X \to [0, \infty]$ be measurable. Then
+$$
+\int\liminf_{n \to \infty} f_n\,d\mu \le \liminf_{n \to \infty}\int f_n\,d\mu .
+$$
+</Theorem>
+
+<Proof>
+The idea is to replace the sequence by its running infima, which form a nondecreasing sequence. For
+$k \ge 1$ let $g_k = \inf_{n \ge k} f_n$. Each $g_k$ is measurable (<Ref id="06G8" />), the $g_k$ are nondecreasing in $k$,
+and by definition $\liminf_n f_n = \lim_k g_k$. For $n \ge k$ we have $g_k \le f_n$, so
+$\int g_k\,d\mu \le \int f_n\,d\mu$ for all $n \ge k$, that is,
+$$
+\int g_k\,d\mu \le \inf_{n \ge k}\int f_n\,d\mu .
+$$
+Let $k \to \infty$. On the left, <Ref id="06I4" /> gives $\int\liminf_n f_n\,d\mu$. On the
+right, the infima increase to $\liminf_n\int f_n\,d\mu$.
+</Proof>
+
+The inequality can be strict, and Figure 2 in the Examples shows the two typical ways this happens.
+The lemma is the source of the dominated convergence theorem of <Ref id="0695" />.
+
+## Integrable functions
+
+So far the functions have been nonnegative. A real function $f$ splits as a difference of two
+nonnegative ones, its positive and negative parts
+$$
+f^+ = \max(f, 0), \qquad f^- = \max(-f, 0), \qquad f = f^+ - f^-, \qquad \lvert f\rvert = f^+ + f^- .
+$$
+At each point at least one of $f^+$ and $f^-$ is $0$. If $f$ is measurable, so are $f^+$, $f^-$ and
+$\lvert f\rvert$ (<Ref id="06G7" />).
+The natural definition is $\int f = \int f^+ - \int f^-$, and the only danger is $\infty - \infty$. We avoid
+it by asking both parts to have finite integral.
+
+<Definition id="06IB" name="Integrable functions" notation="$f^+$ $f^-$ $L^1(\mu)$">
+A measurable function $f \colon X \to [-\infty, \infty]$ is *integrable* if $\int\lvert f\rvert\,d\mu \lt \infty$,
+equivalently if $\int f^+\,d\mu$ and $\int f^-\,d\mu$ are both finite. Its *integral* is then
+$$
+\int f\,d\mu = \int f^+\,d\mu - \int f^-\,d\mu \in \mathbb{R} .
+$$
+A measurable function $f \colon X \to \mathbb{C}$ is *integrable* if $\int\lvert f\rvert\,d\mu \lt \infty$. Its
+*integral* is then
+$$
+\int f\,d\mu = \int\operatorname{Re} f\,d\mu + i\int\operatorname{Im} f\,d\mu .
+$$
+We write $L^1(\mu)$ for the set of integrable functions $X \to \mathbb{C}$, and $\int_E f\,d\mu = \int f\mathbf{1}_E\,d\mu$
+for $E \in \mathcal{M}$.
+</Definition>
+
+For an integrable $f \colon X \to \mathbb{C}$ the functions $\operatorname{Re} f$ and $\operatorname{Im} f$ are integrable, since
+their absolute values are at most $\lvert f\rvert$, so the formula for the integral of a complex function makes sense.
+
+The two parts of the definition agree on real-valued functions. The equivalence in the first sentence
+holds because $\lvert f\rvert = f^+ + f^-$ and additivity give
+$\int\lvert f\rvert = \int f^+ + \int f^-$. For a nonnegative integrable function the new integral is the
+old one, since then $f^- = 0$. Measurability of $\operatorname{Re} f$, $\operatorname{Im} f$ and $\lvert f\rvert$
+for complex $f$ is in <Ref id="06G6" /> and <Ref id="06G7" />.
+
+An integrable function with values in $[-\infty, \infty]$ is finite a.e., by (3) of <Ref id="06I8" /> applied to $\lvert f\rvert$. Changing it to $0$ on the set where it is infinite gives a real-valued
+function with the same integral, by (4) of that proposition applied to $f^+$ and $f^-$. So nothing is lost
+by working with $L^1(\mu)$. Later, in <Ref id="0698" />, the symbol $L^1(\mu)$ will denote classes of
+functions that agree a.e.; in this chapter it means the functions themselves.
+
+<Theorem id="06IC" name="Linearity of the integral" lean="MeasureTheory.integral_add">
+Let $f, g \in L^1(\mu)$ and $a, b \in \mathbb{C}$. Then $af + bg \in L^1(\mu)$ and
+$$
+\int(af + bg)\,d\mu = a\int f\,d\mu + b\int g\,d\mu .
+$$
+If $f$ and $g$ are real-valued with $f \le g$, then $\int f\,d\mu \le \int g\,d\mu$. For every $f \in L^1(\mu)$,
+$$
+\Bigl\lvert\int f\,d\mu\Bigr\rvert \le \int\lvert f\rvert\,d\mu .
+$$
+</Theorem>
+
+<Proof>
+*Integrability.* The function $af + bg$ is measurable (<Ref id="06G7" />), and
+$\lvert af + bg\rvert \le \lvert a\rvert\lvert f\rvert + \lvert b\rvert\lvert g\rvert$. By monotonicity, scaling and additivity
+for nonnegative functions, $\int\lvert af + bg\rvert \le \lvert a\rvert\int\lvert f\rvert + \lvert b\rvert\int\lvert g\rvert \lt \infty$.
+
+*Sums of real functions.* Let $f, g$ be real-valued and $h = f + g$. Then $h^+ - h^- = f^+ - f^- + g^+ - g^-$, so
+$$
+h^+ + f^- + g^- = h^- + f^+ + g^+ ,
+$$
+an identity between nonnegative measurable functions. Integrate it using additivity. All six integrals
+are finite, so we may rearrange to get $\int h^+ - \int h^- = (\int f^+ - \int f^-) + (\int g^+ - \int g^-)$,
+which is $\int h = \int f + \int g$.
+
+*Real multiples of real functions.* For $c \ge 0$ we have $(cf)^\pm = cf^\pm$, and for $c \lt 0$ we have
+$(cf)^+ = \lvert c\rvert f^-$ and $(cf)^- = \lvert c\rvert f^+$. In both cases scaling for nonnegative functions gives
+$\int cf = c\int f$.
+
+*Complex case.* Real and imaginary parts are additive, so the real case gives $\int(f + g) = \int f + \int g$.
+For $a = \alpha + i\beta$ and $f = u + iv$ with $\alpha, \beta, u, v$ real, $af = (\alpha u - \beta v) + i(\beta u + \alpha v)$,
+and the real case gives
+$$
+\int af = \Bigl(\alpha\int u - \beta\int v\Bigr) + i\Bigl(\beta\int u + \alpha\int v\Bigr) = (\alpha + i\beta)\Bigl(\int u + i\int v\Bigr) = a\int f .
+$$
+*Monotonicity.* If $f \le g$ are real, then $g - f \ge 0$, so $\int g - \int f = \int(g - f) \ge 0$.
+
+*The absolute value.* For real $f$ this follows from $-\lvert f\rvert \le f \le \lvert f\rvert$ and
+monotonicity, but for complex $f$ we cannot compare $f$ with $\lvert f\rvert$ directly. The idea is to
+rotate $f$ by a complex number of modulus $1$ so that its integral becomes a nonnegative real number,
+where the real inequality $\operatorname{Re} z \le \lvert z\rvert$ can be used. If $\int f = 0$ there is
+nothing to prove. Otherwise let
+$\alpha = \overline{\int f}\big/\bigl\lvert\int f\bigr\rvert$, a complex number of modulus $1$. By linearity
+$\int\alpha f = \alpha\int f = \bigl\lvert\int f\bigr\rvert$, a real number, so it equals its real part,
+$\int\operatorname{Re}(\alpha f)$. Since $\operatorname{Re}(\alpha f) \le \lvert\alpha f\rvert = \lvert f\rvert$,
+monotonicity gives $\bigl\lvert\int f\bigr\rvert \le \int\lvert f\rvert$.
+</Proof>
+
+<Theorem id="06ID" name="Integrable functions and null sets" label="Proposition">
+Let $f, g \in L^1(\mu)$.
+
+1. $\int\lvert f\rvert\,d\mu = 0$ if and only if $f = 0$ a.e.
+2. If $f = g$ a.e., then $\int_E f\,d\mu = \int_E g\,d\mu$ for every $E \in \mathcal{M}$.
+3. Conversely, if $\int_E f\,d\mu = \int_E g\,d\mu$ for every $E \in \mathcal{M}$, then $f = g$ a.e.
+</Theorem>
+
+<Proof>
+(1) This is (2) of <Ref id="06I8" />, applied to $\lvert f\rvert$.
+
+(2) The function $(f - g)\mathbf{1}_E$ is $0$ a.e., so by (1) and <Ref id="06IC" />,
+$\bigl\lvert\int_E f - \int_E g\bigr\rvert \le \int\lvert f - g\rvert\mathbf{1}_E = 0$.
+
+(3) Let $h = f - g \in L^1(\mu)$, so that $\int_E h = 0$ for all $E$. First let $h$ be real-valued. For
+$E = \lbrace h \gt 0\rbrace$ we have $h\mathbf{1}_E = h^+$, so $\int h^+ = 0$ and $h^+ = 0$ a.e. For
+$E = \lbrace h \lt 0\rbrace$ we have $h\mathbf{1}_E = -h^-$, so $h^- = 0$ a.e. Hence $h = 0$ a.e. For complex $h$,
+$\int_E\operatorname{Re} h = \operatorname{Re}\int_E h = 0$ for every $E$, and similarly for $\operatorname{Im} h$.
+The real case shows that both are $0$ a.e., and the union of two null sets is null.
+</Proof>
+
+The integrability hypothesis in (3) cannot be dropped. Let $X = \lbrace p\rbrace$ be a single point with
+$\mu(\lbrace p\rbrace) = \infty$, and let $f = 1$, $g = 2$. For $E = \lbrace p\rbrace$ both integrals are
+$\infty$, and for $E = \varnothing$ both are $0$, yet $f \ne g$ at the one point of $X$.
+
+## Integrals against image measures
+
+Let $(Y, \mathcal{N})$ be a second measurable space and $\varphi \colon X \to Y$ a measurable map. The
+image measure $\varphi_*\mu$ on $\mathcal{N}$ is $\varphi_*\mu(B) = \mu(\varphi^{-1}(B))$ (<Ref id="06GG" />, <Ref id="06GH" />). It moves the mass of $\mu$ along $\varphi$, so integrating
+a function on $Y$ against it should be the same as integrating the pulled-back function on $X$.
+
+<Theorem id="06IE" name="Abstract change of variables" lean="MeasureTheory.lintegral_map">
+Let $\varphi \colon (X, \mathcal{M}) \to (Y, \mathcal{N})$ be measurable.
+
+1. For every measurable $g \colon Y \to [0, \infty]$,
+   $$
+   \int_Y g\,d(\varphi_*\mu) = \int_X g \circ \varphi\,d\mu .
+   $$
+2. A measurable $g \colon Y \to \mathbb{C}$ lies in $L^1(\varphi_*\mu)$ if and only if $g \circ \varphi$ lies in
+   $L^1(\mu)$, and then the same formula holds.
+</Theorem>
+
+<Proof>
+The composite $g \circ \varphi$ is measurable, as a composite of measurable maps (<Ref id="06G2" />).
+
+(1) For $g = \mathbf{1}_B$ with $B \in \mathcal{N}$, we have $g \circ \varphi = \mathbf{1}_{\varphi^{-1}(B)}$, and both sides
+equal $\mu(\varphi^{-1}(B))$. For a simple $g = \sum_j c_j\mathbf{1}_{B_j}$, both sides are linear in $g$ (by (4)
+of the lemma on each side), so the formula holds. For general $g$, choose simple $\psi_n$ increasing to $g$.
+Then $\psi_n \circ \varphi$ are simple functions on $X$ increasing to $g \circ \varphi$, and the monotone
+convergence theorem on each side gives the formula.
+
+(2) Apply (1) to $\lvert g\rvert$, using $\lvert g\rvert \circ \varphi = \lvert g \circ \varphi\rvert$: one side is finite exactly when the
+other is. In that case apply (1) to the four functions $(\operatorname{Re} g)^\pm$ and $(\operatorname{Im} g)^\pm$,
+noting that $(\operatorname{Re} g)^+ \circ \varphi = (\operatorname{Re}(g \circ \varphi))^+$ and similarly for the
+others, and combine the four finite results.
+</Proof>
+
+Two familiar operations turn out to be integrals. Recall the Dirac measure $\delta_x$ at a point
+$x \in X$, with $\delta_x(E) = 1$ if $x \in E$ and $0$ otherwise, and the counting measure $\#$ on a set
+$S$, defined on all subsets, which gives each finite set its number of elements and each infinite set the
+value $\infty$ (<Ref id="06AC" />). Sums over $S$ are taken as in <Ref id="06A9" /> for nonnegative terms,
+and as unordered sums (<Ref id="01M6" />) for complex terms.
+
+<Theorem id="06IF" name="Sums and evaluations as integrals" label="Proposition">
+1. Let $S$ be a set and $\#$ counting measure on all subsets of $S$. For every $u \colon S \to [0, \infty]$,
+   $$
+   \int u\,d\# = \sum_{s \in S} u(s) .
+   $$
+   A function $u \colon S \to \mathbb{C}$ lies in $L^1(\#)$ if and only if $\sum_{s \in S}\lvert u(s)\rvert \lt \infty$,
+   that is, if and only if the family $(u(s))_{s \in S}$ is absolutely summable; then
+   $\int u\,d\# = \sum_{s \in S} u(s)$. For $S = \mathbb{Z}_{\ge 1}$ both sums are the series
+   $\sum_{n=1}^\infty u(n)$, which for complex $u$ converges absolutely.
+2. Let $x \in X$. For every measurable $f \colon X \to [0, \infty]$, $\int f\,d\delta_x = f(x)$. Every
+   measurable $f \colon X \to \mathbb{C}$ lies in $L^1(\delta_x)$, and $\int f\,d\delta_x = f(x)$.
+</Theorem>
+
+<Proof>
+(1) Every function on $S$ is measurable, since every subset of $S$ is. Let $u \colon S \to [0, \infty]$.
+
+For $E \subseteq S$ and $c \in [0, \infty)$ we have $\sum_{s \in E} c = c\,\#(E)$. Indeed
+$\sum_{s \in E} c = c\sum_{s \in E} 1$ by part 2 of <Ref id="06AA" />, and $\sum_{s \in E} 1 = \#(E)$: if $E$ is
+finite the largest finite sum is the one over $E$ itself, and if $E$ is infinite its finite subsets have
+arbitrarily many elements. Now let $\phi = \sum_j a_j\mathbf{1}_{E_j}$ be simple with $0 \le \phi \le u$, in
+canonical form. The sets $E_j$ partition $S$, so grouping (<Ref id="06AA" />, part 3) gives
+$$
+\sum_{s \in S}\phi(s) = \sum_j\sum_{s \in E_j} a_j = \sum_j a_j\,\#(E_j) = \int\phi\,d\# .
+$$
+Since $\phi \le u$, part 2 of the same lemma gives $\int\phi\,d\# \le \sum_{s \in S} u(s)$, and taking the
+supremum over $\phi$ gives $\int u\,d\# \le \sum_{s \in S} u(s)$.
+
+Conversely, let $F \subseteq S$ be finite. Then $u\mathbf{1}_F = \sum_{s \in F} u(s)\mathbf{1}_{\lbrace s\rbrace}$, so by
+additivity and (3) of <Ref id="06I5" /> (which allows the value $\infty$),
+$\int u\mathbf{1}_F\,d\# = \sum_{s \in F} u(s)\,\#(\lbrace s\rbrace) = \sum_{s \in F} u(s)$. As $u\mathbf{1}_F \le u$, this
+is at most $\int u\,d\#$. Taking the supremum over $F$ gives $\sum_{s \in S} u(s) \le \int u\,d\#$.
+
+For complex $u$, the first statement applied to $\lvert u\rvert$ says that $u \in L^1(\#)$ exactly when
+$\sum_s\lvert u(s)\rvert \lt \infty$, that is, when the finite sums of the $\lvert u(s)\rvert$ are bounded by a real
+number, which is the definition of absolute summability. Suppose this holds, and let $v_1, v_2, v_3, v_4$
+be $(\operatorname{Re} u)^+$, $(\operatorname{Re} u)^-$, $(\operatorname{Im} u)^+$, $(\operatorname{Im} u)^-$. Each satisfies
+$0 \le v_k \le \lvert u\rvert$, so each family $(v_k(s))_{s \in S}$ is absolutely summable, and by part 1 of
+<Ref id="01MH" /> its unordered sum is its sum in $[0, \infty]$, which is $\int v_k\,d\#$ by the first
+statement. Unordered sums are linear: if $(a_s)$ has sum $A$ and $(b_s)$ has sum $B$, and $c \in \mathbb{C}$, then
+for $\varepsilon \gt 0$ take finite sets $F_0$ and $F_0'$ that work for $(a_s)$ and $(b_s)$; every finite
+$F \supseteq F_0 \cup F_0'$ has
+$\bigl\lvert\sum_{s \in F}(a_s + cb_s) - (A + cB)\bigr\rvert \lt (1 + \lvert c\rvert)\varepsilon$. Since
+$u = v_1 - v_2 + i(v_3 - v_4)$, the family $(u(s))$ has sum
+$$
+\int v_1\,d\# - \int v_2\,d\# + i\Bigl(\int v_3\,d\# - \int v_4\,d\#\Bigr) = \int u\,d\# ,
+$$
+by the definition of the integral (<Ref id="06IB" />).
+
+For $S = \mathbb{Z}_{\ge 1}$, part 1 of <Ref id="06AA" />, with $e$ the identity, says that a sum in
+$[0, \infty]$ is the limit of the partial sums, and part 2 of <Ref id="01MH" /> says that an absolutely
+summable family has the series as its sum, the series converging absolutely.
+
+(2) Let $c = f(x)$. The set $A = \lbrace y \in X : f(y) \ne c\rbrace$ is the preimage of the Borel set
+$[0, \infty] \setminus \lbrace c\rbrace$, so it is measurable, and $\delta_x(A) = 0$ because $x \notin A$. So
+$f = c\mathbf{1}_X$ a.e. for $\delta_x$, and $\int f\,d\delta_x = c\,\delta_x(X) = c$ by (4) of the proposition
+on null sets and (3) of the corollary on additivity. For complex $f$, apply this to $\lvert f\rvert$ (finite
+integral $\lvert f(x)\rvert$) and to the four parts $(\operatorname{Re} f)^\pm$, $(\operatorname{Im} f)^\pm$.
+</Proof>
+
+With part (1), the monotone convergence theorem and Fatou's lemma become statements about series, and
+the corollary on series becomes the rule that a double series of nonnegative terms can be summed in either
+order. The Examples spell this out.
+
+## Examples
+
+**The rationals.** Let $\lambda$ be Lebesgue measure on $\mathbb{R}$. The set $\mathbb{Q} \cap [0, 1]$ is
+countable, so it is Lebesgue measurable with $\lambda(\mathbb{Q} \cap [0, 1]) = 0$ (<Ref id="06E7" />, part 3). Its indicator is a simple function, and
+$$
+\int\mathbf{1}_{\mathbb{Q} \cap [0, 1]}\,d\lambda = 1\cdot\lambda(\mathbb{Q} \cap [0, 1]) = 0 .
+$$
+This agrees with the monotone convergence theorem applied to the functions $f_n$ of the opening: each
+$f_n$ is the indicator of a finite set, so $\int f_n\,d\lambda = 0$, and the $f_n$ increase to
+$\mathbf{1}_{\mathbb{Q} \cap [0, 1]}$.
+
+**An unbounded function on $(0, 1]$.** Let $a \gt 0$, and let $g(x) = x^{-a}$ for $0 \lt x \le 1$ and
+$g(x) = 0$ otherwise. We decide when $\int g\,d\lambda$ is finite, using only lengths of intervals; the
+value of the integral needs the comparison with Riemann integrals in <Ref id="0696" />.
+
+The function $x \mapsto x^{-a} = \exp(-a\log x)$ is decreasing on $(0, \infty)$ and equals $1$ at $x = 1$.
+So for $c \ge 1$ the set $\lbrace g \gt c\rbrace$ is the interval $(0, c^{-1/a})$, for $0 \le c \lt 1$ it is
+$(0, 1]$, and for $c \lt 0$ it is $\mathbb{R}$. These sets are Borel, so $g$ is measurable.
+
+Cut $(0, 1]$ into the dyadic shells $S_k = (2^{-k-1}, 2^{-k}]$ for $k = 0, 1, 2, \dots$. They are disjoint,
+their union is $(0, 1]$, and $\lambda(S_k) = 2^{-k-1}$. On $S_k$, because $x^{-a}$ is decreasing,
+$$
+2^{ka} \le g(x) \lt 2^{(k+1)a} .
+$$
+By monotonicity, $2^{ka}2^{-k-1} \le \int_{S_k}g\,d\lambda \le 2^{(k+1)a}2^{-k-1}$. Since
+$g = \sum_k g\mathbf{1}_{S_k}$, <Ref id="06I5" /> gives $\int g\,d\lambda = \sum_k\int_{S_k}g\,d\lambda$. Put
+$r = 2^{a-1}$. The bounds become
+$$
+\frac12\sum_{k=0}^\infty r^k \le \int g\,d\lambda \le \sum_{k=0}^\infty r^{k+1} .
+$$
+If $a \lt 1$, then $r \lt 1$, and $\frac{1}{2(1 - r)} \le \int g\,d\lambda \le \frac{r}{1 - r} \lt \infty$. If $a \ge 1$,
+then $r \ge 1$, every term on the left is at least $\tfrac12$, and $\int g\,d\lambda = \infty$. So $g$ is
+integrable exactly when $a \lt 1$. For $a = \tfrac12$ the bounds are $1 + \tfrac{1}{\sqrt 2} \approx 1.707$ and
+$1 + \sqrt 2 \approx 2.414$; the true value, $2$, is computed in <Ref id="0696" />.
+
+**When the integral drops in the limit.** Figure 2 shows two sequences of functions on $\mathbb{R}$, each
+with integral $1$, converging to $0$ at every point.
+
+<Diagram name="0694-escaping-mass" alt="Left: unit squares over the intervals from n to n plus 1, for n equal to 0, 1, 2 and 3, sliding to the right. Right: rectangles over the interval from 0 to 1 over n of height n, for n equal to 1, 2 and 4, each of area 1, growing taller and thinner.">
+Two ways to lose mass in the limit. The bumps $f_n$ slide off to infinity; the spikes $g_n$ concentrate at
+$0$. Every function shown has integral $1$, but at each point the values tend to $0$.
+</Diagram>
+
+On the left, $f_n = \mathbf{1}_{[n, n+1]}$. Each point $x$ lies in $[n, n+1]$ for at most two values of $n$,
+so $f_n(x) \to 0$, while $\int f_n\,d\lambda = 1$. On the right, $g_n = n\mathbf{1}_{(0, 1/n]}$ for $n \ge 1$. For
+$x \le 0$ every $g_n(x)$ is $0$, and for $x \gt 0$ we have $g_n(x) = 0$ as soon as $n \gt 1/x$; again
+$\int g_n\,d\lambda = n\cdot\tfrac1n = 1$. In both cases Fatou's lemma holds with strict inequality,
+$0 = \int\liminf_n f_n\,d\lambda \lt \liminf_n\int f_n\,d\lambda = 1$, and the monotone convergence theorem
+does not apply because neither sequence is nondecreasing.
+
+A nonincreasing sequence is not enough either. The functions $h_n = \mathbf{1}_{[n, \infty)}$ decrease to $0$
+at every point, but $\lambda([n, \infty)) = \infty$ because $[n, \infty)$ contains $[n, n + m]$ for every $m$.
+So every $\int h_n\,d\lambda$ is $\infty$, while the limit has integral $0$. <Ref id="06II" /> shows that this is the
+only obstruction.
+
+**Translation invariance.** For $a \in \mathbb{R}$ let $\tau_a(x) = x + a$. By <Ref id="06EB" />, the
+translate $E - a$ of a Lebesgue measurable set $E$ is measurable with $\lambda(E - a) = \lambda(E)$. So $\tau_a$ is measurable for $\mathcal{L}_1$, and
+$(\tau_a)_*\lambda(E) = \lambda(\tau_a^{-1}(E)) = \lambda(E - a) = \lambda(E)$, that is, $(\tau_a)_*\lambda = \lambda$.
+<Ref id="06IE" /> now gives, for every Lebesgue measurable $g \colon \mathbb{R} \to [0, \infty]$
+and every $g \in L^1(\lambda)$,
+$$
+\int g(x + a)\,dx = \int g(x)\,dx .
+$$
+This is the first instance of the invariance of Haar measure, studied in <Ref id="069A" />.
+
+**Series.** Let $a_{n,k} \ge 0$ for $n, k \ge 1$. With $\#$ counting measure on $\mathbb{Z}_{\ge 1}$, put
+$f_k(n) = a_{n,k}$. <Ref id="06IF" /> and <Ref id="06I5" /> give
+$$
+\sum_{n=1}^\infty\sum_{k=1}^\infty a_{n,k} = \int\sum_k f_k\,d\# = \sum_{k=1}^\infty\int f_k\,d\# = \sum_{k=1}^\infty\sum_{n=1}^\infty a_{n,k} ,
+$$
+in $[0, \infty]$: a double series of nonnegative terms may be summed in either order. Likewise, if
+$a_{n,k}$ is nondecreasing in $k$ for each $n$, monotone convergence gives
+$\lim_k\sum_n a_{n,k} = \sum_n\lim_k a_{n,k}$. Without monotonicity this fails: $a_{n,k} = 1$ if $n = k$
+and $0$ otherwise has $\sum_n a_{n,k} = 1$ for every $k$, but $\lim_k a_{n,k} = 0$ for every $n$. This is
+the bump of Figure 2, transplanted to $\mathbb{Z}_{\ge 1}$.
+
+## Exercises
+
+<Exercise id="06IG" difficulty="1">
+Let $E_1, E_2, \dots \in \mathcal{M}$ with $\sum_n\mu(E_n) \lt \infty$. Show that almost every $x \in X$ lies in
+only finitely many of the sets $E_n$.
+<Hint>Integrate $\sum_n\mathbf{1}_{E_n}$.</Hint>
+<Solution>
+Let $s = \sum_n\mathbf{1}_{E_n}$, a measurable function with values in $[0, \infty]$, whose value $s(x)$ is the
+number of $n$ with $x \in E_n$. By <Ref id="06I5" />,
+$\int s\,d\mu = \sum_n\int\mathbf{1}_{E_n}\,d\mu = \sum_n\mu(E_n) \lt \infty$. By (3) of the proposition on null
+sets, $s \lt \infty$ a.e., which says that almost every $x$ lies in only finitely many $E_n$. This is the first
+Borel-Cantelli lemma.
+</Solution>
+</Exercise>
+
+<Exercise id="06IH" difficulty="1">
+Let $x_1, x_2, \dots \in X$ and $c_1, c_2, \dots \in [0, \infty)$, and let $\mu = \sum_n c_n\delta_{x_n}$, the
+measure with $\mu(E) = \sum_n c_n\mathbf{1}_E(x_n)$.
+
+1. Show that $\int f\,d\mu = \sum_n c_nf(x_n)$ for every measurable $f \colon X \to [0, \infty]$.
+2. Take $X = \mathbb{Z}_{\ge 1}$ with all subsets measurable, $x_n = n$, $c_n = 2^{-n}$ and $f(n) = n$. Compute
+   $\int f\,d\mu$.
+<Solution>
+(1) For $f = \mathbf{1}_E$ both sides are $\mu(E)$, by definition. Both sides are additive in $f$ and commute
+with multiplication by constants in $[0, \infty)$ (on the left by (4) of the lemma on simple functions, on the
+right termwise), so the formula holds for simple $f$. For general $f$, choose simple $\phi_k$ increasing to $f$.
+The left side $\int\phi_k\,d\mu$ tends to $\int f\,d\mu$ by monotone convergence. On the right,
+$\sum_n c_n\phi_k(x_n) = \int F_k\,d\#$ with $F_k(n) = c_n\phi_k(x_n)$ and $\#$ counting measure on
+$\mathbb{Z}_{\ge 1}$; the $F_k$ increase to $F(n) = c_nf(x_n)$, so by monotone convergence for $\#$ and the
+proposition on sums, the right side tends to $\sum_n c_nf(x_n)$.
+
+(2) By (1), $\int f\,d\mu = \sum_{n \ge 1} n2^{-n}$. The partial sums are $S_N = 2 - (N + 2)2^{-N}$: this holds
+for $N = 1$, where both sides are $\tfrac12$, and if it holds for $N$ then
+$S_{N+1} = 2 - (N + 2)2^{-N} + (N + 1)2^{-N-1} = 2 - (2N + 4 - N - 1)2^{-N-1} = 2 - (N + 3)2^{-N-1}$. Since
+$(N + 2)2^{-N} \to 0$, the integral is $2$.
+</Solution>
+</Exercise>
+
+<Exercise id="06II" difficulty="2">
+Let $f_1 \ge f_2 \ge \cdots \ge 0$ be measurable functions $X \to [0, \infty]$ converging pointwise to $f$, and
+suppose $\int f_1\,d\mu \lt \infty$. Show that $\int f_n\,d\mu \to \int f\,d\mu$. Which step fails for
+$f_n = \mathbf{1}_{[n, \infty)}$ on $\mathbb{R}$ with Lebesgue measure?
+<Hint>Apply monotone convergence to $f_1 - f_n$, after removing the set where $f_1 = \infty$.</Hint>
+<Solution>
+By (3) of the proposition on null sets, $f_1 \lt \infty$ a.e.; let $N \in \mathcal{M}$ be null and contain
+$\lbrace f_1 = \infty\rbrace$ (that set is itself measurable, so we may take it as $N$). Put
+$u_n = f_n\mathbf{1}_{X \setminus N}$ and $u = f\mathbf{1}_{X \setminus N}$; these are real-valued, measurable, and
+by (4) of that proposition have the same integrals as $f_n$ and $f$. The functions $u_1 - u_n$ are measurable
+(differences of real-valued measurable functions), nonnegative, nondecreasing in $n$, and converge to
+$u_1 - u$. By monotone convergence $\int(u_1 - u_n) \to \int(u_1 - u)$. Since $u_1 = (u_1 - u_n) + u_n$ and all
+integrals involved are at most $\int u_1 \lt \infty$, additivity gives $\int(u_1 - u_n) = \int u_1 - \int u_n$,
+and similarly for $u$. Hence $\int u_1 - \int u_n \to \int u_1 - \int u$, and cancelling the finite number
+$\int u_1$ gives $\int f_n \to \int f$.
+
+For $f_n = \mathbf{1}_{[n, \infty)}$ the hypothesis $\int f_1 \lt \infty$ fails, since $\lambda([1, \infty)) = \infty$.
+In the proof, the subtraction $\int u_1 - \int u_n$ would be $\infty - \infty$. Indeed the conclusion fails:
+every $\int f_n$ is $\infty$, but $f = 0$.
+</Solution>
+</Exercise>
+
+<Exercise id="06IJ" difficulty="2">
+1. On $\mathbb{R}$ with Lebesgue measure, let $f_n = \mathbf{1}_{[0, 1]}$ for odd $n$ and $f_n = \mathbf{1}_{(1, 2]}$ for
+   even $n$. Compute both sides of Fatou's lemma.
+2. Let $f_n = -\mathbf{1}_{[n, n+1]}$. Show that $f_n \in L^1(\lambda)$ and that the inequality of Fatou's lemma
+   fails for the $f_n$. Which step of the proof breaks down?
+<Solution>
+(1) Every point lies in at most one of $[0, 1]$ and $(1, 2]$, so at every point one of the two values that
+$f_n(x)$ alternates between is $0$, and $\liminf_n f_n = 0$. So the left side is $0$. Every $f_n$ has integral
+$1$, so the right side is $1$, and the inequality is strict.
+
+(2) Here $\lvert f_n\rvert = \mathbf{1}_{[n, n+1]}$ has integral $1$, so $f_n \in L^1(\lambda)$ with
+$\int f_n\,d\lambda = -1$. At each point $f_n(x) = 0$ for all large $n$, so $\liminf_n f_n = 0$, with integral
+$0$. Fatou's inequality would say $0 \le -1$, which is false. In the proof, $g_k = \inf_{n \ge k}f_n = -\mathbf{1}_{[k, \infty)}$,
+which is not nonnegative, so the monotone convergence theorem cannot be applied to the $g_k$; in fact
+$\int g_k^-\,d\lambda = \infty$, so $g_k$ is not even integrable.
+</Solution>
+</Exercise>
+
+<Exercise id="06IK" difficulty="2">
+Let $f \in L^1(\mu)$.
+
+1. Show that $\mu(\lbrace\lvert f\rvert \ge t\rbrace) \to 0$ as $t \to \infty$.
+2. Show that $\int_{\lbrace\lvert f\rvert \gt t\rbrace}\lvert f\rvert\,d\mu \to 0$ as $t \to \infty$, and deduce that
+   $t\,\mu(\lbrace\lvert f\rvert \gt t\rbrace) \to 0$.
+3. Show that the set $\lbrace f \ne 0\rbrace$ is a countable union of sets of finite measure.
+<Hint>For (2), apply monotone convergence to $\lvert f\rvert\mathbf{1}_{\lbrace\lvert f\rvert \le n\rbrace}$.</Hint>
+<Solution>
+(1) Markov's inequality gives $\mu(\lbrace\lvert f\rvert \ge t\rbrace) \le t^{-1}\int\lvert f\rvert\,d\mu$, which tends to $0$
+because $\int\lvert f\rvert\,d\mu$ is finite.
+
+(2) For integers $n \ge 1$, the functions $\lvert f\rvert\mathbf{1}_{\lbrace\lvert f\rvert \le n\rbrace}$ are nondecreasing in $n$
+and converge to $\lvert f\rvert$ at every point, because $\lvert f(x)\rvert$ is a finite number. By monotone
+convergence their integrals tend to $\int\lvert f\rvert$. By additivity,
+$\int_{\lbrace\lvert f\rvert \gt n\rbrace}\lvert f\rvert = \int\lvert f\rvert - \int\lvert f\rvert\mathbf{1}_{\lbrace\lvert f\rvert \le n\rbrace}$, a
+difference of finite numbers, which therefore tends to $0$. For real $t \ge n$, monotonicity gives
+$\int_{\lbrace\lvert f\rvert \gt t\rbrace}\lvert f\rvert \le \int_{\lbrace\lvert f\rvert \gt n\rbrace}\lvert f\rvert$, so the limit over real
+$t \to \infty$ is $0$ as well. Finally $t\mathbf{1}_{\lbrace\lvert f\rvert \gt t\rbrace} \le \lvert f\rvert\mathbf{1}_{\lbrace\lvert f\rvert \gt t\rbrace}$,
+so $t\,\mu(\lbrace\lvert f\rvert \gt t\rbrace) \le \int_{\lbrace\lvert f\rvert \gt t\rbrace}\lvert f\rvert \to 0$.
+
+(3) We have $\lbrace f \ne 0\rbrace = \bigcup_{k \ge 1}\lbrace\lvert f\rvert \ge 1/k\rbrace$, and by Markov's inequality
+$\mu(\lbrace\lvert f\rvert \ge 1/k\rbrace) \le k\int\lvert f\rvert \lt \infty$.
+</Solution>
+</Exercise>
+
+<Exercise id="06IL" difficulty="3">
+Let $f \in L^1(\mu)$. Show that for every $\varepsilon \gt 0$ there is a $\delta \gt 0$ such that
+$\int_E\lvert f\rvert\,d\mu \lt \varepsilon$ for every $E \in \mathcal{M}$ with $\mu(E) \lt \delta$.
+<Hint>Split $E$ into the part where $\lvert f\rvert$ is large and the part where it is at most $n$, and use the
+previous exercise.</Hint>
+<Solution>
+By (2) of <Ref id="06IK" />, choose an integer $n \ge 1$ with $\int_{\lbrace\lvert f\rvert \gt n\rbrace}\lvert f\rvert\,d\mu \lt \varepsilon/2$,
+and put $\delta = \varepsilon/(2n)$. Let $\mu(E) \lt \delta$. Split $\lvert f\rvert\mathbf{1}_E$ as the sum of
+$\lvert f\rvert\mathbf{1}_{E \cap \lbrace\lvert f\rvert \le n\rbrace}$, which is at most $n\mathbf{1}_E$, and
+$\lvert f\rvert\mathbf{1}_{E \cap \lbrace\lvert f\rvert \gt n\rbrace}$, which is at most $\lvert f\rvert\mathbf{1}_{\lbrace\lvert f\rvert \gt n\rbrace}$. By
+additivity and monotonicity,
+$$
+\int_E\lvert f\rvert\,d\mu \le n\,\mu(E) + \int_{\lbrace\lvert f\rvert \gt n\rbrace}\lvert f\rvert\,d\mu \lt n\delta + \frac{\varepsilon}{2} = \varepsilon .
+$$
+So the integral of an integrable function over a set is small whenever the set is small, uniformly in the set.
+</Solution>
+</Exercise>
+
+<Exercise id="06IM" difficulty="1">
+Let $S$ be any set, uncountable allowed, with counting measure $\#$ on all subsets. Let
+$u \colon S \to [0, \infty]$ with $\int u\,d\# \lt \infty$. Show that $u(s) \gt 0$ for only countably many
+$s \in S$, and deduce that every function in $L^1(\#)$ vanishes outside a countable subset of $S$.
+<Solution>
+By <Ref id="06IF" />, $\int u\,d\#$ is the supremum of the finite sums $\sum_{s \in F}u(s)$. Fix $k \ge 1$ and let
+$F$ be a finite subset of $\lbrace u \gt 1/k\rbrace$. Then
+$\#F/k \le \sum_{s \in F}u(s) \le \int u\,d\#$, so $\lbrace u \gt 1/k\rbrace$ has at most $k\int u\,d\#$ elements.
+The set $\lbrace u \gt 0\rbrace$ is the union over $k \ge 1$ of these finite sets, hence countable. For
+$v \in L^1(\#)$, apply this to $u = \lvert v\rvert$, whose integral is finite: $v$ vanishes outside the
+countable set $\lbrace\lvert v\rvert \gt 0\rbrace$.
+</Solution>
+</Exercise>
+
+## Where this leads
+
+This chapter has given an integral for every nonnegative measurable function and for every integrable
+function, together with the monotone convergence theorem and Fatou's lemma. The next chapter,
+<Ref id="0695" />, derives from Fatou's lemma the dominated convergence theorem, which is the version of
+these limit theorems most often used for functions of either sign, and applies it to integrals that depend on
+a parameter. <Ref id="0696" /> shows that the Lebesgue integral agrees with the Riemann integral wherever the
+latter is defined, which gives the values left open above, and proves the change of variables formula in
+$\mathbb{R}^n$. <Ref id="0697" /> builds product measures and proves the theorems of Tonelli and Fubini: both
+rest on the monotone convergence theorem, applied slice by slice. The spaces $L^p(\mu)$ of <Ref id="0698" />
+turn $L^1(\mu)$ into a Banach space, and the abstract change of variables theorem is used again and again
+for Haar measures, from <Ref id="069A" /> to the restricted products of <Ref id="069D" />.

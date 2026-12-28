@@ -1,0 +1,1204 @@
+---
+id: "00NC"
+title: "The real numbers"
+summary: "The real numbers as a complete ordered field: the least upper bound property, the Archimedean property, roots of positive numbers, and existence and uniqueness of such a field."
+kind: definition
+area: analysis
+level: undergrad
+unit: analysis
+requires: ["0080"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "rudin-pma Ch. 1"
+  - "abbott Ch. 1"
+  - "tao-analysis Ch. 5 (construction from Cauchy sequences)"
+lean:
+  - "Real"
+  - "Real.exists_isLUB"
+  - "exists_rat_btwn"
+  - "LinearOrderedField.inducedOrderRingIso"
+  - "Real.sqrt"
+  - "Cardinal.not_countable_real"
+tags: []
+---
+
+How long is the diagonal of a square whose sides have length $1$? If its length is $d$, then
+Pythagoras gives $d^2 = 1^2 + 1^2 = 2$. So we are looking for a number whose square is $2$. The
+number $3/2$ is a little too large, since $(3/2)^2 = 9/4$. The number $7/5$ is a little too small,
+since $(7/5)^2 = 49/25$. We could go on trying fractions for a long time, and we would never succeed,
+because no rational number has square $2$.
+
+To see this, suppose $(a/b)^2 = 2$ with $a, b$ integers, $b \ge 1$, and the fraction in lowest terms.
+Then $a^2 = 2b^2$, so $a^2$ is even. The square of an odd number is odd, so $a$ itself is even, say
+$a = 2c$. Then $4c^2 = 2b^2$, so $b^2 = 2c^2$, and $b$ is even by the same reasoning. But then $a/b$
+was not in lowest terms, which is a contradiction.
+
+So if the rational numbers were all the numbers we had, the diagonal of the unit square would have no
+length. There is a gap among the rationals where its length ought to be. In this opening we locate the
+gap precisely, using only rational numbers. That will tell us what property a number system must have
+in order to have no gaps.
+
+Collect the positive rationals that are too small:
+$$
+S = \lbrace x \in \mathbb{Q} : x \gt 0 \text{ and } x^2 \lt 2 \rbrace .
+$$
+This set will be our guiding example for the whole chapter. Every element of $S$ is less than $3/2$,
+because a rational $x \ge 3/2$ has $x^2 \ge 9/4 \gt 2$. We say that $3/2$ is an *upper bound* of $S$:
+no element of $S$ exceeds it. In the same way, every positive rational $q$ with $q^2 \gt 2$ is an upper
+bound of $S$, since $x \ge q$ implies $x^2 \ge q^2 \gt 2$. If $S$ had a smallest upper bound, that
+number would mark the place where $S$ ends, and it would be a natural candidate for the length of the
+diagonal. We now show that among the rationals there is no smallest upper bound.
+
+**An upper bound whose square is greater than $2$ can be improved.** Let $q$ be a positive rational
+with $q^2 \gt 2$. Think of a rectangle of area $2$ with one side equal to $q$. The other side is
+$2/q$, and $2/q \lt q$ because $2 \lt q^2$. The side of a square of area $2$ should lie between the two,
+so it is natural to try their average:
+$$
+q' = \frac12\Bigl(q + \frac2q\Bigr) = \frac{q^2 + 2}{2q} .
+$$
+This is again a positive rational. It is less than $q$, because it is the average of $q$ and
+something smaller. Its square is still greater than $2$, because
+$$
+q'^2 - 2 = \frac{(q^2 + 2)^2 - 8q^2}{4q^2} = \frac{(q^2 - 2)^2}{4q^2} \gt 0 .
+$$
+So $q'$ is a smaller upper bound of $S$. Starting from $3/2$, the rule gives
+$\frac12\bigl(\frac32 + \frac43\bigr) = \frac{17}{12}$, whose square is about $2.0069$. The next step
+gives $\frac{577}{408}$, whose square is about $2.000006$. The process never ends, and it never reaches
+a number with square $2$.
+
+**An upper bound cannot have square less than $2$.** Suppose that $q$ is a rational upper bound of $S$
+with $q^2 \lt 2$. Since $1 \in S$, we have $q \ge 1$, so $q$ is positive. Now $p = 2/q$ is a positive
+rational with $p^2 = 4/q^2 \gt 2$. By the previous step there is a smaller rational $p'$, with
+$0 \lt p' \lt p$ and $p'^2 \gt 2$. Put $x = 2/p'$. Then $x^2 = 4/p'^2 \lt 2$, so $x \in S$. But
+$x = 2/p' \gt 2/p = q$, so $q$ is exceeded by an element of $S$. This contradicts the assumption that
+$q$ is an upper bound.
+
+No rational has square exactly $2$. So every rational upper bound of $S$ has square greater than $2$,
+and each of these can be replaced by a smaller one. Inside $\mathbb{Q}$, the set $S$ is bounded above
+but has no least upper bound.
+
+Every argument in analysis that says "this quantity settles down to a limit" depends on gaps of this
+kind being filled. So the property we want is that every nonempty set that is bounded above has a
+least upper bound. In this chapter we turn that wish into a definition, build a number system that
+satisfies it, and show that there is essentially only one such system. The uniqueness is what
+entitles us to speak of *the* real numbers. At the end we collect the first things that the new
+numbers can do and the rationals cannot. Roots of positive numbers exist, shrinking intervals close
+in on a point, and there are far more real numbers than rational ones.
+
+## Ordered fields
+
+Fields are as in <Ref id="0195" />: commutative rings with $1 \ne 0$ in which every nonzero element
+has a multiplicative inverse. The rationals form a field. So do the complex numbers $\mathbb{C}$ and
+the finite fields $\mathbb{F}_p$, but in those there is no sensible notion of one element being
+larger than another. To talk about upper bounds we need an order, and it must fit together with the
+arithmetic. We ask for as little as possible: any two elements can be compared, and the order
+respects addition and multiplication by positive elements.
+
+<Definition id="01LL" name="Ordered field">
+An *ordered field* is a field $F$ together with a relation $\lt$ on $F$ such that for all
+$x, y, z \in F$:
+
+1. (Trichotomy) exactly one of $x \lt y$, $x = y$, $y \lt x$ holds;
+2. (Transitivity) if $x \lt y$ and $y \lt z$, then $x \lt z$;
+3. (Addition) if $x \lt y$, then $x + z \lt y + z$;
+4. (Multiplication) if $0 \lt x$ and $0 \lt y$, then $0 \lt xy$.
+
+We write $y \gt x$ for $x \lt y$, and $x \le y$ for "$x \lt y$ or $x = y$". An element $x$ is
+*positive* if $x \gt 0$ and *negative* if $x \lt 0$.
+</Definition>
+
+The rationals with their usual order form an ordered field. Later we shall meet others: the real
+numbers, the numbers $a + b\sqrt 2$ with $a, b$ rational, and a field of functions with a surprising
+order.
+
+Most fields cannot be ordered at all. The next lemma shows that in any ordered field $1 \gt 0$, and
+that the square of every nonzero element is positive. In $\mathbb{F}_p$ the sum of $p$ ones is $0$,
+whereas in an ordered field a sum of positive elements is positive. So $\mathbb{F}_p$ has no order
+that satisfies the four axioms. In $\mathbb{C}$ we have $i^2 + 1^2 = 0$. In an ordered field the left
+side would be a sum of two positive elements, so $\mathbb{C}$ has no such order either.
+
+In an ordered field we can measure how far apart two elements are.
+
+<Definition id="01LM" name="Absolute value">
+In an ordered field $F$, the *absolute value* of $x$ is $\lvert x\rvert = x$ if $x \ge 0$ and
+$\lvert x\rvert = -x$ if $x \lt 0$. The *closed interval* from $a$ to $b$ is
+$[a, b] = \lbrace x \in F : a \le x \le b \rbrace$.
+</Definition>
+
+We think of $\lvert x - y\rvert$ as the distance between $x$ and $y$. For example, $17/12$ and $7/5$
+lie at distance $17/12 - 7/5 = 1/60$. All of analysis is phrased in terms of such distances being
+small.
+
+The following lemma collects the familiar rules for manipulating inequalities. The reader has used
+them for years with rational numbers. In an abstract ordered field, however, nothing is available
+except the four axioms, so the rules have to be derived from those. The later proofs on this page
+use them constantly. The last one, the triangle inequality, is the most important. It says that the distance
+from $x$ to $z$ is at most the distance from $x$ to $y$ plus the distance from $y$ to $z$, which we
+see by writing $x - z = (x - y) + (y - z)$.
+
+<Theorem id="01LR" name="Rules for inequalities" label="Lemma">
+Let $F$ be an ordered field and $x, y, z, w \in F$.
+
+1. $x \gt 0$ if and only if $-x \lt 0$.
+2. If $x \le y$ and $z \le w$, then $x + z \le y + w$, with strict inequality if either given
+   inequality is strict.
+3. If $x \lt y$ and $z \gt 0$, then $xz \lt yz$. If $x \lt y$ and $z \lt 0$, then $xz \gt yz$.
+4. If $x \ne 0$, then $x^2 \gt 0$. In particular $1 \gt 0$.
+5. If $x \gt 0$, then $1/x \gt 0$. If $0 \lt x \lt y$, then $0 \lt 1/y \lt 1/x$.
+6. $\lvert x\rvert \ge 0$, with equality only for $x = 0$; $\lvert -x\rvert = \lvert x\rvert$; and
+   for $a \ge 0$, $\lvert x\rvert \le a$ holds if and only if $-a \le x \le a$.
+7. $\lvert xy\rvert = \lvert x\rvert\,\lvert y\rvert$.
+8. (Triangle inequality) $\lvert x + y\rvert \le \lvert x\rvert + \lvert y\rvert$ and
+   $\bigl\lvert\, \lvert x\rvert - \lvert y\rvert \,\bigr\rvert \le \lvert x - y\rvert$.
+</Theorem>
+
+<Proof>
+(1) If $0 \lt x$, add $-x$ to both sides (axiom 3) to get $-x \lt 0$. Conversely, if $-x \lt 0$, add
+$x$ to both sides to get $0 \lt x$.
+
+(2) If $x \lt y$, axiom 3 gives $x + z \lt y + z$, and if $x = y$ the two sides are equal. So
+$x + z \le y + z$. In the same way $z \le w$ gives $y + z \le y + w$. Transitivity gives
+$x + z \le y + w$, and the inequality is strict as soon as one of the two steps is.
+
+(3) From $x \lt y$, adding $-x$ gives $0 \lt y - x$. If $z \gt 0$, axiom 4 gives
+$0 \lt (y - x)z = yz - xz$, and adding $xz$ gives $xz \lt yz$. If $z \lt 0$, then $-z \gt 0$ by (1),
+so $0 \lt (y - x)(-z) = xz - yz$, and adding $yz$ gives $yz \lt xz$.
+
+(4) If $x \gt 0$, then $x^2 = x \cdot x \gt 0$ by axiom 4. If $x \lt 0$, then $-x \gt 0$ by (1), and
+$x^2 = (-x)(-x) \gt 0$. Since $1 \ne 0$ in a field, $1 = 1^2 \gt 0$.
+
+(5) Let $x \gt 0$. The inverse $1/x$ is not $0$, since its product with $x$ is $1$. If it were
+negative, multiplying $1/x \lt 0$ by the positive element $x$ would give $1 \lt 0$ by (3), which
+contradicts (4). So $1/x \gt 0$. If $0 \lt x \lt y$, then $xy \gt 0$, so $1/(xy) \gt 0$ by what we
+just proved. Multiplying $x \lt y$ by $1/(xy)$ gives $1/y \lt 1/x$.
+
+(6) The first two claims follow from the definition and (1). For the third, suppose first that
+$x \ge 0$. Then $\lvert x\rvert \le a$ says $x \le a$, and the other condition $-a \le x$ holds
+automatically because $-a \le 0 \le x$. Now suppose $x \lt 0$. Then $\lvert x\rvert \le a$ says
+$-x \le a$, which is equivalent to $-a \le x$, and $x \le a$ holds automatically because
+$x \lt 0 \le a$.
+
+(7) Replacing $x$ by $-x$, or $y$ by $-y$, changes neither side, by (6). So we may assume
+$x, y \ge 0$. Then $xy \ge 0$, and both sides equal $xy$.
+
+(8) Part (6) with $a = \lvert x\rvert$ gives $-\lvert x\rvert \le x \le \lvert x\rvert$, and
+similarly $-\lvert y\rvert \le y \le \lvert y\rvert$. Adding these by (2) gives
+$$
+-(\lvert x\rvert + \lvert y\rvert) \le x + y \le \lvert x\rvert + \lvert y\rvert ,
+$$
+which by (6) is the first inequality. For the second, apply the first to $x = (x - y) + y$. This
+gives $\lvert x\rvert \le \lvert x - y\rvert + \lvert y\rvert$, so
+$\lvert x\rvert - \lvert y\rvert \le \lvert x - y\rvert$. Exchanging $x$ and $y$ gives
+$\lvert y\rvert - \lvert x\rvert \le \lvert x - y\rvert$. By (6) these two together are the claim.
+</Proof>
+
+## The rationals inside an ordered field
+
+In an ordered field $F$ we would like to speak of the integer $5$ or the fraction $17/12$. The field
+has an element $1$, so it has $1 + 1 + 1 + 1 + 1$, and we can divide by nonzero elements. So there is an
+obvious candidate for each rational number. The next lemma says that these candidates behave as
+they should: they form a copy of $\mathbb{Q}$ inside $F$, with the right arithmetic and the right
+order, and there is only one way to find such a copy.
+
+<Theorem id="01LS" name="The rationals inside an ordered field" label="Lemma">
+Let $F$ be an ordered field. There is exactly one ring homomorphism $\iota \colon \mathbb{Q} \to F$.
+It is injective, and $x \lt y$ in $\mathbb{Q}$ implies $\iota(x) \lt \iota(y)$ in $F$.
+</Theorem>
+
+The map is forced on us. A ring homomorphism sends $1$ to $1$ (<Ref id="0194" />), hence $n$ to
+$1 + \dots + 1$, hence $m/n$ to the quotient of two such sums. The work is in checking that this
+recipe is well defined and respects the order. The order is also what guarantees that we never divide
+by $0$: in $\mathbb{F}_p$ the recipe breaks down at $1/p$, because there the sum of $p$ ones is $0$.
+
+<Proof>
+**The integers.** For an integer $n \ge 0$ write $n_F$ for the sum of $n$ copies of $1$ in $F$, and put
+$(-n)_F = -(n_F)$. In the additive group of $F$ this is the $n$-th multiple of $1$, so the laws of
+multiples in a group give $(m + n)_F = m_F + n_F$. The distributive law gives
+$(mn)_F = m_F \, n_F$. So $n \mapsto n_F$ is a ring homomorphism $\mathbb{Z} \to F$.
+
+For $n \ge 1$ we have $n_F \gt 0$, by induction on $n$. Indeed $1_F = 1 \gt 0$ by
+<Ref id="01LR" number />, part 4, and $(n + 1)_F = n_F + 1 \gt n_F \gt 0$ by axiom 3. Hence for
+integers $m \lt n$ we get $n_F - m_F = (n - m)_F \gt 0$. So the map on $\mathbb{Z}$ preserves $\lt$,
+and in particular it is injective.
+
+**The fractions.** Define $\iota(m/n) = m_F \, (n_F)^{-1}$ for $m \in \mathbb{Z}$ and
+$n \in \mathbb{Z}_{\ge 1}$. The inverse exists because $n_F \ne 0$. The value does not depend on the
+way the fraction is written. If $m/n = m'/n'$, then $mn' = m'n$, so $m_F n'_F = m'_F n_F$, and
+dividing by $n_F n'_F$ gives $m_F (n_F)^{-1} = m'_F (n'_F)^{-1}$. For sums, bring two fractions to a
+common denominator:
+$$
+\iota\Bigl(\frac{m}{n} + \frac{k}{n}\Bigr) = (m + k)_F (n_F)^{-1} = \iota\Bigl(\frac{m}{n}\Bigr) + \iota\Bigl(\frac{k}{n}\Bigr) .
+$$
+For products,
+$\iota\bigl(\frac{m}{n} \cdot \frac{k}{l}\bigr) = m_F k_F (n_F l_F)^{-1} = \iota\bigl(\frac{m}{n}\bigr)\iota\bigl(\frac{k}{l}\bigr)$.
+And $\iota(1) = 1$. So $\iota$ is a ring homomorphism.
+
+**The order.** If $m/n \gt 0$ with $n \ge 1$, then $m \ge 1$, so $m_F \gt 0$ and $(n_F)^{-1} \gt 0$
+(<Ref id="01LR" number />, part 5), and $\iota(m/n) \gt 0$ by axiom 4. So if $x \lt y$ in
+$\mathbb{Q}$, then $\iota(y) - \iota(x) = \iota(y - x) \gt 0$, that is, $\iota(x) \lt \iota(y)$. In
+particular $\iota$ is injective.
+
+**Uniqueness.** Let $\psi \colon \mathbb{Q} \to F$ be any ring homomorphism. Then $\psi(1) = 1$, so
+$\psi(n) = n_F$ for every integer $n$ by additivity. For a fraction,
+$\psi(m/n) \, n_F = \psi(m/n)\psi(n) = \psi(m) = m_F$, so $\psi(m/n) = \iota(m/n)$.
+</Proof>
+
+From now on we identify each rational $q$ with $\iota(q) \in F$, so that $\mathbb{Q} \subseteq F$ with
+the same arithmetic and the same order. The lemma says that this identification involves no choice.
+So we may speak of integers and rationals inside any ordered field, and the set $S$ of the opening
+can be regarded as a subset of any ordered field.
+
+## Suprema and completeness
+
+We can now say in general what we said about $S$ in the opening. An upper bound of a set is an element
+that nothing in the set exceeds. A least upper bound is an upper bound that cannot be improved.
+
+<Definition id="01LN" name="Bounds, supremum and infimum">
+Let $F$ be an ordered field and $A \subseteq F$.
+
+- An element $b \in F$ is an *upper bound* of $A$ if $a \le b$ for every $a \in A$. If $A$ has an
+  upper bound, $A$ is *bounded above*.
+- An element $s \in F$ is a *least upper bound*, or *supremum*, of $A$ if $s$ is an upper bound of
+  $A$ and $s \le b$ for every upper bound $b$ of $A$. We write $s = \sup A$.
+- *Lower bound*, *bounded below*, *greatest lower bound* and *infimum* $\inf A$ are defined in the
+  same way with the inequalities reversed. A set is *bounded* if it is bounded above and below.
+</Definition>
+
+A set has at most one supremum, so the notation $\sup A$ is unambiguous. If $s$ and $s'$ are both
+least upper bounds, then each is an upper bound and each is at most every upper bound. So $s \le s'$
+and $s' \le s$, and trichotomy gives $s = s'$.
+
+The supremum of a set need not belong to the set. In $\mathbb{Q}$ take
+$$
+A = \lbrace 1 - 1/n : n \in \mathbb{Z}_{\ge 1} \rbrace = \Bigl\lbrace 0, \frac12, \frac23, \frac34, \dots \Bigr\rbrace .
+$$
+Its supremum is $1$. Every element of $A$ is less than $1$, so $1$ is an upper bound. No smaller
+rational $b$ is an upper bound: choose an integer $n \gt 1/(1 - b)$, and then $1/n \lt 1 - b$, so
+$1 - 1/n \gt b$. The number $1$ is not in $A$. The infimum of $A$ is $0 = 1 - 1/1$, and this does
+belong to $A$. A supremum that belongs to the set is called its *maximum*, and an infimum that
+belongs to the set is called its *minimum*.
+
+The argument for $1 = \sup A$ has a shape that we shall meet again and again. To show $s = \sup A$ we
+check two things: nothing in $A$ exceeds $s$, and for every $b \lt s$ some element of $A$ exceeds $b$.
+The second says that no $b \lt s$ is an upper bound.
+
+<Exercise id="02YH" kind="check">
+In $\mathbb{Q}$, does the set $\lbrace x \in \mathbb{Q} : x \lt 1 \rbrace$ have a largest element?
+Does it have a supremum?
+<Solution>
+It has no largest element: if $x \lt 1$ then $(x + 1)/2$ is rational, still less than $1$, and
+larger than $x$. Its supremum is $1$. Certainly $1$ is an upper bound, and if $b \lt 1$ is rational
+then $(b + 1)/2$ is an element of the set larger than $b$, so no $b \lt 1$ is an upper bound.
+</Solution>
+</Exercise>
+
+The property we wished for in the opening can now be stated.
+
+<Definition id="01LO" name="Complete ordered field">
+An ordered field $F$ has the *least upper bound property* if every nonempty subset of $F$ that is
+bounded above has a supremum in $F$. A *complete ordered field* is an ordered field with the least
+upper bound property.
+</Definition>
+
+The opening showed that $\mathbb{Q}$ is not complete, because $S$ is nonempty and bounded above and
+has no supremum in $\mathbb{Q}$.
+
+The two conditions on the subset cannot be dropped in any ordered field. A set that is not bounded
+above has no upper bound at all, so it has no least one. The empty set has the opposite problem. Every
+element of $F$ is an upper bound of it, since there is nothing to exceed, and $F$ has no smallest
+element because $x - 1 \lt x$. So the empty set has no least upper bound either.
+
+## The Archimedean property
+
+Is there a number larger than all of $1, 2, 3, \dots$? Among the rationals there is not: the integer
+$\lvert p\rvert + 1$ exceeds the fraction $p/q$ when $q \ge 1$. In an abstract ordered field we have
+to be more careful, so we give the property a name.
+
+<Definition id="01LP" name="Archimedean">
+An ordered field $F$ is *Archimedean* if for every $x \in F$ there is an integer $n$ with
+$n \gt x$, where an integer $n \ge 0$ is read in $F$ as the sum of $n$ copies of $1$, and $-n$ as the
+negative of that sum.
+</Definition>
+
+In an Archimedean field no element is infinitely large compared with $1$: adding $1$ to itself often
+enough eventually overtakes it. Taking reciprocals, no positive element is infinitely small either, so
+quantities such as $1/n$ can be made smaller than any given positive element. This may sound
+automatic, but it is not. <Ref id="02YL" number /> gives an ordered field with an element larger than
+every integer.
+
+For complete ordered fields the property does hold, and that is the first part of the next theorem.
+The second part turns it into the three statements that we use most often: $1/n$ becomes as small as
+we like, every element lies between two consecutive integers, and between any two elements there is a
+rational number. The third part says that completeness, which speaks only of upper bounds, gives the
+same for lower bounds.
+
+<Theorem id="01LT" name="Archimedean property and density of the rationals">
+1. Every complete ordered field is Archimedean.
+2. In an Archimedean ordered field $F$: for every $\varepsilon \gt 0$ there is $n \in \mathbb{Z}_{\ge 1}$
+   with $1/n \lt \varepsilon$; every $x \in F$ satisfies $m \le x \lt m + 1$ for exactly one integer
+   $m$, written $\lfloor x \rfloor$; and for all $x \lt y$ in $F$ there is $q \in \mathbb{Q}$ with
+   $x \lt q \lt y$.
+3. In a complete ordered field every nonempty set $A$ that is bounded below has an infimum, namely
+   $\inf A = -\sup(-A)$, where $-A = \lbrace -a : a \in A \rbrace$.
+</Theorem>
+
+For part 1, suppose the integers were bounded above. Then they would have a least upper bound $s$. But
+some integer must exceed $s - 1$, and adding $1$ to it gives an integer beyond $s$, which is absurd.
+
+The last statement of part 2 is called the *density* of the rationals. The idea is to choose $n$ so
+large that the step $1/n$ is shorter than the gap between $x$ and $y$. If we then walk along the line
+in steps of length $1/n$, we cannot step over the gap, so some multiple of $1/n$ lands inside it.
+
+<Diagram name="00NC-density" alt="A number line with tick marks at equally spaced multiples of 1/n. Two points x and y are marked further apart than one step. The first multiple of 1/n to the right of x, labelled m/n, lies strictly between x and y. The previous multiple, (m minus 1)/n, lies at or to the left of x.">
+When the step $1/n$ is shorter than the distance from $x$ to $y$, the first multiple $m/n$ beyond $x$
+has not yet reached $y$.
+</Diagram>
+
+<Proof>
+(1) Let $F$ be complete, and suppose for a contradiction that some $x \in F$ satisfies $n \le x$ for
+every integer $n$. Then $\mathbb{Z} \subseteq F$ is nonempty and bounded above, so it has a supremum
+$s$. Since $s - 1 \lt s$, the element $s - 1$ is not an upper bound of $\mathbb{Z}$, so there is an
+integer $n \gt s - 1$. Then $n + 1$ is an integer with $n + 1 \gt s$, contradicting the fact that $s$
+is an upper bound of $\mathbb{Z}$.
+
+(2) Let $F$ be Archimedean. *Small fractions.* Given $\varepsilon \gt 0$, choose an integer
+$n \gt 1/\varepsilon$. Then $n \ge 1$ because $1/\varepsilon \gt 0$, and
+<Ref id="01LR" number />, part 5, gives $1/n \lt \varepsilon$.
+
+*The integer part.* Let $x \in F$. The set of integers $k$ with $k \gt x$ is nonempty, by the
+Archimedean property. It is also bounded below: choose an integer $K \gt -x$, and then every $k$ in
+the set satisfies $k \gt x \gt -K$. A nonempty set of integers that is bounded below has a least
+element, by the well-ordering principle (<Ref id="1UR6" />) applied after adding $K$ to every element.
+Let $k_0$ be the least integer with $k_0 \gt x$, and put $m = k_0 - 1$. Then $x \lt m + 1$. Also
+$m \le x$, because $m$ is an integer smaller than $k_0$ and so it is not greater than $x$. For
+uniqueness, if $m'$ is another integer with $m' \le x \lt m' + 1$, then $m \le x \lt m' + 1$ and
+$m' \le x \lt m + 1$. So $m \le m'$ and $m' \le m$, and $m = m'$.
+
+*Density.* Let $x \lt y$. Choose $n \in \mathbb{Z}_{\ge 1}$ with $1/n \lt y - x$, so that
+$1 \lt ny - nx$. Let $m = \lfloor nx \rfloor + 1$, the first integer beyond $nx$. Then
+$$
+nx \lt m \le nx + 1 \lt ny ,
+$$
+and dividing by $n \gt 0$ gives $x \lt m/n \lt y$.
+
+(3) The set $-A$ is nonempty. If $c$ is a lower bound of $A$, then $c \le a$ gives $-a \le -c$ for
+every $a \in A$, so $-c$ is an upper bound of $-A$. So $-A$ is bounded above, and $s = \sup(-A)$
+exists. For $a \in A$ we have $-a \le s$, so $-s \le a$, and $-s$ is a lower bound of $A$. If $c$ is
+any lower bound of $A$, then $-c$ is an upper bound of $-A$, as we just saw, so $s \le -c$, that is,
+$c \le -s$. Hence $-s$ is the greatest lower bound of $A$.
+</Proof>
+
+Density has a consequence for our guiding example. In a complete ordered field $F$ the set $S$ has a
+supremum $s$. A rational upper bound can always be replaced by a smaller rational one, as we saw, so
+$s$ is not rational. Yet by density there are rationals as close to $s$ as we like on either side. The
+new element fills the gap, and the old ones crowd around it. Of course, this is worth something only
+if a complete ordered field exists.
+
+## One system or many
+
+We now face two questions. Does a complete ordered field exist? If it does, could there be several
+different ones, so that the length of the diagonal depended on which one we chose?
+
+For the second question we must say when two ordered fields count as the same. They should correspond
+element by element, in a way that respects both the arithmetic and the order.
+
+<Definition id="01LQ" name="Order isomorphism">
+Let $F$ and $K$ be ordered fields. An *isomorphism of ordered fields* is a bijective ring
+homomorphism $\varphi \colon F \to K$ (so $\varphi(1) = 1$, as in <Ref id="0194" />) such that
+$x \lt y$ implies $\varphi(x) \lt \varphi(y)$.
+</Definition>
+
+The inverse of such a map is again one. It is a ring homomorphism, and if $\varphi(x) \lt \varphi(y)$
+then $x \lt y$, because $x = y$ and $y \lt x$ would give $\varphi(x) = \varphi(y)$ and
+$\varphi(y) \lt \varphi(x)$.
+
+Here is the central theorem of this chapter. It answers both questions as well as we could hope.
+
+<Theorem id="01LU" name="Existence and uniqueness of the real numbers">
+1. There exists a complete ordered field.
+2. If $F$ and $K$ are complete ordered fields, there is exactly one isomorphism of ordered fields
+   $F \to K$.
+</Theorem>
+
+Part 1 is proved by a construction, and part 2 by comparing any two complete ordered fields through
+the rationals that both contain. We take them in turn. A reader who is willing to accept the theorem
+for now can go straight to the section on roots and come back later; nothing after the proof uses its
+details.
+
+## Cauchy sequences of rationals
+
+To build the real numbers we must make them out of what we have, which is the rational numbers. The
+opening suggests how. The numbers
+$$
+1, \quad \frac32, \quad \frac{17}{12}, \quad \frac{577}{408}, \quad \dots
+$$
+produced by the averaging rule close in on the gap in $\mathbb{Q}$. So do the decimals
+$$
+1, \quad 1.4, \quad 1.41, \quad 1.414, \quad \dots ,
+$$
+where the $k$-th step takes the largest decimal with $k$ digits after the point whose square is less
+than $2$. Each list describes the missing number completely. So we could simply let the list *be* the
+missing number. Since both lists describe the same number, we shall have to identify them, and we can
+recognise that they belong together because the difference between corresponding terms tends to $0$.
+
+Which lists of rationals should we allow? We would like to say "the convergent ones". But that is
+circular, because the limits we have in mind do not exist yet. What we can see using only rationals is
+that the terms of the list come close to *each other*. This is the idea of the next definition.
+
+Until the construction is finished, the only field available is $\mathbb{Q}$. So the letters
+$\varepsilon$ and $\delta$ denote positive *rational* numbers, and $\lvert\cdot\rvert$ is the absolute
+value of $\mathbb{Q}$. A *sequence* of rationals is a function $\mathbb{Z}_{\ge 1} \to \mathbb{Q}$,
+written $a = (a_n)$.
+
+<Definition id="01LY" name="Cauchy and null sequences of rationals">
+A sequence $(a_n)$ of rationals is *Cauchy* if for every rational $\varepsilon \gt 0$ there is $N$
+such that $\lvert a_m - a_n\rvert \lt \varepsilon$ for all $m, n \ge N$. It is *null* if for every
+rational $\varepsilon \gt 0$ there is $N$ such that $\lvert a_n\rvert \lt \varepsilon$ for all
+$n \ge N$.
+</Definition>
+
+Here $\varepsilon$ is a tolerance that someone else prescribes, and $N$ is our answer: from the $N$-th
+term on, all terms agree with each other up to that tolerance. The sequence $1/n$ is null, because
+$1/n \lt \varepsilon$ for all $n \gt 1/\varepsilon$. The sequence $1, 2, 3, \dots$ is not Cauchy,
+because two different terms are always at distance at least $1$.
+
+**The averaging rule gives a Cauchy sequence.** Let $q_1 = 3/2$, and let $q_{n+1}$ be the average of
+$q_n$ and $2/q_n$. We saw that $2/q_n \lt q_{n+1} \lt q_n$ and that $q_{n+1}^2 \gt 2$. From
+$q_{n+1} \lt q_n$ it follows that $2/q_{n+1} \gt 2/q_n$. So the intervals $[2/q_n, q_n]$ are nested,
+each inside the one before. Since $q_{n+1}$ is the midpoint of $[2/q_n, q_n]$ and $2/q_{n+1}$ lies to
+the right of $2/q_n$, the length of the interval is at least halved at each step. The first one,
+$[4/3, 3/2]$, has length $1/6$. All terms from $q_N$ on lie in $[2/q_N, q_N]$, so any two of them
+differ by at most $\frac16 \cdot 2^{-(N-1)}$, which is less than any given $\varepsilon$ when $N$ is
+large. (In fact the intervals shrink much faster than by halving, but we do not need this.)
+
+**The two lists for the diagonal differ by a null sequence.** Let $t_n$ be the largest decimal
+with $n$ digits after the point such that $t_n^2 \lt 2$. If $s$ and $q$ are positive rationals with
+$s^2 \lt 2 \lt q^2$, then $s \lt q$. So $t_n \lt q_n$. Also $(t_n + 10^{-n})^2 \gt 2$ by the choice of
+$t_n$, while $(2/q_n)^2 \lt 2$, so $2/q_n \lt t_n + 10^{-n}$. Together,
+$$
+0 \lt q_n - t_n \lt q_n - \frac{2}{q_n} + 10^{-n} ,
+$$
+and both parts of the right side become smaller than any given $\varepsilon/2$. So $q_n - t_n$ is a null
+sequence.
+
+Sequences are added and multiplied term by term: $(a + b)_n = a_n + b_n$ and $(ab)_n = a_n b_n$. The
+set of all sequences of rationals is then a commutative ring, because each ring axiom holds term by
+term. Its zero and identity are the constant sequences $0$ and $1$. The next lemma says that the
+Cauchy sequences and the null sequences behave well for these operations. Its proof is our first
+exercise in handling $\varepsilon$: to make a sum of two terms smaller than $\varepsilon$, make each
+smaller than $\varepsilon/2$.
+
+<Theorem id="1UTS" name="Arithmetic of Cauchy sequences of rationals" label="Lemma">
+1. Every Cauchy sequence $(a_n)$ of rationals is bounded: there is a rational $M$ with
+   $\lvert a_n\rvert \le M$ for all $n$.
+2. If $a$ and $b$ are Cauchy, then so are $a + b$, $-a$ and $ab$.
+3. Constant sequences and null sequences are Cauchy.
+4. If $a$ and $b$ are null and $c$ is Cauchy, then $a + b$ and $ac$ are null.
+</Theorem>
+
+<Proof>
+(1) Take $\varepsilon = 1$ and the corresponding $N$. For $n \ge N$ the triangle inequality gives
+$\lvert a_n\rvert \le \lvert a_N\rvert + \lvert a_n - a_N\rvert \lt \lvert a_N\rvert + 1$. Only
+finitely many terms come before the $N$-th, so
+$M = \max(\lvert a_1\rvert, \dots, \lvert a_{N-1}\rvert, \lvert a_N\rvert + 1)$ works for all $n$.
+
+(2) For the sum, let $\varepsilon$ be given, and choose $N$ so large that
+$\lvert a_m - a_n\rvert \lt \varepsilon/2$ and $\lvert b_m - b_n\rvert \lt \varepsilon/2$ for
+$m, n \ge N$. Then
+$$
+\lvert (a_m + b_m) - (a_n + b_n)\rvert \le \lvert a_m - a_n\rvert + \lvert b_m - b_n\rvert \lt \varepsilon .
+$$
+For $-a$, note that $\lvert (-a_m) - (-a_n)\rvert = \lvert a_m - a_n\rvert$. For the product, use (1) to
+choose $M \ge 1$ that bounds both $\lvert a_n\rvert$ and $\lvert b_n\rvert$ for all $n$. We add and
+subtract $a_m b_n$:
+$$
+\lvert a_m b_m - a_n b_n\rvert = \lvert a_m (b_m - b_n) + b_n (a_m - a_n)\rvert \le M \lvert b_m - b_n\rvert + M\lvert a_m - a_n\rvert .
+$$
+If $N$ is so large that both differences are less than $\varepsilon/(2M)$ for $m, n \ge N$, then the
+left side is less than $\varepsilon$.
+
+(3) A constant sequence has all differences equal to $0$. If $a$ is null, choose $N$ with
+$\lvert a_n\rvert \lt \varepsilon/2$ for $n \ge N$. Then
+$\lvert a_m - a_n\rvert \le \lvert a_m\rvert + \lvert a_n\rvert \lt \varepsilon$ for $m, n \ge N$.
+
+(4) For the sum, choose $N$ with $\lvert a_n\rvert$ and $\lvert b_n\rvert$ less than $\varepsilon/2$ for
+$n \ge N$. For the product, let $M \ge 1$ be a bound for $c$ from (1), and choose $N$ with
+$\lvert a_n\rvert \lt \varepsilon/M$ for $n \ge N$. Then $\lvert a_n c_n\rvert \lt \varepsilon$.
+</Proof>
+
+In part 4 it matters that $c$ is Cauchy, and so bounded. The sequence $1/n$ is null, but multiplied
+by $1, 2, 3, \dots$ it becomes the constant sequence $1$, which is not null.
+
+Later we shall want to divide by a sequence, and to say which sequences are positive. For both we need
+to know that a Cauchy sequence which is not null keeps away from $0$. The sequence
+$1, -1, 1, -1, \dots$ keeps away from $0$ but jumps from one side to the other. A Cauchy sequence
+cannot do that, because its terms are eventually closer to each other than to $0$.
+
+<Theorem id="1UTT" name="A Cauchy sequence that is not null keeps one sign" label="Lemma">
+Let $a$ be a Cauchy sequence of rationals that is not null. Then there are a rational $\delta \gt 0$
+and an $N$ such that either $a_n \ge \delta$ for all $n \ge N$, or $a_n \le -\delta$ for all $n \ge N$.
+</Theorem>
+
+<Proof>
+Since $a$ is not null, there is a rational $\varepsilon \gt 0$ for which no $N$ works. This means that
+$\lvert a_n\rvert \ge \varepsilon$ for infinitely many $n$. Since $a$ is Cauchy, there is $N$ with
+$\lvert a_m - a_n\rvert \lt \varepsilon/2$ for all $m, n \ge N$. Pick one $m \ge N$ with
+$\lvert a_m\rvert \ge \varepsilon$. All terms from the $N$-th on must stay near $a_m$. If $a_m \ge \varepsilon$,
+then for every $n \ge N$ we have $a_n \gt a_m - \varepsilon/2 \ge \varepsilon/2$. If
+$a_m \le -\varepsilon$, then in the same way $a_n \lt a_m + \varepsilon/2 \le -\varepsilon/2$ for every
+$n \ge N$. So $\delta = \varepsilon/2$ works.
+</Proof>
+
+The new field will need an order. To describe an order it is enough to say which elements are
+positive, since $x \lt y$ should mean that $y - x$ is positive. The following lemma lists what must be
+checked. We shall use it twice, here and in an exercise.
+
+<Theorem id="01LZ" name="Orders from positive sets" label="Lemma">
+Let $F$ be a field and $P \subseteq F$ a subset such that (a) for every $x \in F$ exactly one of
+$x \in P$, $x = 0$, $-x \in P$ holds, and (b) if $x, y \in P$ then $x + y \in P$ and $xy \in P$.
+Define $x \lt y$ to mean $y - x \in P$. Then $F$ is an ordered field, and its positive elements are
+exactly the elements of $P$.
+</Theorem>
+
+<Proof>
+Trichotomy for $x$ and $y$ is (a) applied to $y - x$, since $-(y - x) = x - y$. For transitivity, if
+$y - x \in P$ and $z - y \in P$, then $z - x = (z - y) + (y - x) \in P$ by (b). Axiom 3 holds because
+$(y + z) - (x + z) = y - x$. The statement $0 \lt x$ means $x - 0 \in P$, that is, $x \in P$. So the
+positive elements are those of $P$, and axiom 4 is the second half of (b).
+</Proof>
+
+## Construction of the real numbers
+
+We now have the tools to prove that a complete ordered field exists. Its elements will be classes of
+Cauchy sequences of rationals, two sequences being in the same class when their difference is null.
+Steps 1 and 2 define the arithmetic and show that we get a field. Steps 3 to 5 define the order and
+show that the rationals are dense. Step 6 proves the least upper bound property, which is the purpose
+of the whole construction.
+
+<Proof of="01LU" part="existence">
+**Step 1: the set $\mathbb{R}$ and its arithmetic.** Let $\mathcal{C}$ be the set of Cauchy sequences
+of rationals. By the lemma on the arithmetic of Cauchy sequences, $\mathcal{C}$ is a subring of the
+ring of all sequences. For $a, b \in \mathcal{C}$ write $a \sim b$ if $a - b$ is null. This is an
+equivalence relation. First, $a - a = 0$ is null. If $a - b$ is null, so is $b - a = (-1)(a - b)$. If
+$a - b$ and $b - c$ are null, so is their sum $a - c$. Let $\mathbb{R}$ be the set of equivalence
+classes, and write $[a]$ for the class of $a$. Define
+$$
+[a] + [b] = [a + b], \qquad [a]\,[b] = [ab] .
+$$
+These do not depend on the chosen representatives. If $a \sim a'$ and $b \sim b'$, then
+$(a + b) - (a' + b') = (a - a') + (b - b')$ is null, and
+$$
+ab - a'b' = a(b - b') + (a - a')b'
+$$
+is null, by part 4 of the same lemma. Every ring axiom for $\mathbb{R}$ follows from the same axiom in
+$\mathcal{C}$. For instance, $[a]([b] + [c]) = [a(b + c)] = [ab + ac] = [a][b] + [a][c]$. The zero is
+$[0]$, the identity is $[1]$, and $-[a] = [-a]$. Finally $[1] \ne [0]$, because the constant sequence
+$1$ is not null.
+
+**Step 2: $\mathbb{R}$ is a field.** Let $[a] \ne [0]$, so $a$ is not null. We would like to invert
+$a$ term by term. Some early terms may be $0$, but by the lemma on keeping one sign there are $\delta \gt 0$ and
+$N$ with $\lvert a_n\rvert \ge \delta$ for $n \ge N$. Define $b_n = 1/a_n$ for $n \ge N$ and $b_n = 1$
+for $n \lt N$. For $m, n \ge N$,
+$$
+\lvert b_m - b_n\rvert = \frac{\lvert a_n - a_m\rvert}{\lvert a_m\rvert\,\lvert a_n\rvert} \le \frac{\lvert a_m - a_n\rvert}{\delta^2} .
+$$
+Given $\varepsilon$, there is $N' \ge N$ with $\lvert a_m - a_n\rvert \lt \delta^2\varepsilon$ for
+$m, n \ge N'$, and then $\lvert b_m - b_n\rvert \lt \varepsilon$. So $b$ is Cauchy. The sequence
+$ab - 1$ is $0$ from the $N$-th term on, so it is null, and $[a][b] = [1]$.
+
+**Step 3: the order.** Call a Cauchy sequence $a$ *eventually positive* if there are a rational
+$\delta \gt 0$ and an $N$ with $a_n \ge \delta$ for all $n \ge N$. It is not enough to ask for
+$a_n \gt 0$: the sequence $1/n$ has positive terms, but its class is $0$.
+
+Being eventually positive depends only on the class. Suppose $a \sim a'$ and $a$ is eventually
+positive with constants $\delta$ and $N$. Choose $N' \ge N$ with
+$\lvert a'_n - a_n\rvert \lt \delta/2$ for $n \ge N'$. Then $a'_n \gt a_n - \delta/2 \ge \delta/2$ for
+$n \ge N'$, so $a'$ is eventually positive too. So we may let $P \subseteq \mathbb{R}$ be the set of
+classes of eventually positive sequences. We check the hypotheses of <Ref id="01LZ" number />.
+
+(a) If $[a] = 0$, then $a$ is null, so from some point on its terms are smaller than any given
+$\delta$ in absolute value. So neither $a$ nor $-a$ is eventually positive. If $[a] \ne 0$, the lemma
+on keeping one sign says that $a$ or $-a$ is eventually positive. They cannot both be, since a term
+$a_n$ cannot be both positive and negative.
+
+(b) If $a_n \ge \delta$ for $n \ge N$ and $b_n \ge \delta'$ for $n \ge N'$, then for
+$n \ge \max(N, N')$ we have $a_n + b_n \ge \delta + \delta'$ and $a_n b_n \ge \delta\delta'$.
+
+So $\mathbb{R}$ is an ordered field. By <Ref id="01LS" number /> it contains $\mathbb{Q}$. The map
+that sends $q$ to the class of the constant sequence $q, q, q, \dots$ is a ring homomorphism
+$\mathbb{Q} \to \mathbb{R}$, so it is the unique one, and we identify $q$ with that class.
+
+**Step 4: comparing a class with the terms of its sequences.** We record two facts.
+
+(i) *If $a, b \in \mathcal{C}$ and $a_n \le b_n$ for all $n$ from some point on, then $[a] \le [b]$.*
+If instead $[b] \lt [a]$, then $a - b$ would be eventually positive, so $a_n - b_n \ge \delta \gt 0$
+for all large $n$, which is false. Notice that strict inequalities between the terms still give only
+$\le$ between the classes: $0 \lt 1/n$ for every $n$, but both classes are $0$.
+
+(ii) *Let $x = [a]$, let $\varepsilon$ be a positive rational, and suppose
+$\lvert a_m - a_n\rvert \le \varepsilon$ for all $m, n \ge N$. Then
+$\lvert x - a_n\rvert \le \varepsilon$ in $\mathbb{R}$ for every $n \ge N$.* So a real number really
+is close to the terms of any sequence that represents it. To prove it, fix $n \ge N$. For $m \ge N$ we
+have $a_n - \varepsilon \le a_m \le a_n + \varepsilon$. Here $a_n \pm \varepsilon$ are fixed rationals
+and $m$ varies. By (i), $a_n - \varepsilon \le x \le a_n + \varepsilon$, so
+$\lvert x - a_n\rvert \le \varepsilon$ by <Ref id="01LR" number />, part 6.
+
+**Step 5: $\mathbb{R}$ is Archimedean, and $\mathbb{Q}$ is dense in it.** Let $x = [a]$. A Cauchy
+sequence is bounded, so there is a rational $M$ with $a_n \le M$ for all $n$, and $x \le M$ by Step
+4(i). Some integer exceeds the rational number $M$, and it exceeds $x$ too. So $\mathbb{R}$ is
+Archimedean. By <Ref id="01LT" number />, part 2, which needs only the Archimedean property, there is
+a rational strictly between any two different elements of $\mathbb{R}$.
+
+**Step 6: the least upper bound property.** Let $A \subseteq \mathbb{R}$ be nonempty and bounded
+above. We trap the supremum by repeated halving. We keep an interval with rational ends whose right
+end is an upper bound of $A$ and whose left end is not, and we halve it again and again. The right
+ends form a Cauchy sequence of rationals, and its class will be the supremum. The figure after this
+proof shows the first steps for the set $S$ of the opening.
+
+*The intervals.* Pick $s_0 \in A$ and an upper bound $b$ of $A$. By Step 5 there are integers
+$L \lt s_0$ and $U \gt b$. Then $U$ is an upper bound of $A$ and $L$ is not. Set $l_0 = L$ and
+$u_0 = U$. Given rationals $l_k \lt u_k$ such that $u_k$ is an upper bound of $A$ and $l_k$ is not,
+let $c = (l_k + u_k)/2$. If $c$ is an upper bound of $A$, put $l_{k+1} = l_k$ and $u_{k+1} = c$.
+Otherwise put $l_{k+1} = c$ and $u_{k+1} = u_k$. By induction, for every $k$:
+
+- $u_k$ is an upper bound of $A$, and $l_k$ is not;
+- $[l_{k+1}, u_{k+1}] \subseteq [l_k, u_k]$;
+- $u_k - l_k = (U - L)/2^k$.
+
+*The candidate.* For $j, k \ge K$, the numbers $u_j$ and $u_k$ both lie in $[l_K, u_K]$, so
+$$
+\lvert u_j - u_k\rvert \le \frac{U - L}{2^K} .
+$$
+The same bound holds for $\lvert l_j - l_k\rvert$. Given a rational $\varepsilon \gt 0$, choose a
+positive integer $K \gt (U - L)/\varepsilon$. Since $2^K \ge K$ (by induction on $K$), we get
+$(U - L)/2^K \lt \varepsilon$. So $(u_k)$ and $(l_k)$ are Cauchy sequences of rationals, and their
+difference $u_k - l_k = (U - L)/2^k$ is null. So they have the same class, and we let $x = [u] = [l]$.
+By Step 4(ii), for every $K$,
+$$
+\lvert x - u_K\rvert \le \frac{U - L}{2^K} \quad\text{and}\quad \lvert x - l_K\rvert \le \frac{U - L}{2^K} . \tag{1}
+$$
+
+*$x$ is an upper bound of $A$.* Suppose some $s \in A$ has $s \gt x$. By density there is a
+rational $\varepsilon$ with $0 \lt \varepsilon \lt s - x$. Choose $K$ with
+$(U - L)/2^K \lt \varepsilon$. By (1), $u_K \le x + (U - L)/2^K \lt x + (s - x) = s$. So $u_K$ is not
+an upper bound of $A$, a contradiction.
+
+*$x$ is the least upper bound.* Suppose some $y \lt x$ is an upper bound of $A$. Choose a rational
+$\varepsilon$ with $0 \lt \varepsilon \lt x - y$, and $K$ with $(U - L)/2^K \lt \varepsilon$. By (1),
+$l_K \ge x - (U - L)/2^K \gt y$. So $l_K$ is greater than an upper bound of $A$, and is itself an
+upper bound of $A$. This is again a contradiction.
+
+So $x = \sup A$, and $\mathbb{R}$ is a complete ordered field. This proves part 1.
+</Proof>
+
+<Diagram name="00NC-halving" alt="Six horizontal bars stacked one below the other over the range from 1 to 2. They are the intervals from 1 to 2, from 1 to 1.5, from 1.25 to 1.5, from 1.375 to 1.5, from 1.375 to 1.4375 and from 1.40625 to 1.4375. Each bar is half as long as the one above it and lies inside it. A dashed vertical line at the square root of 2 meets every bar.">
+Repeated halving for $S = \lbrace x \in \mathbb{Q} : x \gt 0,\ x^2 \lt 2\rbrace$, starting from
+$[1, 2]$. Each right end is an upper bound of $S$ and each left end is not. The dashed line marks the
+only place that is left in the end, where $\mathbb{Q}$ has a gap.
+</Diagram>
+
+What has become of the diagonal of the unit square? The averaging rule gave a Cauchy sequence
+$q = (q_n)$ of rationals, so there is a real number $x = [q]$. Its square is the class of $(q_n^2)$. Now
+$$
+q_n^2 - 2 = q_n\Bigl(q_n - \frac{2}{q_n}\Bigr) ,
+$$
+and here $q_n$ is Cauchy while $q_n - 2/q_n$ is null. So $q_n^2 - 2$ is null, and $x^2 = 2$. The
+decimals $1.4, 1.41, 1.414, \dots$ belong to the same class, so they give the same real number.
+
+## Uniqueness of the real numbers
+
+The construction involved choices. We used Cauchy sequences, and we could have used something else,
+such as decimal expansions. We now show that every complete ordered field is a copy of the one we
+built.
+
+The idea is that an element of a complete ordered field is determined by which rationals lie
+below it, and both fields contain the same rationals. For an element $x$ of an ordered field, put
+$$
+D(x) = \lbrace q \in \mathbb{Q} : q \lt x \rbrace .
+$$
+For example, the element $x$ with $x \gt 0$ and $x^2 = 2$ has for $D(x)$ the set $S$ together with all
+rationals $q \le 0$. We can describe this set without knowing which field $x$ lives in.
+
+By <Ref id="01LS" number />, two complete ordered fields $F$ and $K$ both contain $\mathbb{Q}$. By
+<Ref id="01LT" number /> both are Archimedean, and there is a rational between any two of their
+elements.
+
+<Theorem id="01M0" name="Elements are determined by the rationals below them" label="Lemma">
+Let $F$ and $K$ be complete ordered fields. For every $x \in F$ there is exactly one $k \in K$ with
+$D(k) = D(x)$.
+</Theorem>
+
+<Proof>
+*Existence.* By the Archimedean property of $F$ there are integers $m \lt x \lt n$. So $m \in D(x)$,
+and every $q \in D(x)$ satisfies $q \lt n$. Hence $D(x)$, viewed as a subset of $K$, is nonempty and
+bounded above, and we may let $k = \sup D(x)$, taken in $K$. We show that $D(k) = D(x)$.
+
+Let $q \in D(x)$. By density in $F$ there is a rational $q'$ with $q \lt q' \lt x$. Then
+$q' \in D(x)$, so $q \lt q' \le k$ and $q \in D(k)$. Conversely, let $q \in D(k)$, so $q \lt k$. Then
+$q$ is not an upper bound of $D(x)$, so some $q' \in D(x)$ satisfies $q \lt q'$. Since $q' \lt x$,
+also $q \lt x$, and $q \in D(x)$.
+
+*Uniqueness.* If $k \lt k'$ in $K$, density in $K$ gives a rational $q$ with $k \lt q \lt k'$, so $q$
+is in $D(k')$ but not in $D(k)$. So different elements of $K$ have different sets $D$.
+</Proof>
+
+Now we can compare the two fields. Define $\varphi \colon F \to K$ by letting $\varphi(x)$ be the
+element of $K$ given by <Ref id="01M0" number />, so that
+$$
+D(\varphi(x)) = D(x) .
+$$
+By the uniqueness part of the lemma, to show that $\varphi(x) = k$ it is enough to show that
+$D(k) = D(x)$. We use this to check that $\varphi$ respects the arithmetic: each time, we describe the
+rationals below a sum or a product using only the rationals below its parts.
+
+<Proof of="01LU" part="uniqueness">
+**Order.** Let $x \lt y$ in $F$. Choose a rational $q$ with $x \lt q \lt y$. Then
+$q \in D(y) = D(\varphi(y))$, so $q \lt \varphi(y)$. Also $q \notin D(x) = D(\varphi(x))$, so
+$\varphi(x) \le q$. Hence $\varphi(x) \lt \varphi(y)$. In particular $\varphi$ is injective.
+
+**Rationals are fixed.** For $r \in \mathbb{Q}$, the set $D(r)$ is the same whether $r$ is viewed in
+$F$ or in $K$, so $\varphi(r) = r$.
+
+**Sums.** We claim that $D(x + y)$ is the set of all sums $q + r$ with $q \in D(x)$ and $r \in D(y)$.
+If $q \lt x$ and $r \lt y$, then $q + r \lt x + y$. Conversely, let $t$ be a rational with
+$t \lt x + y$. Then $t - y \lt x$, so there is a rational $q$ with $t - y \lt q \lt x$. Put
+$r = t - q$. This is rational, $r \lt y$, and $t = q + r$. This proves the claim.
+
+The claim holds in $K$ as well, for the elements $\varphi(x)$ and $\varphi(y)$. Since
+$D(\varphi(x)) = D(x)$ and $D(\varphi(y)) = D(y)$, the set $D(\varphi(x) + \varphi(y))$ consists of
+the same sums. So $D(\varphi(x) + \varphi(y)) = D(x + y)$, and
+$\varphi(x + y) = \varphi(x) + \varphi(y)$. It follows that $\varphi(-x) = -\varphi(x)$, because
+$\varphi(x) + \varphi(-x) = \varphi(0) = 0$.
+
+**Products of positive elements.** For $z \gt 0$ let $D^+(z)$ be the set of positive rationals below
+$z$. Then $D(z)$ consists of $D^+(z)$ and all rationals $\le 0$, so $D^+(z)$ determines $D(z)$. Let
+$x, y \gt 0$ in $F$. We claim that $D^+(xy)$ is the set of products $qr$ with $q \in D^+(x)$ and
+$r \in D^+(y)$. Such a product is positive, and $qr \lt xr \lt xy$ by <Ref id="01LR" number />, part 3.
+Conversely, let $t$ be rational with $0 \lt t \lt xy$. Then $0 \lt t/y \lt x$, so there is a rational
+$q$ with $t/y \lt q \lt x$. Put $r = t/q$. This is a positive rational, $t = qr$, and $r \lt y$
+because $t \lt qy$. This proves the claim.
+
+Since $\varphi$ preserves the order and fixes $0$, the elements $\varphi(x)$ and $\varphi(y)$ are
+positive, and the claim holds for them in $K$. As for sums, $D^+(\varphi(x)\varphi(y))$ and $D^+(xy)$
+consist of the same products, so $\varphi(xy) = \varphi(x)\varphi(y)$.
+
+**All products.** If $x$ or $y$ is $0$, both $\varphi(xy)$ and $\varphi(x)\varphi(y)$ are $0$.
+Otherwise each of $x$ and $y$ is positive or the negative of a positive element. Since
+$\varphi(-z) = -\varphi(z)$ for all $z$, changing the sign of $x$ or of $y$ changes the sign of both
+$\varphi(xy)$ and $\varphi(x)\varphi(y)$. So the identity for positive elements gives it for all
+elements.
+
+**Surjectivity.** Let $k \in K$. The lemma holds with the roles of $F$ and $K$ exchanged, so there is
+$x \in F$ with $D(x) = D(k)$. So $\varphi(x) = k$. Thus $\varphi$ is an isomorphism of ordered fields.
+
+**Uniqueness of $\varphi$.** Let $\psi \colon F \to K$ be any isomorphism of ordered fields. By
+<Ref id="01LS" number />, $\psi(q) = q$ for every rational $q$. If $q \lt x$, then
+$q = \psi(q) \lt \psi(x)$. If $q \ge x$, then $q = \psi(q) \ge \psi(x)$. So the rationals below
+$\psi(x)$ are exactly those below $x$, that is, $D(\psi(x)) = D(x)$. So $\psi(x) = \varphi(x)$ for
+every $x$.
+</Proof>
+
+We fix one complete ordered field, call it $\mathbb{R}$, and call its elements *real numbers*. The
+theorem tells us that nothing depends on this choice. Any statement about $\mathbb{R}$ that is phrased
+only in terms of addition, multiplication and order is true or false independently of which complete
+ordered field was fixed. So from now on we may forget how the real numbers were built. All that we
+shall use is that $\mathbb{R}$ is a complete ordered field with
+$\mathbb{Z} \subseteq \mathbb{Q} \subseteq \mathbb{R}$.
+
+<Aside kind="note">
+There are other constructions. Dedekind's represents a real number by the set of rationals below it,
+which he called a *cut*. This is our set $D(x)$. The least upper bound of a set of cuts is then simply
+their union, but defining multiplication and checking the field axioms takes many cases. We use
+Cauchy sequences because the same recipe, applied with a different notion of distance on
+$\mathbb{Q}$, produces the $p$-adic numbers later in the book. The general version of the
+construction appears in <Ref id="00NH" />.
+</Aside>
+
+<Aside kind="history">
+Méray (1869) and Cantor (1872) built the real numbers from Cauchy sequences of rationals, and
+Dedekind published his construction by cuts in 1872. By then calculus had been in use for two
+centuries without a definition of the numbers it works with.
+</Aside>
+
+## Roots
+
+The last three theorems of this chapter are consequences of completeness that we use constantly. The
+first settles the question we began with, not only for the square root of $2$ but for every root of
+every positive number.
+
+<Theorem id="01LV" name="Roots">
+For every real $x \gt 0$ and every $n \in \mathbb{Z}_{\ge 1}$ there is exactly one real $y \gt 0$
+with $y^n = x$. We write $y = x^{1/n}$, and $\sqrt{x} = x^{1/2}$; we also set $0^{1/n} = 0$.
+</Theorem>
+
+The idea is the one from the opening, now carried out where suprema exist. We let $y$ be the supremum
+of the positive $t$ with $t^n \lt x$. If $y^n$ were less than $x$, a slightly larger number would
+still have $n$-th power less than $x$, so $y$ would not be an upper bound. If $y^n$ were greater than
+$x$, a slightly smaller number would already be an upper bound, so $y$ would not be the least one. To
+make "slightly" precise we need to know how much $t^n$ can change when $t$ changes a little.
+
+For $a, b \in \mathbb{R}$ with $0 \le a \le b$ and $n \ge 1$,
+$$
+b^n - a^n = (b - a)(b^{n-1} + b^{n-2}a + \dots + ba^{n-2} + a^{n-1}) , \tag{2}
+$$
+as we see by multiplying out: all terms cancel except $b^n$ and $-a^n$. The second factor has $n$
+terms, each at least $0$ and at most $b^{n-1}$. So
+$$
+0 \le b^n - a^n \le n (b - a) b^{n-1}. \tag{3}
+$$
+If moreover $a \lt b$, the term $b^{n-1}$ in (2) is positive, so $a^n \lt b^n$. That is, the map
+$t \mapsto t^n$ is strictly increasing on $t \ge 0$.
+
+<Proof>
+**Uniqueness.** If $y$ and $y'$ are positive and $y \lt y'$, then $y^n \lt y'^n$, so they cannot both
+have $n$-th power $x$.
+
+**The candidate.** Let $T = \lbrace t \in \mathbb{R} : t \gt 0,\ t^n \lt x \rbrace$. This set is not
+empty: the number $t_0 = x/(1 + x)$ is positive, less than $1$ and less than $x$, so
+$t_0^n \le t_0 \lt x$. It is bounded above by $1 + x$: if $t \gt 1 + x$, then $t \gt 1$, so
+$t^n \ge t \gt x$ and $t \notin T$. So $y = \sup T$ exists, and $y \ge t_0 \gt 0$. We show that
+$y^n \lt x$ and $y^n \gt x$ are both impossible.
+
+**Suppose $y^n \lt x$.** We look for $h \gt 0$ with $(y + h)^n \lt x$. If $0 \lt h \lt 1$, then (3) with
+$a = y$ and $b = y + h$ gives
+$$
+(y + h)^n - y^n \le n h (y + h)^{n-1} \le n h (y + 1)^{n-1} .
+$$
+So we choose $h$ with $0 \lt h \lt 1$ and $h \lt (x - y^n) / \bigl(n (y + 1)^{n-1}\bigr)$. Then the
+right side is less than $x - y^n$, so $(y + h)^n \lt x$ and $y + h \in T$. This contradicts the fact
+that $y$ is an upper bound of $T$.
+
+**Suppose $y^n \gt x$.** We look for $k \gt 0$ such that $y - k$ is still an upper bound of $T$. Put
+$k = (y^n - x)/(n y^{n-1})$. Then $k \gt 0$, and since $x \gt 0$ we have
+$k \lt y^n/(n y^{n-1}) = y/n \le y$. So $y - k \gt 0$. If $y - k \le t \le y$, then (3) with $a = t$
+and $b = y$ gives
+$$
+y^n - t^n \le n (y - t) y^{n-1} \le n k y^{n-1} = y^n - x ,
+$$
+so $t^n \ge x$ and $t \notin T$. Elements $t \gt y$ are not in $T$ either, since $y$ is an upper bound
+of $T$. So every element of $T$ is less than $y - k$, and $y - k$ is an upper bound smaller than $y$,
+a contradiction.
+
+Trichotomy leaves only $y^n = x$.
+</Proof>
+
+So the diagonal of the unit square has a length, $\sqrt 2$. In the same way every positive real
+number has a square root, and since squares are never negative, the elements $x \ge 0$ of
+$\mathbb{R}$ are exactly the squares. So the order of $\mathbb{R}$ is determined by its addition
+and multiplication: $x \le y$ holds exactly when $y - x$ is a square. An exercise below makes use of this.
+
+The hypothesis $x \gt 0$ is needed when $n$ is even, since then no real number has a negative $n$-th
+power. For odd $n$ a negative number does have an $n$-th root, namely $-(-x)^{1/n}$, but we keep the
+notation $x^{1/n}$ for $x \ge 0$.
+
+## Nested intervals
+
+The decimals of $\sqrt 2$ give a chain of intervals, each inside the one before:
+$$
+[1, 2], \quad [1.4, 1.5], \quad [1.41, 1.42], \quad [1.414, 1.415], \quad \dots
+$$
+The $k$-th one after the first has length $10^{-k}$, and each contains $\sqrt 2$. Suppose we only knew
+the rational numbers in these intervals. A point lying in all of them is within $10^{-k}$ of
+$\sqrt 2$ for every $k$, so it equals $\sqrt 2$, which is not rational. So among the rationals the
+chain closes in on nothing. The second theorem says that over the real numbers this never happens.
+
+<Theorem id="01LW" name="Nested intervals">
+Let $[a_1, b_1] \supseteq [a_2, b_2] \supseteq \cdots$ be closed intervals in $\mathbb{R}$ with
+$a_n \le b_n$ for every $n$. Then there is a real number lying in every $[a_n, b_n]$.
+</Theorem>
+
+The left ends move to the right, and they never pass any right end. Their supremum is the point
+we want.
+
+<Proof>
+Let $A = \lbrace a_n : n \ge 1 \rbrace$. We first show that $a_n \le b_m$ for all $n$ and $m$, even
+when the two ends come from different intervals. If $n \le m$, then
+$[a_m, b_m] \subseteq [a_n, b_n]$ gives $a_n \le a_m \le b_m$. If $n \gt m$, then
+$[a_n, b_n] \subseteq [a_m, b_m]$ gives $a_n \le b_n \le b_m$.
+
+So $A$ is nonempty and bounded above by $b_1$, and $x = \sup A$ exists. For each $m$ we have
+$x \ge a_m$, because $x$ is an upper bound of $A$. We also have $x \le b_m$, because $b_m$ is an upper
+bound of $A$ and $x$ is the least one. So $x \in [a_m, b_m]$ for every $m$.
+</Proof>
+
+It matters that the intervals contain their ends. The intervals
+$\lbrace x \in \mathbb{R} : 0 \lt x \lt 1/n \rbrace$ are nested too, but no real number lies in all of
+them: a positive $x$ is excluded as soon as $1/n \lt x$. It also matters that they are bounded. The
+sets $\lbrace x \in \mathbb{R} : x \ge n \rbrace$ are nested, and by the Archimedean property they
+have no common element.
+
+## The reals cannot be listed
+
+How many real numbers are there? There are infinitely many rationals, but they can still be arranged
+in a single list. For example, we can list the fractions $m/n$ in lowest terms with $n \ge 1$ in order
+of $\lvert m\rvert + n$, since there are only finitely many with a given value of
+$\lvert m\rvert + n$:
+$$
+0, \quad -1, \quad 1, \quad -2, \quad -\tfrac12, \quad \tfrac12, \quad 2, \quad \dots
+$$
+Every rational appears at some point. The third theorem says that no list, however cleverly arranged,
+contains all real numbers. In this sense $\mathbb{R}$ is much larger than $\mathbb{Q}$.
+
+<Theorem id="01LX" name="The reals cannot be listed">
+For every sequence $x_1, x_2, x_3, \dots$ of real numbers there is a real number different from
+every $x_n$. In other words, $\mathbb{R}$ is uncountable.
+</Theorem>
+
+The idea is to build a chain of nested intervals, choosing the $n$-th one so that it avoids $x_n$. A
+point common to all the intervals is then different from every $x_n$. To avoid a given number, we cut
+the current interval into thirds. The number may lie in the first third or in the last third, but not in
+both.
+
+<Diagram name="00NC-thirds" alt="Three horizontal bars stacked one below the other. The top bar is the interval from 0 to 1, cut into thirds; the point x1 lies in its first third, and the last third is highlighted and labelled I1. The second bar is I1 enlarged below it, cut into thirds; the point x2 lies in its last third, and the first third is highlighted and labelled I2. The third bar is I2, cut into thirds; the point x3 lies in its middle third, and the first third is highlighted and labelled I3. Dashed lines connect the ends of each highlighted third to the ends of the bar below it.">
+Three steps of the choice, each interval drawn enlarged below the previous one. At each step we keep
+an outer third that does not contain the next number of the list.
+</Diagram>
+
+<Proof>
+We build closed intervals $I_1 \supseteq I_2 \supseteq \cdots$, each with its left end strictly less
+than its right end, such that $x_n \notin I_n$ for every $n$. Start from $[a, b] = [0, 1]$. To choose
+$I_n$ from the previous interval $[a, b]$, cut it into thirds. The first third is
+$\bigl[a, a + \frac{b - a}{3}\bigr]$ and the last third is $\bigl[a + \frac{2(b - a)}{3}, b\bigr]$.
+They are disjoint, because $a + \frac{b - a}{3} \lt a + \frac{2(b - a)}{3}$. So $x_n$ lies outside at
+least one of them. We let $I_n$ be the first third if $x_n$ is not in it, and the last third
+otherwise.
+
+By the nested intervals theorem (<Ref id="01LW" number />) some real number $y$ lies in every $I_n$.
+Then $y \ne x_n$ for every $n$, since $y \in I_n$ and $x_n \notin I_n$.
+</Proof>
+
+In particular, the list of all rationals misses some real number, so we have a second proof that
+irrational numbers exist. It is quite different from the first. The opening exhibited one particular
+irrational number, using properties of even and odd integers. This proof uses nothing about any
+particular number, and it shows more. If the irrational numbers could be listed, we could merge their
+list with the list of rationals, taking terms alternately, and obtain a list of all real numbers. So
+the irrational numbers cannot be listed either.
+
+## Examples
+
+**Example 1: the gap at $\sqrt 2$ is filled.** Let
+$S = \lbrace x \in \mathbb{Q} : x \gt 0,\ x^2 \lt 2 \rbrace$ as in the opening. In $\mathbb{R}$,
+$\sup S = \sqrt 2$. We check the two things that a supremum requires. First, $\sqrt 2$ is an upper
+bound: if some $x \in S$ had $x \gt \sqrt 2 \gt 0$, then $x^2 \gt 2$, since squaring is increasing on
+positive numbers, and this contradicts $x \in S$. Second, nothing smaller is an upper bound: if
+$y \lt \sqrt 2$, density gives a rational $q$ with $\max(y, 0) \lt q \lt \sqrt 2$. Then $q^2 \lt 2$,
+so $q \in S$ and $q \gt y$.
+
+This also explains, from the outside, what we saw in the opening. A rational upper bound $r$ of $S$
+is an upper bound in $\mathbb{R}$ as well, so $r \ge \sqrt 2$, and $r \ne \sqrt 2$ since $\sqrt 2$ is
+irrational. So $r \gt \sqrt 2$, and any rational strictly between $\sqrt 2$ and $r$ is a smaller
+rational upper bound.
+
+**Example 2: decimal expansions.** What does $0.d_1 d_2 d_3 \dots$ mean? Let $d_1, d_2, \dots$ be
+digits in $\lbrace 0, 1, \dots, 9 \rbrace$, and let $t_k = \sum_{j=1}^{k} d_j 10^{-j}$ be the number
+we get by stopping after $k$ digits. Since every digit is at most $9$,
+$$
+t_k \le 9 \left(\frac{1}{10} + \frac{1}{10^2} + \dots + \frac{1}{10^k}\right) = 1 - \frac{1}{10^k} \lt 1 .
+$$
+So the set of all $t_k$ is bounded above, and we can define the real number
+$0.d_1 d_2 d_3 \ldots \coloneqq \sup_k t_k$.
+
+For instance $0.999\ldots = \sup_k (1 - 10^{-k}) = 1$. The number $1$ is an upper bound, and any
+$y \lt 1$ is exceeded by $1 - 10^{-k}$ once $1/k \lt 1 - y$, because $10^{-k} \le 1/k$. There is no
+real number "just below $1$" that the notation could stand for.
+
+Conversely, every real $x$ with $0 \le x \lt 1$ is of this form. Let $m_k = \lfloor 10^k x \rfloor$,
+so that $m_0 = 0$. For $x = 1/8$ these integers are $0, 1, 12, 125, 1250, \dots$. The $k$-th digit
+should be what $m_k$ adds to $10 m_{k-1}$, so we put $d_k = m_k - 10 m_{k-1}$. This is a digit: from
+$m_{k-1} \le 10^{k-1}x \lt m_{k-1} + 1$ we get $10 m_{k-1} \le 10^k x \lt 10 m_{k-1} + 10$, so the
+integer part $m_k$ of $10^k x$ satisfies $10 m_{k-1} \le m_k \le 10 m_{k-1} + 9$. The sum defining
+$t_k$ telescopes:
+$$
+t_k = \sum_{j=1}^{k} \bigl(m_j 10^{-j} - m_{j-1} 10^{-(j-1)}\bigr) = m_k 10^{-k} .
+$$
+Since $m_k \le 10^k x \lt m_k + 1$, it follows that $x - 10^{-k} \lt t_k \le x$. So $x$ is an upper
+bound of the $t_k$, and any $y \lt x$ is exceeded by $t_k$ as soon as $10^{-k} \lt x - y$. Hence
+$x = 0.d_1 d_2 d_3 \ldots$.
+
+Decimal expansions need not be unique. For $1/2$ the recipe gives $0.5000\ldots$. The same number is
+also $0.4999\ldots$: here $t_k = 1/2 - 10^{-k}$ for every $k \ge 1$, and the argument for $0.999\ldots$
+shows that the supremum is $1/2$.
+
+**Example 3: Archimedean does not imply complete.** The rationals are Archimedean, since
+$\lvert p\rvert + 1$ exceeds $p/q$, but they are not complete. So the Archimedean property is
+strictly weaker than completeness. It can fail too: <Ref id="02YL" number /> gives an ordered field
+that is not even Archimedean.
+
+## Exercises
+
+<Exercise id="02YI" difficulty="1">
+Find the supremum and infimum in $\mathbb{R}$ of
+$A = \lbrace (-1)^n + 1/n : n \in \mathbb{Z}_{\ge 1} \rbrace$. Which of them belong to $A$?
+
+<Solution>
+For odd $n$ the element is $-1 + 1/n$, which satisfies $-1 \lt -1 + 1/n \le 0$. For even $n$ it is
+$1 + 1/n$, which satisfies $1 \lt 1 + 1/n \le 3/2$. The first few elements are
+$0, 3/2, -2/3, 5/4, -4/5$.
+
+*Supremum.* By the bounds above, $3/2$ is an upper bound, and it is the element for $n = 2$. An upper
+bound that belongs to the set is its supremum, since every upper bound is at least that element. So
+$\sup A = 3/2 \in A$.
+
+*Infimum.* Every element is greater than $-1$, so $-1$ is a lower bound. If $c \gt -1$, choose an odd
+$n \gt 1/(c + 1)$: take any integer greater than $1/(c + 1)$, which exists by
+<Ref id="01LT" number />, and add $1$ if it is even. Then $1/n \lt c + 1$, so $-1 + 1/n \lt c$, and
+$c$ is not a lower bound. So $\inf A = -1$. It is not in $A$, because every element is strictly
+greater than $-1$.
+</Solution>
+</Exercise>
+
+<Exercise id="02YJ" difficulty="2">
+Let $A, B \subseteq \mathbb{R}$ be nonempty and bounded above, and let
+$A + B = \lbrace a + b : a \in A, b \in B \rbrace$. Prove that $\sup(A + B) = \sup A + \sup B$. Prove
+also that $\sup(cA) = c \sup A$ for real $c \gt 0$, where $cA = \lbrace ca : a \in A\rbrace$.
+
+<Solution>
+Let $s = \sup A$ and $t = \sup B$. For $a \in A$ and $b \in B$ we have $a + b \le s + t$ by
+<Ref id="01LR" number />, part 2. So $A + B$, which is nonempty, is bounded above by $s + t$, and it
+has a supremum $u \le s + t$. Suppose $u \lt s + t$ and let $\varepsilon = s + t - u \gt 0$. Since
+$s - \varepsilon/2$ is not an upper bound of $A$, there is $a \in A$ with $a \gt s - \varepsilon/2$.
+Likewise there is $b \in B$ with $b \gt t - \varepsilon/2$. Then $a + b \gt s + t - \varepsilon = u$,
+contradicting that $u$ is an upper bound of $A + B$. So $u = s + t$.
+
+For the second claim, $ca \le cs$ for $a \in A$, since $c \gt 0$, so $cs$ is an upper bound of $cA$. If
+$v$ is any upper bound of $cA$, then $ca \le v$ gives $a \le v/c$ for every $a \in A$, so
+$s \le v/c$ and $cs \le v$. Hence $\sup(cA) = cs$.
+</Solution>
+</Exercise>
+
+<Exercise id="02YK" difficulty="2">
+Let $\mathbb{Q}(\sqrt 2) = \lbrace a + b\sqrt 2 : a, b \in \mathbb{Q} \rbrace \subseteq \mathbb{R}$,
+with the order of $\mathbb{R}$. Show that it is an Archimedean ordered field that is not complete.
+
+<Hint>
+
+Consider the elements below $\sqrt 3$.
+
+</Hint>
+
+<Solution>
+*Field.* The set contains $0$ and $1$ and is closed under addition, negation and multiplication,
+since $(a + b\sqrt 2)(c + d\sqrt 2) = (ac + 2bd) + (ad + bc)\sqrt 2$. Let $a + b\sqrt 2 \ne 0$. Then
+$a - b\sqrt 2 \ne 0$ as well. Otherwise $a = b\sqrt 2$, and either $b = 0$, which forces $a = 0$ and
+$a + b\sqrt 2 = 0$, or $\sqrt 2 = a/b$ would be rational. So
+$$
+\frac{1}{a + b\sqrt 2} = \frac{a - b\sqrt 2}{a^2 - 2b^2},
+$$
+where $a^2 - 2b^2 = (a + b\sqrt 2)(a - b\sqrt 2) \ne 0$, and this is again in the set. The order axioms
+hold because they hold in $\mathbb{R}$, and the set is Archimedean because $\mathbb{R}$ is.
+
+*The number $\sqrt 3$ is not in the set.* Suppose $(a + b\sqrt 2)^2 = 3$ with $a, b$ rational. Then
+$a^2 + 2b^2 - 3 = -2ab\sqrt 2$. If $ab \ne 0$, this would make $\sqrt 2$ rational. So $a = 0$ or
+$b = 0$. If $b = 0$ then $a^2 = 3$, and if $a = 0$ then $(2b)^2 = 6$. But no rational has square $3$
+or $6$. Suppose $(m/n)^2 = 3$ or $(m/n)^2 = 6$ with $m/n$ in lowest terms. Then $m^2 = 3n^2$ or
+$m^2 = 6n^2$, so $3 \mid m^2$ and hence $3 \mid m$ (<Ref id="017V" />). So $9 \mid m^2$, and $3$
+divides $n^2$ or $2n^2$. Either way $3 \mid n$, so $m/n$ was not in lowest terms.
+
+*Not complete.* Let $T = \lbrace x \in \mathbb{Q}(\sqrt 2) : x \lt \sqrt 3 \rbrace$. It contains $0$
+and is bounded above by $2$. Suppose $s \in \mathbb{Q}(\sqrt 2)$ were its supremum in
+$\mathbb{Q}(\sqrt 2)$. We know that $s \ne \sqrt 3$. If $s \lt \sqrt 3$, there is a rational $q$ with
+$s \lt q \lt \sqrt 3$. It lies in $T$ and exceeds $s$, so $s$ is not an upper bound. If
+$s \gt \sqrt 3$, there is a rational $q$ with $\sqrt 3 \lt q \lt s$. It is an upper bound of $T$
+smaller than $s$. Either way we have a contradiction, so $T$ has no supremum in $\mathbb{Q}(\sqrt 2)$.
+Adding $\sqrt 2$ to the rationals fills the gap at $\sqrt 2$, but it leaves others.
+</Solution>
+</Exercise>
+
+<Exercise id="02YL" difficulty="2">
+Let $F = \mathbb{R}(t)$ be the field of rational functions $f = g/h$ with $g, h$ real polynomials,
+$h \ne 0$. Call $f \ne 0$ positive if $f(x) \gt 0$ for all sufficiently large real $x$. Show that this
+defines an ordered field (use <Ref id="01LZ" number />) in which the element $t$ is larger than every
+integer. So the Archimedean property can fail in an ordered field.
+
+<Hint>
+
+First show that a nonzero polynomial has, for all large $x$, the same sign as its leading coefficient.
+
+</Hint>
+
+<Solution>
+*Sign of a polynomial for large $x$.* Let $g = c_d t^d + \dots + c_0$ with $c_d \ne 0$. For real
+$x \gt 1$,
+$$
+g(x) = c_d x^d \left(1 + \sum_{i \lt d} \frac{c_i}{c_d} x^{i - d}\right),
+$$
+and $0 \lt x^{i-d} \le 1/x$ for $i \lt d$. So if
+$x \gt 1 + 2\sum_{i \lt d} \lvert c_i/c_d\rvert$, the sum in the bracket has absolute value less than
+$1/2$. Then the bracket is positive, and $g(x)$ has the sign of $c_d$.
+
+*Positivity is well defined.* By the first step, for a nonzero rational function $g/h$ the values
+$g(x)$ and $h(x)$ are nonzero of constant sign for all large $x$, so $g(x)/h(x)$ is defined and has
+constant sign for all large $x$. This value does not depend on the way $f$ is written: if
+$g/h = g'/h'$, then $gh' = g'h$ as polynomials, so $g(x)/h(x) = g'(x)/h'(x)$ whenever
+$h(x)h'(x) \ne 0$, which holds for all large $x$. Moreover $(f_1 + f_2)(x) = f_1(x) + f_2(x)$ and
+$(f_1f_2)(x) = f_1(x)f_2(x)$ for all large $x$.
+
+*The hypotheses of <Ref id="01LZ" number />.* (a) For $f \ne 0$, either $f(x) \gt 0$ for all large $x$
+or $f(x) \lt 0$ for all large $x$, and not both. So exactly one of $f$ and $-f$ is positive, and $0$
+is not positive. (b) If $f_1(x) \gt 0$ for $x \gt X$ and $f_2(x) \gt 0$ for $x \gt Y$, then
+$f_1(x) + f_2(x)$ and $f_1(x)f_2(x)$ are positive for all $x \gt \max(X, Y)$. So $F$ is an ordered
+field.
+
+*Not Archimedean.* For every integer $n$, the polynomial $t - n$ has value $x - n \gt 0$ for all
+$x \gt n$. So $t - n$ is positive, that is, $t \gt n$. No integer exceeds $t$.
+</Solution>
+</Exercise>
+
+<Exercise id="02YM" difficulty="2">
+Show that the only ring homomorphism $\varphi \colon \mathbb{R} \to \mathbb{R}$ is the identity.
+(Compare complex conjugation, a ring homomorphism $\mathbb{C} \to \mathbb{C}$ other than the identity.)
+
+<Hint>
+
+Show that $\varphi$ sends squares to squares, and conclude that it preserves $\le$.
+
+</Hint>
+
+<Solution>
+*Order is preserved.* If $x \ge 0$, then $x = (\sqrt x)^2$ by <Ref id="01LV" number />, so
+$\varphi(x) = \varphi(\sqrt x)^2 \ge 0$. Hence if $x \le y$, then
+$\varphi(y) - \varphi(x) = \varphi(y - x) \ge 0$. So $\varphi$ preserves $\le$.
+
+*Rationals are fixed.* The restriction of $\varphi$ to $\mathbb{Q}$ is a ring homomorphism
+$\mathbb{Q} \to \mathbb{R}$. By <Ref id="01LS" number /> there is only one, the inclusion. So
+$\varphi(q) = q$ for every rational $q$.
+
+*Conclusion.* Suppose $\varphi(x) \lt x$ for some $x$. Choose a rational $q$ with
+$\varphi(x) \lt q \lt x$. From $q \le x$ we get $q = \varphi(q) \le \varphi(x)$, contradicting
+$\varphi(x) \lt q$. If $\varphi(x) \gt x$, a rational $q$ with $x \lt q \lt \varphi(x)$ gives
+$\varphi(x) \le \varphi(q) = q$, again a contradiction. So $\varphi(x) = x$ for every $x$.
+
+The difference with $\mathbb{C}$ is that $\mathbb{R}$ has its order built into its algebra: the
+elements $x \ge 0$ are exactly the squares.
+</Solution>
+</Exercise>
+
+<Exercise id="1UTU" difficulty="1">
+Show that between any two real numbers $x \lt y$ there is an irrational number.
+
+<Solution>
+By density there is a rational $q$ with $x \lt q \lt y$. Choose $n \in \mathbb{Z}_{\ge 1}$ with
+$1/n \lt (y - q)/2$, and put $z = q + \sqrt 2/n$. Since $1 \lt \sqrt 2 \lt 2$, we have
+$q \lt z \lt q + 2/n \lt y$, so $x \lt z \lt y$. If $z$ were rational, then $\sqrt 2 = n(z - q)$ would
+be rational too, which it is not. So the rational and the irrational numbers are both dense in
+$\mathbb{R}$.
+</Solution>
+</Exercise>
+
+## Where this leads
+
+Everything later in analysis depends on the least upper bound property, usually through one of the
+consequences proved here. In <Ref id="00ND" /> it shows that increasing bounded sequences converge
+and that Cauchy sequences of real numbers converge. In <Ref id="00NE" /> the intermediate value
+theorem is proved by taking the supremum of the points where a continuous function is still below a
+given value. The fact that intervals are connected, in <Ref id="00NK" />, is the same supremum
+argument in topological language.
+
+The construction from Cauchy sequences returns in general form in <Ref id="00NH" />, where every
+metric space is completed. There $\mathbb{R}$ reappears as the completion of $\mathbb{Q}$ for the
+usual distance $\lvert x - y\rvert$. Completing $\mathbb{Q}$ instead for the $p$-adic distance gives
+the $p$-adic numbers, which are used throughout the proof of Fermat's Last Theorem.

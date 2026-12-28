@@ -1,0 +1,738 @@
+---
+id: "07J6"
+title: "Poisson summation on lattices"
+summary: "The sum of a function over a lattice equals the sum of its Fourier transform over the dual lattice, divided by the covolume; theta functions of lattices as the first application."
+kind: theorem
+area: analysis
+level: grad
+unit: fourier-analysis
+requires: ["07J4", "07J1", "069C"]
+recommended: ["00Q5", "0122"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "stein-shakarchi-fourier Ch. 5"
+  - "folland-real-analysis Ch. 8 (§8.3)"
+  - "neukirch Ch. VII §3"
+  - "serre-arithmetic Ch. VII §6"
+lean:
+  - "Real.tsum_eq_tsum_fourier"
+tags: []
+---
+
+For $t \gt 0$ consider the series
+$$
+\Theta(t) = \sum_{n \in \mathbb{Z}}e^{-\pi n^2t} .
+$$
+When $t$ is large it converges very fast: at $t = 1$ the terms with $\lvert n\rvert \le 2$ already give the sum to
+ten decimal places. When $t$ is small it converges slowly. At $t = 0.01$ the terms are $e^{-\pi n^2/100}$, and one has to
+go beyond $n = 27$ before they drop below $10^{-10}$. Adding up these fifty or so numbers, none of which
+is simple except the $1$ at $n = 0$, gives
+$$
+\Theta(0.01) = 10.000000000\ldots ,
+$$
+and the sum differs from $10$ by less than $10^{-135}$. The number $10$ is $t^{-1/2}$. The explanation is the identity
+$$
+\sum_{n \in \mathbb{Z}}e^{-\pi n^2t} = t^{-1/2}\sum_{k \in \mathbb{Z}}e^{-\pi k^2/t} ,
+$$
+in which the slowly convergent series on the left has become a fast one on the right. At $t = 0.01$ the term
+$k = 0$ contributes $10$ and the terms $k = \pm1$ contribute $20e^{-100\pi}$ together.
+
+<Diagram name="07J6-theta-terms" alt="Left: seventeen bars of height e to the minus pi n squared over 16, for n from minus 8 to 8, following a bell curve. Right: a single bar of height 4 at k equal to 0, and dots of height almost 0 at k equal to plus or minus 1 and 2.">
+The two sides of the identity at $t = \frac1{16}$, drawn to the same vertical scale. Summed over all integers, the many small terms on the left and the few on the right, of which only one is visible, have the same total, which is $4$ up to an error below $10^{-20}$.
+</Diagram>
+
+The function $u \mapsto e^{-\pi u^2t}$ has the Fourier transform $\xi \mapsto t^{-1/2}e^{-\pi\xi^2/t}$, so the identity says that
+the sum of this function over the integers equals the sum of its Fourier transform over the integers. This is a general fact,
+the Poisson summation formula, and it holds for every function on $\mathbb{R}^n$ that is reasonably smooth and
+decays reasonably fast. We prove it here, first for $\mathbb{Z}^n$ and then for a lattice in any real vector space with
+a nondegenerate pairing, where the sum over the lattice is matched with a sum over a second lattice, its dual. Applied to
+Gaussians it gives an identity like the one above for every lattice. Sums of Gaussians over a lattice are called theta
+functions, and the identities between them are the source of the functional equations of $\zeta(s)$, of Dirichlet $L$-functions and of the $L$-functions of number fields.
+
+## Poisson summation on the integers
+
+Throughout, $e(x) = e^{2\pi ix}$, $\lvert x\rvert$ is the Euclidean norm on $\mathbb{R}^n$ with $n \ge 1$, and for
+$f \in L^1(\mathbb{R}^n)$
+$$
+\hat f(\xi) = \int_{\mathbb{R}^n}f(x)e(-x\cdot\xi)\,dx .
+$$
+A sum over $\mathbb{Z}^n$ is a sum over a countable set with no preferred order. We only sum families that are absolutely
+summable, for which the order does not matter and terms may be grouped (<Ref id="01MH" />). We say that
+$\sum_{m \in \mathbb{Z}^n}g_m$ converges absolutely and uniformly on a set $X$ if the series of functions
+$\sum_m\lvert g_m\rvert$, taken in some order, converges uniformly on $X$; since the terms are nonnegative, any other order then does the same.
+
+The idea of the proof is to make a periodic function out of $f$, by adding up all its translates by integer
+vectors, and to expand the result in a Fourier series. The Fourier coefficients turn out to be values of $\hat f$.
+
+<Theorem id="07W0" name="Poisson summation on the integers" long="Poisson summation formula on $\mathbb{Z}^n$" notation="$\sum_{m}f(x + m) = \sum_{k}\hat f(k)e(k\cdot x)$">
+Let $f \colon \mathbb{R}^n \to \mathbb{C}$ be continuous and integrable, and suppose that
+
+1. $\sum_{m \in \mathbb{Z}^n}\lvert f(x + m)\rvert \lt \infty$ for every $x$, and $F(x) = \sum_{m \in \mathbb{Z}^n}f(x + m)$ is a continuous
+   function of $x$;
+2. $\sum_{k \in \mathbb{Z}^n}\lvert\hat f(k)\rvert \lt \infty$.
+
+Then for every $x \in \mathbb{R}^n$
+$$
+\sum_{m \in \mathbb{Z}^n}f(x + m) = \sum_{k \in \mathbb{Z}^n}\hat f(k)e(k\cdot x) .
+$$
+Condition (1) holds in particular if $\sum_mf(x + m)$ converges absolutely and uniformly on $[0, 1]^n$.
+</Theorem>
+
+<Proof>
+We begin with the last sentence of the statement. If the series converges absolutely and uniformly on $[0, 1]^n$, then it does so on each translate
+$[0, 1]^n + a$ with $a \in \mathbb{Z}^n$, since replacing $x$ by $x + a$ only permutes the terms. A bounded set is covered by finitely
+many of these cubes, so the convergence is locally uniform, and the sum $F$ is continuous because
+each term is (<Ref id="01OE" />).
+
+Now assume (1) and (2). We compute the Fourier coefficients of $F$. For $a \in \mathbb{Z}^n$ we have $F(x + a) = F(x)$, because $m \mapsto a + m$ permutes $\mathbb{Z}^n$. So $F$ is a continuous
+function on $\mathbb{R}^n/\mathbb{Z}^n$. Let $D = [0, 1)^n$, which is a strict fundamental domain for $\mathbb{Z}^n$ in $\mathbb{R}^n$
+(<Ref id="06YK" />). For $k \in \mathbb{Z}^n$ the $k$-th Fourier coefficient of $F$ is
+$$
+c_k(F) = \int_DF(x)e(-k\cdot x)\,dx = \int_D\sum_{m \in \mathbb{Z}^n}f(x + m)e(-k\cdot(x + m))\,dx ,
+$$
+where we used that $k\cdot m$ is an integer, so that $e(-k\cdot x) = e(-k\cdot(x + m))$. By <Ref id="06YF" />,
+$$
+\sum_{m \in \mathbb{Z}^n}\int_D\lvert f(x + m)\rvert\,dx = \int_D\sum_{m \in \mathbb{Z}^n}\lvert f(x + m)\rvert\,dx = \int_{\mathbb{R}^n}\lvert f(x)\rvert\,dx \lt \infty ,
+$$
+so the sum and the integral may be exchanged (<Ref id="06K2" />). As the cubes $D + m$ are disjoint with union
+$\mathbb{R}^n$,
+$$
+c_k(F) = \sum_{m \in \mathbb{Z}^n}\int_{D + m}f(x)e(-k\cdot x)\,dx = \int_{\mathbb{R}^n}f(x)e(-k\cdot x)\,dx = \hat f(k) ,
+$$
+where the second equality is again <Ref id="06K2" />, for the functions $f(x)e(-k\cdot x)\mathbf{1}_{D + m}(x)$. By (2) the Fourier
+coefficients of the continuous function $F$ are absolutely summable. A continuous function on $\mathbb{R}^n/\mathbb{Z}^n$ with this
+property is the sum of its Fourier series at every point
+(<Ref id="07MG" />, part 2),
+and this is the formula.
+</Proof>
+
+The conditions in this form are rather implicit. A convenient way to guarantee both is a bound on the decay of $f$ and $\hat f$, a little stronger
+than what integrability at infinity needs.
+
+<Theorem id="07W1" name="Sums over translates" label="Lemma">
+Let $\varepsilon \gt 0$. For every $R \ge 0$
+$$
+\sum_{m \in \mathbb{Z}^n}\ \sup_{\lvert x\rvert \le R}\,(1 + \lvert x + m\rvert)^{-n - \varepsilon} \lt \infty .
+$$
+</Theorem>
+
+<Proof>
+If $\lvert x\rvert \le R$ then $1 + \lvert m\rvert \le 1 + R + \lvert x + m\rvert \le (1 + R)(1 + \lvert x + m\rvert)$. So the sum is at most
+$(1 + R)^{n + \varepsilon}\sum_m(1 + \lvert m\rvert)^{-n - \varepsilon}$, and we may assume $R = 0$. Let $N(m) = \max_i\lvert m_i\rvert \le \lvert m\rvert$. For an integer $N \ge 1$
+the number of $m \in \mathbb{Z}^n$ with $N(m) = N$ is
+$$
+(2N + 1)^n - (2N - 1)^n \le 2n(2N + 1)^{n - 1} \le n2^n(N + 1)^{n - 1} ,
+$$
+the first inequality by the mean value theorem. Hence
+$$
+\begin{aligned}
+\sum_{m \in \mathbb{Z}^n}(1 + \lvert m\rvert)^{-n - \varepsilon} &\le 1 + \sum_{N \ge 1}n2^n(N + 1)^{n - 1}(N + 1)^{-n - \varepsilon} \\
+&= 1 + n2^n\sum_{N \ge 1}(N + 1)^{-1 - \varepsilon} \lt \infty .
+\end{aligned}
+$$
+</Proof>
+
+<Theorem id="07W2" name="Poisson summation under a decay condition" label="Corollary">
+Let $f \colon \mathbb{R}^n \to \mathbb{C}$ be continuous, and suppose there are $C, \varepsilon \gt 0$ with
+$$
+\lvert f(x)\rvert \le C(1 + \lvert x\rvert)^{-n - \varepsilon} , \qquad \lvert\hat f(\xi)\rvert \le C(1 + \lvert\xi\rvert)^{-n - \varepsilon} \tag{D}
+$$
+for all $x, \xi \in \mathbb{R}^n$. Then for every $x \in \mathbb{R}^n$
+$$
+\sum_{m \in \mathbb{Z}^n}f(x + m) = \sum_{k \in \mathbb{Z}^n}\hat f(k)e(k\cdot x) .
+$$
+The left side converges absolutely and uniformly on every bounded set, the right side absolutely and uniformly on $\mathbb{R}^n$. In particular all
+this holds for every $f \in \mathcal{S}(\mathbb{R}^n)$.
+</Theorem>
+
+<Proof>
+The first bound in (D) implies that $f$ is integrable, so that $\hat f$ is defined: by <Ref id="06YF" />,
+$\int_{\mathbb{R}^n}\lvert f\rvert = \int_{[0, 1)^n}\sum_m\lvert f(x + m)\rvert\,dx$, and the sum is bounded for $x \in [0, 1)^n$ by the lemma with
+$R = \sqrt n$. The lemma and the Weierstrass M-test (<Ref id="01OH" />) also show that $\sum_mf(x + m)$ converges absolutely and uniformly on
+every bounded set. The lemma with $R = 0$ gives $\sum_k\lvert\hat f(k)\rvert \lt \infty$. So the theorem applies, and the right side converges uniformly on
+$\mathbb{R}^n$ by the M-test. If $f$ is a Schwartz function, then so is $\hat f$
+(<Ref id="07S9" />, part 1), and a Schwartz function is bounded by a constant times
+$(1 + \lvert x\rvert)^{-M}$ for every $M$, so (D) holds with $\varepsilon = 1$.
+</Proof>
+
+On the left the convergence is not uniform on all of $\mathbb{R}^n$ unless $f = 0$. If $f(x_0) \ne 0$, then for every finite set $S \subset \mathbb{Z}^n$ there is
+$a \in \mathbb{Z}^n$ outside $S$, and at the point $x = x_0 - a$ the term $f(x + a) = f(x_0)$ is missing from the partial sum over $S$. So the sum of the absolute
+values of the missing terms is at least $\lvert f(x_0)\rvert$ there, however large $S$ is.
+
+The two conditions play different parts in the proof. By (1) the function $F$ exists and is continuous, and by (2) its Fourier series converges
+to it at every point. The continuity of $f$ itself was used only to deduce that of $F$ in the last sentence of the theorem, but if $f$ has jumps then $F$ may have
+jumps too, and the formula can fail. The function $\mathbf{1}_{[0, 1]}$ on $\mathbb{R}$, for example, has $\hat f(0) = 1$ and $\hat f(k) = 0$ for every
+nonzero integer $k$, so the right side is $1$ for every $x$; the left side is $1$ if $x \notin \mathbb{Z}$ but $2$ if $x \in \mathbb{Z}$. An exercise below shows
+what can go wrong with condition (1).
+
+## Dual lattices
+
+In applications the integers sit inside a vector space in a less tidy way. The ring of integers of a number field $K$, for example, is a lattice in the
+real vector space $K \otimes_\mathbb{Q}\mathbb{R}$, whose natural pairing is the trace form, and this form need not be positive definite. So
+let $V$ be a real vector space of dimension $n \ge 1$ with a nondegenerate symmetric bilinear form $\langle\ ,\ \rangle$. We
+write $dx$ for the self-dual measure on $V$
+(<Ref id="07SF" />, part 3): if $b_1, \dots, b_n$ is a basis of $V$ and
+$B = (\langle b_i, b_j\rangle)$ is its Gram matrix, then $dx$ is $\lvert\det B\rvert^{1/2}$ times Lebesgue measure in the coordinates of that basis. For $\mathbb{R}^n$ with
+the dot product it is Lebesgue measure.
+
+<Definition id="07W3" name="Lattice and dual lattice" notation="$\Lambda^*$">
+A *lattice* in $V$ is a subgroup of the form $\Lambda = \mathbb{Z}\lambda_1 + \cdots + \mathbb{Z}\lambda_n$, where $\lambda_1, \dots, \lambda_n$ is a basis of the real vector
+space $V$; we call $\lambda_1, \dots, \lambda_n$ a *basis* of $\Lambda$. The *dual lattice* of $\Lambda$ with respect to $\langle\ ,\ \rangle$ is
+$$
+\Lambda^* = \lbrace y \in V : \langle\lambda, y\rangle \in \mathbb{Z} \text{ for all } \lambda \in \Lambda\rbrace .
+$$
+</Definition>
+
+Coordinates with respect to $\lambda_1, \dots, \lambda_n$ identify $V$ with $\mathbb{R}^n$ and $\Lambda$ with $\mathbb{Z}^n$. So $\Lambda$ is discrete and $V/\Lambda$ is compact, and
+$\Lambda$ is a lattice in $V$ in the sense of <Ref id="06YH" />, with strict fundamental domain
+$D = \lbrace\sum_it_i\lambda_i : 0 \le t_i \lt 1\rbrace$ (<Ref id="06YK" />). Conversely every discrete
+cocompact subgroup of $V$ has a basis of this kind (<Ref id="03J2" />), but we do not need this. The covolume $\operatorname{covol}(\Lambda)$ is taken for the
+self-dual measure: it is the measure of $D$, or of any other fundamental domain (<Ref id="06YF" />).
+
+<Theorem id="07W4" name="Properties of the dual lattice" label="Lemma">
+Let $\Lambda$ be a lattice in $V$ with basis $\lambda_1, \dots, \lambda_n$ and Gram matrix $B = (\langle\lambda_i, \lambda_j\rangle)$.
+
+1. There is exactly one basis $\lambda_1^*, \dots, \lambda_n^*$ of $V$ with $\langle\lambda_i, \lambda_j^*\rangle = 1$ if $i = j$ and $0$ otherwise. The dual lattice is the lattice
+   $\Lambda^* = \mathbb{Z}\lambda_1^* + \cdots + \mathbb{Z}\lambda_n^*$, and $\Lambda^{**} = \Lambda$.
+2. $\operatorname{covol}(\Lambda) = \lvert\det B\rvert^{1/2}$ and $\operatorname{covol}(\Lambda)\operatorname{covol}(\Lambda^*) = 1$.
+3. If $\Lambda \subseteq \Lambda'$ are lattices, then the index $[\Lambda' : \Lambda]$ is finite and
+   $\operatorname{covol}(\Lambda) = [\Lambda' : \Lambda]\operatorname{covol}(\Lambda')$.
+4. If $\Lambda \subseteq \Lambda'$ are lattices, then $\Lambda'^* \subseteq \Lambda^*$ and $[\Lambda^* : \Lambda'^*] = [\Lambda' : \Lambda]$.
+</Theorem>
+
+<Proof>
+(1) Since the form is nondegenerate, $y \mapsto \langle\ \cdot\ , y\rangle$ is an isomorphism from $V$ to its dual space. The vectors $\lambda_j^*$ are the preimages of the
+basis of the dual space that is dual to $\lambda_1, \dots, \lambda_n$ (<Ref id="01J6" />); so they exist, are unique, and form a basis of $V$. Write $y \in V$ as
+$y = \sum_jc_j\lambda_j^*$ with $c_j \in \mathbb{R}$. Then $\langle\lambda_i, y\rangle = c_i$. An element $y$ lies in $\Lambda^*$ if and only if $\langle\lambda_i, y\rangle \in \mathbb{Z}$ for each
+$i$, because the $\lambda_i$ generate $\Lambda$; that is, if and only if all $c_i$ are integers. This proves the description of $\Lambda^*$. The form is symmetric, so the
+basis dual to $\lambda_1^*, \dots, \lambda_n^*$ is $\lambda_1, \dots, \lambda_n$, and $\Lambda^{**} = \Lambda$.
+
+(2) In the coordinates of the basis $\lambda_1, \dots, \lambda_n$ the fundamental domain $D$ is $[0, 1)^n$, of Lebesgue measure $1$, and the self-dual measure is
+$\lvert\det B\rvert^{1/2}$ times Lebesgue measure. So $\operatorname{covol}(\Lambda) = \lvert\det B\rvert^{1/2}$. Write $\lambda_i^* = \sum_jc_{ij}\lambda_j$ and $C = (c_{ij})$. Then $\langle\lambda_i^*, \lambda_k\rangle = \sum_jc_{ij}\langle\lambda_j, \lambda_k\rangle$ is the
+$(i, k)$ entry of $CB$, so $CB = I$. The Gram matrix of the dual basis has entries
+$$
+\langle\lambda_i^*, \lambda_j^*\rangle = \sum_kc_{ik}\langle\lambda_k, \lambda_j^*\rangle = c_{ij} ,
+$$
+so it is $C = B^{-1}$, and $\operatorname{covol}(\Lambda^*) = \lvert\det B\rvert^{-1/2}$.
+
+(3) Let $D'$ be the strict fundamental domain for $\Lambda'$ built from a basis of $\Lambda'$, and let $R \subseteq \Lambda'$ contain one element of each coset
+of $\Lambda$ in $\Lambda'$. Every $x \in V$ is $x = d + \lambda'$ for exactly one pair $(d, \lambda') \in D' \times \Lambda'$, and every $\lambda' \in \Lambda'$ is $r + \lambda$ for exactly one pair
+$(r, \lambda) \in R \times \Lambda$. So the sets $D' + r$, $r \in R$, are disjoint, and their union is a strict fundamental domain for $\Lambda$; it is a Borel set since $R$ is countable. Its measure is
+$\operatorname{covol}(\Lambda)$, which is finite, and is also the number of elements of $R$ times $\operatorname{covol}(\Lambda') \gt 0$. So $R$ is finite, and the
+formula follows.
+
+(4) If $\langle\lambda, y\rangle$ is an integer for all $\lambda \in \Lambda'$, then in particular for all $\lambda \in \Lambda$; so $\Lambda'^* \subseteq \Lambda^*$. By (3) and (2),
+$$
+[\Lambda^* : \Lambda'^*] = \frac{\operatorname{covol}(\Lambda'^*)}{\operatorname{covol}(\Lambda^*)} = \frac{\operatorname{covol}(\Lambda)}{\operatorname{covol}(\Lambda')} = [\Lambda' : \Lambda] .
+$$
+</Proof>
+
+<Diagram name="07J6-lattice-and-dual" alt="Left: a plane lattice with basis vectors lambda 1, horizontal, and lambda 2, and the parallelogram they span shaded. Right: the dual lattice, drawn as the crossing points of a family of vertical lines and a family of slanted dashed lines, with the dual basis vectors lambda 1 star and lambda 2 star.">
+The dual lattice for the dot product on the plane. The solid lines on the right are the lines on which $\langle\lambda_1, y\rangle$ is an integer, and the dashed lines those on which
+$\langle\lambda_2, y\rangle$ is an integer; $\Lambda^*$ is the set of points where a solid line crosses a dashed one. The solid lines are perpendicular to $\lambda_1$ and their spacing is
+$1/\lvert\lambda_1\rvert$, so a coarse lattice has a fine dual. Both panels have the same scale: the parallelograms have areas $1.92$ and $1/1.92$.
+</Diagram>
+
+For $V = \mathbb{R}^n$ with the dot product, $\mathbb{Z}^n$ is its own dual, and $(c\mathbb{Z}^n)^* = c^{-1}\mathbb{Z}^n$ for $c \gt 0$. If $\Lambda = A\mathbb{Z}^n$ with $A \in \operatorname{GL}_n(\mathbb{R})$, then
+$\Lambda^* = (A^{\mathsf{T}})^{-1}\mathbb{Z}^n$, because $(Am)\cdot y = m\cdot(A^{\mathsf{T}}y)$.
+
+## Poisson summation for a lattice
+
+For $g \in L^1(V)$ the Fourier transform with respect to $\langle\ ,\ \rangle$ and the self-dual measure (<Ref id="07SE" />) is
+$$
+\hat g(y) = \int_Vg(x)e^{-2\pi i\langle x, y\rangle}\,dx \qquad (y \in V) .
+$$
+Choose any norm $\lVert\cdot\rVert$ on $V$. We shall say that $g$ and $\hat g$ *satisfy the decay condition* if $g$ is continuous and there are $C, \varepsilon \gt 0$ with
+$$
+\lvert g(x)\rvert \le C(1 + \lVert x\rVert)^{-n - \varepsilon} , \qquad \lvert\hat g(y)\rvert \le C(1 + \lVert y\rVert)^{-n - \varepsilon} \qquad (x, y \in V) . \tag{D$_V$}
+$$
+Any two norms on $V$ are equivalent (<Ref id="01P2" />), so another norm only changes $C$. As before, the first bound makes $g$ integrable. Every Schwartz function $g$ on $V$ (<Ref id="07SC" />) satisfies the
+condition, because $\hat g$ is again in $\mathcal{S}(V)$ (<Ref id="07SF" />, part 1).
+
+<Theorem id="07W5" name="Poisson summation for a lattice" long="Poisson summation formula for a lattice">
+Let $V$ be a real vector space of dimension $n \ge 1$ with a nondegenerate symmetric bilinear form $\langle\ ,\ \rangle$ and its self-dual measure, and let $\Lambda$ be a lattice in $V$
+with dual lattice $\Lambda^*$. Let $g \in \mathcal{S}(V)$, or more generally let $g$ and $\hat g$ satisfy the decay condition (D$_V$). Then for every $x_0 \in V$
+$$
+\sum_{\lambda \in \Lambda}g(x_0 + \lambda) = \frac{1}{\operatorname{covol}(\Lambda)}\sum_{\mu \in \Lambda^*}\hat g(\mu)e^{2\pi i\langle x_0, \mu\rangle} ,
+$$
+and both sides converge absolutely.
+</Theorem>
+
+<Proof>
+The coordinates of a basis of $\Lambda$ turn this into the formula for $\mathbb{Z}^n$. Let $\lambda_1, \dots, \lambda_n$ be a basis of $\Lambda$ and $\lambda_1^*, \dots, \lambda_n^*$ the
+dual basis. Define linear isomorphisms $\varphi, \varphi^* \colon \mathbb{R}^n \to V$ by $\varphi(t) = \sum_it_i\lambda_i$ and $\varphi^*(\xi) = \sum_i\xi_i\lambda_i^*$. Then
+$$
+\langle\varphi(t), \varphi^*(\xi)\rangle = t\cdot\xi , \qquad \varphi(\mathbb{Z}^n) = \Lambda , \qquad \varphi^*(\mathbb{Z}^n) = \Lambda^* ,
+$$
+and under $\varphi$ the self-dual measure $dx$ is $\operatorname{covol}(\Lambda)$ times Lebesgue measure $dt$, as in part (2) of
+the lemma on dual lattices. Let $f = g \circ \varphi$. For $\xi \in \mathbb{R}^n$
+$$
+\begin{aligned}
+\hat f(\xi) &= \int_{\mathbb{R}^n}g(\varphi(t))e(-t\cdot\xi)\,dt = \frac{1}{\operatorname{covol}(\Lambda)}\int_Vg(x)e^{-2\pi i\langle x, \varphi^*(\xi)\rangle}\,dx \\
+&= \frac{\hat g(\varphi^*(\xi))}{\operatorname{covol}(\Lambda)} .
+\end{aligned}
+$$
+The functions $t \mapsto \lVert\varphi(t)\rVert$ and $\xi \mapsto \lVert\varphi^*(\xi)\rVert$ are norms on $\mathbb{R}^n$, so by the equivalence of norms the bounds (D$_V$) imply bounds of the
+form (D) for $f$ and $\hat f$. Poisson summation for $f$ at the point $t_0 = \varphi^{-1}(x_0)$ therefore reads
+$$
+\sum_{m \in \mathbb{Z}^n}g(x_0 + \varphi(m)) = \frac{1}{\operatorname{covol}(\Lambda)}\sum_{k \in \mathbb{Z}^n}\hat g(\varphi^*(k))e(k\cdot t_0) ,
+$$
+with both sides absolutely convergent. Since $k\cdot t_0 = \langle x_0, \varphi^*(k)\rangle$, this is the assertion.
+</Proof>
+
+The formula does not depend on the choice of the self-dual measure: if $dx$ is multiplied by a constant $c \gt 0$, both in the definition of $\hat g$ and in that of the
+covolume, the right side does not change. With the self-dual measure the relation is symmetric, since then $\hat{\hat g}(x) = g(-x)$ (<Ref id="07SF" />, part 4) and
+$\operatorname{covol}(\Lambda^*) = \operatorname{covol}(\Lambda)^{-1}$. If we take $x_0 = 0$ and apply the formula to $\hat g$ and $\Lambda^*$, we get the formula for $g$ and $\Lambda$ back.
+
+It is often useful to stretch the function. For $t \gt 0$ the function $g_t(x) = g(tx)$ has the transform $\widehat{g_t}(y) = t^{-n}\hat g(y/t)$, by the substitution $x \mapsto x/t$, which multiplies the
+measure on the $n$-dimensional space $V$ by $t^{-n}$ (<Ref id="07SG" />, part 2).
+
+<Theorem id="07W6" name="Scaling and counting lattice points smoothly" label="Corollary">
+Let $\Lambda$ be a lattice in $V$, and let $g$ and $\hat g$ satisfy the decay condition (D$_V$). For every $t \gt 0$
+$$
+\sum_{\lambda \in \Lambda}g(t\lambda) = \frac{t^{-n}}{\operatorname{covol}(\Lambda)}\sum_{\mu \in \Lambda^*}\hat g(\mu/t) .
+$$
+If $g \in \mathcal{S}(V)$, then for every $M \gt 0$ there is a constant $C_M$, depending on $g$, $\Lambda$ and $M$, such that for all $T \ge 1$
+$$
+\Bigl\lvert\sum_{\lambda \in \Lambda}g(\lambda/T) - \frac{T^n}{\operatorname{covol}(\Lambda)}\int_Vg(x)\,dx\Bigr\rvert \le C_MT^{-M} .
+$$
+</Theorem>
+
+<Proof>
+Since $1 + \lVert x\rVert \le \max(1, t^{-1})(1 + \lVert tx\rVert)$, the function $g_t$ satisfies a bound of the same form as $g$, with a constant that depends on $t$. The same
+inequality with $1/t$ in place of $t$ does this for $\widehat{g_t}$. So the decay condition holds for $g_t$ and $\widehat{g_t}$, and the first formula is the theorem for $g_t$ and $x_0 = 0$.
+
+For the second put $t = 1/T$. The term $\mu = 0$ on the right is $T^n\operatorname{covol}(\Lambda)^{-1}\hat g(0)$, and $\hat g(0) = \int_Vg$. As $\hat g$ is a Schwartz function, for $L = n + 1 + M$ there is
+$C$ with $\lvert\hat g(y)\rvert \le C\lVert y\rVert^{-L}$ for $y \ne 0$. The other terms together are at most
+$$
+\frac{T^n}{\operatorname{covol}(\Lambda)}\sum_{0 \ne \mu \in \Lambda^*}C\,T^{-L}\lVert\mu\rVert^{-L} = T^{-M - 1}\,\frac{C}{\operatorname{covol}(\Lambda)}\sum_{0 \ne \mu \in \Lambda^*}\lVert\mu\rVert^{-L} .
+$$
+The last sum is finite: in the coordinates of a basis of $\Lambda^*$ it is at most a constant times $\sum_{0 \ne m \in \mathbb{Z}^n}\lvert m\rvert^{-L}$, and $\lvert m\rvert \ge \frac12(1 + \lvert m\rvert)$ for
+$m \ne 0$, so the lemma on sums over translates applies.
+</Proof>
+
+The points $\lambda/T$ form the lattice $T^{-1}\Lambda$, whose fundamental domains have measure $T^{-n}\operatorname{covol}(\Lambda)$. The sum of the values of $g$ at these points, multiplied by this measure, is a
+Riemann sum for the integral of $g$. For a general smooth function on a bounded region one expects an error of the order of some fixed power of the mesh $1/T$. The corollary says that for a
+Schwartz function on the whole space the error is smaller than every power of the mesh. This is why $\Theta(0.01)$ was so close to $10$: there $\Lambda = \mathbb{Z}$, $T = 10$ and $g(x) = e^{-\pi x^2}$, whose integral is $1$.
+
+## Characters and congruences
+
+Two variants are obtained by changing the function or the lattice. In the first the terms are multiplied by a character $\lambda \mapsto e^{2\pi i\langle\lambda, y_0\rangle}$ of $\Lambda$, and the effect on the
+other side is to shift the dual lattice.
+
+<Theorem id="07W7" name="Poisson summation with a character" label="Corollary">
+Let $\Lambda$ be a lattice in $V$, let $g$ and $\hat g$ satisfy the decay condition (D$_V$), and let $x_0, y_0 \in V$. Then
+$$
+\sum_{\lambda \in \Lambda}g(x_0 + \lambda)e^{2\pi i\langle\lambda, y_0\rangle} = \frac{1}{\operatorname{covol}(\Lambda)}\sum_{\mu \in \Lambda^*}\hat g(\mu - y_0)e^{2\pi i\langle x_0, \mu - y_0\rangle} ,
+$$
+both sides converging absolutely. In particular
+$\sum_{\lambda}g(\lambda)e^{2\pi i\langle\lambda, y_0\rangle} = \operatorname{covol}(\Lambda)^{-1}\sum_\mu\hat g(\mu - y_0)$.
+</Theorem>
+
+<Proof>
+Let $h(x) = g(x)e^{2\pi i\langle x, y_0\rangle}$. Then $\lvert h\rvert = \lvert g\rvert$, and
+$$
+\hat h(y) = \int_Vg(x)e^{-2\pi i\langle x, y - y_0\rangle}\,dx = \hat g(y - y_0) ,
+$$
+as in <Ref id="07SG" />, part 1. Since $1 + \lVert y\rVert \le (1 + \lVert y_0\rVert)(1 + \lVert y - y_0\rVert)$, the function $\hat h$ satisfies a bound of the same form as $\hat g$. So Poisson summation applies to $h$. Its
+left side is $\sum_\lambda g(x_0 + \lambda)e^{2\pi i\langle x_0, y_0\rangle}e^{2\pi i\langle\lambda, y_0\rangle}$. Multiplying both sides by $e^{-2\pi i\langle x_0, y_0\rangle}$ gives the claim.
+</Proof>
+
+In the second variant the values of $g$ are weighted by a function that depends only on the class of $\lambda$ modulo a sublattice.
+
+<Theorem id="07W8" name="Poisson summation with periodic coefficients" label="Corollary">
+Let $\Lambda' \subseteq \Lambda$ be lattices in $V$, and let $\phi \colon \Lambda \to \mathbb{C}$ be a function with $\phi(\lambda + \lambda') = \phi(\lambda)$ for all $\lambda' \in \Lambda'$. For $\nu \in \Lambda'^*$ put
+$$
+\tilde\phi(\nu) = \sum_{\lambda \in \Lambda/\Lambda'}\phi(\lambda)e^{2\pi i\langle\lambda, \nu\rangle} ,
+$$
+a finite sum whose terms depend only on the classes modulo $\Lambda'$. If $g$ and $\hat g$ satisfy the decay condition (D$_V$), then
+$$
+\sum_{\lambda \in \Lambda}\phi(\lambda)g(\lambda) = \frac{1}{[\Lambda : \Lambda']\operatorname{covol}(\Lambda)}\sum_{\nu \in \Lambda'^*}\tilde\phi(\nu)\hat g(\nu) .
+$$
+</Theorem>
+
+<Proof>
+The index is finite by the lemma on dual lattices. If $\lambda' \in \Lambda'$ and $\nu \in \Lambda'^*$ then $\langle\lambda', \nu\rangle \in \mathbb{Z}$, so $e^{2\pi i\langle\lambda, \nu\rangle}$ depends only on
+$\lambda + \Lambda'$. Let $R$ be a set of representatives of $\Lambda/\Lambda'$. Grouping the absolutely convergent sum by classes and applying Poisson summation for the lattice $\Lambda'$ at each point $r \in R$,
+$$
+\begin{aligned}
+\sum_{\lambda \in \Lambda}\phi(\lambda)g(\lambda) &= \sum_{r \in R}\phi(r)\sum_{\lambda' \in \Lambda'}g(r + \lambda') \\
+&= \frac{1}{\operatorname{covol}(\Lambda')}\sum_{\nu \in \Lambda'^*}\hat g(\nu)\sum_{r \in R}\phi(r)e^{2\pi i\langle r, \nu\rangle} .
+\end{aligned}
+$$
+The inner sum is $\tilde\phi(\nu)$, and $\operatorname{covol}(\Lambda') = [\Lambda : \Lambda']\operatorname{covol}(\Lambda)$.
+</Proof>
+
+The function $\tilde\phi$ does not change when an element of $\Lambda^*$ is added to $\nu$, so it is a function on the finite group $\Lambda'^*/\Lambda^*$. It is built from the function $\phi$ on the finite group $\Lambda/\Lambda'$ in the same way
+as $\hat g$ is built from $g$, except for the sign in the exponent, with a finite sum in place of the integral. When $\phi$ is a primitive Dirichlet character this finite transform is a Gauss sum times the
+conjugate character.
+
+<Theorem id="07W9" name="Poisson summation with a Dirichlet character" label="Corollary">
+Let $\chi$ be a primitive Dirichlet character modulo $N \ge 1$ with Gauss sum $\tau(\chi) = \sum_{a = 0}^{N - 1}\chi(a)e(a/N)$, and let $f \colon \mathbb{R} \to \mathbb{C}$ satisfy
+the decay condition (D) with $n = 1$. Then
+$$
+\sum_{m \in \mathbb{Z}}\chi(m)f(m) = \frac{\tau(\chi)}{N}\sum_{k \in \mathbb{Z}}\bar\chi(k)\hat f(k/N) .
+$$
+</Theorem>
+
+<Proof>
+Take $V = \mathbb{R}$ with $\langle x, y\rangle = xy$, $\Lambda = \mathbb{Z}$ and $\Lambda' = N\mathbb{Z}$ in the previous corollary. Then $\Lambda'^* = N^{-1}\mathbb{Z}$ and $\operatorname{covol}(\Lambda) = 1$. For
+$\nu = k/N$ the finite sum is
+$$
+\tilde\chi(k/N) = \sum_{a = 0}^{N - 1}\chi(a)e(ak/N) = \tau(\chi, k) = \bar\chi(k)\tau(\chi)
+$$
+by <Ref id="03T7" />, part 1. It is this last step, valid for every integer $k$, that needs $\chi$ to be primitive.
+</Proof>
+
+With $f(x) = x^ae^{-\pi x^2t/N}$, where $a \in \lbrace0, 1\rbrace$ is the parity of $\chi$, this is the transformation formula <Ref id="03TE" /> behind the functional equation of $L(s, \chi)$.
+
+## Theta functions of lattices
+
+In this section the form $\langle\ ,\ \rangle$ is positive definite. Then $V$ has an orthonormal basis (<Ref id="021O" />), and its coordinates identify $V$ with $\mathbb{R}^n$ and the form with the dot
+product. We use the norm $\lVert x\rVert = \langle x, x\rangle^{1/2}$.
+
+We consider the sum of the Gaussians $e^{-\pi t\langle\lambda, \lambda\rangle}$ over a lattice in two forms. One is a function of the real number $t \gt 0$, as in the opening. In the other, $t$ is replaced by the complex
+variable $\tau/i$, so that the methods of complex analysis apply.
+
+<Definition id="07WA" name="Theta function of a lattice" notation="$\Theta_\Lambda(t)$ $\vartheta_\Lambda(\tau)$">
+Let $\Lambda$ be a lattice in $V$, for a positive definite form. For $t \gt 0$ and for $\tau$ in the upper half plane $\mathbb{H}$ put
+$$
+\Theta_\Lambda(t) = \sum_{\lambda \in \Lambda}e^{-\pi t\langle\lambda, \lambda\rangle} , \qquad \vartheta_\Lambda(\tau) = \sum_{\lambda \in \Lambda}e^{\pi i\tau\langle\lambda, \lambda\rangle} .
+$$
+</Definition>
+
+So $\vartheta_\Lambda(it) = \Theta_\Lambda(t)$. If $\operatorname{Im}\tau \ge t_0 \gt 0$ then $\lvert e^{\pi i\tau\langle\lambda, \lambda\rangle}\rvert \le e^{-\pi t_0\langle\lambda, \lambda\rangle}$, and the function
+$x \mapsto e^{-\pi t_0\langle x, x\rangle}$ is a Schwartz function on $V$, so its sum over $\Lambda$ converges. By the M-test the series for $\vartheta_\Lambda$ converges absolutely and uniformly on
+$\operatorname{Im}\tau \ge t_0$, for every $t_0 \gt 0$. Hence $\vartheta_\Lambda$ is holomorphic on $\mathbb{H}$ (<Ref id="01S5" />). For
+$\operatorname{Re}w \gt 0$ we write $w^{n/2} = \exp(\frac n2\operatorname{Log}w)$ with the principal branch, for which $\lvert\operatorname{Im}\operatorname{Log}w\rvert \lt \pi/2$. If $\tau \in \mathbb{H}$ then
+$\operatorname{Re}(\tau/i) = \operatorname{Im}\tau \gt 0$.
+
+<Theorem id="07WB" name="Transformation of theta functions">
+Let $\Lambda$ be a lattice in $V$, for a positive definite form.
+
+1. For all $t \gt 0$ and $x_0 \in V$
+   $$
+   \sum_{\lambda \in \Lambda}e^{-\pi t\langle x_0 + \lambda, x_0 + \lambda\rangle} = \frac{t^{-n/2}}{\operatorname{covol}(\Lambda)}\sum_{\mu \in \Lambda^*}e^{-\pi\langle\mu, \mu\rangle/t}\,e^{2\pi i\langle x_0, \mu\rangle} .
+   $$
+2. For all $t \gt 0$, $\Theta_\Lambda(1/t) = t^{n/2}\operatorname{covol}(\Lambda)^{-1}\Theta_{\Lambda^*}(t)$.
+3. For all $\tau \in \mathbb{H}$, $\vartheta_\Lambda(-1/\tau) = (\tau/i)^{n/2}\operatorname{covol}(\Lambda)^{-1}\vartheta_{\Lambda^*}(\tau)$.
+</Theorem>
+
+<Proof>
+(1) Let $g(x) = e^{-\pi t\langle x, x\rangle}$, which in the coordinates of an orthonormal basis is the Gaussian $e^{-\pi t\lvert x\rvert^2}$ on $\mathbb{R}^n$. It is
+a Schwartz function with transform $\hat g(y) = t^{-n/2}e^{-\pi\langle y, y\rangle/t}$ (<Ref id="07SJ" />). So the formula is Poisson summation for $g$.
+
+(2) Take $x_0 = 0$ in (1) and replace $t$ by $1/t$.
+
+(3) Both sides are holomorphic functions of $\tau$ on $\mathbb{H}$; for the left side note that $\tau \mapsto -1/\tau$ is a holomorphic map from $\mathbb{H}$ to itself. At $\tau = it$ with $t \gt 0$ we have
+$-1/\tau = i/t$ and $\tau/i = t$, and the formula is (2). So the two sides agree on the positive imaginary axis, and hence on the connected open set $\mathbb{H}$ by the identity theorem (<Ref id="01RZ" />).
+</Proof>
+
+For $V = \mathbb{R}$ and $\Lambda = \mathbb{Z}$, part (1) is <Ref id="03TC" /> for real $z$.
+
+The formula in (3) becomes a statement about a single function when $\Lambda$ equals its dual. By <Ref id="07W4" />, part 2, this forces $\operatorname{covol}(\Lambda) = 1$.
+
+<Definition id="07WC" name="Even unimodular lattice">
+Let $\Lambda$ be a lattice in $V$, for a positive definite form. It is *unimodular* if $\Lambda^* = \Lambda$, and *even* if $\langle\lambda, \lambda\rangle$ is an even integer for every $\lambda \in \Lambda$.
+</Definition>
+
+If $\Lambda$ is even, then all products $\langle\lambda, \mu\rangle = \frac12\bigl(\langle\lambda + \mu, \lambda + \mu\rangle - \langle\lambda, \lambda\rangle - \langle\mu, \mu\rangle\bigr)$ of its elements are integers, so
+$\Lambda \subseteq \Lambda^*$. By parts 3 and 2 of the same lemma the index is $[\Lambda^* : \Lambda] = \operatorname{covol}(\Lambda)/\operatorname{covol}(\Lambda^*) = \operatorname{covol}(\Lambda)^2$. So an even lattice is
+unimodular exactly when its covolume is $1$. The lattice $\mathbb{Z}^n$ is unimodular but not even, and it exists in every dimension. Even
+unimodular lattices are much rarer.
+
+<Theorem id="07WD" name="Theta functions of even unimodular lattices">
+Let $\Lambda$ be an even unimodular lattice in a space $V$ of dimension $n$. Then:
+
+1. $\vartheta_\Lambda(\tau + 1) = \vartheta_\Lambda(\tau)$ and $\vartheta_\Lambda(-1/\tau) = (\tau/i)^{n/2}\vartheta_\Lambda(\tau)$ for all $\tau \in \mathbb{H}$;
+2. $n$ is divisible by $8$, and therefore $\vartheta_\Lambda(-1/\tau) = \tau^{n/2}\vartheta_\Lambda(\tau)$.
+</Theorem>
+
+<Proof>
+(1) The first equation holds term by term, because $e^{\pi i\langle\lambda, \lambda\rangle} = 1$ when $\langle\lambda, \lambda\rangle$ is even. The second is part (3) of the previous theorem.
+
+(2) The two equations in (1) can be combined so as to move the point $i$ around and back to itself. Comparing the values of $\vartheta = \vartheta_\Lambda$ before and after gives a condition on $n$. By the first
+equation $\vartheta(i) = \vartheta(1 + i)$. The second equation at $\tau = 1 + i$, where $-1/\tau = \frac{-1 + i}{2}$ and $\tau/i = 1 - i$, followed by the first, gives
+$$
+(1 - i)^{n/2}\,\vartheta(1 + i) = \vartheta\Bigl(\frac{-1 + i}2\Bigr) = \vartheta\Bigl(\frac{1 + i}2\Bigr) .
+$$
+The second equation at $\tau = \frac{1 + i}2$, where $-1/\tau = -1 + i$ and $\tau/i = \frac{1 - i}2$, followed by the first, gives
+$$
+\Bigl(\frac{1 - i}2\Bigr)^{n/2}\vartheta\Bigl(\frac{1 + i}2\Bigr) = \vartheta(-1 + i) = \vartheta(i) .
+$$
+Altogether
+$$
+\vartheta(i) = \Bigl(\frac{1 - i}2\Bigr)^{n/2}(1 - i)^{n/2}\,\vartheta(i) .
+$$
+The principal logarithms of $1 - i$ and $\frac{1 - i}2$ are $\frac12\log2 - \frac{\pi i}4$ and $-\frac12\log2 - \frac{\pi i}4$. Their sum is $-\frac{\pi i}2$, so the factor on the right is
+$\exp\bigl(\frac n2\cdot(-\frac{\pi i}2)\bigr) = e^{-\pi in/4}$. The number $\vartheta(i) = \sum_\lambda e^{-\pi\langle\lambda, \lambda\rangle}$ is a sum of positive terms, so it is not zero. Hence
+$e^{-\pi in/4} = 1$, that is, $8 \mid n$. Then $n/2$ is a multiple of $4$, so $(\tau/i)^{n/2} = \tau^{n/2}i^{-n/2} = \tau^{n/2}$.
+</Proof>
+
+<Aside kind="note">
+The steps of the proof are the maps $\tau \mapsto \tau + 1$ and $\tau \mapsto -1/\tau$ applied in turn. Their composite $\tau \mapsto -1/(\tau + 1)$ has order $3$, and the proof runs once round its cycle, starting at $i$. The two maps
+come from matrices that generate the group $\operatorname{SL}_2(\mathbb{Z})$. The theorem, together with the fact that $\vartheta_\Lambda$ is holomorphic on $\mathbb{H}$ and bounded for $\operatorname{Im}\tau \ge 1$, says that $\vartheta_\Lambda$ is a modular form of weight $n/2$ for that group. Modular forms for
+$\operatorname{SL}_2(\mathbb{Z})$ are the subject of <Ref id="00S1" />; see also <Cite key="serre-arithmetic" at="Ch. VII §6" />.
+</Aside>
+
+## Examples
+
+**The integers.** For $\Lambda = \mathbb{Z}$ the theorem gives $\Theta(1/t) = t^{1/2}\Theta(t)$, the identity of the opening. At $t = 100$ it says that $\Theta(0.01) = 10\,\Theta(100) = 10 + 20e^{-100\pi} + \cdots$, and $20e^{-100\pi} \approx 7.3 \cdot 10^{-136}$.
+
+**A sum of the partial fraction type.** Let $a \gt 0$ and $f(x) = e^{-2\pi a\lvert x\rvert}$ on $\mathbb{R}$. Integrating over the two half-lines separately (<Ref id="07QC" />, part 3),
+$$
+\hat f(\xi) = \frac1{2\pi(a - i\xi)} + \frac1{2\pi(a + i\xi)} = \frac{a}{\pi(a^2 + \xi^2)} .
+$$
+Both functions satisfy (D), with $n = \varepsilon = 1$, although $f$ is not smooth at $0$. The sum of $f$ over $\mathbb{Z}$ is $1 + 2\sum_{m \ge 1}e^{-2\pi am} = \coth\pi a$. So
+$$
+\sum_{k \in \mathbb{Z}}\frac{1}{k^2 + a^2} = \frac\pi a\coth\pi a .
+$$
+
+**The Lipschitz formula.** Let $\tau \in \mathbb{H}$, let $k \ge 2$ be an integer, and put $h(x) = x^{k - 1}e(\tau x)$ for $x \ge 0$ and $h(x) = 0$ for $x \lt 0$. This is a continuous function, since $k \ge 2$, and it decays
+exponentially. For $\operatorname{Re}c \gt 0$, integrating by parts $k - 1$ times gives $\int_0^\infty x^{k - 1}e^{-cx}\,dx = (k - 1)!/c^k$. With $c = -2\pi i(\tau - \xi)$, whose real part is $2\pi\operatorname{Im}\tau$ (this is <Ref id="07QC" />, part 4, with $a = -i\tau$),
+$$
+\hat h(\xi) = \int_0^\infty x^{k - 1}e^{2\pi i(\tau - \xi)x}\,dx = \frac{(k - 1)!}{(-2\pi i)^k(\tau - \xi)^k} ,
+$$
+which is at most a constant times $(1 + \lvert\xi\rvert)^{-2}$ in absolute value. Poisson summation at $x = 0$, with $\xi = -n$ running over the integers, gives
+$$
+\sum_{m \ge 1}m^{k - 1}e(m\tau) = \frac{(k - 1)!}{(-2\pi i)^k}\sum_{n \in \mathbb{Z}}\frac1{(\tau + n)^k} .
+$$
+This is <Ref id="01T9" />, which was proved there by differentiating the expansion of the cotangent.
+
+**An even unimodular lattice in dimension $8$.** In $\mathbb{R}^8$ with the dot product let $D_8$ be the set of $x \in \mathbb{Z}^8$ whose coordinates have an even sum, let $h = (\frac12, \dots, \frac12)$, and put
+$$
+D_8^+ = D_8 \cup (D_8 + h) .
+$$
+Since $2h = (1, \dots, 1)$ lies in $D_8$, this is a group. It is a lattice. To see this, write $e_1, \dots, e_8$ for the standard basis, and put $b_i = e_i - e_{i + 1}$ for $1 \le i \le 7$ and $b_8 = e_7 + e_8$. The vectors $b_1, \dots, b_8$ generate $D_8$: by
+subtracting multiples of $b_1, \dots, b_7$ in turn, we can make the first seven coordinates of an element of $D_8$ zero. The coordinate sum does not change, so what remains is $se_8$ with $s$ even, and this is a multiple of $2e_8 = b_8 - b_7$. Moreover
+$$
+2h = b_1 + 2b_2 + 3b_3 + 4b_4 + 5b_5 + 6b_6 + 3b_7 + 4b_8 ,
+$$
+so $b_1$ is an integral combination of $h, b_2, \dots, b_8$. These eight vectors therefore generate $D_8^+$. They span $\mathbb{R}^8$, so they form a basis.
+
+The lattice $D_8$ has index $2$ in $\mathbb{Z}^8$ and index $2$ in $D_8^+$, so $\operatorname{covol}(D_8^+) = \frac12\operatorname{covol}(D_8) = \operatorname{covol}(\mathbb{Z}^8) = 1$. For $x \in D_8$ we have, since $x_i^2 \equiv x_i \pmod 2$, $2x\cdot h = \sum_ix_i$ and $h\cdot h = 2$,
+$$
+\begin{aligned}
+x\cdot x &= \sum_ix_i^2 \equiv \sum_ix_i \equiv 0 \pmod 2 , \\
+(x + h)\cdot(x + h) &= x\cdot x + \sum_ix_i + 2 \equiv 0 \pmod 2 .
+\end{aligned}
+$$
+So $D_8^+$ is even, and with covolume $1$ it is unimodular. It is known as the $E_8$ lattice, and it shows that the smallest dimension allowed by the theorem, $n = 8$, does occur.
+
+We count its vectors with $\langle\lambda, \lambda\rangle = 2$. In $D_8$ they are the vectors $\pm e_i \pm e_j$ with $i \lt j$, and there are $4\binom82 = 112$ of these. The coordinates of a vector in $D_8 + h$ are halves of odd
+integers, so each has square at least $\frac14$, and the squares add up to $2$ only if every coordinate is $\pm\frac12$. Changing the sign of a coordinate $\frac12$ of $h$ subtracts $1$ from it, so such a vector lies in $D_8 + h$ exactly
+when the number of minus signs is even. There are $2^7 = 128$ of these, and $112 + 128 = 240$. An even lattice has no vectors with $\langle\lambda, \lambda\rangle = 1$, so
+$$
+\vartheta_{D_8^+}(\tau) = 1 + 240q + \cdots , \qquad q = e^{2\pi i\tau} , \qquad \vartheta_{D_8^+}(-1/\tau) = \tau^4\vartheta_{D_8^+}(\tau) .
+$$
+We shall see in <Ref id="00S1" /> that these properties determine the function completely, and that the number of vectors with $\langle\lambda, \lambda\rangle = 2m$ is $240$ times the sum of the cubes of the divisors of $m$.
+
+## Exercises
+
+<Exercise id="07WE" difficulty="1">
+Let $\Lambda = \mathbb{Z}(2, 0) + \mathbb{Z}(1, 1) \subset \mathbb{R}^2$.
+
+1. For the dot product, find the dual basis and the covolumes of $\Lambda$ and $\Lambda^*$. Show that $\Lambda^* = \frac12\Lambda$, and find $[\Lambda^* : \Lambda]$.
+2. Do the same for the form $\langle x, y\rangle = x_1y_2 + x_2y_1$, which is nondegenerate but not positive definite.
+
+<Solution>
+
+(1) The dual basis is $\lambda_1^* = (\frac12, -\frac12)$, $\lambda_2^* = (0, 1)$: indeed $(2, 0)\cdot\lambda_1^* = 1$, $(1, 1)\cdot\lambda_1^* = 0$, $(2, 0)\cdot\lambda_2^* = 0$ and $(1, 1)\cdot\lambda_2^* = 1$. The Gram matrix of
+$\Lambda$ is $\begin{pmatrix}4 & 2\\ 2 & 2\end{pmatrix}$, of determinant $4$, so $\operatorname{covol}(\Lambda) = 2$ and $\operatorname{covol}(\Lambda^*) = \frac12$. Now
+$2\lambda_1^* = (1, -1) = (2, 0) - (1, 1)$ and $2\lambda_2^* = (0, 2) = 2(1, 1) - (2, 0)$ lie in $\Lambda$. So $2\Lambda^* \subseteq \Lambda$. The lattice $2\Lambda^*$ has covolume $4 \cdot \frac12 = 2$, the same as $\Lambda$, so the index
+is $1$ and $2\Lambda^* = \Lambda$. Finally $[\Lambda^* : \Lambda] = 2/\frac12 = 4$.
+
+(2) The Gram matrix is $\begin{pmatrix}0 & 2\\ 2 & 2\end{pmatrix}$, of determinant $-4$, so again $\operatorname{covol}(\Lambda) = 2$ and $\operatorname{covol}(\Lambda^*) = \frac12$. The form is $\langle x, y\rangle = x\cdot\sigma(y)$,
+where $\sigma(y_1, y_2) = (y_2, y_1)$. So the dual basis is obtained from the previous one by applying $\sigma$: it is $(-\frac12, \frac12)$, $(1, 0)$. These vectors generate the lattice $\sigma(\frac12\Lambda)$. Since $\Lambda$ is the set of $x \in \mathbb{Z}^2$ with $x_1 + x_2$ even, it
+is preserved by $\sigma$, and the dual lattice is $\frac12\Lambda$ again, with index $4$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="07WF" difficulty="2" name="The partial fractions of the squared cosecant">
+Let $f(x) = \max(0, 1 - \lvert x\rvert)$ on $\mathbb{R}$.
+
+1. Show that $\hat f(\xi) = \bigl(\frac{\sin\pi\xi}{\pi\xi}\bigr)^2$ for $\xi \ne 0$.
+2. Deduce that $\displaystyle\sum_{k \in \mathbb{Z}}\frac1{(y + k)^2} = \frac{\pi^2}{\sin^2\pi y}$ for every real $y \notin \mathbb{Z}$.
+
+<Hint>
+
+In (2) use the version of Poisson summation with a character.
+
+</Hint>
+
+<Solution>
+
+(1) This is part 2 of <Ref id="07QC" /> with $a = 1$. Directly: the function is even, so for $\xi \ne 0$, integrating by parts,
+$$
+\begin{aligned}
+\hat f(\xi) &= 2\int_0^1(1 - x)\cos2\pi\xi x\,dx = \frac{2}{2\pi\xi}\int_0^1\sin2\pi\xi x\,dx = \frac{1 - \cos2\pi\xi}{2\pi^2\xi^2} \\
+&= \frac{\sin^2\pi\xi}{\pi^2\xi^2} .
+\end{aligned}
+$$
+
+(2) The function $f$ is continuous with compact support, and $\lvert\hat f(\xi)\rvert \le \min(1, \xi^{-2})$, so $f$ satisfies (D) with $n = \varepsilon = 1$. The version with a character (<Ref id="07W7" />), with $\Lambda = \mathbb{Z}$, $x_0 = 0$ and $y_0 = -y$, gives
+$$
+\sum_{m \in \mathbb{Z}}f(m)e(-my) = \sum_{k \in \mathbb{Z}}\hat f(k + y) .
+$$
+The left side is $f(0) = 1$, since $f$ vanishes at every other integer. On the right, $\sin^2\pi(k + y) = \sin^2\pi y$, so $1 = \frac{\sin^2\pi y}{\pi^2}\sum_k(y + k)^{-2}$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="07WG" difficulty="2" name="A sum over translates that diverges">
+Construct a continuous integrable function $f \colon \mathbb{R} \to [0, 1]$ such that $\sum_{m \in \mathbb{Z}}f(x + m)$ converges for every $x \notin \mathbb{Z}$ and diverges for every $x \in \mathbb{Z}$. Which step in the proof of Poisson summation
+fails for $f$, and what remains true?
+
+<Hint>
+
+Put a narrow spike at each positive integer.
+
+</Hint>
+
+<Solution>
+
+Let $f(x) = \sum_{j \ge 1}\max(0, 1 - 4^j\lvert x - j\rvert)$. The $j$-th term is a spike of height $1$ supported on $[j - 4^{-j}, j + 4^{-j}]$. These intervals are disjoint, and near each point at most one term is not zero, so $f$ is continuous with values in $[0, 1]$. Its
+integral is $\sum_j4^{-j} = \frac13$.
+
+If $x$ is an integer, then $f(x + m) = 1$ for infinitely many $m$, and the sum diverges. If $x \notin \mathbb{Z}$, let $\delta \gt 0$ be the distance from $x$ to the nearest integer. The number $f(x + m)$ can be nonzero only if $x + m$ is within
+$4^{-j}$ of some $j \ge 1$, which requires $4^{-j} \gt \delta$. So only finitely many $m$ contribute, and the sum converges.
+
+The function $F(x) = \sum_mf(x + m)$ is therefore defined only for $x \notin \mathbb{Z}$, and it is not the restriction of a continuous function: for $J \ge 1$ and $0 \lt \lvert x\rvert \le 4^{-J}/2$ the spikes $j = 1, \dots, J$ each contribute
+at least $\frac12$, so $F(x) \ge J/2$. So condition (1) of the theorem fails, and the last step of the proof, which recovers a continuous function from its Fourier series, is not available. The computation of the coefficients used only
+that $f$ is integrable. So $F$ is still an integrable function on $\mathbb{R}/\mathbb{Z}$, defined almost everywhere, with Fourier coefficients $c_k(F) = \hat f(k)$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="07WH" difficulty="2" name="The sampling theorem">
+Let $f \in \mathcal{S}(\mathbb{R})$ be a function whose transform $\hat f$ vanishes outside $[-\frac12, \frac12]$. Show that $f$ is determined by its values at the integers, by the formula
+$$
+f(x) = \sum_{n \in \mathbb{Z}}f(n)\,\frac{\sin\pi(x - n)}{\pi(x - n)} \qquad (x \in \mathbb{R}) ,
+$$
+where the quotient is read as $1$ when $x = n$.
+
+<Hint>
+
+Apply Poisson summation to the function $\hat f$.
+
+</Hint>
+
+<Solution>
+
+The function $\hat f$ lies in $\mathcal{S}(\mathbb{R})$, and its transform at $n$ is $f(-n)$
+(<Ref id="07S9" />, part 2). Poisson summation for $\hat f$ reads
+$$
+\sum_{k \in \mathbb{Z}}\hat f(\xi + k) = \sum_{n \in \mathbb{Z}}f(-n)e(n\xi) = \sum_{n \in \mathbb{Z}}f(n)e(-n\xi) .
+$$
+If $\lvert\xi\rvert \lt \frac12$ and $k \ne 0$ then $\lvert\xi + k\rvert \gt \frac12$, so the left side is $\hat f(\xi)$. By Fourier inversion
+$$
+\begin{aligned}
+f(x) &= \int_{-1/2}^{1/2}\hat f(\xi)e(x\xi)\,d\xi = \int_{-1/2}^{1/2}\sum_{n \in \mathbb{Z}}f(n)e((x - n)\xi)\,d\xi \\
+&= \sum_{n \in \mathbb{Z}}f(n)\int_{-1/2}^{1/2}e((x - n)\xi)\,d\xi .
+\end{aligned}
+$$
+The exchange is allowed because $\sum_n\lvert f(n)\rvert \lt \infty$ (<Ref id="06K2" />). The last integral is $1$ if $x = n$, and otherwise it is
+$$
+\frac{e^{\pi i(x - n)} - e^{-\pi i(x - n)}}{2\pi i(x - n)} = \frac{\sin\pi(x - n)}{\pi(x - n)} .
+$$
+
+</Solution>
+</Exercise>
+
+<Exercise id="07WI" difficulty="2" name="Even unimodular lattices in every dimension divisible by 8">
+For $n \ge 2$ let $D_n$ be the set of $x \in \mathbb{Z}^n$ with $\sum_ix_i$ even, let $h = (\frac12, \dots, \frac12) \in \mathbb{R}^n$, and let $D_n^+ = D_n \cup (D_n + h)$.
+
+1. For which $n$ is $D_n^+$ a group?
+2. For even $n$, show that $D_n^+$ is a lattice of covolume $1$ for the dot product.
+3. For which $n$ is it an even unimodular lattice?
+
+<Solution>
+
+(1) If $D_n^+$ is a group, it contains $2h = (1, \dots, 1)$. This has integral coordinates, so it lies in $D_n$ and $n$ is even. Conversely, if $n$ is even, then $2h \in D_n$, so the sum of two elements of $D_n + h$ lies in $D_n$; and $-(x + h) = (-x - 2h) + h$ lies in
+$D_n + h$. So $D_n^+$ is a group.
+
+(2) Let $b_i = e_i - e_{i + 1}$ for $i \lt n$ and $b_n = e_{n - 1} + e_n$. As in the case $n = 8$ these vectors generate $D_n$. Comparing coordinates in $2h = \sum_ic_ib_i$ gives $c_i = i$ for $i \le n - 2$, and $c_{n - 1} + c_n = n - 1$, $c_n - c_{n - 1} = 1$, so
+$c_{n - 1} = \frac n2 - 1$ and $c_n = \frac n2$. If $n \ge 4$ then $c_1 = 1$, so $b_1$ lies in the group generated by $h, b_2, \dots, b_n$, which is then all of $D_n^+$. If $n = 2$ then $2h = b_2$, and $D_2^+$ is generated by $b_1$ and $h$. In both cases
+$D_n^+$ is generated by $n$ vectors that span $\mathbb{R}^n$, so it is a lattice. It contains $D_n$ with index $2$, and $\mathbb{Z}^n$ also contains $D_n$ with index $2$, so $\operatorname{covol}(D_n^+) = \operatorname{covol}(\mathbb{Z}^n) = 1$.
+
+(3) By (1) we need $n$ even, and by (2) an even lattice $D_n^+$ is then unimodular. For $x \in D_n$ the number $x\cdot x$ is even, and
+$(x + h)\cdot(x + h) = x\cdot x + \sum_ix_i + \frac n4$ is an even integer exactly when $\frac n4$ is one. So $D_n^+$ is an even unimodular lattice if and only if $8 \mid n$, in agreement with the theorem.
+
+</Solution>
+</Exercise>
+
+<Exercise id="07WJ" difficulty="3" name="The sign of the quadratic Gauss sum">
+For an integer $N \ge 1$ let $G(N) = \sum_{a = 0}^{N - 1}e(a^2/N)$. The aim is to prove that
+$$
+G(N) = \frac{(1 + i)(1 + (-i)^N)}2\,\sqrt N ,
+$$
+so that $G(N) = \sqrt N$ if $N \equiv 1$ and $G(N) = i\sqrt N$ if $N \equiv 3 \pmod 4$.
+
+1. Let $\psi \colon \mathbb{Z} \to \mathbb{C}$ be periodic modulo $M \ge 1$. Show that $\sqrt w\sum_{m \in \mathbb{Z}}\psi(m)e^{-\pi m^2w}$ tends to $\frac1M\sum_{b = 0}^{M - 1}\psi(b)$ when $w \to 0$ in the region
+   $\operatorname{Re}w \gt 0$, $\lvert\operatorname{Im}w\rvert \le \operatorname{Re}w$. Here $\sqrt w$ is the principal square root.
+2. Let $\vartheta(\tau) = \sum_{m \in \mathbb{Z}}e^{\pi im^2\tau}$. Compute the limit of $\sqrt\varepsilon\,\vartheta(\frac2N + i\varepsilon)$ as $\varepsilon \to 0$ through positive numbers, first directly from (1), and then after applying $\tau \mapsto -1/\tau$.
+
+<Hint>
+
+For (1), split the sum into residue classes and apply Poisson summation to each.
+
+</Hint>
+
+<Hint>
+
+For (2), if $\tau = \frac2N + i\varepsilon$ then $-\frac1\tau = -\frac N2 + iw$ with $w = \frac{N\varepsilon}{2\tau}$, which is close to $\frac{N^2\varepsilon}4$.
+
+</Hint>
+
+<Solution>
+
+(1) Let $0 \le b \lt M$. For real $w \gt 0$, <Ref id="03TC" /> with $t = M^2w$ and $z = b/M$ gives
+$$
+\sqrt w\sum_{m \in \mathbb{Z}}e^{-\pi w(Mm + b)^2} = \frac1M\sum_{k \in \mathbb{Z}}e^{-\pi k^2/(M^2w)}e(kb/M) .
+$$
+Both sides are holomorphic for $\operatorname{Re}w \gt 0$ (then also $\operatorname{Re}(1/w) \gt 0$, and both series converge locally uniformly), so the equation holds for all such $w$ by the identity theorem. In the given region
+$\lvert w\rvert^2 \le 2(\operatorname{Re}w)^2$, so $c = \operatorname{Re}(1/(M^2w)) = \operatorname{Re}w/(M^2\lvert w\rvert^2) \ge 1/(2M^2\operatorname{Re}w)$, which tends to infinity. The terms with $k \ne 0$ add up to at most
+$2\sum_{k \ge 1}e^{-\pi ck}$, which tends to $0$. So the right side tends to $1/M$. Every integer $m$ is $Mm' + b$ for exactly one $b$ with $0 \le b \lt M$ and one $m' \in \mathbb{Z}$, and $\psi(m) = \psi(b)$. So multiplying by $\psi(b)$ and summing over $b$
+gives the claim.
+
+(2) *Directly.* For $\tau = \frac2N + i\varepsilon$ we have $e^{\pi im^2\tau} = e(m^2/N)e^{-\pi m^2\varepsilon}$. By (1) with $\psi(m) = e(m^2/N)$ and $M = N$,
+$$
+\sqrt\varepsilon\,\vartheta(\tau) \to \frac{G(N)}N .
+$$
+
+*After the transformation.* By <Ref id="07WB" />, part 3, for $\Lambda = \mathbb{Z}$, $\vartheta(-1/\tau) = (\tau/i)^{1/2}\vartheta(\tau)$. Write $-1/\tau = -\frac N2 + iw$. Then
+$$
+w = \frac1i\Bigl(\frac N2 - \frac1\tau\Bigr) = \frac{N\tau - 2}{2i\tau} = \frac{N\varepsilon}{2\tau} ,
+$$
+and $w/\varepsilon \to \frac{N^2}4$ as $\varepsilon \to 0$. So $w \to 0$ inside the region of (1) once $\varepsilon$ is small, and $\sqrt\varepsilon/\sqrt w \to \frac2N$. The terms of $\vartheta(-1/\tau)$ are $\psi(m)e^{-\pi m^2w}$ with
+$\psi(m) = e^{-\pi im^2N/2}$. If $m$ is even, $m^2/2$ is an even integer and $\psi(m) = 1$; if $m$ is odd, $m^2 = 1 + 8l$ with $l \in \mathbb{Z}$ and $\psi(m) = e^{-\pi iN/2} = (-i)^N$. So $\psi$ is periodic modulo $2$, and by (1)
+$$
+\sqrt\varepsilon\,\vartheta(-1/\tau) = \frac{\sqrt\varepsilon}{\sqrt w}\cdot\sqrt w\,\vartheta(-1/\tau) \to \frac2N\cdot\frac{1 + (-i)^N}2 = \frac{1 + (-i)^N}N .
+$$
+
+*Comparison.* As $\varepsilon \to 0$ the factor $(\tau/i)^{1/2}$ tends to $(\frac2{iN})^{1/2} = \sqrt{2/N}\,e^{-\pi i/4}$. So
+$$
+\begin{gathered}
+\frac{1 + (-i)^N}N = \sqrt{\frac2N}\,e^{-\pi i/4}\,\frac{G(N)}N , \\
+G(N) = \sqrt{\frac N2}\,e^{\pi i/4}\bigl(1 + (-i)^N\bigr) = \sqrt N\,\frac{(1 + i)(1 + (-i)^N)}2 .
+\end{gathered}
+$$
+For $N \equiv 1 \pmod 4$ the product $(1 + i)(1 - i)$ is $2$, and for $N \equiv 3 \pmod 4$ the product $(1 + i)^2$ is $2i$.
+
+For an odd prime $N = p$, the number $G(p)$ is the Gauss sum of the quadratic character modulo $p$. Indeed the number of solutions of $a^2 \equiv c \pmod p$ is $1 + \bigl(\frac cp\bigr)$, so $G(p) = \sum_c\bigl(1 + \bigl(\frac cp\bigr)\bigr)e(c/p)$, and
+$\sum_ce(c/p) = 0$. The general theory (<Ref id="03T7" />) gives its absolute value, and its square is not hard to find, but the sign needs an argument like this one.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+Poisson summation for a lattice (<Ref id="07W5" />) is the analytic input of Tate's proof of the functional equation of Hecke $L$-functions on <Ref id="0039" />. There $V = K \otimes_\mathbb{Q}\mathbb{R}$ for a number field $K$, the pairing is the trace form,
+the lattices are fractional ideals, and the formula becomes a summation formula for functions on the adeles of $K$, with $K$ itself in the role of the lattice.
+
+The Mellin transform of <Ref id="07J7" /> turns a relation between the values of a function at $t$ and at $1/t$ into a functional equation. Applied to $\Theta_\mathbb{Z}$ it gives the functional equation of $\zeta(s)$ (<Ref id="07YH" />). The theta functions of lattices in
+dimension $2$ on which the form takes integral values are modular forms of weight one, and they are among the simplest examples of modular forms attached to two-dimensional Galois representations.

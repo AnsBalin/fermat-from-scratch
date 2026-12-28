@@ -1,0 +1,1060 @@
+---
+id: "069A"
+title: "Haar measure: existence and uniqueness"
+summary: "Every locally compact Hausdorff group has a left Haar measure, unique up to a positive scalar; examples on $\\mathbb{R}^n$, $\\mathbb{R}^\\times$, $\\mathbb{C}^\\times$, discrete and compact groups."
+kind: theorem
+area: analysis
+level: grad
+unit: measure-theory
+requires: ["0699"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 90
+sources:
+  - "folland-real-analysis §11.1"
+  - "deitmar-echterhoff Ch. 1"
+  - "ramakrishnan-valenza Ch. 1"
+lean:
+  - "MeasureTheory.Measure.haar"
+tags: []
+---
+
+Moving a set around in $\mathbb{R}^n$ does not change its volume: for every vector $x$ and every Borel
+set $E$, the translate $x + E$ has $\lambda_n(x + E) = \lambda_n(E)$. The integers carry a measure with the
+same property, counting measure, which gives each point mass $1$; shifting a finite set of integers
+does not change how many there are. On the unit circle, rotating an arc does not change its length. In
+each example there is a group (vectors under addition, integers under addition, rotations of the
+circle), and a measure that does not change when a set is moved by an element of the group.
+
+In each example the invariant measure is also essentially the only one. <Ref id="06ED" /> shows that a
+translation-invariant measure on the Borel sets of $\mathbb{R}^n$ that is finite on bounded sets is a
+constant multiple of $\lambda_n$.
+On the integers, a translation-invariant measure gives every point the same mass $c$, so it is $c$ times
+counting measure.
+
+Number theory needs invariant measures on groups where there is no volume to start from: the $p$-adic
+numbers $\mathbb{Q}_p$ under addition, the nonzero $p$-adic numbers under multiplication, matrix groups
+such as $\operatorname{GL}_2(\mathbb{Q}_p)$, and the adeles and ideles, which hold the real and all the
+$p$-adic numbers together. None of these is built out of boxes. What they share with $\mathbb{R}^n$ is
+that every point has a compact neighbourhood. This chapter proves that this is enough. A group with a
+Hausdorff, locally compact topology for which the group operations are continuous carries a nonzero
+measure that is unchanged by left translation and has the regularity of the measures in
+<Ref id="0699" />. Any two such measures differ by a positive constant factor. They are called Haar
+measures.
+
+The construction imitates a way of measuring areas without knowing what area is. Take a small tile and
+ask how many copies of it are needed to cover a given region; do the same for a fixed reference region;
+then compare the two counts. As the tile shrinks, the ratio of the counts settles down, and its limit is
+the ratio of the areas. On a group we cover functions instead of regions, the tiles are translates of a
+small function, and moving tiles about only needs the group law. The limit of the ratios is a positive
+linear functional on compactly supported continuous functions that does not change under translation,
+and the Riesz representation theorem (<Ref id="06S7" />) turns it into a measure.
+
+<Aside kind="history">
+Haar constructed invariant measures on locally compact groups with a countable basis of open sets in
+1933. Weil gave the construction for all locally compact groups, together with the uniqueness theorem,
+in his 1940 book on integration in topological groups. The proof of uniqueness below is Weil's.
+</Aside>
+
+## Locally compact groups and Haar measures
+
+A *locally compact group* is a topological group (<Ref id="01PM" />) whose topology is Hausdorff and
+locally compact (<Ref id="01PZ" />): every point has a compact neighbourhood. Examples are $\mathbb{R}^n$
+under addition, every group with the discrete topology, every compact Hausdorff group such as
+$\mathbb{Z}_p$ (<Ref id="00NM" />), and the multiplicative groups $\mathbb{R}^\times$ and
+$\mathbb{C}^\times$, which are open subsets of $\mathbb{R}$ and $\mathbb{C}$.
+
+Throughout, $G$ is a locally compact group with identity $e$. Its Borel sets form $\mathcal{B}(G)$. For
+$s \in G$ the left translation $x \mapsto sx$, the right translation $x \mapsto xs$ and the inversion
+$x \mapsto x^{-1}$ are homeomorphisms of $G$ (<Ref id="01PP" />, part 1). So for a Borel set $E$ the
+sets $sE$, $Es$ and $E^{-1}$ are Borel, and for a compact set $K$ they are compact. In this chapter the
+functions in $C_c(G)$ are real-valued, and $C_c^+(G)$ is the set of $f \in C_c(G)$ with $f \ge 0$
+everywhere. A *Radon measure* on $G$ is a measure on $\mathcal{B}(G)$ that is finite on compact sets,
+outer regular on Borel sets and inner regular on open sets, as in <Ref id="06S5" />.
+
+We move functions as well as sets. For a function $f$ on $G$ and $s \in G$, the *left translate* of
+$f$ by $s$ is
+$$
+\tau_s f(y) = f(s^{-1}y) \qquad (y \in G).
+$$
+The inverse is there so that $\tau_s f$ is $f$ moved to $s$: if $f$ vanishes outside a set $A$, then
+$\tau_s f$ vanishes outside $sA$, and in particular $\operatorname{supp}\tau_s f = s\operatorname{supp}f$.
+It also makes translates compose in the right order: $\tau_s(\tau_t f)(y) = \tau_t f(s^{-1}y) = f(t^{-1}s^{-1}y)
+= \tau_{st}f(y)$. Each $\tau_s$ maps $C_c(G)$ and $C_c^+(G)$ to themselves.
+
+The first lemma says that a homeomorphism carries Radon measures to Radon measures. We use it for
+translations and for the inversion.
+
+<Theorem id="06U0" name="Homeomorphisms preserve Radon measures" label="Lemma">
+Let $X$ be a locally compact Hausdorff space, $\varphi \colon X \to X$ a homeomorphism and $\mu$ a Radon
+measure on $X$. Then the image measure $\varphi_*\mu$, given by $\varphi_*\mu(E) = \mu(\varphi^{-1}(E))$, is
+a Radon measure on $X$. For every Borel function $f \colon X \to [0, \infty]$,
+$$
+\int f\,d(\varphi_*\mu) = \int f \circ \varphi\,d\mu,
+$$
+and a Borel function $f \colon X \to \mathbb{R}$ is $\varphi_*\mu$-integrable if and only if $f \circ \varphi$ is
+$\mu$-integrable, in which case the same formula holds.
+</Theorem>
+
+<Proof>
+The map $\varphi$ is continuous, hence Borel measurable (<Ref id="06G2" />), so $\varphi_*\mu$ is a
+measure on $\mathcal{B}(X)$ (<Ref id="06GH" />). The integral formulas are the integral against an image
+measure, <Ref id="06IE" />.
+
+Since $\varphi$ is a homeomorphism, $W \mapsto \varphi^{-1}(W)$ is a bijection from the open sets of $X$ to
+the open sets of $X$, and also from the compact sets to the compact sets (images of compact sets under
+the continuous maps $\varphi$ and $\varphi^{-1}$ are compact, <Ref id="01PU" />, part 4). It preserves
+inclusions: $W \supseteq E$ if and only if $\varphi^{-1}(W) \supseteq \varphi^{-1}(E)$.
+
+If $K$ is compact, $\varphi_*\mu(K) = \mu(\varphi^{-1}(K))$ is finite because $\varphi^{-1}(K)$ is compact.
+If $E$ is Borel, outer regularity of $\mu$ at $\varphi^{-1}(E)$ and the bijection on open sets give
+$$
+\inf\lbrace \varphi_*\mu(W) : W \supseteq E \text{ open}\rbrace = \inf\lbrace \mu(W') : W' \supseteq \varphi^{-1}(E) \text{ open}\rbrace = \mu(\varphi^{-1}(E)) = \varphi_*\mu(E).
+$$
+In the same way, for $W$ open, inner regularity of $\mu$ at the open set $\varphi^{-1}(W)$ and the
+bijection on compact sets give $\varphi_*\mu(W) = \sup\lbrace \varphi_*\mu(K) : K \subseteq W \text{ compact}\rbrace$.
+</Proof>
+
+<Definition id="06U1" name="Haar measure" notation="$\mu_G$">
+A *left Haar measure* on a locally compact group $G$ is a nonzero Radon measure $\mu$ on $G$ such that
+$$
+\mu(sE) = \mu(E) \quad \text{for every } s \in G \text{ and every } E \in \mathcal{B}(G).
+$$
+A *right Haar measure* is a nonzero Radon measure $\mu$ with $\mu(Es) = \mu(E)$ for every $s \in G$ and
+$E \in \mathcal{B}(G)$. When one left Haar measure on $G$ has been fixed, it is written $\mu_G$.
+</Definition>
+
+On an abelian group $sE = Es$, so the two notions agree. On $\mathbb{R}^n$, Lebesgue measure restricted
+to the Borel sets is a Haar measure (we check this after the uniqueness theorem, in <Ref id="0740" />). The nonzero requirement excludes
+the zero measure, which is invariant under everything. The Radon requirement is where the topology
+enters, and it cannot be dropped: counting measure on $\mathbb{R}$ is translation invariant but gives
+every interval infinite measure, so it is not a Radon measure on $\mathbb{R}$ and is not a Haar measure.
+
+Local compactness is the hypothesis that makes Radon measures plentiful, and without it invariant
+measures can disappear altogether. Take the rationals $\mathbb{Q}$ under addition, with the topology from
+$\mathbb{R}$; this is a Hausdorff topological group, but not a locally compact one. A translation-invariant
+measure $\mu$ on $\mathcal{B}(\mathbb{Q})$ gives every point the same mass $a$. If $a \gt 0$, then the compact
+set $\lbrace 0\rbrace \cup \lbrace 1/n : n \ge 1\rbrace$ has infinite measure, so $\mu$ is not a Radon measure. If
+$a = 0$, then every subset of $\mathbb{Q}$ is countable and has measure $0$, so $\mu = 0$. Either way $\mathbb{Q}$
+has no Haar measure.
+
+Invariance of a measure can be tested on functions, and once it holds for sets it holds for integrals.
+
+<Theorem id="06U2" name="Invariance tested on functions" label="Proposition">
+Let $\mu$ be a nonzero Radon measure on $G$. The following are equivalent.
+
+1. $\mu$ is a left Haar measure.
+2. $\int \tau_s f\,d\mu = \int f\,d\mu$ for every $f \in C_c(G)$ and every $s \in G$.
+
+If they hold, then for every $s \in G$ and every Borel $f \colon G \to [0, \infty]$
+$$
+\int f(sy)\,d\mu(y) = \int f(y)\,d\mu(y),
+$$
+and for every $f \in L^1(\mu)$ the function $y \mapsto f(sy)$ is in $L^1(\mu)$ and the same identity holds.
+</Theorem>
+
+<Proof>
+For $s \in G$ write $L_s(y) = sy$. Then $L_s^{-1}(E) = s^{-1}E$, so the image measure is
+$(L_s)_*\mu(E) = \mu(s^{-1}E)$. As $s$ runs over $G$ so does $s^{-1}$, so condition 1 says exactly that
+$(L_s)_*\mu = \mu$ for every $s$.
+
+Assume 1. By <Ref id="06U0" />, $\int f \circ L_s\,d\mu = \int f\,d(L_s)_*\mu = \int f\,d\mu$ for every
+Borel $f \ge 0$, and for every integrable $f$, with $f \circ L_s$ integrable. Since $f \circ L_s(y) = f(sy)$,
+this is the last statement. A function $f \in C_c(G)$ is integrable, because
+$\lvert f\rvert \le \lVert f\rVert_\infty \mathbf{1}_{\operatorname{supp} f}$ and $\mu(\operatorname{supp} f)$ is finite.
+Applying the identity with $s^{-1}$ in place of $s$ gives $\int \tau_s f\,d\mu = \int f(s^{-1}y)\,d\mu(y) = \int f\,d\mu$,
+which is 2.
+
+Assume 2, and fix $s \in G$. Let $\nu = (L_{s^{-1}})_*\mu$, so $\nu(E) = \mu(sE)$. By <Ref id="06U0" />
+$\nu$ is a Radon measure, and for $f \in C_c(G)$
+$$
+\int f\,d\nu = \int f(s^{-1}y)\,d\mu(y) = \int \tau_s f\,d\mu = \int f\,d\mu.
+$$
+So $\nu$ and $\mu$ are Radon measures that represent the same positive linear functional
+$f \mapsto \int f\,d\mu$ on $C_c(G)$. By the uniqueness part of the Riesz representation theorem
+(<Ref id="06S7" />, <Ref id="06S8" />) they are equal: $\mu(sE) = \mu(E)$ for every Borel $E$.
+</Proof>
+
+Left and right are exchanged by the inversion. For a function $f$ on $G$ write $\tilde f(x) = f(x^{-1})$,
+and for a measure $\mu$ on $\mathcal{B}(G)$ write $\tilde\mu(E) = \mu(E^{-1})$.
+
+<Theorem id="06U3" name="Left and right Haar measures" label="Proposition">
+If $\mu$ is a left Haar measure on $G$, then $\tilde\mu$ is a right Haar measure, and
+$\int f\,d\tilde\mu = \int \tilde f\,d\mu$ for every Borel $f \colon G \to [0, \infty]$. If $\rho$ is a right Haar
+measure, then $\tilde\rho$ is a left Haar measure. Moreover $\tilde{\tilde\mu} = \mu$.
+</Theorem>
+
+<Proof>
+Let $\iota(x) = x^{-1}$. It is a homeomorphism with $\iota^{-1}(E) = E^{-1}$, so $\tilde\mu = \iota_*\mu$ is a
+Radon measure by <Ref id="06U0" />, with $\int f\,d\tilde\mu = \int f \circ \iota\,d\mu = \int \tilde f\,d\mu$.
+It is nonzero, since $\tilde\mu(G) = \mu(G)$. For $s \in G$ we have $(Es)^{-1} = s^{-1}E^{-1}$, so
+$$
+\tilde\mu(Es) = \mu(s^{-1}E^{-1}) = \mu(E^{-1}) = \tilde\mu(E).
+$$
+The statement for $\rho$ is proved in the same way, using $(sE)^{-1} = E^{-1}s^{-1}$. Finally
+$\tilde{\tilde\mu}(E) = \mu((E^{-1})^{-1}) = \mu(E)$.
+</Proof>
+
+So everything we prove about left Haar measures has a mirror image for right Haar measures. Whether
+$\tilde\mu$ is also a left Haar measure is a different question, answered in <Ref id="069B" />.
+
+A Haar measure cannot be concentrated in a small part of the group, because translates of any open set
+cover each compact set.
+
+<Theorem id="06U4" name="Haar measures charge open sets" label="Lemma">
+Let $\mu$ be a left Haar measure on $G$.
+
+1. $\mu(U) \gt 0$ for every nonempty open $U \subseteq G$, and $\mu(K) \lt \infty$ for every compact $K$.
+2. $\int f\,d\mu \gt 0$ for every $f \in C_c^+(G)$ with $f \ne 0$.
+</Theorem>
+
+<Proof>
+(1) Since $\mu$ is nonzero, $\mu(G) \gt 0$, and since $G$ is open, inner regularity gives a compact set $K$
+with $\mu(K) \gt 0$. The translates $sU$, $s \in G$, are open, and they cover $G$: if $u \in U$, then
+$y = (yu^{-1})u \in (yu^{-1})U$. Finitely many of them, $s_1U, \dots, s_nU$, cover $K$. By subadditivity
+and invariance,
+$$
+0 \lt \mu(K) \le \sum_{j=1}^n \mu(s_jU) = n\mu(U),
+$$
+so $\mu(U) \gt 0$. Compact sets have finite measure because $\mu$ is a Radon measure.
+
+(2) Let $c = \max f$, which is positive and attained because $f \ne 0$ has compact support. The set
+$U = \lbrace f \gt c/2\rbrace$ is open and nonempty, and $f \ge (c/2)\mathbf{1}_U$. By part 1,
+$\int f\,d\mu \ge (c/2)\mu(U) \gt 0$.
+</Proof>
+
+The last tool for the construction is a form of uniform continuity. On $\mathbb{R}$, a continuous
+function with compact support is uniformly continuous: $\lvert f(y + v) - f(y)\rvert$ is small for all
+$y$ once $v$ is small. On a group, "$v$ small" means that $v$ lies in a small neighbourhood of $e$.
+
+<Theorem id="06U5" name="Uniform continuity of compactly supported functions" label="Lemma">
+Let $f \in C_c(G)$ and $\varepsilon \gt 0$. There is an open neighbourhood $V$ of $e$ with $V = V^{-1}$
+such that
+$$
+\lvert f(yv) - f(y)\rvert \lt \varepsilon \quad \text{and} \quad \lvert f(vy) - f(y)\rvert \lt \varepsilon \qquad \text{for all } y \in G \text{ and } v \in V.
+$$
+</Theorem>
+
+<Proof>
+The idea is to make the estimate near finitely many centres that cover $\operatorname{supp} f$, and to
+handle points far from the support by symmetry. We first find a symmetric $V$ for the first inequality;
+the second then follows by applying the first to $\tilde f$.
+
+Let $K = \operatorname{supp} f$. If $K$ is empty, $f = 0$ and $V = G$ works. Otherwise, for each
+$x \in G$ the set $U_x = \lbrace u \in G : \lvert f(xu) - f(x)\rvert \lt \varepsilon/2\rbrace$ is open (it is
+the preimage of an open interval under the continuous map $u \mapsto f(xu)$) and contains $e$. The
+multiplication is continuous at $(e, e)$, so the open set of pairs $(a, b)$ with $ab \in U_x$ contains a
+box $A \times B$ around $(e, e)$; put $W_x = A \cap B$. Then $W_x$ is an open neighbourhood of $e$ with
+$W_xW_x \subseteq U_x$, and also $W_x \subseteq W_xW_x \subseteq U_x$ because $e \in W_x$.
+
+The open sets $xW_x$, $x \in K$, cover $K$, so finitely many do: $K \subseteq x_1W_{x_1} \cup \dots \cup x_nW_{x_n}$.
+Let $W = W_{x_1} \cap \dots \cap W_{x_n}$ and $V = W \cap W^{-1}$, an open neighbourhood of $e$ with
+$V = V^{-1}$. Let $y \in G$ and $v \in V$.
+
+*Case $y \in K$.* Choose $k$ with $y = x_kw$, $w \in W_{x_k}$. Then $w \in U_{x_k}$ and
+$wv \in W_{x_k}W \subseteq W_{x_k}W_{x_k} \subseteq U_{x_k}$, so
+$$
+\lvert f(yv) - f(y)\rvert \le \lvert f(x_kwv) - f(x_k)\rvert + \lvert f(x_k) - f(x_kw)\rvert \lt \tfrac{\varepsilon}{2} + \tfrac{\varepsilon}{2} = \varepsilon.
+$$
+
+*Case $yv \in K$.* Apply the first case to the point $y' = yv \in K$ and to $v^{-1} \in V$: it gives
+$\lvert f(y'v^{-1}) - f(y')\rvert \lt \varepsilon$, that is, $\lvert f(y) - f(yv)\rvert \lt \varepsilon$.
+
+*Case $y \notin K$ and $yv \notin K$.* Then $f(y) = f(yv) = 0$.
+
+*The second inequality.* Call the neighbourhood just built $V_1$. The function $\tilde f(x) = f(x^{-1})$ lies
+in $C_c(G)$, since inversion is a homeomorphism, so the same construction gives an open $V_2 \ni e$ with
+$V_2 = V_2^{-1}$ and $\lvert\tilde f(zw) - \tilde f(z)\rvert \lt \varepsilon$ for all $z \in G$ and $w \in V_2$. For
+$y \in G$ and $v \in V_2$, take $z = y^{-1}$ and $w = v^{-1} \in V_2$: since $\tilde f(y^{-1}v^{-1}) = f(vy)$ and
+$\tilde f(y^{-1}) = f(y)$, this reads $\lvert f(vy) - f(y)\rvert \lt \varepsilon$. So $V = V_1 \cap V_2$, which is open,
+contains $e$ and equals its inverse, satisfies both inequalities.
+</Proof>
+
+## Covering one function by translates of another
+
+To see what to aim for, take $G = \mathbb{R}$. Let $\varphi$ be the tent of height $1$ on $[-h, h]$, that is
+$\varphi(x) = \max(0, 1 - \lvert x\rvert/h)$, and let $f$ be a larger bump. Translates
+$\tau_s\varphi(x) = \varphi(x - s)$ are tents centred at $s$. Suppose we place tents at points
+$s_1, \dots, s_n$, scale the $j$-th by a factor $c_j \ge 0$, and arrange that the sum lies above $f$:
+$$
+f \le \sum_{j=1}^n c_j\,\tau_{s_j}\varphi.
+$$
+Integrating, and using that every translate of $\varphi$ has integral $h$, gives
+$\int f\,dx \le h\sum_j c_j$. So the total height $\sum_j c_j$ is at least $\int f\,dx / h$, and a good
+covering should come close. The smallest possible total height, divided by the same quantity for a fixed
+reference function $f_0$, should then be close to $\int f\,dx / \int f_0\,dx$. This works without
+knowing anything about integrals in advance: only translates and inequalities between functions were
+used to define the total heights.
+
+<Diagram name="069A-covering-by-tents" alt="A smooth bump f on the interval from -3 to 3 with maximum 2 at 0, thirteen thin tents of half-width one half centred at the multiples of one half from -3 to 3, each scaled to the largest value of f under it, and their sum, a dashed broken line lying above f everywhere. On the right, on its own short axis with origin marked 0, the single unscaled tent phi of height 1 on the interval from -1/2 to 1/2.">
+Tents $\tau_{s_j}\varphi$ of half-width $\tfrac12$ at $s_j = -3, -\tfrac52, \dots, 3$, each scaled by the
+largest value $c_j$ of $f$ under it. Their sum, dashed, lies above $f$, so the total height $\sum_j c_j$ of this covering bounds
+the smallest possible total height from above. On the right, $\varphi$ itself, drawn on its own axis.
+</Diagram>
+
+In the figure, $f(x) = 2(1 - x^2/9)^2$ on $[-3, 3]$ and $f = 0$ outside, and $\varphi$ is the tent with
+$h = \tfrac12$. Two neighbouring tents overlap on exactly one interval of length $\tfrac12$, so the sum of
+the scaled tents is the broken line through the points $(s_j, c_j)$. On the interval between two
+neighbouring centres it is at least $\min(c_j, c_{j+1})$, and both $c_j$ and $c_{j+1}$ are at least the
+maximum of $f$ on that interval, because the interval lies under both tents. So the sum lies above $f$.
+The scale factors are $c_j = f(0) = 2$ for $s_j \in \lbrace -\tfrac12, 0, \tfrac12\rbrace$, and
+$c_j = f(\lvert s_j\rvert - \tfrac12)$ otherwise; they add up to about $16.8$. The lower bound is
+$\int f\,dx / h = 6.4/0.5 = 12.8$, where $\int_{-3}^3 2(1 - x^2/9)^2\,dx = 6\int_{-1}^1 (1 - u^2)^2\,du = 6 \cdot \tfrac{16}{15} = 6.4$.
+Narrower tents bring the two numbers together, as the Examples show for piecewise linear $f$.
+
+Now the general definition. Recall that $\lVert f\rVert_\infty = \sup\lvert f\rvert$.
+
+<Definition id="06U6" name="Haar covering number" notation="$(f : \varphi)$">
+Let $f, \varphi \in C_c^+(G)$ with $\varphi \ne 0$. The *covering number* $(f : \varphi)$ is the infimum of
+the sums $c_1 + \dots + c_n$ over all $n \ge 1$, all $c_1, \dots, c_n \ge 0$ and all $s_1, \dots, s_n \in G$
+such that
+$$
+f(y) \le \sum_{j=1}^n c_j\,\tau_{s_j}\varphi(y) \quad \text{for every } y \in G.
+$$
+</Definition>
+
+<Exercise id="06U7" kind="check">
+Let $\varphi \in C_c^+(G)$ be nonzero. What is $(3\varphi : \varphi)$?
+
+<Solution>
+
+It is $3$. The choice $n = 1$, $c_1 = 3$, $s_1 = e$ shows $(3\varphi : \varphi) \le 3$. Conversely, if
+$3\varphi \le \sum_j c_j\tau_{s_j}\varphi$, evaluate at a point $y$ where $\varphi(y) = \lVert\varphi\rVert_\infty$:
+$3\lVert\varphi\rVert_\infty \le \sum_j c_j\lVert\varphi\rVert_\infty$, so $\sum_j c_j \ge 3$.
+
+</Solution>
+</Exercise>
+
+<Theorem id="06U8" name="Properties of covering numbers" label="Lemma">
+Let $f, g, \varphi, \psi \in C_c^+(G)$ with $\varphi \ne 0$ and $\psi \ne 0$, let $c \gt 0$ and $s \in G$.
+
+1. $\lVert f\rVert_\infty / \lVert\varphi\rVert_\infty \le (f : \varphi) \lt \infty$. In particular $(f : \varphi) \gt 0$ if $f \ne 0$.
+2. $(\tau_s f : \varphi) = (f : \varphi)$.
+3. $(f + g : \varphi) \le (f : \varphi) + (g : \varphi)$.
+4. $(cf : \varphi) = c\,(f : \varphi)$.
+5. $(f : \varphi) \le (f : \psi)\,(\psi : \varphi)$.
+</Theorem>
+
+<Proof>
+(1) Let $m = \lVert\varphi\rVert_\infty \gt 0$. The set $U = \lbrace \varphi \gt m/2\rbrace$ is open and nonempty,
+so its translates $sU$ cover $G$ (as in the proof of <Ref id="06U4" />), and finitely many,
+$s_1U, \dots, s_nU$, cover $\operatorname{supp} f$. If $y \in s_jU$ then $\tau_{s_j}\varphi(y) = \varphi(s_j^{-1}y) \gt m/2$.
+So for $y \in \operatorname{supp} f$,
+$$
+f(y) \le \lVert f\rVert_\infty \lt \frac{2\lVert f\rVert_\infty}{m}\sum_{j=1}^n \tau_{s_j}\varphi(y),
+$$
+and for $y \notin \operatorname{supp} f$ the same inequality $f(y) \le \frac{2\lVert f\rVert_\infty}{m}\sum_j \tau_{s_j}\varphi(y)$
+holds because $f(y) = 0$ and the right-hand side is nonnegative. Hence
+$(f : \varphi) \le 2n\lVert f\rVert_\infty/m \lt \infty$ (if $f = 0$, the choice $c_1 = 0$ gives $(f : \varphi) = 0$).
+For the lower bound, suppose $f \le \sum_j c_j\tau_{s_j}\varphi$ and evaluate at a point $y$ with
+$f(y) = \lVert f\rVert_\infty$: since $\tau_{s_j}\varphi(y) \le m$, we get $\lVert f\rVert_\infty \le m\sum_j c_j$.
+
+(2) If $f \le \sum_j c_j\tau_{s_j}\varphi$, then evaluating at $s^{-1}y$ gives
+$\tau_s f \le \sum_j c_j\tau_s\tau_{s_j}\varphi = \sum_j c_j\tau_{ss_j}\varphi$, with the same coefficients. So
+$(\tau_s f : \varphi) \le (f : \varphi)$. Applying this to $\tau_s f$ and $s^{-1}$ gives the reverse inequality,
+since $\tau_{s^{-1}}\tau_s f = f$.
+
+(3) If $f \le \sum_j c_j\tau_{s_j}\varphi$ and $g \le \sum_k d_k\tau_{t_k}\varphi$, then $f + g$ is at most the
+combined sum, whose coefficients add up to $\sum_j c_j + \sum_k d_k$. Take infima over both coverings.
+
+(4) If $f \le \sum_j c_j\tau_{s_j}\varphi$ then $cf \le \sum_j cc_j\tau_{s_j}\varphi$, so $(cf : \varphi) \le c(f : \varphi)$.
+Applying this to $cf$ and $1/c$ gives $(f : \varphi) \le c^{-1}(cf : \varphi)$.
+
+(5) Let $f \le \sum_j c_j\tau_{s_j}\psi$ and $\psi \le \sum_k d_k\tau_{t_k}\varphi$. Translating the second
+inequality by $s_j$ gives $\tau_{s_j}\psi \le \sum_k d_k\tau_{s_jt_k}\varphi$, so
+$$
+f \le \sum_{j, k} c_jd_k\,\tau_{s_jt_k}\varphi, \qquad \sum_{j,k} c_jd_k = \Bigl(\sum_j c_j\Bigr)\Bigl(\sum_k d_k\Bigr).
+$$
+Hence $(f : \varphi) \le (\sum_j c_j)(\sum_k d_k)$, and taking infima over both coverings gives part 5.
+</Proof>
+
+Part 3 is only an inequality, and in general it is strict: when $\varphi$ is large, one translate of
+$\varphi$ placed between the supports of $f$ and $g$ may serve both at once. The next lemma shows that
+this saving disappears as the support of $\varphi$ shrinks, and this is where uniform continuity is used.
+
+<Theorem id="06U9" name="Covering numbers are almost additive" label="Lemma">
+Let $f_1, f_2 \in C_c^+(G)$ and $\varepsilon \gt 0$. There is a neighbourhood $V$ of $e$ such that
+$$
+(f_1 : \varphi) + (f_2 : \varphi) \le (1 + \varepsilon)\,(f_1 + f_2 : \varphi)
+$$
+for every nonzero $\varphi \in C_c^+(G)$ with $\operatorname{supp}\varphi \subseteq V$.
+</Theorem>
+
+<Proof>
+The idea is to split a covering of $f_1 + f_2$ between $f_1$ and $f_2$ in the proportions
+$f_1 : f_2$. If the translates of $\varphi$ are small, these proportions hardly change across the support
+of each translate, so each translate can be split by a constant factor.
+
+If $f_1 + f_2 = 0$, both sides are $0$. Otherwise let $F = f_1 + f_2$ and $K = \operatorname{supp} F$, which
+contains the supports of $f_1$ and $f_2$. We may assume $\varepsilon \le 1$, since the inequality for a
+smaller $\varepsilon$ implies it for a larger one. By Urysohn's lemma (<Ref id="06S2" />)
+there is $g \in C_c^+(G)$ with $g = 1$ on $K$. Choose $\delta \gt 0$ with $\delta\,(g : F) \le \varepsilon/3$,
+and put $h = F + \delta g$, so $h \ge \delta$ on $K$.
+
+For $i = 1, 2$ define $h_i = f_i/h$ where $h \gt 0$, and $h_i = 0$ elsewhere. On the open set
+$\lbrace h \gt 0\rbrace$, which contains $K$, the function $h_i$ is a quotient of continuous functions; on
+the open set $G \setminus K$ it is $0$. These two open sets cover $G$, so $h_i$ is continuous, and
+$h_i \in C_c^+(G)$ with support in $K$. Moreover $h_1 + h_2 \le 1$ and $f_i = h_ih$ everywhere.
+
+Let $\eta = \varepsilon/6$. By <Ref id="06U5" />, applied to $h_1$ and to $h_2$ and intersecting the two
+neighbourhoods, there is a neighbourhood $V$ of $e$ with $\lvert h_i(sv) - h_i(s)\rvert \lt \eta$ for all
+$s \in G$, $v \in V$ and $i = 1, 2$. Let $\varphi \ne 0$ have support in $V$, and let
+$h \le \sum_j c_j\tau_{s_j}\varphi$. If $\tau_{s_j}\varphi(y) \ne 0$, then $s_j^{-1}y \in V$, so $y = s_jv$ with
+$v \in V$ and $h_i(y) \lt h_i(s_j) + \eta$. Hence for every $y \in G$
+$$
+f_i(y) = h_i(y)h(y) \le \sum_j c_j\,h_i(y)\,\tau_{s_j}\varphi(y) \le \sum_j c_j\,\bigl(h_i(s_j) + \eta\bigr)\,\tau_{s_j}\varphi(y),
+$$
+because each term with $\tau_{s_j}\varphi(y) = 0$ is $0$ on both sides. So
+$(f_i : \varphi) \le \sum_j c_j(h_i(s_j) + \eta)$, and adding the two inequalities,
+$$
+(f_1 : \varphi) + (f_2 : \varphi) \le \sum_j c_j\bigl(h_1(s_j) + h_2(s_j) + 2\eta\bigr) \le (1 + 2\eta)\sum_j c_j.
+$$
+Taking the infimum over coverings of $h$ gives $(f_1 : \varphi) + (f_2 : \varphi) \le (1 + 2\eta)(h : \varphi)$.
+Finally, by <Ref id="06U8" />, parts 3, 4 and 5,
+$$
+(h : \varphi) \le (F : \varphi) + \delta\,(g : \varphi) \le (F : \varphi) + \delta\,(g : F)(F : \varphi) \le \bigl(1 + \tfrac{\varepsilon}{3}\bigr)(F : \varphi).
+$$
+Since $1 + 2\eta = 1 + \varepsilon/3$ and $(1 + \varepsilon/3)^2 = 1 + 2\varepsilon/3 + \varepsilon^2/9 \le 1 + \varepsilon$ for
+$\varepsilon \le 1$, the two estimates together give the lemma.
+</Proof>
+
+## Existence of Haar measure
+
+Fix a nonzero $f_0 \in C_c^+(G)$, the reference function. For nonzero $\varphi \in C_c^+(G)$ and
+$f \in C_c^+(G)$ put
+$$
+I_\varphi(f) = \frac{(f : \varphi)}{(f_0 : \varphi)},
+$$
+which makes sense because $(f_0 : \varphi) \gt 0$ (<Ref id="06U8" />, part 1). By part 5 of that lemma,
+$(f : \varphi) \le (f : f_0)(f_0 : \varphi)$, and for $f \ne 0$ also $(f_0 : \varphi) \le (f_0 : f)(f : \varphi)$. So
+$$
+\frac{1}{(f_0 : f)} \le I_\varphi(f) \le (f : f_0) \qquad (f \ne 0),
+$$
+with bounds that do not depend on $\varphi$. By parts 2 to 4, each $I_\varphi$ is invariant under
+translation, subadditive and positively homogeneous; by the almost additivity lemma it is close to
+additive when the support of $\varphi$ is small. We would like to let the support of $\varphi$ shrink to $e$ and take the limit of
+the $I_\varphi$. Two things stand in the way: we have not shown that the ratios converge, and a general
+locally compact group need not have a sequence of neighbourhoods of $e$ shrinking to $e$, so there may be
+no sequence to take a limit along. Compactness gets round both. We regard each $I_\varphi$ as a point of a
+product of closed intervals, one for each $f$, and take a point $I$ that every set of $I_\varphi$ with small
+support comes arbitrarily close to. Each property of $I$ is then inherited from an $I_\varphi$ that agrees
+with it, up to a small error, on the finitely many functions involved.
+
+<Theorem id="06UA" name="An invariant functional on nonnegative functions" label="Lemma">
+There is a function $I \colon C_c^+(G) \to [0, \infty)$ such that for all $f, g \in C_c^+(G)$, $c \ge 0$ and
+$s \in G$:
+$I(f + g) = I(f) + I(g)$, $I(cf) = cI(f)$, $I(\tau_s f) = I(f)$, and $I(f) \gt 0$ if $f \ne 0$.
+</Theorem>
+
+<Proof>
+Let $P$ be the set of nonzero functions in $C_c^+(G)$, and let
+$$
+X = \prod_{f \in P}\Bigl[\frac{1}{(f_0 : f)},\, (f : f_0)\Bigr],
+$$
+with the product topology. Each factor is a closed bounded interval, hence compact, so $X$ is compact by
+Tychonoff's theorem (<Ref id="01PY" />). By the bounds above, for every $\varphi \in P$ the family
+$(I_\varphi(f))_{f \in P}$ is a point of $X$, which we also call $I_\varphi$.
+
+For a neighbourhood $V$ of $e$ let $A_V$ be the closure in $X$ of the set of $I_\varphi$ with $\varphi \in P$
+and $\operatorname{supp}\varphi \subseteq V$. This set is nonempty: Urysohn's lemma (<Ref id="06S2" />, with $K = \lbrace e\rbrace$) gives
+$\varphi \in C_c^+(G)$ with $\varphi(e) = 1$ and support inside the interior of $V$.
+The closed sets $A_V$ have the finite intersection property, because
+$A_{V_1} \cap \dots \cap A_{V_n} \supseteq A_{V_1 \cap \dots \cap V_n} \ne \varnothing$. Since $X$ is compact, there is
+a point $I$ in every $A_V$ (<Ref id="01PV" />). Its coordinates define $I(f)$ for $f \in P$; put $I(0) = 0$.
+
+*Approximation.* Let $f_1, \dots, f_m \in P$, let $V$ be a neighbourhood of $e$ and $\eta \gt 0$. The set of
+$J \in X$ with $\lvert J(f_k) - I(f_k)\rvert \lt \eta$ for $k = 1, \dots, m$ is open in $X$ (a finite intersection
+of preimages of open intervals under projections, which are continuous by <Ref id="01PN" />, part 1)
+and contains $I \in A_V$. So it contains some $I_\varphi$ with $\varphi \in P$ and $\operatorname{supp}\varphi \subseteq V$.
+
+*Positivity.* For $f \in P$, $I(f) \ge 1/(f_0 : f) \gt 0$, because $I \in X$.
+
+*Invariance and homogeneity.* Let $f \in P$, $s \in G$ and $c \gt 0$. Choose $\varphi$ by the approximation
+step for $f, \tau_s f, cf$ (with $V = G$). Since $I_\varphi(\tau_s f) = I_\varphi(f)$ and $I_\varphi(cf) = cI_\varphi(f)$,
+$$
+\lvert I(\tau_s f) - I(f)\rvert \lt 2\eta, \qquad \lvert I(cf) - cI(f)\rvert \lt (1 + c)\eta.
+$$
+As $\eta$ is arbitrary, $I(\tau_s f) = I(f)$ and $I(cf) = cI(f)$. The cases $f = 0$ or $c = 0$ are clear.
+
+*Additivity.* Let $f, g \in P$ (if one of them is $0$ there is nothing to prove). For the upper bound,
+choose $\varphi$ for $f, g, f + g$ with $V = G$; subadditivity of $I_\varphi$ gives
+$I(f + g) \lt I_\varphi(f + g) + \eta \le I_\varphi(f) + I_\varphi(g) + \eta \lt I(f) + I(g) + 3\eta$. For the lower
+bound, let $\varepsilon \gt 0$, let $V$ be the neighbourhood given by <Ref id="06U9" /> for $f$, $g$ and
+$\varepsilon$, and choose $\varphi$ for $f, g, f + g$ and this $V$. Then
+$$
+I(f) + I(g) \lt I_\varphi(f) + I_\varphi(g) + 2\eta \le (1 + \varepsilon)I_\varphi(f + g) + 2\eta \lt (1 + \varepsilon)\bigl(I(f + g) + \eta\bigr) + 2\eta.
+$$
+Letting $\eta \to 0$ and then $\varepsilon \to 0$ gives $I(f) + I(g) \le I(f + g)$.
+</Proof>
+
+<Theorem id="06UB" name="Existence of Haar measure" long="Existence of left Haar measure on a locally compact group">
+Every locally compact group has a left Haar measure, and a right Haar measure.
+</Theorem>
+
+<Proof>
+Let $I$ be the functional of <Ref id="06UA" />. We first extend it to $C_c(G)$. Every
+$f \in C_c(G)$ is $f = f^+ - f^-$ with $f^+ = \max(f, 0)$ and $f^- = \max(-f, 0)$ in $C_c^+(G)$. If also
+$f = g - h$ with $g, h \in C_c^+(G)$, then $g + f^- = h + f^+$, so additivity gives
+$I(g) - I(h) = I(f^+) - I(f^-)$. Hence $I(f) = I(f^+) - I(f^-)$ is well defined and equals $I(g) - I(h)$
+for every such decomposition. It is additive, since $f_1 + f_2 = (f_1^+ + f_2^+) - (f_1^- + f_2^-)$. For
+$c \ge 0$ we have $(cf)^\pm = cf^\pm$, and for $c \lt 0$ we have $cf = \lvert c\rvert f^- - \lvert c\rvert f^+$; in both
+cases $I(cf) = cI(f)$. So $I$ is a linear functional on $C_c(G)$, positive because $I(f) = I(f^+) \ge 0$
+when $f \ge 0$, and invariant, because $\tau_s f = \tau_s f^+ - \tau_s f^-$. (If one prefers complex-valued
+functions, $I(u + iv) = I(u) + iI(v)$ extends $I$ to a positive linear functional on complex $C_c(G)$.)
+
+By the Riesz representation theorem (<Ref id="06S7" />) there is a Radon measure $\mu$ on $G$ with
+$\int f\,d\mu = I(f)$ for every $f \in C_c(G)$. It is nonzero, because $\int f_0\,d\mu = I(f_0) \gt 0$. For
+$s \in G$ and $f \in C_c(G)$ we have $\int \tau_s f\,d\mu = I(\tau_s f) = I(f) = \int f\,d\mu$, so $\mu$ is a left
+Haar measure by <Ref id="06U2" />. Then $\tilde\mu$ is a right Haar measure by <Ref id="06U3" />.
+</Proof>
+
+The proof used Tychonoff's theorem for an enormous product, and with it the axiom of choice
+(<Ref id="00NM" />). There are constructions that avoid choice. The uniqueness theorem below shows that
+the measure does not depend on the reference function $f_0$ beyond a scale factor, nor on the point $I$
+chosen in the intersection of the $A_V$.
+
+## Uniqueness of Haar measure
+
+Weil's argument computes one double integral in two orders. Integrating first in one
+variable and then the other turns the double integral into $\int f\,d\mu$ times an integral against $\nu$;
+in the other order it becomes an integral against $\mu$ of a continuous density. Comparing the two for
+many $f$ shows that $\nu$ is a constant multiple of $\mu$. Fubini's theorem for compactly supported
+continuous functions (<Ref id="06SF" />) is what allows the exchange: for Radon measures $\mu$ on $X$
+and $\nu$ on $Y$ and $F \in C_c(X \times Y)$, the function $x \mapsto \int F(x, y)\,d\nu(y)$ is in $C_c(X)$, and
+the two iterated integrals of $F$ are equal.
+
+<Theorem id="06UC" name="Weil's identity" label="Lemma">
+Let $\mu$ and $\nu$ be left Haar measures on $G$, and let $f, g \in C_c(G)$. The function
+$x \mapsto \int f(yx)\,d\nu(y)$ is continuous on $G$, and
+$$
+\int g(x)\Bigl(\int f(yx)\,d\nu(y)\Bigr)\,d\mu(x) = \int f\,d\mu \cdot \int \tilde g\,d\nu.
+$$
+</Theorem>
+
+<Proof>
+Let $A = \operatorname{supp} f$ and $B = \operatorname{supp} g$. The set $AB^{-1}$ is compact, as the image of the
+compact set $A \times B$ (<Ref id="01PY" />) under the continuous map $(a, b) \mapsto ab^{-1}$. The functions
+$$
+F(x, y) = g(x)f(yx), \qquad H(x, y) = f(x)\,g(y^{-1}x)
+$$
+are continuous on $G \times G$. If $F(x, y) \ne 0$ then $x \in B$ and $yx \in A$, so $y \in AB^{-1}$; if
+$H(x, y) \ne 0$ then $x \in A$ and $y^{-1}x \in B$, so again $y \in AB^{-1}$. The sets $B \times AB^{-1}$ and
+$A \times AB^{-1}$ are compact, hence closed in the Hausdorff space $G \times G$ (<Ref id="01PU" />,
+part 3), so they contain the supports of $F$ and $H$, which are therefore compact. So
+$F, H \in C_c(G \times G)$.
+
+*Continuity.* Replacing $g$ by any $k \in C_c(G)$ in $F$, the function $x \mapsto k(x)\int f(yx)\,d\nu(y)$ is
+in $C_c(G)$ by Fubini's theorem. Given $x_0 \in G$, choose a compact neighbourhood $C$ of $x_0$ and, by
+Urysohn's lemma, $k \in C_c(G)$ with $k = 1$ on $C$. Then $x \mapsto \int f(yx)\,d\nu(y)$ agrees with a
+continuous function on the interior of $C$, so it is continuous at $x_0$.
+
+*The identity.* By Fubini's theorem the left-hand side, $\iint F(x, y)\,d\nu(y)\,d\mu(x)$, equals
+$\iint F(x, y)\,d\mu(x)\,d\nu(y)$. Fix $y$. Left invariance of $\mu$ (<Ref id="06U2" />) applied to the
+function $u(x) = g(y^{-1}x)f(x)$ in $C_c(G)$, whose translate $u(yx)$ is $g(x)f(yx)$, gives
+$$
+\int g(x)f(yx)\,d\mu(x) = \int u(yx)\,d\mu(x) = \int u\,d\mu = \int H(x, y)\,d\mu(x).
+$$
+So the left-hand side equals $\iint H(x, y)\,d\mu(x)\,d\nu(y)$, which by Fubini's theorem again is
+$\int f(x)\bigl(\int g(y^{-1}x)\,d\nu(y)\bigr)\,d\mu(x)$. Finally, for fixed $x$,
+$g(y^{-1}x) = \tilde g(x^{-1}y) = \tau_x\tilde g(y)$, and $\tilde g \in C_c(G)$ since inversion is a
+homeomorphism; left invariance of $\nu$ gives $\int \tau_x\tilde g\,d\nu = \int \tilde g\,d\nu$. Taking this
+constant out of the outer integral leaves $\int f\,d\mu \cdot \int \tilde g\,d\nu$.
+</Proof>
+
+<Theorem id="06UD" name="Uniqueness of Haar measure" long="Uniqueness of left Haar measure up to a positive scalar">
+Let $\mu$ and $\nu$ be left Haar measures on a locally compact group $G$. There is a real number $c \gt 0$
+with $\nu = c\mu$. The same holds for right Haar measures.
+</Theorem>
+
+<Proof>
+For nonzero $f \in C_c^+(G)$ we have $\int f\,d\mu \gt 0$ (<Ref id="06U4" />), and we define
+$$
+D_f(x) = \frac{1}{\int f\,d\mu}\int f(yx)\,d\nu(y).
+$$
+By Weil's identity, $D_f$ is continuous and $\int gD_f\,d\mu = \int \tilde g\,d\nu$ for every $g \in C_c(G)$.
+
+*$D_f$ does not depend on $f$.* Let $f'$ be another nonzero function in $C_c^+(G)$ and $k = D_f - D_{f'}$.
+Then $k$ is continuous and $\int gk\,d\mu = 0$ for every $g \in C_c(G)$. Suppose $k(x_0) \ne 0$ for some
+$x_0$; replacing $k$ by $-k$ we may take $k(x_0) \gt 0$. The set $U = \lbrace k \gt k(x_0)/2\rbrace$ is an open
+neighbourhood of $x_0$, and Urysohn's lemma gives $g \in C_c^+(G)$ with $g(x_0) = 1$ and support in $U$.
+Then $gk \in C_c^+(G)$ (it vanishes off $U$, and $k \gt 0$ on $U$) and $gk(x_0) \gt 0$, so $\int gk\,d\mu \gt 0$
+by <Ref id="06U4" />, a contradiction. Hence $D_f = D_{f'}$.
+
+*Conclusion.* At $x = e$, $D_f(e) = \int f\,d\nu / \int f\,d\mu$. So $c = D_f(e)$ is the same for every nonzero
+$f \in C_c^+(G)$, and $\int f\,d\nu = c\int f\,d\mu$ for all $f \in C_c^+(G)$, the case $f = 0$ included.
+Writing $f = f^+ - f^-$, the same holds for every $f \in C_c(G)$. The measure $c\mu$ is again a Radon
+measure, so $\nu$ and $c\mu$ are Radon measures representing the same positive linear functional on
+$C_c(G)$, and the uniqueness part of the Riesz representation theorem (<Ref id="06S7" />) gives $\nu = c\mu$.
+The constant is positive because $\int f\,d\nu \gt 0$ for nonzero $f \in C_c^+(G)$, by <Ref id="06U4" />
+applied to $\nu$.
+
+If $\rho$ and $\rho'$ are right Haar measures, then $\tilde\rho$ and $\tilde\rho'$ are left Haar measures
+(<Ref id="06U3" />), so $\tilde\rho' = c\tilde\rho$, and applying the tilde again gives $\rho' = c\rho$.
+</Proof>
+
+Uniqueness is what makes Haar measure useful. To show that some measure built in another way is a Haar
+measure, we check that it is a nonzero Radon measure and that it is invariant, and then we know it up to
+one number, which we find by measuring a single convenient set. Most computations with Haar measure in
+this book run this way, starting with <Ref id="069B" />. The first instance is the one we began with.
+
+<Theorem id="0740" name="Lebesgue measure is a Haar measure" label="Proposition">
+The additive group $\mathbb{R}^n$ is a locally compact group, and Lebesgue measure $\lambda_n$, restricted to
+$\mathcal{B}(\mathbb{R}^n)$, is a Haar measure on it. Every Haar measure on $\mathbb{R}^n$ is $c\lambda_n$, where
+$c \gt 0$ is its value on the unit cube $(0, 1]^n$.
+</Theorem>
+
+<Proof>
+Addition and negation are continuous on $\mathbb{R}^n$, the Euclidean metric makes it Hausdorff, and a
+closed ball about a point is a compact neighbourhood of it by the Heine-Borel theorem (<Ref id="01P0" />).
+So $\mathbb{R}^n$ is a locally compact group.
+
+A compact subset of $\mathbb{R}^n$ is bounded, so it lies in a box of finite volume, and $\lambda_n$ is finite
+on it (<Ref id="06E6" />). Since $\mathbb{R}^n$ is second countable, the restriction of $\lambda_n$ to the Borel
+sets is a Radon measure by <Ref id="06SC" />. For a Borel set $E$ and $x \in \mathbb{R}^n$, the set $x + E$ is
+Borel, being the image of $E$ under a homeomorphism, and $\lambda_n(x + E) = \lambda_n(E)$ by
+<Ref id="06EB" />. Finally $\lambda_n((0, 1]^n) = 1$, so the measure is not zero. Hence it is a Haar measure.
+If $\nu$ is any Haar measure, then $\nu = c\lambda_n$ for some $c \gt 0$ by <Ref id="06UD" />, and evaluating
+on $(0, 1]^n$ gives $c = \nu((0, 1]^n)$.
+</Proof>
+
+## Compact groups, discrete groups and open subgroups
+
+Throughout this section $\mu$ is a left Haar measure on $G$.
+
+<Theorem id="06UE" name="Haar measure and compactness" label="Proposition">
+The group $G$ is compact if and only if $\mu(G) \lt \infty$.
+</Theorem>
+
+<Proof>
+If $G$ is compact then $\mu(G) \lt \infty$, because $\mu$ is a Radon measure.
+
+Conversely suppose $\mu(G) \lt \infty$. Let $C$ be a compact neighbourhood of $e$ and $V$ its interior, an
+open set containing $e$, so $\mu(V) \gt 0$ by <Ref id="06U4" />. If $x_1, \dots, x_n \in G$ are such that
+the sets $x_iV$ are pairwise disjoint, then $n\mu(V) = \mu(x_1V \cup \dots \cup x_nV) \le \mu(G)$, so
+$n \le \mu(G)/\mu(V)$. Hence among such families there is one, $x_1, \dots, x_n$, with $n$ as large as
+possible (families with $n = 1$ exist). For every $x \in G$ the family $x_1, \dots, x_n, x$ is too large, so
+$xV$ meets some $x_iV$: $xv = x_iv'$ with $v, v' \in V$. Then $x = x_iv'v^{-1} \in x_iCC^{-1}$. The set
+$CC^{-1}$ is compact, as the image of $C \times C$ (compact by <Ref id="01PY" />) under
+$(a, b) \mapsto ab^{-1}$. So $G = x_1CC^{-1} \cup \dots \cup x_nCC^{-1}$ is a finite union of compact sets, hence
+compact (<Ref id="01PU" />, part 1).
+</Proof>
+
+On a compact group we can therefore normalise: there is exactly one left Haar measure with
+$\mu(G) = 1$, namely $\mu/\mu(G)$ for any left Haar measure $\mu$. We call it the *Haar probability
+measure* of the compact group $G$. Uniqueness of Haar measure says that every left Haar measure is a
+multiple of it.
+
+<Theorem id="06UF" name="Haar measure on discrete groups" label="Proposition">
+The group $G$ is discrete if and only if $\mu(\lbrace e\rbrace) \gt 0$. In that case $\mu$ is
+$\mu(\lbrace e\rbrace)$ times counting measure. Conversely, on every discrete group counting measure is a left
+and right Haar measure.
+</Theorem>
+
+<Proof>
+If $G$ is discrete, $\lbrace e\rbrace$ is open and nonempty, so $\mu(\lbrace e\rbrace) \gt 0$ by <Ref id="06U4" />.
+
+Conversely suppose $a = \mu(\lbrace e\rbrace) \gt 0$. By invariance $\mu(\lbrace x\rbrace) = \mu(x\lbrace e\rbrace) = a$ for every
+$x \in G$. Let $C$ be a compact neighbourhood of $e$. Every finite set $F \subseteq C$ has
+$a\cdot\#F = \mu(F) \le \mu(C) \lt \infty$, so $C$ is finite, and so is its interior $W$, an open set containing
+$e$. Finite subsets of a Hausdorff space are closed (they are compact, <Ref id="01PU" />, part 3), so
+$W \setminus \lbrace e\rbrace$ is closed and $\lbrace e\rbrace = W \cap (G \setminus (W \setminus \lbrace e\rbrace))$ is open. Then
+every $\lbrace x\rbrace = x\lbrace e\rbrace$ is open, and $G$ is discrete. For a finite set $E$, additivity gives
+$\mu(E) = a\cdot\#E$; an infinite set $E$ contains finite sets of every size, so $\mu(E) = \infty = a\cdot\#E$.
+
+Finally let $G$ be discrete and $\#$ counting measure on the subsets of $G$, all of which are Borel.
+Compact subsets of $G$ are finite (the one-point sets form an open cover), so $\#$ is finite on them.
+Every set is open, so outer regularity holds trivially, and the measure of any set is the supremum of
+the measures of its finite subsets, which is inner regularity. Left and right translations are
+bijections, so $\#(sE) = \#(Es) = \#E$.
+</Proof>
+
+An open subgroup is a locally compact group in its own right, and its Haar measure is simply the
+restriction of the Haar measure of the big group.
+
+<Theorem id="06UG" name="Open subgroups" label="Proposition">
+Let $H$ be an open subgroup of $G$. Then $H$ is a locally compact group, its Borel sets are the Borel
+sets of $G$ contained in $H$, and the restriction of $\mu$ to them is a left Haar measure on $H$. In
+particular $0 \lt \mu(H)$, and $\mu(H) \lt \infty$ if $H$ is compact.
+</Theorem>
+
+<Proof>
+With the subspace topology $H$ is a topological group (<Ref id="01PP" />, part 6), and it is Hausdorff.
+For $x \in H$ let $C$ be a compact neighbourhood of $x$ in $G$. Since $H$ is open it is closed
+(<Ref id="01PP" />, part 4), so $C \cap H$ is compact (<Ref id="01PU" />, part 2), and it contains the open
+set $\operatorname{int}C \cap H$ around $x$. So $H$ is locally compact.
+
+Since $H$ is open, hence Borel, in $G$, the Borel sets of the subspace $H$ are exactly the Borel sets of
+$G$ contained in $H$ (<Ref id="06A8" />).
+
+Let $\mu_H$ be the restriction of $\mu$ to them. A compact subset of $H$ is compact in $G$, so has finite
+measure. If $E \subseteq H$ is Borel and $U \supseteq E$ is open in $G$, then $U \cap H$ is open in $H$, contains $E$
+and has $\mu(U \cap H) \le \mu(U)$; so outer regularity of $\mu$ gives outer regularity of $\mu_H$. An open
+subset of $H$ is open in $G$, and its compact subsets are the same in $H$ and in $G$, so inner regularity
+carries over. Invariance under $h \in H$ is invariance under an element of $G$, and $\mu_H \ne 0$ because
+$\mu(H) \gt 0$ by <Ref id="06U4" />, as $H$ is open and nonempty.
+</Proof>
+
+By uniqueness, every left Haar measure on $H$ is a multiple of $\mu$ restricted to $H$. For example, a
+locally compact group with a compact open subgroup $H$ has a unique left Haar measure with $\mu(H) = 1$.
+This is how Haar measure on $\mathbb{Q}_p$ is normalised in <Ref id="069B" />, with $H = \mathbb{Z}_p$.
+
+Products of locally compact groups are locally compact, and their Haar measures are built from the
+factors.
+
+<Theorem id="06UH" name="Haar measure on a product" label="Proposition">
+Let $G$ and $H$ be locally compact groups with left Haar measures $\mu_G$ and $\mu_H$. Then $G \times H$ is
+a locally compact group, and there is a unique Radon measure $\mu$ on $G \times H$ with
+$$
+\int F\,d\mu = \int_G\Bigl(\int_H F(x, y)\,d\mu_H(y)\Bigr)\,d\mu_G(x) = \int_H\Bigl(\int_G F(x, y)\,d\mu_G(x)\Bigr)\,d\mu_H(y)
+$$
+for every $F \in C_c(G \times H)$. It is a left Haar measure on $G \times H$.
+</Theorem>
+
+<Proof>
+The product is a topological group (<Ref id="01PP" />, part 6) and Hausdorff (<Ref id="01PN" />,
+part 3). If $C$ and $C'$ are compact neighbourhoods of $x \in G$ and $y \in H$, then $C \times C'$ is compact
+(<Ref id="01PY" />) and contains the open box $\operatorname{int}C \times \operatorname{int}C'$ around $(x, y)$.
+
+For $F \in C_c(G \times H)$ let $\Phi_F(x) = \int_H F(x, y)\,d\mu_H(y)$, which is in $C_c(G)$ by Fubini's theorem
+for compactly supported functions (<Ref id="06SF" />), and let $I(F) = \int_G \Phi_F\,d\mu_G$. Fubini's
+theorem also says that $I(F)$ equals the integral in the other order. The map $F \mapsto \Phi_F$ is linear
+because integration against $\mu_H$ is linear, so $I$ is linear; and $I(F) \ge 0$ when $F \ge 0$, since then
+$\Phi_F \ge 0$. By the Riesz representation
+theorem there is a unique Radon measure $\mu$ with $\int F\,d\mu = I(F)$ for all $F$.
+
+For $(s, t) \in G \times H$ let $F'(x, y) = F(sx, ty)$. For fixed $x$, left invariance of $\mu_H$ applied to
+$y \mapsto F(sx, y)$ gives $\Phi_{F'}(x) = \int F(sx, ty)\,d\mu_H(y) = \Phi_F(sx)$, and left invariance of
+$\mu_G$ gives $I(F') = \int \Phi_F(sx)\,d\mu_G(x) = I(F)$. Since $F' = \tau_{(s^{-1}, t^{-1})}F$ and $(s, t)$ is
+arbitrary, $\int \tau_{(s, t)}F\,d\mu = \int F\,d\mu$ for every $(s, t) \in G \times H$. Finally $\mu \ne 0$: for nonzero $f \in C_c^+(G)$ and $g \in C_c^+(H)$,
+$F(x, y) = f(x)g(y)$ has $I(F) = \int f\,d\mu_G\int g\,d\mu_H \gt 0$ by <Ref id="06U4" />. By
+<Ref id="06U2" />, $\mu$ is a left Haar measure.
+</Proof>
+
+<Aside kind="note">
+When $G$ and $H$ have countable bases of open sets, the Borel sets of $G \times H$ are generated by the
+products of Borel sets (<Ref id="06O3" />), and the measure of the proposition is the product measure
+$\mu_G \otimes \mu_H$ of <Ref id="06O5" />, which is defined because $\mu_G$ and $\mu_H$ are $\sigma$-finite
+($G$ and $H$, being open in themselves, are countable unions of compact sets, as noted in
+<Ref id="06SC" />). Both are Borel measures finite on compact sets, hence Radon
+measures by <Ref id="06SC" />, and they give the same integral to functions in $C_c(G \times H)$ by
+Tonelli's theorem (<Ref id="06O7" />).
+Without countable bases the two can differ, which is why we defined the product Haar measure through
+$C_c(G \times H)$.
+</Aside>
+
+## Haar measure on the multiplicative groups and the circle
+
+The multiplicative groups of $\mathbb{R}$ and $\mathbb{C}$ are the first examples where Haar measure is not
+the obvious one. On $\mathbb{R}^\times = \mathbb{R} \setminus \lbrace 0\rbrace$ under multiplication, Lebesgue
+measure is not invariant: multiplying by $2$ doubles lengths. The cure is to weight each point by the
+reciprocal of its size.
+
+<Theorem id="06UI" name="Haar measure on the multiplicative groups" label="Proposition">
+1. The measure $E \mapsto \int_E \frac{dx}{\lvert x\rvert}$ on the Borel sets of $\mathbb{R}^\times$ is a Haar
+   measure on the multiplicative group $\mathbb{R}^\times$.
+2. Its restriction $\int_E \frac{dt}{t}$ to the Borel sets of $\mathbb{R}_{\gt 0}$ is a Haar measure on the
+   multiplicative group $\mathbb{R}_{\gt 0}$.
+3. Identifying $\mathbb{C}$ with $\mathbb{R}^2$ by $z = x + iy$, the measure
+   $E \mapsto \int_E \frac{dx\,dy}{x^2 + y^2}$ on the Borel sets of $\mathbb{C}^\times$ is a Haar measure on the
+   multiplicative group $\mathbb{C}^\times$.
+</Theorem>
+
+<Proof>
+We prove part 3; part 1 is the same argument with $n = 1$ in place of $n = 2$, and part 2 follows from
+part 1 by <Ref id="06UG" />, since $\mathbb{R}_{\gt 0}$ is an open subgroup of $\mathbb{R}^\times$.
+
+The set $\mathbb{C}^\times$ is open in $\mathbb{C} = \mathbb{R}^2$, so it is Hausdorff and locally compact, and
+multiplication and inversion are continuous; so it is a locally compact group. Its Borel sets are the Borel
+sets of $\mathbb{R}^2$ contained in $\mathbb{C}^\times$. Let $\nu(E) = \int_E \lvert z\rvert^{-2}\,d\lambda_2(z)$; it is a
+measure, as the integral of a nonnegative Borel function over variable sets (<Ref id="06I6" />).
+
+*Radon.* A compact $K \subseteq \mathbb{C}^\times$ is bounded and $\lvert z\rvert$ attains a minimum $m \gt 0$ on it
+(<Ref id="01PU" />, part 6), so $\nu(K) \le \lambda_2(K)/m^2 \lt \infty$. Every open subset $W$ of
+$\mathbb{C}^\times$ is a countable union of compact sets, namely the closed discs with rational centre and
+rational radius contained in $W$: if $w \in W$ and the disc of radius $2r$ about $w$ lies in $W$ with $r$
+rational, a rational point $q$ with $\lvert q - w\rvert \lt r$ gives a closed disc $\bar B(q, r)$ containing
+$w$ and contained in $W$. So by <Ref id="06SC" />, a Borel measure on $\mathbb{C}^\times$ that is finite on
+compact sets is a Radon measure.
+
+*Invariance.* Let $a = \alpha + i\beta \ne 0$. As a map of $\mathbb{R}^2$, $m_a(z) = az$ is linear with matrix
+$\begin{pmatrix} \alpha & -\beta \\ \beta & \alpha\end{pmatrix}$, of determinant $\alpha^2 + \beta^2 = \lvert a\rvert^2$. It
+maps the open set $\mathbb{C}^\times$ onto itself, with $C^1$ inverse $m_{a^{-1}}$. By the change of
+variables formula (<Ref id="06M6" />, part 2), for every Borel $F \colon \mathbb{C}^\times \to [0, \infty]$,
+$$
+\int F(z)\,d\lambda_2(z) = \int F(az)\,\lvert a\rvert^2\,d\lambda_2(z).
+$$
+For a Borel set $E \subseteq \mathbb{C}^\times$ take $F(z) = \mathbf{1}_{aE}(z)\lvert z\rvert^{-2}$. Then
+$F(az) = \mathbf{1}_E(z)\,\lvert a\rvert^{-2}\lvert z\rvert^{-2}$, and the formula reads $\nu(aE) = \nu(E)$. Finally
+$\nu \ne 0$, since $\nu$ of the annulus $1 \lt \lvert z\rvert \lt 2$ is at least $\lambda_2(\text{annulus})/4 \gt 0$.
+
+For part 1 the same steps work on $\mathbb{R}^\times \subseteq \mathbb{R}$ with $\lambda$, intervals with rational
+endpoints in place of discs, and $\lvert\det m_a\rvert = \lvert a\rvert$.
+</Proof>
+
+The circle group is the set $\mathbb{T} = \lbrace z \in \mathbb{C} : \lvert z\rvert = 1\rbrace$ under multiplication.
+It is a closed and bounded subset of $\mathbb{C}$, hence compact, and a subgroup of $\mathbb{C}^\times$, hence a
+compact group (<Ref id="01PP" />, part 6). Its Haar measure is arc length, divided by $2\pi$. We use the
+map $p \colon [0, 1) \to \mathbb{T}$, $p(\theta) = e^{2\pi i\theta}$, which is a continuous bijection with
+$p(\theta + \theta') = p(\theta)p(\theta')$ and $p(\theta + 1) = p(\theta)$.
+
+<Theorem id="06UJ" name="Haar measure on the circle" label="Proposition">
+The measure $\nu(E) = \lambda(p^{-1}(E))$ on the Borel sets of $\mathbb{T}$ is the Haar probability measure of
+$\mathbb{T}$.
+</Theorem>
+
+<Proof>
+Since $p$ is continuous, $p^{-1}(E)$ is a Borel subset of $[0, 1)$, and $\nu$ is the image under $p$ of
+Lebesgue measure on $[0, 1)$; it is a measure with $\nu(\mathbb{T}) = \lambda([0, 1)) = 1$. Every open
+$W \subseteq \mathbb{T}$ is a countable union of compact sets: $\mathbb{T}$ itself is compact, and if $W \ne \mathbb{T}$, then $W$ is the union over
+$n \ge 1$ of the closed, hence compact, sets of points of $\mathbb{T}$ at distance at least $1/n$ from
+$\mathbb{T} \setminus W$. So $\nu$, which is finite, is a Radon measure by <Ref id="06SC" />.
+
+Let $w = p(\alpha)$ with $\alpha \in [0, 1)$, let $E$ be Borel and $A = p^{-1}(E)$. A point $\theta \in [0, 1)$
+lies in $p^{-1}(wE)$ if and only if $p(\theta)w^{-1} \in E$. For $\theta \in [\alpha, 1)$ we have
+$p(\theta)w^{-1} = p(\theta - \alpha)$ with $\theta - \alpha \in [0, 1 - \alpha)$; for $\theta \in [0, \alpha)$ we have
+$p(\theta)w^{-1} = p(\theta - \alpha + 1)$ with $\theta - \alpha + 1 \in [1 - \alpha, 1)$. Hence
+$$
+p^{-1}(wE) = \bigl((A \cap [0, 1 - \alpha)) + \alpha\bigr) \cup \bigl((A \cap [1 - \alpha, 1)) + \alpha - 1\bigr),
+$$
+a disjoint union of a subset of $[\alpha, 1)$ and a subset of $[0, \alpha)$. Lebesgue measure is
+translation invariant (<Ref id="06EB" />), so
+$\nu(wE) = \lambda(A \cap [0, 1 - \alpha)) + \lambda(A \cap [1 - \alpha, 1)) = \lambda(A) = \nu(E)$. The group is
+abelian, so $\nu$ is a Haar measure, and $\nu(\mathbb{T}) = 1$.
+</Proof>
+
+Arc length is $2\pi$ times $\nu$, since the arc $p([\theta_1, \theta_2])$ has length $2\pi(\theta_2 - \theta_1)$. The
+circle reappears in <Ref id="069C" /> as the quotient $\mathbb{R}/\mathbb{Z}$, with the same measure.
+
+## Examples
+
+**Lebesgue measure.** By <Ref id="0740" />, the Haar measures of $\mathbb{R}^n$ are the positive multiples
+of $\lambda_n$. Every Borel measure on $\mathbb{R}^n$ that is finite on compact sets is a Radon measure
+(<Ref id="06SC" />), and a Borel set is bounded exactly when its closure is compact; so for translation-invariant
+Borel measures finite on bounded sets, uniqueness of Haar measure recovers the statement of <Ref id="06ED" />
+quoted in the opening of this chapter.
+
+**Scaling on the line.** For $c \ne 0$, the measure $\nu(E) = \lambda(cE)$ on $\mathbb{R}$ is the image of
+$\lambda$ under the homeomorphism $x \mapsto c^{-1}x$, so it is a Radon measure by <Ref id="06U0" />. It is
+translation invariant, since $c(x + E) = cx + cE$, and nonzero. By uniqueness $\nu = k\lambda$, and
+evaluating on $[0, 1]$ gives $k = \lambda(c[0, 1]) = \lvert c\rvert$. So $\lambda(cE) = \lvert c\rvert\lambda(E)$, a fact we
+obtained from one interval. The same reasoning for any continuous automorphism of a locally compact
+group defines its module, the subject of <Ref id="069B" />.
+
+**Discrete groups.** On $\mathbb{Z}$ and on every finite group, Haar measures are the multiples of counting
+measure. On a finite group $G$ the Haar probability measure is $E \mapsto \#E/\#G$, and integrals against it
+are averages: $\int f\,d\mu = \frac{1}{\#G}\sum_{x \in G}f(x)$.
+
+**The $p$-adic integers.** By <Ref id="00NM" />, $\mathbb{Z}_p$ is a compact Hausdorff topological ring, and
+for each $n \ge 1$ the projection $\mathbb{Z}_p \to \mathbb{Z}/p^n$ is a surjective ring homomorphism with open
+kernel $K_n$. So $(\mathbb{Z}_p, +)$ is a compact group; let $\mu$ be its Haar probability measure. The
+quotient $\mathbb{Z}_p/K_n$ is isomorphic to $\mathbb{Z}/p^n$, so $\mathbb{Z}_p$ is the disjoint union of $p^n$
+cosets $a + K_n$. They all have measure $\mu(K_n)$, by invariance, and their measures add up to $1$. So
+$$
+\mu(a + K_n) = p^{-n} \qquad \text{for every } a \in \mathbb{Z}_p \text{ and } n \ge 1.
+$$
+For example, the set of $x \in \mathbb{Z}_p$ whose image in $\mathbb{Z}/p$ is nonzero is the union of the
+$p - 1$ cosets of $K_1$ other than $K_1$, so it has measure $1 - 1/p$. These are the $x$ that are units of
+$\mathbb{Z}_p$ (<Ref id="02EA" />, part 1, with $A = \mathbb{Z}$ and $I = p\mathbb{Z}$), and the number
+$1 - 1/p$ returns in <Ref id="069B" />.
+
+**A covering number on the line computed exactly.** Let $G = \mathbb{R}$, let $h \gt 0$, and let
+$\varphi_h(x) = \max(0, 1 - \lvert x\rvert/h)$, the tent of the opening section. Let $f \in C_c^+(\mathbb{R})$ be
+piecewise linear with all its corners at points of $h\mathbb{Z}$. Then
+$$
+(f : \varphi_h) = \frac1h\int f\,dx.
+$$
+Indeed, both $f$ and $\sum_{k \in \mathbb{Z}} f(kh)\,\tau_{kh}\varphi_h$ (a finite sum, since $f$ has compact
+support) are linear on each interval $[kh, (k + 1)h]$, and they agree at the points $kh$, because there only
+the $k$-th tent is nonzero and it equals $1$. So they are equal, and $(f : \varphi_h) \le \sum_k f(kh)$. The
+integral of a function that is linear on each $[kh, (k + 1)h]$ is given exactly by the trapezium rule,
+$\int f\,dx = \sum_k h\,\frac{f(kh) + f((k + 1)h)}{2} = h\sum_k f(kh)$. Conversely, any covering
+$f \le \sum_j c_j\tau_{s_j}\varphi_h$ gives $\int f\,dx \le \sum_j c_j\int\tau_{s_j}\varphi_h\,dx = h\sum_j c_j$. So both
+bounds equal $\frac1h\int f\,dx$. For two such functions $f$ and $f_0$ we get
+$I_{\varphi_h}(f) = \int f\,dx/\int f_0\,dx$ exactly, for every $h$ with all corners in $h\mathbb{Z}$: for
+these functions the covering ratios already take their final value before any limit is taken. The
+computation says nothing directly about other functions, but uniqueness covers them. Since
+$I_\varphi(f_0) = 1$ for every $\varphi$, the limiting functional has $I(f_0) = 1$, whichever point $I$ is
+chosen; so the construction on $\mathbb{R}$ always returns Lebesgue measure, scaled so that $f_0$ has
+integral $1$.
+
+## Exercises
+
+<Exercise id="06UK" difficulty="1" about="06UF">
+Let $G$ be a finite group with the discrete topology, and $\mu$ its Haar probability measure.
+
+1. Show that $\mu(E) = \#E/\#G$ for every $E \subseteq G$, and that $\mu$ is also right invariant.
+2. Let $H$ be a subgroup of $G$. Using $\mu$, show that $\#G = [G : H]\cdot\#H$.
+
+<Solution>
+
+(1) By <Ref id="06UF" />, $\mu = a\cdot\#$ with $a = \mu(\lbrace e\rbrace)$, and $1 = \mu(G) = a\cdot\#G$ gives
+$a = 1/\#G$. Counting measure is right invariant because right translation is a bijection, so
+$\mu(Es) = \#(Es)/\#G = \#E/\#G = \mu(E)$.
+
+(2) The left cosets $xH$ partition $G$, and there are $[G : H]$ of them. Each has
+$\mu(xH) = \mu(H)$ by left invariance. So $1 = \mu(G) = [G : H]\mu(H) = [G : H]\cdot\#H/\#G$, which is
+Lagrange's theorem $\#G = [G : H]\cdot\#H$. The measure only keeps the count: the real content is that
+the cosets partition $G$ into sets of equal size.
+
+</Solution>
+</Exercise>
+
+<Exercise id="06UL" difficulty="2" about="06UF">
+Let $G$ be a locally compact group that is not discrete, with left Haar measure $\mu$.
+
+1. Show that every countable subset of $G$ has measure $0$, and deduce that $G$ is uncountable.
+2. Deduce that $\mathbb{Z}_p$ is uncountable.
+
+<Hint>
+
+Use the characterisation of discrete groups by the measure of a point.
+
+</Hint>
+
+<Solution>
+
+(1) Since $G$ is not discrete, $\mu(\lbrace e\rbrace) = 0$ by <Ref id="06UF" />, so
+$\mu(\lbrace x\rbrace) = \mu(x\lbrace e\rbrace) = 0$ for every $x$. A countable set is a countable union of points, so it
+has measure $0$ by countable additivity. But $\mu(G) \gt 0$, by <Ref id="06U4" /> applied to the
+nonempty open set $G$. So $G$ is not countable.
+
+(2) The group $(\mathbb{Z}_p, +)$ is compact (<Ref id="00NM" />) and infinite, since it contains the image of
+the injective map $\mathbb{Z} \to \mathbb{Z}_p$ of <Ref id="00NM" />. A compact discrete space is finite, because
+its one-point sets form an open cover. So $\mathbb{Z}_p$ is not discrete, and by part 1 it is uncountable.
+
+</Solution>
+</Exercise>
+
+<Exercise id="06UM" difficulty="2" about="06UD">
+Let $G$ be an abelian locally compact group with Haar measure $\mu$. Show that
+$\int f(x^{-1})\,d\mu(x) = \int f(x)\,d\mu(x)$ for every Borel $f \colon G \to [0, \infty]$, and that $\mu(E^{-1}) = \mu(E)$ for
+every Borel set $E$.
+
+<Hint>
+
+Compare $\tilde\mu$ with $\mu$, and apply the tilde twice.
+
+</Hint>
+
+<Solution>
+
+By <Ref id="06U3" />, $\tilde\mu$ is a right Haar measure. As $G$ is abelian, $Es = sE$, so it is also a left
+Haar measure, and by uniqueness of Haar measure $\tilde\mu = c\mu$ for some $c \gt 0$. Applying the tilde,
+which commutes with multiplication by $c$, gives $\mu = \tilde{\tilde\mu} = c\tilde\mu = c^2\mu$. Since $\mu \ne 0$,
+$c^2 = 1$ and $c = 1$. So $\mu(E^{-1}) = \tilde\mu(E) = \mu(E)$, and by <Ref id="06U3" />,
+$\int \tilde f\,d\mu = \int f\,d\tilde\mu = \int f\,d\mu$.
+
+On a non-abelian group this can fail; <Ref id="069B" /> computes the correction factor.
+
+</Solution>
+</Exercise>
+
+<Exercise id="06UN" difficulty="2" about="06UE">
+Let $G$ be a compact group with Haar probability measure $\mu$, and $H$ a subgroup of $G$.
+
+1. If $H$ is open, show that $[G : H]$ is finite and $\mu(H) = 1/[G : H]$.
+2. If $H$ is closed and $[G : H]$ is infinite, show that $\mu(H) = 0$.
+3. For $G = \mathbb{Z}_p$, give an example of each kind.
+
+<Solution>
+
+(1) The left cosets of $H$ are open and cover $G$, and they are pairwise disjoint. A finite subfamily covers
+the compact space $G$, and since the cosets are disjoint every coset belongs to it; so there are finitely
+many, say $m = [G : H]$ (this is also <Ref id="01Q3" />, part 3). Each coset has measure $\mu(H)$ by left
+invariance, and they partition $G$, so $m\mu(H) = 1$.
+
+(2) The subgroup $H$ is closed, hence Borel, and so is each coset $xH$, with $\mu(xH) = \mu(H)$. Choose
+infinitely many distinct cosets $x_1H, x_2H, \dots$. For every $n$, $n\mu(H) = \mu(x_1H \cup \dots \cup x_nH) \le 1$,
+so $\mu(H) \le 1/n$ for all $n$, and $\mu(H) = 0$.
+
+(3) The kernel $K_n$ of $\mathbb{Z}_p \to \mathbb{Z}/p^n$ is open of index $p^n$ and has measure $p^{-n}$. The
+subgroup $\lbrace 0\rbrace$ is closed (points are closed in a Hausdorff space) and has infinite index because
+$\mathbb{Z}_p$ is infinite, so it has measure $0$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="06UO" difficulty="2" about="06UI">
+Let $\alpha \colon G \to G'$ be an isomorphism of locally compact groups, that is, a group isomorphism that
+is also a homeomorphism.
+
+1. Show that if $\mu$ is a left Haar measure on $G$, then the image measure $\alpha_*\mu$ is a left Haar
+   measure on $G'$.
+2. The map $\log \colon \mathbb{R}_{\gt 0} \to \mathbb{R}$ is an isomorphism from the multiplicative group to the
+   additive group. Show that $\log_*$ carries the measure $dt/t$ of <Ref id="06UI" /> to Lebesgue
+   measure exactly, and deduce that
+   $$
+   \int_0^\infty f(t)\,\frac{dt}{t} = \int_{-\infty}^{\infty} f(e^u)\,du
+   $$
+   for every Borel $f \colon \mathbb{R}_{\gt 0} \to [0, \infty]$.
+
+<Solution>
+
+(1) The proof of <Ref id="06U0" /> works for a homeomorphism between two different locally compact
+Hausdorff spaces, word for word, so $\alpha_*\mu$ is a Radon measure on $G'$; it is nonzero since
+$\alpha_*\mu(G') = \mu(G)$. For $s' = \alpha(s) \in G'$ and Borel $E' \subseteq G'$,
+$\alpha^{-1}(s'E') = s\,\alpha^{-1}(E')$ because $\alpha^{-1}$ is a homomorphism, so
+$\alpha_*\mu(s'E') = \mu(s\alpha^{-1}(E')) = \mu(\alpha^{-1}(E')) = \alpha_*\mu(E')$.
+
+(2) Write $\nu$ for the measure $dt/t$. By part 1, $\log_*\nu$ is a Haar measure on $\mathbb{R}$, so it is
+$c\lambda$ for some $c \gt 0$. Evaluate both on $[0, 1] = \log([1, e])$:
+$\log_*\nu([0, 1]) = \nu([1, e]) = \int_1^e dt/t = \log e - \log 1 = 1$, where the Lebesgue integral of the
+continuous function $1/t$ on $[1, e]$ is its Riemann integral (<Ref id="06M0" />) and $\log$ is an
+antiderivative of $1/t$. Since $\lambda([0, 1]) = 1$, $c = 1$. Now apply the integral formula for image
+measures (<Ref id="06U0" />, in the two-space form of part 1) to $g(u) = f(e^u)$:
+$\int g\,d\lambda = \int g\,d(\log_*\nu) = \int g(\log t)\,d\nu(t) = \int f(t)\,\frac{dt}{t}$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="06UP" difficulty="3" about="06U4">
+Let $\mu$ be a left Haar measure on $G$ and $K \subseteq G$ a compact set with $\mu(K) \gt 0$. Show that
+$KK^{-1} = \lbrace ab^{-1} : a, b \in K\rbrace$ is a neighbourhood of $e$. Deduce that a subgroup $H$ of $G$
+that contains a compact set of positive measure is open.
+
+<Hint>
+
+Show first that if $U \supseteq K$ is open, there is an open neighbourhood $V$ of $e$ with $VK \subseteq U$.
+
+</Hint>
+
+<Hint>
+
+Take $U$ with $\mu(U) \lt 2\mu(K)$. For $v \in V$, the sets $vK$ and $K$ both lie in $U$.
+
+</Hint>
+
+<Solution>
+
+*Step 1.* Let $U \supseteq K$ be open. For each $k \in K$ the set of pairs $(a, b)$ with $ab \in U$ is open and
+contains $(e, k)$, so it contains a box $A_k \times B_k$ with $A_k$ an open neighbourhood of $e$ and $B_k$ an open
+neighbourhood of $k$. Finitely many $B_{k_1}, \dots, B_{k_m}$ cover $K$; let $V = A_{k_1} \cap \dots \cap A_{k_m}$.
+If $b \in K$ then $b \in B_{k_i}$ for some $i$ and $Vb \subseteq A_{k_i}B_{k_i} \subseteq U$. So $VK \subseteq U$.
+
+*Step 2.* Since $0 \lt \mu(K) \lt \infty$, outer regularity gives an open $U \supseteq K$ with $\mu(U) \lt 2\mu(K)$. Take
+$V$ as in step 1. Let $v \in V$. Then $vK \subseteq U$, and $K = eK \subseteq VK \subseteq U$. If $vK$ and $K$ were disjoint,
+we would have $\mu(U) \ge \mu(vK) + \mu(K) = 2\mu(K)$, by left invariance. So $vK \cap K \ne \varnothing$: there are
+$a, b \in K$ with $vb = a$, and $v = ab^{-1} \in KK^{-1}$. Hence $V \subseteq KK^{-1}$.
+
+*Step 3.* If $K \subseteq H$, then $KK^{-1} \subseteq H$, so $H$ contains the open neighbourhood $V$ of $e$. Then
+$H = \bigcup_{h \in H} hV$ is open, since each $hV \subseteq H$ is open.
+
+For $G = \mathbb{R}$ this is Steinhaus's theorem: if $\lambda(K) \gt 0$, the differences $a - b$, $a, b \in K$,
+fill an interval around $0$.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The uniqueness theorem is spent at once in <Ref id="069B" />. For $s \in G$, the measure
+$E \mapsto \mu_G(Es)$ is again a left Haar measure, so it equals $\Delta_G(s)\mu_G$ for a number
+$\Delta_G(s) \gt 0$, the modular function. In the same way, a continuous automorphism of $G$ multiplies
+Haar measure by a constant, and for multiplication by $a$ on a local field that constant is the normalised
+absolute value of $a$; this is the rule $d(ax) = \lvert a\rvert\,dx$. <Ref id="069C" /> builds invariant measures
+on quotients $G/H$, defines the covolume of a lattice and unfolds integrals over $G$ into integrals over a
+fundamental domain. <Ref id="069D" /> assembles Haar measures on infinitely many groups into one on a
+restricted product, the shape of the adeles and ideles. Tate's thesis (<Ref id="0039" />) integrates over
+these groups against exactly these measures.

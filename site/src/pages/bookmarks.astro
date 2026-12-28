@@ -1,0 +1,57 @@
+---
+// Where a link made by "Copy link" in the bookmarks menu arrives: #list=... holds the bookmarks.
+// The list itself is in the header (src/components/BookmarkMenu.astro).
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Bookmarks" description="Add bookmarks from another device." noindex>
+  <div class="page bookmark-offer">
+    <h1>Bookmarks</h1>
+    <p role="status">Saved bookmarks appear under the bookmark icon at the top of every page.</p>
+    <div class="bookmark-offer__buttons" hidden>
+      <button class="btn btn--primary" type="button" data-do="add">Add them</button>
+      <button class="btn" type="button" data-do="dismiss">No thanks</button>
+    </div>
+    <noscript><p>Bookmarks need JavaScript.</p></noscript>
+  </div>
+</Base>
+
+<script>
+  import { readBookmarks, refused, writeBookmarks } from '../lib/bookmark-store';
+  import { merge, unpack, type Bookmark } from '../lib/bookmarks';
+
+  const root = document.querySelector<HTMLElement>('.bookmark-offer')!;
+  const text = root.querySelector<HTMLElement>('[role="status"]')!;
+  const buttons = root.querySelector<HTMLElement>('.bookmark-offer__buttons')!;
+  const add = root.querySelector<HTMLElement>('[data-do="add"]')!;
+  const count = (n: number) => `${n} ${n === 1 ? 'bookmark' : 'bookmarks'}`;
+
+  let offered: Bookmark[] = [];
+  function readLink() {
+    const packed = /^#list=(.*)$/.exec(location.hash)?.[1];
+    if (packed === undefined) return;
+    offered = unpack(packed);
+    const n = offered.length;
+    const mine = readBookmarks();
+    const fresh = merge(mine, offered).length - mine.length;
+    buttons.hidden = !fresh;
+    add.textContent = fresh === 1 ? 'Add it' : 'Add them';
+    text.textContent = !n
+      ? 'This link is incomplete. Try copying it again.'
+      : !fresh
+        ? `You already have ${n === 1 ? 'this bookmark' : `all ${n} of these bookmarks`}.`
+        : `This link has ${count(n)}${fresh < n ? `, ${fresh} of them new` : ''}. Add ${fresh === 1 ? 'it' : 'them'}?`;
+  }
+  const done = (message: string) => {
+    history.replaceState(null, '', location.pathname);
+    buttons.hidden = true;
+    text.textContent = message;
+  };
+  add.addEventListener('click', () => {
+    if (!writeBookmarks(merge(readBookmarks(), offered))) return refused();
+    done('Added. Find them under the bookmark icon.');
+  });
+  root.querySelector('[data-do="dismiss"]')!.addEventListener('click', () => done('Nothing was added.'));
+  window.addEventListener('hashchange', readLink);
+  readLink();
+</script>

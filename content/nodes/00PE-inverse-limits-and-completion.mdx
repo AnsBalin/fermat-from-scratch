@@ -1,0 +1,602 @@
+---
+id: "00PE"
+title: "Inverse limits and completion"
+summary: "Inverse limits of modules, the Mittag-Leffler condition, and the $I$-adic completion of a ring and a module, with $\\mathbb{Z}_p$ and $k[[t]]$ as first examples."
+kind: construction
+area: commutative-algebra
+level: grad
+unit: commutative-algebra
+requires: ["00P0", "00NM"]
+recommended: ["00P1"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 65
+sources:
+  - "atiyah-macdonald Ch. 10"
+  - "matsumura §8"
+tags: []
+---
+
+Let us solve $x^2 + 1 \equiv 0$ modulo powers of $5$. Modulo $5$ we may take $x = 2$. Modulo $25$
+a solution must be $2 + 5t$, and $(2 + 5t)^2 + 1 = 5 + 20t + 25t^2 \equiv 5(1 + 4t) \pmod{25}$, so
+we need $1 + 4t \equiv 0 \pmod 5$, that is $t = 1$ and $x = 7$. Continuing in the same way gives
+$57$ modulo $125$ and $182$ modulo $625$. Each answer reduces to the previous one modulo the
+smaller power of $5$. At each step there was exactly one choice for the new base-$5$ digit $t$. No integer solves $x^2 + 1 = 0$, but the whole sequence of approximate
+solutions is a single object: an element of the ring $\mathbb{Z}_5$ of $5$-adic integers, built in
+<Ref id="00NM" /> as the set of compatible sequences of residues.
+
+<Diagram name="00PE-square-roots-mod-5n" alt="Three rows of residues, modulo 5, 25 and 125. Modulo 5 the solutions 2 and 3 of x squared plus 1 congruent to 0 are framed. Below 2 hang its five lifts 2, 7, 12, 17, 22 modulo 25, of which only 7 is framed; below 7 hang 7, 32, 57, 82, 107 modulo 125, of which only 57 is framed. Likewise 3 has lifts 3, 8, 13, 18, 23 with 18 framed, and 18 has lifts 18, 43, 68, 93, 118 with 68 framed.">
+Each solution of $x^2 + 1 \equiv 0$ has five lifts to the next power of $5$, and exactly one of them
+is again a solution. Following the framed residues downwards gives a compatible sequence; there are
+two of them, starting at $2$ and at $3$.
+</Diagram>
+
+In this chapter we make the same construction for any ring $A$, any ideal $I$ and any $A$-module
+$M$: we form the compatible sequences of elements of $M/IM$, $M/I^2M$, $M/I^3M$, and so on. The
+result, the $I$-adic completion of $M$, is where approximate solutions become exact ones. Two
+questions come with it. The first is algebraic: an exact sequence of modules gives exact
+sequences modulo each power of $I$, and we want to know when the sequences of limits are still
+exact. The second is about units. In $\mathbb{Z}_5$ the element $1 - 5$ has an inverse: the partial sums
+$1, 1 + 5, 1 + 5 + 25, \dots$ of the geometric series, read modulo $5, 25, 125, \dots$, form a
+compatible sequence, and this sequence multiplied by $1 - 5$ is $1$ at every level. We
+shall see that the same holds for $1 - x$ with $x \in I$ whenever $A$ equals its own completion.
+
+## Inverse limits of modules
+
+Throughout, rings are commutative with $1$, and $A$ is a ring. We use directed sets and inverse
+systems as in <Ref id="01Q1" />, now with modules in place of spaces. No topology is needed for the
+algebra; if one likes, every module may be given the discrete topology, and then the limit below
+is the same set as the limit of spaces in <Ref id="01Q1" />.
+
+<Definition id="02E0" name="Inverse system of modules and its limit">
+Let $(I, \le)$ be a directed set. An *inverse system* of $A$-modules over $I$ consists of an
+$A$-module $M_i$ for each $i \in I$ and an $A$-linear map $\varphi_{ij} \colon M_j \to M_i$ for each
+pair $i \le j$, such that $\varphi_{ii}$ is the identity and
+$\varphi_{ij} \circ \varphi_{jk} = \varphi_{ik}$ whenever $i \le j \le k$. Its *inverse limit* is
+$$
+\varprojlim M_i = \left\lbrace (x_i) \in \prod_{i \in I} M_i : \varphi_{ij}(x_j) = x_i \text{ for all } i \le j \right\rbrace,
+$$
+with the maps $\operatorname{pr}_i \colon \varprojlim M_i \to M_i$, $(x_j) \mapsto x_i$.
+
+A *morphism* $f \colon (M'_i) \to (M_i)$ of inverse systems over the same $I$ is a family of
+$A$-linear maps $f_i \colon M'_i \to M_i$ with $\varphi_{ij} \circ f_j = f_i \circ \varphi'_{ij}$
+for all $i \le j$. A sequence $(M'_i) \to (M_i) \to (M''_i)$ of morphisms is *exact* if
+$M'_i \to M_i \to M''_i$ is exact for every $i$.
+</Definition>
+
+The main case is $I = \mathbb{Z}_{\ge 1}$ with its usual order. Then the maps $\varphi_{mn}$ with
+$m \lt n$ are composites of the maps $\varphi_{n-1,n}$, so an inverse system is just a sequence
+$M_1 \leftarrow M_2 \leftarrow M_3 \leftarrow \cdots$, and an element of the limit is a sequence
+$(x_n)$ in which each $x_n$ maps to $x_{n-1}$.
+
+<Theorem id="02E1" name="Basic properties of inverse limits" label="Proposition">
+Let $(M_i, \varphi_{ij})$ be an inverse system of $A$-modules over a directed set $I$.
+
+1. $\varprojlim M_i$ is a submodule of $\prod M_i$ and each $\operatorname{pr}_i$ is $A$-linear.
+2. (*Universal property.*) If $N$ is an $A$-module and $g_i \colon N \to M_i$ are $A$-linear maps
+   with $\varphi_{ij} \circ g_j = g_i$ for all $i \le j$, there is exactly one $A$-linear
+   $g \colon N \to \varprojlim M_i$ with $\operatorname{pr}_i \circ g = g_i$ for all $i$.
+3. A morphism $f \colon (M'_i) \to (M_i)$ induces an $A$-linear map
+   $\varprojlim f_i \colon \varprojlim M'_i \to \varprojlim M_i$, $(x_i) \mapsto (f_i(x_i))$, and this
+   is compatible with composition of morphisms.
+4. Suppose that each $M_i = R_i$ is a ring and each $\varphi_{ij}$ a ring homomorphism. Then
+   $\varprojlim R_i$ is a subring of $\prod R_i$. If moreover $(N_i, \psi_{ij})$ is an inverse system
+   of abelian groups, each $N_i$ is an $R_i$-module and
+   $\psi_{ij}(rx) = \varphi_{ij}(r)\psi_{ij}(x)$ for $r \in R_j$, $x \in N_j$, then
+   $(r_i)(x_i) = (r_ix_i)$ makes $\varprojlim N_i$ a module over $\varprojlim R_i$.
+</Theorem>
+
+<Proof>
+(1) The zero family is compatible because each $\varphi_{ij}$ is linear. If $(x_i)$ and $(y_i)$
+are compatible and $a \in A$, then
+$\varphi_{ij}(x_j + ay_j) = \varphi_{ij}(x_j) + a\varphi_{ij}(y_j) = x_i + ay_i$, so
+$(x_i + ay_i)$ is compatible. The projections are restrictions of the coordinate maps of the
+product, which are linear.
+
+(2) The family $g(n) = (g_i(n))_i$ is compatible by the hypothesis on the $g_i$, and $g$ is linear
+because each coordinate is. Any $g'$ with $\operatorname{pr}_i \circ g' = g_i$ has the same coordinates
+as $g$, so $g' = g$.
+
+(3) If $(x_i)$ is compatible then
+$\varphi_{ij}(f_j(x_j)) = f_i(\varphi'_{ij}(x_j)) = f_i(x_i)$, so $(f_i(x_i))$ is compatible; the
+map is linear because each $f_i$ is. Composition is computed coordinate by coordinate.
+
+(4) The family $(1)$ is compatible because ring homomorphisms send $1$ to $1$, and products of
+compatible families are compatible because $\varphi_{ij}(r_js_j) = \varphi_{ij}(r_j)\varphi_{ij}(s_j)$;
+with (1) applied over $\mathbb{Z}$ this makes $\varprojlim R_i$ a subring. For the module, if $(r_i)$
+and $(x_i)$ are compatible then $\psi_{ij}(r_jx_j) = \varphi_{ij}(r_j)\psi_{ij}(x_j) = r_ix_i$, so
+$(r_ix_i)$ is compatible. The module axioms hold coordinate by coordinate.
+</Proof>
+
+Taking limits keeps injectivity and kernels, as the next theorem says. It does not keep
+surjectivity, and that is the subject of the next section.
+
+<Theorem id="02E2" name="Inverse limits are left exact">
+Let $0 \to (M'_i) \xrightarrow{f} (M_i) \xrightarrow{g} (M''_i)$ be an exact sequence of inverse
+systems of $A$-modules over a directed set $I$. Then
+$$
+0 \to \varprojlim M'_i \xrightarrow{\ \varprojlim f_i\ } \varprojlim M_i \xrightarrow{\ \varprojlim g_i\ } \varprojlim M''_i
+$$
+is exact.
+</Theorem>
+
+<Proof>
+Injectivity: if $(f_i(x'_i)) = 0$ then each $x'_i = 0$, since each $f_i$ is injective.
+
+Exactness in the middle. The composite is zero because each $g_i \circ f_i$ is. Conversely let
+$(x_i)$ be compatible with $g_i(x_i) = 0$ for all $i$. By exactness at $M_i$ there is a unique
+$x'_i \in M'_i$ with $f_i(x'_i) = x_i$. It remains to see that $(x'_i)$ is compatible. For
+$i \le j$,
+$$
+f_i(\varphi'_{ij}(x'_j)) = \varphi_{ij}(f_j(x'_j)) = \varphi_{ij}(x_j) = x_i = f_i(x'_i),
+$$
+and $f_i$ is injective, so $\varphi'_{ij}(x'_j) = x'_i$.
+</Proof>
+
+## The Mittag-Leffler condition
+
+From now on the index set is $\mathbb{Z}_{\ge 1}$. Here is the simplest failure of exactness on
+the right. Let $p$ be a prime and consider, for each $n$, the exact sequence
+$$
+0 \to p^n\mathbb{Z} \to \mathbb{Z} \to \mathbb{Z}/p^n \to 0,
+$$
+with the inclusions $p^{n+1}\mathbb{Z} \subseteq p^n\mathbb{Z}$, the identity of $\mathbb{Z}$ and the
+reductions $\mathbb{Z}/p^{n+1} \to \mathbb{Z}/p^n$ as transition maps. A compatible family in the
+first system is a sequence $x_n \in p^n\mathbb{Z}$ with $x_{n+1} = x_n$, so it is constant and its
+value is divisible by every $p^n$; hence the first limit is $0$. The limit of the constant system is
+$\mathbb{Z}$, and the third limit is $\mathbb{Z}_p$. The sequence of limits is
+$0 \to 0 \to \mathbb{Z} \to \mathbb{Z}_p$, and $\mathbb{Z} \to \mathbb{Z}_p$ is not surjective, since
+the family $(2, 7, 57, 182, \dots)$ of the opening is not the image of an integer
+(<Ref id="00NM" />, Example 5).
+
+What went wrong is that the images of $p^m\mathbb{Z} \to p^n\mathbb{Z}$ shrink for ever as $m$ grows.
+The condition that rules this out is the following.
+
+<Definition id="02E3" name="Mittag-Leffler condition">
+An inverse system $(M_n, \varphi_{mn})$ over $\mathbb{Z}_{\ge 1}$ satisfies the *Mittag-Leffler
+condition* if for each $n$ the decreasing chain of submodules
+$$
+M_n \supseteq \varphi_{n,n+1}(M_{n+1}) \supseteq \varphi_{n,n+2}(M_{n+2}) \supseteq \cdots
+$$
+is eventually constant: there is $N(n) \ge n$ with $\varphi_{nm}(M_m) = \varphi_{n,N(n)}(M_{N(n)})$
+for all $m \ge N(n)$.
+</Definition>
+
+The chain is decreasing because $\varphi_{n,m+1}(M_{m+1}) = \varphi_{nm}(\varphi_{m,m+1}(M_{m+1}))
+\subseteq \varphi_{nm}(M_m)$. If every transition map is surjective, all the images equal $M_n$ and
+the condition holds with $N(n) = n$; this is the case met most often. The condition also holds when
+every $M_n$ is a finite set (see the exercises).
+
+<Theorem id="02E4" name="Exactness of inverse limits under Mittag-Leffler">
+Let $0 \to (M'_n) \xrightarrow{f} (M_n) \xrightarrow{g} (M''_n) \to 0$ be an exact sequence of
+inverse systems of $A$-modules over $\mathbb{Z}_{\ge 1}$, and suppose that $(M'_n)$ satisfies the
+Mittag-Leffler condition. Then
+$$
+0 \to \varprojlim M'_n \to \varprojlim M_n \to \varprojlim M''_n \to 0
+$$
+is exact.
+</Theorem>
+
+By left exactness only the surjectivity on the right needs proof. Given a compatible family
+$(x''_n)$, the set of preimages of $x''_n$ in $M_n$ is a coset of $M'_n$, and we must choose one
+point in each coset, compatibly. Choosing them one at a time can fail, because a point chosen in
+the $n$-th coset need not be the image of any point of a later coset. The idea is to shrink each
+coset to the part that is hit from arbitrarily far up; the Mittag-Leffler condition makes this part
+nonempty and makes the shrunken cosets map onto each other.
+
+<Proof>
+Write $\varphi$ and $\varphi'$ for the transition maps of $(M_n)$ and $(M'_n)$, and identify $M'_n$
+with its image $f_n(M'_n) \subseteq M_n$, which is the kernel of $g_n$. Let $(x''_n)$ be compatible.
+
+**Step 1: the cosets.** Let $E_n = g_n^{-1}(x''_n) \subseteq M_n$. It is nonempty because $g_n$ is
+surjective, and it is a coset $y_n + M'_n$ of $M'_n$. Since $g$ is a morphism,
+$g_n(\varphi_{n,n+1}(E_{n+1})) = \varphi''_{n,n+1}(x''_{n+1}) = x''_n$, so $\varphi_{n,n+1}$ maps
+$E_{n+1}$ into $E_n$, and hence $\varphi_{nm}(E_m) \subseteq E_n$ for $m \ge n$.
+
+**Step 2: the stable parts.** For $m \ge n$ the set $\varphi_{nm}(E_m)$ equals
+$\varphi_{nm}(y_m) + \varphi'_{nm}(M'_m)$, a coset of the submodule $\varphi'_{nm}(M'_m)$. These
+sets decrease as $m$ grows, by the argument after the definition. For $m \ge N(n)$ they are cosets
+of one and the same submodule $S_n = \varphi'_{n,N(n)}(M'_{N(n)})$, and two cosets of $S_n$ one
+inside the other are equal. So
+$$
+F_n \coloneqq \varphi_{nm}(E_m) \quad (m \ge N(n))
+$$
+does not depend on $m$, and it is nonempty.
+
+**Step 3: the stable parts map onto each other.** Take $m \ge \max(N(n), N(n+1))$, with $m \ge n+1$.
+Then
+$$
+F_n = \varphi_{nm}(E_m) = \varphi_{n,n+1}\bigl(\varphi_{n+1,m}(E_m)\bigr) = \varphi_{n,n+1}(F_{n+1}).
+$$
+
+**Step 4: a compatible family.** Choose $x_1 \in F_1$. Having chosen $x_n \in F_n$, Step 3 gives
+$x_{n+1} \in F_{n+1}$ with $\varphi_{n,n+1}(x_{n+1}) = x_n$. The resulting sequence $(x_n)$ is
+compatible, and $g_n(x_n) = x''_n$ because $F_n \subseteq E_n$. So $(x_n)$ is a preimage of
+$(x''_n)$.
+</Proof>
+
+The hypothesis was used only in Step 2, to make $F_n$ nonempty and independent of $m$. The
+surjectivity of $M_n \to M''_n$ was used to make $E_n$ nonempty.
+
+## The I-adic topology and completion
+
+Let $I$ be an ideal of $A$ and $M$ an $A$-module. The submodules
+$$
+M \supseteq IM \supseteq I^2M \supseteq I^3M \supseteq \cdots
+$$
+are subgroups of the abelian group $M$, and $I^{\max(m,n)}M = I^mM \cap I^nM$. By
+<Ref id="01PR" /> the cosets $x + I^nM$ form a basis of a topology on $M$ for which $M$ is a
+topological group, and the subgroups $I^nM$ are open and closed. This is the *$I$-adic topology*.
+For $M = A$ the members of the family are ideals, so $A$ is a topological ring. Scalar
+multiplication $A \times M \to M$ is continuous as well, because
+$(a + I^n)(x + I^nM) \subseteq ax + I^nM$. By the same result, $M$ is Hausdorff exactly when
+$\bigcap_n I^nM = 0$.
+
+Two elements are close when their difference lies in a high power $I^nM$. For $A = \mathbb{Z}$ and
+$I = (p)$ this is the $p$-adic topology of <Ref id="00NL" />.
+
+<Definition id="02E5" name="I-adic completion" notation="$\widehat M$ $\iota_M$">
+Let $I$ be an ideal of $A$ and $M$ an $A$-module. The quotients $M/I^nM$, $n \ge 1$, with the
+reduction maps $M/I^{n+1}M \to M/I^nM$, form an inverse system. Its limit
+$$
+\widehat M = \varprojlim_n M/I^nM
+$$
+is the *$I$-adic completion* of $M$, written $M^\wedge_I$ when the ideal must be named. The maps
+$M \to M/I^nM$ are compatible, and the universal property gives the *canonical map*
+$\iota_M \colon M \to \widehat M$, $x \mapsto (x + I^nM)_n$. We call $M$ *separated* if $\iota_M$
+is injective and *complete* if $\iota_M$ is bijective. We write $p_n \colon \widehat M \to M/I^nM$
+for the projections.
+</Definition>
+
+The kernel of $\iota_M$ is $\bigcap_n I^nM$, so $M$ is separated exactly when its $I$-adic topology
+is Hausdorff. Our "complete" includes "separated". Some authors call $M$ complete when every Cauchy
+sequence converges, without asking for limits to be unique; for separated modules the two notions
+agree, by <Ref id="02E7" /> and an exercise below.
+
+<Theorem id="02E6" name="The completion of a ring and of a module" label="Proposition">
+Let $I$ be an ideal of $A$ and $M$, $N$ be $A$-modules.
+
+1. $\widehat A$ is a ring, $\iota_A$ is a ring homomorphism, and $\widehat M$ is an
+   $\widehat A$-module via $(a_n)(x_n) = (a_nx_n)$. Regarding $\widehat M$ as an $A$-module through
+   $\iota_A$, the map $\iota_M$ is $A$-linear.
+2. Each projection $p_n \colon \widehat M \to M/I^nM$ is surjective.
+3. An $A$-linear map $u \colon M \to N$ induces an $\widehat A$-linear map
+   $\widehat u \colon \widehat M \to \widehat N$ with $\widehat u \circ \iota_M = \iota_N \circ u$,
+   and $\widehat{vu} = \widehat v\,\widehat u$, $\widehat{\mathrm{id}} = \mathrm{id}$.
+4. The projections and inclusions of $M \oplus N$ induce an isomorphism
+   $\widehat{M \oplus N} \cong \widehat M \oplus \widehat N$ of $\widehat A$-modules; in particular
+   $\widehat{A^r} \cong \widehat A^r$.
+</Theorem>
+
+<Proof>
+(1) The rings $A/I^n$ with the reduction homomorphisms form an inverse system of rings, so
+$\widehat A$ is a ring by <Ref id="02E1" />, part 4, and $\iota_A$, whose coordinates are the quotient homomorphisms, is a ring homomorphism.
+Each $M/I^nM$ is an $A/I^n$-module, since $I^n$ kills it, and the reduction maps satisfy
+$\overline{ax} = \bar a\,\bar x$; part 4 of <Ref id="02E1" /> makes $\widehat M$ an
+$\widehat A$-module. For $a \in A$ and $x \in M$, $\iota_M(ax) = (ax + I^nM)_n = \iota_A(a)\iota_M(x)$.
+
+(2) Given $\bar x \in M/I^nM$, lift it to $x \in M$; then $p_n(\iota_M(x)) = \bar x$.
+
+(3) Since $u(I^nM) \subseteq I^nN$, $u$ induces $u_n \colon M/I^nM \to N/I^nN$, and these form a
+morphism of inverse systems. Let $\widehat u = \varprojlim u_n$. It is $\widehat A$-linear because
+each $u_n$ is $A/I^n$-linear, and both $\widehat u \circ \iota_M$ and $\iota_N \circ u$ send $x$ to
+$(u(x) + I^nN)_n$. Functoriality holds coordinate by coordinate.
+
+(4) Since $I^n(M \oplus N) = I^nM \oplus I^nN$, we have
+$(M \oplus N)/I^n(M \oplus N) = M/I^nM \oplus N/I^nN$ compatibly in $n$, and a compatible family of
+pairs is the same as a pair of compatible families.
+</Proof>
+
+A complete module has the property that justifies the word: sequences
+that ought to converge do converge.
+
+<Theorem id="02E7" name="Limits in a complete module" label="Proposition">
+Let $M$ be complete for the $I$-adic topology, and let $(x_k)_{k \ge 1}$ be a sequence in $M$ that is
+Cauchy: for every $n$ there is $K(n)$ with $x_k - x_l \in I^nM$ for all $k, l \ge K(n)$. Then there
+is exactly one $x \in M$ such that $x - x_k \in I^nM$ for all $n$ and all $k \ge K(n)$. In
+particular, if $y_k \in I^{n_k}M$ with $n_k \to \infty$, the partial sums of $\sum_k y_k$ converge to
+a unique element of $M$, written $\sum_{k \ge 1} y_k$.
+</Theorem>
+
+<Proof>
+Put $L(n) = \max(K(1), \dots, K(n))$, so that $K(n) \le L(n) \le L(n+1)$, and $\xi_n = x_{L(n)} + I^nM$. Since
+$x_{L(n+1)} - x_{L(n)} \in I^nM$, the family $(\xi_n)$ is compatible, so it is an element of
+$\widehat M$, and as $\iota_M$ is surjective, $\xi = \iota_M(x)$ for some $x \in M$. Then
+$x - x_{L(n)} \in I^nM$ for every $n$, and for $k \ge K(n)$ also
+$x - x_k = (x - x_{L(n)}) + (x_{L(n)} - x_k) \in I^nM$. If $x'$ has the same property, then
+$x - x' \in I^nM$ for every $n$, so $x = x'$ because $\iota_M$ is injective. For the series, the
+partial sums $s_k$ satisfy $s_l - s_k = y_{k+1} + \cdots + y_l \in I^nM$ as soon as $n_j \ge n$
+for all $j \gt k$, so they form a Cauchy sequence.
+</Proof>
+
+## Completion along a finitely generated ideal
+
+The ring $\widehat A$ comes with its own ideals $\ker(p_n \colon \widehat A \to A/I^n)$. The ideal
+$I^n\widehat A$ generated by $\iota_A(I^n)$ is contained in this kernel, since $p_n \circ \iota_A$
+kills $I^n$. When $I$ is finitely generated the two are equal. Then $\widehat A/I^n\widehat A$ is
+isomorphic to $A/I^n$ for every $n$: the completion has the same quotients by the powers of $I$ as
+$A$ itself.
+
+<Theorem id="02E8" name="Completion along a finitely generated ideal">
+Let $I$ be a finitely generated ideal of $A$ and $\widehat A$ the $I$-adic completion. For every
+$n \ge 1$,
+$$
+\ker\bigl(p_n \colon \widehat A \to A/I^n\bigr) = I^n\widehat A,
+$$
+so $p_n$ induces an isomorphism $\widehat A/I^n\widehat A \cong A/I^n$. Consequently $\widehat A$ is
+complete for its $I\widehat A$-adic topology.
+</Theorem>
+
+The idea is to write an element of the kernel as a series whose terms lie in $I^n, I^{n+1}, \dots$,
+and to pull out the finitely many monomials of degree $n$ in the generators of $I$ as common factors.
+
+<Proof>
+Let $I = (f_1, \dots, f_r)$. For a multi-index $\alpha = (\alpha_1, \dots, \alpha_r)$ write
+$f^\alpha = f_1^{\alpha_1}\cdots f_r^{\alpha_r}$ and $\lvert\alpha\rvert = \sum \alpha_i$. The ideal
+$I^n$ is generated by the finitely many $f^\alpha$ with $\lvert\alpha\rvert = n$. For $m \ge n$ every
+element of $I^m = I^n I^{m-n}$ is a sum of products $uv$ with $u \in I^n$, $v \in I^{m-n}$, and
+writing $u = \sum_\alpha f^\alpha c_\alpha$ shows that
+$$
+I^m = \Bigl\lbrace \textstyle\sum_{\lvert\alpha\rvert = n} f^\alpha c_\alpha : c_\alpha \in I^{m-n} \Bigr\rbrace. \tag{1}
+$$
+
+We already know $I^n\widehat A \subseteq \ker p_n$. Conversely let $x = (x_m)_m \in \ker p_n$. Choose
+$a_m \in A$ with $x_m = a_m + I^m$ for every $m \ge 1$. Compatibility says
+$d_m \coloneqq a_{m+1} - a_m \in I^m$, and $x_n = 0$ says $a_n \in I^n$. By (1) we can write
+$$
+a_n = \sum_{\lvert\alpha\rvert = n} f^\alpha c_{\alpha}, \qquad d_m = \sum_{\lvert\alpha\rvert = n} f^\alpha c_{\alpha, m} \quad (m \ge n),
+$$
+with $c_\alpha \in A$ and $c_{\alpha,m} \in I^{m-n}$. For each $\alpha$ define $y_\alpha \in \prod_k A/I^k$
+by
+$$
+(y_\alpha)_k = c_\alpha + \sum_{m = n}^{n + k - 1} c_{\alpha,m} + I^k .
+$$
+Passing from $k + 1$ to $k$ removes the term $c_{\alpha, n+k} \in I^k$, so $y_\alpha$ is compatible and
+lies in $\widehat A$. Now compute the $k$-th coordinate of $\sum_\alpha \iota_A(f^\alpha)y_\alpha$:
+$$
+\sum_\alpha f^\alpha\Bigl(c_\alpha + \sum_{m=n}^{n+k-1} c_{\alpha,m}\Bigr) = a_n + \sum_{m=n}^{n+k-1} d_m = a_{n+k}.
+$$
+Finally $a_{n+k} - a_k = d_k + d_{k+1} + \cdots + d_{n+k-1} \in I^k$, so $a_{n+k} + I^k = x_k$. Hence
+$x = \sum_\alpha \iota_A(f^\alpha)y_\alpha \in I^n\widehat A$.
+
+The map $p_n$ is surjective (<Ref id="02E6" />, part 2), so $\widehat A/I^n\widehat A \cong A/I^n$.
+Under these isomorphisms the reduction $\widehat A/I^{n+1}\widehat A \to \widehat A/I^n\widehat A$
+becomes the reduction $A/I^{n+1} \to A/I^n$. So the canonical map of $\widehat A$ into its own
+$I\widehat A$-adic completion becomes the map $\widehat A \to \varprojlim A/I^n = \widehat A$,
+$x \mapsto (p_n(x))_n$, which is the identity. It is bijective, so $\widehat A$ is complete.
+</Proof>
+
+The proof used the finite generation of $I$ to have finitely many common factors $f^\alpha$; with
+infinitely many, the sum $\sum_\alpha \iota_A(f^\alpha)y_\alpha$ would not be a finite sum. On the
+next page we shall see that for a Noetherian ring $A$ and a finitely generated $A$-module $M$, the
+completion is $\widehat M \cong \widehat A \otimes_A M$ (<Ref id="02EK" />). Tensoring the
+isomorphism $\widehat A/I^n\widehat A \cong A/I^n$ with $M$ then gives
+$\widehat M/I^n\widehat M \cong M/I^nM$.
+
+## Units in a complete ring
+
+In a complete ring the geometric series $1 + x + x^2 + \cdots$ converges for $x \in I$, and its sum
+is an inverse of $1 - x$. We prove a stronger statement, which describes all units of $\widehat A$
+for any ideal $I$. It rests on a finite version of the geometric series: modulo a nilpotent ideal,
+the series stops.
+
+<Theorem id="02E9" name="Units modulo a nilpotent ideal" label="Lemma">
+Let $R$ be a ring and $N$ an ideal with $N^k = 0$ for some $k \ge 1$. An element of $R$ whose image
+in $R/N$ is a unit is a unit of $R$.
+</Theorem>
+
+<Proof>
+Let $r \in R$ and $s \in R$ with $rs \equiv 1 \pmod N$, say $rs = 1 - y$ with $y \in N$. Since
+$y^k \in N^k = 0$,
+$$
+(1 - y)(1 + y + \cdots + y^{k-1}) = 1 - y^k = 1,
+$$
+so $r \cdot s(1 + y + \cdots + y^{k-1}) = 1$.
+</Proof>
+
+<Theorem id="02EA" name="Units of a completion">
+Let $I$ be an ideal of $A$.
+
+1. An element $x = (x_n)$ of $\widehat A$ is a unit if and only if $x_1$ is a unit of $A/I$.
+2. If $A$ is complete for the $I$-adic topology, then $a \in A$ is a unit if and only if its image in
+   $A/I$ is a unit. In particular $1 - y$ is a unit for every $y \in I$, with inverse
+   $\sum_{k \ge 0} y^k$, and $I$ is contained in every maximal ideal of $A$.
+</Theorem>
+
+<Proof>
+(1) If $x$ is a unit then so is its image $x_1 = p_1(x)$, as $p_1$ is a ring homomorphism.
+Conversely suppose $x_1$ is a unit. The kernel of $A/I^n \to A/I$ is $I/I^n$, whose $n$-th power is
+$0$, so each $x_n$ is a unit of $A/I^n$ by <Ref id="02E9" />. Ring homomorphisms carry inverses to inverses,
+and inverses are unique, so the reduction of $x_{n+1}^{-1}$ is $x_n^{-1}$. Thus $(x_n^{-1})$ lies
+in $\widehat A$, and it is an inverse of $x$.
+
+(2) Here $\iota_A$ is an isomorphism of rings, and the first coordinate of $\iota_A(a)$ is the image
+of $a$ in $A/I$; apply (1). For $y \in I$, the image of $1 - y$ is $1$. The series $\sum y^k$
+converges by <Ref id="02E7" />, since $y^k \in I^k$; call its sum $s$ and its partial sums $s_k$.
+Multiplying $s_k$ by $1 - y$ gives $1 - y^{k+1}$. For each $n$ and all large $k$ we have
+$s - s_k \in I^n$ and $y^{k+1} \in I^n$, so
+$(1 - y)s - 1 = (1 - y)(s - s_k) - y^{k+1} \in I^n$. As $A$ is separated, $(1 - y)s = 1$. Finally, if
+$y \in I$ and $\mathfrak m$ is a maximal ideal not containing $y$, then $\mathfrak m + yA = A$, so
+$1 = z + yb$ with $z \in \mathfrak m$ and $b \in A$. But $yb \in I$, so $z = 1 - yb$ is a unit lying in
+$\mathfrak m$, which is impossible.
+</Proof>
+
+The intersection of all maximal ideals of a ring is its Jacobson radical
+$\operatorname{Jac}(A)$ (<Ref id="024B" />). Part 2 says that when $A$ is complete,
+$I \subseteq \operatorname{Jac}(A)$. This is the hypothesis of the strong form of Nakayama's lemma
+(<Ref id="024G" />), and it is in this form that completeness and Nakayama's lemma meet on the next
+two pages.
+
+## Examples
+
+**The $p$-adic integers.** For $A = \mathbb{Z}$ and $I = (p)$ we have $I^n = p^n\mathbb{Z}$, so
+$\widehat{\mathbb{Z}} = \varprojlim \mathbb{Z}/p^n = \mathbb{Z}_p$ is exactly the ring of
+<Ref id="00NM" />, and $\iota_{\mathbb{Z}}$ is the map called $\iota$ there. It is injective, so
+$\mathbb{Z}$ is separated, but not surjective, so $\mathbb{Z}$ is not complete. By <Ref id="02E8" />, $\ker(\mathbb{Z}_p \to \mathbb{Z}/p^n) = p^n\mathbb{Z}_p$ and
+$\mathbb{Z}_p$ is complete for its $p$-adic topology. By <Ref id="02EA" />, an element
+$(x_n)$ of $\mathbb{Z}_p$ is a unit exactly when $x_1 \ne 0$ in $\mathbb{F}_p$. For instance
+$1 - p$ is a unit, with inverse $1 + p + p^2 + \cdots$; for $p = 5$ the coordinate modulo $125$ is
+$1 + 5 + 25 = 31$, and indeed $(1 - 5) \cdot 31 = -124 \equiv 1 \pmod{125}$.
+
+**Formal power series.** Let $k$ be a field, $A = k[t]$ and $I = (t)$. A power series
+$\sum_{i \ge 0} c_it^i$ with $c_i \in k$ is a sequence $(c_0, c_1, \dots)$, and power series are added
+termwise and multiplied by $\bigl(\sum c_it^i\bigr)\bigl(\sum d_it^i\bigr) = \sum_i \bigl(\sum_{j \le i} c_jd_{i-j}\bigr)t^i$;
+they form the ring $k[[t]]$, studied in <Ref id="00PH" />. Every class in $k[t]/(t^n)$ has exactly
+one representative of degree less than $n$, so sending a series to the family of its truncations,
+$$
+\textstyle\sum_i c_it^i \longmapsto \Bigl(\sum_{i \lt n} c_it^i + (t^n)\Bigr)_n ,
+$$
+is a bijection $k[[t]] \to \widehat{k[t]}$. It is additive, and multiplicative because the
+coefficient of $t^i$ in a product depends only on the coefficients of degree at most $i$. So the
+$(t)$-adic completion of $k[t]$ is $k[[t]]$. By <Ref id="02EA" />, a series is invertible exactly
+when its constant term is nonzero; for example $(1 - t)^{-1} = 1 + t + t^2 + \cdots$.
+
+**The Gaussian integers.** Let $A = \mathbb{Z}[i]$ and $I = pA$. Every element of $A$ is $a + bi$ with
+$a, b \in \mathbb{Z}$ unique, and $p^nA = \lbrace a + bi : p^n \mid a, p^n \mid b\rbrace$. So
+$A/p^nA \cong \mathbb{Z}/p^n \oplus \mathbb{Z}/p^n$ via $a + bi \mapsto (\bar a, \bar b)$, compatibly in $n$,
+and a compatible family in $\widehat A$ is a pair of compatible families. Thus
+$$
+\widehat{\mathbb{Z}[i]} = \lbrace a + bi : a, b \in \mathbb{Z}_p\rbrace, \qquad i^2 = -1,
+$$
+with multiplication given by the usual formula. On <Ref id="00PG" /> we decide when this ring is a
+product $\mathbb{Z}_p \times \mathbb{Z}_p$ and when it is local.
+
+**A module whose completion is zero.** Let $A = \mathbb{Z}$, $I = (2)$ and $M = \mathbb{Z}/3$. Then
+$2M = M$, because $2 \cdot 2 = 1$ in $\mathbb{Z}/3$, so $I^nM = M$ and $M/I^nM = 0$ for all $n$.
+Hence $\widehat M = 0$ and $\iota_M$ is not injective: $M$ is not separated. The same happens for
+$M = \mathbb{Q}$, since $2\mathbb{Q} = \mathbb{Q}$.
+
+**Exactness without Mittag-Leffler.** The example at the start of the Mittag-Leffler section
+is the exact sequence $0 \to (p^n\mathbb{Z}) \to (\mathbb{Z}) \to (\mathbb{Z}/p^n) \to 0$, whose limits
+$0 \to 0 \to \mathbb{Z} \to \mathbb{Z}_p \to 0$ fail to be exact at $\mathbb{Z}_p$. The first system
+fails the Mittag-Leffler condition: the images of $p^m\mathbb{Z} \to p^n\mathbb{Z}$ are $p^m\mathbb{Z}$,
+which never stabilise. In the language of completion, the first system is $(I^nM)$, a system of
+submodules rather than of quotients.
+
+## Exercises
+
+<Exercise id="0395" difficulty="1" about="02EA">
+Find the coordinates modulo $2$, $4$, $8$ and $16$ of the inverse of $3$ in $\mathbb{Z}_2$, and check
+that they form a compatible family.
+
+<Solution>
+By <Ref id="02EA" />, $3$ is a unit of $\mathbb{Z}_2$ because its image in $\mathbb{F}_2$ is $1$, and
+its inverse has $n$-th coordinate the inverse of $3$ in $\mathbb{Z}/2^n$. These are: modulo $2$, $1$;
+modulo $4$, $3$ (as $9 \equiv 1$); modulo $8$, $3$ (again $9 \equiv 1$); modulo $16$, $11$ (as
+$33 = 2 \cdot 16 + 1$). Compatibility: $11 \equiv 3 \pmod 8$, $3 \equiv 3 \pmod 4$ and
+$3 \equiv 1 \pmod 2$. (Checked by computer.)
+</Solution>
+</Exercise>
+
+<Exercise id="0396" difficulty="2" about="02E8 02EA">
+Let $p$ be a prime. Show that $p$ is not a zero divisor in $\mathbb{Z}_p$, that every nonzero
+$x \in \mathbb{Z}_p$ can be written uniquely as $x = p^nu$ with $n \ge 0$ and $u$ a unit, that
+$\mathbb{Z}_p$ is a domain, and that its nonzero ideals are exactly the ideals $p^n\mathbb{Z}_p$.
+
+<Solution>
+*$p$ is not a zero divisor.* Let $x = (x_m) \in \mathbb{Z}_p$ with $px = 0$. Choose $a_{m+1} \in \mathbb{Z}$
+representing $x_{m+1}$. Then $p a_{m+1} \equiv 0 \pmod{p^{m+1}}$, so $p^m \mid a_{m+1}$ and
+$x_m = a_{m+1} + p^m\mathbb{Z} = 0$. This holds for every $m$, so $x = 0$.
+
+*Existence.* By <Ref id="02E8" />, $\ker(p_n) = p^n\mathbb{Z}_p$. These kernels
+decrease and meet in $0$, since an element with all coordinates zero is zero. So for $x \ne 0$ there
+is a largest $n$ with $x \in p^n\mathbb{Z}_p$; write $x = p^nu$. If $u$ were in
+$p\mathbb{Z}_p$ we would have $x \in p^{n+1}\mathbb{Z}_p$; so $u \notin p\mathbb{Z}_p = \ker p_1$, and $u$
+is a unit by <Ref id="02EA" />.
+
+*Uniqueness.* The exponent $n$ is determined as the largest $n$ with $x \in p^n\mathbb{Z}_p$, because
+$p^nu \notin p^{n+1}\mathbb{Z}_p$ for a unit $u$: otherwise $p^n(u - pz) = 0$ for some $z$, so
+$u = pz$ as $p$ is not a zero divisor, and $u$ would map to $0$ in $\mathbb{F}_p$. Given $n$, if
+$p^nu = p^nu'$ then $u = u'$, again because $p$ is not a zero divisor.
+
+*Domain.* If $x = p^nu$ and $y = p^mv$ are nonzero, then $xy = p^{n+m}uv$ with $uv$ a unit, and this is
+nonzero since $p^{n+m}$ is not a zero divisor and $uv \ne 0$.
+
+*Ideals.* Let $J \ne 0$ be an ideal and $n$ the smallest exponent of a nonzero element of $J$, say
+$p^nu \in J$. Then $p^n = (p^nu)u^{-1} \in J$, so $p^n\mathbb{Z}_p \subseteq J$. Every nonzero element of $J$
+is $p^mv$ with $m \ge n$, hence lies in $p^n\mathbb{Z}_p$. So $J = p^n\mathbb{Z}_p$.
+
+In the language of <Ref id="00PB" />, $\mathbb{Z}_p$ is a discrete valuation ring with uniformiser $p$.
+</Solution>
+</Exercise>
+
+<Exercise id="0397" difficulty="2" about="02E3 02E4">
+Let $(M_n)$ be an inverse system of $A$-modules over $\mathbb{Z}_{\ge 1}$ in which every $M_n$ is a
+finite set. Show that it satisfies the Mittag-Leffler condition. Deduce that if
+$0 \to (M'_n) \to (M_n) \to (M''_n) \to 0$ is an exact sequence of inverse systems of finite abelian
+groups, the sequence of limits is exact.
+
+<Solution>
+For fixed $n$, the images $\varphi_{nm}(M_m)$, $m \ge n$, form a decreasing sequence of subsets of the
+finite set $M_n$. Their sizes form a decreasing sequence of nonnegative integers, which is eventually
+constant, say from $m = N(n)$ on. A subset of a finite set with the same number of elements is the
+whole set, so the images themselves are constant from $N(n)$ on. This is the Mittag-Leffler
+condition. For the second part, finite abelian groups are $\mathbb{Z}$-modules, $(M'_n)$ satisfies
+the condition by the first part, and <Ref id="02E4" /> applies with
+$A = \mathbb{Z}$.
+</Solution>
+</Exercise>
+
+<Exercise id="0398" difficulty="2" about="02E5">
+Let $A = \mathbb{Z}$ and $I = (6)$. Show that the $I$-adic completion of $\mathbb{Z}$ is isomorphic to
+$\mathbb{Z}_2 \times \mathbb{Z}_3$ as a ring. Is it a domain? Is it complete for the $6$-adic topology?
+
+<Solution>
+For each $n$, the map $\mathbb{Z}/6^n \to \mathbb{Z}/2^n \times \mathbb{Z}/3^n$,
+$x \mapsto (x \bmod 2^n, x \bmod 3^n)$, is a well-defined ring homomorphism, since $2^n$ and $3^n$
+divide $6^n$. It is injective: if $2^n \mid x$ and $3^n \mid x$, then $6^n \mid x$ because
+$\gcd(2^n, 3^n) = 1$. Both sides have $6^n$ elements, so it is bijective. (This is the Chinese
+remainder theorem of <Ref id="00P7" /> in a case simple enough to check by hand.) These isomorphisms
+commute with the reductions from level $n + 1$ to level $n$, because both sides reduce a
+representative $x$. So they form an isomorphism of inverse systems of rings, and taking limits gives
+a ring isomorphism
+$$
+\widehat{\mathbb{Z}} = \varprojlim \mathbb{Z}/6^n \;\cong\; \varprojlim (\mathbb{Z}/2^n \times \mathbb{Z}/3^n) = \mathbb{Z}_2 \times \mathbb{Z}_3,
+$$
+the last equality because a compatible family of pairs is a pair of compatible families. A product
+of two nonzero rings is not a domain: $(1, 0)(0, 1) = 0$. It is complete for the $6\widehat{\mathbb{Z}}$-adic
+topology by <Ref id="02E8" />, since $(6)$ is principal.
+</Solution>
+</Exercise>
+
+<Exercise id="0399" difficulty="3" about="02E7">
+Let $M$ be an $A$-module that is separated for the $I$-adic topology. Show that $M$ is complete if and
+only if every Cauchy sequence in $M$ (in the sense of <Ref id="02E7" />) has a limit. Give an
+example of a separated module in which some Cauchy sequence has no limit.
+
+<Hint>
+
+Every element of $\widehat M$ can be written as a compatible family $(x_n + I^nM)$; look at
+the sequence $(x_n)$.
+
+</Hint>
+
+<Solution>
+If $M$ is complete, <Ref id="02E7" /> says that every Cauchy sequence has a limit.
+
+Conversely suppose every Cauchy sequence has a limit, and let $\xi \in \widehat M$. Write
+$\xi = (x_n + I^nM)_n$ with $x_n \in M$. Compatibility says $x_{n+1} - x_n \in I^nM$, so for
+$k, l \ge n$, $x_k - x_l$ is a sum of terms $x_{j+1} - x_j$ with $j \ge n$, each in $I^jM \subseteq I^nM$.
+Thus $(x_n)$ is Cauchy, with $K(n) = n$. Let $x$ be a limit: $x - x_k \in I^nM$ for all $k \ge K'(n)$,
+for some $K'(n)$. Taking $k \ge \max(n, K'(n))$, we get
+$x - x_n = (x - x_k) + (x_k - x_n) \in I^nM$, so $\iota_M(x) = \xi$. Hence $\iota_M$ is surjective; it
+is injective because $M$ is separated. So $M$ is complete.
+
+For an example take $M = A = \mathbb{Z}$ and $I = (5)$, which is separated. The integers $2, 7, 57, 182, \dots$
+of the opening, each the least nonnegative solution of $x^2 + 1 \equiv 0$ modulo $5^n$ reducing to the
+previous one, form a Cauchy sequence, since consecutive terms differ by a multiple of $5^n$. A limit
+$x \in \mathbb{Z}$ would satisfy $x^2 + 1 \equiv 0 \pmod{5^n}$ for every $n$, so $x^2 + 1 = 0$, which
+has no integer solution.
+</Solution>
+</Exercise>
+
+## Where this leads
+
+On <Ref id="00PF" /> we prove the Artin-Rees lemma and deduce that for a Noetherian ring $A$,
+completion is exact on finitely generated modules, $\widehat M \cong \widehat A \otimes_A M$, and
+$\bigcap_n I^nM = 0$ when $I$ lies in the Jacobson radical; this last fact is the Krull intersection
+theorem. On <Ref id="00PG" /> the convergence of Cauchy sequences and <Ref id="02EA" /> become
+Hensel's lemma and the splitting of finite algebras over complete local rings into local factors.
+<Ref id="00PH" /> identifies the completion of a polynomial ring with a power series ring, and
+<Ref id="00Q8" /> compares $\mathbb{Z}_p$ with the completion of $\mathbb{Q}$ for the $p$-adic metric.

@@ -1,0 +1,1054 @@
+---
+id: "0X00"
+title: "Representations of $\\mathrm{GL}_2$ over a finite field"
+summary: "Principal series, Steinberg and cuspidal representations of $\\mathrm{GL}_2$ and $\\mathrm{SL}_2$ over a finite field, their characters, and their reductions modulo a prime other than the characteristic."
+kind: construction
+area: representation-theory
+level: research
+unit: r-equals-t
+requires: ["00AJ", "00OS", "00OP", "08T0", "0DIN"]
+recommended: ["00OZ", "00QT"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 90
+sources:
+  - "fulton-harris §5.2"
+  - "bushnell-henniart"
+  - "serre-linear-reps"
+  - "lean-flt"
+lean:
+  # Names in the FLT proof repository.
+  - "CuspidalType.exists_isCuspidalOfType_of_irreducible_of_cuspidal_of_central"
+  - "CuspidalType.finrank_eq_of_irreducible_of_cuspidal"
+  - "CuspidalType.IsCuspidalOfType.exists_charpoly_eq_map_and_charpoly_ind_eq_X_sub_one_sq_mul_map"
+  - "CuspidalType.exists_surjective_steinberg_toSubmodule_eq_zero_iff_smul_constFun_of_charpoly_ind_eq_X_sub_one_sq_mul"
+tags: []
+---
+
+The group $\operatorname{GL}_2(\mathbb{F}_2)$ has six elements and permutes the three lines of
+$\mathbb{F}_2^2$ in all six possible ways (<Ref id="00AJ" />), so it is the symmetric group $S_3$.
+Its irreducible complex representations are the trivial one, the sign, and a representation of
+dimension $2$. The last one is easy to find: $S_3$ permutes the functions on the three lines, and
+the functions whose values add up to $0$ form a $2$-dimensional subrepresentation. The sign is
+harder to see from the lines. We shall find it instead among representations built from the field
+$\mathbb{F}_4$, whose multiplicative group, of order $3$, sits inside $\operatorname{GL}_2(\mathbb{F}_2)$
+as the identity and the two elements of order $3$.
+
+Now reduce modulo $3$. Over $\mathbb{F}_3$ the constant function $1$ on the three lines has values
+adding up to $3 = 0$, so it lies in the subrepresentation of functions with sum zero. That
+subrepresentation is no longer irreducible: it has the constants as a subrepresentation, and the
+quotient is a line on which a transposition acts by $-1$, that is, the sign modulo $3$. A
+representation that came from $\mathbb{F}_4^\times$ has become a piece of a representation that came
+from permutations of lines.
+
+This page carries out the same analysis for $G = \operatorname{GL}_2(\mathbb{F}_q)$ with any prime $q$.
+In characteristic $0$ there are again representations built from permutations of the $q + 1$ lines
+(the principal series and the Steinberg representation) and representations built from characters
+$\theta$ of $\mathbb{F}_{q^2}^\times$ (the cuspidal representations $\pi_\theta$), and we compute all
+their characters. Modulo a prime $p$ dividing $q + 1$, the permutation module of the lines acquires
+the same three-layer structure as for $q = 2$, and a cuspidal representation whose character $\theta$
+has $p$-power order reduces to the middle layer. On the way to Fermat's Last Theorem this is the
+representation theory behind lowering a level $q^2M$ to $qM$. The cohomology of full level $q$ carries an
+action of this finite group, and the structure of the permutation module of the lines modulo $p$, with its
+middle layer, decides how a congruence at level $q^2M$ is moved down to level $qM$.
+
+## The group and its conjugacy classes
+
+Throughout, $q$ is a prime, $G = \operatorname{GL}_2(\mathbb{F}_q)$ and $S = \operatorname{SL}_2(\mathbb{F}_q)$.
+We use the subgroups of <Ref id="01CR" />: the Borel subgroup $B$ of upper triangular matrices, the
+unipotent subgroup $U$ of the matrices $u(x)$, and the split torus $T$ of diagonal matrices. The
+centre of $G$ is the group $Z$ of scalar matrices (<Ref id="01CV" />). We fix a basis of
+$\mathbb{F}_{q^2}$ over $\mathbb{F}_q$ and write $\alpha \mapsto M(\alpha)$ for the embedding of
+$\mathbb{F}_{q^2}^\times$ into $G$ by multiplication, with image the nonsplit torus $C$
+(<Ref id="01CT" />, <Ref id="01D1" />). For $z \in \mathbb{F}_q^\times$ the matrix $M(z)$ is the scalar
+$zI$, and we often write $z$ for it. An element $M(\alpha)$ with $\alpha \notin \mathbb{F}_q$ is
+called *elliptic*.
+
+Lines are labelled as in <Ref id="01CQ" />: $\mathbb{P}^1(\mathbb{F}_q)$ consists of the points
+$z = (z : 1)$ with $z \in \mathbb{F}_q$ and $\infty = (1 : 0)$, and $B$ is the stabiliser of $\infty$
+(<Ref id="01CX" />).
+
+<Theorem id="0X40" name="Conjugacy classes of GL2 over a finite field" label="Lemma">
+Every element of $G$ is conjugate to exactly one element of the following list, where
+$a, b, z \in \mathbb{F}_q^\times$ and $\alpha \in \mathbb{F}_{q^2}^\times \setminus \mathbb{F}_q^\times$,
+except that $\operatorname{diag}(a, b)$ is conjugate to $\operatorname{diag}(b, a)$ and $M(\alpha)$ is
+conjugate to $M(\alpha^q)$:
+
+1. the scalar $z$, whose class has $1$ element;
+2. $z\,u(1)$, whose centraliser is $ZU$ and whose class has $q^2 - 1$ elements;
+3. $\operatorname{diag}(a, b)$ with $a \ne b$, whose centraliser is $T$ and whose class has $q(q + 1)$
+   elements;
+4. $M(\alpha)$, whose centraliser is $C$ and whose class has $q(q - 1)$ elements.
+
+Two elements of $G$ that are not scalar are conjugate if and only if they have the same characteristic
+polynomial. There are $q^2 - 1$ conjugacy classes.
+</Theorem>
+
+<Proof>
+Let $g \in G$ be non-scalar. Not every nonzero vector is an eigenvector of $g$, since otherwise every
+line would be fixed and $g$ would be scalar (the kernel of the action on lines is $Z$,
+<Ref id="01CX" />). Choose $v$ that is not an eigenvector. Then $(v, gv)$ is a basis, and in it $g$ has
+matrix $\begin{pmatrix} 0 & -\det g \\ 1 & \operatorname{tr} g\end{pmatrix}$ by the Cayley-Hamilton
+theorem. So two non-scalar elements with the same characteristic polynomial are conjugate to the same
+matrix, and conversely conjugate matrices have the same characteristic polynomial.
+
+The characteristic polynomial of a non-scalar $g$ is of one of three kinds. If it is $(X - z)^2$, then
+$g$ is conjugate to $z\,u(1)$, which is non-scalar with this polynomial. If it is $(X - a)(X - b)$ with
+$a \ne b$ in $\mathbb{F}_q$, then $g$ is conjugate to $\operatorname{diag}(a, b)$. If it is irreducible
+over $\mathbb{F}_q$, its roots are $\alpha$ and $\alpha^q$ for some
+$\alpha \in \mathbb{F}_{q^2} \setminus \mathbb{F}_q$, and $M(\alpha)$ has trace $\alpha + \alpha^q$ and
+determinant $\alpha^{q + 1}$ (<Ref id="01D1" />), hence the same polynomial. The list has no repetitions
+other than the two stated, because the polynomials $(X - a)(X - b)$ and $(X - \alpha)(X - \alpha^q)$
+determine $\lbrace a, b\rbrace$ and $\lbrace \alpha, \alpha^q\rbrace$.
+
+For the centralisers, let $g$ be non-scalar with $(v, gv)$ a basis as above. If $h$ commutes with $g$,
+write $hv = xv + ygv$; then $h(gv) = g(hv) = (x + yg)(gv)$, so $h = x + yg$ on both basis vectors. Hence
+the centraliser of $g$ is the group of invertible elements of $\mathbb{F}_q[g] = \lbrace x + yg\rbrace$.
+For $g = z\,u(1)$ these are the matrices $\begin{pmatrix} x & y \\ 0 & x\end{pmatrix}$ with $x \ne 0$,
+that is $ZU$, of order $q(q - 1)$. For $g = \operatorname{diag}(a, b)$ with $a \ne b$ the algebra
+$\mathbb{F}_q[g]$ is the algebra of all diagonal matrices, with unit group $T$ of order $(q - 1)^2$. For
+$g = M(\alpha)$ it is $M(\mathbb{F}_q[\alpha]) \cup \lbrace 0\rbrace = C \cup \lbrace 0\rbrace$, with
+unit group $C$ of order $q^2 - 1$. Dividing $\#G = q(q - 1)^2(q + 1)$ (<Ref id="01CU" />) by these
+orders gives the class sizes. Counting the list, there are
+$$
+(q - 1) + (q - 1) + \tfrac12(q - 1)(q - 2) + \tfrac12(q^2 - q) = q^2 - 1
+$$
+classes.
+</Proof>
+
+For $q = 2$ the third kind is empty, and the three classes are the identity, the three transvections
+and the two elements of order $3$, as in $S_3$.
+
+## Permutations of the projective line and the principal series
+
+Let $k$ be a field. We write $k[\mathbb{P}^1]$ for the space of functions
+$f \colon \mathbb{P}^1(\mathbb{F}_q) \to k$ with $G$ acting by $(gf)(L) = f(g^{-1}L)$. The indicator
+function of a line $L$ is sent by $g$ to the indicator function of $gL$, so this is the permutation
+representation of <Ref id="01YE" /> on the set of lines. The *augmentation* is the $G$-map
+$k[\mathbb{P}^1] \to k$, $f \mapsto \sum_L f(L)$, to the trivial representation, and the *constants*
+are the constant functions, a line $k \cdot 1$ of fixed vectors.
+
+Since $G/B$ is identified with $\mathbb{P}^1(\mathbb{F}_q)$ by $gB \mapsto g\infty$, the induced
+representation $\operatorname{Ind}_B^G \mathbf{1}_B$ is $k[\mathbb{P}^1]$ (<Ref id="01ZQ" />, part 4).
+More generally, characters of the torus give characters of $B$: for characters
+$\chi_1, \chi_2 \colon \mathbb{F}_q^\times \to k^\times$ let $\chi_1 \otimes \chi_2$ be the character
+$\begin{pmatrix} a & b \\ 0 & d\end{pmatrix} \mapsto \chi_1(a)\chi_2(d)$ of $B$. For a character
+$\chi$ of $\mathbb{F}_q^\times$ we also write $\chi$ for the one-dimensional representation
+$\chi \circ \det$ of $G$, and $V \otimes \chi$ for $V \otimes (\chi \circ \det)$.
+
+<Definition id="0X41" name="Principal series and Steinberg representations" notation="$\pi(\chi_1, \chi_2)$ $\operatorname{St}$">
+Let $k$ be a field and $\chi_1, \chi_2 \colon \mathbb{F}_q^\times \to k^\times$ characters. The
+*principal series representation* is
+$$
+\pi(\chi_1, \chi_2) = \operatorname{Ind}_B^G(\chi_1 \otimes \chi_2).
+$$
+The *Steinberg representation* $\operatorname{St}$ over $k$ is the kernel of the augmentation
+$k[\mathbb{P}^1] \to k$.
+</Definition>
+
+Both have a simple description of their characters in terms of fixed lines. If $g$ fixes a line $L$,
+it acts on $L$ by a scalar $\lambda_L(g)$ and on the quotient $\mathbb{F}_q^2/L$ by
+$\mu_L(g) = \det g/\lambda_L(g)$.
+
+<Theorem id="0X42" name="Characters of the principal series" label="Proposition">
+Let $k = \mathbb{C}$. The character of $\pi(\chi_1, \chi_2)$ is
+$$
+g \mapsto \sum_{L \,:\, gL = L} \chi_1(\lambda_L(g))\,\chi_2(\mu_L(g)),
+$$
+the sum over the lines fixed by $g$. In particular the character of $\mathbb{C}[\mathbb{P}^1]$ counts
+fixed lines, and on the four kinds of element of <Ref id="0X40" /> the characters take the values in the
+following table.
+
+| | $z$ | $z\,u(1)$ | $\operatorname{diag}(a, b)$ | $M(\alpha)$ |
+| --- | --- | --- | --- | --- |
+| $\pi(\chi_1, \chi_2)$ | $(q + 1)\chi_1(z)\chi_2(z)$ | $\chi_1(z)\chi_2(z)$ | $\chi_1(a)\chi_2(b) + \chi_1(b)\chi_2(a)$ | $0$ |
+| $\mathbb{C}[\mathbb{P}^1]$ | $q + 1$ | $1$ | $2$ | $0$ |
+| $\operatorname{St}$ | $q$ | $0$ | $1$ | $-1$ |
+</Theorem>
+
+<Proof>
+For each line $L$ choose $s_L \in G$ with $s_L\infty = L$; by <Ref id="01CX" /> the $s_L$ form a left
+transversal of $B$. By the formula for induced characters (<Ref id="01ZS" />, part 1) the character at
+$g$ is the sum of $(\chi_1 \otimes \chi_2)(s_L^{-1}gs_L)$ over the $L$ with $s_L^{-1}gs_L \in B$. Now
+$s_L^{-1}gs_L$ lies in $B$, the stabiliser of $\infty$, exactly when $g$ fixes $s_L\infty = L$. In that
+case $s_L^{-1}gs_L$ is upper triangular, its upper left entry is the scalar by which it acts on the line
+$\infty$, which is $\lambda_L(g)$, and its lower right entry is then $\det g/\lambda_L(g) = \mu_L(g)$.
+This proves the formula.
+
+A scalar $z$ fixes all $q + 1$ lines with $\lambda_L = \mu_L = z$. The transvection $z\,u(1)$ fixes
+only the line $\infty$ (<Ref id="01CZ" />, part 2), with $\lambda = \mu = z$. The element
+$\operatorname{diag}(a, b)$ with $a \ne b$ fixes exactly the lines $\infty$ and $0$, with
+$(\lambda, \mu) = (a, b)$ and $(b, a)$. An elliptic $M(\alpha)$ fixes no line (<Ref id="01D1" />,
+part 3). Taking $\chi_1 = \chi_2 = 1$ gives the row of $\mathbb{C}[\mathbb{P}^1]$. Finally
+$\mathbb{C}[\mathbb{P}^1] = \mathbb{C}\cdot 1 \oplus \operatorname{St}$, because the augmentation of
+the constant $1$ is $q + 1 \ne 0$; so the character of $\operatorname{St}$ is the number of fixed lines
+minus $1$.
+</Proof>
+
+The table for $\operatorname{St}$ already shows its irreducibility. In the inner product of
+<Ref id="01Z8" />, the class sizes of <Ref id="0X40" /> give
+$$
+\#G\,\langle \chi_{\operatorname{St}}, \chi_{\operatorname{St}}\rangle
+= (q - 1)q^2 + \tfrac12(q - 1)(q - 2)\cdot q(q + 1) + \tfrac12(q^2 - q)\cdot q(q - 1)
+= q(q - 1)(q^2 - 1),
+$$
+which is $\#G$. We record this and the corresponding facts for the principal series.
+
+<Theorem id="0X43" name="Irreducibility of the principal series" label="Proposition">
+Let $k = \mathbb{C}$ and let $\chi, \chi_1, \chi_2$ be characters of $\mathbb{F}_q^\times$.
+
+1. $\mathbb{C}[\mathbb{P}^1] = \mathbb{C} \cdot 1 \oplus \operatorname{St}$, and $\operatorname{St} \otimes \chi$
+   is irreducible of dimension $q$.
+2. If $\chi_1 \ne \chi_2$, then $\pi(\chi_1, \chi_2)$ is irreducible of dimension $q + 1$, and
+   $\pi(\chi_1, \chi_2) \cong \pi(\chi_2, \chi_1)$.
+3. $\pi(\chi, \chi) \cong \chi \oplus (\operatorname{St} \otimes \chi)$.
+</Theorem>
+
+<Proof>
+Twisting by the one-dimensional $\chi$ multiplies the character by $\chi \circ \det$, whose values have
+absolute value $1$, so it does not change the inner product of a character with itself. With the
+computation above and <Ref id="01ZC" />, part 3, this proves part 1.
+
+For part 2, put $\mu = \chi_1\chi_2^{-1} \ne 1$. At $\operatorname{diag}(a, b)$ the value is
+$x + y$ with $x = \chi_1(a)\chi_2(b)$ and $y = \chi_1(b)\chi_2(a)$, and
+$\lvert x + y\rvert^2 = 2 + x\bar y + \bar xy = 2 + \mu(a/b) + \mu(b/a)$. Summing over the ordered pairs
+$a \ne b$ and halving gives the sum over the classes of the third kind:
+$$
+\tfrac12\Bigl(2(q - 1)(q - 2) + 2(q - 1)\sum_{t \ne 1}\mu(t)\Bigr) = (q - 1)(q - 2) - (q - 1) = (q - 1)(q - 3),
+$$
+since $\sum_{t \in \mathbb{F}_q^\times}\mu(t) = 0$ for $\mu \ne 1$ (multiply the sum by $\mu(s) \ne 1$).
+So
+$$
+\#G\,\langle \chi, \chi\rangle = (q - 1)(q + 1)^2 + (q - 1)(q^2 - 1) + q(q + 1)(q - 1)(q - 3) = q(q - 1)^2(q + 1)
+$$
+for the character $\chi$ of $\pi(\chi_1, \chi_2)$, and $\pi(\chi_1, \chi_2)$ is irreducible. Its
+character is symmetric in $\chi_1$ and $\chi_2$, so $\pi(\chi_1, \chi_2) \cong \pi(\chi_2, \chi_1)$
+by <Ref id="01ZC" />, part 2.
+
+For part 3, the projection formula (<Ref id="01ZQ" />, part 3) gives
+$\operatorname{Ind}_B^G(\mathbf{1}_B \otimes \operatorname{Res}_B\chi) \cong \mathbb{C}[\mathbb{P}^1] \otimes \chi$,
+and $\operatorname{Res}_B(\chi \circ \det) = \chi \otimes \chi$. Part 1 finishes the proof.
+</Proof>
+
+## Cuspidal representations
+
+Every representation found so far has a nonzero vector fixed by $U$. In $\pi(\chi_1, \chi_2)$, the
+identity map corresponds under Frobenius reciprocity (<Ref id="01ZO" />, part 1) to a nonzero $B$-map from
+$\chi_1 \otimes \chi_2$ to $\operatorname{Res}_B\pi(\chi_1, \chi_2)$. Its image is a line on which $B$ acts
+by $\chi_1 \otimes \chi_2$, which is trivial on $U$, so $U$ fixes it. In $\operatorname{St}$ the function
+$\delta_\infty - q^{-1}\cdot 1_{\mathbb{F}_q}$, where $\delta_\infty$ is the indicator function of $\infty$ and
+$1_{\mathbb{F}_q}$ that of the other $q$ lines, has augmentation $0$ and is fixed by $U$, which fixes $\infty$
+and permutes the other lines. Twisting by $\chi \circ \det$ changes nothing on $U$, where $\det = 1$.
+The remaining representations are built from the nonsplit torus. Let
+$\theta \colon \mathbb{F}_{q^2}^\times \to \mathbb{C}^\times$ be a character, and write $\theta^q$ for
+$\alpha \mapsto \theta(\alpha)^q = \theta(\alpha^q)$. The condition $\theta \ne \theta^q$ says that
+$\theta$ does not factor through the norm $\alpha \mapsto \alpha^{q + 1}$; when it fails, $\theta$ is
+of the form $\chi(\alpha^{q + 1})$ and contributes nothing new. Let $\theta_0$ be the restriction of
+$\theta$ to $\mathbb{F}_q^\times$, viewed as a character of $Z$, and fix a nontrivial character
+$\psi \colon \mathbb{F}_q \to \mathbb{C}^\times$ of the additive group. Since $Z$ is central and
+$ZU \cong Z \times U$, the rule $z\,u(x) \mapsto \theta_0(z)\psi(x)$ is a character $\theta_0\psi$ of
+$ZU$.
+
+We induce from the two abelian subgroups $C$ and $ZU$ not used so far. A character induced from $C$ vanishes
+on the elements not conjugate into $C$, which are those of the second and third kinds; a character induced
+from $ZU$ vanishes on those of the third and fourth kinds. For $\theta \ne \theta^q$ the difference of the
+two turns out to be an irreducible character, with value $0$ on the split elements.
+
+<Theorem id="0X44" name="A virtual character from the nonsplit torus" label="Lemma">
+Let $\theta \colon \mathbb{F}_{q^2}^\times \to \mathbb{C}^\times$ be a character, viewed as a character
+of $C$ through $M$, and let $\chi_\theta$ be the class function on $G$ with values
+$$
+\chi_\theta(z) = (q - 1)\theta(z), \quad \chi_\theta(z\,u(1)) = -\theta(z), \quad
+\chi_\theta(\operatorname{diag}(a, b)) = 0, \quad \chi_\theta(M(\alpha)) = -\theta(\alpha) - \theta(\alpha)^q
+$$
+on the four kinds of element of <Ref id="0X40" />. Then
+$$
+\chi_\theta = \operatorname{Ind}_{ZU}^G(\theta_0\psi) - \operatorname{Ind}_C^G\theta
+$$
+as class functions. In particular $\chi_\theta$ is a difference of two characters of $G$.
+</Theorem>
+
+<Proof>
+We evaluate both induced characters with <Ref id="01ZR" />.
+
+The group $C$ consists of scalars and elliptic elements, so $\operatorname{Ind}_C^G\theta$ vanishes on
+the second and third kinds. At a scalar $z$ every $x \in G$ conjugates $z$ into $C$, giving
+$\#G\,\theta(z)/\#C = q(q - 1)\theta(z)$. At an elliptic $M(\alpha)$, the elements of $C$ conjugate to it
+are those with the same characteristic polynomial, namely $M(\alpha)$ and $M(\alpha^q)$. The $x$ with
+$x^{-1}M(\alpha)x = M(\alpha)$ form the centraliser $C$, and those with $x^{-1}M(\alpha)x = M(\alpha^q)$
+form a coset of $C$, nonempty by <Ref id="0X40" />. So the value is $\theta(\alpha) + \theta(\alpha^q)$.
+
+The elements of $ZU$ are the scalars and the elements $z\,u(y)$ with $y \ne 0$, which have a single
+eigenvalue; so $\operatorname{Ind}_{ZU}^G(\theta_0\psi)$ vanishes on the third and fourth kinds. At a
+scalar it is $\#G\,\theta(z)/\#(ZU) = (q^2 - 1)\theta(z)$. At $z\,u(1)$, a conjugate $x^{-1}u(1)x$ lies
+in $U$ exactly when it fixes $\infty$, that is when $u(1)$ fixes $x\infty$, and since $\infty$ is the only
+line fixed by $u(1)$ this means $x \in B$. For $x = u(c)\operatorname{diag}(a, d) \in B$ the formula
+<Ref id="01CY" /> gives $x^{-1}u(1)x = u(d/a)$. Hence the value is
+$$
+\frac{\theta(z)}{q(q - 1)}\sum_{c \in \mathbb{F}_q}\ \sum_{a, d \in \mathbb{F}_q^\times}\psi(d/a)
+= \frac{\theta(z)}{q - 1}(q - 1)\sum_{t \in \mathbb{F}_q^\times}\psi(t) = -\theta(z),
+$$
+because $\sum_{t \in \mathbb{F}_q}\psi(t) = 0$ for the nontrivial $\psi$. Subtracting gives the four
+values of $\chi_\theta$, since $(q^2 - 1) - q(q - 1) = q - 1$.
+</Proof>
+
+<Theorem id="0X45" name="The cuspidal representations" label="Theorem">
+Let $\theta \colon \mathbb{F}_{q^2}^\times \to \mathbb{C}^\times$ be a character with $\theta \ne \theta^q$.
+
+1. $\chi_\theta$ is the character of an irreducible representation $\pi_\theta$ of $G$ over
+   $\mathbb{C}$, of dimension $q - 1$.
+2. $\langle \chi_\theta, \operatorname{Ind}_C^G\theta\rangle = 0$, so $\pi_\theta$ occurs exactly once in
+   $\operatorname{Ind}_{ZU}^G(\theta_0\psi)$.
+3. The element
+   $$
+   e_\theta = \frac{q - 1}{\#G}\sum_{g \in G}\chi_\theta(g^{-1})\,g \in \mathbb{C}[G]
+   $$
+   acts on $\operatorname{Ind}_{ZU}^G(\theta_0\psi)$ as a projection onto a subrepresentation isomorphic to
+   $\pi_\theta$.
+</Theorem>
+
+<Proof>
+First we compute $\langle \chi_\theta, \chi_\theta\rangle$. Put $\nu = \theta^{q - 1}$, a character of
+$\mathbb{F}_{q^2}^\times$ which is nontrivial because $\theta \ne \theta^q$, and trivial on
+$\mathbb{F}_q^\times$ because $z^{q - 1} = 1$ there. For $\alpha \notin \mathbb{F}_q$,
+$$
+\lvert\theta(\alpha) + \theta(\alpha)^q\rvert^2 = 2 + \nu(\alpha) + \nu(\alpha)^{-1}.
+$$
+Each elliptic class $\lbrace M(\alpha), M(\alpha^q)\rbrace$ corresponds to two values of $\alpha$, so the sum
+of this quantity over the elliptic classes is half its sum over the $q^2 - q$ elements
+$\alpha \notin \mathbb{F}_q$. As $\nu$ is nontrivial, $\sum_{\alpha \in \mathbb{F}_{q^2}^\times}\nu(\alpha) = 0$,
+and as it is trivial on $\mathbb{F}_q^\times$, the sum over $\alpha \notin \mathbb{F}_q$ is $-(q - 1)$; the
+same holds for $\nu^{-1}$. So the sum over elliptic classes is $\frac12(2(q^2 - q) - 2(q - 1)) = (q - 1)^2$,
+and
+$$
+\#G\,\langle\chi_\theta, \chi_\theta\rangle = (q - 1)(q - 1)^2 + (q - 1)(q^2 - 1) + q(q - 1)(q - 1)^2
+= (q - 1)^2(q^2 + q) = \#G .
+$$
+By <Ref id="0X44" />, $\chi_\theta = \chi_V - \chi_W$ for representations $V$ and $W$. Writing both as sums
+of irreducible characters (<Ref id="01ZC" />), $\chi_\theta = \sum_i n_i\chi_i$ with integers $n_i$ and
+distinct irreducible characters $\chi_i$. Orthonormality gives $\sum_i n_i^2 = 1$, so
+$\chi_\theta = \pm\chi_i$ for one $i$. Since $\chi_\theta(1) = q - 1 \gt 0$, the sign is $+$. This proves
+part 1.
+
+For part 2 we use Frobenius reciprocity (<Ref id="01ZS" />, part 2):
+$\langle \chi_\theta, \operatorname{Ind}_C^G\theta\rangle = \langle \operatorname{Res}_C\chi_\theta, \theta\rangle_C$.
+On the $q - 1$ scalars $\operatorname{Res}_C\chi_\theta\cdot\bar\theta$ equals $q - 1$, and at an elliptic
+$\alpha$ it equals $-(1 + \nu(\alpha))$. So
+$$
+(q^2 - 1)\langle \operatorname{Res}_C\chi_\theta, \theta\rangle_C = (q - 1)^2 - (q^2 - q) - \sum_{\alpha \notin \mathbb{F}_q}\nu(\alpha)
+= (q - 1)^2 - q(q - 1) + (q - 1) = 0 .
+$$
+Hence the multiplicity of $\pi_\theta$ in $\operatorname{Ind}_{ZU}^G(\theta_0\psi)$, which is
+$\langle \chi_\theta + \chi_W, \chi_\theta\rangle$ (<Ref id="01ZC" />, part 1), is $1 + 0 = 1$.
+
+For part 3, $\chi_\theta(g^{-1}) = \overline{\chi_\theta(g)}$ (<Ref id="01Z9" />, part 2), so by
+<Ref id="01ZH" /> the element $\sum_g\chi_\theta(g^{-1})g$ acts on an irreducible representation $W'$ of
+dimension $d$ as the scalar $\frac{\#G}{d}\langle \chi_{W'}, \chi_\theta\rangle$. With
+<Ref id="01ZB" /> this scalar is $\#G/(q - 1)$ if $W' \cong \pi_\theta$ and $0$ otherwise. So $e_\theta$
+acts as the identity on every subrepresentation isomorphic to $\pi_\theta$ and as $0$ on every other
+irreducible subrepresentation. Decomposing $\operatorname{Ind}_{ZU}^G(\theta_0\psi)$ into irreducibles
+(<Ref id="01Z2" />), $e_\theta$ is the projection onto the $\pi_\theta$-isotypic component, which is a
+single copy of $\pi_\theta$ by part 2.
+</Proof>
+
+The values of $\chi_\theta$ only involve $\theta$ through the pair $\lbrace \theta, \theta^q\rbrace$, so
+$\pi_\theta \cong \pi_{\theta^q}$. The converse uses only the values on elliptic elements, and it is
+worth isolating, because the same argument identifies $\theta$ in applications.
+
+<Theorem id="0X46" name="Elliptic values determine the pair" label="Lemma">
+Let $K$ be a field of characteristic $0$ containing a primitive $(q^2 - 1)$-th root of unity, and let
+$\theta, \theta' \colon \mathbb{F}_{q^2}^\times \to K^\times$ be characters with $\theta' \ne \theta'^q$. If
+$$
+\theta(\alpha) + \theta(\alpha)^q = \theta'(\alpha) + \theta'(\alpha)^q \quad\text{for every } \alpha \in \mathbb{F}_{q^2}^\times \setminus \mathbb{F}_q^\times,
+$$
+then $\theta \ne \theta^q$ and $\theta \in \lbrace \theta', \theta'^q\rbrace$.
+</Theorem>
+
+<Proof>
+The idea is that a combination of four characters that vanishes off $\mathbb{F}_q^\times$ is unchanged by
+multiplication with a character trivial on $\mathbb{F}_q^\times$, and there is no room among four
+characters for such a symmetry. The group $\mathbb{F}_{q^2}^\times/\mathbb{F}_q^\times$ is cyclic of
+order $q + 1$, as a quotient of the cyclic group $\mathbb{F}_{q^2}^\times$, so there is a character
+$\nu$ of $\mathbb{F}_{q^2}^\times$ with values in $K$, trivial on $\mathbb{F}_q^\times$, of order
+exactly $q + 1$.
+
+Consider the formal combination $F = [\theta'] + [\theta'^q] - [\theta] - [\theta^q]$ in the free abelian
+group on the characters of $\mathbb{F}_{q^2}^\times$, and write $c_\eta \in \mathbb{Z}$ for the
+coefficient of $\eta$. The corresponding function $f = \theta' + \theta'^q - \theta - \theta^q$ vanishes
+off $\mathbb{F}_q^\times$ by hypothesis, and $\nu = 1$ on $\mathbb{F}_q^\times$, so $\nu f = f$. By
+Dedekind's lemma (<Ref id="01VU" />) a function determines its coefficients, so $c_{\nu\eta} = c_\eta$ for
+every $\eta$. Hence $c$ is constant on each coset $\eta\langle\nu\rangle$, which has $q + 1 \ge 3$
+elements. The positive coefficients of $F$ add up to at most $2$, whereas a coset carrying a positive
+coefficient would contribute at least $q + 1 \ge 3$ to that total. So no coset carries a positive
+coefficient, and in the same way none carries a negative one. Thus $F = 0$, that is
+$[\theta] + [\theta^q] = [\theta'] + [\theta'^q]$. The right side is the sum of two distinct basis
+elements, so $\theta \ne \theta^q$ and $\lbrace\theta, \theta^q\rbrace = \lbrace\theta', \theta'^q\rbrace$.
+</Proof>
+
+## The character table
+
+<Theorem id="0X47" name="Irreducible complex representations of GL2 over a finite field" label="Theorem">
+The following complex representations of $G$ are irreducible, and every irreducible complex representation
+of $G$ is isomorphic to exactly one of them:
+
+1. the $q - 1$ one-dimensional representations $\chi \circ \det$;
+2. the $q - 1$ twisted Steinberg representations $\operatorname{St} \otimes \chi$, of dimension $q$;
+3. the $\frac12(q - 1)(q - 2)$ principal series $\pi(\chi_1, \chi_2)$ with $\chi_1 \ne \chi_2$, one for
+   each unordered pair $\lbrace \chi_1, \chi_2\rbrace$, of dimension $q + 1$;
+4. the $\frac12(q^2 - q)$ cuspidal representations $\pi_\theta$ with $\theta \ne \theta^q$, one for each
+   pair $\lbrace\theta, \theta^q\rbrace$, of dimension $q - 1$.
+
+Here $\chi, \chi_1, \chi_2$ are characters of $\mathbb{F}_q^\times$ and $\theta$ is a character of
+$\mathbb{F}_{q^2}^\times$. Their characters on the four kinds of element of <Ref id="0X40" /> are:
+
+| | $z$ | $z\,u(1)$ | $\operatorname{diag}(a, b)$ | $M(\alpha)$ |
+| --- | --- | --- | --- | --- |
+| class size | $1$ | $q^2 - 1$ | $q(q + 1)$ | $q(q - 1)$ |
+| $\chi \circ \det$ | $\chi(z)^2$ | $\chi(z)^2$ | $\chi(ab)$ | $\chi(\alpha^{q + 1})$ |
+| $\operatorname{St} \otimes \chi$ | $q\chi(z)^2$ | $0$ | $\chi(ab)$ | $-\chi(\alpha^{q + 1})$ |
+| $\pi(\chi_1, \chi_2)$ | $(q + 1)\chi_1(z)\chi_2(z)$ | $\chi_1(z)\chi_2(z)$ | $\chi_1(a)\chi_2(b) + \chi_1(b)\chi_2(a)$ | $0$ |
+| $\pi_\theta$ | $(q - 1)\theta(z)$ | $-\theta(z)$ | $0$ | $-\theta(\alpha) - \theta(\alpha)^q$ |
+</Theorem>
+
+<Proof>
+Irreducibility was proved in <Ref id="0X43" /> and <Ref id="0X45" />, and the values come from
+<Ref id="0X42" /> (multiplied by $\chi \circ \det$, with $\det M(\alpha) = \alpha^{q + 1}$ by
+<Ref id="01D1" />) and <Ref id="0X44" />. The number of representations listed is
+$$
+(q - 1) + (q - 1) + \tfrac12(q - 1)(q - 2) + \tfrac12(q^2 - q) = q^2 - 1,
+$$
+the number of conjugacy classes (<Ref id="0X40" />). By <Ref id="01ZE" /> it therefore suffices to show
+that no two of them are isomorphic, that is, that their characters differ.
+
+Within each family: $\chi \circ \det$ determines $\chi$ because $\det$ is surjective. For $q \ge 3$ the
+value of $\operatorname{St} \otimes \chi$ at $\operatorname{diag}(a, 1)$, $a \ne 1$, is $\chi(a)$, which
+determines $\chi$; for $q = 2$ there is only $\chi = 1$. The value of $\pi(\chi_1, \chi_2)$ at
+$\operatorname{diag}(a, 1)$ with $a \ne 1$ is $\chi_1(a) + \chi_2(a)$, which is also its value $2$ at
+$a = 1$; so the character determines the function $\chi_1 + \chi_2$ on $\mathbb{F}_q^\times$, and by
+Dedekind's lemma (<Ref id="01VU" />) the pair $\lbrace\chi_1, \chi_2\rbrace$. For the cuspidal family
+this is <Ref id="0X46" /> with $K = \mathbb{C}$. Between families, the dimensions $1$, $q$, $q + 1$ and
+$q - 1$ are distinct when $q \ge 3$. When $q = 2$ the second family is the only one of dimension $2$, and
+the only one-dimensional representation of the first family is trivial, whereas $\pi_\theta$ takes the
+value $-1$ at $u(1)$.
+</Proof>
+
+For $q = 2$ the list is the trivial representation, $\operatorname{St}$ and the single cuspidal
+$\pi_\theta$, with $\theta$ either character of order $3$ of $\mathbb{F}_4^\times$. The values of
+$\pi_\theta$ are $1$ at the identity, $-1$ at the transvections and $-\omega - \omega^2 = 1$ at the
+elements of order $3$, where $\omega = \theta(\alpha)$ is a primitive cube root of unity: this is the
+sign of $S_3$, as the opening promised.
+
+## Other fields of coefficients
+
+The applications need these representations over a $p$-adic field and with lattices, not over
+$\mathbb{C}$. All of them can be written down over the cyclotomic field generated by the values of the
+characters involved, and this is enough to move everything to any field of characteristic $0$ that
+contains the same roots of unity.
+
+Throughout the rest of the page, $m = q(q^2 - 1)$, and $K$ is a field of characteristic $0$ containing a
+primitive $m$-th root of unity. Then $K$ contains all the values of characters of $\mathbb{F}_q^\times$ and
+$\mathbb{F}_{q^2}^\times$, and $q$-th roots of unity for a nontrivial $\psi \colon \mathbb{F}_q \to K^\times$.
+Over $K$ we define $\pi(\chi_1, \chi_2)$, $\operatorname{St}$ and the twists by <Ref id="0X41" />, and
+$$
+\pi_\theta = e_\theta\cdot\operatorname{Ind}_{ZU}^G(\theta_0\psi) \qquad\text{for } \theta \ne \theta^q,
+$$
+with $e_\theta$ as in <Ref id="0X45" />, its coefficients $\chi_\theta(g^{-1})$ being given by the
+formulas of <Ref id="0X44" /> with values in $K$. By "the character table" over $K$ we mean the table of
+<Ref id="0X47" /> with these $K$-valued characters.
+
+<Theorem id="0X48" name="Extension of scalars in characteristic zero" label="Lemma">
+Let $E \subseteq L$ be fields of characteristic $0$, let $H$ be a finite group and let $V, W$ be
+finite-dimensional representations of $H$ over $E$.
+
+1. $\dim_L\operatorname{Hom}_H(V_L, W_L) = \dim_E\operatorname{Hom}_H(V, W)$, and
+   $\dim_L (V_L)^{H'} = \dim_E V^{H'}$ for every subgroup $H' \le H$.
+2. If $\dim_E\operatorname{End}_H(V) = 1$, then $V_L$ is irreducible.
+3. $V_L \cong W_L$ if and only if $V \cong W$.
+</Theorem>
+
+<Proof>
+In bases of $V$ and $W$, $\operatorname{Hom}_H(V, W)$ is the space of matrices $X$ with
+$\rho_W(h)X = X\rho_V(h)$ for all $h \in H$, the solution space of a system of linear equations with
+coefficients in $E$. The rank of such a system, the largest size of a nonvanishing minor, is the same over
+$E$ and over $L$, so the solution spaces have the same dimension. The same argument applies to
+$V^{H'} = \lbrace v : hv = v \text{ for } h \in H'\rbrace$. For part 2, if $V_L$ had a nonzero proper
+subrepresentation, it would have a complement by Maschke's theorem (<Ref id="01Z2" />), and the two
+projections would be linearly independent elements of $\operatorname{End}_H(V_L)$, against part 1. For
+part 3, $V_L$ is semisimple by Maschke's theorem, so <Ref id="0922" />, part 3, gives the nontrivial
+direction.
+</Proof>
+
+<Theorem id="0X49" name="Irreducible representations over other fields" label="Theorem">
+Over $K$, the representations listed in <Ref id="0X47" /> are irreducible, they are pairwise
+non-isomorphic except for $\pi(\chi_1, \chi_2) \cong \pi(\chi_2, \chi_1)$ and $\pi_\theta \cong \pi_{\theta^q}$,
+every irreducible representation of $G$ over $K$ is isomorphic to one of them, and their characters are
+given by the character table. A representation of $G$ over $K$ is determined up to isomorphism by its
+character. The representation $\pi_\theta$ does not depend on $\psi$ up to isomorphism.
+</Theorem>
+
+<Proof>
+Let $\zeta \in \mathbb{C}$ be a primitive $m$-th root of unity and $E = \mathbb{Q}(\zeta)$. A primitive
+$m$-th root of unity $\xi \in K$ is a root of the cyclotomic polynomial $\Phi_m$ (<Ref id="01X7" />,
+part 3), which is the minimal polynomial of $\zeta$ (<Ref id="01X8" />), so there is a field embedding
+$\iota \colon E \to K$ with $\iota(\zeta) = \xi$. It maps the $m$-th roots of unity of $E$ bijectively to
+those of $K$. So every character of $\mathbb{F}_q^\times$, $\mathbb{F}_{q^2}^\times$ or $\mathbb{F}_q$
+with values in $K$ is $\iota$ composed with a unique character with values in $E \subset \mathbb{C}$.
+
+Each representation of the list is defined over $E$ by the same construction: induced representations of
+$E$-valued characters, $\operatorname{St}$ over $E$, and $\pi_\theta$ as $e_\theta$ applied to the induced
+representation over $E$, since $e_\theta \in E[G]$. Extending scalars from $E$ to $\mathbb{C}$ gives the
+complex representations of <Ref id="0X47" />; for $\pi_\theta$ this holds because the image of the
+$E$-linear map $e_\theta$ extends to the image of $e_\theta$ on the complex induced representation, which
+is $\pi_\theta$ by <Ref id="0X45" />. Extending scalars along $\iota$ gives the representations over $K$.
+Call the $E$-forms $P_1, \dots, P_h$, $h = q^2 - 1$, with dimensions $d_i$.
+
+Each $(P_i)_{\mathbb{C}}$ is irreducible, so $\operatorname{End}_G(P_i)$ has dimension $1$ by
+<Ref id="0X48" />, part 1, applied to $E \subset \mathbb{C}$ and Schur's lemma over $\mathbb{C}$
+(<Ref id="01YP" />, part 3); hence $(P_i)_K$ is irreducible by part 2. The characters are $\iota$ applied
+to those of the $P_i$, which are those of the table. Isomorphic representations have equal characters,
+so the $(P_i)_K$ are pairwise non-isomorphic, apart from the stated coincidences, which hold by
+<Ref id="0X48" />, part 3, because they hold over $\mathbb{C}$.
+
+For completeness, the regular representation satisfies
+$\mathbb{C}[G] \cong \bigoplus_i (P_i)_{\mathbb{C}}^{d_i}$ (<Ref id="01ZD" />, part 2), so
+$E[G] \cong \bigoplus_i P_i^{d_i}$ by <Ref id="0X48" />, part 3, and
+$K[G] \cong \bigoplus_i (P_i)_K^{d_i}$. An irreducible representation $W$ over $K$ is a quotient of
+$K[G]$, through $a \mapsto aw$ for any $w \ne 0$. The resulting nonzero $G$-map from
+$\bigoplus_i (P_i)_K^{d_i}$ to $W$ is nonzero on some summand $(P_i)_K$, and by Schur's lemma
+(<Ref id="01YP" />, part 1) it is an isomorphism there.
+
+A representation of $G$ over $K$ is semisimple (<Ref id="01Z2" />), and two semisimple representations
+over a field of characteristic $0$ with the same character are isomorphic (<Ref id="016W" />). The
+character of $\pi_\theta$ does not involve $\psi$, which gives the last statement.
+</Proof>
+
+So the classification and the character table hold over any such $K$, in particular over $\mathbb{C}$,
+over $\overline{\mathbb{Q}}_p$, and over a finite extension of $\mathbb{Q}_p$ containing the $m$-th roots
+of unity. Its first consequence is the next statement, for permutations of lines, which holds over $K$
+verbatim:
+$$
+K[\mathbb{P}^1] = K \cdot 1 \oplus \operatorname{St}, \qquad \operatorname{St} \text{ irreducible}. \tag{1}
+$$
+
+## Unipotent vectors and cuspidal type
+
+In the applications a representation of $G$ is not handed to us with its character. What can be seen is
+whether it has vectors fixed by $U$, how the centre acts, and traces of a few elements. The next statement
+records these invariants for every irreducible representation; the cuspidal ones are exactly those without
+$U$-fixed vectors.
+
+<Theorem id="0X4A" name="Unipotent invariants, central characters and twists" label="Proposition">
+Let $V$ be one of the irreducible representations of <Ref id="0X47" /> over $K$.
+
+1. $\dim V^U$ is $1$ for $\chi \circ \det$ and for $\operatorname{St} \otimes \chi$, it is $2$ for
+   $\pi(\chi_1, \chi_2)$, and it is $0$ for $\pi_\theta$.
+2. Every $z \in Z$ acts on $V$ as a scalar $\omega_V(z)$, and $\omega_{\pi_\theta} = \theta_0$,
+   $\omega_{\pi(\chi_1, \chi_2)} = \chi_1\chi_2$, $\omega_{\operatorname{St} \otimes \chi} = \chi^2$.
+3. For a character $\chi$ of $\mathbb{F}_q^\times$,
+   $\pi_\theta \otimes \chi \cong \pi_{\theta\cdot(\chi \circ \mathrm{N})}$, where
+   $\mathrm{N}(\alpha) = \alpha^{q + 1}$, and $\pi(\chi_1, \chi_2) \otimes \chi \cong \pi(\chi_1\chi, \chi_2\chi)$.
+</Theorem>
+
+<Proof>
+By <Ref id="0X48" />, part 1, it suffices to compute $\dim V^U$ over $\mathbb{C}$, where it equals
+$\frac1q\sum_{x \in \mathbb{F}_q}\chi_V(u(x))$ (<Ref id="01ZA" />, applied to $U$). Every $u(x)$ with
+$x \ne 0$ is conjugate to $u(1)$, so this is $\frac1q(\dim V + (q - 1)\chi_V(u(1)))$, which the table
+evaluates as $\frac1q(1 + q - 1)$, $\frac1q(q + 0)$, $\frac1q(q + 1 + q - 1)$ and
+$\frac1q(q - 1 - (q - 1))$.
+
+For part 2, $\operatorname{End}_G(V)$ is one-dimensional (<Ref id="0X48" />, part 1, as in the proof of
+<Ref id="0X49" />), and $\rho_V(z)$ lies in it because $z$ is central. So $\rho_V(z)$ is a scalar, equal
+to $\chi_V(z)/\dim V$, which the table gives.
+
+For part 3, the characters of both sides agree: for instance at $M(\alpha)$,
+$\chi(\alpha^{q + 1})(\theta(\alpha) + \theta(\alpha)^q) = (\theta\cdot\chi\circ\mathrm{N})(\alpha) + (\theta\cdot\chi\circ\mathrm{N})(\alpha)^q$
+because $\mathrm{N}(\alpha^q) = \mathrm{N}(\alpha)$, and at a scalar $z$ one uses
+$\chi(z)^2 = \chi(\mathrm{N}(z))$. The new character $\theta' = \theta\cdot\chi\circ\mathrm{N}$ still satisfies
+$\theta' \ne \theta'^q$, since $\theta'^{q - 1} = \theta^{q - 1}$. Now apply <Ref id="0X49" />.
+</Proof>
+
+Part 1 singles out the cuspidal representations as those without $U$-fixed vectors, and part 2 together
+with <Ref id="0X46" /> shows how to recognise which one. In the applications a representation arrives with
+some of these properties established and the others unknown, and the following statement is the form in
+which it is used.
+
+<Theorem id="0X4B" name="Recognising a cuspidal representation" label="Theorem" lean="CuspidalType.exists_isCuspidalOfType_of_irreducible_of_cuspidal_of_central">
+Let $V$ be a finite-dimensional representation of $G$ over $K$ with $V^U = 0$.
+
+1. Every irreducible subrepresentation of $V$ is isomorphic to $\pi_\theta$ for some $\theta$ with
+   $\theta \ne \theta^q$, and $\dim V$ is a multiple of $q - 1$. If $V$ is irreducible, its central
+   character is $\theta_0$.
+2. Let $\theta \colon \mathbb{F}_{q^2}^\times \to K^\times$ be a character. If $\dim V = q - 1$ and
+   $$
+   \operatorname{tr}(M(\alpha) \mid V) = -\theta(\alpha) - \theta(\alpha)^q \quad\text{for every } \alpha \in \mathbb{F}_{q^2}^\times \setminus \mathbb{F}_q^\times,
+   $$
+   then $\theta \ne \theta^q$ and $V \cong \pi_\theta$.
+</Theorem>
+
+<Proof>
+By Maschke's theorem $V = W_1 \oplus \dots \oplus W_r$ with irreducible $W_i$, and
+$V^U = W_1^U \oplus \dots \oplus W_r^U$, so every $W_i^U$ is $0$. By <Ref id="0X49" /> and
+<Ref id="0X4A" />, part 1, each $W_i$ is a cuspidal $\pi_{\theta_i}$, of dimension $q - 1$; the central
+character is part 2 of <Ref id="0X4A" />. Every irreducible subrepresentation is isomorphic to one of the
+$W_i$, since its projection to some $W_i$ is nonzero (<Ref id="01YP" />, part 1). This proves part 1.
+
+Under the hypotheses of part 2, part 1 gives $V \cong \pi_{\theta'}$ for one $\theta'$ with
+$\theta' \ne \theta'^q$. Comparing traces at elliptic elements with the table gives
+$\theta'(\alpha) + \theta'(\alpha)^q = \theta(\alpha) + \theta(\alpha)^q$ for all
+$\alpha \notin \mathbb{F}_q$, and <Ref id="0X46" /> gives $\theta \ne \theta^q$ and
+$\theta \in \lbrace\theta', \theta'^q\rbrace$, so $V \cong \pi_\theta$.
+</Proof>
+
+A representation satisfying the hypotheses of part 2 is called *cuspidal of type $\theta$*. When $\theta$ is
+trivial on $\mathbb{F}_q^\times$, so that the central character is trivial, the condition can also be read in
+terms of characteristic polynomials: the characters of $\pi_\theta \oplus \theta \oplus \theta^q$ and of
+$K[\mathbb{P}^1]$ restricted to $C$ then agree (both are $q + 1$ on scalars and $0$ on elliptic elements), so
+the eigenvalues of $M(\alpha)$ on $V$ together with $\theta(\alpha)$ and $\theta(\alpha)^q$ are the
+eigenvalues of $M(\alpha)$ on $K[\mathbb{P}^1]$. This is the form in which the condition appears in the Lean
+formalisation of the proof, which imposes trivial central character. Without that assumption the two readings differ, since on a scalar $z$ the
+first gives $(q + 1)\theta(z)$ and the second $q + 1$.
+
+## Restriction to the special linear group
+
+The group that acts on modular forms of full level $q$ is often only $S = \operatorname{SL}_2(\mathbb{F}_q)$,
+so we need to know how the representations above restrict to it. Let $C^1 \subset \mathbb{F}_{q^2}^\times$
+be the subgroup of elements of norm $\alpha^{q + 1} = 1$, cyclic of order $q + 1$; then $M(C^1) = C \cap S$.
+Since the image of $\alpha \mapsto \alpha^{q - 1}$ is the subgroup of order $q + 1$, which is $C^1$, the
+condition $\theta \ne \theta^q$ says exactly that $\theta$ is nontrivial on $C^1$.
+
+<Theorem id="0X4C" name="Irreducible pieces of the restriction to SL2 with unipotent vectors" label="Lemma">
+Let $V$ be an irreducible representation of $G$ over $K$ with $V^U \ne 0$. Then every irreducible
+subrepresentation $W$ of $\operatorname{Res}_S V$ has $W^U \ne 0$.
+</Theorem>
+
+<Proof>
+Decompose $\operatorname{Res}_S V = W_1 \oplus \dots \oplus W_r$ into irreducibles. Then
+$V^U = \bigoplus_i W_i^U$, so some $W_i$, say $W_1$, has $W_1^U \ne 0$. By Clifford's theorem
+(<Ref id="01ZY" />, part 1) every irreducible $S$-subrepresentation $W$ of $V$ is isomorphic to the
+conjugate $W_1^g$ for some $g \in G$, and by <Ref id="01ZU" /> $W_1^g$ is isomorphic to the
+$S$-subrepresentation $gW_1$. Write $g = s\,t$ with $s \in S$ and $t = \operatorname{diag}(\det g, 1)$.
+Since $S$ is normal, $tW_1$ is $S$-stable, so $gW_1 = s(tW_1) = tW_1$. The element $t$ normalises $U$
+(<Ref id="01CY" />), so $(tW_1)^U = t\bigl(W_1^{t^{-1}Ut}\bigr) = t\bigl(W_1^U\bigr) \ne 0$. Isomorphic
+representations of $S$ have fixed spaces of the same dimension, so $W^U \ne 0$.
+</Proof>
+
+<Theorem id="0X4D" name="Cuspidal representations restricted to SL2" label="Theorem">
+Let $q$ be odd and $\theta \colon \mathbb{F}_{q^2}^\times \to K^\times$ a character with $\theta \ne \theta^q$.
+
+1. If $\theta|_{C^1}$ does not have order $2$, then $\operatorname{Res}_S\pi_\theta$ is irreducible. If
+   $\theta|_{C^1}$ has order $2$, then over an algebraic closure $\overline{K}$ of $K$ the representation
+   $\overline{K} \otimes_K \operatorname{Res}_S\pi_\theta$ is the direct sum of two non-isomorphic irreducible
+   representations of dimension $\frac12(q - 1)$.
+2. If $\theta$ has odd order, then $\operatorname{Res}_S\pi_\theta$ is irreducible.
+3. Every irreducible representation $W$ of $S$ over $K$ with $W^U = 0$ is isomorphic to a
+   subrepresentation of $\operatorname{Res}_S\pi_\theta$ for some $\theta$ with $\theta \ne \theta^q$.
+</Theorem>
+
+<Proof>
+For part 1 we compute over $\mathbb{C}$; this suffices by <Ref id="0X48" /> with $H = S$, because
+$\pi_\theta$ is defined over $E$. Since $\det$ is constant on conjugacy classes, the $G$-classes of
+<Ref id="0X40" /> contained in $S$ are: the two scalars $\pm 1$; the classes of $\pm u(1)$; the
+$\frac12(q - 3)$ classes of $\operatorname{diag}(a, a^{-1})$ with $a \ne \pm 1$; and the $\frac12(q - 1)$
+elliptic classes of $M(\alpha)$ with $\alpha \in C^1 \setminus \lbrace\pm 1\rbrace$. On these $\chi_\theta$
+takes the values $(q - 1)\theta(\pm 1)$, $-\theta(\pm 1)$, $0$ and $-(\theta(\alpha) + \theta(\alpha)^{-1})$,
+because $\alpha^q = \alpha^{-1}$ on $C^1$; and $\theta(\pm 1) = \pm 1$. Put $\delta = 1$ if $\theta^2$ is
+trivial on $C^1$ and $\delta = 0$ otherwise. Then
+$\sum_{\alpha \in C^1}\lvert\theta(\alpha) + \theta(\alpha)^{-1}\rvert^2 = \sum_{\alpha \in C^1}(2 + \theta^2(\alpha) + \theta^{-2}(\alpha)) = 2(q + 1)(1 + \delta)$,
+and the two terms $\alpha = \pm 1$ contribute $4$ each. Halving to pass to classes,
+$$
+\#S\,\langle \operatorname{Res}_S\chi_\theta, \operatorname{Res}_S\chi_\theta\rangle_S
+= 2(q - 1)^2 + 2(q^2 - 1) + q(q - 1)\bigl((q + 1)(1 + \delta) - 4\bigr) = (1 + \delta)\,q(q^2 - 1).
+$$
+As $\#S = q(q^2 - 1)$ (<Ref id="01CU" />), the inner product is $1 + \delta$. Since $\theta$ is nontrivial on
+$C^1$, $\delta = 1$ exactly when $\theta|_{C^1}$ has order $2$. By <Ref id="01ZB" /> and <Ref id="0X48" />,
+part 1, $\operatorname{End}_S(\operatorname{Res}_S\pi_\theta)$ has dimension $1 + \delta$ over $K$ and over
+$\overline{K}$. If $\delta = 0$, the restriction is irreducible by <Ref id="0X48" />, part 2. If $\delta = 1$,
+write the semisimple representation $\overline{K} \otimes_K \operatorname{Res}_S\pi_\theta$ as
+$W_1^{m_1} \oplus \dots \oplus W_r^{m_r}$ with pairwise non-isomorphic irreducible $W_i$. Over the algebraically
+closed field $\overline{K}$ each $\operatorname{End}_S(W_i)$ is $\overline{K}$ and
+$\operatorname{Hom}_S(W_i, W_j) = 0$ for $i \ne j$ (<Ref id="01YP" />), so the endomorphism algebra has dimension
+$m_1^2 + \dots + m_r^2 = 2$. Hence there are two non-isomorphic summands, each with multiplicity $1$, and by
+Clifford's theorem (<Ref id="01ZY" />, part 2, applied to $\overline{K} \otimes_K \pi_\theta$, irreducible by
+<Ref id="0X48" />, part 2) they have the same dimension, which is therefore $\frac12(q - 1)$.
+
+For part 2, the order of $\theta|_{C^1}$ divides the order of $\theta$, which is odd. For part 3, the
+induced representation $\operatorname{Ind}_S^G W$ is nonzero, so it has an irreducible subrepresentation
+$V$. Frobenius reciprocity (<Ref id="01ZO" />, part 2) turns the inclusion into a nonzero $S$-map
+$\operatorname{Res}_S V \to W$, which is surjective since $W$ is irreducible; by Maschke's theorem $W$ is
+then isomorphic to a subrepresentation of $\operatorname{Res}_S V$. If $V^U \ne 0$ this contradicts
+<Ref id="0X4C" />, so $V^U = 0$ and $V \cong \pi_\theta$ by <Ref id="0X4B" />.
+</Proof>
+
+## Reduction modulo p
+
+From now on $p$ is a prime different from $q$. In this section $K$ is a finite extension of
+$\mathbb{Q}_p$ containing a primitive $m$-th root of unity, with ring of integers $\mathcal{O}$,
+uniformiser $\lambda$ and residue field $\mathbb{F}$. We use the language of lattices of <Ref id="08WA" />.
+Every finite-dimensional representation of $G$ over $K$ has a $G$-stable lattice (<Ref id="08WB" />; a finite
+group is compact), and the reductions $\Lambda/\lambda\Lambda$ of two stable lattices in the same
+representation have the same composition factors (<Ref id="08WF" />). We first describe the permutation
+module of the lines in characteristic $p$, and then compute reductions.
+
+### The permutation module in characteristic p
+
+Over a field $k$ of characteristic $p$ we keep the notation $k[\mathbb{P}^1]$, the augmentation and the
+constants, and we write $\overline{\operatorname{St}}$ for the augmentation kernel. Its dimension is $q$.
+The decisive question is whether the constant $1$, whose augmentation is $q + 1$, lies in it.
+
+The analysis rests on the eigenvectors of $U$ in $k[\mathbb{P}^1]$. Assume for the moment that $k$ contains a
+primitive $q$-th root of unity; this exists in an extension of $k$ because $X^q - 1$ is separable when
+$p \ne q$. Then the additive characters $\psi \colon \mathbb{F}_q \to k^\times$ are $q$ in number, and for
+each $\psi$ let $f_\psi \in k[\mathbb{P}^1]$ be the function with $f_\psi(z) = \psi(-z)$ for
+$z \in \mathbb{F}_q$ and $f_\psi(\infty) = 0$. Since $u(b)$ acts on lines by $z \mapsto z + b$ and fixes
+$\infty$,
+$$
+(u(b)f_\psi)(z) = \psi(b - z) = \psi(b)f_\psi(z), \qquad u(b)\delta_\infty = \delta_\infty ,
+$$
+where $\delta_\infty$ is, as before, the indicator function of $\infty$. By Dedekind's lemma (<Ref id="01VU" />) the
+$q$ functions $f_\psi$ restricted to $\mathbb{F}_q$ are linearly independent, so $\delta_\infty$ and the
+$f_\psi$ form a basis of $k[\mathbb{P}^1]$ consisting of $U$-eigenvectors. The element
+$\operatorname{diag}(a, 1)$ acts on lines by $z \mapsto az$, so it sends $f_\psi$ to $f_{\psi'}$ with
+$\psi'(x) = \psi(x/a)$. As $a$ runs through $\mathbb{F}_q^\times$, this moves a nontrivial $\psi$ to every
+nontrivial character. Finally, the augmentation of $f_\psi$ is $\sum_z\psi(-z) = 0$ for $\psi \ne 1$.
+
+<Theorem id="0X4E" name="The permutation module of the lines in characteristic p" label="Theorem" lean="CuspidalType.exists_surjective_steinberg_toSubmodule_eq_zero_iff_smul_constFun_of_charpoly_ind_eq_X_sub_one_sq_mul">
+Let $k$ be a field of characteristic $p \ne q$.
+
+1. If $p \nmid q + 1$, then $k[\mathbb{P}^1] = k\cdot 1 \oplus \overline{\operatorname{St}}$ and
+   $\overline{\operatorname{St}}$ is absolutely irreducible.
+2. If $p \mid q + 1$, then $k \cdot 1 \subset \overline{\operatorname{St}}$, the quotient
+   $$
+   X_0 = \overline{\operatorname{St}}/k\cdot 1
+   $$
+   is an absolutely irreducible representation of dimension $q - 1$, and the only subrepresentations of
+   $k[\mathbb{P}^1]$ are
+   $$
+   0 \subset k\cdot 1 \subset \overline{\operatorname{St}} \subset k[\mathbb{P}^1].
+   $$
+   So $k[\mathbb{P}^1]$ is uniserial with composition factors $\mathbf{1}$, $X_0$, $\mathbf{1}$, from the
+   bottom, and there are exact sequences of representations
+   $0 \to k \to \overline{\operatorname{St}} \to X_0 \to 0$ and
+   $0 \to \overline{\operatorname{St}} \to k[\mathbb{P}^1] \to k \to 0$.
+</Theorem>
+
+<Proof>
+Suppose first that $k$ contains a primitive $q$-th root of unity, so that the basis of $U$-eigenvectors
+$\delta_\infty$, $f_\psi$ described before the statement exists, and let $Y \subseteq k[\mathbb{P}^1]$ be
+a nonzero subrepresentation. Because $q$ is invertible in $k$, the elements
+$e_\psi = \frac1q\sum_b\psi(b)^{-1}u(b)$ of $k[U]$ map $Y$ into itself, act on the basis above as the
+projections onto the $\psi$-eigenspaces, and add up to the identity (by the orthogonality of the
+$\psi$, which follows from $\sum_b\psi(b) = 0$ for $\psi \ne 1$). So $Y$ is the sum of its intersections with
+the eigenspaces: the lines $k f_\psi$ for $\psi \ne 1$, and the plane spanned by $\delta_\infty$ and $f_1$,
+which consists of the functions constant on $\mathbb{F}_q$.
+
+*Case A: $f_\psi \in Y$ for some $\psi \ne 1$.* By the action of $\operatorname{diag}(a, 1)$, all $f_\psi$
+with $\psi \ne 1$ lie in $Y$. They are $q - 1$ independent functions that vanish at $\infty$ and have
+augmentation $0$, so they span the space of all such functions. In particular $\delta_0 - \delta_1 \in Y$.
+Since $G$ acts transitively on ordered pairs of distinct lines (<Ref id="01CX" />, part 3), $Y$ contains
+$\delta_L - \delta_{L'}$ for all lines $L \ne L'$, and these span $\overline{\operatorname{St}}$. So
+$\overline{\operatorname{St}} \subseteq Y$.
+
+*Case B: $Y$ contains no $f_\psi$ with $\psi \ne 1$.* Then every element of $Y$ is constant on $\mathbb{F}_q$.
+The element $w = \begin{pmatrix} 0 & 1 \\ 1 & 0\end{pmatrix}$ exchanges $0$ and $\infty$, so every element of
+$Y = wY$ is also constant on $w(\mathbb{F}_q) = \mathbb{P}^1(\mathbb{F}_q) \setminus \lbrace 0\rbrace$. These two
+sets cover $\mathbb{P}^1(\mathbb{F}_q)$ and share the point $1$, so every element of $Y$ is constant: $Y = k\cdot 1$.
+
+So every nonzero subrepresentation is $k \cdot 1$ or contains $\overline{\operatorname{St}}$, and those
+containing the hyperplane $\overline{\operatorname{St}}$ are $\overline{\operatorname{St}}$ and
+$k[\mathbb{P}^1]$. If $p \nmid q + 1$, then $1 \notin \overline{\operatorname{St}}$, so
+$k[\mathbb{P}^1] = k\cdot 1 \oplus \overline{\operatorname{St}}$, and a nonzero subrepresentation of
+$\overline{\operatorname{St}}$ cannot be $k \cdot 1$, so it is $\overline{\operatorname{St}}$. If
+$p \mid q + 1$, then $1 \in \overline{\operatorname{St}}$, the four subrepresentations form the chain of the
+statement, and the subrepresentations of $X_0$ correspond to those between $k\cdot 1$ and
+$\overline{\operatorname{St}}$ (<Ref id="01YI" />, part 3), of which there are only the two ends. So
+$X_0$ is irreducible.
+
+For a general $k$, let $k'$ be an extension containing a primitive $q$-th root of unity. Every
+subrepresentation $Y$ of $k[\mathbb{P}^1]$ gives a subrepresentation $k' \otimes_k Y$ of $k'[\mathbb{P}^1]$,
+which is one of the four, and $Y$ is recovered as the set of $k$-valued functions in it; so $Y$ is one of the
+four over $k$. For absolute irreducibility, let $k''$ be any extension of $k$ and $k'$ an extension of $k''$
+containing a primitive $q$-th root of unity; the irreducibility of $\overline{\operatorname{St}}$ or $X_0$ over
+$k'$ implies it over $k''$, since a nonzero proper subrepresentation over $k''$ would extend to one over $k'$.
+</Proof>
+
+The prime $p$ enters only at the end of the proof, through the question whether the constants lie in
+$\overline{\operatorname{St}}$, and nothing requires $p$ to be odd. The proof also shows that $X_0$ restricted to
+$U$ is the sum of the $q - 1$ nontrivial characters of $U$, each once, so that $X_0^U = 0$, whereas
+$k[\mathbb{P}^1]^U$ is two-dimensional.
+
+### Reductions of lattices
+
+Reductions of lattices are controlled by the character on elements of order prime to $p$. An element of a
+finite group is *$p$-regular* if its order is prime to $p$.
+
+<Theorem id="0X4F" name="Reductions are determined by p-regular character values" label="Lemma">
+Let $H$ be a finite group, $V$ and $V'$ finite-dimensional representations of $H$ over $K$, and
+$\Lambda \subset V$, $\Lambda' \subset V'$ stable lattices. If $\chi_V(h) = \chi_{V'}(h)$ for every
+$p$-regular $h \in H$, then $\Lambda/\lambda\Lambda$ and $\Lambda'/\lambda\Lambda'$ have the same
+composition factors with the same multiplicities.
+</Theorem>
+
+<Proof>
+By the Brauer-Nesbitt theorem for semisimplifications (<Ref id="0921" />, part 1) it suffices to show that
+every $g \in H$ has the same characteristic polynomial on $\Lambda/\lambda\Lambda$ and on
+$\Lambda'/\lambda\Lambda'$.
+
+Let $g$ have order $p^as$ with $p \nmid s$, choose integers $x, y$ with $xp^a + ys = 1$, and put
+$g_r = g^{xp^a}$ and $g_u = g^{ys}$. Then $g = g_rg_u$, the two commute, $g_r^s = 1$ and
+$g_u^{p^a} = 1$. On $\Lambda/\lambda\Lambda$, which has characteristic $p$,
+$(g_u - 1)^{p^a} = g_u^{p^a} - 1 = 0$, so $n = g_u - 1$ is nilpotent and commutes with $g_r$. Over an
+algebraic closure of $\mathbb{F}$, on each generalised eigenspace of $g_r$, with eigenvalue $c$ say, both
+$g_r - c$ and $g_rn$ are commuting nilpotent operators, so $g - c = (g_r - c) + g_rn$ is nilpotent there. Hence
+$g$ and $g_r$ have the same characteristic polynomial on $\Lambda/\lambda\Lambda$, and likewise on
+$\Lambda'/\lambda\Lambda'$.
+
+By <Ref id="08WH" />, part 1, the characteristic polynomial of $g_r$ on $\Lambda/\lambda\Lambda$ is the
+reduction of its characteristic polynomial on $V$, and similarly for $V'$. Every element of the cyclic group
+$\langle g_r\rangle$ is $p$-regular, so $\operatorname{Res}_{\langle g_r\rangle}V$ and
+$\operatorname{Res}_{\langle g_r\rangle}V'$ have the same character; both are semisimple by Maschke's theorem,
+hence isomorphic (<Ref id="016W" />), and $g_r$ has the same characteristic polynomial on $V$ and $V'$.
+</Proof>
+
+For $V = K[\mathbb{P}^1]$ the lattice $\mathcal{O}[\mathbb{P}^1]$ of $\mathcal{O}$-valued functions reduces to
+$\mathbb{F}[\mathbb{P}^1]$, and the lattice $\Lambda_{\operatorname{St}}$ of $\mathcal{O}$-valued functions with
+augmentation $0$ in $\operatorname{St}$ reduces to $\overline{\operatorname{St}}$: the augmentation
+$\mathcal{O}[\mathbb{P}^1] \to \mathcal{O}$ is surjective, so its kernel is a direct summand, whose reduction is
+the kernel of the augmentation over $\mathbb{F}$. This is the sense in which $\overline{\operatorname{St}}$ is
+the reduction of the Steinberg representation.
+
+<Theorem id="0X4G" name="Reduction of cuspidal representations of p-power type" label="Theorem" lean="CuspidalType.IsCuspidalOfType.exists_charpoly_eq_map_and_charpoly_ind_eq_X_sub_one_sq_mul_map">
+Let $\theta \colon \mathbb{F}_{q^2}^\times \to K^\times$ be a character of $p$-power order with
+$\theta \ne \theta^q$.
+
+1. $p$ divides $q + 1$. If $p$ is odd, $\theta$ is trivial on $\mathbb{F}_q^\times$, so $\pi_\theta$ has
+   trivial central character.
+2. For every $G$-stable lattice $\Lambda \subset \pi_\theta$, the reduction $\Lambda/\lambda\Lambda$ is
+   isomorphic to $X_0$. Equivalently, $\overline{\operatorname{St}}$ has the composition factors of
+   $\Lambda/\lambda\Lambda$ together with one trivial factor.
+3. For every $g \in G$, the characteristic polynomial of $g$ on $\mathbb{F}[\mathbb{P}^1]$ is $(X - 1)^2$
+   times the reduction of the characteristic polynomial of $g$ on $\pi_\theta$.
+</Theorem>
+
+<Proof>
+For part 1, let $p^a$ be the order of $\theta$. If $p \nmid q + 1$, the $p$-part of $q^2 - 1$ divides
+$q - 1$, so $p^a \mid q - 1$ and $\theta^{q - 1} = 1$, against $\theta \ne \theta^q$. If moreover $p$ is odd,
+then $p \nmid q - 1$, since $\gcd(q - 1, q + 1)$ divides $2$; the restriction of $\theta$ to
+$\mathbb{F}_q^\times$ has order dividing both $p^a$ and $q - 1$, so it is trivial. The central character is
+$\theta_0$ by <Ref id="0X4A" />.
+
+For part 2, compare $V = \pi_\theta \oplus K$ with $V' = \operatorname{St}$ on $p$-regular elements, using the
+table. Let $h$ be $p$-regular. If $h$ is conjugate to $z$, to $z\,u(1)$ (whose order is $q$ times that of $z$) or
+to $M(\alpha)$, then $z$, respectively $\alpha$, has order prime to $p$, and a character of $p$-power order is $1$
+there. So on $p$-regular elements $\chi_{\pi_\theta}$ takes the values $q - 1$, $-1$, $0$, $-2$ on the four kinds,
+and so does $\chi_{\operatorname{St}} - 1$. Thus
+$\chi_V = \chi_{V'}$ on $p$-regular elements. By <Ref id="0X4F" />, the lattice $\Lambda \oplus \mathcal{O}$
+in $V$ and the lattice $\Lambda_{\operatorname{St}}$ in $V'$ have reductions with the same composition
+factors: those of $\Lambda/\lambda\Lambda$ plus one trivial factor, and those of
+$\overline{\operatorname{St}}$, which by part 1 and <Ref id="0X4E" /> are $\mathbf{1}$ and $X_0$. Hence
+$\Lambda/\lambda\Lambda$ has the single composition factor $X_0$, and as both have dimension $q - 1$,
+$\Lambda/\lambda\Lambda \cong X_0$.
+
+For part 3, by the proof of <Ref id="0X4F" /> applied to $\Lambda \oplus \mathcal{O} \oplus \mathcal{O}$ and
+$\mathcal{O}[\mathbb{P}^1]$ (the characters of $\pi_\theta \oplus K \oplus K$ and $K[\mathbb{P}^1]$ agree on
+$p$-regular elements, by (1)), every $g$ has the same characteristic polynomial on their reductions, and the
+characteristic polynomial on $(\Lambda/\lambda\Lambda) \oplus \mathbb{F}^2$ is $(X - 1)^2$ times the reduction
+of that on $\pi_\theta$ (<Ref id="08WH" />, part 1).
+</Proof>
+
+The condition on the order of $\theta$ cannot be dropped. For $q = 5$, $p = 3$ and $\theta$ of order $8$, an
+element $\alpha \in \mathbb{F}_{25}^\times$ of order $8$ gives a $3$-regular $M(\alpha)$ with
+$\theta(\alpha)^5 = -\theta(\alpha)$, so $\chi_{\pi_\theta}(M(\alpha)) = 0$, while
+$\chi_{\operatorname{St}}(M(\alpha)) - 1 = -2$. The characteristic polynomials of $M(\alpha)$ on the two sides
+then differ modulo $\lambda$, so the reduction of $\pi_\theta$ does not have the composition factors of $X_0$.
+
+The same comparison handles the principal series when $p \mid q - 1$.
+
+<Theorem id="0X4H" name="Reduction of principal series of p-power type" label="Proposition">
+Let $\chi_1, \chi_2 \colon \mathbb{F}_q^\times \to K^\times$ be characters of $p$-power order, equal or not.
+For every $G$-stable lattice $\Lambda$ in $\pi(\chi_1, \chi_2)$, the reduction $\Lambda/\lambda\Lambda$ has the
+same composition factors as $\mathbb{F}[\mathbb{P}^1]$: these are $\mathbf{1}$ and
+$\overline{\operatorname{St}}$ if $p \nmid q + 1$, and $\mathbf{1}$, $X_0$, $\mathbf{1}$ if $p \mid q + 1$.
+</Theorem>
+
+<Proof>
+At a $p$-regular element the values $\chi_i(z)$, $\chi_i(a)$, $\chi_i(b)$ in <Ref id="0X42" /> are values of a
+character of $p$-power order at elements of order prime to $p$, hence equal to $1$, so the character of
+$\pi(\chi_1, \chi_2)$ agrees with that of $K[\mathbb{P}^1]$ on $p$-regular elements. Apply <Ref id="0X4F" />
+with the lattice $\mathcal{O}[\mathbb{P}^1]$, and then <Ref id="0X4E" />.
+</Proof>
+
+<Ref id="0X4F" /> is a form of the theory of Brauer characters, which records the reduction of
+$\Lambda$ by the lifts to characteristic $0$ of the eigenvalues of $p$-regular elements
+(compare <Ref id="04VQ" />); we have only used the part of that theory that the applications need.
+
+## Examples
+
+**The case $q = 3$.** Here $\#G = 48$, and <Ref id="0X47" /> lists $2 + 2 + 1 + 3 = 8$ irreducible
+representations, of dimensions $1, 1, 3, 3, 4, 2, 2, 2$, with $2\cdot 1 + 2\cdot 9 + 16 + 3\cdot 4 = 48$. The
+group $\mathbb{F}_9^\times$ is cyclic of order $8$; writing $\theta_j$ for the character sending a generator
+$\gamma$ to $e^{2\pi ij/8}$, the condition $\theta_j \ne \theta_j^3$ excludes $j = 0, 4$, and the pairs
+$\lbrace j, 3j \bmod 8\rbrace$ are $\lbrace 1, 3\rbrace$, $\lbrace 2, 6\rbrace$ and $\lbrace 5, 7\rbrace$.
+Since $\mathbb{F}_3^\times = \lbrace \gamma^0, \gamma^4\rbrace$, the central character of $\pi_{\theta_j}$ sends
+$-1$ to $(-1)^j$. So exactly one cuspidal representation, $\pi_{\theta_2}$, is trivial on $Z$; it factors
+through $\operatorname{PGL}_2(\mathbb{F}_3)$. The character table agrees with the one computed by other means in
+<Ref id="00OZ" />.
+
+**The case $q = 5$ and $p = 3$.** The prime $3$ divides $q + 1 = 6$. A character $\theta$ of
+$\mathbb{F}_{25}^\times$ of order $3$ satisfies $\theta^5 = \theta^2 \ne \theta$, so <Ref id="0X4G" /> applies.
+The table gives $\pi_\theta$ the values $4$ at $1$, $-1$ at the $24$ elements conjugate to $u(1)$, $0$ on split
+non-scalar elements, and at an elliptic $M(\alpha)$ the value $-2$ when $\alpha$ is a cube in
+$\mathbb{F}_{25}^\times$ and $-\omega - \omega^2 = 1$ otherwise. The Steinberg representation has the values
+$5$, $0$, $1$, $-1$. An elliptic $M(\alpha)$ of order prime to $3$ has $\alpha$ of order dividing $8$, hence a
+cube, and there $\chi_{\pi_\theta} = -2 = \chi_{\operatorname{St}} - 1$. The theorem then identifies every
+reduction of $\pi_\theta$ with the $4$-dimensional representation $X_0$ of $G$ over $\mathbb{F}$, the
+quotient of the functions with sum zero on the six lines by the constants. By contrast, for $p = 3$ and $q = 7$
+no cuspidal $\pi_\theta$ has $p$-power type, since $3 \nmid 8$; instead the principal series $\pi(\chi, 1)$
+with $\chi$ of order $3$ reduces to the composition factors $\mathbf{1}$ and $\overline{\operatorname{St}}$ of
+$\mathbb{F}_3[\mathbb{P}^1]$.
+
+## Exercises
+
+<Exercise id="0X4I" difficulty="1" about="0X47">
+Let $q$ be odd. Show that there are exactly $\frac12(q - 1)$ cuspidal representations of
+$\operatorname{GL}_2(\mathbb{F}_q)$ with trivial central character, and find how many there are when $q = 2$.
+
+<Solution>
+
+By <Ref id="0X4A" />, part 2, $\pi_\theta$ has trivial central character exactly when $\theta$ is trivial on
+$\mathbb{F}_q^\times$. Such $\theta$ are the characters of the cyclic group
+$\mathbb{F}_{q^2}^\times/\mathbb{F}_q^\times$ of order $q + 1$, so there are $q + 1$ of them. Among them,
+$\theta = \theta^q$ means $\theta^{q - 1} = 1$; together with $\theta^{q + 1} = 1$ this says that the order of
+$\theta$ divides $\gcd(q - 1, q + 1) = 2$. The cyclic group $\mathbb{F}_{q^2}^\times/\mathbb{F}_q^\times$ of
+even order $q + 1$ has exactly two characters of order dividing $2$. So $q - 1$ characters remain, and they
+fall into pairs $\lbrace\theta, \theta^q\rbrace$ of distinct characters, giving $\frac12(q - 1)$ cuspidal
+representations by <Ref id="0X47" />. For $q = 2$ the group has order $3$ and $\gcd(1, 3) = 1$, so only
+$\theta = 1$ is excluded, and the two characters of order $3$ form one pair: there is one cuspidal
+representation with trivial central character, the sign of $S_3$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0X4J" difficulty="2" about="0X47">
+Show that the dual of $\pi_\theta$ is $\pi_{\theta^{-1}}$. Deduce that $\pi_\theta$ is isomorphic to its dual if
+and only if its central character is trivial.
+
+<Hint>
+
+Use <Ref id="01Z9" />, part 3, and <Ref id="0X46" />.
+
+</Hint>
+
+<Solution>
+
+By <Ref id="01Z9" />, parts 2 and 3, the character of the dual is $g \mapsto \chi_\theta(g^{-1})$. Every value in
+the row of $\pi_\theta$ is built from values of $\theta$, which are roots of unity, and replacing $g$ by $g^{-1}$
+replaces each $\theta(\beta)$ by $\theta(\beta)^{-1} = \theta^{-1}(\beta)$: the inverse of a scalar $z$ is
+$z^{-1}$, the inverse of $z\,u(1)$ is conjugate to $z^{-1}u(1)$, and $M(\alpha)^{-1} = M(\alpha^{-1})$. So the
+dual has the character of $\pi_{\theta^{-1}}$, where $\theta^{-1} \ne (\theta^{-1})^q$, and is isomorphic to it
+by <Ref id="0X49" />.
+
+Now $\pi_\theta \cong \pi_{\theta^{-1}}$ if and only if $\theta^{-1} \in \lbrace\theta, \theta^q\rbrace$ (<Ref id="0X47" />).
+The case $\theta^{-1} = \theta$ is impossible: then $\theta^2 = 1$, and since $q - 1$ is even for odd $q$,
+$\theta^{q - 1} = 1$, contradicting $\theta \ne \theta^q$; for $q = 2$, $\theta^2 = 1$ and $\theta^3 = 1$ give
+$\theta = 1$. The case $\theta^{-1} = \theta^q$ means $\theta^{q + 1} = 1$, that is $\theta(\mathrm{N}(\alpha)) = 1$
+for all $\alpha$. The norm $\mathrm{N}$ maps $\mathbb{F}_{q^2}^\times$ onto $\mathbb{F}_q^\times$ (<Ref id="01D1" />,
+part 2), so this says that $\theta$ is trivial on $\mathbb{F}_q^\times$, which is the triviality of the central
+character $\theta_0$ (<Ref id="0X4A" />).
+
+</Solution>
+</Exercise>
+
+<Exercise id="0X4K" difficulty="2" about="0X4E">
+Let $k$ be a field of characteristic $p$ with $p \mid q + 1$. Compute the dimensions of the spaces of
+$U$-fixed vectors in $k[\mathbb{P}^1]$, $\overline{\operatorname{St}}$ and $X_0$, and of the spaces of $B$-fixed
+vectors when moreover $p$ is odd.
+
+<Solution>
+
+A function is fixed by $U$ exactly when it is constant on the $U$-orbits $\lbrace\infty\rbrace$ and
+$\mathbb{F}_q$ on the lines, so $k[\mathbb{P}^1]^U$ is spanned by $\delta_\infty$ and the indicator function of
+$\mathbb{F}_q$, and has dimension $2$. The function $a\delta_\infty + b\cdot 1_{\mathbb{F}_q}$ has augmentation
+$a + qb = a - b$, since $q = -1$ in $k$; so $\overline{\operatorname{St}}^U$ is the line of constants, of
+dimension $1$. Because $\#U = q$ is invertible in $k$, the averaging idempotent of $U$ (<Ref id="01Z3" />) is a
+projection onto the $U$-fixed vectors that commutes with $G$-maps, so taking $U$-fixed vectors is exact. From
+$0 \to k \to \overline{\operatorname{St}} \to X_0 \to 0$ we get $\dim X_0^U = 1 - 1 = 0$.
+
+Since $B = TU$, the $B$-fixed vectors are the $T$-fixed vectors in the $U$-fixed space. The torus $T$ acts on
+$k[\mathbb{P}^1]^U$ trivially, since it fixes $\infty$ and preserves $\mathbb{F}_q$, so the $B$-fixed spaces of
+$k[\mathbb{P}^1]$ and $\overline{\operatorname{St}}$ are those just computed, and $X_0^B \subseteq X_0^U = 0$: the
+dimensions are $2$, $1$, $0$. When $p$ is odd more is true: $p \nmid q - 1$, as $\gcd(q - 1, q + 1) \mid 2$, so
+$\#B = q(q - 1)^2$ is prime to $p$, and taking $B$-invariants is exact on every representation, by the same
+averaging argument. Thus $X_0$ behaves like a cuspidal representation, although it is a constituent of the reduction of the
+permutation module.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0X4L" difficulty="2" about="0X4G">
+Let $\theta$ be as in <Ref id="0X4G" />. Show that any two $G$-stable lattices in $\pi_\theta$ are homothetic,
+and that $\pi_\theta$ remains irreducible over every extension of $K$.
+
+<Solution>
+
+Let $\Lambda$ be a stable lattice. By <Ref id="0X4G" />, $\Lambda/\lambda\Lambda \cong X_0$, which is irreducible,
+indeed absolutely irreducible (<Ref id="0X4E" />). By <Ref id="08WI" />, part 2, every stable lattice is
+$\lambda^n\Lambda$ for some $n \in \mathbb{Z}$, so any two are homothetic. By part 3 of the same proposition,
+$\pi_\theta$ is absolutely irreducible. (The second statement also follows from <Ref id="0X49" />: the
+endomorphism algebra of $\pi_\theta$ is one-dimensional.)
+
+</Solution>
+</Exercise>
+
+<Exercise id="0X4M" difficulty="3" about="0X45">
+Let $\eta \colon \mathbb{F}_q^\times \to \mathbb{C}^\times$ be a character and $\psi$ a nontrivial additive
+character. Show that $\operatorname{Ind}_{ZU}^G(\eta\psi)$ is the direct sum, each with multiplicity one, of the
+irreducible representations of $G$ of dimension greater than $1$ whose central character is $\eta$. Check the
+dimension count for $\eta = 1$ and $q$ odd.
+
+<Hint>
+
+By Frobenius reciprocity the multiplicity of $W$ is $\dim\operatorname{Hom}_{ZU}(\eta\psi, \operatorname{Res}_{ZU}W)$.
+Compute it from the table.
+
+</Hint>
+
+<Solution>
+
+Let $W$ be irreducible with character $\chi_W$, dimension $d$ and central character $\omega_W$. By Frobenius
+reciprocity (<Ref id="01ZS" />, part 2) its multiplicity is
+$$
+\langle \operatorname{Res}_{ZU}\chi_W, \eta\psi\rangle_{ZU}
+= \frac1{q(q - 1)}\sum_{z \in \mathbb{F}_q^\times}\omega_W(z)\overline{\eta(z)}\sum_{x \in \mathbb{F}_q}\chi_W(u(x))\overline{\psi(x)},
+$$
+using $\chi_W(z\,u(x)) = \omega_W(z)\chi_W(u(x))$. The sum over $z$ is $q - 1$ if $\omega_W = \eta$ and $0$
+otherwise. All $u(x)$ with $x \ne 0$ are conjugate to $u(1)$, with value $c = \chi_W(u(1))$, and
+$\sum_{x \ne 0}\overline{\psi(x)} = -1$, so the sum over $x$ is $d - c$. So the multiplicity is $(d - c)/q$
+when $\omega_W = \eta$. From the table, $d - c$ is $0$ for one-dimensional $W$, and $q$ for
+$\operatorname{St} \otimes \chi$, $\pi(\chi_1, \chi_2)$ and $\pi_\theta$ (namely $q - 0$, $(q + 1) - 1$,
+$(q - 1) + 1$). This proves the claim.
+
+For $\eta = 1$ and $q$ odd, the constituents are: $\operatorname{St} \otimes \chi$ with $\chi^2 = 1$, two of
+them; $\pi(\chi_1, \chi_1^{-1})$ with $\chi_1 \ne \chi_1^{-1}$, that is $\chi_1^2 \ne 1$, giving
+$\frac12(q - 3)$ unordered pairs; and the $\frac12(q - 1)$ cuspidal representations of the first exercise. Their
+dimensions add up to $2q + \frac12(q - 3)(q + 1) + \frac12(q - 1)^2 = q^2 - 1$, which is the index of $ZU$ in
+$G$, as it must be.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+On <Ref id="0X01" /> the group $G$ acts on the cohomology modulo $p$ of $\Gamma_0(N) \cap \Gamma(q)$,
+compatibly with the Hecke operators up to twists. When inertia at $q$ acts unipotently on the residual
+representation, the relevant Hecke eigenspace contains a nonzero $G$-stable subspace whose composition factors
+are all composition factors of principal series representations modulo $p$. That page shows, using
+<Ref id="0X4E" />, that each of these factors has a nonzero vector fixed by $U$, which leads to level $q$, with
+the single exception of the twists $X_0 \otimes \chi$ of $X_0$, which exist only when $p \mid q + 1$. On <Ref id="0X02" /> the two exact sequences
+of <Ref id="0X4E" /> carry a Hecke eigenclass with coefficients in $X_0$ to cohomology with coefficients in
+$\mathbb{F}[\mathbb{P}^1]$, which by Shapiro's lemma is the cohomology of $\Gamma_0(qM)$: the congruence
+descends from level $q^2M$ to level $qM$.
+
+The reduction theorem <Ref id="0X4G" /> explains the exception: $X_0$ is the reduction modulo $p$ of every
+cuspidal representation of $p$-power type, which is why, like a cuspidal representation, it has no nonzero
+vector fixed by $U$.

@@ -1,0 +1,539 @@
+---
+id: "00QG"
+title: "Dirichlet's theorem on primes in arithmetic progressions"
+summary: "For $\\gcd(a, m) = 1$ the primes congruent to $a$ mod $m$ have Dirichlet density $1/\\varphi(m)$; the key step is $L(1, \\chi) \\ne 0$ for every nontrivial Dirichlet character $\\chi$ mod $m$."
+kind: theorem
+area: algebraic-number-theory
+level: grad
+unit: algebraic-number-theory
+requires: ["0025"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 75
+sources:
+  - "serre-arithmetic Ch. VI"
+  - "davenport Ch. 1-4"
+lean: []
+tags: []
+---
+
+Euclid's proof that there are infinitely many primes multiplies the known primes, adds $1$, and
+looks at a prime factor of the result. A small change handles the primes $p \equiv 3 \pmod 4$: the
+number $4p_1\cdots p_k - 1$ is $\equiv 3 \pmod 4$, so it has a prime factor $\equiv 3 \pmod 4$, and that
+factor is none of the $p_i$ (<Ref id="03TY" />). For the primes $p \equiv 1 \pmod 4$ the same trick fails,
+because a product of primes $\equiv 3 \pmod 4$ can itself be $\equiv 1 \pmod 4$. Ad hoc arguments of
+this kind work for some residue classes, but they do not lead to a proof for every class.
+
+Dirichlet found an argument that does. It starts from Euler's observation that
+$\sum_p 1/p$ diverges, in the stronger form that $\sum_p p^{-s}$ grows like $\log\frac{1}{s-1}$ as $s$
+decreases to $1$. The question becomes: what share of this growth comes from the primes in a given
+class $a \bmod m$? The characters modulo $m$ split the sum over primes into pieces, one for each
+character, and the piece for a character $\chi$ is essentially the logarithm of $L(s, \chi)$
+(<Ref id="0025" />). The trivial character contributes the whole growth, and every other character
+contributes a bounded amount provided $L(1, \chi) \ne 0$. Each of the $\varphi(m)$ admissible
+classes then receives the same share, $1/\varphi(m)$.
+
+So the theorem comes down to the nonvanishing of $L(1, \chi)$ for $\chi \ne \chi_0$. For characters
+with non-real values this is quick (<Ref id="03U0" />), but for characters taking only the values
+$0$ and $\pm 1$ it is genuinely hard.
+We prove it for all $\chi$ at once by looking at the product of all the $L(s, \chi)$ modulo $m$,
+which is a Dirichlet series with nonnegative coefficients, and using a lemma of Landau on such
+series. The same strategy, with characters of Galois groups in place of Dirichlet characters, proves
+the Chebotarev density theorem later in the book (<Ref id="0021" />).
+
+## Sums over primes and Dirichlet density
+
+Throughout, $p$ runs over the primes, $m \ge 1$ is an integer, and $\chi$ runs over Dirichlet
+characters modulo $m$, with $\chi_0$ the trivial one. We use the notation of <Ref id="0025" />:
+$s = \sigma + it$, $n^{-s} = e^{-s\log n}$, and $L(s, \chi) = \sum_n \chi(n)n^{-s}$.
+
+The logarithm of an Euler product should be the sum of the logarithms of its factors, and the
+logarithm of a factor $(1 - z)^{-1}$ should be the series $\sum_k z^k/k$. We make this precise
+without choosing branches of the logarithm on large sets.
+
+<Theorem id="03TN" name="The logarithmic series" label="Lemma">
+For $\lvert z\rvert \lt 1$ let $\lambda(z) = \sum_{k \ge 1}z^k/k$. Then $\lambda$ is holomorphic on the
+unit disc, $e^{\lambda(z)} = (1 - z)^{-1}$, and
+$$
+\lvert\lambda(z) - z\rvert \le \frac{\lvert z\rvert^2}{2(1 - \lvert z\rvert)} .
+$$
+</Theorem>
+
+<Proof>
+The series has radius of convergence $1$, so $\lambda$ is holomorphic on the unit disc with
+$\lambda'(z) = \sum_{k \ge 1}z^{k-1} = (1 - z)^{-1}$ (<Ref id="01R7" />). Put
+$h(z) = (1 - z)e^{\lambda(z)}$. Then $h'(z) = -e^{\lambda(z)} + (1 - z)\lambda'(z)e^{\lambda(z)} = 0$, so
+$h$ is constant on the disc: by <Ref id="01RK" />, $h(z) - h(0)$ is the integral of $h' = 0$ along
+the segment from $0$ to $z$. As $h(0) = 1$, $e^{\lambda(z)} = (1 - z)^{-1}$. Finally
+$\lvert\lambda(z) - z\rvert \le \sum_{k \ge 2}\lvert z\rvert^k/2 = \lvert z\rvert^2/(2(1 - \lvert z\rvert))$.
+</Proof>
+
+<Theorem id="03TO" name="The logarithm of L(s, chi)">
+Let $\chi$ be a Dirichlet character modulo $m$. For $\operatorname{Re} s \gt 1$ the series
+$$
+\ell(s, \chi) = \sum_p \lambda\bigl(\chi(p)p^{-s}\bigr) = \sum_p\sum_{k \ge 1}\frac{\chi(p)^k}{k\,p^{ks}}
+$$
+converges absolutely and uniformly on $\operatorname{Re} s \ge 1 + \delta$ for every $\delta \gt 0$.
+Its sum is holomorphic on $\operatorname{Re} s \gt 1$, satisfies $e^{\ell(s, \chi)} = L(s, \chi)$, and
+$$
+\Bigl\lvert\ell(s, \chi) - \sum_p\frac{\chi(p)}{p^s}\Bigr\rvert \le 1 .
+$$
+</Theorem>
+
+<Proof>
+Put $z_p = \chi(p)p^{-s}$; then $\lvert z_p\rvert \le p^{-\sigma} \le \frac12$. By <Ref id="03TN" />,
+$\lvert\lambda(z_p) - z_p\rvert \le \lvert z_p\rvert^2 \le p^{-2}$, and so
+$\lvert\lambda(z_p)\rvert \le 2p^{-\sigma}$. On $\sigma \ge 1 + \delta$ this is at most $2p^{-1-\delta}$,
+a convergent series, so the M-test and <Ref id="01S5" /> give absolute and uniform convergence and
+holomorphy. By <Ref id="03TN" /> and $e^{u + v} = e^ue^v$,
+$\exp\bigl(\sum_{p \le x}\lambda(z_p)\bigr) = \prod_{p \le x}(1 - \chi(p)p^{-s})^{-1}$, which tends to
+$L(s, \chi)$ as $x \to \infty$ by the Euler product (<Ref id="03T9" />, part 2). The exponential is
+continuous, so $e^{\ell(s, \chi)} = L(s, \chi)$. Finally
+$\lvert\ell(s, \chi) - \sum_p z_p\rvert \le \sum_p p^{-2} \le \sum_{n \ge 2}\frac{1}{n(n - 1)} = 1$.
+</Proof>
+
+Take $m = 1$. The only character is then the trivial one, $L(s, \chi_0)$ is $\zeta(s)$, and the
+theorem says that $\sum_p p^{-s}$ differs from a logarithm of $\zeta(s)$ by at most $1$. Since
+$\zeta(s)$ has a pole at $s = 1$, this tells us how fast $\sum_p p^{-s}$ grows. Here and below,
+$s \to 1^+$ means that $s$ tends to $1$ through real values $s \gt 1$.
+
+<Theorem id="03TP" name="Euler's estimate" label="Corollary">
+As $s \to 1^+$, the difference $\sum_p p^{-s} - \log\frac{1}{s - 1}$ stays bounded. In particular
+$\sum_p p^{-s} \to \infty$, and $\sum_p 1/p$ diverges.
+</Theorem>
+
+<Proof>
+Take $m = 1$, so $L(s, \chi_0) = \zeta(s)$. For real $s \gt 1$ the terms of $\ell(s, \chi_0)$ are
+real and $\zeta(s) \gt 0$, so $e^{\ell} = \zeta(s)$ says that $\ell(s, \chi_0) = \log\zeta(s)$, the real
+logarithm. By <Ref id="03TA" />, part 2, $\zeta(s) = \frac1{s-1} + H(s)$ with $H$ holomorphic near
+$1$, so $(s - 1)\zeta(s) \to 1$ and
+$$
+\log\zeta(s) - \log\frac{1}{s - 1} = \log\bigl((s - 1)\zeta(s)\bigr) \to 0 .
+$$
+Combined with $\lvert\log\zeta(s) - \sum_p p^{-s}\rvert \le 1$ (<Ref id="03TO" />), this proves the first claim. Since
+$\log\frac{1}{s-1} \to \infty$, so does $\sum_p p^{-s}$. If $\sum_p 1/p$ converged, then
+$\sum_p p^{-s} \le \sum_p 1/p$ for $s \gt 1$ would stay bounded.
+</Proof>
+
+This suggests measuring the size of a set of primes by the share of the growth of $\sum_p p^{-s}$
+that it accounts for. For $1 \lt s \lt 2$ the number $\log\frac{1}{s-1}$ is positive.
+
+<Definition id="03TQ" name="Dirichlet density">
+A set $P$ of primes has *Dirichlet density* $\delta$ if
+$$
+\lim_{s \to 1^+}\frac{\sum_{p \in P}p^{-s}}{\log\frac{1}{s - 1}} = \delta .
+$$
+</Definition>
+
+The numerator converges for $s \gt 1$, being part of the convergent series $\sum_p p^{-s}$. By
+Euler's estimate the set of all primes has density $1$. A finite set has density $0$, because its
+sum stays bounded while the denominator tends to infinity. Consequently a set with positive
+density is infinite, and adding or removing finitely many primes does not change a density. Not
+every set of primes has a Dirichlet density, but we will not need examples.
+
+## Picking out a residue class
+
+From now on let $a$ be an integer with $\gcd(a, m) = 1$. The orthogonality relations of
+<Ref id="01C6" /> give, for every integer $n$,
+$$
+\frac{1}{\varphi(m)}\sum_\chi\bar\chi(a)\chi(n) = \begin{cases} 1 & \text{if } n \equiv a \pmod m, \\ 0 & \text{otherwise,}\end{cases}
+$$
+as worked out in <Ref id="00AD" />: for $n$ coprime to $m$ this is the last relation of
+<Ref id="01C6" />, and if $\gcd(n, m) \gt 1$ every $\chi(n)$ is $0$ while $n \not\equiv a$.
+
+<Theorem id="03TR" name="Primes in a class, analytically" label="Proposition">
+Let $\gcd(a, m) = 1$ and let $\omega(m)$ be the number of primes dividing $m$. For real $s \gt 1$,
+$$
+\sum_{p \equiv a \bmod m}\frac{1}{p^s} = \frac{1}{\varphi(m)}\sum_p\frac{1}{p^s} + \frac{1}{\varphi(m)}\sum_{\chi \ne \chi_0}\bar\chi(a)\,\ell(s, \chi) + E(s),
+\qquad \lvert E(s)\rvert \le \omega(m) + 1 .
+$$
+</Theorem>
+
+<Proof>
+Multiply the indicator formula with $n = p$ by $p^{-s}$ and sum over $p$. Exchanging the finite
+sum over $\chi$ with the absolutely convergent sum over $p$,
+$$
+\sum_{p \equiv a}\frac{1}{p^s} = \frac{1}{\varphi(m)}\sum_\chi\bar\chi(a)\sum_p\frac{\chi(p)}{p^s} .
+$$
+For $\chi = \chi_0$ the inner sum is $\sum_p p^{-s} - \sum_{p \mid m}p^{-s}$, and the subtracted sum lies
+between $0$ and $\omega(m)$. For $\chi \ne \chi_0$ it is $\ell(s, \chi) - R_\chi(s)$ with
+$\lvert R_\chi(s)\rvert \le 1$, by <Ref id="03TO" />. Collecting the error terms, and using
+$\lvert\bar\chi(a)\rvert = 1$, gives $\lvert E(s)\rvert \le (\omega(m) + \varphi(m) - 1)/\varphi(m) \le \omega(m) + 1$.
+</Proof>
+
+The first term on the right is $1/\varphi(m)$ times the sum over all primes, which is what we
+want. So everything depends on the behaviour of $\ell(s, \chi)$ as $s \to 1^+$ for
+$\chi \ne \chi_0$. If $L(1, \chi) = 0$, then $\operatorname{Re}\ell(s, \chi) = \log\lvert L(s, \chi)\rvert$
+tends to $-\infty$, and this term could swamp the main term. If $L(1, \chi) \ne 0$, the next lemma
+shows that $\ell(s, \chi)$ stays bounded, so the term does not affect the density.
+
+<Theorem id="03TS" name="Bounded logarithms" label="Lemma">
+Let $\chi \ne \chi_0$ be a character modulo $m$ with $L(1, \chi) \ne 0$. Then $\ell(s, \chi)$ has a
+finite limit as $s \to 1^+$; in particular it is bounded on $(1, 1 + r)$ for some $r \gt 0$.
+</Theorem>
+
+<Proof>
+By <Ref id="03TA" />, part 1, $L(s, \chi)$ is holomorphic on $\operatorname{Re} s \gt 0$. It is
+continuous and nonzero at $1$, so it has no zeros on a disc $D = B(1, r)$ with $0 \lt r \lt 1$. On
+$D$ the quotient $L'/L$ is holomorphic, and since $D$ is a disc it has a primitive $G$ there
+(<Ref id="01RN" />). The derivative of $L e^{-G}$ is $(L' - LG')e^{-G} = 0$, so $Le^{-G}$ is a constant
+$c$ (<Ref id="01RK" />, along segments from $1$), and $c \ne 0$. Choose $c'$ with $e^{c'} = c$ (<Ref id="01R9" />,
+part 5) and put $g = G + c'$; then $e^{g} = L$ on $D$.
+
+For real $s \in (1, 1 + r)$ both $\ell(s, \chi)$ and $g(s)$ are logarithms of $L(s, \chi)$, so
+$e^{\ell(s, \chi) - g(s)} = 1$ and $k(s) = (\ell(s, \chi) - g(s))/2\pi i$ is an integer
+(<Ref id="01R9" />, part 5). The function $k$ is continuous on the interval $(1, 1 + r)$ and takes
+integer values, so by the intermediate value theorem (applied to its real part) it is a constant
+$k$. Hence $\ell(s, \chi) = g(s) + 2\pi ik \to g(1) + 2\pi ik$ as $s \to 1^+$.
+</Proof>
+
+## Landau's lemma
+
+A power series with nonnegative coefficients has a singularity at the point where its circle of
+convergence meets the positive real axis. Landau's lemma is the analogue for Dirichlet series: if
+the coefficients are nonnegative, the series converges as far to the left as its sum stays
+holomorphic near the real axis. Without nonnegativity this fails: the series
+$\sum_n (-1)^{n-1}n^{-s}$ has a sum that extends to an entire function, but the series diverges at
+$s = 0$, whose terms do not tend to $0$.
+
+<Theorem id="03TT" name="Landau's lemma" label="Lemma">
+Let $b_n \ge 0$ $(n \ge 1)$ be real numbers and $\sigma_0$ a real number, and suppose that
+$\sum_n b_n n^{-s}$ converges for every real $s \gt \sigma_0$.
+
+1. The series converges absolutely for $\operatorname{Re} s \gt \sigma_0$, uniformly on
+   $\operatorname{Re} s \ge \sigma_0 + \eta$ for every $\eta \gt 0$. Its sum $f$ is holomorphic on
+   $\operatorname{Re} s \gt \sigma_0$, and $f^{(k)}(s) = \sum_n b_n(-\log n)^k n^{-s}$ for every $k \ge 0$.
+2. Suppose there are $\delta \gt 0$ and a holomorphic function $F$ on
+   $U = \lbrace\operatorname{Re} s \gt \sigma_0\rbrace \cup B(\sigma_0, \delta)$ with $F = f$ on
+   $\operatorname{Re} s \gt \sigma_0$. Then $\sum_n b_n n^{-s}$ converges for some real $s \lt \sigma_0$.
+</Theorem>
+
+<Proof>
+(1) For $\operatorname{Re} s \ge \sigma_0 + \eta$, $\lvert b_n n^{-s}\rvert = b_n n^{-\sigma} \le b_n n^{-(\sigma_0 + \eta)}$,
+and $\sum_n b_n n^{-(\sigma_0 + \eta)}$ converges by hypothesis. The M-test and <Ref id="01S5" />
+give the claims, since $\frac{d}{ds}n^{-s} = -\log n\cdot n^{-s}$.
+
+(2) The idea is to expand $F$ in a Taylor series about $c = \sigma_0 + 1$, whose disc of convergence
+reaches past $\sigma_0$ because $F$ is holomorphic near $\sigma_0$, and to evaluate it at a real
+point left of $\sigma_0$, where all the terms are nonnegative.
+
+Choose $\varepsilon' \gt 0$ with $2\varepsilon' + 2\varepsilon'^2 \lt \delta^2$. We claim
+$B(c, 1 + \varepsilon') \subseteq U$. Let $w = \sigma_0 + x + iy$ lie in this disc with $x \le 0$ (points with
+$x \gt 0$ lie in the half-plane). Then $(1 - x)^2 + y^2 \lt (1 + \varepsilon')^2$ and $1 - x \ge 1$,
+so $-x \lt \varepsilon'$ and $y^2 \lt (1 + \varepsilon')^2 - 1 = 2\varepsilon' + \varepsilon'^2$. Hence
+$\lvert w - \sigma_0\rvert^2 = x^2 + y^2 \lt 2\varepsilon' + 2\varepsilon'^2 \lt \delta^2$, and $w \in B(\sigma_0, \delta)$.
+
+By <Ref id="01RS" />, the Taylor series of $F$ at $c$ converges to $F$ on $B(c, 1 + \varepsilon')$, and
+$F^{(k)}(c) = f^{(k)}(c) = \sum_n b_n(-\log n)^k n^{-c}$ by (1). Fix $0 \lt \varepsilon \lt \varepsilon'$
+and put $s_1 = \sigma_0 - \varepsilon$, so that $s_1 - c = -(1 + \varepsilon)$ and $\lvert s_1 - c\rvert \lt 1 + \varepsilon'$. Then
+$$
+F(s_1) = \sum_{k \ge 0}\frac{(s_1 - c)^k}{k!}F^{(k)}(c) = \sum_{k \ge 0}\sum_{n \ge 1}\frac{\bigl((1 + \varepsilon)\log n\bigr)^k}{k!}\,b_n\,n^{-c} ,
+$$
+since $(-(1 + \varepsilon))^k(-\log n)^k = ((1 + \varepsilon)\log n)^k$. Every term of this double series
+is nonnegative, and the iterated sum converges. By the theorem on double series (<Ref id="01MI" />)
+we may sum over $k$ first:
+$$
+F(s_1) = \sum_{n \ge 1}b_n n^{-c}\sum_{k \ge 0}\frac{((1 + \varepsilon)\log n)^k}{k!} = \sum_{n \ge 1}b_n n^{-c}n^{1 + \varepsilon} = \sum_{n \ge 1}b_n n^{-s_1} ,
+$$
+and in particular this last series converges.
+</Proof>
+
+<Theorem id="03TU" name="Convergence up to the edge of holomorphy" label="Corollary">
+Let $b_n \ge 0$, let $\sigma_0 \lt \sigma_1$ be real, and suppose that $\sum_n b_n n^{-s}$ converges for
+real $s \gt \sigma_1$ and that its sum extends to a holomorphic function $F$ on
+$\operatorname{Re} s \gt \sigma_0$. Then $\sum_n b_n n^{-s}$ converges for every real $s \gt \sigma_0$.
+</Theorem>
+
+<Proof>
+Let $T$ be the set of $\rho \in [\sigma_0, \sigma_1]$ such that the series converges for every real
+$s \gt \rho$, and let $\rho_0 = \inf T$; note $\sigma_1 \in T$. Every real $s \gt \rho_0$ exceeds some
+element of $T$, so the series converges at $s$, and $\rho_0 \in T$. Suppose $\rho_0 \gt \sigma_0$. By
+<Ref id="03TT" />, part 1, the sum $f$ is holomorphic on $\operatorname{Re} s \gt \rho_0$; it agrees with
+$F$ on $\operatorname{Re} s \gt \sigma_1$, hence on the connected half-plane $\operatorname{Re} s \gt \rho_0$
+(<Ref id="01RZ" />). With $\delta = \rho_0 - \sigma_0$, $F$ is holomorphic on
+$\lbrace\operatorname{Re} s \gt \rho_0\rbrace \cup B(\rho_0, \delta)$, so part 2 (with $\rho_0$ in place of
+$\sigma_0$) gives a real $s_1 \lt \rho_0$ at which the series converges. Since
+$b_n n^{-s} \le b_n n^{-s_1}$ for real $s \ge s_1$, it then converges for all real $s \gt s_1$, so
+$\max(s_1, \sigma_0) \in T$. This number is less than $\rho_0$, a contradiction. So $\rho_0 = \sigma_0$.
+</Proof>
+
+## Nonvanishing of L(1, chi)
+
+For a prime $p \nmid m$ let $f(p)$ be the order of $p$ in $(\mathbb{Z}/m)^\times$ and
+$g(p) = \varphi(m)/f(p)$, an integer by Lagrange's theorem.
+
+<Theorem id="03TV" name="The local factor of the product" label="Lemma">
+For a prime $p \nmid m$, with $f = f(p)$ and $g = g(p)$, there is an identity of polynomials in $T$:
+$$
+\prod_\chi\bigl(1 - \chi(p)T\bigr) = \bigl(1 - T^f\bigr)^g ,
+$$
+the product running over all Dirichlet characters modulo $m$.
+</Theorem>
+
+<Proof>
+Let $H$ be the cyclic subgroup of $(\mathbb{Z}/m)^\times$ generated by $p$, of order $f$. By
+<Ref id="01C5" />, part 2, a character of $H$ is determined by its value at $p$, which can be any
+element of $\mu_f$. By <Ref id="01C7" />, each character of $H$ is the restriction of exactly $g$
+characters modulo $m$. So as $\chi$ runs over the characters modulo $m$, $\chi(p)$ runs over $\mu_f$,
+taking each value exactly $g$ times. It remains to see $\prod_{\omega \in \mu_f}(1 - \omega T) = 1 - T^f$.
+Both sides are polynomials of degree $f$ with constant term $1$. The left side vanishes at each
+$\omega^{-1}$, and these are the $f$ distinct elements of $\mu_f$ (<Ref id="01C4" />), which are
+exactly the roots of $1 - T^f$. Two polynomials of degree $f$ with the same $f$ distinct roots are
+proportional, and the constant terms fix the factor as $1$.
+</Proof>
+
+<Theorem id="03TW" name="Nonvanishing at s = 1">
+For every Dirichlet character $\chi \ne \chi_0$ modulo $m$, $L(1, \chi) \ne 0$.
+</Theorem>
+
+<Proof>
+Consider $Z_m(s) = \prod_\chi L(s, \chi)$, the product over all characters modulo $m$.
+
+**Step 1: $Z_m$ is a Dirichlet series with nonnegative coefficients.** For a prime $p \nmid m$,
+<Ref id="03TV" /> with $T = p^{-s}$, and the binomial series for each of the $g$ factors, give for
+$\operatorname{Re} s \gt 0$
+$$
+\prod_\chi\bigl(1 - \chi(p)p^{-s}\bigr)^{-1} = \bigl(1 - p^{-fs}\bigr)^{-g} = \Bigl(\sum_{j \ge 0}p^{-fjs}\Bigr)^g = \sum_{k \ge 0}c_p(k)\,p^{-ks} ,
+$$
+where $c_p(k)$ is the number of $g$-tuples $(j_1, \dots, j_g)$ of nonnegative integers with
+$f(j_1 + \cdots + j_g) = k$. These are nonnegative integers with $c_p(0) = 1$, and
+$c_p(e\varphi(m)) \ge 1$ for every $e \ge 0$, using the tuple $(eg, 0, \dots, 0)$. For $p \mid m$ every
+$\chi(p) = 0$; put $c_p(0) = 1$ and $c_p(k) = 0$ for $k \ge 1$.
+
+Let $\operatorname{Re} s \gt 1$. Each $L(s, \chi)$ is the limit of its Euler products over $p \le x$
+(<Ref id="03T9" />), and the limit of a product of finitely many sequences is the product of the
+limits, so $Z_m(s) = \lim_x P_x(s)$ with $P_x(s) = \prod_{p \le x}\sum_k c_p(k)p^{-ks}$. As in the proof of
+the Euler product, multiplying out gives $P_x(s) = \sum_{n \in S_x}b_n n^{-s}$, where $S_x$ is the set of
+integers whose prime factors are all $\le x$ and $b_n = \prod_{p^k \parallel n}c_p(k) \ge 0$. For real
+$\sigma \gt 1$ and $0 \le y = p^{-\sigma} \lt 1$ we have $(1 - y^f)^{-g} \le (1 - y)^{-g} \le (1 - y)^{-\varphi(m)}$,
+so
+$$
+\sum_{n \in S_x}b_n n^{-\sigma} = P_x(\sigma) \le \prod_{p \le x}(1 - p^{-\sigma})^{-\varphi(m)} \le \zeta(\sigma)^{\varphi(m)} .
+$$
+As every $n \le x$ lies in $S_x$, the series $\sum_n b_n n^{-\sigma}$ converges, and
+$\lvert\sum_n b_n n^{-s} - P_x(s)\rvert \le \sum_{n \gt x}b_n n^{-\sigma} \to 0$. Hence
+$Z_m(s) = \sum_n b_n n^{-s}$ for $\operatorname{Re} s \gt 1$. Moreover, if $n$ is coprime to $m$, then
+$b_{n^{\varphi(m)}} = \prod_{p^e \parallel n}c_p(e\varphi(m)) \ge 1$.
+
+**Step 2: a zero at $1$ would make $Z_m$ holomorphic.** Suppose $L(1, \chi_1) = 0$ for some
+$\chi_1 \ne \chi_0$. By <Ref id="03TA" />, every $L(s, \chi)$ with $\chi \ne \chi_0$ is holomorphic on
+$\operatorname{Re} s \gt 0$, and $L(s, \chi_0)$ is holomorphic there except for a simple pole at $1$.
+So $Z_m$ is holomorphic on $\operatorname{Re} s \gt 0$ away from $s = 1$. Near $1$, write
+$L(s, \chi_1) = (s - 1)h(s)$ with $h$ holomorphic, using the Taylor series at $1$, whose constant term
+is $0$ (<Ref id="01RS" />); and $(s - 1)L(s, \chi_0)$ extends holomorphically across $1$ because the
+pole is simple. Then
+$$
+Z_m(s) = \bigl((s - 1)L(s, \chi_0)\bigr)\cdot h(s)\cdot\prod_{\chi \ne \chi_0, \chi_1}L(s, \chi)
+$$
+is bounded near $1$, so the singularity is removable (<Ref id="01SM" />) and $Z_m$ extends to a
+holomorphic function on $\operatorname{Re} s \gt 0$.
+
+**Step 3: contradiction.** By <Ref id="03TU" /> (with
+$\sigma_1 = 1$, $\sigma_0 = 0$), $\sum_n b_n n^{-s}$ converges for every real $s \gt 0$. Take
+$s = 1/\varphi(m)$. Distinct $n$ have distinct powers $n^{\varphi(m)}$, so keeping only the terms at
+these powers, with $n = 1 + km$ $(k \ge 0)$, which are coprime to $m$,
+$$
+\sum_n b_n n^{-1/\varphi(m)} \ge \sum_{k \ge 0}b_{(1 + km)^{\varphi(m)}}\,(1 + km)^{-1} \ge \sum_{k \ge 0}\frac{1}{(k + 1)m} = \infty .
+$$
+This contradiction shows $L(1, \chi) \ne 0$ for every $\chi \ne \chi_0$.
+</Proof>
+
+The proof treats real and non-real characters in the same way. For a non-real $\chi$ there is a
+shorter argument (<Ref id="03U0" />); for a real $\chi$ a further idea is needed,
+for example Landau's lemma as here, or the class number formula for the quadratic field cut out by
+$\chi$.
+
+## Dirichlet's theorem
+
+<Theorem id="03TX" name="Dirichlet's theorem on primes in arithmetic progressions">
+Let $m \ge 1$ and let $a$ be an integer with $\gcd(a, m) = 1$. The set of primes $p \equiv a \pmod m$
+has Dirichlet density $1/\varphi(m)$. In particular there are infinitely many such primes.
+</Theorem>
+
+<Proof>
+By <Ref id="03TW" /> and <Ref id="03TS" />, for each $\chi \ne \chi_0$ the
+function $\ell(s, \chi)$ is bounded on some interval $(1, 1 + r_\chi)$. Let $r$ be the least of these
+$r_\chi$ and of $1$. By <Ref id="03TR" />,
+$$
+\sum_{p \equiv a}\frac{1}{p^s} = \frac{1}{\varphi(m)}\sum_p\frac{1}{p^s} + B(s)
+$$
+with $B$ bounded on $(1, 1 + r)$. Divide by $\log\frac{1}{s-1}$, which tends to $+\infty$. By <Ref id="03TP" />
+the first term tends to $1/\varphi(m)$ and the second to $0$. A set of positive density is
+infinite, as remarked after the definition.
+</Proof>
+
+## Examples
+
+**Modulus $4$.** Here $\varphi(4) = 2$. A prime $p \equiv 1 \pmod 4$ has $f(p) = 1$, $g(p) = 2$, and a
+prime $p \equiv 3 \pmod 4$ has $f(p) = 2$, $g(p) = 1$. So
+$$
+Z_4(s) = \zeta(s)\,(1 - 2^{-s})\,L(s, \chi_{-4}) = \prod_{p \equiv 1 \bmod 4}\frac{1}{(1 - p^{-s})^2}\prod_{p \equiv 3 \bmod 4}\frac{1}{1 - p^{-2s}} .
+$$
+Its coefficients up to $50$ are $b_1 = 1$, $b_5 = 2$, $b_9 = 1$, $b_{13} = 2$, $b_{17} = 2$, $b_{25} = 3$,
+$b_{29} = 2$, $b_{37} = 2$, $b_{41} = 2$, $b_{45} = 2$, $b_{49} = 1$, and $b_n = 0$ for all other $n \le 50$;
+for instance $b_3 = 0$ while $b_9 = 1$. The same numbers come out of the Dirichlet convolution
+$b_n = \sum_{d \mid n}\chi_0(d)\chi_{-4}(n/d)$, which is the coefficient of $n^{-s}$ in
+$L(s, \chi_0)L(s, \chi_{-4})$. For this modulus the
+nonvanishing needs no Landau: $L(1, \chi_{-4}) = \pi/4$ was computed in <Ref id="0025" />.
+
+**Counting.** Among the $78498$ primes below $10^6$, there are $39175$ with $p \equiv 1 \pmod 4$ and
+$39322$ with $p \equiv 3 \pmod 4$; by last digit, $19617$ end in $1$, $19665$ in $3$, $19621$ in $7$ and
+$19593$ in $9$. These counts are close to equal, as one would hope, but Dirichlet density
+is a statement about $\sum p^{-s}$, not about counts up to $x$. That each class contains
+asymptotically $\pi(x)/\varphi(m)$ of the primes below $x$ is the prime number theorem for arithmetic
+progressions, which needs the nonvanishing of $L(s, \chi)$ on the whole line $\operatorname{Re} s = 1$
+and is not proved in this book.
+
+**The values $L(1, \chi)$ modulo $5$.** With the characters $\chi_1, \chi_2, \chi_3$ of <Ref id="00AD" />
+($\chi_j(2) = i^j$), numerically $L(1, \chi_2) \approx 0.430409$ and
+$L(1, \chi_1) = \overline{L(1, \chi_3)} \approx 0.864806 + 0.204153i$, all nonzero as the theorem says.
+The real character $\chi_2$ is the quadratic character modulo $5$.
+
+**The coprimality hypothesis.** If $d = \gcd(a, m) \gt 1$, every $p \equiv a \pmod m$ is divisible by
+$d$, so the only candidate is $p = d$ when $d$ is prime: for example the primes $\equiv 2 \pmod 6$
+are just $\lbrace 2\rbrace$. Such a class has density $0$, and the $\varphi(m)$ classes coprime to $m$
+share the whole density $1$.
+
+## Exercises
+
+<Exercise id="03TY" difficulty="1">
+Show, in Euclid's way, that there are infinitely many primes $p \equiv 3 \pmod 4$: given such primes
+$p_1, \dots, p_k$, consider $4p_1\cdots p_k - 1$. Explain why the same idea with $4p_1\cdots p_k + 1$
+does not show that there are infinitely many primes $p \equiv 1 \pmod 4$.
+
+<Solution>
+
+Let $n = 4p_1\cdots p_k - 1$. It is odd and $n \equiv 3 \pmod 4$. If every prime factor of $n$ were
+$\equiv 1 \pmod 4$, their product $n$ would be $\equiv 1 \pmod 4$; so some prime $q \mid n$ has
+$q \equiv 3 \pmod 4$. If $q = p_i$ then $q$ divides $4p_1\cdots p_k - n = 1$, which is absurd. So $q$ is
+a new prime $\equiv 3 \pmod 4$, and the list can never be complete. For $n = 4p_1\cdots p_k + 1$ we
+know only $n \equiv 1 \pmod 4$, and a number $\equiv 1 \pmod 4$ can be a product of primes
+$\equiv 3 \pmod 4$, as $21 = 3 \cdot 7$ shows; so no prime factor $\equiv 1 \pmod 4$ is guaranteed.
+
+</Solution>
+</Exercise>
+
+<Exercise id="03TZ" difficulty="1" about="03TX">
+Let $\gcd(a, m) = 1$. Show that $\sum_{p \equiv a \bmod m}1/p$ diverges.
+
+<Solution>
+
+If the sum were a finite number $C$, then $\sum_{p \equiv a}p^{-s} \le C$ for every $s \gt 1$, so the
+quotient in the definition of Dirichlet density would tend to $0$. By <Ref id="03TX" /> it tends to
+$1/\varphi(m) \gt 0$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="03U0" difficulty="2" about="03TW">
+Let $\chi$ be a character modulo $m$ with $\chi \ne \bar\chi$. Without Landau's lemma, show that
+$L(1, \chi) \ne 0$.
+
+<Hint>
+
+For real $s \gt 1$, $Z_m(s) = \sum_n b_n n^{-s} \ge b_1 = 1$.
+
+</Hint>
+
+<Hint>
+
+Count the order of vanishing of $Z_m$ at $s = 1$ if $L(1, \chi) = 0$.
+
+</Hint>
+
+<Solution>
+
+For real $s \gt 0$ the series for $L(s, \bar\chi)$ converges (<Ref id="03TA" />) and its terms are the
+conjugates of those of $L(s, \chi)$, so $L(s, \bar\chi) = \overline{L(s, \chi)}$; by continuity this
+holds at $s = 1$. Suppose $L(1, \chi) = 0$. Then $L(1, \bar\chi) = 0$ too, and $\chi$, $\bar\chi$ are two
+different nontrivial characters. Near $1$, $L(s, \chi) = (s - 1)h_1(s)$ and
+$L(s, \bar\chi) = (s - 1)h_2(s)$ with $h_1, h_2$ holomorphic, while $(s - 1)L(s, \chi_0)$ is holomorphic.
+So
+$$
+Z_m(s) = (s - 1)\cdot\bigl((s - 1)L(s, \chi_0)\bigr)h_1(s)h_2(s)\prod_{\psi \ne \chi_0, \chi, \bar\chi}L(s, \psi) \to 0
+$$
+as $s \to 1^+$. But for real $s \gt 1$, Step 1 of the proof of <Ref id="03TW" /> gives
+$Z_m(s) = \sum_n b_n n^{-s} \ge b_1 = 1$. This contradiction shows $L(1, \chi) \ne 0$. For a real
+character $\chi = \bar\chi$ the factor $(s - 1)$ appears only once, it can cancel the pole of
+$L(s, \chi_0)$, and $Z_m(s)$ may tend to a finite positive limit: no contradiction arises, which is why
+Landau's lemma is needed.
+
+</Solution>
+</Exercise>
+
+<Exercise id="03U1" difficulty="2" about="03TV">
+Write $Z_3(s) = \sum_n b_n n^{-s}$ as in the proof of <Ref id="03TW" />, for $m = 3$. Find $f(p)$ and $g(p)$
+for $p \ne 3$, compute $b_n$ for $n \le 30$, and check that $b_{n^2} \ge 1$ for $n = 1, 2, 4, 5$.
+
+<Solution>
+
+Here $\varphi(3) = 2$. A prime $p \equiv 1 \pmod 3$ has $f = 1$, $g = 2$, and a prime $p \equiv 2 \pmod 3$
+has $f = 2$, $g = 1$. So
+$Z_3(s) = \prod_{p \equiv 1}(1 - p^{-s})^{-2}\prod_{p \equiv 2}(1 - p^{-2s})^{-1}$, and $c_p(k) = k + 1$ for
+$p \equiv 1 \pmod 3$, while for $p \equiv 2 \pmod 3$, $c_p(k) = 1$ for even $k$ and $0$ for odd $k$. The
+coefficient $b_n$ is the product of these over the prime powers exactly dividing $n$, and $0$ if
+$3 \mid n$. For $n \le 30$ the nonzero values are
+$$
+b_1 = 1,\ b_4 = 1,\ b_7 = 2,\ b_{13} = 2,\ b_{16} = 1,\ b_{19} = 2,\ b_{25} = 1,\ b_{28} = 2 .
+$$
+For example $b_{28} = c_2(2)c_7(1) = 1 \cdot 2$. The squares of $1, 2, 4, 5$ are $1, 4, 16, 25$, with
+coefficients $1, 1, 1, 1 \ge 1$. As a check, the characters modulo $3$ are $\chi_0$ and $\chi_{-3}$,
+so $Z_3 = L(s, \chi_0)L(s, \chi_{-3})$ and $b_n = \sum_{d \mid n}\chi_0(d)\chi_{-3}(n/d)$; for
+$n = 28$ the divisors $1, 2, 4, 7, 14, 28$ give $1 - 1 + 1 + 1 - 1 + 1 = 2$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="03U2" difficulty="3">
+Let $m \ge 2$. Give an elementary proof that there are infinitely many primes $p \equiv 1 \pmod m$,
+using the cyclotomic polynomial $\Phi_m$ of <Ref id="01X5" />.
+
+<Hint>
+
+Let $q$ be a prime with $q \nmid m$ and $q \mid \Phi_m(n)$ for an integer $n$. Show that $n$ has order
+exactly $m$ in $\mathbb{F}_q^\times$: otherwise $n$ is a root modulo $q$ of $\Phi_d$ for some $d \mid m$,
+$d \lt m$, and $x^m - 1$ has a repeated root in $\mathbb{F}_q$.
+
+</Hint>
+
+<Hint>
+
+Given primes $p_1, \dots, p_k \equiv 1 \pmod m$, look at $\Phi_m(tmp_1\cdots p_k)$ for a large integer $t$.
+
+</Hint>
+
+<Solution>
+
+**The key fact.** Let $q$ be a prime, $q \nmid m$, and $q \mid \Phi_m(n)$. Then $q \nmid n$, since
+$\Phi_m \mid x^m - 1$ (<Ref id="01X7" />, part 1) gives $n^m \equiv 1 \pmod q$. Let $d$ be the order of $n$ in
+$\mathbb{F}_q^\times$; then $d \mid m$. Suppose $d \lt m$. As $x^d - 1 = \prod_{e \mid d}\Phi_e(x)$, the
+residue $\bar n$ is a root of some $\Phi_e$ with $e \mid d$, and also of $\Phi_m$, with $e \ne m$. Both
+are factors in $x^m - 1 = \prod_{e' \mid m}\Phi_{e'}(x)$, so $\bar n$ is a repeated root of $x^m - 1$
+in $\mathbb{F}_q$. But the derivative $mx^{m-1}$ does not vanish at $\bar n \ne 0$, since $q \nmid m$,
+so $x^m - 1$ has no repeated roots. Hence $d = m$, and by Lagrange $m \mid q - 1$.
+
+**Infinitely many.** Let $p_1, \dots, p_k$ be primes $\equiv 1 \pmod m$ (possibly $k = 0$), and put
+$N_t = tmp_1\cdots p_k$ for integers $t \ge 1$. The constant term $\Phi_m(0)$ is $\pm 1$, because it
+divides the constant term $-1$ of $x^m - 1 = \prod_{d \mid m}\Phi_d$ and all $\Phi_d$ have integer
+coefficients. So $\Phi_m(N_t) \equiv \Phi_m(0) = \pm 1$ modulo every prime dividing $N_t$. Since
+$\Phi_m$ is monic of degree $\varphi(m) \ge 1$, $\lvert\Phi_m(N_t)\rvert \gt 1$ for large $t$; let $q$
+be a prime factor. Then $q \nmid N_t$, so $q \nmid m$ and $q \ne p_i$, and by the key fact
+$q \equiv 1 \pmod m$. So no finite list contains all primes $\equiv 1 \pmod m$.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The argument of this chapter is the model for every density theorem in the book. Over a number
+field $K$, ideal classes modulo a modulus play the role of residue classes, and the Dirichlet density
+of a set of prime ideals is defined with $N\mathfrak{p}^{-s}$ in place of $p^{-s}$ (<Ref id="03VF" />). Replacing characters of
+$(\mathbb{Z}/m)^\times$ by characters of the Galois group of a cyclotomic extension gives the Chebotarev
+density theorem for those extensions (<Ref id="00QI" />), and from there for all Galois extensions.
+
+The theorem is used directly, in the form "every admissible residue class contains infinitely many
+primes", to construct quaternion algebras over $\mathbb{Q}$ with prescribed ramification
+(<Ref id="00V1" />) and in Serre's proof of the congruence subgroup property of
+$\operatorname{SL}_2(\mathbb{Z}[1/q])$ (<Ref id="00ST" />).

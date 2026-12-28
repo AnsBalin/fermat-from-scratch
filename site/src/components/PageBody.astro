@@ -1,0 +1,20 @@
+---
+// Prints the body of a page as src/lib/page-body.mjs parsed it: strings of finished HTML, and calls
+// to the components of src/components/mdx, whose children are printed the same way.
+import { mdxComponents } from './mdx';
+import type { Part } from '../lib/page-body.mjs';
+
+interface Props {
+  parts: Part[];
+}
+
+const { parts } = Astro.props;
+const components = mdxComponents as Record<string, any>;
+for (const p of parts) if (typeof p !== 'string' && !Object.hasOwn(components, p.name)) throw new Error(`<${p.name}> is not one of the page components (src/components/mdx/index.ts)`);
+---
+
+{parts.map((part) => {
+  if (typeof part === 'string') return <Fragment set:html={part} />;
+  const Component = components[part.name];
+  return part.children.length ? <Component {...part.props}><Astro.self parts={part.children} /></Component> : <Component {...part.props} />;
+})}

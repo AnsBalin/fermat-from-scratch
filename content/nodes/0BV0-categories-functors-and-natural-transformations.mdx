@@ -1,0 +1,1184 @@
+---
+id: "0BV0"
+title: "Categories, functors and natural transformations"
+summary: "Categories, functors, natural transformations and equivalences of categories, with base change, duality, and Galois theory as an equivalence between fields and finite Galois sets."
+kind: definition
+area: foundations
+level: grad
+unit: further-commutative-algebra
+requires: ["00N2", "00OI", "00P4"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+tags: []
+sources:
+  - "weibel App. A"
+  - "vakil Ch. 1"
+lean:
+  - "CategoryTheory.Category"
+  - "CategoryTheory.Functor"
+  - "CategoryTheory.NatTrans"
+  - "CategoryTheory.Equivalence"
+  - "CategoryTheory.Functor.IsEquivalence"
+---
+
+Take the equation $y^2 = x^3 - x$. It has solutions in many rings. For a commutative ring $B$ write
+$$
+E(B) = \lbrace (x, y) \in B^2 : y^2 = x^3 - x \rbrace .
+$$
+For example $E(\mathbb{Q})$ contains $(0, 0)$ and $(1, 0)$, and $E(\mathbb{F}_5)$ contains $(2, 1)$,
+because $2^3 - 2 = 6 = 1$ in $\mathbb{F}_5$. These sets are not unrelated to each other. The equation has
+coefficients in $\mathbb{Z}$, so a ring homomorphism $\varphi \colon B \to C$ sends a solution
+$(x, y)$ in $B$ to the solution $(\varphi(x), \varphi(y))$ in $C$. With $B = \mathbb{Z}$ and
+$C = \mathbb{F}_p$ this is reduction modulo $p$; with $B = \mathbb{Z}$ and $C = \mathbb{Q}$ it is the
+inclusion of integral solutions in rational ones. If we apply $\varphi \colon B \to C$ and then
+$\psi \colon C \to D$, the result is the same as applying $\psi \circ \varphi$ once.
+
+So the equation gives a rule that turns rings into sets and ring homomorphisms into maps of sets, and
+the rule respects composition. Such a rule is called a functor. The whole system of sets $E(B)$, with
+the maps between them, carries much more information than any single one of them. It contains the
+points over $\mathbb{Q}$, over the finite fields and over the $p$-adic numbers, together with the way in
+which they are compared. Later in the book a geometric object over a ring will be described in exactly
+this way, by its points with values in every ring.
+
+The reflection $(x, y) \mapsto (x, -y)$ is defined on every $E(B)$ by the same formula. It
+therefore commutes with the maps $E(B) \to E(C)$: we may reflect and then reduce modulo $p$, or reduce
+and then reflect. A family of maps with this compatibility is called a natural transformation. The
+language of categories consists of these two ideas, together with the notion of a category, which says
+what kind of system the rings and the sets form.
+
+## Categories
+
+We have met many kinds of object, each with its own kind of map: groups and homomorphisms, modules and
+linear maps, topological spaces and continuous maps. What is common to all of them is that maps can be
+composed, that composition is associative, and that every object has an identity map.
+
+<Definition id="0BX0" name="Category" notation="$\operatorname{Hom}_{\mathcal{C}}(X, Y)$, $\mathrm{id}_X$">
+
+A *category* $\mathcal{C}$ consists of
+
+- a collection of *objects*;
+- for every two objects $X$ and $Y$, a set $\operatorname{Hom}_{\mathcal{C}}(X, Y)$, whose elements are
+  called the *morphisms* from $X$ to $Y$ and written $f \colon X \to Y$;
+- for every three objects $X$, $Y$, $Z$, a map
+  $$
+  \operatorname{Hom}_{\mathcal{C}}(Y, Z) \times \operatorname{Hom}_{\mathcal{C}}(X, Y)
+  \to \operatorname{Hom}_{\mathcal{C}}(X, Z), \qquad (g, f) \mapsto g \circ f,
+  $$
+  called *composition*;
+
+such that
+
+1. $h \circ (g \circ f) = (h \circ g) \circ f$ for all morphisms $f \colon X \to Y$,
+   $g \colon Y \to Z$ and $h \colon Z \to W$;
+2. for every object $X$ there is a morphism $\mathrm{id}_X \colon X \to X$, the *identity* of $X$, with
+   $f \circ \mathrm{id}_X = f$ for every $f \colon X \to Y$ and $\mathrm{id}_X \circ g = g$ for every
+   $g \colon W \to X$.
+
+</Definition>
+
+The identity of $X$ is unique: if $e$ and $e'$ both have the property in (2), then
+$e = e \circ e' = e'$. We write $gf$ for $g \circ f$ when no confusion can arise, and $\operatorname{Hom}(X, Y)$
+when the category is clear.
+
+The following categories occur constantly. In each case morphisms are composed as maps, so the axioms
+hold.
+
+- $\mathrm{Sets}$, the sets with all maps; groups, abelian groups and commutative rings, with their
+  homomorphisms; topological spaces with continuous maps. We write $\mathrm{Rings}$ for the category
+  of commutative rings with $1$.
+- For a ring $A$, the category $\mathrm{Mod}_A$ of $A$-modules and $A$-linear maps, and the category
+  $\mathrm{Alg}_A$ of $A$-algebras and homomorphisms of $A$-algebras (<Ref id="0269" />). A morphism
+  $B \to C$ of $\mathrm{Alg}_A$ is a ring homomorphism compatible with the two structure maps from $A$.
+  Every ring is a $\mathbb{Z}$-algebra in exactly one way, so $\mathrm{Alg}_{\mathbb{Z}}$ is
+  $\mathrm{Rings}$.
+- For a field $F$, the category $\mathrm{vect}_F$ of finite-dimensional $F$-vector spaces and linear
+  maps.
+
+The definition does not require morphisms to be maps. A group $G$ gives a category with a single object
+$\ast$, with $\operatorname{Hom}(\ast, \ast) = G$ and composition the multiplication of $G$; associativity
+and the identity are group axioms. A partially ordered set $(I, \le)$ gives a category whose objects
+are the elements of $I$, with one morphism $i \to j$ when $i \le j$ and none otherwise. Composition
+expresses transitivity, and the identities express $i \le i$. For example the intermediate fields of an
+extension form such a category under inclusion.
+
+The word "collection" avoids a well-known difficulty: there is no set of all sets. In a category such as
+$\mathrm{Mod}_A$ the morphisms between two given objects form a set, but the objects together do not. A
+category whose objects do form a set is called *small*. The statements below always concern given
+objects and the sets of morphisms between them, and the difficulty will not affect us.
+
+<Definition id="0BX1" name="Isomorphism in a category" notation="$X \cong Y$">
+
+A morphism $f \colon X \to Y$ in a category is an *isomorphism* if there is a morphism
+$g \colon Y \to X$ with $g \circ f = \mathrm{id}_X$ and $f \circ g = \mathrm{id}_Y$. Two objects $X$ and
+$Y$ are *isomorphic*, written $X \cong Y$, if there is an isomorphism $X \to Y$.
+
+</Definition>
+
+The morphism $g$ is determined by $f$. If $g'$ is another, then
+$g = g \circ (f \circ g') = (g \circ f) \circ g' = g'$. It is called the *inverse* of $f$ and written
+$f^{-1}$. A composite of isomorphisms is an isomorphism, with $(gf)^{-1} = f^{-1}g^{-1}$.
+
+For sets an isomorphism is a bijection, and for modules it is a bijective linear map, because the
+inverse of such a map is again linear. The same is true for groups, rings and algebras. For topological
+spaces it is not: an isomorphism is a homeomorphism, and a continuous bijection need not have a
+continuous inverse. For instance $t \mapsto (\cos 2\pi t, \sin 2\pi t)$ is a continuous bijection from the
+interval $[0, 1)$ to the unit circle, and its inverse is not continuous at $(1, 0)$. In the
+category of a partially ordered set, $i \cong j$ means $i \le j$ and
+$j \le i$, that is, $i = j$.
+
+Often we want to restrict the objects, the morphisms, or both.
+
+<Definition id="0BX2" name="Subcategory and full subcategory">
+
+A *subcategory* $\mathcal{C}'$ of a category $\mathcal{C}$ consists of some of the objects of
+$\mathcal{C}$ and, for every two of these objects $X$ and $Y$, a subset
+$\operatorname{Hom}_{\mathcal{C}'}(X, Y)$ of $\operatorname{Hom}_{\mathcal{C}}(X, Y)$, such that the
+identity of each object of $\mathcal{C}'$ is a morphism of $\mathcal{C}'$ and composites of morphisms of
+$\mathcal{C}'$ are morphisms of $\mathcal{C}'$. It is a *full subcategory* if
+$\operatorname{Hom}_{\mathcal{C}'}(X, Y) = \operatorname{Hom}_{\mathcal{C}}(X, Y)$ for all objects $X$,
+$Y$ of $\mathcal{C}'$.
+
+</Definition>
+
+A full subcategory is therefore given by naming its objects. The category $\mathrm{vect}_F$ is a full
+subcategory of $\mathrm{Mod}_F$, and the finitely generated modules form a full subcategory of
+$\mathrm{Mod}_A$.
+
+Local rings (<Ref id="024D" />) give an example where the morphisms are restricted as well.
+
+<Definition id="0BXS" name="Local homomorphism">
+
+Let $(A, \mathfrak m_A)$ and $(B, \mathfrak m_B)$ be local rings. A ring homomorphism
+$\varphi \colon A \to B$ is a *local homomorphism* if $\varphi(\mathfrak m_A) \subseteq \mathfrak m_B$.
+
+</Definition>
+
+Identities and composites of local homomorphisms are local, so local rings with local homomorphisms form
+a subcategory of $\mathrm{Rings}$. It is not full. The inclusion $\mathbb{Z}_{(p)} \to \mathbb{Q}$ is a ring homomorphism
+between local rings, but the maximal ideal of $\mathbb{Q}$ is $0$, and $p$ is not sent to $0$.
+
+<Definition id="0BX3" name="Opposite category" notation="$\mathcal{C}^{\mathrm{op}}$">
+
+The *opposite category* $\mathcal{C}^{\mathrm{op}}$ of a category $\mathcal{C}$ has the same objects as
+$\mathcal{C}$, the morphisms
+$\operatorname{Hom}_{\mathcal{C}^{\mathrm{op}}}(X, Y) = \operatorname{Hom}_{\mathcal{C}}(Y, X)$, and
+composition $g \circ^{\mathrm{op}} f = f \circ g$.
+
+</Definition>
+
+Associativity and identities for $\mathcal{C}^{\mathrm{op}}$ are those of $\mathcal{C}$, read from right
+to left. A morphism is an isomorphism in $\mathcal{C}^{\mathrm{op}}$ exactly when it is one in
+$\mathcal{C}$, and $(\mathcal{C}^{\mathrm{op}})^{\mathrm{op}} = \mathcal{C}$. Passing to the opposite
+category reverses all arrows, and so it allows one statement to serve for a construction and for its
+mirror image. We shall need it because rings and geometric objects correspond with the arrows reversed.
+A ring homomorphism $A \to B$ will correspond to a map from the geometric object of $B$ to that
+of $A$.
+
+## Functors
+
+<Definition id="0BX4" name="Functor">
+
+Let $\mathcal{C}$ and $\mathcal{D}$ be categories. A *functor* $F \colon \mathcal{C} \to \mathcal{D}$
+assigns to every object $X$ of $\mathcal{C}$ an object $F(X)$ of $\mathcal{D}$, and to every morphism
+$f \colon X \to Y$ of $\mathcal{C}$ a morphism $F(f) \colon F(X) \to F(Y)$ of $\mathcal{D}$, such that
+$F(\mathrm{id}_X) = \mathrm{id}_{F(X)}$ for every object $X$ and $F(g \circ f) = F(g) \circ F(f)$ for all
+morphisms $f \colon X \to Y$ and $g \colon Y \to Z$.
+
+A *contravariant functor* from $\mathcal{C}$ to $\mathcal{D}$ is a functor
+$\mathcal{C}^{\mathrm{op}} \to \mathcal{D}$.
+
+</Definition>
+
+A contravariant functor thus assigns to $f \colon X \to Y$ a morphism $F(f) \colon F(Y) \to F(X)$ in the
+other direction, and $F(g \circ f) = F(f) \circ F(g)$. A functor $\mathcal{C} \to \mathcal{D}$ is
+sometimes called *covariant* to mark the difference. We often write $FX$ and $Ff$ without brackets.
+
+Functors can be composed: if $F \colon \mathcal{C} \to \mathcal{D}$ and
+$G \colon \mathcal{D} \to \mathcal{E}$ are functors, so is
+$G \circ F \colon X \mapsto G(F(X))$, $f \mapsto G(F(f))$. Every category has its identity functor
+$\mathrm{id}_{\mathcal{C}}$. A functor $F \colon \mathcal{C} \to \mathcal{D}$ is at the same time a functor
+$F^{\mathrm{op}} \colon \mathcal{C}^{\mathrm{op}} \to \mathcal{D}^{\mathrm{op}}$, with the same values on
+objects and morphisms.
+
+The simplest functors forget part of the structure. Sending an $A$-module to its underlying abelian
+group, or a ring to its underlying set, and each map to itself, defines a *forgetful functor*. The
+solutions of an equation give the functor $E \colon \mathrm{Rings} \to \mathrm{Sets}$ of the opening. In
+the same way $B \mapsto B^\times$ and $B \mapsto \operatorname{GL}_n(B)$ are functors from
+$\mathrm{Rings}$ to groups; a ring homomorphism is applied to each entry of a matrix, and it sends
+invertible matrices to invertible matrices because it respects matrix products and the identity matrix.
+
+For an object $T$ of any category $\mathcal{C}$ there are two functors to sets. The functor
+$\operatorname{Hom}_{\mathcal{C}}(T, -) \colon \mathcal{C} \to \mathrm{Sets}$ sends $f \colon X \to Y$ to
+$f_* \colon g \mapsto f \circ g$, and the functor
+$\operatorname{Hom}_{\mathcal{C}}(-, T) \colon \mathcal{C}^{\mathrm{op}} \to \mathrm{Sets}$ sends it to
+$f^* \colon g \mapsto g \circ f$. The functor axioms are the category axioms: for instance
+$(f' \circ f)^*(g) = g \circ f' \circ f = f^*(f'^*(g))$. For modules both have values in
+$\mathrm{Mod}_A$, since $f_*$ and $f^*$ are $A$-linear; these are the two Hom functors of
+<Ref id="00P0" />.
+
+The constructions of commutative algebra that change the ring are functors too. They will be used on
+almost every page of this course, so we record them together.
+
+<Theorem id="0BX5" name="Change of rings is functorial" label="Proposition">
+
+Let $\varphi \colon A \to B$ be a ring homomorphism, $N$ an $A$-module and $S \subseteq A$ a
+multiplicative subset. The following are functors.
+
+1. Restriction of scalars $\mathrm{Mod}_B \to \mathrm{Mod}_A$, which sends a $B$-linear map to the same
+   map, regarded as $A$-linear.
+2. The functor $- \otimes_A N \colon \mathrm{Mod}_A \to \mathrm{Mod}_A$ with
+   $f \mapsto f \otimes \mathrm{id}_N$.
+3. Extension of scalars $\mathrm{Mod}_A \to \mathrm{Mod}_B$, with $M \mapsto B \otimes_A M$ and
+   $f \mapsto \mathrm{id}_B \otimes f$.
+4. Base change of algebras $\mathrm{Alg}_A \to \mathrm{Alg}_B$, with $C \mapsto B \otimes_A C$ and
+   $u \mapsto \mathrm{id}_B \otimes u$, where $B \otimes_A C$ is a $B$-algebra by
+   $b \mapsto b \otimes 1$.
+5. Localisation $\mathrm{Mod}_A \to \mathrm{Mod}_{S^{-1}A}$, with $M \mapsto S^{-1}M$ and
+   $f \mapsto S^{-1}f$, where $(S^{-1}f)(m/s) = f(m)/s$.
+
+</Theorem>
+
+<Proof>
+
+(1) A $B$-linear map is $A$-linear for the restricted structures, and composites and identities do not
+change.
+
+(2) By <Ref id="021Y" />, part 1, $(g \otimes \mathrm{id})(f \otimes \mathrm{id}) = gf \otimes \mathrm{id}$.
+The map $\mathrm{id}_M \otimes \mathrm{id}_N$ fixes every $m \otimes n$, and these generate
+$M \otimes_A N$, so it is the identity.
+
+(3) The $B$-module structure on $B \otimes_A M$ is $b(b' \otimes m) = bb' \otimes m$
+(<Ref id="021W" />). The map $\mathrm{id}_B \otimes f$ is $B$-linear, since it sends
+$b(b' \otimes m) = bb' \otimes m$ to $bb' \otimes f(m) = b(b' \otimes f(m))$. The functor axioms hold as
+in (2).
+
+(4) Let $u \colon C \to C'$ be a homomorphism of $A$-algebras. By (3) the map $\mathrm{id}_B \otimes u$ is
+$B$-linear, and it sends $1 \otimes 1$ to $1 \otimes 1$. It is multiplicative because, by the
+multiplication rule of <Ref id="026A" />,
+$$
+(b \otimes c)(b' \otimes c') = bb' \otimes cc' \longmapsto bb' \otimes u(c)u(c')
+= (b \otimes u(c))(b' \otimes u(c')) .
+$$
+So it is a homomorphism of $B$-algebras. The functor axioms hold as in (2).
+
+(5) Composing $f \colon M \to M'$ with $M' \to S^{-1}M'$ gives an $A$-linear map from $M$ to an
+$S^{-1}A$-module. By <Ref id="026I" /> it extends to exactly one $S^{-1}A$-linear map
+$S^{-1}M \to S^{-1}M'$, namely $m/s \mapsto f(m)/s$. The formula shows that
+$S^{-1}(g \circ f) = S^{-1}g \circ S^{-1}f$ and $S^{-1}\mathrm{id}_M = \mathrm{id}_{S^{-1}M}$.
+
+</Proof>
+
+When $B = \kappa(\mathfrak p)$ is the residue field at a prime $\mathfrak p$ of $A$, the functor in (3)
+turns an $A$-module into a vector space, and the functor in (4) turns an $A$-algebra into an algebra over
+a field. We shall think of an $A$-algebra $C$ as a family of such algebras, one for each prime
+$\mathfrak p$, and call $\kappa(\mathfrak p) \otimes_A C$ the *fibre* of $C$ over $\mathfrak p$. For
+$A = \mathbb{Z}$ the fibre over $(p)$ is the reduction $C/pC$ and the fibre over $(0)$ is
+$\mathbb{Q} \otimes_{\mathbb{Z}} C$.
+
+Take $C = \mathbb{Z}[x]/(x^2 + 1)$, the ring of Gaussian integers. Its fibre over $(0)$ is the field
+$\mathbb{Q}(i)$. Over $(3)$ it is $\mathbb{F}_3[x]/(x^2 + 1)$, a field with $9$ elements, because $-1$ is not a
+square modulo $3$. Over $(5)$ we have $x^2 + 1 = (x - 2)(x - 3)$, so the fibre is
+$\mathbb{F}_5 \times \mathbb{F}_5$. Over $(2)$ we have $x^2 + 1 = (x + 1)^2$, and the fibre
+$\mathbb{F}_2[x]/(x + 1)^2$ contains the nonzero nilpotent element $x + 1$. All four are algebras of dimension $2$
+over the residue field, but their structure changes from prime to prime.
+
+Since a functor preserves composites and identities, it preserves every statement that is expressed by an
+equation between composites. In particular it preserves isomorphisms. Whether anything can be recovered
+from its values depends on what it does to the sets of morphisms.
+
+<Definition id="0BX6" name="Faithful, full and essentially surjective functors">
+
+Let $F \colon \mathcal{C} \to \mathcal{D}$ be a functor.
+
+1. $F$ is *faithful* (respectively *full*, *fully faithful*) if for all objects $X$, $Y$ of $\mathcal{C}$
+   the map
+   $$
+   \operatorname{Hom}_{\mathcal{C}}(X, Y) \to \operatorname{Hom}_{\mathcal{D}}(FX, FY), \qquad
+   f \mapsto F(f),
+   $$
+   is injective (respectively surjective, bijective).
+2. $F$ is *essentially surjective* if for every object $Z$ of $\mathcal{D}$ there is an object $X$ of
+   $\mathcal{C}$ with $F(X) \cong Z$.
+
+</Definition>
+
+The inclusion of a subcategory is faithful, and it is fully faithful exactly when the subcategory is
+full. The forgetful functor from groups to sets is faithful and not full, because not every map between
+groups is a homomorphism.
+
+<Theorem id="0BX7" name="Functors and isomorphisms" label="Proposition">
+
+Let $F \colon \mathcal{C} \to \mathcal{D}$ be a functor.
+
+1. If $f$ is an isomorphism in $\mathcal{C}$, then $F(f)$ is an isomorphism, with inverse $F(f^{-1})$. In
+   particular $X \cong Y$ implies $FX \cong FY$.
+2. If $F$ is fully faithful, then a morphism $f$ of $\mathcal{C}$ is an isomorphism if and only if $F(f)$
+   is, and $X \cong Y$ if and only if $FX \cong FY$.
+
+</Theorem>
+
+<Proof>
+
+(1) Applying $F$ to $f^{-1} \circ f = \mathrm{id}_X$ and $f \circ f^{-1} = \mathrm{id}_Y$ gives
+$F(f^{-1}) \circ F(f) = \mathrm{id}_{FX}$ and $F(f) \circ F(f^{-1}) = \mathrm{id}_{FY}$.
+
+(2) Let $f \colon X \to Y$ be such that $F(f)$ is an isomorphism. Since $F$ is full, its inverse is
+$F(g)$ for some $g \colon Y \to X$. Then $F(g \circ f) = \mathrm{id}_{FX} = F(\mathrm{id}_X)$, and
+$g \circ f = \mathrm{id}_X$ because $F$ is faithful. In the same way $f \circ g = \mathrm{id}_Y$. If
+$FX \cong FY$, choose an isomorphism $h \colon FX \to FY$. It is $F(f)$ for some $f \colon X \to Y$, and
+$f$ is an isomorphism by what we have just shown. The other directions are (1).
+
+</Proof>
+
+## Natural transformations
+
+The reflection $(x, y) \mapsto (x, -y)$ on the solutions of $y^2 = x^3 - x$ compares the functor $E$ with
+itself. The determinant gives a second example, now between two different functors. For every commutative
+ring $B$ there is a homomorphism $\det_B \colon \operatorname{GL}_n(B) \to B^\times$. The determinant is a
+polynomial in the entries with integer coefficients, so $\det_C(\varphi(M)) = \varphi(\det_B M)$ for every
+ring homomorphism $\varphi \colon B \to C$ and every matrix $M$. The maps $\det_B$, one for each ring, fit
+together.
+
+<Definition id="0BX8" name="Natural transformation" notation="$\eta \colon F \to G$">
+
+Let $F, G \colon \mathcal{C} \to \mathcal{D}$ be functors. A *natural transformation*
+$\eta \colon F \to G$ assigns to every object $X$ of $\mathcal{C}$ a morphism
+$\eta_X \colon F(X) \to G(X)$ of $\mathcal{D}$, its *component* at $X$, such that
+$$
+G(f) \circ \eta_X = \eta_Y \circ F(f)
+$$
+for every morphism $f \colon X \to Y$ of $\mathcal{C}$.
+
+</Definition>
+
+The condition says that the square on the right below *commutes*: the two ways around it, from
+$F(X)$ to $G(Y)$, give the same morphism.
+
+<Diagram name="0BV0-naturality-square" alt="On the left a morphism f from X down to Y. On the right a square: top row F(X) to G(X) by eta X, bottom row F(Y) to G(Y) by eta Y, vertical maps F(f) on the left and G(f) on the right.">
+Each morphism $f$ on the left gives a square on the right. The functors supply its vertical sides and the
+natural transformation its horizontal sides.
+</Diagram>
+
+In practice we meet a map that is defined for all objects by one formula, and say that it is *natural in
+$X$* when it is the component at $X$ of a natural transformation between functors that are clear from the
+context. If the map depends on several objects, natural in each of them means that the condition holds for
+each variable while the others are kept fixed.
+
+Natural transformations can be composed. For $\eta \colon F \to G$ and $\theta \colon G \to H$, the
+composite $\theta\eta \colon F \to H$ has components $\theta_X \circ \eta_X$, and
+$$
+H(f) \circ \theta_X \circ \eta_X = \theta_Y \circ G(f) \circ \eta_X = \theta_Y \circ \eta_Y \circ F(f)
+$$
+shows that it is natural. This composition is associative, and the identities
+$\mathrm{id}_{F(X)}$ are the components of a natural transformation $\mathrm{id}_F$ which is neutral for it.
+When $\mathcal{C}$ is small, the functors $\mathcal{C} \to \mathcal{D}$ and the natural transformations
+between them therefore form a category.
+
+<Definition id="0BX9" name="Natural isomorphism" notation="$F \cong G$">
+
+A natural transformation $\eta \colon F \to G$ is a *natural isomorphism* if there is a natural
+transformation $\theta \colon G \to F$ with $\theta\eta = \mathrm{id}_F$ and
+$\eta\theta = \mathrm{id}_G$. Two functors $F$ and $G$ are *naturally isomorphic*, written $F \cong G$, if
+there is a natural isomorphism $F \to G$.
+
+</Definition>
+
+<Theorem id="0BXA" name="Working with natural transformations" label="Proposition">
+
+Let $F, G \colon \mathcal{C} \to \mathcal{D}$ be functors and $\eta \colon F \to G$ a natural
+transformation.
+
+1. $\eta$ is a natural isomorphism if and only if $\eta_X$ is an isomorphism for every object $X$ of
+   $\mathcal{C}$. Its inverse then has components $\eta_X^{-1}$.
+2. If $H \colon \mathcal{D} \to \mathcal{E}$ is a functor, the morphisms
+   $H(\eta_X) \colon HF(X) \to HG(X)$ form a natural transformation $H\eta \colon HF \to HG$.
+3. If $K \colon \mathcal{B} \to \mathcal{C}$ is a functor, the morphisms
+   $\eta_{K(Z)} \colon FK(Z) \to GK(Z)$ form a natural transformation $\eta K \colon FK \to GK$.
+4. If $\eta$ is a natural isomorphism, so are $H\eta$ and $\eta K$.
+
+</Theorem>
+
+<Proof>
+
+(1) If $\theta$ is inverse to $\eta$, then $\theta_X$ is inverse to $\eta_X$ for every $X$. Conversely, let
+every $\eta_X$ be an isomorphism. We must show that the morphisms $\eta_X^{-1} \colon G(X) \to F(X)$ are
+natural. Composing $G(f) \circ \eta_X = \eta_Y \circ F(f)$ with $\eta_Y^{-1}$ on the left and with
+$\eta_X^{-1}$ on the right gives $\eta_Y^{-1} \circ G(f) = F(f) \circ \eta_X^{-1}$, which is the condition.
+
+(2) Apply $H$ to $G(f) \circ \eta_X = \eta_Y \circ F(f)$.
+
+(3) For a morphism $h \colon Z \to Z'$ of $\mathcal{B}$, the condition is that of $\eta$ for the morphism
+$K(h)$ of $\mathcal{C}$.
+
+(4) The functor $H$ preserves isomorphisms, so the components of $H\eta$ and of $\eta K$ are isomorphisms;
+apply (1).
+
+</Proof>
+
+The isomorphisms between tensor products and localisations that we have used so far are all natural. That
+is what allows us to replace one construction by another inside a diagram, without disturbing the maps.
+
+<Theorem id="0BXB" name="Natural isomorphisms for change of rings" label="Proposition">
+
+Let $A$ be a ring.
+
+1. For a multiplicative subset $S \subseteq A$, the isomorphisms
+   $S^{-1}A \otimes_A M \cong S^{-1}M$, $\tfrac as \otimes m \mapsto \tfrac{am}{s}$, are natural in the
+   $A$-module $M$.
+2. For ring homomorphisms $A \to B \to C$ there are isomorphisms of $C$-modules
+   $$
+   C \otimes_B (B \otimes_A M) \cong C \otimes_A M, \qquad c \otimes (b \otimes m) \mapsto cb \otimes m,
+   $$
+   natural in the $A$-module $M$. If $M$ is an $A$-algebra, they are isomorphisms of $C$-algebras.
+3. The isomorphisms
+   $$
+   \begin{gathered}
+   \Phi \colon \operatorname{Hom}_A(M \otimes_A N, P) \cong
+   \operatorname{Hom}_A(M, \operatorname{Hom}_A(N, P)), \\
+   \Phi(h)(m)(n) = h(m \otimes n),
+   \end{gathered}
+   $$
+   are natural in each of the $A$-modules $M$, $N$ and $P$.
+
+</Theorem>
+
+<Proof>
+
+(1) These maps are isomorphisms by <Ref id="026J" />. For $f \colon M \to M'$, both ways around the square
+send $\tfrac as \otimes m$ to $\tfrac{a f(m)}{s}$, because $f(am) = af(m)$.
+
+(2) Fix $c \in C$. The map $B \times M \to C \otimes_A M$, $(b, m) \mapsto cb \otimes m$, is
+$A$-bilinear, so it gives an $A$-linear map $\lambda_c \colon B \otimes_A M \to C \otimes_A M$ with
+$\lambda_c(b \otimes m) = cb \otimes m$. It is $B$-linear, and $\lambda_c$ depends additively on $c$, with
+$\lambda_{cb} = b\lambda_c$. So $(c, z) \mapsto \lambda_c(z)$ is $B$-bilinear and defines a map
+$\alpha_M \colon C \otimes_B (B \otimes_A M) \to C \otimes_A M$ with
+$\alpha_M(c \otimes (b \otimes m)) = cb \otimes m$. It is $C$-linear.
+
+In the other direction, $(c, m) \mapsto c \otimes (1 \otimes m)$ is $A$-bilinear, because
+$c \otimes (1 \otimes am) = c \otimes (a \otimes m) = ca \otimes (1 \otimes m)$ for $a \in A$. It gives a map
+$\beta_M \colon C \otimes_A M \to C \otimes_B (B \otimes_A M)$. We have
+$\alpha_M\beta_M(c \otimes m) = c \otimes m$, and
+$$
+\beta_M\alpha_M(c \otimes (b \otimes m)) = cb \otimes (1 \otimes m) = c \otimes b(1 \otimes m)
+= c \otimes (b \otimes m) .
+$$
+These elements generate, so $\alpha_M$ is an isomorphism with inverse $\beta_M$. It is natural since, for
+$f \colon M \to M'$, both ways around the square send $c \otimes (b \otimes m)$ to $cb \otimes f(m)$. If $M$
+is an $A$-algebra, then $\alpha_M$ sends $1$ to $1$, and it sends the product
+$cc' \otimes (bb' \otimes mm')$ of two generators to
+$cc'bb' \otimes mm' = (cb \otimes m)(c'b' \otimes m')$, so it is multiplicative.
+
+(3) The map $\Phi$ is an isomorphism by <Ref id="0262" />, which also states that it is natural in $M$. For
+$g \colon N' \to N$ and $h \colon M \otimes_A N \to P$, evaluating at $m \in M$ and $n' \in N'$ gives
+$$
+\Phi(h \circ (\mathrm{id}_M \otimes g))(m)(n') = h(m \otimes g(n')) = \bigl(\Phi(h)(m) \circ g\bigr)(n') ,
+$$
+which is naturality in $N$. For $u \colon P \to P'$ we have
+$\Phi(u \circ h)(m)(n) = u(h(m \otimes n)) = \bigl(u \circ \Phi(h)(m)\bigr)(n)$, which is naturality in
+$P$.
+
+</Proof>
+
+Part (2) tells us what happens to the fibres of an $A$-algebra $D$ under a base change $A \to B$. Let $\mathfrak q$ be
+a prime of $B$ and $\mathfrak p$ its preimage in $A$. The composite $A \to B \to \kappa(\mathfrak q)$ also factors as
+$A \to \kappa(\mathfrak p) \to \kappa(\mathfrak q)$. Applying part (2) to both factorisations gives
+$$
+\kappa(\mathfrak q) \otimes_B (B \otimes_A D) \cong \kappa(\mathfrak q) \otimes_A D
+\cong \kappa(\mathfrak q) \otimes_{\kappa(\mathfrak p)} (\kappa(\mathfrak p) \otimes_A D) .
+$$
+On the left is the fibre of $B \otimes_A D$ over $\mathfrak q$. On the right is the fibre of $D$ over $\mathfrak p$, with
+the field extended from $\kappa(\mathfrak p)$ to $\kappa(\mathfrak q)$. For example let $A = \mathbb{Z}$,
+$B = \mathbb{Z}[i]$ and $D = \mathbb{Z}[x]/(x^2 + 1)$. The prime $\mathfrak q = 3\mathbb{Z}[i]$ lies over $(3)$ and has
+residue field $\mathbb{F}_9$. The fibre of $D$ over $(3)$ is the field $\mathbb{F}_3[x]/(x^2 + 1)$, whereas the fibre of
+$B \otimes_A D$ over $\mathfrak q$ is $\mathbb{F}_9[x]/(x^2 + 1) \cong \mathbb{F}_9 \times \mathbb{F}_9$, because
+$-1$ is a square in $\mathbb{F}_9$.
+
+Not every collection of isomorphisms is natural. A finite-dimensional vector space $V$ is isomorphic to its
+dual $V^*$, since the two have the same dimension, but the isomorphisms we can write down depend on a
+choice of basis. <Ref id="00N2" /> contrasted this with the evaluation map to the double dual, which needs
+no choice. The language now available makes the contrast exact. The map $\operatorname{ev}_V$ is the
+component at $V$ of a natural isomorphism, as we prove below.
+
+For the single dual, already the question needs some care. A linear map $T \colon V \to W$ gives a transpose
+$T^{\mathsf t} \colon W^* \to V^*$ in the opposite direction, so $V \mapsto V^*$ is contravariant and cannot be compared
+directly with the identity functor. If $T$ is an isomorphism, however, then $(T^{\mathsf t})^{-1}$ is a map
+$V^* \to W^*$. On the category of finite-dimensional spaces with only the isomorphisms as morphisms we therefore
+obtain a covariant functor $V \mapsto V^*$, $T \mapsto (T^{\mathsf t})^{-1}$. Even this functor is not naturally
+isomorphic to the identity, as <Ref id="0BXN" /> shows.
+
+## Equivalences of categories
+
+When should two categories count as the same? One could ask for functors $F$ and $G$ in opposite directions
+with $GF$ and $FG$ equal to the identity functors. This is almost never satisfied, because it demands
+equality of objects. The double dual of $V$ is not equal to $V$; it is isomorphic to $V$, in a natural
+way. So equality is replaced by natural isomorphism.
+
+<Definition id="0BXC" name="Equivalence of categories" notation="$\mathcal{C} \simeq \mathcal{D}$">
+
+A functor $F \colon \mathcal{C} \to \mathcal{D}$ is an *equivalence of categories* if there are a functor
+$G \colon \mathcal{D} \to \mathcal{C}$ and natural isomorphisms $G \circ F \cong \mathrm{id}_{\mathcal{C}}$
+and $F \circ G \cong \mathrm{id}_{\mathcal{D}}$. Such a functor $G$ is called a *quasi-inverse* of $F$. The
+categories $\mathcal{C}$ and $\mathcal{D}$ are *equivalent*, written $\mathcal{C} \simeq \mathcal{D}$, if there
+is an equivalence $\mathcal{C} \to \mathcal{D}$.
+
+An *anti-equivalence* between $\mathcal{C}$ and $\mathcal{D}$ is an equivalence
+$\mathcal{C}^{\mathrm{op}} \to \mathcal{D}$.
+
+</Definition>
+
+The first example is the duality of linear algebra. It reverses arrows, so it is an anti-equivalence.
+
+<Theorem id="0BXD" name="Duality of finite-dimensional vector spaces" label="Proposition">
+
+Let $F$ be a field. The functor $D \colon \mathrm{vect}_F^{\mathrm{op}} \to \mathrm{vect}_F$ with
+$D(V) = V^*$ and $D(T) = T^{\mathsf t}$ is an anti-equivalence, with quasi-inverse
+$D^{\mathrm{op}} \colon \mathrm{vect}_F \to \mathrm{vect}_F^{\mathrm{op}}$. The evaluation maps
+$\operatorname{ev}_V \colon V \to V^{**}$ form a natural isomorphism from the identity functor of
+$\mathrm{vect}_F$ to $D \circ D^{\mathrm{op}}$.
+
+</Theorem>
+
+<Proof>
+
+By <Ref id="01J7" />, part 1, $(ST)^{\mathsf t} = T^{\mathsf t}S^{\mathsf t}$ and
+$\mathrm{id}_V^{\mathsf t} = \mathrm{id}_{V^*}$, and $\dim V^* = \dim V$ is finite (<Ref id="01J6" />). So $D$
+is a contravariant functor. The composite $D \circ D^{\mathrm{op}}$ sends $V$ to $V^{**}$ and $T$ to
+$T^{\mathsf{tt}}$. By <Ref id="01JA" /> each $\operatorname{ev}_V$ is an isomorphism, and
+$T^{\mathsf{tt}} \circ \operatorname{ev}_V = \operatorname{ev}_W \circ T$ for every linear
+$T \colon V \to W$. This is the naturality condition, so
+$\mathrm{id} \cong D \circ D^{\mathrm{op}}$.
+
+The composite $D^{\mathrm{op}} \circ D$ is the functor $V \mapsto V^{**}$, $T \mapsto T^{\mathsf{tt}}$ from
+$\mathrm{vect}_F^{\mathrm{op}}$ to itself. The linear map $\operatorname{ev}_V$ is a morphism
+$V^{**} \to V$ in $\mathrm{vect}_F^{\mathrm{op}}$, and it is an isomorphism there. The same equation, read
+in the opposite category, says that these morphisms are natural. So
+$D^{\mathrm{op}} \circ D \cong \mathrm{id}$.
+
+</Proof>
+
+Here a quasi-inverse was at hand. In many cases only one of the two functors has a good description, and the
+next theorem tells us that it is enough to examine that one. A quasi-inverse is then built by choosing, for
+every object $Y$ of $\mathcal{D}$, some object of $\mathcal{C}$ whose image is isomorphic to $Y$. A
+morphism between two objects of $\mathcal{D}$ becomes a morphism between the images of the chosen objects, and it comes
+from exactly one morphism of $\mathcal{C}$ because $F$ is fully faithful.
+
+<Theorem id="0BXE" name="Criterion for an equivalence" long="An equivalence is a fully faithful and essentially surjective functor">
+
+A functor $F \colon \mathcal{C} \to \mathcal{D}$ is an equivalence of categories if and only if it is fully
+faithful and essentially surjective.
+
+</Theorem>
+
+<Proof>
+
+**An equivalence has both properties.** Let $G$ be a quasi-inverse, and let
+$\eta \colon \mathrm{id}_{\mathcal{C}} \to GF$ and $\varepsilon \colon FG \to \mathrm{id}_{\mathcal{D}}$ be
+natural isomorphisms. For an object $Y$ of $\mathcal{D}$ the morphism
+$\varepsilon_Y \colon F(GY) \to Y$ is an isomorphism, so $F$ is essentially surjective.
+
+Let $f \colon X \to X'$ be a morphism of $\mathcal{C}$. Naturality of $\eta$ says
+$GF(f) \circ \eta_X = \eta_{X'} \circ f$, so
+$$
+f = \eta_{X'}^{-1} \circ GF(f) \circ \eta_X . \tag{1}
+$$
+Thus $f$ is determined by $F(f)$, and $F$ is faithful. The same argument with $F$ and $G$ exchanged,
+using $\varepsilon$, shows that $G$ is faithful. To see that $F$ is full, let $g \colon FX \to FX'$ be a
+morphism of $\mathcal{D}$ and put $f = \eta_{X'}^{-1} \circ G(g) \circ \eta_X$. Comparing with (1) we find
+$GF(f) = G(g)$, and $F(f) = g$ because $G$ is faithful.
+
+**The two properties give an equivalence.** For every object $Y$ of $\mathcal{D}$ choose an object $G(Y)$ of
+$\mathcal{C}$ and an isomorphism $\varepsilon_Y \colon F(GY) \to Y$. This is possible because $F$ is
+essentially surjective. For a morphism $g \colon Y \to Y'$ of $\mathcal{D}$, let $G(g) \colon GY \to GY'$ be
+the unique morphism with
+$$
+F(G(g)) = \varepsilon_{Y'}^{-1} \circ g \circ \varepsilon_Y ; \tag{2}
+$$
+it exists and is unique because $F$ is fully faithful.
+
+*$G$ is a functor.* For $g = \mathrm{id}_Y$ the right side of (2) is
+$\mathrm{id}_{F(GY)} = F(\mathrm{id}_{GY})$, so $G(\mathrm{id}_Y) = \mathrm{id}_{GY}$. For
+$g \colon Y \to Y'$ and $g' \colon Y' \to Y''$,
+$$
+\begin{aligned}
+F(G(g') \circ G(g)) &= \varepsilon_{Y''}^{-1} \circ g' \circ \varepsilon_{Y'} \circ
+\varepsilon_{Y'}^{-1} \circ g \circ \varepsilon_Y \\
+&= \varepsilon_{Y''}^{-1} \circ (g' \circ g) \circ \varepsilon_Y = F(G(g' \circ g)),
+\end{aligned}
+$$
+so $G(g') \circ G(g) = G(g' \circ g)$, as $F$ is faithful.
+
+*$FG \cong \mathrm{id}_{\mathcal{D}}$.* Equation (2) says $\varepsilon_{Y'} \circ FG(g) = g \circ \varepsilon_Y$,
+so the isomorphisms $\varepsilon_Y$ are natural.
+
+*$GF \cong \mathrm{id}_{\mathcal{C}}$.* For an object $X$ of $\mathcal{C}$ let $\eta_X \colon X \to GF(X)$ be
+the unique morphism with $F(\eta_X) = \varepsilon_{FX}^{-1} \colon FX \to F(GFX)$. It is an isomorphism, since
+$F(\eta_X)$ is one and $F$ is fully faithful (<Ref id="0BX7" />). Let $f \colon X \to X'$ be a morphism. By (2) with $g = F(f)$,
+$$
+F(GF(f) \circ \eta_X) = \varepsilon_{FX'}^{-1} \circ F(f) \circ \varepsilon_{FX} \circ \varepsilon_{FX}^{-1}
+= \varepsilon_{FX'}^{-1} \circ F(f) = F(\eta_{X'} \circ f) .
+$$
+As $F$ is faithful, $GF(f) \circ \eta_X = \eta_{X'} \circ f$. So $\eta$ is natural, and by
+<Ref id="0BXA" /> it is a natural isomorphism.
+
+</Proof>
+
+The passage from linear maps to matrices is an example. Let $F$ be a field, and let $\mathrm{Mat}_F$ be the category
+whose objects are the integers $n \ge 0$, with $\operatorname{Hom}(n, m) = M_{m \times n}(F)$ and with the product of matrices as
+composition. When $m$ or $n$ is $0$ there is exactly one $m \times n$ matrix, the empty one, and it represents the
+zero map. The functor
+$$
+\mathrm{Mat}_F \to \mathrm{vect}_F, \qquad n \mapsto F^n, \quad A \mapsto (x \mapsto Ax),
+$$
+is fully faithful, because linear maps $F^n \to F^m$ are given by matrices and composition by the product
+(<Ref id="01KH" />). It is essentially surjective, because every finite-dimensional space has a finite basis. So
+$\mathrm{Mat}_F$ and $\mathrm{vect}_F$ are equivalent. They are far from being equal: the objects of $\mathrm{Mat}_F$
+form a countable set, and different objects are never isomorphic, whereas $\mathrm{vect}_F$ contains infinitely many
+isomorphic copies of each space. A quasi-inverse sends $V$ to $\dim V$, and to define it on linear maps we must choose
+a basis of every $V$. The criterion tells us that a
+quasi-inverse exists without our having to carry out such choices and check that they are compatible.
+
+<Theorem id="0BXF" name="Composing equivalences" label="Corollary">
+
+Let $F \colon \mathcal{C} \to \mathcal{D}$ and $G \colon \mathcal{D} \to \mathcal{E}$ be functors.
+
+1. If $F$ is an equivalence, every quasi-inverse of $F$ is an equivalence, and any two quasi-inverses of $F$
+   are naturally isomorphic.
+2. A functor naturally isomorphic to an equivalence is an equivalence.
+3. If two of the functors $F$, $G$ and $G \circ F$ are equivalences, so is the third.
+
+</Theorem>
+
+<Proof>
+
+(1) The definition is symmetric in $F$ and its quasi-inverse. If $H$ and $H'$ are quasi-inverses of $F$, then
+$H \cong H \circ (F \circ H') = (H \circ F) \circ H' \cong H'$, where we use <Ref id="0BXA" />, part 4,
+to compose the given natural isomorphisms with $H$ and with $H'$.
+
+(2) Let $F' \cong F$ and let $H$ be a quasi-inverse of $F$. Then
+$H \circ F' \cong H \circ F \cong \mathrm{id}$ and $F' \circ H \cong F \circ H \cong \mathrm{id}$ by the same
+result.
+
+(3) Suppose $F$ and $G$ are equivalences. The map $\operatorname{Hom}(X, X') \to \operatorname{Hom}(GFX, GFX')$
+is the composite of two bijections, so $GF$ is fully faithful. For an object $Z$ of $\mathcal{E}$ there is an
+object $Y$ of $\mathcal{D}$ with $GY \cong Z$ and an object $X$ of $\mathcal{C}$ with $FX \cong Y$; then
+$GFX \cong GY \cong Z$. So $GF$ is an equivalence. Next, suppose that $F$ and $GF$ are equivalences and let $H$
+be a quasi-inverse of $F$. Then $G \cong G \circ F \circ H$ is naturally isomorphic to a composite of two
+equivalences, so it is an equivalence by the case just proved and (2). If $G$ and $GF$ are
+equivalences and $H$ is a quasi-inverse of $G$, the same argument applies to $F \cong H \circ G \circ F$.
+
+</Proof>
+
+An equivalence can be cut down to objects with a given property, as long as the property is matched on the
+two sides. This is how an equivalence for all modules or algebras yields one for the finitely
+generated ones, or for the flat ones.
+
+<Theorem id="0BXG" name="Restricting an equivalence to full subcategories" label="Corollary">
+
+1. Let $F \colon \mathcal{C} \to \mathcal{D}$ be fully faithful. Then $F$ is an equivalence from $\mathcal{C}$ to
+   the full subcategory of $\mathcal{D}$ whose objects are those isomorphic to $F(X)$ for some object $X$ of
+   $\mathcal{C}$.
+2. Let $F \colon \mathcal{C} \to \mathcal{D}$ be an equivalence. Let $\mathcal{C}'$ and $\mathcal{D}'$ be full
+   subcategories of $\mathcal{C}$ and $\mathcal{D}$ such that every object of $\mathcal{D}$ isomorphic to one of
+   $\mathcal{D}'$ lies in $\mathcal{D}'$, and such that an object $X$ of $\mathcal{C}$ lies in $\mathcal{C}'$ if
+   and only if $F(X)$ lies in $\mathcal{D}'$. Then $F$ restricts to an equivalence
+   $\mathcal{C}' \to \mathcal{D}'$.
+
+</Theorem>
+
+<Proof>
+
+In both parts the functor has values in the full subcategory and is fully faithful, because the sets of
+morphisms are the same as before. By the criterion it remains to prove essential surjectivity. In (1) this
+is the definition of the subcategory. In (2), let $Y$ be an object of $\mathcal{D}'$. There is an object $X$ of
+$\mathcal{C}$ with $F(X) \cong Y$. Since $F(X)$ is isomorphic to an object of $\mathcal{D}'$, it lies in
+$\mathcal{D}'$ itself, and so $X$ lies in $\mathcal{C}'$.
+
+</Proof>
+
+The full subcategory in (1) is called the *essential image* of $F$.
+
+## Finite sets with an action of a profinite group
+
+Let $k$ be a field and $G_k$ its absolute Galois group. If $f \in k[x]$ is a separable polynomial, then $G_k$
+permutes its roots in $k^{\mathrm{sep}}$. The set of roots is finite, and the subgroup fixing a root $\alpha$
+is $\operatorname{Gal}(k^{\mathrm{sep}}/k(\alpha))$, which is open because $k(\alpha)/k$ is a finite extension
+(<Ref id="01Y3" />, part 4). Sets of this kind form a category that will reappear in many forms. We
+define it for any profinite group (<Ref id="01XP" />).
+
+<Definition id="0BXH" name="Finite G-sets" notation="$G\text{-}\mathrm{sets}$">
+
+Let $G$ be a profinite group. A *finite $G$-set* is a finite set $X$ with an action of $G$ such that the
+stabiliser of every element of $X$ is an open subgroup of $G$. A *morphism of finite $G$-sets* is a map
+$f \colon X \to Y$ with $f(gx) = g f(x)$ for all $g \in G$ and $x \in X$. We write $G\text{-}\mathrm{sets}$ for
+the category of finite $G$-sets.
+
+</Definition>
+
+The condition on stabilisers expresses that the action is continuous. It also says that the action is one
+of a finite quotient of $G$, though the quotient depends on $X$. The next lemma proves both assertions.
+
+The condition is not automatic, even for a set with two elements. Let $G$ be the product of infinitely many copies
+$G_1, G_2, \dots$ of $\mathbb{Z}/2$, regarded as a vector space over $\mathbb{F}_2$. The sequences with only finitely many
+nonzero entries form a proper subspace $W$, and $W$ is dense in $G$. Choose a nonzero linear form
+$\lambda \colon G \to \mathbb{F}_2$ that is zero on $W$, and let $g \in G$ act on $\mathbb{F}_2$ by adding $\lambda(g)$.
+Both stabilisers are $\ker \lambda$. This subgroup is dense and not all of $G$, so it is not closed. An open
+subgroup is closed (<Ref id="01XR" />, part 3), so $\ker \lambda$ is not open either.
+
+<Theorem id="0BXI" name="Continuous actions on finite sets" label="Lemma">
+
+Let the profinite group $G$ act on a finite set $X$. The following are equivalent.
+
+1. The stabiliser of every element of $X$ is open.
+2. There is an open normal subgroup $N$ of $G$ that acts trivially on $X$, so that the action factors through
+   the finite group $G/N$.
+3. The map $G \times X \to X$, $(g, x) \mapsto gx$, is continuous, where $X$ has the discrete topology.
+
+</Theorem>
+
+<Proof>
+
+**(1) implies (2).** Let $N$ be the set of $g \in G$ that fix every element of $X$. It is the kernel of
+$G \to \operatorname{Sym}(X)$, so it is normal, and it is the intersection of finitely many open stabilisers, so
+it is open. The quotient $G/N$ is finite because an open subgroup of a profinite group has finite index
+(<Ref id="01XR" />, part 3).
+
+**(2) implies (3).** It is enough that the preimage of each $\lbrace y \rbrace$ is open. If $gx = y$, then
+$g'x = y$ for all $g' \in gN$, so the open neighbourhood $gN \times \lbrace x \rbrace$ of $(g, x)$ lies in the
+preimage of $\lbrace y \rbrace$.
+
+**(3) implies (1).** The map $G \to X$, $g \mapsto gx$, is continuous, as the composite of
+$g \mapsto (g, x)$ with the action. The stabiliser of $x$ is the preimage of the open set
+$\lbrace x \rbrace$.
+
+</Proof>
+
+Every finite $G$-set is the disjoint union of its orbits, and each orbit is a transitive finite $G$-set, that
+is, one with exactly one orbit. The transitive ones, and the maps out of them, can be listed.
+
+<Theorem id="0BXJ" name="Transitive finite G-sets" label="Proposition">
+
+Let $G$ be a profinite group.
+
+1. For an open subgroup $U$ of $G$, the set $G/U$ of left cosets, with $g \cdot hU = ghU$, is a transitive
+   finite $G$-set, and the stabiliser of the coset $U$ is $U$.
+2. If $X$ is a transitive finite $G$-set, $x \in X$ and $U$ is the stabiliser of $x$, then $gU \mapsto gx$ is an
+   isomorphism $G/U \to X$ of finite $G$-sets.
+3. With $X$, $x$ and $U$ as in (2), let $Y$ be a finite $G$-set and
+   $Y^U = \lbrace y \in Y : uy = y \text{ for all } u \in U \rbrace$. Then
+   $$
+   \operatorname{Hom}_{G\text{-}\mathrm{sets}}(X, Y) \to Y^U, \qquad f \mapsto f(x),
+   $$
+   is a bijection.
+
+</Theorem>
+
+<Proof>
+
+(1) The set $G/U$ is finite because $U$ has finite index (<Ref id="01XR" />, part 3). The action is
+transitive, and $gU = U$ if and only if $g \in U$. The stabiliser of $hU$ is $hUh^{-1}$, which is open, since
+conjugation by $h$ is a homeomorphism of $G$.
+
+(2) By the orbit-stabiliser theorem (<Ref id="01AP" />, part 3) this is a well-defined bijection. It is
+compatible with the actions, because $g \cdot hU = ghU$ goes to $ghx = g(hx)$. The inverse of a
+bijective morphism of $G$-sets is a morphism of $G$-sets.
+
+(3) If $u \in U$, then $u f(x) = f(ux) = f(x)$, so $f(x) \in Y^U$. The map is injective, because every element
+of $X$ is $gx$ for some $g$ and $f(gx) = gf(x)$. For surjectivity let $y \in Y^U$ and define $f(gx) = gy$. If
+$gx = g'x$, then $g^{-1}g' \in U$ fixes $y$, so $gy = g'y$ and $f$ is well defined. It satisfies
+$f(h \cdot gx) = hgy = h f(gx)$, and $f(x) = y$.
+
+</Proof>
+
+Part (3) makes it possible to list morphisms by looking at fixed points. For example let $G = G_{\mathbb{Q}}$, let $X$ be
+the set of the three cube roots of $2$ in $\mathbb{Q}^{\mathrm{sep}} \subset \mathbb{C}$, and let $x = \sqrt[3]{2}$ be the real one. Its
+stabiliser $U$ contains complex conjugation, which exchanges the other two roots. So $x$ is the only element of $X$
+fixed by $U$, and the identity is the only morphism $X \to X$. Let $Y$ be the set of the two primitive cube roots of
+$1$. Complex conjugation exchanges them, so $Y^U$ is empty and there is no morphism $X \to Y$. There are parallel
+statements about fields: the identity is the only automorphism of $\mathbb{Q}(\sqrt[3]{2})$, and this field does not
+contain a primitive cube root of $1$. The theorem below explains the parallel.
+
+We can now restate the main theorem of Galois theory. In its classical form it matches the intermediate fields
+of a fixed extension with subgroups. The version below does not fix a large field containing the others: it
+concerns all finite separable extensions of $k$ and all homomorphisms between them.
+
+Let $k$ be a field with separable closure $k^{\mathrm{sep}}$ and $G_k = \operatorname{Gal}(k^{\mathrm{sep}}/k)$
+(<Ref id="01Y0" />). The finite separable extensions of $k$ form a full subcategory of $\mathrm{Alg}_k$: a
+morphism $L \to M$ is a field homomorphism that is the identity on $k$. For such an extension $L$ put
+$$
+\Phi(L) = \operatorname{Hom}_k(L, k^{\mathrm{sep}}),
+$$
+the set of homomorphisms $\tau \colon L \to k^{\mathrm{sep}}$ of $k$-algebras, on which $\sigma \in G_k$ acts by
+$\sigma \cdot \tau = \sigma \circ \tau$. If $L = k(\alpha)$ and $f$ is the minimal polynomial of $\alpha$, then
+$\tau \mapsto \tau(\alpha)$ identifies $\Phi(L)$ with the set of roots of $f$ in $k^{\mathrm{sep}}$, and the
+action with the permutation of the roots.
+
+<Theorem id="0BXK" name="Galois theory as an anti-equivalence" long="Finite separable extensions and transitive finite Galois sets">
+
+For every finite separable extension $L$ of $k$, the set $\Phi(L)$ is a transitive finite $G_k$-set with
+$[L : k]$ elements. The rule $L \mapsto \Phi(L)$, $u \mapsto (\tau \mapsto \tau \circ u)$, is an
+anti-equivalence between the category of finite separable extensions of $k$ and the full subcategory of
+$G_k\text{-}\mathrm{sets}$ whose objects are the transitive finite $G_k$-sets.
+
+</Theorem>
+
+By the criterion we have to compare morphisms and to realise every transitive $G_k$-set. Both reduce, through
+the description of transitive sets, to the fundamental theorem of infinite Galois theory.
+
+<Proof>
+
+**The set $\Phi(L)$.** Let $\overline{k}$ be the algebraic closure of $k$ that contains $k^{\mathrm{sep}}$. A
+$k$-homomorphism $L \to \overline{k}$ sends each element of $L$ to a root of its minimal polynomial over $k$,
+which is separable, so it has values in $k^{\mathrm{sep}}$. By <Ref id="01UX" />, part 4, there are $[L : k]$ such
+homomorphisms. So $\#\Phi(L) = [L : k]$.
+
+Let $\tau \in \Phi(L)$. An element $\sigma \in G_k$ fixes $\tau$ if and only if $\sigma$ is the identity on
+$\tau(L)$, so the stabiliser of $\tau$ is $\operatorname{Gal}(k^{\mathrm{sep}}/\tau(L))$. By
+<Ref id="01Y3" />, part 4, it is open of index $[\tau(L) : k] = [L : k]$. Hence $\Phi(L)$ is a finite $G_k$-set, and
+the orbit of $\tau$ has $[L : k]$ elements. The orbit is therefore all of $\Phi(L)$, and the action is transitive.
+
+**The functor.** For a morphism $u \colon L \to M$, the map $\Phi(u) \colon \Phi(M) \to \Phi(L)$,
+$\tau \mapsto \tau \circ u$, satisfies $(\sigma \circ \tau) \circ u = \sigma \circ (\tau \circ u)$, so it is a
+morphism of $G_k$-sets. We have $\Phi(v \circ u) = \Phi(u) \circ \Phi(v)$, since both send $\tau$ to
+$\tau \circ v \circ u$. So $\Phi$ is a contravariant functor.
+
+**Essential surjectivity.** Let $X$ be a transitive finite $G_k$-set, and let $U$ be the stabiliser of an element
+of $X$. It is an open subgroup, so by <Ref id="01Y3" />, part 4,
+$U = \operatorname{Gal}(k^{\mathrm{sep}}/M)$ for an intermediate field $M$ with $[M : k]$ finite. The extension
+$M/k$ is separable because $M \subseteq k^{\mathrm{sep}}$. The inclusion $j \colon M \to k^{\mathrm{sep}}$ is an
+element of $\Phi(M)$ with stabiliser $U$. By <Ref id="0BXJ" />, part 2, both $X$ and $\Phi(M)$ are
+isomorphic to $G_k/U$, so $X \cong \Phi(M)$.
+
+**Full faithfulness.** Let $L$ and $M$ be finite separable extensions of $k$. We must show that
+$$
+\operatorname{Hom}_k(L, M) \to \operatorname{Hom}_{G_k\text{-}\mathrm{sets}}(\Phi(M), \Phi(L)), \qquad
+u \mapsto \Phi(u), \tag{3}
+$$
+is bijective. Fix $j \in \Phi(M)$ and let $U = \operatorname{Gal}(k^{\mathrm{sep}}/j(M))$ be its stabiliser. By
+<Ref id="0BXJ" />, part 3, evaluation at $j$ is a bijection from the right side of (3) to $\Phi(L)^U$. So it is
+enough that the composite
+$$
+\operatorname{Hom}_k(L, M) \to \Phi(L)^U, \qquad u \mapsto \Phi(u)(j) = j \circ u,
+$$
+is bijective. A homomorphism $\tau \colon L \to k^{\mathrm{sep}}$ is fixed by $U$ if and only if $\tau(L)$ is
+contained in the fixed field of $U$, which is $j(M)$ by <Ref id="01Y3" />, part 1. Since $j \colon M \to j(M)$ is
+an isomorphism of fields, the $\tau$ with $\tau(L) \subseteq j(M)$ are exactly the $j \circ u$ for a unique
+$u \in \operatorname{Hom}_k(L, M)$.
+
+</Proof>
+
+The figure shows a small part of this anti-equivalence, for $k = \mathbb{Q}$, with $\omega$ a primitive cube root
+of $1$. A homomorphism $\mathbb{Q}(\sqrt[3]{2}, \omega) \to \mathbb{Q}^{\mathrm{sep}}$ is determined by a cube root
+of $2$ and a primitive cube root of $1$, the images of the two generators. There are $3 \cdot 2 = 6$ such pairs, and
+the field has degree $6$, so every pair occurs.
+
+<Diagram name="0BV0-fields-and-galois-sets" alt="Left: a square of fields with inclusions from Q to Q(cube root of 2) and Q(omega), and from both to Q(cube root of 2, omega). Right: a square of point sets in the same positions, with 6 points for the big field arranged in a 3 by 2 grid, 3 points for Q(cube root of 2), 2 points for Q(omega) and 1 point for Q; the arrows go from the 6 points to the 3 and the 2 points, and from these to the single point.">
+Four fields and their sets of embeddings, in matching positions. The degree of the field is the number of
+points, and every inclusion of fields becomes a surjection of sets in the opposite direction: restriction of an
+embedding.
+</Diagram>
+
+A finite $G_k$-set with several orbits, such as the set of roots of a reducible separable polynomial, does not come from one field
+but from a product of fields. The $k$-algebras that correspond to all finite $G_k$-sets are the finite étale
+algebras, which are the finite products of finite separable extensions of $k$ (<Ref id="0C69" />). In <Ref id="0C6O" /> the
+anti-equivalence is extended to them.
+
+## Examples
+
+**The two fibres of a free module over $\mathbb{Z}_{(p)}$.** Let $p$ be a prime and $A = \mathbb{Z}_{(p)}$, the ring
+of fractions with denominator prime to $p$. It has two primes, $0$ and $pA$, with residue fields $\mathbb{Q}$ and
+$\mathbb{F}_p$. Consider the category $\mathcal{L}$ of free $A$-modules of finite rank and the two functors
+$$
+M \mapsto \mathbb{Q} \otimes_A M \in \mathrm{vect}_{\mathbb{Q}}, \qquad
+M \mapsto \mathbb{F}_p \otimes_A M = M/pM \in \mathrm{vect}_{\mathbb{F}_p} .
+$$
+On $M = A^n$ and $N = A^m$ the first regards an $m \times n$ matrix over $A$ as a matrix over $\mathbb{Q}$, and the
+second reduces its entries modulo $p$. Both functors are essentially surjective, and for both we have $M \cong N$ if
+and only if the images are isomorphic, as only the rank matters. Neither is an equivalence.
+
+- The functor to $\mathbb{Q}$-vector spaces is faithful, because $A \to \mathbb{Q}$ is injective. It is not full: the
+  $1 \times 1$ matrix $1/p$ is not in the image. Multiplication by $p$ on $A$ is not an isomorphism, but it becomes one
+  over $\mathbb{Q}$.
+- The functor to $\mathbb{F}_p$-vector spaces is full, because $A \to \mathbb{F}_p$ is surjective. It is not faithful:
+  multiplication by $p$ and the zero map have the same image. It does detect isomorphisms. Let $f \colon M \to N$ have
+  an invertible reduction. Then $M$ and $N$ have the same rank and $\det f$ is not in $pA$, so $\det f$ is a unit of
+  the local ring $A$ (<Ref id="024E" />) and $f$ is an isomorphism (<Ref id="01KH" />).
+
+So a functor can detect isomorphisms without being faithful, and a bijection on isomorphism classes is much less
+than an equivalence. Comparing the behaviour of an object over the two fibres of a ring like $\mathbb{Z}_{(p)}$ is a
+constant theme of the later chapters.
+
+**Actions as functors.** Let $G$ be a group, regarded as a category with one object $\ast$. A functor $R$ from it to
+$\mathrm{Sets}$ consists of a set $X = R(\ast)$ and maps $R(g) \colon X \to X$ with $R(gh) = R(g)R(h)$ and
+$R(e) = \mathrm{id}_X$. This is an action of $G$ on $X$. A functor to $\mathrm{vect}_F$, for a field $F$, is in the
+same way a finite-dimensional representation of $G$ over $F$. A natural transformation between two such functors has one component,
+$\eta \colon X \to Y$, and the naturality condition for $g$ is $g\,\eta(x) = \eta(gx)$. So natural transformations are
+the equivariant maps, and natural isomorphisms are the isomorphisms of representations.
+
+**Solutions of equations.** Let $f_1, \dots, f_r \in A[x_1, \dots, x_n]$. For an $A$-algebra $B$ let
+$$
+Z(B) = \lbrace b \in B^n : f_1(b) = \cdots = f_r(b) = 0 \rbrace .
+$$
+As in the opening, $Z$ is a functor $\mathrm{Alg}_A \to \mathrm{Sets}$. Put $C = A[x_1, \dots, x_n]/(f_1, \dots, f_r)$.
+An $A$-algebra homomorphism $C \to B$ is determined by the images $b_i$ of the $x_i$, and a tuple $b \in B^n$ occurs if
+and only if $f_j(b) = 0$ for all $j$. So the maps
+$$
+\operatorname{Hom}_{\mathrm{Alg}_A}(C, B) \to Z(B), \qquad u \mapsto (u(x_1), \dots, u(x_n)),
+$$
+are bijections. They are natural in $B$: for $\varphi \colon B \to B'$ both ways around the square send $u$ to
+$(\varphi(u(x_1)), \dots, \varphi(u(x_n)))$. The solution functor is thus naturally isomorphic to
+$\operatorname{Hom}_{\mathrm{Alg}_A}(C, -)$, and the single ring $C$ contains the solutions in all $A$-algebras at once.
+On the next page this is taken up in <Ref id="0BY6" />, as the main example of a representable functor.
+
+## Exercises
+
+<Exercise id="0BXL" difficulty="1">
+
+Let $G$ and $H$ be groups, regarded as categories with one object. Show that functors $G \to H$ are the same as group
+homomorphisms. For two homomorphisms $\rho, \rho' \colon G \to H$, describe the natural transformations
+$\rho \to \rho'$, and show that all of them are natural isomorphisms.
+
+<Solution>
+
+A functor sends the one object of $G$ to the one object of $H$, and it is a map $\rho \colon G \to H$ on morphisms with
+$\rho(gg') = \rho(g)\rho(g')$ and $\rho(e) = e$. This is a group homomorphism. A natural transformation has one
+component, an element $h \in H$, and the naturality condition for $g \in G$ is $\rho'(g)h = h\rho(g)$, that is,
+$$
+\rho'(g) = h\rho(g)h^{-1} \qquad \text{for all } g \in G .
+$$
+So natural transformations $\rho \to \rho'$ are the elements of $H$ that conjugate $\rho$ into $\rho'$. Every element of
+$H$ is an isomorphism in the category, so the component is an isomorphism and the transformation is a natural
+isomorphism. For $H = \operatorname{GL}_n(F)$ this is the usual notion of equivalent matrix representations.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0BXM" difficulty="2" name="Modules over a quotient or a localisation">
+
+Let $A$ be a ring, $I$ an ideal and $S$ a multiplicative subset.
+
+1. Show that restriction of scalars along $A \to A/I$ is fully faithful, and that its essential image consists of the
+   $A$-modules $M$ with $IM = 0$.
+2. Show that restriction of scalars along $A \to S^{-1}A$ is fully faithful, and that its essential image consists of the
+   $A$-modules $M$ on which every $s \in S$ acts bijectively.
+
+<Solution>
+
+(1) The $A/I$-linear maps between two $A/I$-modules are the same as the $A$-linear ones (<Ref id="0241" />, part 1), so
+the functor is fully faithful. An $A/I$-module is killed by $I$, and so is every $A$-module isomorphic to it. Conversely
+an $A$-module killed by $I$ is an $A/I$-module by the same result.
+
+(2) Let $N$ and $N'$ be $S^{-1}A$-modules and $f \colon N \to N'$ an $A$-linear map. For $a \in A$, $s \in S$ and
+$n \in N$ we have $s f(\tfrac as n) = f(s \tfrac as n) = f(an) = af(n)$. Multiplying by $\tfrac 1s$ gives
+$f(\tfrac as n) = \tfrac as f(n)$, so $f$ is $S^{-1}A$-linear. This shows that the functor is full, and it is faithful since
+it does not change the underlying maps.
+
+On an $S^{-1}A$-module each $s \in S$ acts bijectively, with inverse the action of $\tfrac1s$, and the property passes to
+isomorphic $A$-modules. Conversely let $M$ be an $A$-module on which every $s \in S$ acts bijectively. The $A$-linear map
+$M \to S^{-1}M$, $m \mapsto \tfrac m1$, is injective, because $\tfrac m1 = 0$ means $sm = 0$ for some $s \in S$
+(<Ref id="026F" />, part 3), and then $m = 0$. It is surjective, because for $\tfrac ms$ we may write $m = sm'$, and then
+$\tfrac ms = \tfrac{m'}1$. So $M$ is isomorphic to the restriction of the $S^{-1}A$-module $S^{-1}M$.
+
+For example the $\mathbb{Q}$-vector spaces are the abelian groups on which every nonzero integer acts bijectively, and
+every additive map between them is $\mathbb{Q}$-linear.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0BXN" difficulty="2" name="The dual is not naturally isomorphic to the space">
+
+Let $F$ be a field and let $\mathcal{G}$ be the category of finite-dimensional $F$-vector spaces with only the linear
+isomorphisms as morphisms. Then $T \mapsto (T^{\mathsf t})^{-1}$ makes $V \mapsto V^*$ a covariant functor
+$\mathcal{G} \to \mathcal{G}$. Show that it is not naturally isomorphic to the identity functor.
+
+<Hint>
+
+A linear map $\eta_V \colon V \to V^*$ is a bilinear form $\beta(v, w) = \eta_V(v)(w)$ on $V$. What does naturality say about
+$\beta$?
+
+</Hint>
+
+<Hint>
+
+Take $\dim V = 3$ and use the automorphism that sends $e_1$ to $e_1 + e_2$ and fixes $e_2$ and $e_3$.
+
+</Hint>
+
+<Solution>
+
+The rule is a functor because
+$((ST)^{\mathsf t})^{-1} = (T^{\mathsf t}S^{\mathsf t})^{-1} = (S^{\mathsf t})^{-1}(T^{\mathsf t})^{-1}$. Suppose that
+$\eta$ is a natural isomorphism from the identity functor to it. Naturality for an automorphism $T$ of $V$ says
+$(T^{\mathsf t})^{-1}\eta_V = \eta_V T$, that is, $\eta_V = T^{\mathsf t}\eta_V T$. With
+$\beta(v, w) = \eta_V(v)(w)$ this becomes
+$$
+\beta(v, w) = \beta(Tv, Tw) \qquad \text{for all } v, w \in V \text{ and all } T \in \operatorname{GL}(V) .
+$$
+
+Let $V$ have basis $e_1, e_2, e_3$. Let $i, j, l$ be the three indices in any order, and let $T$ send $e_i$ to
+$e_i + e_j$ and fix $e_j$ and $e_l$. Then
+$\beta(e_i, e_l) = \beta(e_i + e_j, e_l) = \beta(e_i, e_l) + \beta(e_j, e_l)$, so $\beta(e_j, e_l) = 0$. This holds for
+all $j \ne l$. With the same $T$,
+$$
+0 = \beta(e_i, e_j) = \beta(e_i + e_j, e_j) = \beta(e_i, e_j) + \beta(e_j, e_j) = \beta(e_j, e_j) .
+$$
+So $\beta = 0$ and $\eta_V = 0$, which is not an isomorphism.
+
+Some care with the dimension was needed. Over $\mathbb{F}_2$ and for $\dim V = 2$ there is an invariant form that is
+nondegenerate: the determinant of two vectors is invariant under
+$\operatorname{SL}_2(\mathbb{F}_2) = \operatorname{GL}_2(\mathbb{F}_2)$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0BXO" difficulty="2" name="Counting maps between cyclic Galois sets">
+
+Let $m, n \ge 1$. Regard $\mathbb{Z}/m$ and $\mathbb{Z}/n$ as finite $\hat{\mathbb{Z}}$-sets, on which
+$a \in \hat{\mathbb{Z}}$ acts by adding its image in $\mathbb{Z}/m$, respectively $\mathbb{Z}/n$.
+
+1. Show that the number of morphisms $\mathbb{Z}/n \to \mathbb{Z}/m$ is $m$ if $m \mid n$, and $0$ otherwise.
+2. Let $k$ be a field with $q$ elements, and let $k_n$ be the extension of $k$ of degree $n$ in $k^{\mathrm{sep}}$
+   (<Ref id="01W6" />). Compute
+   the number of $k$-homomorphisms $k_m \to k_n$ and compare.
+
+<Solution>
+
+(1) The set $X = \mathbb{Z}/n$ is transitive, and the stabiliser of $\bar 0$ is the kernel $U$ of
+$\hat{\mathbb{Z}} \to \mathbb{Z}/n$, an open subgroup. By <Ref id="0BXJ" />, part 3, the morphisms $X \to Y = \mathbb{Z}/m$ correspond
+to the elements $y \in \mathbb{Z}/m$ fixed by $U$. If $m \mid n$, then an element of
+$\hat{\mathbb{Z}}$ that is $0$ in $\mathbb{Z}/n$ is also $0$ in $\mathbb{Z}/m$, so $U$ acts trivially and all $m$ elements
+are fixed. If $m \nmid n$, then the integer $n$, an element of $U$, moves every $y$ to $y + \bar n \ne y$, and no element is
+fixed. For instance there are $2$ morphisms $\mathbb{Z}/6 \to \mathbb{Z}/2$ and none
+$\mathbb{Z}/3 \to \mathbb{Z}/2$.
+
+(2) If there is a homomorphism $k_m \to k_n$, then $m$ divides $n$ by the multiplicativity of degrees. If $m \mid n$, the
+field $k_n$ has exactly one intermediate field of degree $m$ (<Ref id="01W4" />, part 3), and inside
+$k^{\mathrm{sep}}$ this is $k_m$. Every $k$-homomorphism $k_m \to k_n$ has as image a field of degree $m$, so it is an
+automorphism of $k_m$ over $k$, and there are $m$ of these (<Ref id="01W4" />, part 2). So the number of
+homomorphisms $k_m \to k_n$ is $m$ if $m \mid n$ and $0$ otherwise. It equals the number of morphisms
+$\mathbb{Z}/n \to \mathbb{Z}/m$ in the opposite direction, as the anti-equivalence of
+<Ref id="0BXK" /> predicts. To see this, let $\varphi \in G_k$ be the automorphism $x \mapsto x^q$. Fix $j \in \Phi(k_n)$. The
+$n$ elements of $\Phi(k_n)$ are $j, \varphi j, \dots, \varphi^{n-1} j$, since $\varphi$ restricts to a generator of the
+cyclic group $\operatorname{Aut}(j(k_n)/k)$ of order $n$ (<Ref id="01W4" />, part 2). So $\varphi$ permutes them in one cycle,
+as $1 \in \hat{\mathbb{Z}}$ permutes the elements of $\mathbb{Z}/n$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0BXP" difficulty="2" name="An equivalence and its quasi-inverse exchange Hom sets">
+
+Let $F \colon \mathcal{C} \to \mathcal{D}$ be an equivalence with quasi-inverse $G$. Construct bijections
+$$
+\operatorname{Hom}_{\mathcal{D}}(FX, Y) \cong \operatorname{Hom}_{\mathcal{C}}(X, GY)
+$$
+that are natural in the object $X$ of $\mathcal{C}$ and in the object $Y$ of $\mathcal{D}$.
+
+<Solution>
+
+Let $\varepsilon \colon FG \to \mathrm{id}_{\mathcal{D}}$ be a natural isomorphism. Define
+$$
+\Psi \colon \operatorname{Hom}_{\mathcal{C}}(X, GY) \to \operatorname{Hom}_{\mathcal{D}}(FX, Y), \qquad
+\Psi(f) = \varepsilon_Y \circ F(f) .
+$$
+It is the composite of $f \mapsto F(f)$, a bijection onto $\operatorname{Hom}_{\mathcal{D}}(FX, FGY)$ because $F$ is fully
+faithful, and of composition with the isomorphism $\varepsilon_Y$. So it is a bijection.
+
+For $a \colon X' \to X$ we have $\Psi(f \circ a) = \varepsilon_Y \circ F(f) \circ F(a) = \Psi(f) \circ F(a)$, which is
+naturality in $X$. For $b \colon Y \to Y'$, naturality of $\varepsilon$ gives
+$$
+\Psi(G(b) \circ f) = \varepsilon_{Y'} \circ FG(b) \circ F(f) = b \circ \varepsilon_Y \circ F(f) = b \circ \Psi(f) ,
+$$
+which is naturality in $Y$. The inverse bijections are natural as well.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0BXQ" difficulty="2" name="Natural endomorphisms of the identity functor">
+
+Let $A$ be a ring. For $a \in A$ and an $A$-module $M$ let $\mu^a_M \colon M \to M$ be multiplication by $a$. Show that
+$\mu^a$ is a natural transformation from the identity functor of $\mathrm{Mod}_A$ to itself, that every such natural
+transformation is $\mu^a$ for exactly one $a \in A$, and that $\mu^a$ is a natural isomorphism if and only if $a$ is a unit.
+
+<Solution>
+
+The map $\mu^a_M$ is $A$-linear because $A$ is commutative, and $f(am) = af(m)$ for every linear $f \colon M \to N$ says that
+$\mu^a$ is natural.
+
+Let $\eta$ be a natural transformation from the identity functor to itself, and put $a = \eta_A(1) \in A$. Let $M$ be an
+$A$-module and $m \in M$. Naturality for the linear map $f \colon A \to M$, $f(b) = bm$, gives
+$$
+\eta_M(m) = \eta_M(f(1)) = f(\eta_A(1)) = f(a) = am .
+$$
+So $\eta = \mu^a$, and $a = \eta_A(1)$ is determined by $\eta$.
+
+If $a$ is a unit, then $\mu^{a^{-1}}$ is inverse to $\mu^a$. Conversely, if $\mu^a$ is a natural isomorphism, then
+multiplication by $a$ is bijective on $A$, so $ab = 1$ for some $b \in A$.
+
+The argument used only one module, $A$, and one element of it, $1$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0BXR" difficulty="3" name="Composing with an equivalence">
+
+Let $F \colon \mathcal{C} \to \mathcal{D}$ be an equivalence of categories and let $P, Q \colon \mathcal{D} \to \mathcal{E}$ be
+functors. Show that $\eta \mapsto \eta F$ is a bijection from the natural transformations $P \to Q$ to the natural
+transformations $PF \to QF$. Show also that every functor $R \colon \mathcal{C} \to \mathcal{E}$ is naturally isomorphic to
+$PF$ for some functor $P \colon \mathcal{D} \to \mathcal{E}$.
+
+<Hint>
+
+For an object $Y$ of $\mathcal{D}$ choose an isomorphism $c \colon FX \to Y$. How must $\eta_Y$ be related to
+$\eta_{FX}$?
+
+</Hint>
+
+<Solution>
+
+*Injectivity.* Let $Y$ be an object of $\mathcal{D}$ and choose an object $X$ of $\mathcal{C}$ and an isomorphism
+$c \colon FX \to Y$. Naturality of $\eta$ for $c$ gives
+$$
+\eta_Y = Q(c) \circ \eta_{FX} \circ P(c)^{-1} . \tag{4}
+$$
+So $\eta$ is determined by $\eta F$.
+
+*Surjectivity.* Let $\theta \colon PF \to QF$ be a natural transformation. For $Y$, $X$ and $c$ as above define $\eta_Y$ by the
+right side of (4), with $\theta_X$ in place of $\eta_{FX}$. We show first that for all isomorphisms $c \colon FX \to Y$ and
+$c' \colon FX' \to Y'$ and every morphism $g \colon Y \to Y'$,
+$$
+Q(g) \circ Q(c) \circ \theta_X \circ P(c)^{-1} = Q(c') \circ \theta_{X'} \circ P(c')^{-1} \circ P(g) . \tag{5}
+$$
+Since $F$ is full, $c'^{-1} \circ g \circ c = F(f)$ for some $f \colon X \to X'$. Naturality of $\theta$ for $f$ says
+$QF(f) \circ \theta_X = \theta_{X'} \circ PF(f)$, that is,
+$$
+Q(c')^{-1} \circ Q(g) \circ Q(c) \circ \theta_X = \theta_{X'} \circ P(c')^{-1} \circ P(g) \circ P(c) .
+$$
+Composing with $Q(c')$ on the left and $P(c)^{-1}$ on the right gives (5).
+
+With $g = \mathrm{id}_Y$, equation (5) says that $\eta_Y$ does not depend on the choice of $X$ and $c$. For general $g$ it
+then says $Q(g) \circ \eta_Y = \eta_{Y'} \circ P(g)$, so $\eta$ is natural. For $Y = FX$ we may take
+$c = \mathrm{id}$, and find $\eta_{FX} = \theta_X$. So $\eta F = \theta$.
+
+*The last statement.* Let $G$ be a quasi-inverse of $F$ and put $P = R \circ G$. Then
+$PF = R \circ (GF) \cong R \circ \mathrm{id}_{\mathcal{C}} = R$ by <Ref id="0BXA" />, part 4.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+Everything in the rest of this course is phrased in this language. The next page, <Ref id="0DIF" />, studies the functors
+$\operatorname{Hom}_{\mathcal{C}}(-, X)$, which determine $X$, and limits and colimits, and <Ref id="0DIG" /> studies the adjoint functors. Through these
+tensor products, localisations and completions receive their universal properties. Two of the exercises above
+prepare for it. The method of <Ref id="0BXQ" />, where a natural
+transformation is determined by its value on one element, proves the Yoneda lemma, <Ref id="0BY1" />. The bijections of
+<Ref id="0BXP" /> say that an equivalence is an adjoint functor in the sense of <Ref id="0BYD" />.
+
+Several of the main results ahead assert an equivalence of categories. Faithfully flat descent,
+<Ref id="0C27" />, identifies modules over $A$ with modules over a larger ring $B$ that carry a gluing isomorphism.
+Étale algebras over a field correspond to finite sets with a Galois action, <Ref id="0C6O" />, and finite étale algebras over a
+henselian local ring correspond to those over its residue field, <Ref id="0C85" />. Some of the proofs verify the
+two conditions of the criterion, and others write down a quasi-inverse. When schemes arrive, <Ref id="0DIU" />, the affine ones form a category anti-equivalent to
+$\mathrm{Rings}$, and the functor of points $B \mapsto E(B)$ from the opening becomes the standard way to define a geometric
+object.

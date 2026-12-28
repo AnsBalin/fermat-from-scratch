@@ -1,0 +1,966 @@
+---
+id: "0QF5"
+title: "Non-Galois cubic fields and induced characters"
+summary: "How primes split in a non-Galois cubic field, its resolvent quadratic character, and the local L-factors, root numbers and central character of a Hecke character of the field, seen over Q."
+kind: theorem
+area: automorphic-forms
+level: research
+unit: gl3-tools
+requires: ["0039"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 80
+sources:
+  - "jpss1981"
+  - "lean-flt"
+lean:
+  - "LanglandsTunnell.RankinSelberg.inducedEulerPoly"
+  - "LanglandsTunnell.RankinSelberg.inducedE3"
+  - "LanglandsTunnell.CubicInduction.inducedCoeff"
+  - "LanglandsTunnell.CubicInduction.IsBadPlace"
+  - "LanglandsTunnell.RankinSelberg.inducedE3_eq_neg_one_pow_mul_finprod_of_not_isRamifiedIn_of_finrank_eq_three"
+  - "LanglandsTunnell.CubicInduction.inducedE_inducedCoeff_inv_eq_of_not_isBadPlace"
+  - "LanglandsTunnell.HeckeTate.finprod_euler_comp_X_pow_inertiaDeg_eq_inducedEulerPoly_comp"
+  - "LanglandsTunnell.HeckeTate.isNicePinned_heckeDatum_mul_comp_idelicNorm_of_not_exists_eq_pow_inertiaDeg"
+tags: []
+---
+
+Let $\theta$ be the real root of $x^3 - x - 1$ and $K = \mathbb{Q}(\theta)$. Reducing the polynomial modulo
+small primes gives three different pictures. Modulo $2$ it has no root, so it is irreducible over
+$\mathbb{F}_2$. Modulo $5$ it has the root $2$, and it factors as $(x - 2)(x^2 + 2x + 3)$ with an irreducible
+quadratic factor. Modulo $59$ it has three roots, $4$, $13$ and $42$. The ring of integers of $K$ is
+$\mathbb{Z}[\theta]$, so these factorisations describe how the primes split in $K$: $2$ stays prime, with
+residue degree $3$; $5$ becomes a product of two primes, of residue degrees $1$ and $2$; and $59$ becomes a
+product of three primes of degree $1$.
+
+At an unramified prime a cubic field allows only these three patterns. We shall see that the pattern is
+decided by one permutation of the three roots of the polynomial, a Frobenius element in the symmetric group
+$S_3$. The sign of that permutation turns out to be a quadratic character of $\mathbb{Q}$, which depends only on
+the discriminant of $K$, here $-23$.
+
+Primes of $K$ matter to us through $L$-functions. A Hecke character $\mu$ of $K$ has an Euler product over the
+primes of $K$. If we collect the factors of all the primes above one prime number $p$, we obtain an Euler factor
+attached to $p$, the reciprocal of a polynomial in $p^{-s}$ that has degree $3$ for almost all $p$. Automorphic
+representations of $\operatorname{GL}_2$ have Euler factors of degree $2$ at almost all primes, and in the same way
+degree $3$ is the shape of the $L$-function of an automorphic representation of $\operatorname{GL}_3$ over
+$\mathbb{Q}$. In later chapters we construct such a representation from $\mu$, its automorphic induction. In this
+chapter we work out, from $K$ and $\mu$ alone, the data that it has to match: local $L$-factors and
+$\varepsilon$-factors, a central character, and a functional equation.
+
+We call the factors the *Galois-side* factors. The name comes from the case of $\mu$ of finite order. Class field
+theory then makes $\mu$ a character of the absolute Galois group of $K$, and this character induces a
+three-dimensional representation of the absolute Galois group of $\mathbb{Q}$. The $L$-factors and the central
+character below are the $L$-factors and, again by class field theory, the determinant of that representation. Its $\varepsilon$-factors can differ
+from ours at some places by constants of absolute value $1$, which do not depend on $\mu$ and whose product over all
+places is $1$. We never use this comparison. For us the factors are given by the formulas defined below.
+
+These factors are needed for Tunnell's proof of the Langlands-Tunnell theorem, which makes the mod $3$ representation of an elliptic curve modular. His proof uses the base change of an automorphic
+representation of $\operatorname{GL}_2$ over $\mathbb{Q}$ to a cubic field that is not Galois over $\mathbb{Q}$,
+constructed by Jacquet, Piatetski-Shapiro and Shalika. They control the twisted $L$-functions of the base change
+by Rankin-Selberg integrals on $\operatorname{GL}_2 \times \operatorname{GL}_3$, and the partner on
+$\operatorname{GL}_3$ is the automorphic induction of a Hecke character of the cubic field.
+
+## The Galois closure of a cubic field
+
+Throughout, $K$ is a cubic field, that is, a number field of degree $3$, which is not Galois over $\mathbb{Q}$.
+Choose $\theta \in \mathcal{O}_K$ with $K = \mathbb{Q}(\theta)$ (any generator becomes integral after
+multiplication by a nonzero integer). Its minimal polynomial $f$ is monic with integer coefficients
+(<Ref id="03H7" />). Let $\theta_1 = \theta$, $\theta_2$, $\theta_3$ be the roots of $f$ in an algebraic closure
+of $\mathbb{Q}$, and let $L = \mathbb{Q}(\theta_1, \theta_2, \theta_3)$ be the splitting field of $f$, which is
+the Galois closure of $K$ (<Ref id="01WD" />). We write $G = \operatorname{Gal}(L/\mathbb{Q})$ and
+$H = \operatorname{Gal}(L/K)$.
+
+<Theorem id="0QY0" name="The Galois closure of a non-Galois cubic field" label="Lemma">
+1. Every $\sigma \in G$ permutes $\theta_1, \theta_2, \theta_3$, and this identifies $G$ with the symmetric group
+   of the three roots. The subgroup $H$ is the stabiliser of $\theta_1$ and has order $2$.
+2. Put $\delta = (\theta_1 - \theta_2)(\theta_1 - \theta_3)(\theta_2 - \theta_3)$. Then
+   $\sigma(\delta) = \operatorname{sgn}(\sigma)\,\delta$ for every $\sigma \in G$, and
+   $\delta^2 = [\mathcal{O}_K : \mathbb{Z}[\theta]]^2\,d_K$.
+3. The fixed field $k$ of the alternating subgroup $A_3 \subset G$ is the quadratic field
+   $\mathbb{Q}(\delta) = \mathbb{Q}(\sqrt{d_K})$. In particular $d_K$ is not a square.
+</Theorem>
+
+<Proof>
+(1) An automorphism of $L$ maps roots of $f$ to roots of $f$, and it is determined by what it does to them,
+because they generate $L$. So $G$ embeds in the symmetric group $S_3$ of the roots. Since $f$ is irreducible and
+$L/\mathbb{Q}$ is normal, the isomorphism $\mathbb{Q}(\theta_1) \to \mathbb{Q}(\theta_j)$ sending $\theta_1$ to
+$\theta_j$ extends to an automorphism of $L$; so $G$ acts transitively and $3$ divides $\lvert G\rvert$. If
+$\lvert G\rvert = 3$, then $[L : \mathbb{Q}] = 3 = [K : \mathbb{Q}]$, so $L = K$ and $K$ would be Galois.
+Hence $\lvert G\rvert = 6$ and $G$ is all of $S_3$. The automorphisms fixing $K = \mathbb{Q}(\theta_1)$ are those
+fixing $\theta_1$, and there are $[L : K] = 2$ of them.
+
+(2) Exchanging $\theta_1$ and $\theta_2$ turns $\delta$ into
+$(\theta_2 - \theta_1)(\theta_2 - \theta_3)(\theta_1 - \theta_3) = -\delta$, and the same direct check shows that
+the other two transpositions change the sign of $\delta$. The transpositions generate $S_3$ and $\operatorname{sgn}$
+is a homomorphism, which gives the first claim. For the second, let $A$ be the matrix with rows
+$(1, \theta_i, \theta_i^2)$. Its determinant is the Vandermonde determinant
+$\prod_{i \lt j}(\theta_j - \theta_i) = \pm\delta$, so
+$\operatorname{disc}(1, \theta, \theta^2) = (\det A)^2 = \delta^2$ by <Ref id="03FJ" /> and <Ref id="04B0" />, and
+$\operatorname{disc}(1, \theta, \theta^2) = [\mathcal{O}_K : \mathbb{Z}[\theta]]^2 d_K$ by <Ref id="03FH" />.
+
+(3) The roots are distinct, since $f$ is irreducible over a field of characteristic $0$, so $\delta \ne 0$. By
+part 2, $\delta$ is fixed exactly by the even permutations, so $\delta \in k$ and $\delta \notin \mathbb{Q}$. As
+$[k : \mathbb{Q}] = [G : A_3] = 2$, we get $k = \mathbb{Q}(\delta)$. Finally $\delta$ is a nonzero rational
+multiple of $\sqrt{d_K}$ by part 2, so $\mathbb{Q}(\delta) = \mathbb{Q}(\sqrt{d_K})$, and $d_K$ is not a square
+because $\delta \notin \mathbb{Q}$.
+</Proof>
+
+This is where it matters that $K$ is not Galois. For a Galois cubic field, $G$ is cyclic of order $3$ and consists of
+even permutations, so $\delta$ is rational, $d_K$ is a square, and there is no quadratic field $k$.
+
+The sign of a permutation of the three roots is therefore a character of $G$, and it factors through
+$\operatorname{Gal}(k/\mathbb{Q})$. Class field theory turns it into a Hecke character of $\mathbb{Q}$.
+
+<Definition id="0QY1" name="Resolvent field and resolvent character" notation="$k$ $\eta_K$ $\eta_K(p)$">
+The *resolvent field* of $K$ is the quadratic field $k = \mathbb{Q}(\sqrt{d_K})$. Let
+$\rho_K \colon G_\mathbb{Q} \to \lbrace\pm 1\rbrace$ be the continuous character whose kernel is the subgroup
+fixing $k$. The *resolvent character* $\eta_K$ is the Hecke character of $\mathbb{Q}$ of finite order that
+corresponds to $\rho_K$ under <Ref id="04T9" />. For a prime $p$ unramified in $k$ we write
+$\eta_K(p) = \eta_{K,p}(p)$.
+</Definition>
+
+By part 4 of <Ref id="04T9" />, $\eta_K$ is unramified exactly at the primes unramified in $k$, and there
+$\eta_K(p) = \rho_K(\operatorname{Frob}_p)$ is $+1$ if $p$ splits in $k$ and $-1$ if $p$ is inert. For an odd
+prime $p \nmid d_K$ this is the Legendre symbol $(d_K/p)$, by <Ref id="03R6" /> applied to the squarefree part
+of $d_K$. In our example $d_K = -23$, so $k = \mathbb{Q}(\sqrt{-23})$; since $-23 \equiv 1 \pmod 8$, the prime
+$2$ splits in $k$ (<Ref id="03HH" />) and $\eta_K(2) = 1$.
+
+## Splitting types and Frobenius
+
+For a prime number $p$ write $p\mathcal{O}_K = \prod_i\mathfrak{p}_i^{e_i}$ with residue degrees $f_i$; then
+$\sum_ie_if_i = 3$ (<Ref id="03H4" />). If $p$ is unramified in $K$, every $e_i$ is $1$, and the residue degrees
+form a partition of $3$.
+
+<Definition id="0QY2" name="Splitting type">
+Let $p$ be a prime number unramified in $K$. The *splitting type* of $p$ in $K$ is the partition of $3$ formed by
+the residue degrees $f(\mathfrak{p}/p)$ of the primes $\mathfrak{p}$ of $\mathcal{O}_K$ above $p$, written
+$1 + 1 + 1$, $1 + 2$ or $3$.
+</Definition>
+
+To read off the type from a Frobenius element we must first know that $p$ stays unramified in the Galois
+closure. This needs a proof, because a prime unramified in a field may well ramify in a larger one, and $L$ is larger
+than $K$.
+
+<Theorem id="0QY3" name="Unramified primes of K stay unramified in its Galois closure" label="Lemma">
+Let $p$ be a prime number unramified in $K$. Then $p$ is unramified in $L$, and therefore also in $k$.
+</Theorem>
+
+<Proof>
+The idea is that the inertia group of a prime above $p$ must lie in the stabiliser of each root, and only the
+identity fixes all three roots.
+
+For $i = 1, 2, 3$ let $K_i = \mathbb{Q}(\theta_i)$ and $H_i = \operatorname{Gal}(L/K_i)$, the stabiliser of
+$\theta_i$. Choose $\tau \in G$ with $\tau(\theta_1) = \theta_i$. Then $\tau$ restricts to a field isomorphism
+$K \to K_i$ which maps $\mathcal{O}_K$ onto $\mathcal{O}_{K_i}$ and the factorisation of $p\mathcal{O}_K$ onto that
+of $p\mathcal{O}_{K_i}$, so $p$ is unramified in each $K_i$.
+
+Let $\mathfrak{P}$ be a prime of $L$ above $p$, $I_\mathfrak{P} \subseteq G$ its inertia group, and
+$\mathfrak{P}_i = \mathfrak{P} \cap \mathcal{O}_{K_i}$. By multiplicativity in towers (<Ref id="03H6" />),
+$e(\mathfrak{P}/p) = e(\mathfrak{P}/\mathfrak{P}_i)\,e(\mathfrak{P}_i/p) = e(\mathfrak{P}/\mathfrak{P}_i)$. The order
+of an inertia group is the ramification index (<Ref id="03HV" />), applied to $L/\mathbb{Q}$ and to $L/K_i$, and the
+inertia group for $L/K_i$ is $I_\mathfrak{P} \cap H_i$ (<Ref id="03HX" />). Hence
+$\#I_\mathfrak{P} = \#(I_\mathfrak{P} \cap H_i)$, that is, $I_\mathfrak{P} \subseteq H_i$, for $i = 1, 2, 3$. An
+element of $H_1 \cap H_2 \cap H_3$ fixes every root, so it is the identity by part 1 of
+<Ref id="0QY0" />. So $I_\mathfrak{P} = 1$ and $e(\mathfrak{P}/p) = 1$. As $\mathfrak{P}$ was arbitrary, $p$ is
+unramified in $L$. For the prime $\mathfrak{P} \cap \mathcal{O}_k$ of $k$ we get
+$e(\mathfrak{P} \cap \mathcal{O}_k / p) = 1$ from <Ref id="03H6" /> again.
+</Proof>
+
+The next lemma is the general principle: the primes of a subfield above an unramified $p$ correspond to the orbits
+of a Frobenius element. For our cubic field these orbits are easy to picture. Since $H$ is the stabiliser of $\theta_1$ and
+$G$ acts transitively on the roots, sending a coset $gH$ to the root $g(\theta_1)$ identifies $G/H$ with the set of the
+three roots. The orbits of $\langle\sigma\rangle$ are then the cycles of $\sigma$ as a permutation of the roots. We state the lemma for any subfield of a
+Galois extension, since the proof is no shorter for a cubic field.
+
+<Theorem id="0QY4" name="Primes of a subfield and orbits of Frobenius" label="Lemma">
+Let $L/\mathbb{Q}$ be a finite Galois extension with group $G$, $H$ a subgroup, $M = L^H$, and $p$ a prime number
+unramified in $L$. Let $\mathfrak{P}$ be a prime of $L$ above $p$ and $\sigma = \operatorname{Frob}_\mathfrak{P}$.
+Let $\langle\sigma\rangle$ act on the set $G/H$ of left cosets by left multiplication. Then the rule
+$$
+\langle\sigma\rangle gH \longmapsto g^{-1}(\mathfrak{P}) \cap \mathcal{O}_M
+$$
+is a well-defined bijection from the orbits of $\langle\sigma\rangle$ on $G/H$ to the primes of $M$ above $p$, and
+the residue degree over $p$ of the prime attached to the orbit of $gH$ is the number of cosets in that orbit.
+</Theorem>
+
+<Proof>
+Write $D = \langle\sigma\rangle$. Since $p$ is unramified, $D$ is the decomposition group $D_\mathfrak{P}$, cyclic
+of order $f(\mathfrak{P}/p)$ (<Ref id="03R0" />).
+
+*Well defined.* Let $d \in D$ and $h \in H$. Then
+$(dgh)^{-1}(\mathfrak{P}) = h^{-1}g^{-1}d^{-1}(\mathfrak{P}) = h^{-1}(g^{-1}(\mathfrak{P}))$, because $d^{-1}$ fixes
+$\mathfrak{P}$. For every prime $\mathfrak{Q}$ of $L$ we have
+$h^{-1}(\mathfrak{Q}) \cap \mathcal{O}_M = h^{-1}(\mathfrak{Q} \cap \mathcal{O}_M) = \mathfrak{Q} \cap \mathcal{O}_M$,
+because $h$ fixes $M$ pointwise. So the prime of $M$ depends only on the orbit.
+
+*Surjective.* Let $\mathfrak{q}$ be a prime of $M$ above $p$ and $\mathfrak{Q}$ a prime of $L$ above $\mathfrak{q}$
+(<Ref id="03H4" />). Then $\mathfrak{Q}$ lies above $p$, so $\mathfrak{Q} = \tau(\mathfrak{P})$ for some $\tau \in G$
+(<Ref id="03HR" />), and $\mathfrak{q}$ is the image of the orbit of $\tau^{-1}H$.
+
+*Injective.* Suppose $g^{-1}(\mathfrak{P})$ and $g'^{-1}(\mathfrak{P})$ lie above the same prime $\mathfrak{q}$ of
+$M$. The group $H = \operatorname{Gal}(L/M)$ acts transitively on the primes of $L$ above $\mathfrak{q}$
+(<Ref id="03HR" />), so $g'^{-1}(\mathfrak{P}) = hg^{-1}(\mathfrak{P})$ for some $h \in H$. Then
+$d = g'hg^{-1}$ fixes $\mathfrak{P}$, so $d \in D$, and $g'H = dgh^{-1}H = dgH$ lies in the orbit of $gH$.
+
+*Residue degrees.* Let $\mathfrak{Q} = g^{-1}(\mathfrak{P})$ and $\mathfrak{q} = \mathfrak{Q} \cap \mathcal{O}_M$. All
+ramification indices here are $1$, by <Ref id="03H6" />. The decomposition group of $\mathfrak{Q}$ in $G$ is
+$g^{-1}Dg$ (<Ref id="03HU" />), of order $f(\mathfrak{Q}/p) = \lvert D\rvert$. Its decomposition group for $L/M$ is
+$g^{-1}Dg \cap H$ (<Ref id="03HX" />), whose order is $f(\mathfrak{Q}/\mathfrak{q})$ by <Ref id="03HU" /> applied to
+$L/M$. By <Ref id="03H6" />,
+$$
+f(\mathfrak{q}/p) = \frac{f(\mathfrak{Q}/p)}{f(\mathfrak{Q}/\mathfrak{q})} = \frac{\lvert D\rvert}{\lvert g^{-1}Dg \cap H\rvert}
+= \frac{\lvert D\rvert}{\lvert D \cap gHg^{-1}\rvert} .
+$$
+An element $d \in D$ fixes the coset $gH$ exactly when $g^{-1}dg \in H$, so $D \cap gHg^{-1}$ is the stabiliser of
+$gH$ in $D$, and the quotient is the size of the orbit of $gH$.
+</Proof>
+
+For a cubic field the lemma describes the splitting type by the cycles of a permutation, and the sign of that
+permutation is the value of the resolvent character.
+
+<Theorem id="0QY5" name="Splitting types and the resolvent character" lean="LanglandsTunnell.RankinSelberg.inducedE3_eq_neg_one_pow_mul_finprod_of_not_isRamifiedIn_of_finrank_eq_three">
+Let $p$ be a prime number unramified in $K$, let $\mathfrak{P}$ be a prime of $L$ above $p$, and let
+$\sigma = \operatorname{Frob}_\mathfrak{P} \in G$, viewed as a permutation of $\theta_1, \theta_2, \theta_3$.
+
+1. The primes of $K$ above $p$ correspond to the cycles of $\sigma$, and the residue degree of each is the length of
+   its cycle. So the splitting type of $p$ is $1 + 1 + 1$, $1 + 2$ or $3$ according as $\sigma$ is the identity, a
+   transposition or a $3$-cycle.
+2. Let $g$ be the number of primes of $K$ above $p$. Then
+   $$
+   \eta_K(p) = \operatorname{sgn}(\sigma) = (-1)^{3 - g} .
+   $$
+   In particular $\eta_K(p) = -1$ if and only if $p$ has splitting type $1 + 2$.
+</Theorem>
+
+<Proof>
+By <Ref id="0QY3" />, $p$ is unramified in $L$ and in $k$, so $\sigma$ and $\eta_K(p)$ are defined.
+
+(1) The map $gH \mapsto g(\theta_1)$ is a bijection from $G/H$ to the roots, because $H$ is the stabiliser of
+$\theta_1$ and $G$ acts transitively (<Ref id="0QY0" />). It respects the action of $G$:
+$\sigma gH \mapsto \sigma(g(\theta_1))$. So the orbits of $\langle\sigma\rangle$ on $G/H$ correspond to the cycles of
+$\sigma$ on the roots, with the same sizes, and <Ref id="0QY4" /> for $M = K$ gives the first claim. The identity
+has three cycles of length $1$, a transposition has cycles of lengths $1$ and $2$, and a $3$-cycle has one cycle of
+length $3$.
+
+(2) The subgroup $A_3 = \operatorname{Gal}(L/k)$ is normal in $G$, so
+$\operatorname{Frob}_\mathfrak{P}$ restricted to $k$ is the Frobenius element of $\mathfrak{P} \cap \mathcal{O}_k$ in
+$k/\mathbb{Q}$ (<Ref id="03R2" />, part 3). By part 4 of <Ref id="04T9" /> and part 2 of <Ref id="0QY0" />,
+$$
+\eta_K(p) = \rho_K(\operatorname{Frob}_p) = \sigma(\delta)/\delta = \operatorname{sgn}(\sigma) .
+$$
+A cycle of length $l$ is a product of $l - 1$ transpositions. The cycle lengths of $\sigma$ add up to $3$, and by
+part 1 there are $g$ of them, so $\operatorname{sgn}(\sigma) = (-1)^{3 - g}$. This is $-1$ exactly when $g = 2$, that
+is, for type $1 + 2$.
+</Proof>
+
+<Diagram name="0QF5-frobenius-cycles" alt="Three panels, each with the three roots theta 1, theta 2, theta 3 drawn as dots at the corners of a triangle. In the first panel each root has a small loop arrow back to itself; the label below reads: identity, type 1+1+1, eta equals plus 1. In the second panel arrows run from theta 2 to theta 3 and back, and theta 1 has a loop arrow; label: transposition, type 1+2, eta equals minus 1. In the third panel arrows run from theta 1 to theta 2 to theta 3 and back to theta 1; label: 3-cycle, type 3, eta equals plus 1.">
+The cycles of Frobenius on the three roots correspond to the primes of $K$ above $p$. The residue degree of each prime
+is the length of its cycle, and $\eta_K(p)$ is the sign of the permutation.
+</Diagram>
+
+At a prime that ramifies in $K$ there is no Frobenius permutation to speak of, and only two patterns are possible.
+
+<Theorem id="0QY6" name="Ramified primes in a cubic field" label="Proposition">
+A prime number $p$ ramifies in $K$ if and only if $p \mid d_K$. In that case either
+$p\mathcal{O}_K = \mathfrak{p}^2\mathfrak{q}$ with $\mathfrak{p} \ne \mathfrak{q}$, both of residue degree $1$, or
+$p\mathcal{O}_K = \mathfrak{p}^3$ with $f(\mathfrak{p}/p) = 1$.
+</Theorem>
+
+<Proof>
+The first statement is <Ref id="03PH" />. If $p$ ramifies, some prime has $e_i \ge 2$, and $e_if_i \le 3$ since
+$\sum_ie_if_i = 3$ (<Ref id="03H4" />). If $e_if_i = 2$, then $e_i = 2$, $f_i = 1$, and the remaining primes
+contribute $1$, so there is exactly one more prime, with $e = f = 1$. If $e_if_i = 3$, then $e_i = 3$, $f_i = 1$,
+and there is no other prime.
+</Proof>
+
+We call these two cases type $1^21$ and type $1^3$. Each symbol $1$ stands for a prime of residue degree $1$, and its
+exponent is the ramification index, so $1^21$ is $1^2$ followed by $1$. The behaviour of $\eta_K$ at a ramified prime is not
+determined by the type in general. The field of <Ref id="0QYI" /> has two primes of type $1^3$, and $\eta_K$ is ramified
+at one of them and takes the value $-1$ at the other. For the primes $p \ge 5$ see <Ref id="0QYL" />.
+
+## Local factors on the Galois side
+
+The simplest Hecke character of $K$ is the trivial one, and its $L$-function is the Dedekind zeta function
+$\zeta_K(s) = \prod_\mathfrak{p}(1 - N\mathfrak{p}^{-s})^{-1}$. For the field of discriminant $-23$ we know the primes
+above $2$, $5$ and $59$, so we can write down what they contribute:
+$$
+\frac{1}{1 - 2^{-3s}}, \qquad \frac{1}{(1 - 5^{-s})(1 - 5^{-2s})}, \qquad \frac{1}{(1 - 59^{-s})^3} .
+$$
+The three patterns look different, but with $X = p^{-s}$ each denominator is a polynomial of degree $3$ in $X$,
+namely $1 - X^3$, $(1 - X)(1 - X^2)$ and $(1 - X)^3$. We define such factors for every Hecke character
+and every place, together with the corresponding $\varepsilon$-factors.
+
+Let $p \le \infty$ be a place of $\mathbb{Q}$, with $\mathbb{Q}_\infty = \mathbb{R}$. The places $w$ of $K$ above $p$
+give completions $K_w$ with $\sum_{w \mid p}[K_w : \mathbb{Q}_p] = 3$, by <Ref id="03NM" /> for finite $p$. At
+$p = \infty$ the formula holds because $K$ has three embeddings into $\mathbb{C}$. Each real embedding gives a real
+place, and each pair of conjugate embeddings gives one complex place. For finite $w$ we write $e_w$ and $f_w$ for the
+ramification index and residue degree, so $[K_w : \mathbb{Q}_p] = e_wf_w$. We write $q_w = p^{f_w}$ for the size of
+the residue field and $\varpi_w$ for a uniformiser. The exponent of the different is
+$\delta_w = v_w(\mathfrak{D}_{K/\mathbb{Q}})$, which equals $v_w(\mathfrak{D}_{K_w/\mathbb{Q}_p})$ by <Ref id="03PE" />. At $p = \infty$ each $w$ is
+real or complex, and there are two possibilities: three real places, or one real and one complex place. For a
+Hecke character $\mu$ of $K$ we write $\mu_w$ for its local components and $a(\mu_w)$ for their conductor
+exponents (<Ref id="04T1" />, <Ref id="04T3" />).
+
+**Additive characters.** Two characters of $\mathbb{A}_\mathbb{Q}/\mathbb{Q}$ appear in this book. The standard
+character $\psi^{\mathrm{st}}$ of <Ref id="04TC" /> has $\psi^{\mathrm{st}}_\infty(x) = e^{-2\pi ix}$ and
+$\psi^{\mathrm{st}}_p(x) = e^{2\pi i\lbrace x\rbrace_p}$. Its inverse $\psi = (\psi^{\mathrm{st}})^{-1}$ has
+$$
+\psi_\infty(x) = e^{2\pi ix}, \qquad \psi_p(x) = e^{-2\pi i\lbrace x\rbrace_p},
+$$
+and it is the character used for Whittaker functions on $\operatorname{GL}_2$ and $\operatorname{GL}_3$ in the
+chapters on automorphic forms. We state everything for $\psi$ and record what changes for $\psi^{\mathrm{st}}$. For
+$w \mid p$, the character $\psi_p \circ \operatorname{Tr}_{K_w/\mathbb{Q}_p}$ is the inverse of the standard character
+$\psi_{K_w}$ of <Ref id="04Q6" /> (at a complex place, $\psi_\mathbb{C}(z) = \psi_\mathbb{R}(z + \bar z)$). At a
+finite $w$, a character and its inverse are trivial on the same fractional ideals. So
+$\psi_p \circ \operatorname{Tr}_{K_w/\mathbb{Q}_p}$ has the same conductor exponent as $\psi_{K_w}$, which
+is $\delta_w$ (<Ref id="04Q7" />).
+
+Tate's local constants on <Ref id="00QR" /> are defined for every nontrivial character at a non-archimedean
+place, but only for the standard characters at $\mathbb{R}$ and $\mathbb{C}$. The following lemma handles the
+inverse character uniformly. We write $\hat c = c^{-1}\lvert\cdot\rvert$ as on that page.
+
+<Theorem id="0QY7" name="Inverting the additive character" label="Lemma">
+Let $F$ be a local field and $\psi'$ a nontrivial additive character of $F$, with $\psi' = \psi_F$ if $F$ is
+$\mathbb{R}$ or $\mathbb{C}$. Let $dx$ be the measure self-dual for $\psi'$, and for $f \in \mathcal{S}(F)$ put
+$f^\vee(y) = \int_Ff(x)\psi'(-xy)\,dx$, the Fourier transform for $\psi'^{-1}$. Then $dx$ is self-dual for
+$\psi'^{-1}$, and for every quasi-character $c$ of $F^\times$ with $0 \lt \sigma(c) \lt 1$ and every
+$f \in \mathcal{S}(F)$,
+$$
+Z(f^\vee, \hat c) = c(-1)\,\gamma(c, \psi')\,Z(f, c) .
+$$
+If $F$ is non-archimedean, then $\gamma(c, \psi'^{-1}) = c(-1)\gamma(c, \psi')$ for these $c$, and
+$\varepsilon(c, \psi'^{-1}) = c(-1)\varepsilon(c, \psi')$ for every quasi-character $c$ of $F^\times$.
+</Theorem>
+
+<Proof>
+By definition $f^\vee(y) = \hat f(-y)$, with $\hat f$ the transform for $\psi'$ (<Ref id="04Q9" />). The measure $dx$
+is invariant under $x \mapsto -x$ (it multiplies by $\lvert -1\rvert = 1$, part 4 of <Ref id="04Q2" /> at a finite
+place, and Lebesgue measure at $\mathbb{R}$ and $\mathbb{C}$). So
+$(f^\vee)^\vee(x) = \int\hat f(-y)\psi'(-xy)\,dy = \int\hat f(y)\psi'(xy)\,dy = \hat{\hat f}(x) = f(-x)$, and $dx$ is
+self-dual for $\psi'^{-1}$. Next, substituting $y \mapsto -y$ in the multiplicative integral,
+$$
+Z(f^\vee, \hat c) = \int_{F^\times}\hat f(-y)\,\hat c(y)\,d^\times y = \hat c(-1)\,Z(\hat f, \hat c)
+= \hat c(-1)\,\gamma(c, \psi')\,Z(f, c)
+$$
+by <Ref id="04QO" />. Since $c(-1)^2 = c(1) = 1$, we have $\hat c(-1) = c(-1)^{-1} = c(-1)$. If $F$ is
+non-archimedean, <Ref id="04QO" /> also applies to the nontrivial character $\psi'^{-1}$ with the same measure, and
+comparing gives $\gamma(c, \psi'^{-1}) = c(-1)\gamma(c, \psi')$.
+
+The identity for $\varepsilon$ can be read off the formulas of <Ref id="04QO" />, without a restriction on
+$\sigma(c)$. The characters $\psi'$ and $\psi'^{-1}$ have the same conductor exponent. If $c$ is unramified, the formula
+involves the additive character only through this exponent, and $c(-1) = 1$. If $c$ is ramified, the substitution
+$u \mapsto -u$ in the integral over $\mathcal{O}^\times$ replaces $\psi'^{-1}$ by $\psi'$ and $c(u)^{-1}$ by
+$c(-u)^{-1} = c(-1)c(u)^{-1}$.
+</Proof>
+
+Accordingly, at $F = \mathbb{R}$ or $\mathbb{C}$ we *define* $\gamma(c, \psi_F^{-1}) = c(-1)\gamma(c, \psi_F)$ and
+$\varepsilon(c, \psi_F^{-1}) = c(-1)\varepsilon(c, \psi_F)$: by the lemma these are the constants of Tate's local
+functional equation for $\psi_F^{-1}$. From <Ref id="04QO" /> this gives
+$$
+\begin{gathered}
+\varepsilon(\operatorname{sgn}^m\lvert\cdot\rvert^t, \psi_\mathbb{R}^{-1}) = (-1)^m(-i)^m = i^m, \\
+\varepsilon\bigl((z/\lvert z\rvert)^k\lvert z\rvert_\mathbb{C}^t, \psi_\mathbb{C}^{-1}\bigr) = (-1)^k(-i)^{\lvert k\rvert} = i^{\lvert k\rvert} .
+\end{gathered}
+$$
+As in the theory of $\operatorname{GL}_2$ we write, for a quasi-character $\chi$ of a local field,
+$L(s, \chi) = L(\chi\lvert\cdot\rvert^s)$ with the factor of <Ref id="04QJ" />, and
+$\varepsilon(s, \chi, \psi') = \varepsilon(\chi\lvert\cdot\rvert^s, \psi')$.
+
+<Definition id="0QY8" name="Galois-side local factors" notation="$L_p(s, \mu)$ $\varepsilon_p(s, \mu, \psi_p)$ $\gamma_p(s, \mu, \psi_p)$">
+Let $\mu$ be a Hecke character of $K$ and $p \le \infty$ a place of $\mathbb{Q}$. The *Galois-side local factors*
+of $\mu$ at $p$ are
+$$
+\begin{gathered}
+L_p(s, \mu) = \prod_{w \mid p}L(s, \mu_w), \qquad \varepsilon_p(s, \mu, \psi_p) = \prod_{w \mid p}\varepsilon\bigl(s, \mu_w, \psi_p \circ \operatorname{Tr}_{K_w/\mathbb{Q}_p}\bigr), \\
+\gamma_p(s, \mu, \psi_p) = \varepsilon_p(s, \mu, \psi_p)\,\frac{L_p(1 - s, \mu^{-1})}{L_p(s, \mu)} .
+\end{gathered}
+$$
+For a quasi-character $\eta$ of $\mathbb{Q}_p^\times$, the factors $L_p(s, \mu \cdot \eta)$,
+$\varepsilon_p(s, \mu \cdot \eta, \psi_p)$ and $\gamma_p(s, \mu \cdot \eta, \psi_p)$ are given by the same formulas
+with each $\mu_w$ replaced by $\mu_w \cdot (\eta \circ N_{K_w/\mathbb{Q}_p})$.
+</Definition>
+
+<Definition id="0QY9" name="Good primes and the induced Euler polynomial" notation="$P_p(X)$ $c_w$">
+Let $\mu$ be a Hecke character of $K$ and $p$ a prime number. The prime $p$ is *good* for $\mu$ if $p$ is unramified
+in $K$ and $\mu_w$ is unramified for every $w \mid p$; otherwise $p$ is *bad* for $\mu$. For $w \mid p$ put
+$c_w = \mu_w(\varpi_w)$ if $\mu_w$ is unramified and $c_w = 0$ otherwise. The *induced Euler polynomial* of $\mu$ at
+$p$ is
+$$
+P_p(X) = \prod_{w \mid p}\bigl(1 - c_wX^{f_w}\bigr) .
+$$
+</Definition>
+
+The number $c_w$ does not depend on the choice of $\varpi_w$, since an unramified $\mu_w$ is trivial on units. A
+prime is good for $\mu$ for all but finitely many $p$, by <Ref id="03PH" /> and part 1 of <Ref id="04T2" />.
+
+For $\operatorname{GL}_2$ the Satake parameters of an unramified representation are the two numbers $\alpha$, $\beta$ for
+which its $L$-factor is the reciprocal of $(1 - \alpha p^{-s})(1 - \beta p^{-s})$. The next theorem factors $P_p$ in the same
+way at a good prime, and the three numbers that appear will be the Satake parameters of the automorphic induction.
+
+<Theorem id="0QYA" name="Galois-side factors at a prime" lean="LanglandsTunnell.RankinSelberg.inducedEulerPoly">
+Let $\mu$ be a Hecke character of $K$ and $p$ a prime number.
+
+1. $L_p(s, \mu)^{-1} = P_p(p^{-s})$. The polynomial $P_p$ has constant term $1$, and its degree is $3$ if $p$ is
+   good for $\mu$ and at most $2$ if $p$ is bad.
+2. If $p$ is good for $\mu$, then $P_p(X) = (1 - \alpha_1X)(1 - \alpha_2X)(1 - \alpha_3X)$, where the multiset
+   $\lbrace\alpha_1, \alpha_2, \alpha_3\rbrace$, the *Satake parameters* of $\mu$ at $p$, consists for each $w \mid p$
+   of the $f_w$ complex numbers $\alpha$ with $\alpha^{f_w} = c_w$. Explicitly, with $\zeta = e^{2\pi i/3}$:
+   - type $1 + 1 + 1$, places $w_1, w_2, w_3$: the parameters are $c_{w_1}$, $c_{w_2}$, $c_{w_3}$;
+   - type $1 + 2$, places $w_1$ with $f = 1$ and $w_2$ with $f = 2$: they are $c_{w_1}$, $\beta$, $-\beta$, where
+     $\beta^2 = c_{w_2}$;
+   - type $3$, one place $w$: they are $\gamma$, $\zeta\gamma$, $\zeta^2\gamma$, where $\gamma^3 = c_w$.
+3. For $p \le \infty$ put $n_p = \sum_{w \mid p}f_w\bigl(a(\mu_w) + \delta_w\bigr)$ if $p$ is finite and
+   $n_\infty = 0$. Then
+   $$
+   \varepsilon_p(s, \mu, \psi_p) = \varepsilon_p(\tfrac12, \mu, \psi_p)\,p^{n_p(1/2 - s)},
+   $$
+   where for $p = \infty$ the last factor is read as $1$,
+   and $\lvert\varepsilon_p(\frac12, \mu, \psi_p)\rvert = 1$ if $\mu$ is unitary. For finite $p$, $n_p = 0$ if and only
+   if $p$ is good for $\mu$, and then $\varepsilon_p(s, \mu, \psi_p) = 1$. The same statements hold with
+   $\psi^{\mathrm{st}}_p$ in place of $\psi_p$.
+</Theorem>
+
+<Proof>
+(1) Fix $w \mid p$. If $\mu_w$ is unramified, then
+$L(s, \mu_w)^{-1} = 1 - \mu_w(\varpi_w)q_w^{-s} = 1 - c_w(p^{-s})^{f_w}$, because $q_w = p^{f_w}$
+(<Ref id="03H1" />, part 4). If $\mu_w$ is ramified, then $L(s, \mu_w) = 1 = (1 - 0 \cdot p^{-sf_w})^{-1}$. Taking
+the product over $w$ gives $L_p(s, \mu)^{-1} = P_p(p^{-s})$. Each $c_w$ with $\mu_w$ unramified is nonzero, so
+$\deg P_p = \sum f_w$, the sum over the $w \mid p$ with $\mu_w$ unramified. This is at most
+$\sum_{w \mid p}e_wf_w = 3$, with equality exactly when every $e_w = 1$ and every $\mu_w$ is unramified, that is,
+when $p$ is good.
+
+(2) Let $c \ne 0$ and $f \ge 1$. The polynomial $\prod_{\alpha^f = c}(1 - \alpha X)$ has degree $f$, constant term
+$1$, and the $f$ distinct roots $\alpha^{-1}$; the polynomial $1 - cX^f$ has the same degree and constant term and
+vanishes at each $\alpha^{-1}$, since $c\alpha^{-f} = 1$. So the two are equal. Applying this to each factor of $P_p$,
+and using that $\sum_wf_w = 3$ for good $p$, gives the factorisation. The explicit lists follow from the splitting
+types of <Ref id="0QY5" />.
+
+(3) Fix $w \mid p$ finite, write $a = a(\mu_w)$, $\delta = \delta_w$, $q = q_w$, $\varpi = \varpi_w$, and put
+$c = \mu_w\lvert\cdot\rvert_w^s$, so that $c(\varpi) = \mu_w(\varpi)q^{-s}$ and $c(u) = \mu_w(u)$ for units $u$.
+The character $\psi_{K_w}$ has conductor exponent $\delta$, so <Ref id="04QO" /> gives
+$$
+\begin{gathered}
+\varepsilon(c, \psi_{K_w}) = \mu_w(\varpi)^{\delta}q^{\delta(1/2 - s)} \quad (a = 0), \\
+\varepsilon(c, \psi_{K_w}) = q^{(a + \delta)(1 - s)}\mu_w(\varpi)^{a + \delta}\int_{\mathcal{O}_w^\times}\psi_{K_w}(\varpi^{-a - \delta}u)\,\mu_w(u)^{-1}\,d^\times u \quad (a \ge 1) .
+\end{gathered}
+$$
+In both cases $\varepsilon(c, \psi_{K_w})$ is its value at $s = \frac12$ times $q^{(a + \delta)(1/2 - s)}
+= p^{f_w(a + \delta)(1/2 - s)}$. By <Ref id="0QY7" />, passing to $\psi_{K_w}^{-1} = \psi_p \circ \operatorname{Tr}$
+multiplies by $c(-1) = \mu_w(-1)$, which does not depend on $s$. Multiplying over $w \mid p$ gives the formula for
+$\varepsilon_p$. At $p = \infty$ the factors $\varepsilon(c, \psi_{K_w}^{\pm 1})$ are the constants listed above, so
+$n_\infty = 0$ is right.
+
+If $p$ is good, every $K_w/\mathbb{Q}_p$ is unramified, so $\delta_w = 0$ by <Ref id="03PB" />, and every
+$a(\mu_w) = 0$; so $n_p = 0$, and the unramified formula gives $\varepsilon(c, \psi_{K_w}) = 1$, while
+$\mu_w(-1) = 1$ because $-1$ is a unit. If $p$ is bad, either some $a(\mu_w) \ge 1$, or some $e_w \ge 2$ and then
+$\delta_w \ge e_w - 1 \ge 1$ by <Ref id="03PB" />; in both cases $n_p \ge 1$.
+
+It remains to show $\lvert\varepsilon(\frac12, \mu_w, \psi')\rvert = 1$ for unitary $\mu$ and
+$\psi' = \psi_{K_w}^{\pm 1}$. At the archimedean places the constants are powers of $i$. At a finite place put
+$c = \mu_w\lvert\cdot\rvert^{1/2}$. As $\mu_w$ is unitary, $\bar c = \mu_w^{-1}\lvert\cdot\rvert^{1/2} = \hat c$.
+Conjugating the formulas of <Ref id="04QO" /> (the powers of $q$ and the measure are real, and
+$\overline{\psi'(x)} = \psi'^{-1}(x)$) gives $\overline{\varepsilon(c, \psi')} = \varepsilon(\bar c, \psi'^{-1})$,
+which is $\bar c(-1)\varepsilon(\hat c, \psi')$ by <Ref id="0QY7" />. By <Ref id="04QV" />,
+$$
+\lvert\varepsilon(c, \psi')\rvert^2 = \bar c(-1)\,\varepsilon(c, \psi')\,\varepsilon(\hat c, \psi') = \bar c(-1)\,c(-1) = 1 .
+$$
+The statements for $\psi^{\mathrm{st}}$ were proved along the way, since we treated $\psi_{K_w}$ and its inverse
+together.
+</Proof>
+
+Twisting by an unramified character of $\mathbb{Q}_p^\times$ moves the Satake parameters in the expected way. The
+proof is a direct computation, but we record it because the later chapters twist constantly.
+
+<Theorem id="0QYB" name="Unramified twists of the Galois-side factors" label="Proposition" lean="LanglandsTunnell.HeckeTate.finprod_euler_comp_X_pow_inertiaDeg_eq_inducedEulerPoly_comp">
+Let $\mu$ be a Hecke character of $K$, $p$ a prime number and $\eta$ an unramified quasi-character of
+$\mathbb{Q}_p^\times$. Write $P_p^\mu$ and $P_p^{\mu\eta}$ for the induced Euler polynomials of $\mu$ and of the
+characters $\mu_w \cdot (\eta \circ N_{K_w/\mathbb{Q}_p})$.
+
+1. $P_p^{\mu\eta}(X) = P_p^\mu(\eta(p)X)$, so $L_p(s, \mu \cdot \eta)^{-1} = P_p^\mu(\eta(p)p^{-s})$. The twist has the
+   same conductor exponents $a(\mu_w)$, so $p$ is good for it exactly when $p$ is good for $\mu$, and then its
+   Satake parameters are $\alpha_1\eta(p)$, $\alpha_2\eta(p)$, $\alpha_3\eta(p)$.
+2. $\varepsilon_p(s, \mu \cdot \eta, \psi_p) = \eta(p)^{n_p}\,\varepsilon_p(s, \mu, \psi_p)$, with $n_p$ as in
+   <Ref id="0QYA" />.
+</Theorem>
+
+<Proof>
+Fix $w \mid p$ and put $\nu = \eta \circ N_{K_w/\mathbb{Q}_p}$. The norm maps $\mathcal{O}_w^\times$ into
+$\mathbb{Z}_p^\times$ and $v_p(N_{K_w/\mathbb{Q}_p}(x)) = f_wv_w(x)$ (<Ref id="03N6" />, with
+$[K_w : \mathbb{Q}_p] = e_wf_w$). So $\nu$ is trivial on $\mathcal{O}_w^\times$ and $\nu(\varpi_w) = \eta(p)^{f_w}$.
+Hence $\mu_w\nu$ agrees with $\mu_w$ on units, has the same conductor exponent, and
+$(\mu_w\nu)(\varpi_w) = c_w\eta(p)^{f_w}$ when $\mu_w$ is unramified. This gives
+$1 - c_w\eta(p)^{f_w}X^{f_w} = 1 - c_w(\eta(p)X)^{f_w}$ for each factor, hence part 1; the $f_w$-th roots of
+$c_w\eta(p)^{f_w}$ are the $f_w$-th roots of $c_w$ multiplied by $\eta(p)$.
+
+For part 2, the two formulas in the proof of <Ref id="0QYA" /> show that replacing $\mu_w$ by $\mu_w\nu$ multiplies
+$\varepsilon(s, \mu_w, \psi_{K_w})$ by $\nu(\varpi_w)^{a(\mu_w) + \delta_w}$: the factor $\mu_w(\varpi)^{a + \delta}$
+changes in this way, and the values on units do not change. Also $(\mu_w\nu)(-1) = \mu_w(-1)$. So the factor for
+$\psi_p \circ \operatorname{Tr}$ is multiplied by $\eta(p)^{f_w(a(\mu_w) + \delta_w)}$, and the product over $w$ is
+multiplied by $\eta(p)^{n_p}$.
+</Proof>
+
+## The central character
+
+The automorphic induction of $\mu$ will have a central character, a Hecke character of $\mathbb{Q}$. On the
+Galois side we want a character whose value at a good prime $p$ is the product of the three Satake parameters. The
+obvious candidate is the restriction of $\mu$ to the ideles of $\mathbb{Q}$, but it can have the wrong sign. At a prime of
+type $1 + 2$ the restriction takes the value $c_{w_1}c_{w_2}$ at $p$, since $p$ is a uniformiser at both places. The
+Satake parameters are $c_{w_1}$, $\beta$ and $-\beta$ with $\beta^2 = c_{w_2}$, and their product is
+$-c_{w_1}c_{w_2}$. The sign is $\eta_K(p) = -1$, so we correct the restriction by the resolvent character. Here
+$\mathbb{A}_\mathbb{Q}^\times$ is viewed as a subgroup of $\mathbb{A}_K^\times$: an idele $x$ of $\mathbb{Q}$ is sent
+to the idele of $K$ whose component at each $w \mid p$ is $x_p \in \mathbb{Q}_p \subseteq K_w$.
+
+<Theorem id="0QYC" name="The central character of an induced character" lean="LanglandsTunnell.RankinSelberg.inducedE3">
+Let $\mu$ be a Hecke character of $K$. The restriction $\mu\vert_{\mathbb{A}_\mathbb{Q}^\times}$ is a Hecke character of
+$\mathbb{Q}$, and so is
+$$
+\omega_\mu = \mu\vert_{\mathbb{A}_\mathbb{Q}^\times} \cdot \eta_K ,
+$$
+which is unitary if $\mu$ is. Its component at $p \le \infty$ is
+$\omega_{\mu,p}(x) = \eta_{K,p}(x)\prod_{w \mid p}\mu_w(x)$ for $x \in \mathbb{Q}_p^\times$. If $p$ is good for $\mu$,
+then $\omega_{\mu,p}$ is unramified and
+$$
+\omega_{\mu,p}(p) = \alpha_1\alpha_2\alpha_3 = \eta_K(p)\prod_{w \mid p}c_w ,
+$$
+so that $P_p(X) = 1 - e_1X + e_2X^2 - \omega_{\mu,p}(p)X^3$ with $e_1 = \alpha_1 + \alpha_2 + \alpha_3$ and
+$e_2 = \alpha_1\alpha_2 + \alpha_1\alpha_3 + \alpha_2\alpha_3$.
+</Theorem>
+
+<Proof>
+The inclusion $\iota \colon \mathbb{A}_\mathbb{Q}^\times \to \mathbb{A}_K^\times$ is a homomorphism that maps
+$\mathbb{Q}^\times$ into $K^\times$. It is continuous: a basic neighbourhood $\prod_{w \in T}W_w \times \prod_{w \notin T}U_w$
+of $1$ in $\mathbb{A}_K^\times$ contains the image of $\prod_{p \in T'}W'_p \times \prod_{p \notin T'}\mathbb{Z}_p^\times$,
+where $T'$ is the set of places below $T$ together with $\infty$ and $W'_p$ is the intersection of the preimages of the
+$W_w$, $w \mid p$, $w \in T$; these are open because $\mathbb{Q}_p$ carries the restriction of the absolute value of
+$K_w$ (<Ref id="03N3" />), and $\mathbb{Z}_p^\times \subseteq U_w$. A homomorphism continuous at $1$ is continuous. So
+$\mu \circ \iota$ is a Hecke character of $\mathbb{Q}$. The idele $\iota(i_p(x))$ has the component $x$ at every
+$w \mid p$ and $1$ elsewhere, so by part 2 of <Ref id="04T2" /> its value is $\prod_{w \mid p}\mu_w(x)$. The product
+of two Hecke characters is a Hecke character, and $\eta_K$ takes values $\pm 1$, so $\omega_\mu$ is unitary when $\mu$
+is.
+
+Let $p$ be good. Then $p$ is unramified in $k$ (<Ref id="0QY3" />), so $\eta_{K,p}$ is unramified with
+$\eta_{K,p}(p) = \eta_K(p)$, and each $\mu_w$ is trivial on $\mathcal{O}_w^\times \supseteq \mathbb{Z}_p^\times$. So
+$\omega_{\mu,p}$ is unramified. As $e_w = 1$, the prime $p$ is a uniformiser of $K_w$, so $\mu_w(p) = c_w$ and
+$\omega_{\mu,p}(p) = \eta_K(p)\prod_wc_w$. On the other side, comparing the coefficients of $X^{f}$ in
+$1 - cX^{f} = \prod_{\alpha^f = c}(1 - \alpha X)$ shows that the product of the $f$-th roots of $c$ is
+$(-1)^{f - 1}c$. Hence
+$$
+\alpha_1\alpha_2\alpha_3 = \prod_{w \mid p}(-1)^{f_w - 1}c_w = (-1)^{3 - g}\prod_{w \mid p}c_w = \eta_K(p)\prod_{w \mid p}c_w ,
+$$
+where $g$ is the number of $w \mid p$, by part 2 of <Ref id="0QY5" />. Expanding
+$(1 - \alpha_1X)(1 - \alpha_2X)(1 - \alpha_3X)$ gives the last formula.
+</Proof>
+
+## Hecke's functional equation over the rationals
+
+We now regroup Hecke's functional equation for $K$ by places of $\mathbb{Q}$. The characters we need are twists of
+$\mu$ by Hecke characters of $\mathbb{Q}$, composed with the idele norm of <Ref id="04R0" />.
+
+<Theorem id="0QYD" name="Norms of Hecke characters of the rationals" label="Lemma">
+Let $\eta$ be a Hecke character of $\mathbb{Q}$. Then $\eta \circ N_{K/\mathbb{Q}}$ is a Hecke character of $K$, unitary
+if $\eta$ is, with local components $(\eta \circ N_{K/\mathbb{Q}})_w = \eta_p \circ N_{K_w/\mathbb{Q}_p}$ for $w \mid p$.
+Moreover $N_{K/\mathbb{Q}}(x) = x^3$ for $x \in \mathbb{A}_\mathbb{Q}^\times \subseteq \mathbb{A}_K^\times$.
+</Theorem>
+
+<Proof>
+The idele norm is a homomorphism because the local norms are, and it maps $K^\times$ into $\mathbb{Q}^\times$
+(<Ref id="04R1" />), so $\eta \circ N_{K/\mathbb{Q}}$ is trivial on $K^\times$. It is continuous: each local norm is
+continuous, being a product of conjugates under isometric embeddings (<Ref id="03N5" /> at a finite place, and complex
+conjugation at a complex one), and for finite $p$ it maps
+$\mathcal{O}_w^\times$ into $\mathbb{Z}_p^\times$ (<Ref id="03N6" />); so the preimage of a basic neighbourhood of $1$
+contains a basic neighbourhood of $1$. For $x \in K_w^\times$ the idele $N_{K/\mathbb{Q}}(i_w(x))$ has the component
+$N_{K_w/\mathbb{Q}_p}(x)$ at $p$ and $1$ elsewhere, which gives the local components. For $x_p \in \mathbb{Q}_p$ we have
+$N_{K_w/\mathbb{Q}_p}(x_p) = x_p^{[K_w : \mathbb{Q}_p]}$, and $\sum_{w \mid p}[K_w : \mathbb{Q}_p] = 3$.
+</Proof>
+
+So for a Hecke character $\eta$ of $\mathbb{Q}$, the components of $\mu \cdot (\eta \circ N_{K/\mathbb{Q}})$ above $p$
+are the $\mu_w \cdot (\eta_p \circ N_{K_w/\mathbb{Q}_p})$, and its Galois-side factors at $p$ are the twisted factors
+$L_p(s, \mu \cdot \eta_p)$ and $\varepsilon_p(s, \mu \cdot \eta_p, \psi_p)$ of <Ref id="0QY8" />.
+
+<Theorem id="0QYE" name="Hecke's functional equation in Galois-side factors" lean="LanglandsTunnell.HeckeTate.isNicePinned_heckeDatum_mul_comp_idelicNorm_of_not_exists_eq_pow_inertiaDeg">
+Let $\chi$ be a unitary Hecke character of $K$ with conductor $\mathfrak{f}$, for instance
+$\chi = \mu \cdot (\eta \circ N_{K/\mathbb{Q}})$ with $\mu$ and $\eta$ unitary Hecke characters of $K$ and $\mathbb{Q}$.
+Put
+$$
+\Lambda(s, \chi) = \prod_{p \le \infty}L_p(s, \chi), \qquad \varepsilon(s, \chi) = \prod_{p \le \infty}\varepsilon_p(s, \chi, \psi_p) .
+$$
+
+1. The product $\Lambda(s, \chi)$ converges absolutely for $\operatorname{Re}s \gt 1$, where it is the completed
+   $L$-function of $\chi$ of <Ref id="0039" />. It continues to a meromorphic function on $\mathbb{C}$, which is
+   entire unless $\chi = \lVert\cdot\rVert^{i\tau}$ for some $\tau \in \mathbb{R}$.
+2. All but finitely many factors of $\varepsilon(s, \chi)$ equal $1$, and
+   $$
+   \varepsilon(s, \chi) = W(\chi)\bigl(\lvert d_K\rvert N\mathfrak{f}\bigr)^{1/2 - s}, \qquad
+   \lvert d_K\rvert N\mathfrak{f} = \prod_pp^{n_p},
+   $$
+   with $W(\chi)$ the root number of <Ref id="04TB" /> and $n_p$ as in <Ref id="0QYA" />. The same holds with
+   $\psi^{\mathrm{st}}$ in place of $\psi$.
+3. $\Lambda(s, \chi) = \varepsilon(s, \chi)\,\Lambda(1 - s, \chi^{-1})$.
+</Theorem>
+
+<Proof>
+The idea is to compute Tate's local constants for the standard characters from the local zeta integrals of
+<Ref id="0039" />, then regroup by $p$, then pass from $\psi^{\mathrm{st}}$ to $\psi$.
+
+**Step 1: the local constants for the standard character.** Let $v$ be a place of $K$, $\psi_v = \psi_{K_v}$ its
+standard character, $f_v$ the local component of the standard test function of $\chi$, and
+$c_s = \chi_v\lvert\cdot\rvert_v^s$. The zeta integrals $Z_v$ of <Ref id="0039" /> are formed with a Haar measure on
+$K_v^\times$ that is a positive multiple $\lambda_v$ of the multiplicative integral of <Ref id="04Q3" /> built from the
+self-dual measure: at real and complex places the two coincide, and at a finite place both come from
+translation-invariant integrals on $K_v$, which are proportional by part 5 of <Ref id="04Q2" />. The Fourier
+transforms are the same on both pages. So
+$Z_v(f_v, \chi_v, s) = \lambda_vZ(f_v, c_s)$ and $Z_v(\hat f_v, \chi_v^{-1}, 1 - s) = \lambda_vZ(\hat f_v, \hat c_s)$.
+For $0 \lt \operatorname{Re}s \lt 1$ we have $0 \lt \sigma(c_s) \lt 1$, as $\chi$ is unitary, and <Ref id="04TK" /> shows
+$Z_v(f_v, \chi_v, s) \ne 0$. By <Ref id="04QO" />,
+$$
+\varepsilon(c_s, \psi_v)\,\frac{L(\hat c_s)}{L(c_s)} = \gamma(c_s, \psi_v) = \frac{Z_v(\hat f_v, \chi_v^{-1}, 1 - s)}{Z_v(f_v, \chi_v, s)} ,
+$$
+and $L(c_s) = L_v(s, \chi_v)$, $L(\hat c_s) = L_v(1 - s, \chi_v^{-1})$ in the notation of <Ref id="0039" />. Reading off
+the right side from <Ref id="04TK" /> gives, with $a_v = a(\chi_v)$, the root-number factor $W_v$ of <Ref id="04TL" />,
+and $e_v$ as there,
+$$
+\varepsilon(c_s, \psi_v) =
+\begin{cases}
+\chi_v(\pi_v)^{\delta_v}\,q_v^{\delta_v(1/2 - s)} & v \text{ finite}, \ a_v = 0,\\
+q_v^{(a_v + \delta_v)(1/2 - s)}\,W_v & v \text{ finite}, \ a_v \ge 1,\\
+i^{-e_v} & v \text{ archimedean},
+\end{cases}
+$$
+first on the strip and then for all $s$, as both sides are of the form $AB^s$. The factor is $1$ unless $v$ is
+archimedean, $a_v \ge 1$ or $\delta_v \ge 1$, which happens only for finitely many $v$. Since
+$\prod_v q_v^{a_v} = N\mathfrak{f}$ and $\prod_vq_v^{\delta_v} = \lvert d_K\rvert$ (<Ref id="03PH" />), the formula for the
+root number in <Ref id="04TL" /> gives
+$$
+\prod_v\varepsilon(c_s, \psi_v) = W(\chi)\bigl(\lvert d_K\rvert N\mathfrak{f}\bigr)^{1/2 - s} .
+$$
+
+**Step 2: regrouping.** For $w \mid p$ the standard character of $K_w$ is $\psi^{\mathrm{st}}_p \circ \operatorname{Tr}_{K_w/\mathbb{Q}_p}$
+(<Ref id="04Q6" />, and at a complex place $\psi_\mathbb{C}(z) = \psi_\mathbb{R}(z + \bar z)$). Collecting the places
+above each $p$, the product of Step 1 is $\prod_{p \le \infty}\varepsilon_p(s, \chi, \psi^{\mathrm{st}}_p)$. Since
+$q_w = p^{f_w}$, also $\lvert d_K\rvert N\mathfrak{f} = \prod_vq_v^{a_v + \delta_v} = \prod_pp^{n_p}$.
+
+**Step 3: the character $\psi$.** By <Ref id="0QY7" /> and the convention at the archimedean places,
+$\varepsilon(c_s, \psi_v^{-1}) = c_s(-1)\varepsilon(c_s, \psi_v) = \chi_v(-1)\varepsilon(c_s, \psi_v)$. Here
+$\chi_v(-1) = 1$ whenever $\chi_v$ is unramified and $v$ finite, and by part 2 of <Ref id="04T2" />
+$\prod_v\chi_v(-1) = \chi(-1) = 1$, because $-1 \in K^\times$. So the product does not change, which proves part 2
+for $\psi$.
+
+**Step 4: the functional equation.** For $\operatorname{Re}s \gt 1$ the product over $v$ of the
+$L_v(s, \chi_v)$ converges absolutely (<Ref id="04TA" />), and grouping the finitely many places above each $p$ gives
+$\Lambda(s, \chi)$ of <Ref id="0039" />. Part 1 is then part 1 of <Ref id="04TB" />. Part 2 of that theorem reads
+$\Lambda(s, \chi) = W(\chi)(\lvert d_K\rvert N\mathfrak{f})^{1/2 - s}\Lambda(1 - s, \chi^{-1})$, which is part 3 by
+part 2 here.
+</Proof>
+
+<Aside kind="note">
+On <Ref id="0039" /> the functional equation is also written as $\Lambda(1 - s, \chi^{-1}) = \varepsilon(s, \chi)\Lambda(s, \chi)$
+with $\varepsilon(s, \chi) = W(\chi)^{-1}(\lvert d_K\rvert N\mathfrak{f})^{s - 1/2}$. That factor is the reciprocal of
+the $\varepsilon(s, \chi)$ of this chapter, which is the product of Tate's local constants and follows the convention
+used for $\operatorname{GL}_2$ and $\operatorname{GL}_3$.
+</Aside>
+
+For the twists $\chi = \mu \cdot (\eta \circ N_{K/\mathbb{Q}})$ the theorem says that
+$\Lambda(s, \mu \cdot \eta\circ N) = \prod_p L_p(s, \mu \cdot \eta_p)$ satisfies
+$$
+\Lambda(s, \mu \cdot \eta\circ N) = \prod_{p \le \infty}\varepsilon_p(s, \mu \cdot \eta_p, \psi_p)\cdot\Lambda(1 - s, \mu^{-1} \cdot \eta^{-1}\circ N) ,
+$$
+and it remains to decide when this function is entire. By part 1 of the theorem, a pole can occur only if the twist
+$\mu \cdot (\eta \circ N_{K/\mathbb{Q}})$ is a power $\lVert\cdot\rVert^{i\tau}$. We shall see that this power is itself a
+Hecke character of $\mathbb{Q}$ composed with the norm, and then so is $\mu$. The requirement that $\mu$ is *not* of the
+form $\eta' \circ N_{K/\mathbb{Q}}$ is what we call the *norm condition*. To decide whether it
+holds, it is enough to know $\mu$ at almost all places, because of the following lemma.
+
+<Theorem id="0QYF" name="Hecke characters agreeing at almost all places" label="Lemma">
+Let $\chi$ and $\chi'$ be Hecke characters of a number field $F$, and $S$ a finite set of places of $F$ such that
+$\chi_v = \chi'_v$ for every $v \notin S$. Then $\chi = \chi'$.
+</Theorem>
+
+<Proof>
+Put $\xi = \chi/\chi'$, a Hecke character with $\xi_v = 1$ for $v \notin S$. Write an idele $x$ as $x_Sx^S$, where
+$x_S$ has the components of $x$ at $S$ and $1$ elsewhere, and $x^S$ the components of $x$ outside $S$ and $1$ at
+$S$. By part 2 of <Ref id="04T2" />, $\xi(x^S) = \prod_{v \notin S}\xi_v(x_v) = 1$. So $\xi(x) = \xi_S(x_S)$ for a
+continuous character $\xi_S$ of $\prod_{v \in S}F_v^\times$, and $\xi_S$ is trivial on the diagonal image of
+$F^\times$, since $1 = \xi(\alpha) = \xi_S(\alpha)\xi(\alpha^S) = \xi_S(\alpha)$. By the weak approximation theorem
+(<Ref id="03L9" />), $F$ is dense in $\prod_{v \in S}F_v$, so $F^\times$ is dense in the open subset
+$\prod_{v \in S}F_v^\times$. A continuous character trivial on a dense subgroup is trivial, so $\xi = 1$.
+</Proof>
+
+<Theorem id="0QYG" name="The norm condition" lean="LanglandsTunnell.HeckeTate.isNicePinned_heckeDatum_mul_comp_idelicNorm_of_not_exists_eq_pow_inertiaDeg">
+Let $\mu$ be a unitary Hecke character of $K$. The following are equivalent.
+
+1. $\mu = \eta' \circ N_{K/\mathbb{Q}}$ for a Hecke character $\eta'$ of $\mathbb{Q}$.
+2. There is a Hecke character $\eta'$ of $\mathbb{Q}$ such that $\mu_w(\varpi_w) = \eta'_p(p)^{f_w}$ for all but
+   finitely many finite places $w$ of $K$, where $p$ is the prime below $w$.
+3. There is a unitary Hecke character $\eta$ of $\mathbb{Q}$ such that $\Lambda(s, \mu \cdot \eta\circ N_{K/\mathbb{Q}})$
+   is not entire.
+
+Consequently, if $\mu$ is not of the form $\eta' \circ N_{K/\mathbb{Q}}$, then for every unitary Hecke character $\eta$ of
+$\mathbb{Q}$ both $\Lambda(s, \mu \cdot \eta\circ N_{K/\mathbb{Q}})$ and the Euler product
+$\prod_{p \lt \infty}L_p(s, \mu \cdot \eta_p)$ continue to entire functions.
+</Theorem>
+
+<Proof>
+*1 implies 2.* For all but finitely many $p$, the character $\eta'_p$ is unramified and $p$ is unramified in $K$. For
+such $p$ and $w \mid p$, <Ref id="0QYD" /> gives $\mu_w = \eta'_p \circ N_{K_w/\mathbb{Q}_p}$, and
+$N_{K_w/\mathbb{Q}_p}(\varpi_w) \in p^{f_w}\mathbb{Z}_p^\times$ (<Ref id="03N6" />), so
+$\mu_w(\varpi_w) = \eta'_p(p)^{f_w}$.
+
+*2 implies 1.* Put $\nu = \mu \cdot (\eta' \circ N_{K/\mathbb{Q}})^{-1}$. For all but finitely many $w$, the characters
+$\mu_w$ and $\eta'_p$ are unramified and $\mu_w(\varpi_w) = \eta'_p(p)^{f_w}$. At such $w$, the component
+$\nu_w = \mu_w \cdot (\eta'_p \circ N_{K_w/\mathbb{Q}_p})^{-1}$ is trivial on $\mathcal{O}_w^\times$ and, as in the proof
+of <Ref id="0QYB" />, takes the value $\mu_w(\varpi_w)\eta'_p(p)^{-f_w} = 1$ at $\varpi_w$. Since
+$K_w^\times = \varpi_w^\mathbb{Z}\mathcal{O}_w^\times$, $\nu_w = 1$. By <Ref id="0QYF" />, $\nu = 1$.
+
+*1 implies 3.* For $x \in \mathbb{A}_\mathbb{Q}^\times$, <Ref id="0QYD" /> gives
+$\lvert\eta'(x)\rvert^3 = \lvert\eta'(N_{K/\mathbb{Q}}x)\rvert = \lvert\mu(x)\rvert = 1$, so $\eta'$ is unitary. Take
+$\eta = \eta'^{-1}$. Then $\mu \cdot \eta\circ N_{K/\mathbb{Q}}$ is the trivial character, whose completed $L$-function
+has poles at $0$ and $1$ by <Ref id="0QYE" /> and part 1 of <Ref id="04TB" />.
+
+*3 implies 1.* By part 1 of <Ref id="0QYE" />, $\mu \cdot \eta\circ N_{K/\mathbb{Q}} = \lVert\cdot\rVert_K^{i\tau}$ for some
+real $\tau$. For $x \in K_w^\times$ the normalised absolute value is
+$\lvert x\rvert_w = \lvert N_{K_w/\mathbb{Q}_p}(x)\rvert_p$ (<Ref id="03NA" />; at a complex place
+$\lvert z\rvert_\mathbb{C} = z\bar z$), so $\lVert x\rVert_K = \lVert N_{K/\mathbb{Q}}x\rVert_\mathbb{Q}$. Hence
+$\mu = \eta' \circ N_{K/\mathbb{Q}}$ with $\eta' = \eta^{-1}\lVert\cdot\rVert_\mathbb{Q}^{i\tau}$.
+
+For the last statement, the finite Euler product is $\Lambda(s, \chi)/L_\infty(s, \chi)$ with
+$\chi = \mu \cdot \eta\circ N_{K/\mathbb{Q}}$, and $1/L_\infty(s, \chi)$ is entire because the Gamma function has no
+zeros.
+</Proof>
+
+Condition 2 can be checked from Euler factors alone. Suppose that the induced Euler polynomials of $\mu$ agree at
+almost all $p$ with those of some $\eta' \circ N_{K/\mathbb{Q}}$, and write $b = \eta'_p(p)$. For types $1 + 1 + 1$ and
+$3$, comparing $P_p(X)$ with $(1 - bX)^3$ and with $1 - b^3X^3$ gives $c_w = b^{f_w}$ at once. For type $1 + 2$, the
+coefficient of $X$ in $(1 - c_{w_1}X)(1 - c_{w_2}X^2) = (1 - bX)(1 - b^2X^2)$ gives $c_{w_1} = b$, and then
+$c_{w_2} = b^2$. So condition 2 holds, and $\mu$ is of the form $\eta' \circ N_{K/\mathbb{Q}}$.
+
+The construction of a cuspidal automorphic induction of $\mu$ will use that the completed $L$-functions of the twists
+are entire. By the theorem, they are entire for all unitary twists exactly when $\mu$ satisfies the norm condition.
+
+## Examples
+
+**The cubic field of discriminant $-23$.** Let $f = x^3 - x - 1$ and $K = \mathbb{Q}(\theta)$ with $f(\theta) = 0$. The
+discriminant of a cubic $x^3 + ax + b$ is $-4a^3 - 27b^2$, here $4 - 27 = -23$. It is squarefree, so
+$\mathcal{O}_K = \mathbb{Z}[\theta]$ and $d_K = -23$ (<Ref id="03FI" />, <Ref id="03FJ" />). Since $f' = 3x^2 - 1$
+vanishes only at $\pm 1/\sqrt3$, where $f$ takes the negative values $\mp\frac{2}{3\sqrt3} - 1$, the polynomial has
+exactly one real root, $\theta \approx 1.3247$, and two complex roots. So $K$ has one real and one complex place,
+and $K$ is not Galois: its real embedding has image in $\mathbb{R}$, which does not contain the complex roots. The
+resolvent field is $k = \mathbb{Q}(\sqrt{-23})$.
+
+Because $\mathcal{O}_K = \mathbb{Z}[\theta]$, the Dedekind-Kummer theorem (<Ref id="03H9" />) reads the factorisation
+of each $p$ off the factorisation of $f$ modulo $p$.
+
+- $p = 2$: $f \equiv x^3 + x + 1$ has no root in $\mathbb{F}_2$, so it is irreducible and $2$ is inert, of type $3$. As
+  computed after <Ref id="0QY1" />, $\eta_K(2) = 1$.
+- $p = 3$: every $a \in \mathbb{F}_3$ has $a^3 = a$, so $f(a) = -1$ and $f$ is irreducible; $3$ has type $3$, and
+  $\eta_K(3) = (-23/3) = (1/3) = 1$.
+- $p = 5$: $f \equiv (x - 2)(x^2 + 2x + 3)$, and the quadratic factor has discriminant $-8 \equiv 2$, not a square
+  modulo $5$. So $5$ has type $1 + 2$, and indeed $\eta_K(5) = (-23/5) = (2/5) = -1$.
+- $p = 23$: $f \equiv (x - 3)(x - 10)^2$, since $(x - 3)(x - 10)^2 = x^3 - 23x^2 + 160x - 300$. So
+  $23\mathcal{O}_K = \mathfrak{p}^2\mathfrak{q}$ with $\mathfrak{p} = (23, \theta - 10)$ and $\mathfrak{q} = (23, \theta - 3)$:
+  type $1^21$.
+- $p = 59$: $f \equiv (x - 4)(x - 13)(x - 42)$, and $59$ splits completely, with $\eta_K(59) = 1$.
+
+All three unramified types occur, and in each case the sign matches <Ref id="0QY5" />. The only prime below $100$ of
+type $1 + 1 + 1$ is $59$. The others with $\eta_K(p) = 1$, namely $2, 3, 13, 29, 31, 41, 47, 71, 73$, are inert.
+
+Now let $\mu$ be a Hecke character of $K$ unramified above $2$ and $5$. With the notation of <Ref id="0QY9" />,
+$$
+P_2(X) = 1 - c_wX^3, \qquad P_5(X) = (1 - c_{w_1}X)(1 - c_{w_2}X^2),
+$$
+where $w$ is the place above $2$, and $w_1$, $w_2$ are the places above $5$ of residue degrees $1$ and $2$. The Satake
+parameters at $2$ are the three cube roots of $c_w$, with product $c_w = \eta_K(2)c_w$. At $5$ they are $c_{w_1}$ and
+the two square roots $\pm\beta$ of $c_{w_2}$, with product $-c_{w_1}c_{w_2} = \eta_K(5)c_{w_1}c_{w_2}$, as
+<Ref id="0QYC" /> predicts. For the trivial character, $L(s, \mathbf{1})$ is the Dedekind zeta function of $K$; its
+parameters are $1, \zeta, \zeta^2$ at $2$, $1, 1, -1$ at $5$, and $1, 1, 1$ at $59$, and its central character is
+$\omega_\mathbf{1} = \eta_K$.
+
+**The factor at the ramified prime.** Take again $\mu = \mathbf{1}$ and $p = 23$. At $\mathfrak{p}$ we have $e = 2$, so
+$\delta_\mathfrak{p} = 1$ by <Ref id="03PB" /> ($23 \nmid 2$), while $\delta_\mathfrak{q} = 0$. The unramified formula in
+the proof of <Ref id="0QYA" /> gives $\varepsilon(s, \mathbf{1}, \psi_{23} \circ \operatorname{Tr}) = 23^{1/2 - s}$ at
+$\mathfrak{p}$ and $1$ at $\mathfrak{q}$, so $\varepsilon_{23}(s, \mathbf{1}, \psi_{23}) = 23^{1/2 - s}$ and $n_{23} = 1$.
+At infinity both constants are $i^0 = 1$, and every other $p$ is good. So
+$\varepsilon(s, \mathbf{1}) = 23^{1/2 - s}$, in agreement with <Ref id="0QYE" />: $W(\mathbf{1}) = 1$ and
+$\lvert d_K\rvert = 23$. Also $P_{23}(X) = (1 - X)^2$ has degree $2$, as a bad prime must.
+
+**The norm condition fails for the trivial character.** The character $\mathbf{1} = \mathbf{1} \circ N_{K/\mathbb{Q}}$ is a
+norm, and $\Lambda(s, \mathbf{1})$ has poles at $0$ and $1$. More generally, for every Hecke character $\eta'$ of
+$\mathbb{Q}$, the character $\eta' \circ N_{K/\mathbb{Q}}$ has at almost every $p$ the Satake parameter $\eta'(p)$ among its
+three (<Ref id="0QYK" />). The automorphic induction of such a character could not be cuspidal, and the norm
+condition is exactly what excludes it.
+
+## Exercises
+
+<Exercise id="0QYH" difficulty="1" about="0QY5">
+For the field $K = \mathbb{Q}(\theta)$, $\theta^3 = \theta + 1$, of the examples, find the splitting types of $7$, $11$
+and $13$, and for $\mu = \mathbf{1}$ write down $P_p(X)$ and the Satake parameters. Check that their product is
+$\eta_K(p)$.
+
+<Solution>
+
+The values of $f(a) = a^3 - a - 1$ modulo $p$ give the roots. Modulo $7$, $f(5) = 119 = 7 \cdot 17$, so $5$ is a root.
+Modulo $11$, $f(6) = 209 = 11 \cdot 19$, so $6$ is a root. Modulo $13$ the values for $a = 0, 1, \dots, 12$ are
+$12, 12, 5, 10, 7, 2, 1, 10, 9, 4, 1, 6, 12$, so there is no root.
+
+By the Legendre symbol, $\eta_K(7) = (-23/7) = (5/7) = -1$, since the squares modulo $7$ are $1, 2, 4$;
+$\eta_K(11) = (-23/11) = (-1/11) = -1$, since $11 \equiv 3 \pmod 4$; and $\eta_K(13) = (-23/13) = (3/13) = 1$, since
+$4^2 = 16 \equiv 3$. None of these primes divides $23$, so all are unramified.
+
+By <Ref id="0QY5" />, $\eta_K(p) = -1$ forces type $1 + 2$, so $7$ and $11$ have type $1 + 2$ (consistent with the root
+found). For $13$, $\eta_K(13) = 1$ leaves types $1 + 1 + 1$ and $3$, and type $1 + 1 + 1$ would give three roots
+modulo $13$ by Dedekind-Kummer; there are none, so $13$ is inert, of type $3$.
+
+For $\mu = \mathbf{1}$ every $c_w = 1$. So $P_7(X) = P_{11}(X) = (1 - X)(1 - X^2)$ with Satake parameters $1, 1, -1$,
+product $-1 = \eta_K(p)$; and $P_{13}(X) = 1 - X^3$ with parameters $1, \zeta, \zeta^2$, product $1 = \eta_K(13)$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0QYI" difficulty="2" about="0QY5 0QY6">
+Let $K = \mathbb{Q}(\beta)$ with $\beta^3 = 2$.
+
+1. Show that $K$ is a cubic field, not Galois, with resolvent field $k = \mathbb{Q}(\sqrt{-3})$, and that $d_K = -108$.
+2. Show that $2$ and $3$ are totally ramified in $K$, of type $1^3$, and that $\eta_K(2) = -1$.
+3. Find the splitting types of $5$ and $7$ and compare with $\eta_K$.
+
+So at a ramified prime the type does not determine $\eta_K$, and part 2 of <Ref id="0QY5" /> has no analogue there.
+
+<Hint>
+
+For the discriminant, use the Eisenstein criterion for $x^3 - 2$ at $2$ and for the minimal polynomial of $\beta + 1$
+at $3$.
+
+</Hint>
+
+<Solution>
+
+(1) The polynomial $x^3 - 2$ is Eisenstein at $2$, hence irreducible, so $[K : \mathbb{Q}] = 3$. Its other roots
+$\beta\zeta$, $\beta\zeta^2$ with $\zeta = e^{2\pi i/3}$ are not real, while $K$ has the real embedding $\beta \mapsto 2^{1/3}$,
+so $K$ is not Galois. For a cubic $x^3 + ax + b$ the discriminant is $-4a^3 - 27b^2$, here $-27 \cdot 4 = -108$. By part 3
+of <Ref id="0QY0" />, $k = \mathbb{Q}(\sqrt{-108}) = \mathbb{Q}(\sqrt{-3})$. The index $[\mathcal{O}_K : \mathbb{Z}[\beta]]$
+has square dividing $108 = 2^2 \cdot 3^3$ (<Ref id="03FH" />), so it is a product of $2$ and $3$. Eisenstein at $2$ shows
+$2 \nmid [\mathcal{O}_K : \mathbb{Z}[\beta]]$ (<Ref id="03FK" />). The minimal polynomial of $\beta + 1$ is
+$(x - 1)^3 - 2 = x^3 - 3x^2 + 3x - 3$, Eisenstein at $3$, and $\mathbb{Z}[\beta + 1] = \mathbb{Z}[\beta]$, so $3$ does not
+divide the index either. Hence $\mathcal{O}_K = \mathbb{Z}[\beta]$ and $d_K = -108$.
+
+(2) Dedekind-Kummer applies at $2$ and $3$ by part 1. Modulo $2$, $x^3 - 2 \equiv x^3$, so $2\mathcal{O}_K = (2, \beta)^3$.
+Modulo $3$, $x^3 - 3x^2 + 3x - 3 \equiv x^3$, so $3\mathcal{O}_K = (3, \beta + 1)^3$. Both are of type $1^3$. In
+$k = \mathbb{Q}(\sqrt{-3})$, with $-3 \equiv 5 \pmod 8$, the prime $2$ is inert (<Ref id="03HH" />), so $\eta_K(2) = -1$.
+
+(3) Modulo $5$: $3^3 = 27 \equiv 2$, and $x^3 - 2 \equiv (x - 3)(x^2 + 3x + 4)$, whose quadratic factor has discriminant
+$9 - 16 = -7 \equiv 3$, not a square modulo $5$. So $5$ has type $1 + 2$, and $\eta_K(5) = (-3/5) = (2/5) = -1$. Modulo $7$
+the cubes are $0, \pm 1$, so $x^3 - 2$ has no root and $7$ is inert, of type $3$; and $\eta_K(7) = (-3/7) = (4/7) = 1$.
+Both agree with <Ref id="0QY5" />.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0QYJ" difficulty="2" about="0QYA 0QYC">
+Let $\mu$ be a Hecke character of $K$ and $p$ a good prime for $\mu$, with Satake parameters $\alpha_1, \alpha_2, \alpha_3$.
+
+1. Show that $p$ is good for $\mu^{-1}$ and that its Satake parameters there are $\alpha_1^{-1}, \alpha_2^{-1}, \alpha_3^{-1}$.
+2. Deduce $e_1(\mu^{-1}) = e_2(\mu)/e_3(\mu)$, $e_2(\mu^{-1}) = e_1(\mu)/e_3(\mu)$ and
+   $e_3(\mu^{-1}) = e_3(\mu)^{-1}$, where $e_j$ are the elementary symmetric functions of the parameters, and
+   $e_3 = \omega_{\mu,p}(p)$.
+3. Show that if $\mu$ is unitary, every $\lvert\alpha_i\rvert = 1$, and $\lvert e_1\rvert, \lvert e_2\rvert \le 3$.
+
+<Solution>
+
+(1) The components of $\mu^{-1}$ are $\mu_w^{-1}$, unramified exactly where $\mu_w$ is, so $p$ is good for $\mu^{-1}$, with
+$c_w(\mu^{-1}) = c_w^{-1}$. If $\alpha^{f_w} = c_w$, then $(\alpha^{-1})^{f_w} = c_w^{-1}$, and $\alpha \mapsto \alpha^{-1}$ is a
+bijection between the $f_w$-th roots of $c_w$ and those of $c_w^{-1}$. By part 2 of <Ref id="0QYA" /> the parameters of
+$\mu^{-1}$ are the $\alpha_i^{-1}$.
+
+(2) With $e_3 = \alpha_1\alpha_2\alpha_3$, which is $\omega_{\mu,p}(p)$ by <Ref id="0QYC" />:
+$e_1(\mu^{-1}) = \alpha_1^{-1} + \alpha_2^{-1} + \alpha_3^{-1} = (\alpha_2\alpha_3 + \alpha_1\alpha_3 + \alpha_1\alpha_2)/e_3 = e_2/e_3$,
+$e_2(\mu^{-1}) = (\alpha_3 + \alpha_2 + \alpha_1)/e_3 = e_1/e_3$, and $e_3(\mu^{-1}) = e_3^{-1}$.
+
+(3) If $\mu$ is unitary, $\lvert c_w\rvert = \lvert\mu_w(\varpi_w)\rvert = 1$, so each $\alpha$ with $\alpha^{f_w} = c_w$ has
+$\lvert\alpha\rvert = 1$. Then $\lvert e_1\rvert \le 3$ and $\lvert e_2\rvert \le 3$ by the triangle inequality. These
+bounds are what the construction of the automorphic induction uses to control its Hecke eigenvalues.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0QYK" difficulty="2" about="0QYA 0QYG">
+Let $\eta'$ be a Hecke character of $\mathbb{Q}$ and $\mu = \eta' \circ N_{K/\mathbb{Q}}$. Let $p$ be a prime unramified in
+$K$ at which $\eta'$ is unramified. Show that $p$ is good for $\mu$ and that
+$$
+\begin{gathered}
+P_p(X) = \bigl(1 - \eta'(p)X\bigr)\bigl(1 - a_p\eta'(p)X + \eta_K(p)\eta'(p)^2X^2\bigr), \\
+a_p = 2, \ 0, \ -1
+\end{gathered}
+$$
+for the types $1 + 1 + 1$, $1 + 2$, $3$ respectively, where $\eta'(p) = \eta'_p(p)$. Why does this suggest that the
+automorphic induction of $\mu$ cannot be cuspidal?
+
+<Solution>
+
+By <Ref id="0QYD" />, $\mu_w = \eta'_p \circ N_{K_w/\mathbb{Q}_p}$, which is unramified with
+$c_w = \eta'(p)^{f_w}$ (proof of <Ref id="0QYB" />). So $p$ is good, and $P_p^\mu(X) = P_p^{\mathbf{1}}(\eta'(p)X)$ by
+<Ref id="0QYB" /> applied to $\mathbf{1}$ and $\eta'_p$. For $\mu = \mathbf{1}$ all $c_w = 1$, and the three types give
+$$
+\begin{gathered}
+(1 - X)^3, \qquad (1 - X)(1 - X^2) = (1 - X)(1 + 0 \cdot X - X^2), \\
+1 - X^3 = (1 - X)(1 + X + X^2) .
+\end{gathered}
+$$
+These are $(1 - X)(1 - a_pX + \eta_K(p)X^2)$ with $(a_p, \eta_K(p)) = (2, 1)$, $(0, -1)$, $(-1, 1)$, using
+<Ref id="0QY5" /> for the signs. Substituting $\eta'(p)X$ gives the formula.
+
+So at every good prime one Satake parameter is $\eta'(p)$: the Euler factor contains the factor
+$(1 - \eta'(p)p^{-s})^{-1}$ of the one-dimensional character $\eta'$. Take an automorphic representation of
+$\operatorname{GL}_3$ with these Satake parameters and twist it by $\eta'^{-1}$. By <Ref id="0QYB" /> the $L$-function of
+the twist has the same Euler factors at almost all primes as $L(s, \mathbf{1})$, the Dedekind zeta function of $K$, so
+it has a pole at $s = 1$. The standard $L$-functions of cuspidal representations of
+$\operatorname{GL}_3$ are entire (a theorem of Godement and Jacquet, which this book does not use), so such a
+representation could not be cuspidal. This is why the norm condition appears as a hypothesis of automorphic induction; compare <Ref id="0QYG" />.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0QYL" difficulty="3" about="0QY6 0QY1">
+Let $p \ge 5$ be a prime that ramifies in $K$.
+
+1. Show that $p$ has type $1^21$ if and only if $\eta_K$ is ramified at $p$, and type $1^3$ if and only if $\eta_K$ is
+   unramified at $p$.
+2. Show that the statement fails for $p = 3$, using the field of <Ref id="0QYI" />.
+
+<Hint>
+
+Compute $v_p(d_K)$ in both cases with <Ref id="03PH" />, and decide when $p$ ramifies in $\mathbb{Q}(\sqrt{d_K})$.
+
+</Hint>
+
+<Solution>
+
+(1) Since $p \ge 5$, the prime $p$ divides none of the ramification indices $1$, $2$, $3$, so by <Ref id="03PH" />,
+$v_p(d_K) = \sum_{\mathfrak{p} \mid p}f(\mathfrak{p}/p)(e(\mathfrak{p}/p) - 1)$. For type $1^21$ this is
+$1 \cdot (2 - 1) + 1 \cdot 0 = 1$, and for type $1^3$ it is $1 \cdot (3 - 1) = 2$; by <Ref id="0QY6" /> there are no other
+cases. Write $d_K = m^2d_0$ with $d_0$ squarefree; then $k = \mathbb{Q}(\sqrt{d_0})$, and $d_0 \ne 1$ by part 3 of
+<Ref id="0QY0" />. The discriminant of $k$ is $d_0$ or $4d_0$ (<Ref id="03HG" />), so the odd prime $p$ ramifies in $k$ if
+and only if $p \mid d_0$ (<Ref id="03HI" />), that is, if and only if $v_p(d_K)$ is odd. By part 4 of <Ref id="04T9" />,
+$\eta_K$ is ramified at $p$ exactly when $p$ ramifies in $k$. So type $1^21$ (odd valuation $1$) goes with $\eta_K$
+ramified, and type $1^3$ (even valuation $2$) with $\eta_K$ unramified.
+
+(2) For $K = \mathbb{Q}(\sqrt[3]{2})$ the prime $3$ has type $1^3$ by <Ref id="0QYI" />, but $d_K = -108$ has
+$v_3(d_K) = 3$, odd, and $3$ ramifies in $k = \mathbb{Q}(\sqrt{-3})$. So $\eta_K$ is ramified at $3$ although the type is
+$1^3$. The argument of part 1 breaks down because $3$ divides the ramification index $3$, so the different exponent
+exceeds $e - 1$ and $v_3(d_K) \ge 3$.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The statement of automorphic induction in <Ref id="0BH5" /> asks for an irreducible cuspidal representation of
+$\operatorname{GL}_3(\mathbb{A}_\mathbb{Q})$ whose components at good primes are unramified with the Satake parameters of
+<Ref id="0QYA" />, whose central character is $\omega_\mu$ of <Ref id="0QYC" />, and it assumes the norm condition of
+<Ref id="0QYG" />. Its candidate Whittaker function has global zeta integrals equal, up to explicit factors, to
+$\Lambda(s, \mu \cdot \eta\circ N_{K/\mathbb{Q}})$, and Hecke's functional equation in the form of <Ref id="0QYE" /> is the
+input to the converse theorem in <Ref id="0QFD" />. At the bad primes, <Ref id="0QFC" /> matches the conductor exponents
+$n_p$ and the root numbers $\varepsilon_p(\frac12, \mu, \psi_p)$ of <Ref id="0QYA" /> with stand-in principal series. At
+infinity, <Ref id="0QF6" /> compares $\varepsilon_\infty$, the product of the powers of $i$ found above, with the
+$\operatorname{GL}_3$ side. For a field $K$ with a complex place, which is the case we need, the two differ by the constant $\lambda_\infty = i$,
+whose square is the sign of $d_K$.

@@ -1,0 +1,1079 @@
+---
+id: "00NO"
+title: "Multiple integrals and change of variables"
+summary: "Riemann integrals over boxes in Euclidean space, Fubini's theorem, parameter integrals, integrals over open sets, and the change of variables formula."
+kind: theorem
+area: analysis
+level: undergrad
+unit: analysis
+requires: ["00NN", "00NI"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "spivak-manifolds Ch. 3"
+  - "rudin-pma Ch. 10"
+lean:
+  - "MeasureTheory.integral_prod"
+  - "MeasureTheory.integral_image_eq_integral_abs_det_fderiv_smul"
+tags: []
+---
+
+Imagine a round hill over the plane whose height above the point $(x, y)$ is $e^{-(x^2 + y^2)}$. It is $1$ at the
+origin and falls off quickly in all directions. What is its volume? We try two ways of cutting it up.
+
+First we cut the hill into slices. Fix $x$ and cut along the vertical plane through all the points with this first
+coordinate. Since $e^{-(x^2 + y^2)} = e^{-x^2}e^{-y^2}$, the slice has area $e^{-x^2}I$, where
+$$
+I = \int_{-\infty}^{\infty} e^{-y^2}\,dy .
+$$
+Adding up the slices, that is, integrating over $x$, we get the volume $I \cdot I = I^2$.
+
+Secondly we cut the hill into rings. The part of the plane at distance between $r$ and $r + dr$ from the origin
+is a thin ring of length $2\pi r$ and width $dr$, and over it the hill has height $e^{-r^2}$. Adding up the rings,
+we get the volume
+$$
+\int_0^\infty e^{-r^2}\,2\pi r\,dr = \pi ,
+$$
+because $-\pi e^{-r^2}$ is an antiderivative of the integrand.
+
+The volume cannot depend on how we cut. So $I^2 = \pi$, and $I = \sqrt\pi$. This is remarkable, because we do not
+know any antiderivative of $e^{-y^2}$, and we have found its integral nevertheless.
+
+The argument is convincing, but every step in it needs a justification. We need a definition of the volume, for a hill
+that extends over the whole plane. We need to know that integrating over slices gives this volume; this is
+*Fubini's theorem*. And we need to know that the rings give it too. Cutting into rings means using polar
+coordinates $r$ and $\theta$ in place of $x$ and $y$, and the factor $r$ records how polar coordinates stretch areas.
+The *change of variables theorem* says that in general the correct factor is the absolute value of the Jacobian
+determinant.
+
+We build the theory in three stages. We begin with functions on boxes, where the integral is defined by upper and
+lower sums, as in one variable. Then we pass to continuous functions that vanish outside a compact set.
+For them everything reduces to boxes, and the change of variables theorem is proved at this stage. Finally we treat
+nonnegative continuous functions on open sets, by approximating them from below. The last stage includes our hill, and
+all the regions that are needed later in the book.
+
+<Aside kind="note">
+The general theory of integration, due to Lebesgue, integrates far more functions and makes the
+limit theorems more flexible. For continuous integrands on open sets the theory in this chapter is enough.
+</Aside>
+
+## Integrals over boxes
+
+Throughout, $\mathbb{R}^n$ carries the Euclidean norm $\lVert\cdot\rVert$, and $n \ge 1$. In
+<Ref id="00NF" /> an interval was cut into pieces, and a function was replaced on each piece by its smallest or its
+largest value. In $n$ dimensions the part of an interval is played by a box, and we cut a box by cutting each of its
+sides.
+
+<Definition id="01QH" name="Boxes and partitions">
+A *box* in $\mathbb{R}^n$ is a set $Q = [a_1, b_1] \times \cdots \times [a_n, b_n]$ with
+$a_i \lt b_i$ for every $i$. Its *volume* is $v(Q) = \prod_i (b_i - a_i)$, and its interior is the open
+box $\operatorname{int} Q = \prod_i (a_i, b_i)$. A *partition* $P$ of $Q$ is a choice of a partition
+$a_i = t_{i,0} \lt t_{i,1} \lt \cdots \lt t_{i,k_i} = b_i$ of each side. Its *subboxes* are the boxes
+$\prod_i [t_{i, j_i - 1}, t_{i, j_i}]$, one for each choice of indices $1 \le j_i \le k_i$. A partition
+$P'$ *refines* $P$ if each partition of a side in $P'$ contains the corresponding one in $P$.
+</Definition>
+
+<Definition id="01QI" name="Upper and lower sums, the integral">
+Let $f \colon Q \to \mathbb{R}$ be bounded and $P$ a partition of $Q$. For each subbox $S$ put
+$m_S = \inf_S f$ and $M_S = \sup_S f$, and define
+$$
+L(f, P) = \sum_S m_S\, v(S), \qquad U(f, P) = \sum_S M_S\, v(S),
+$$
+the sums running over the subboxes of $P$. The *lower integral* is the supremum of $L(f, P)$ over all
+partitions, and the *upper integral* the infimum of $U(f, P)$. We call $f$ *integrable* on $Q$ if the
+two agree, and their common value is the integral $\int_Q f$, also written $\int_Q f(x)\,dx$.
+</Definition>
+
+For $n = 1$ this is the integral of <Ref id="01N9" number />. For $n = 2$ we also write $\int_Q f(x, y)\,dx\,dy$, and
+if $f \ge 0$ we may think of the integral as the volume under the graph of $f$. Each term $m_S\,v(S)$ is the volume of
+a block that fits under the graph, and each term $M_S\,v(S)$ is the volume of a block that reaches above it.
+
+For example, let $f(x, y) = x + y$ on the unit square, and cut each side into $N$ equal parts. On the subbox
+with upper right corner $(i/N, j/N)$ the largest value is $(i + j)/N$ and the smallest is $(i + j - 2)/N$. Each
+subbox has area $1/N^2$, and so
+$$
+U(f, P) = \sum_{i, j = 1}^{N} \frac{i + j}{N^3} = \frac{N + 1}{N}, \qquad L(f, P) = U(f, P) - \frac2N = \frac{N - 1}{N} .
+$$
+Both tend to $1$ as $N$ grows, so $f$ is integrable with integral $1$.
+
+<Theorem id="01QM" name="The integral over a box">
+Let $Q$ be a box in $\mathbb{R}^n$ and $f, g \colon Q \to \mathbb{R}$ bounded.
+
+1. If $P'$ refines $P$, then $L(f, P) \le L(f, P') \le U(f, P') \le U(f, P)$. For any partitions
+   $P_1$, $P_2$, $L(f, P_1) \le U(f, P_2)$. The function $f$ is integrable if and only if for every
+   $\varepsilon > 0$ there is a partition $P$ with $U(f, P) - L(f, P) \lt \varepsilon$.
+2. If $f$ and $g$ are integrable and $c \in \mathbb{R}$, then $f + cg$ is integrable and
+   $\int_Q (f + cg) = \int_Q f + c\int_Q g$. If $f \le g$ then $\int_Q f \le \int_Q g$. A constant
+   $c$ has integral $c\,v(Q)$, so $\lvert\int_Q f\rvert \le v(Q)\sup_Q \lvert f\rvert$.
+3. Every continuous function on $Q$ is integrable.
+4. Let $\sigma$ be a permutation of $\lbrace 1, \dots, n\rbrace$ and
+   $B_\sigma(x) = (x_{\sigma(1)}, \dots, x_{\sigma(n)})$. Then $B_\sigma^{-1}(Q)$ is a box of the same
+   volume, and $f \circ B_\sigma$ is integrable on it exactly when $f$ is integrable on $Q$, with the
+   same integral.
+</Theorem>
+
+<Proof>
+**Part 1, refinement.** Let $S$ be a subbox of $P$. The points of the sides of $P'$ that lie in the sides of $S$ form
+a partition of $S$, and its subboxes are exactly the subboxes of $P'$ contained in $S$. Their volumes add up to
+$v(S)$: when we multiply out the product over $i$ of the sums of the lengths into which the $i$-th side of $S$ is cut,
+we get the sum of all these volumes, and the $i$-th sum is the length of the $i$-th side of $S$. On each of these
+smaller boxes the infimum of $f$ is at least $m_S$, so they contribute at least $m_S v(S)$ to $L(f, P')$. Summing over
+$S$ gives $L(f, P) \le L(f, P')$, and the upper sums are handled the same way. The middle inequality holds because
+$m_S \le M_S$ for every subbox.
+
+**Part 1, two partitions.** Given $P_1$ and $P_2$, the
+partition $P_{12}$ whose sides are the unions of their sides refines both, so
+$L(f, P_1) \le L(f, P_{12}) \le U(f, P_{12}) \le U(f, P_2)$. Hence the lower integral is at most the
+upper integral, and their difference is at most $U(f, P) - L(f, P)$ for every $P$.
+
+**Part 1, the criterion.** If $U(f, P) - L(f, P)$ can be made smaller than any $\varepsilon$, then the lower and the
+upper integral agree, and $f$ is integrable. Conversely, if $f$ is integrable, choose $P_1$ with $L(f, P_1)$ and $P_2$
+with $U(f, P_2)$ within $\varepsilon/2$ of the integral; their common refinement $P$ has
+$U(f, P) - L(f, P) \lt \varepsilon$.
+
+**Part 2.** On each subbox, $\sup(f + g) \le \sup f + \sup g$ and $\inf(f + g) \ge \inf f + \inf g$, so
+$$
+L(f, P) + L(g, P) \le L(f + g, P) \le U(f + g, P) \le U(f, P) + U(g, P) .
+$$
+Given $\varepsilon$, choose by part 1 one partition $P$ (a common refinement) with $U - L \lt \varepsilon$
+for both $f$ and $g$. Then $U(f + g, P) - L(f + g, P) \lt 2\varepsilon$, so $f + g$ is integrable, and
+both $\int (f + g)$ and $\int f + \int g$ lie in the interval from $L(f, P) + L(g, P)$ to
+$U(f, P) + U(g, P)$, of length less than $2\varepsilon$. So they are equal.
+
+For $c \ge 0$, multiplying
+$f$ by $c$ multiplies all sums by $c$; and $U(-f, P) = -L(f, P)$, $L(-f, P) = -U(f, P)$, which handles
+$c = -1$. If $f \le g$, then $U(f, P) \le U(g, P)$ for every $P$, so $\int f \le \int g$. A constant
+$c$ has $L = U = c\sum_S v(S) = c\,v(Q)$. The last inequality follows by monotonicity from
+$-\sup\lvert f\rvert \le f \le \sup\lvert f\rvert$.
+
+**Part 3.** The box $Q$ is closed and bounded, hence compact (<Ref id="01P0" number />), so $f$ is
+bounded and uniformly continuous (<Ref id="01P1" number />). Given $\varepsilon > 0$, choose $\delta$ such
+that $\lvert f(x) - f(x')\rvert \lt \varepsilon$ when $\lVert x - x'\rVert \lt \delta$. Cut each side
+of $Q$ into $N$ equal parts, with $N$ so large that each subbox has diameter
+$\bigl(\sum_i ((b_i - a_i)/N)^2\bigr)^{1/2} \lt \delta$. Then $M_S - m_S \le \varepsilon$ on every
+subbox, so $U(f, P) - L(f, P) \le \varepsilon\, v(Q)$, and part 1 applies.
+
+**Part 4.** The map $B_\sigma$ is a bijection. The preimage of a box $\prod_i [c_i, d_i]$ is
+$\lbrace x : x_{\sigma(i)} \in [c_i, d_i] \text{ for all } i\rbrace$, which is the box whose
+$\sigma(i)$-th side is $[c_i, d_i]$, of the same volume. A partition of $Q$ corresponds in the same way
+to a partition of $B_\sigma^{-1}(Q)$, subboxes correspond to subboxes of the same volume, and $f$ and
+$f \circ B_\sigma$ have the same infimum and supremum on corresponding subboxes. So the lower and
+upper sums of $f$ and $f \circ B_\sigma$ run through the same sets of numbers.
+</Proof>
+
+We shall sometimes want to remove a line or a ray from a region without changing the value of an integral over it.
+This is possible because such a set can be covered by boxes of very small total volume.
+
+<Definition id="01QJ" name="Content zero">
+A set $Z \subseteq \mathbb{R}^n$ has *content zero* if for every $\varepsilon > 0$ there are finitely
+many boxes $R_1, \dots, R_k$ with $Z \subseteq \operatorname{int} R_1 \cup \cdots \cup \operatorname{int} R_k$
+and $\sum_j v(R_j) \lt \varepsilon$.
+</Definition>
+
+For example, the segment $[0, T] \times \lbrace 0\rbrace$ in $\mathbb{R}^2$ has content zero. It lies
+in the interior of $[-\varepsilon, T + \varepsilon] \times [-\varepsilon, \varepsilon]$, whose area
+$2\varepsilon(T + 2\varepsilon)$ is as small as we like.
+
+Two technical facts about boxes follow. The first makes precise that a function vanishing outside a
+few small boxes has a small integral. The second says that enlarging the box does not change the
+integral of a function that is zero on the extra part.
+
+<Theorem id="01QN" name="Small sets and the choice of box" label="Lemma">
+1. Let $h$ be continuous on a box $Q$ with $0 \le h \le M$, and let $R_1, \dots, R_k \subseteq Q$
+   be boxes such that $h = 0$ on $Q \setminus (R_1 \cup \cdots \cup R_k)$. Then
+   $\int_Q h \le M \sum_j v(R_j)$.
+2. Let $Q \subseteq Q'$ be boxes and $f$ continuous on $Q'$ with $f = 0$ on $Q' \setminus Q$. Then
+   $\int_{Q'} f = \int_Q f$.
+</Theorem>
+
+<Proof>
+**Part 1.** The idea is to use a partition that is adapted to the boxes $R_j$. Let $P$ be the partition of $Q$ whose
+sides consist of the endpoints of the sides of $Q$ and of all the $R_j$. Let $S$ be a subbox of $P$. For each $j$ and
+each coordinate $i$, the $i$-th side of $S$ either lies in the $i$-th side of $R_j$ or meets it in at most one point,
+because the endpoints of $R_j$ are among the division points. Hence either $S \subseteq R_j$, or
+$\operatorname{int} S$ does not meet $R_j$. If $\operatorname{int} S$ meets no $R_j$, then $h = 0$ on
+$\operatorname{int} S$, and so on $S$ by continuity, since every point of $S$ is a limit of points of
+$\operatorname{int} S$. Every other subbox lies in some $R_j$. Therefore
+$$
+\int_Q h \le U(h, P) \le \sum_{S \subseteq \text{some } R_j} M\, v(S) \le M \sum_j \sum_{S \subseteq R_j} v(S) = M \sum_j v(R_j),
+$$
+using in the last step that the subboxes of $P$ inside $R_j$ form a partition of $R_j$ (as in the
+proof of part 1 of <Ref id="01QM" number />).
+
+**Part 2.** Both integrals exist since $f$ is continuous. Let $\varepsilon > 0$, take a partition of $Q'$
+with $U - L \lt \varepsilon$, and refine it so that the endpoints of the sides of $Q$ are division
+points; call the result $P'$, and let $P$ be the partition it induces on $Q$. As in part 1, each subbox
+of $P'$ either lies in $Q$, and is then a subbox of $P$, or has interior disjoint from $Q$, and then
+$f = 0$ on it by continuity. So $L(f, P') = L(f|_Q, P)$ and $U(f, P') = U(f|_Q, P)$. Both
+$\int_{Q'} f$ and $\int_Q f$ lie between these two numbers, which differ by less than $\varepsilon$.
+</Proof>
+
+## Fubini's theorem
+
+Upper and lower sums define the integral, but we do not want to compute with them. The next theorem reduces an
+integral over a box in $\mathbb{R}^{p+q}$ to an integral over a box in $\mathbb{R}^p$ of integrals over a box in
+$\mathbb{R}^q$. By repetition we arrive at integrals in one variable, for which we have antiderivatives. This is the
+method of slices from the opening.
+
+<Theorem id="01QO" name="Fubini's theorem for continuous functions">
+Let $A \subseteq \mathbb{R}^p$ and $B \subseteq \mathbb{R}^q$ be boxes, and $f \colon A \times B \to \mathbb{R}$
+continuous. Then $F(x) = \int_B f(x, y)\,dy$ is continuous on $A$, and
+$$
+\int_{A \times B} f = \int_A \Bigl( \int_B f(x, y)\,dy \Bigr) dx .
+$$
+Consequently, for a continuous $f$ on $Q = \prod_i [a_i, b_i]$,
+$$
+\int_Q f = \int_{a_1}^{b_1} \Bigl( \cdots \Bigl( \int_{a_n}^{b_n} f(x_1, \dots, x_n)\,dx_n \Bigr) \cdots \Bigr) dx_1 ,
+$$
+each inner integral being a continuous function of the remaining variables, and the same holds with
+the variables integrated in any order.
+</Theorem>
+
+The proof compares the sums. If we take a block sum for $f$ and collect the blocks that stand over the same piece of
+$A$, we get a sum of the same kind for the function $F$.
+
+<Proof>
+**Continuity of $F$.** The set $A \times B$ is compact,
+so $f$ is uniformly continuous on it (<Ref id="01P1" number />). Given $\varepsilon$, choose $\delta$ with
+$\lvert f(x, y) - f(x', y)\rvert \lt \varepsilon$ whenever $\lVert x - x'\rVert \lt \delta$. Then by
+part 2 of <Ref id="01QM" number />, $\lvert F(x) - F(x')\rvert \le \varepsilon\, v(B)$ for such $x, x'$.
+
+**The formula.** Every partition $P$ of $A \times B$ consists of a partition $P_A$ of $A$ (the first $p$
+sides) and a partition $P_B$ of $B$, and its subboxes are the products $S_A \times S_B$, of volume
+$v(S_A)v(S_B)$.
+
+Fix a subbox $S_A$ and a point $x \in S_A$. Since $F(x)$ is an integral, it is at
+least the lower sum of $f(x, \cdot)$ for $P_B$:
+$$
+F(x) \ge \sum_{S_B} \inf_{y \in S_B} f(x, y)\, v(S_B) \ge \sum_{S_B} m_{S_A \times S_B}(f)\, v(S_B).
+$$
+Taking the infimum over $x \in S_A$, multiplying by $v(S_A)$ and summing over $S_A$ gives
+$L(F, P_A) \ge L(f, P)$. In the same way $U(F, P_A) \le U(f, P)$. So
+$$
+L(f, P) \le L(F, P_A) \le \int_A F \le U(F, P_A) \le U(f, P)
+$$
+for every $P$, where $\int_A F$ exists because $F$ is continuous. Since $f$ is integrable, $\int_A F$ is
+squeezed between lower and upper sums of $f$ that differ by as little as we like, so it equals
+$\int_{A \times B} f$.
+
+**Iterated integrals.** Apply the formula with $q = 1$ and $B = [a_n, b_n]$, and then again to the
+continuous function $F$ on the box $\prod_{i \lt n} [a_i, b_i]$, and so on; this is an induction on
+$n$. For another order of the variables, apply this to $f \circ B_\sigma$ for a suitable permutation,
+using part 4 of <Ref id="01QM" number />.
+</Proof>
+
+For example, on $Q = [0, 1] \times [0, 2]$ we get
+$$
+\int_Q x y^2 \,dx\,dy = \int_0^1 \Bigl(\int_0^2 x y^2\,dy\Bigr) dx = \int_0^1 \frac{8x}{3}\,dx = \frac43 .
+$$
+In the other order the inner integral is $\int_0^1 xy^2\,dx = \tfrac{y^2}2$, and
+$\int_0^2 \tfrac{y^2}{2}\,dy = \tfrac43$ again. One order is often much easier than the other, and it is useful that we
+may choose.
+
+## Integrals depending on a parameter
+
+In Fubini's theorem we met a function defined by an integral, namely $F(x) = \int_B f(x, y)\,dy$, and found that it is
+continuous. Such functions occur often, and we would also like to differentiate them. If $f$ depends smoothly
+on the parameter $t$, we may hope to differentiate under the integral sign. This is how integrals of
+holomorphic functions are later shown to be holomorphic.
+
+<Theorem id="01QP" name="Integrals depending on a parameter">
+Let $a \lt b$, let $J$ be an open interval, and let $f \colon [a, b] \times J \to \mathbb{C}$ be
+continuous. Then $F(t) = \int_a^b f(x, t)\,dx$ is continuous on $J$. If moreover the partial
+derivative $\partial_t f$ exists at every point of $[a, b] \times J$ and is continuous there, then $F$
+is differentiable on $J$ with
+$$
+F'(t) = \int_a^b \partial_t f(x, t)\,dx .
+$$
+</Theorem>
+
+<Proof>
+By taking real and imaginary parts we may assume $f$ is real. Both statements follow from uniform continuity on a compact
+rectangle.
+
+**Continuity.** Fix $t_0 \in J$ and $\eta > 0$ with $[t_0 - \eta, t_0 + \eta] \subseteq J$. The function
+$f$ is uniformly continuous on the compact set $[a, b] \times [t_0 - \eta, t_0 + \eta]$, so for every
+$\varepsilon$ there is $\delta \le \eta$ with $\lvert f(x, t) - f(x, t_0)\rvert \lt \varepsilon$ for all
+$x$ when $\lvert t - t_0\rvert \lt \delta$; then $\lvert F(t) - F(t_0)\rvert \le \varepsilon(b - a)$.
+
+**Differentiability.** With $t_0$ and $\eta$ as before, $\partial_t f$ is uniformly continuous on the
+same compact set. Given $\varepsilon$, choose $\delta \le \eta$ with
+$\lvert \partial_t f(x, s) - \partial_t f(x, t_0)\rvert \lt \varepsilon$ for all $x$ when
+$\lvert s - t_0\rvert \lt \delta$. Let $0 \lt \lvert h\rvert \lt \delta$. For each fixed $x$, the mean
+value theorem applied to $t \mapsto f(x, t)$ gives a point $s$ between $t_0$ and $t_0 + h$ (depending
+on $x$) with
+$$
+\frac{f(x, t_0 + h) - f(x, t_0)}{h} = \partial_t f(x, s) ,
+$$
+so the left side differs from $\partial_t f(x, t_0)$ by less than $\varepsilon$, for every $x$. The
+function $x \mapsto \partial_t f(x, t_0)$ is continuous, hence integrable, and integrating over
+$[a, b]$ gives
+$$
+\Bigl\lvert \frac{F(t_0 + h) - F(t_0)}{h} - \int_a^b \partial_t f(x, t_0)\,dx \Bigr\rvert \le \varepsilon (b - a) .
+$$
+As $\varepsilon$ was arbitrary, the difference quotient of $F$ at $t_0$ tends to $\int_a^b \partial_t f(x, t_0)\,dx$.
+</Proof>
+
+## Compactly supported functions
+
+The results so far concern boxes, and most regions are not boxes. We could try to integrate over a disc by filling it
+with small squares, but then we would have to control what happens at the edge. There is a way to avoid the edge for
+the time being. We consider only continuous functions that are $0$ near the edge of the region and far out. Such a
+function can be extended by $0$ to the whole space, and integrated over any large box.
+
+<Definition id="01QK" name="Compactly supported functions">
+Let $V \subseteq \mathbb{R}^n$ be open and $g \colon V \to \mathbb{R}$ continuous. The *support*
+$\operatorname{supp} g$ is the closure in $V$ of $\lbrace x \in V : g(x) \ne 0\rbrace$. We write $C_c(V)$
+for the set of continuous $g \colon V \to \mathbb{R}$ whose support is compact.
+
+For $f \in C_c(\mathbb{R}^n)$ we define $\int f = \int_{\mathbb{R}^n} f = \int_Q f$ for any box $Q$ that
+contains $\operatorname{supp} f$. For $g \in C_c(V)$ we define $\int_V g = \int g_0$, where $g_0$ is
+$g$ extended by $0$ outside $V$.
+</Definition>
+
+That these definitions make sense, so that the value does not depend on $Q$ and $g_0$ is continuous, is
+part 1 of the next lemma. The rest of the lemma says that these integrals behave just as integrals over boxes do.
+
+<Theorem id="01QQ" name="Compactly supported functions" label="Lemma">
+Let $V \subseteq \mathbb{R}^n$ be open.
+
+1. If $g \in C_c(V)$, then $g$ extended by $0$ is continuous on $\mathbb{R}^n$ with the same compact
+   support. If $f \in C_c(\mathbb{R}^n)$, then $\int_Q f$ is the same for every box $Q$ containing
+   $\operatorname{supp} f$.
+2. $f \mapsto \int f$ is linear on $C_c(\mathbb{R}^n)$, and $f \le g$ implies $\int f \le \int g$.
+3. For every coordinate permutation $B_\sigma$ and $f \in C_c(\mathbb{R}^n)$,
+   $f \circ B_\sigma \in C_c(\mathbb{R}^n)$ and $\int f \circ B_\sigma = \int f$.
+4. (Fubini) If $f \in C_c(\mathbb{R}^{p+q})$, then $G(x) = \int_{\mathbb{R}^q} f(x, y)\,dy$ defines
+   $G \in C_c(\mathbb{R}^p)$, and $\int f = \int G$.
+</Theorem>
+
+<Proof>
+**Part 1.** The function $g$ is $0$ near the edge of $V$, so extending it by $0$ creates no jump. In detail, let $g_0$
+be $g$ extended by $0$, and $K = \operatorname{supp} g$. At a point of $V$, $g_0$ agrees with $g$ on a neighbourhood
+(as $V$ is open), so it is continuous there. A point $p \notin V$ is not in the compact, hence closed, set $K$, so
+some ball around $p$ misses $K$, and $g_0 = 0$ on that ball. So $g_0$ is continuous, and its support is $K$. If $Q_1$
+and $Q_2$ are boxes containing $\operatorname{supp} f$, choose a box $Q_3$ containing both. The function $f$ is
+continuous on $Q_3$ and zero outside $Q_1$, so $\int_{Q_3} f = \int_{Q_1} f$ by part 2 of <Ref id="01QN" number />,
+and likewise for $Q_2$.
+
+**Part 2.** Integrate over one box containing both supports and use part 2 of <Ref id="01QM" number />.
+
+**Part 3.** The support of $f \circ B_\sigma$ is $B_\sigma^{-1}(\operatorname{supp} f)$, compact since
+$B_\sigma^{-1}$ is continuous. If $Q$ contains $\operatorname{supp} f$, then the box $B_\sigma^{-1}(Q)$
+contains $\operatorname{supp}(f \circ B_\sigma)$, and part 4 of <Ref id="01QM" number /> applies.
+
+**Part 4.** Choose boxes $A$ and $B$ with $\operatorname{supp} f \subseteq A \times B$. For each $x$,
+$f(x, \cdot)$ vanishes outside $B$, so $G(x) = \int_B f(x, y)\,dy$. For any box $A' \supseteq A$, the
+continuous function $f$ on $A' \times B$ gives, by <Ref id="01QO" number />, that
+$G$ is continuous on $A'$; as $A'$ is arbitrary, $G$ is continuous on $\mathbb{R}^p$. If $x$ is not in
+the projection of $\operatorname{supp} f$ to $\mathbb{R}^p$, which is compact, then $G(x) = 0$. So
+$G \in C_c(\mathbb{R}^p)$, and $\int G = \int_A G = \int_{A \times B} f = \int f$.
+</Proof>
+
+The change of variables theorem will be proved by cutting a function into finitely many pieces, each
+vanishing outside a small set on which the change of variables is simple. It would not do to cut abruptly, since the
+pieces must be continuous. The following lemma provides a gentle cutting. It writes the constant function $1$, near a
+compact set, as a sum of continuous functions, each vanishing outside one set of a given open cover.
+
+<Theorem id="01QR" name="Partitions of unity" label="Lemma">
+Let $K \subseteq \mathbb{R}^n$ be compact and $O_1, \dots, O_r$ open sets with
+$K \subseteq O_1 \cup \cdots \cup O_r$. There are continuous $\chi_1, \dots, \chi_r \colon \mathbb{R}^n \to [0, 1]$
+such that $\operatorname{supp}\chi_i$ is a compact subset of $O_i$, $\sum_i \chi_i \le 1$ everywhere,
+and $\sum_i \chi_i = 1$ on an open set containing $K$.
+</Theorem>
+
+For $n = 1$, $K = [0, 1]$, $O_1 = (-1, \tfrac23)$ and $O_2 = (\tfrac13, 2)$ we may picture $\chi_1$ as a function that
+is $1$ on the left part of $K$ and descends to $0$ between $\tfrac13$ and $\tfrac23$, while $\chi_2$ rises there from
+$0$ to $1$ by the same amount.
+
+<Proof>
+**Bumps.** For each $x \in K$ choose an index $i(x)$ with $x \in O_{i(x)}$ and
+$\rho_x > 0$ with $B(x, 3\rho_x) \subseteq O_{i(x)}$. The balls $B(x, \rho_x)$ cover the compact
+set $K$, so finitely many do, centred at $x_1, \dots, x_s$ with radii $\rho_1, \dots, \rho_s$. Let
+$$
+\varphi_j(y) = \min\bigl(1, \max(0,\ 2 - \lVert y - x_j\rVert/\rho_j)\bigr) .
+$$
+It is continuous with values in $[0, 1]$, equal to $1$ on $B(x_j, \rho_j)$ and $0$ outside
+$B(x_j, 2\rho_j)$, so its support lies in the closed ball of radius $2\rho_j$, a compact subset of
+$O_{i(x_j)}$.
+
+**Making the sum equal to $1$.** The sum of the $\varphi_j$ is at least $1$ on $K$, but it may be larger. To correct
+this, we let each function take only what the earlier ones have left over. Put $\theta_1 = \varphi_1$ and
+$\theta_j = (1 - \varphi_1)\cdots(1 - \varphi_{j-1})\varphi_j$. By induction on $s$,
+$$
+\theta_1 + \cdots + \theta_s = 1 - (1 - \varphi_1)(1 - \varphi_2)\cdots(1 - \varphi_s),
+$$
+since adding $\theta_s$ to $1 - \prod_{j \lt s}(1 - \varphi_j)$ gives $1 - \prod_{j \lt s}(1 - \varphi_j)(1 - \varphi_s)$.
+So $0 \le \sum_j \theta_j \le 1$, and the sum is $1$ on the open set $\bigcup_j B(x_j, \rho_j) \supseteq K$,
+where some $\varphi_j$ equals $1$.
+
+**Sorting.** Finally let $\chi_i$ be the sum of the $\theta_j$ with $i(x_j) = i$ (and $\chi_i = 0$ if there are none).
+Then $\chi_1 + \cdots + \chi_r = \theta_1 + \cdots + \theta_s$. Each $\theta_j \ge 0$ has support inside that of
+$\varphi_j$, so $\operatorname{supp}\chi_i$ is a finite union of compact subsets of $O_i$.
+</Proof>
+
+## Change of variables
+
+In one variable, the substitution rule says that $\int f(s)\,ds$ becomes $\int f(\psi(t))\,\psi'(t)\,dt$ if we put
+$s = \psi(t)$. The factor $\psi'(t)$ is there because $\psi$ stretches a short interval near $t$ by this factor. In
+several variables we need to know by which factor a map $\varphi$ stretches small volumes. Near a point $a$, the map
+is approximately linear with matrix $J_\varphi(a)$, and it takes a small box to approximately a parallelepiped. The
+absolute value of the determinant is the factor by which a linear map multiplies volumes. We shall prove this too (Exercise 3); in the
+plane, the parallelogram spanned by $(\alpha, \gamma)$ and $(\beta, \delta)$ has area
+$\lvert \alpha\delta - \beta\gamma\rvert$.
+
+For polar coordinates, $P(r, \theta) = (r\cos\theta, r\sin\theta)$, we can see the factor directly.
+
+<Diagram name="00NO-polar" alt="On the left, a small shaded rectangle in the plane with coordinates r and theta, with sides dr and d theta. On the right, its image under polar coordinates: a small curved region between two circles around the origin of radius r and r plus dr, and between two rays that make the angle d theta. Its straight side has length dr and its inner curved side has length r times d theta.">
+Polar coordinates take a small rectangle with sides $dr$ and $d\theta$ to a region with sides $dr$ and
+$r\,d\theta$. So areas are multiplied by about $r$, which is the Jacobian determinant of the map.
+</Diagram>
+
+Indeed the partial derivatives give
+$$
+J_P(r, \theta) = \begin{pmatrix} \cos\theta & -r\sin\theta \\ \sin\theta & r\cos\theta \end{pmatrix},
+\qquad \det J_P(r, \theta) = r(\cos^2\theta + \sin^2\theta) = r .
+$$
+
+<Theorem id="01QS" name="Change of variables for compactly supported functions">
+Let $U, V \subseteq \mathbb{R}^n$ be open and $\varphi \colon U \to V$ a $C^1$ bijection with
+$\det J_\varphi(x) \ne 0$ for every $x \in U$. Then for every $f \in C_c(V)$ the function
+$(f \circ \varphi)\,\lvert\det J_\varphi\rvert$ lies in $C_c(U)$, and
+$$
+\int_V f = \int_U (f \circ \varphi)\,\lvert \det J_\varphi\rvert .
+$$
+</Theorem>
+
+The absolute value appears because the integral of a positive function should be positive, even if $\varphi$
+reverses orientation. In one variable, if $\psi$ is decreasing, then $\psi' \lt 0$, and the substitution rule also
+exchanges the limits of integration; the two signs cancel.
+
+It is possible to prove the theorem by approximating $\varphi$ by linear maps on small boxes, but it is laborious to
+control the errors. We take a different route, on which all estimates have been done already. The idea is to change
+the coordinates one at a time. If $\varphi$ changes only one coordinate, then the theorem follows from the
+substitution rule in that coordinate, together with Fubini's theorem. And every $\varphi$ is, near each point, a
+composite of such maps, followed by a reordering of the coordinates. Here is an example with a linear map.
+
+<Diagram name="00NO-one-at-a-time" alt="Three shapes with arrows between them. A unit square; then a parallelogram with horizontal sides of length 1, its upper side shifted to the right by one half; then a parallelogram with vertices (0, 0), (1, 1/2), (3/2, 3/2) and (1/2, 1), each of whose corners coincides with a corner of the second shape or lies vertically above one.">
+The map $(x, y) \mapsto (x + \tfrac12y,\ \tfrac12x + y)$ in two steps. The first step changes only the first
+coordinate, and the second step only the second. The areas are $1$, $1$ and $\tfrac34$.
+</Diagram>
+
+The first step is $H_1(x, y) = (x + \tfrac12y, y)$. The second step must turn $(x + \tfrac12y, y)$ into
+$(x + \tfrac12y, \tfrac12x + y)$ without knowing $x$. Writing $u = x + \tfrac12y$, we have $x = u - \tfrac12y$, so
+$\tfrac12x + y = \tfrac12u + \tfrac34y$, and the second step is $H_2(u, y) = (u, \tfrac12u + \tfrac34y)$. The
+determinants are $1$ and $\tfrac34$, and their product is the determinant of the matrix with rows $(1, \tfrac12)$ and
+$(\tfrac12, 1)$.
+
+The plan of the proof is therefore as follows.
+
+1. The formula is compatible with composing maps.
+2. It holds for permutations of coordinates, and in one variable.
+3. It holds for maps that change only one coordinate, by Fubini and the one-variable case.
+4. Near each point, every $\varphi$ is a composite of such maps and a permutation.
+5. We cut $f$ into pieces supported near single points, with a partition of unity.
+
+The lemma below carries out the first four steps. Recall from <Ref id="00NN" /> that a *$C^1$ diffeomorphism*
+$\varphi \colon U \to V$ between open subsets of $\mathbb{R}^n$ is a $C^1$ bijection whose inverse is $C^1$, and that a
+$C^1$ bijection $U \to V$ with $\det J_\varphi(x) \ne 0$ for every $x$ is a $C^1$ diffeomorphism
+(<Ref id="01QF" number />). Say that the change of variables formula
+$\int_V f = \int_U (f \circ \varphi)\,\lvert\det J_\varphi\rvert$
+*holds for* $\varphi \colon U \to V$ if it holds for every $f \in C_c(V)$.
+
+<Theorem id="01QW" name="Steps for change of variables" label="Lemma">
+Let $\varphi \colon U \to V$ be a $C^1$ bijection between open subsets of $\mathbb{R}^n$ with
+$\det J_\varphi$ nowhere zero.
+
+1. $\varphi$ is a $C^1$ diffeomorphism, it maps open subsets of $U$ to open subsets of $V$, and for
+   $f \in C_c(V)$ the function $(f \circ \varphi)\lvert\det J_\varphi\rvert$ lies in $C_c(U)$ with
+   support $\varphi^{-1}(\operatorname{supp} f)$.
+2. (Composition) If $\psi \colon V \to V'$ is another such map, and the formula holds for $\varphi$
+   and for $\psi$, then it holds for $\psi \circ \varphi$.
+3. (Restriction) If $W \subseteq U$ is open and $f \in C_c(\varphi(W))$, then the formula for
+   $\varphi$ applied to $f$ (extended by $0$ to $V$) is the formula for $\varphi|_W \colon W \to \varphi(W)$
+   applied to $f$.
+4. (Permutations) The formula holds for $B_\sigma$ restricted to any open set $W$, as a map
+   $W \to B_\sigma(W)$.
+5. (One variable) The formula holds when $n = 1$.
+6. (One coordinate) The formula holds when $\varphi$ changes only one coordinate: for some $k$,
+   $\varphi(x) = (x_1, \dots, x_{k-1}, h(x), x_{k+1}, \dots, x_n)$ for a function $h \colon U \to \mathbb{R}$.
+7. (Local factorisation) Every $a \in U$ has an open neighbourhood $W \subseteq U$ on which
+   $\varphi = B_\sigma \circ H_n \circ \cdots \circ H_1$, for a coordinate permutation $B_\sigma$ and
+   maps $H_k$ that change only the $k$-th coordinate, each a $C^1$ diffeomorphism between open sets.
+</Theorem>
+
+<Proof>
+**Part 1.** By <Ref id="01QF" number />, $\varphi^{-1}$ is $C^1$, in particular
+continuous, so $\varphi$ maps open sets to open sets. The function $(f \circ \varphi)\lvert\det J_\varphi\rvert$
+is continuous (the determinant is a polynomial in the continuous entries of $J_\varphi$), and it is
+nonzero exactly where $f \circ \varphi$ is, since $\det J_\varphi \ne 0$. So its support is
+$\varphi^{-1}(\operatorname{supp} f)$, the image of a compact set under the continuous map
+$\varphi^{-1}$, hence compact.
+
+**Part 2, composition.** Let $f \in C_c(V')$. By the chain rule (<Ref id="01QA" number />) and multiplicativity of the
+determinant (<Ref id="01JG" number />, part 1),
+$\det J_{\psi \circ \varphi}(x) = \det J_\psi(\varphi(x))\det J_\varphi(x)$. Applying the formula for $\psi$ to $f$,
+and then the formula for $\varphi$ to the function $(f \circ \psi)\lvert\det J_\psi\rvert$, which lies in $C_c(V)$ by
+part 1, we get
+$$
+\int_{V'} f = \int_V (f \circ \psi)\lvert\det J_\psi\rvert
+= \int_U (f \circ \psi \circ \varphi)\,\lvert\det J_\psi \circ \varphi\rvert\,\lvert\det J_\varphi\rvert
+= \int_U (f \circ (\psi \circ \varphi))\lvert\det J_{\psi \circ \varphi}\rvert .
+$$
+
+**Part 3, restriction.** Both sides are integrals of the same functions extended by $0$: $f$ extended to $V$ and then to
+$\mathbb{R}^n$, and $(f \circ \varphi)\lvert\det J_\varphi\rvert$, which vanishes on $U \setminus W$
+because $\varphi(U \setminus W)$ is disjoint from $\varphi(W)$.
+
+**Part 4, permutations.** $B_\sigma$ is linear, and its matrix is a permutation matrix, of determinant $\pm 1$. For
+$f \in C_c(B_\sigma(W))$, extended by $0$, part 3 of <Ref id="01QQ" number /> gives
+$\int f \circ B_\sigma = \int f$, which is the formula.
+
+**Part 5, one variable: localising.** Let $\psi \colon O \to O'$ be a $C^1$ bijection of open subsets of $\mathbb{R}$
+with $\psi'$ nowhere zero, and $u \in C_c(O')$. Both sides of the formula are linear in $u$. The compact set
+$K = \psi^{-1}(\operatorname{supp} u)$ is covered by open intervals $J$ with closure inside $O$, so by finitely many,
+$J_1, \dots, J_r$. Their images $\psi(J_k)$ are open by part 1 and cover $\operatorname{supp} u$. Take a partition of
+unity $\chi_1, \dots, \chi_r$ for $\operatorname{supp} u$ and the sets $\psi(J_k)$ (<Ref id="01QR" number />). Then
+$u = \sum_k \chi_k u$, and $\chi_k u \in C_c(\psi(J_k))$. So it is enough to prove the formula for $u$ with
+$\operatorname{supp} u \subseteq \psi(J)$, where $J = (\alpha, \beta)$ and $[\alpha, \beta] \subseteq O$.
+
+**Part 5, one variable: substituting.** The derivative $\psi'$ is continuous and never $0$ on $[\alpha, \beta]$, so by
+the intermediate value theorem it has constant sign there. Suppose $\psi' > 0$. Then $\psi$ is strictly increasing on
+$[\alpha, \beta]$ and $\psi(J) = (\psi(\alpha), \psi(\beta))$. The substitution rule (part 2 of
+<Ref id="01NH" number />), for the $C^1$ map $\psi$ on $[\alpha, \beta]$ and the continuous $u$, gives
+$$
+\int_{\psi(\alpha)}^{\psi(\beta)} u(s)\,ds = \int_\alpha^\beta u(\psi(t))\,\psi'(t)\,dt .
+$$
+The left side is $\int_{\mathbb{R}} u$, since $u$ vanishes outside $\psi(J)$. On the right, the
+function $(u \circ \psi)\lvert\psi'\rvert$ vanishes on $O \setminus J$, because $\psi$ maps
+$O \setminus J$ outside $\psi(J)$ by injectivity; so the right side is $\int_O (u \circ \psi)\lvert\psi'\rvert$.
+If $\psi' \lt 0$, then $\psi(J) = (\psi(\beta), \psi(\alpha))$, and the same substitution, with both
+sides multiplied by $-1$, gives $\int_{\psi(\beta)}^{\psi(\alpha)} u = \int_\alpha^\beta (u \circ \psi)\lvert\psi'\rvert$.
+
+**Part 6, the determinant.** The Jacobian matrix of $\varphi$ is the identity except for row $k$, which is
+$(\partial_1 h, \dots, \partial_n h)$. The determinant is linear in row $k$, so it is the sum over $j$ of
+$\partial_j h$ times the determinant of the identity matrix with row $k$ replaced by $e_j$. For $j \ne k$ that matrix
+has two equal rows and determinant $0$. So $\det J_\varphi = \partial_k h$ (<Ref id="01JG" number />, part 2).
+
+**Part 6, the last coordinate.** For $n = 1$ this is part 5, so let $n \ge 2$. First let $k = n$. For each fixed value
+of the other coordinates we have a problem in one variable. Write points as $(x', t)$ with $x' \in \mathbb{R}^{n-1}$, so
+$\varphi(x', t) = (x', h(x', t))$. For fixed $x'$, let $U_{x'} = \lbrace t : (x', t) \in U\rbrace$ and
+$V_{x'} = \lbrace s : (x', s) \in V\rbrace$, open subsets of $\mathbb{R}$. Since $\varphi$ is a bijection
+that does not change $x'$, the map $\psi_{x'}(t) = h(x', t)$ is a bijection $U_{x'} \to V_{x'}$; it is
+$C^1$ with derivative $\partial_n h(x', t) = \det J_\varphi(x', t) \ne 0$. Let $f \in C_c(V)$ and
+$g = (f \circ \varphi)\lvert\det J_\varphi\rvert$, both extended by $0$. The function
+$u = f(x', \cdot)$ is continuous on $\mathbb{R}$, and its support lies in the compact slice of
+$\operatorname{supp} f$ over $x'$, a subset of $V_{x'}$. By part 5, and noting that $g(x', \cdot)$ is
+$(u \circ \psi_{x'})\lvert\psi_{x'}'\rvert$ on $U_{x'}$ and $0$ elsewhere,
+$$
+\int_{\mathbb{R}} g(x', t)\,dt = \int_{\mathbb{R}} f(x', s)\,ds \quad \text{for every } x' \in \mathbb{R}^{n-1}
+$$
+(both sides are $0$ if $U_{x'}$ is empty). By part 4 of <Ref id="01QQ" number />, integrating
+over $x'$ gives $\int g = \int f$.
+
+**Part 6, the other coordinates.** If $k \ne n$, let $\tau$ be the permutation of coordinates exchanging $x_k$ and
+$x_n$; it is linear and equal to its inverse. The map $\tau \circ \varphi \circ \tau \colon \tau(U) \to \tau(V)$
+changes only the $n$-th coordinate, so the formula holds for it, and also for $\tau$ by part 4. By part 2 it holds for
+$\varphi = \tau \circ (\tau \circ \varphi \circ \tau) \circ \tau$.
+
+**Part 7, reordering.** Let $M = J_\varphi(a)$, an invertible matrix. The intermediate maps below replace the first
+$k$ coordinates by components of $\varphi$, and they will be invertible near $a$ if the top left $k \times k$ block of
+$M$ is. This need not hold at once, for instance if the first entry of $M$ is $0$. We claim that the rows of $M$ can
+be reordered so that, for every $k$, the top left $k \times k$ block has nonzero determinant. For $n = 1$ the single
+entry is nonzero and there is nothing to do. For $n \ge 2$, expand $\det M \ne 0$ along the last column
+(<Ref id="01JH" number />): some term $\pm m_{in}\det M_{in}$ is nonzero, so the $(n-1) \times (n-1)$ matrix $M_{in}$,
+formed by the rows other than $i$ and the first $n - 1$ columns, is invertible. By induction on $n$ its rows can be
+reordered as required; put row $i$ last. The top left blocks of size $k \lt n$ are then those of the reordered
+$M_{in}$, and the block of size $n$ is $\pm\det M \ne 0$.
+
+Reorder the components of $\varphi$ in the same way: $\tilde\varphi = (\varphi_{\sigma(1)}, \dots, \varphi_{\sigma(n)})$
+for a permutation $\sigma$, so that $\varphi = B \circ \tilde\varphi$ for the coordinate permutation $B$
+that puts the components back in place.
+
+**Part 7, the intermediate maps.** For $0 \le k \le n$ put
+$\Phi_k(x) = (\tilde\varphi_1(x), \dots, \tilde\varphi_k(x), x_{k+1}, \dots, x_n)$, so $\Phi_0$ is the identity and
+$\Phi_n = \tilde\varphi$. The Jacobian matrix of $\Phi_k$ has the first $k$ rows of $J_{\tilde\varphi}$ on top and the
+last $n - k$ rows of $I_n$ below, so by the block triangular formula (<Ref id="01JG" number />, part 5) its
+determinant at $a$ is the top left $k \times k$ minor of $J_{\tilde\varphi}(a)$, which is nonzero. The inverse
+function theorem (<Ref id="01QE" number />) gives, for each $k \ge 1$, an open $U_k \ni a$ on which $\Phi_k$ is
+injective with invertible derivative. Let $W = U_1 \cap \cdots \cap U_n$. By <Ref id="01QF" number />, each $\Phi_k$
+maps $W$ onto an open set $\Phi_k(W)$, as a $C^1$ diffeomorphism.
+
+**Part 7, the factors.** For $1 \le k \le n$ let
+$H_k = \Phi_k \circ (\Phi_{k-1}|_W)^{-1} \colon \Phi_{k-1}(W) \to \Phi_k(W)$, a $C^1$ diffeomorphism (its inverse is
+$\Phi_{k-1} \circ (\Phi_k|_W)^{-1}$). If $y = \Phi_{k-1}(x)$, then $y_i = \tilde\varphi_i(x)$ for $i \lt k$ and
+$y_i = x_i$ for $i \ge k$, while $H_k(y) = \Phi_k(x)$ has $i$-th coordinate $\tilde\varphi_i(x) = y_i$ for $i \lt k$
+and $x_i = y_i$ for $i > k$. So $H_k$ changes only the $k$-th coordinate. Finally
+$H_n \circ \cdots \circ H_1 = \Phi_n \circ (\Phi_0|_W)^{-1} = \tilde\varphi$ on $W$, so
+$\varphi = B \circ H_n \circ \cdots \circ H_1$ on $W$.
+</Proof>
+
+With this lemma the theorem follows quickly.
+
+<Proof of="01QS">
+**Near a point.** By part 1 of <Ref id="01QW" number />, the function $(f \circ \varphi)\lvert\det J_\varphi\rvert$
+lies in $C_c(U)$. For each $a \in U$ choose an open neighbourhood $W_a$ as in part 7 of the lemma. On $W_a$, $\varphi$
+is a composite of maps for which the formula holds, by parts 4 and 6. So by part 2 it holds for
+$\varphi|_{W_a} \colon W_a \to \varphi(W_a)$.
+
+**Cutting up $f$.** Now let $f \in C_c(V)$ and $K = \operatorname{supp} f$. The open sets $\varphi(W_a)$ cover
+$V \supseteq K$, so finitely many, $\varphi(W_1), \dots, \varphi(W_r)$, cover $K$. Let $\chi_1, \dots, \chi_r$ be a
+partition of unity for $K$ and these sets. Since $\sum_i \chi_i = 1$ on $K$ and $f = 0$ off $K$, we have
+$f = \sum_i \chi_i f$, and $\chi_i f \in C_c(\varphi(W_i))$. By part 3 of the lemma, the formula for $\varphi$ applied
+to $\chi_i f$ is the formula for $\varphi|_{W_i}$, which holds. Both sides of the formula are linear in $f$, so adding
+over $i$ proves it for $f$.
+</Proof>
+
+Injectivity is needed: if $\varphi$ is not injective, parts of $V$ are counted more than once
+(Exercise 4). The condition $\det J_\varphi \ne 0$ is what the proof uses to know that $\varphi^{-1}$
+is $C^1$, through the inverse function theorem.
+
+## Integrals over open sets
+
+The hill of the opening does not vanish outside a compact set, so its volume is not yet defined. But we can
+approximate it from below. Below the hill we fit functions that are $0$ near the edge of the region and far out, and
+we take the supremum of their integrals. Since the hill is nonnegative, there is no danger that the parts we leave
+out cancel each other.
+
+<Definition id="01QL" name="Integrals of nonnegative functions over open sets">
+Let $V \subseteq \mathbb{R}^n$ be open and $f \colon V \to [0, \infty)$ continuous. Put
+$$
+\int_V f = \sup\Bigl\lbrace \int_V g : g \in C_c(V),\ 0 \le g \le f \Bigr\rbrace \in [0, \infty] .
+$$
+We say $f$ is *integrable over $V$* if this is finite. The *volume* of $V$ is
+$\operatorname{vol}(V) = \int_V 1 \in [0, \infty]$.
+</Definition>
+
+Functions with values of both signs are split into a positive and a negative part. A real continuous $f$ on $V$ with
+$\int_V \lvert f\rvert \lt \infty$ is called *absolutely integrable*, and then
+$\int_V f = \int_V f^+ - \int_V f^-$, where $f^{\pm} = \max(\pm f, 0)$. A complex-valued $f$ is
+absolutely integrable if its real and imaginary parts are, and its integral is taken part by part.
+
+An integral defined as a supremum over infinitely many functions is hard to compute from the definition. The next
+theorem gives what we need in practice. It agrees with the earlier integrals where both are
+defined, it is monotone and additive, it behaves well under increasing unions, and removing from
+$V$ a closed set of content zero does not change it. For an open interval, for instance, it is the ordinary or improper integral of
+one variable.
+
+<Theorem id="01QT" name="Integrals over open sets">
+Let $V \subseteq \mathbb{R}^n$ be open and $f, f' \colon V \to [0, \infty)$ continuous.
+
+1. If $f \in C_c(V)$, the integral of the last definition equals $\int_V f$ as defined for
+   compactly supported functions.
+2. If $Q$ is a box and $f$ is continuous and nonnegative on $Q$, then
+   $\int_{\operatorname{int} Q} f = \int_Q f$. If $f$ is continuous and nonnegative on an open interval
+   $(\alpha, \beta)$ (with $-\infty \le \alpha \lt \beta \le \infty$), then
+   $\int_{(\alpha, \beta)} f = \sup_{\alpha \lt s \lt t \lt \beta} \int_s^t f = \lim_{s \to \alpha,\, t \to \beta} \int_s^t f$;
+   in particular it agrees with the improper integrals of <Ref id="00NF" /> whenever those converge.
+3. If $f \le f'$ then $\int_V f \le \int_V f'$. If $V \subseteq V'$ with $V'$ open and $f$ is
+   continuous and nonnegative on $V'$, then $\int_V f \le \int_{V'} f$. Moreover
+   $\int_V (f + f') = \int_V f + \int_V f'$ and $\int_V cf = c\int_V f$ for real $c \ge 0$, with $0 \cdot \infty = 0$.
+4. If $V_1 \subseteq V_2 \subseteq \cdots$ are open with union $V$, then
+   $\int_V f = \lim_k \int_{V_k} f$. If $V$ is the union of finitely or countably many pairwise
+   disjoint open sets $V_k$, then $\int_V f = \sum_k \int_{V_k} f$.
+5. Let $Z \subseteq V$ be closed in $V$, and suppose every compact subset of $Z$ has content zero.
+   Then $\int_{V \setminus Z} f = \int_V f$.
+</Theorem>
+
+We prove the parts in the order 1, 3, 4, 2, 5, because part 2 uses part 4.
+
+<Proof>
+Call $g \in C_c(V)$ *admissible* for $f$ if $0 \le g \le f$. So $\int_V f$ is the supremum of the integrals of the
+admissible functions.
+
+**Part 1.** Every admissible $g$ has $\int_V g \le \int_V f$ by monotonicity,
+and $g = f$ is admissible.
+
+**Part 3, monotonicity.** A function admissible for $f$ is admissible for $f'$, which gives the first claim. For the
+second, a $g \in C_c(V)$ extended by $0$ lies in $C_c(V')$ with the same integral (by part 1 of
+<Ref id="01QQ" number />), and it is still at most $f$ on $V'$, because $f \ge 0$.
+
+**Part 3, additivity.** If $g \le f$ and $g' \le f'$ are admissible, then $g + g' \le f + f'$ is admissible, so
+$\int_V(f + f') \ge \int_V f + \int_V f'$. Conversely, let $0 \le k \le f + f'$ with $k \in C_c(V)$.
+Put $k_1 = \min(k, f)$ and $k_2 = k - k_1 = \max(0, k - f)$. Both are continuous, nonnegative, and
+vanish where $k$ does, so they lie in $C_c(V)$; and $k_1 \le f$, $k_2 \le f'$. So
+$\int k = \int k_1 + \int k_2 \le \int_V f + \int_V f'$. Scaling by $c > 0$ is a bijection between
+admissible functions for $f$ and for $cf$; the case $c = 0$ is immediate.
+
+**Part 4, increasing unions.** By part 3 the numbers $\int_{V_k} f$ increase and are at most $\int_V f$. Let
+$g \in C_c(V)$ be admissible. Its compact support is covered by the increasing open sets $V_k$, hence lies in one of
+them, $V_k$; then $g$ restricted to $V_k$ is admissible there, and $\int g \le \int_{V_k} f$. Taking the supremum over
+$g$ gives the first claim.
+
+**Part 4, disjoint unions.** For two disjoint open sets $V_1, V_2$ with union $V$: an admissible $g$ splits as
+$g_1 + g_2$, where $g_1$ is $g$ on $V_1$ and $0$ on $V_2$. Since $V_1$ and $V_2$ are open and disjoint, $g_1$ is
+continuous, and its support, $\operatorname{supp} g \setminus V_2$, is a closed subset of a compact set. So
+$\int g = \int g_1 + \int g_2 \le \int_{V_1} f + \int_{V_2} f$. Conversely, admissible $g_1$ on $V_1$ and $g_2$ on
+$V_2$ add to an admissible function on $V$. This gives finite additivity by induction, and the countable case follows
+by applying the first claim to the finite unions $V_1 \cup \cdots \cup V_N$.
+
+**Part 2, boxes.** If $g$ is admissible for $f$ on $\operatorname{int} Q$, then $g$ extended by $0$ is
+continuous on $Q$ and at most $f$ there, so $\int g \le \int_Q f$. Conversely, let $M = \max_Q f$
+and, for small $\delta > 0$, let $Q_\delta = \prod_i [a_i + \delta, b_i - \delta]$. By
+<Ref id="01QR" number /> there is a continuous $\chi \colon \mathbb{R}^n \to [0, 1]$ with compact support in
+$\operatorname{int} Q$ and $\chi = 1$ on $Q_\delta$. Then $f\chi$ is admissible on $\operatorname{int} Q$, and
+$$
+\int_Q f - \int f\chi = \int_Q f(1 - \chi) \le M \cdot 2\delta \sum_i \frac{v(Q)}{b_i - a_i}
+$$
+by part 1 of <Ref id="01QN" number />, since $f(1 - \chi)$ lies in $[0, M]$ and vanishes outside the $2n$ slabs
+$\lbrace x \in Q : x_i \le a_i + \delta\rbrace$ and $\lbrace x \in Q : x_i \ge b_i - \delta\rbrace$, each
+of volume $\delta\, v(Q)/(b_i - a_i)$. Letting $\delta \to 0$ gives
+$\int_{\operatorname{int} Q} f \ge \int_Q f$.
+
+**Part 2, intervals.** Choose $s_k \downarrow \alpha$ and $t_k \uparrow \beta$ with $s_k \lt t_k$. By part 4 and the
+case of boxes, $\int_{(\alpha, \beta)} f = \lim_k \int_{s_k}^{t_k} f$. Since $f \ge 0$, $\int_s^t f$ increases as $s$
+decreases or $t$ increases, so this limit is the supremum over all $\alpha \lt s \lt t \lt \beta$, and it is also the
+limit as $s \to \alpha$ and $t \to \beta$. If, say, $f$ is continuous on $[\alpha, \beta)$ and the improper integral
+$\int_\alpha^\beta f = \lim_{t \to \beta}\int_\alpha^t f$ converges (<Ref id="01NC" number />), then since
+$\int_s^t f \to \int_\alpha^t f$ as $s \to \alpha$ (the integral is continuous in its endpoints, by part 1 of
+<Ref id="01NG" number />), the two values agree; the other cases are the same.
+
+**Part 5.** The idea is to multiply an admissible function by a cut-off that is $0$ near $Z$, and to show that little
+is lost. By part 3, $\int_{V \setminus Z} f \le \int_V f$. Conversely, let $g$ be admissible on $V$, with support $S$
+and maximum $M$, and let $\varepsilon > 0$. The set $C = Z \cap S$ is a closed subset of the compact set $S$, hence
+compact, so it has content zero: there are boxes $R_1, \dots, R_k$ with
+$C \subseteq O = \bigcup_j \operatorname{int} R_j$ and $\sum_j v(R_j) \lt \varepsilon$. By <Ref id="01QR" number />
+there is a continuous $\chi \colon \mathbb{R}^n \to [0, 1]$, with support in $O$, equal to $1$ on an open set
+$N \supseteq C$. (If $C$ is empty, take $\chi = 0$.) Now $g(1 - \chi)$ is continuous, lies between $0$ and $f$, and
+vanishes on $N$ and outside $S$. So its support lies in the compact set $S \setminus N$, which does not meet $Z$ (a
+point of $Z \cap S$ lies in $C \subseteq N$). Hence $g(1 - \chi)$ is admissible on $V \setminus Z$. The remaining part
+$g\chi$ lies between $0$ and $M$ and vanishes outside $R_1 \cup \cdots \cup R_k$, so on a box containing $S$ and all
+the $R_j$ part 1 of <Ref id="01QN" number /> gives $\int g\chi \le M\varepsilon$. Therefore
+$\int g \le \int_{V \setminus Z} f + M\varepsilon$, and letting $\varepsilon \to 0$ and taking the supremum over $g$
+gives $\int_V f \le \int_{V \setminus Z} f$.
+</Proof>
+
+The change of variables theorem carries over at once, because $\varphi$ matches the functions that fit below $f$ with
+the functions that fit below $(f \circ \varphi)\lvert\det J_\varphi\rvert$.
+
+<Theorem id="01QU" name="Change of variables for nonnegative functions">
+Let $\varphi \colon U \to V$ be as in the change of variables theorem (<Ref id="01QS" number />), and
+$f \colon V \to [0, \infty)$ continuous. Then
+$$
+\int_V f = \int_U (f \circ \varphi)\,\lvert\det J_\varphi\rvert \in [0, \infty] .
+$$
+Consequently, if $f \colon V \to \mathbb{C}$ is continuous, then $f$ is absolutely integrable over $V$
+exactly when $(f \circ \varphi)\lvert\det J_\varphi\rvert$ is absolutely integrable over $U$, and then
+the same formula holds.
+</Theorem>
+
+<Proof>
+**Nonnegative functions.** Write $F = (f \circ \varphi)\lvert\det J_\varphi\rvert$. For $g \in C_c(V)$ put
+$\tilde g = (g \circ \varphi)\lvert\det J_\varphi\rvert \in C_c(U)$. If $0 \le g \le f$ then $0 \le \tilde g \le F$,
+and $\int_U \tilde g = \int_V g$ by <Ref id="01QS" number />. Every admissible function for $F$ arises in this way.
+Indeed, let $k \in C_c(U)$ with $0 \le k \le F$. The inverse $\varphi^{-1} \colon V \to U$ satisfies the same
+hypotheses, and by the chain rule $\det J_{\varphi^{-1}}(\varphi(x)) \det J_\varphi(x) = 1$. So
+$g = (k \circ \varphi^{-1})\lvert\det J_{\varphi^{-1}}\rvert$ lies in $C_c(V)$, satisfies $\tilde g = k$, and
+$0 \le g \le f$, because $g(\varphi(x)) = k(x)/\lvert\det J_\varphi(x)\rvert \le f(\varphi(x))$. So the two sets of
+numbers whose suprema define $\int_V f$ and $\int_U F$ are equal.
+
+**Complex functions.** For continuous complex $f$, apply this to $\lvert f\rvert$ to compare absolute integrability,
+and then to the positive and negative parts of the real and imaginary parts of $f$; these commute with composing with
+$\varphi$ and multiplying by the positive function $\lvert\det J_\varphi\rvert$.
+</Proof>
+
+**Polar coordinates.** We can now treat the rings of the opening. The map $P(r, \theta) = (r\cos\theta, r\sin\theta)$ is
+$C^1$ on $(0, \infty) \times \mathbb{R}$, and its Jacobian determinant $r$ is positive there. By the inverse function
+theorem (<Ref id="01QE" number />) it is invertible near every point. But it is not injective, since
+$P(r, \theta + 2\pi) = P(r, \theta)$. So we restrict it to $U_0 = (0, \infty) \times (0, 2\pi)$.
+We claim that $P$ maps $U_0$ bijectively onto
+$$
+V_0 = \mathbb{R}^2 \setminus \lbrace (x, 0) : x \ge 0\rbrace ,
+$$
+the plane with the closed nonnegative $x$-axis removed. Given $(x, y) \ne (0, 0)$, put
+$r = \lVert (x, y)\rVert > 0$. The point $(x/r, y/r)$ lies on the unit circle, so by
+<Ref id="01OU" number /> there is exactly one $\theta \in [0, 2\pi)$ with
+$(\cos\theta, \sin\theta) = (x/r, y/r)$, and $\theta = 0$ exactly when $(x/r, y/r) = (1, 0)$, that
+is, when $y = 0$ and $x > 0$. Since $\lVert P(r, \theta)\rVert = r$, every preimage of $(x, y)$ has
+this $r$ and this $\theta$. So each point of $V_0$ has exactly one preimage in $U_0$, and the points
+$(x, 0)$ with $x \ge 0$ have none. By <Ref id="01QF" number />, $P \colon U_0 \to V_0$ is a $C^1$
+diffeomorphism. The missing ray does no harm, by part 5 of <Ref id="01QT" number />: each compact subset of it lies in a
+segment, and so has content zero.
+
+## Fubini's theorem for nonnegative functions
+
+Finally we extend the method of slices to open sets. The slices over different points may now have different shapes. For
+an open set $O \subseteq \mathbb{R}^p \times \mathbb{R}^q$ and $x \in \mathbb{R}^p$, write
+$O_x = \lbrace y \in \mathbb{R}^q : (x, y) \in O\rbrace$ for the slice of $O$ over $x$. It is open, as
+the preimage of $O$ under the continuous map $y \mapsto (x, y)$.
+
+<Theorem id="01QV" name="Fubini's theorem for nonnegative functions">
+Let $O \subseteq \mathbb{R}^p \times \mathbb{R}^q$ be open, $f \colon O \to [0, \infty)$ continuous, and
+$A = \lbrace x : O_x \ne \varnothing\rbrace$. Then $A$ is open. Suppose that
+$F(x) = \int_{O_x} f(x, y)\,dy$ is finite for every $x \in A$ and that $F$ is continuous on $A$. Then
+$$
+\int_O f = \int_A F .
+$$
+The same holds with the two factors exchanged. In particular, for open $A \subseteq \mathbb{R}^p$ and
+$B \subseteq \mathbb{R}^q$ and $O = A \times B$, $\int_{A \times B} f = \int_A \bigl(\int_B f(x, y)\,dy\bigr)dx$
+whenever the inner integral is finite and continuous in $x$.
+</Theorem>
+
+The inequality $\int_O f \le \int_A F$ is the easy half: a function that fits below $f$ has slices that fit below the
+slices of $f$. For the other half we must find functions below $f$ whose slices nearly exhaust $F(x)$, for all $x$ in
+a compact set at the same time. Here Dini's theorem turns convergence for each $x$ into uniform convergence, and this
+is why $F$ is assumed continuous.
+
+<Proof>
+**$A$ is open.** If $(x, y) \in O$, some ball around
+$(x, y)$ lies in $O$, so $(x', y) \in O$ for all $x'$ near $x$, and $O_{x'} \ne \varnothing$.
+
+**The inequality $\int_O f \le \int_A F$.** Let $g \in C_c(O)$ with $0 \le g \le f$, extended by $0$. By part 4 of
+<Ref id="01QQ" number />, $G(x) = \int g(x, y)\,dy$ lies in $C_c(\mathbb{R}^p)$ and
+$\int g = \int G$. The function $G$ vanishes off the projection of $\operatorname{supp} g$, a compact
+subset of $A$, so $G \in C_c(A)$. For $x \in A$, the function $g(x, \cdot)$ restricted to $O_x$ is
+continuous with compact support (inside the slice of $\operatorname{supp} g$) and at most $f(x, \cdot)$,
+so $G(x) \le F(x)$. Thus $G$ is admissible for $F$, and $\int g \le \int_A F$.
+
+**The other inequality: cut-off functions.** We first build cut-off functions that fill out $O$. For $k \ge 1$ let
+$K_k$ be the set of $z \in O$ with $\lVert z\rVert \le k$ and distance at least $1/k$ from the
+complement of $O$ (if $O$ is all of $\mathbb{R}^{p+q}$, drop the second condition). The distance to a
+nonempty set $E$, $d(z, E) = \inf_{e \in E} \lVert z - e\rVert$, is continuous, because the triangle
+inequality gives $\lvert d(z, E) - d(z', E)\rvert \le \lVert z - z'\rVert$; so $K_k$ is closed and
+bounded, hence compact. Every compact $C \subseteq O$
+lies in some $K_k$, because $\lVert\cdot\rVert$ is bounded on $C$ and the distance to the complement
+is a continuous positive function on $C$, with a positive minimum. By <Ref id="01QR" number />
+choose continuous $\beta'_k$ with values in $[0, 1]$, compact support in $O$, and $\beta'_k = 1$ on
+$K_k$, and put $\beta_k = \max(\beta'_1, \dots, \beta'_k)$. Then $\beta_k \in C_c(O)$,
+$0 \le \beta_k \le 1$, $\beta_k = 1$ on $K_k$, and $\beta_k \le \beta_{k+1}$.
+
+**The other inequality: slices of the cut-off functions.** Put $F_k(x) = \int f(x, y)\beta_k(x, y)\,dy$, with
+$f\beta_k \in C_c(O)$ extended by $0$. By part 4 of <Ref id="01QQ" number />, $F_k$ is continuous on $\mathbb{R}^p$
+and $\int f\beta_k = \int F_k$. The $F_k$ increase with $k$. For $x \in A$, $F_k(x) \le F(x)$, since
+$f(x, \cdot)\beta_k(x, \cdot)$ is admissible on $O_x$. And $F_k(x) \to F(x)$: if $u$ is admissible for $f(x, \cdot)$
+on $O_x$, then $\lbrace x\rbrace \times \operatorname{supp} u$ is a compact subset of $O$, so it lies in some $K_k$,
+and then $u \le f(x, \cdot)\beta_k(x, \cdot)$ and $\int u \le F_k(x)$.
+
+**The other inequality: conclusion.** Now let $h \in C_c(A)$ with $0 \le h \le F$, and let
+$S_h = \operatorname{supp} h$. Choose $\theta \in C_c(A)$ with values in $[0, 1]$ and $\theta = 1$ on $S_h$ (again by
+<Ref id="01QR" number />). Let $\varepsilon > 0$. By Dini's theorem (<Ref id="01OJ" number />) on the compact set
+$S_h$, the continuous increasing functions $F_k$ converge uniformly to the continuous $F$, so there is $k$ with
+$F_k \ge F - \varepsilon \ge h - \varepsilon$ on $S_h$. Then $\theta F_k \ge h - \varepsilon\theta$ everywhere: on
+$S_h$ because $\theta = 1$ there, and off $S_h$ because $h = 0$ and $\theta F_k \ge 0$. The function
+$g(x, y) = \theta(x) f(x, y)\beta_k(x, y)$ is continuous, with compact support inside that of $\beta_k$, and
+$0 \le g \le f$; so it is admissible on $O$. By part 4 of <Ref id="01QQ" number />,
+$\int g = \int \theta F_k \ge \int h - \varepsilon\int\theta$. As $\theta$ does not depend on $\varepsilon$, we get
+$\int_O f \ge \int h$, and taking the supremum over $h$ gives $\int_O f \ge \int_A F$.
+
+**Exchanging the factors.** The map $(y, x) \mapsto (x, y)$ is a coordinate permutation, with Jacobian
+determinant $\pm 1$, so by <Ref id="01QU" number /> it does not change
+integrals over open sets. Apply the result to the swapped set and function.
+</Proof>
+
+## Examples
+
+**The Gaussian integral.** We return to the hill. Let $I = \int_{\mathbb{R}} e^{-y^2}\,dy$, an integral over the open set
+$\mathbb{R}$ of a positive continuous function. It is finite. Indeed, $(\lvert y\rvert - 1)^2 \ge 0$ gives
+$y^2 \ge 2\lvert y\rvert - 1$, so $e^{-y^2} \le e^{1 - 2\lvert y\rvert}$. The single point $0$ has content zero, so by
+parts 5, 4 and 2 of <Ref id="01QT" number /> we may integrate over the two half-lines separately, and
+$I \le 2\int_0^\infty e^{1 - 2y}\,dy = e$.
+
+*Step 1: slices.* For $f(x, y) = e^{-(x^2 + y^2)} = e^{-x^2}e^{-y^2}$ on $\mathbb{R}^2$, the inner
+integral is $\int_{\mathbb{R}} f(x, y)\,dy = e^{-x^2} I$, which is finite and continuous in $x$. So
+<Ref id="01QV" number /> gives
+$$
+\int_{\mathbb{R}^2} e^{-(x^2 + y^2)}\,dx\,dy = \int_{\mathbb{R}} e^{-x^2} I\,dx = I^2 .
+$$
+*Step 2: remove a ray.* The integral over $\mathbb{R}^2$ equals the integral over the plane $V_0$ without the closed ray
+$\lbrace (x, 0) : x \ge 0\rbrace$, as we saw when we discussed polar coordinates.
+
+*Step 3: polar coordinates.* The map $P$ is a $C^1$ bijection from $U_0 = (0, \infty) \times (0, 2\pi)$ onto $V_0$ with
+$\det J_P = r > 0$. So <Ref id="01QU" number /> gives
+$$
+\int_{V_0} e^{-(x^2 + y^2)}\,dx\,dy = \int_{U_0} e^{-r^2}\, r\,dr\,d\theta .
+$$
+*Step 4: rings.* We apply Fubini again, integrating over $\theta$ first. The inner integral is $2\pi r e^{-r^2}$,
+which is continuous in $r$. Since $-\pi e^{-r^2}$ is an antiderivative,
+$$
+\int_{(0, \infty)} 2\pi r e^{-r^2}\,dr = \lim_{s \to 0,\, t \to \infty} \bigl(\pi e^{-s^2} - \pi e^{-t^2}\bigr) = \pi .
+$$
+So $I^2 = \pi$, and as $I > 0$,
+$$
+\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt\pi .
+$$
+
+**A hyperbolic area.** On the upper half-plane, the set of points $(x, y)$ with $y > 0$, later
+chapters measure area by integrating $1/y^2$ instead of $1$, so that regions near the $x$-axis count
+for more. As an example, let
+$$
+D = \lbrace (x, y) : \lvert x\rvert \lt \tfrac12,\ y > 0,\ x^2 + y^2 > 1\rbrace .
+$$
+
+<Diagram name="00NO-region" alt="The region D in the upper half-plane: a vertical strip between x equal to minus one half and x equal to one half, bounded below by an arc of the unit circle and unbounded above. At one value of x, a vertical arrow starts on the arc, at height c(x), and points upwards without end.">
+The region $D$ is unbounded, but its slices are simple: over each $x$ with $\lvert x\rvert \lt \tfrac12$ stands the
+half-line $y > c(x) = \sqrt{1 - x^2}$.
+</Diagram>
+
+We compute $\int_D y^{-2}\,dx\,dy = \pi/3$. For $\lvert x\rvert \lt \tfrac12$, the conditions $y > 0$ and
+$x^2 + y^2 > 1$ say exactly that $y > c(x) = \sqrt{1 - x^2}$. So the slice $D_x$ is $(c(x), \infty)$. Since $-1/y$ is an
+antiderivative of $1/y^2$, part 2 of <Ref id="01QT" number /> gives the inner integral
+$$
+\int_{(c(x), \infty)} \frac{dy}{y^2} = \lim_{s \to c(x),\, t \to \infty} \Bigl(\frac1s - \frac1t\Bigr) = \frac{1}{c(x)} ,
+$$
+which is finite and continuous in $x$. By <Ref id="01QV" number />,
+$$
+\int_D \frac{dx\,dy}{y^2} = \int_{-1/2}^{1/2} \frac{dx}{\sqrt{1 - x^2}} .
+$$
+The outer integrand is continuous on the closed interval $[-\tfrac12, \tfrac12]$, so by part 2 of
+<Ref id="01QT" number /> this is an ordinary integral.
+
+To evaluate it we need $\sin(\pi/6) = \tfrac12$. The addition formulas (<Ref id="01OT" number />, part 3), with $\sin^2\theta + \cos^2\theta = 1$, give
+$\sin 3\theta = 3\sin\theta - 4\sin^3\theta$. With $\theta = \pi/6$ and $\sin(\pi/2) = 1$, the number
+$s = \sin(\pi/6)$ satisfies $4s^3 - 3s + 1 = (s + 1)(2s - 1)^2 = 0$. Since $0 \lt \pi/6 \lt \pi$, we
+have $s > 0$ (part 6 of the same theorem), so $s = \tfrac12$, and $\sin(-\pi/6) = -\tfrac12$. Substituting $x = \sin\theta$ for
+$\theta \in [-\pi/6, \pi/6]$, where $\cos\theta > 0$ and so $\sqrt{1 - \sin^2\theta} = \cos\theta$,
+$$
+\int_{-1/2}^{1/2} \frac{dx}{\sqrt{1 - x^2}} = \int_{-\pi/6}^{\pi/6} \frac{\cos\theta}{\cos\theta}\,d\theta = \frac{\pi}{3} .
+$$
+The region $D$ is unbounded, and its ordinary area is infinite, but its hyperbolic area is finite.
+
+**Iterated integrals can disagree.** Fubini's theorem has hypotheses, and it can fail without them. Let
+$f(x, y) = (x^2 - y^2)/(x^2 + y^2)^2$ on the open square
+$(0, 1)^2$. For fixed $x \in (0, 1)$, the function $f(x, \cdot)$ is continuous on $[0, 1]$, and
+$y/(x^2 + y^2)$ is an antiderivative in $y$. So $\int_0^1 f(x, y)\,dy = 1/(1 + x^2)$, and
+$$
+\int_0^1 \Bigl(\int_0^1 f(x, y)\,dy\Bigr) dx = \int_0^1 \frac{dx}{1 + x^2} > 0 .
+$$
+Since $f(y, x) = -f(x, y)$, integrating in the other order gives the negative of this number. So the two iterated
+integrals differ. Neither Fubini theorem applies. The function $f$ does not extend continuously to the closed square,
+since $f(x, 0) = 1/x^2$ is unbounded as $x \to 0$, and it takes both signs. In polar coordinates
+$f = \cos 2\theta/r^2$, and with the factor $r$ we have to integrate $\cos 2\theta/r$, whose integral diverges as
+$r \to 0$. So the positive part and the negative part of $f$ both have infinite integral, and the two orders of
+integration cancel them against each other differently.
+
+## Exercises
+
+<Exercise id="0308" difficulty="1">
+Show that $\int_{(1, \infty)^2} (x + y)^{-3}\,dx\,dy = 1/4$.
+
+<Solution>
+The function is continuous and positive on the open set $(1, \infty)^2$. For fixed $x > 1$, the
+inner integral over $y \in (1, \infty)$ is, by part 2 of <Ref id="01QT" number /> and the
+antiderivative $-\frac12 (x + y)^{-2}$,
+$$
+\lim_{t \to \infty} \Bigl( \tfrac12 (x + 1)^{-2} - \tfrac12 (x + t)^{-2} \Bigr) = \tfrac12 (x + 1)^{-2} ,
+$$
+which is finite and continuous in $x$. Fubini's theorem for nonnegative functions then gives
+$$
+\int_{(1, \infty)} \tfrac12 (x + 1)^{-2}\,dx = \lim_{t \to \infty} \Bigl( \tfrac12 \cdot \tfrac12 - \tfrac12 (t + 1)^{-1} \Bigr) = \frac14 .
+$$
+</Solution>
+</Exercise>
+
+<Exercise id="0309" difficulty="2">
+Show that the open unit ball $B$ of $\mathbb{R}^3$ has volume $4\pi/3$.
+
+<Solution>
+Write points as $(x, z)$ with $x \in \mathbb{R}^2$, $z \in \mathbb{R}$. The slice of $B$ over $x$ is the
+interval $\lvert z\rvert \lt c(x) = \sqrt{1 - \lVert x\rVert^2}$, nonempty exactly when $x$ lies in the
+open unit disc $D$. Its length $2c(x)$ is continuous on $D$, so Fubini's theorem for nonnegative
+functions gives $\operatorname{vol}(B) = \int_D 2\sqrt{1 - \lVert x\rVert^2}\,dx$.
+
+As in the discussion of polar coordinates, removing $D \cap \lbrace (x_1, 0) : x_1 \ge 0\rbrace$, which is closed in $D$
+with compact subsets of content zero, does not change the integral. Polar coordinates map
+$(0, 1) \times (0, 2\pi)$ bijectively onto what remains (the restriction of the bijection
+$U_0 \to V_0$, since $\lVert P(r, \theta)\rVert = r$), with Jacobian determinant $r$. So
+$$
+\operatorname{vol}(B) = \int_{(0,1) \times (0, 2\pi)} 2\sqrt{1 - r^2}\; r\,dr\,d\theta
+= \int_{(0, 1)} 4\pi r\sqrt{1 - r^2}\,dr ,
+$$
+integrating over $\theta$ first. The function $-\frac13 (1 - r^2)\sqrt{1 - r^2}$ is an antiderivative of
+$r\sqrt{1 - r^2}$ on $(0, 1)$ (by the product and chain rules), and it tends to $-\frac13$ as $r \to 0$
+and to $0$ as $r \to 1$. So the integral is $4\pi \cdot \frac13 = 4\pi/3$.
+</Solution>
+</Exercise>
+
+<Exercise id="030A" difficulty="1">
+Let $T \colon \mathbb{R}^n \to \mathbb{R}^n$ be an invertible linear map and $c \in \mathbb{R}^n$. Show that
+$\operatorname{vol}(T(V) + c) = \lvert\det T\rvert\operatorname{vol}(V)$ for every open $V$, and that
+$\operatorname{vol}(\operatorname{int} Q) = v(Q)$ for every box $Q$.
+
+<Solution>
+The map $\varphi(x) = Tx + c$ is a $C^1$ bijection of $\mathbb{R}^n$ with $J_\varphi = T$ everywhere, so it
+restricts to a $C^1$ bijection $V \to T(V) + c$ between open sets with constant Jacobian determinant
+$\det T \ne 0$. The change of variables theorem for nonnegative functions with $f = 1$ gives
+$\operatorname{vol}(T(V) + c) = \int_V \lvert\det T\rvert = \lvert\det T\rvert\operatorname{vol}(V)$, using
+part 3 of <Ref id="01QT" number />. For the box, part 2 of that theorem gives
+$\int_{\operatorname{int} Q} 1 = \int_Q 1 = v(Q)$. These facts are what Minkowski's theorem in
+algebraic number theory uses about volumes.
+</Solution>
+</Exercise>
+
+<Exercise id="030B" difficulty="3">
+Let $\varphi(x, y) = (x^2 - y^2, 2xy)$ on $U = \mathbb{R}^2 \setminus \lbrace 0\rbrace$, and let
+$f \colon \mathbb{R}^2 \to [0, \infty)$ be continuous. Show that
+$$
+\int_U (f \circ \varphi)\,\lvert\det J_\varphi\rvert = 2\int_{\mathbb{R}^2} f .
+$$
+Which hypothesis of the change of variables theorem fails for $\varphi$ on $U$?
+
+<Hint>
+
+Treat the upper and lower half-planes separately.
+
+</Hint>
+
+<Solution>
+The Jacobian matrix of $\varphi$ has rows $(2x, -2y)$ and $(2y, 2x)$, so $\det J_\varphi = 4(x^2 + y^2) \ne 0$ on $U$,
+and $\varphi$ is not injective on $U$, since $\varphi(-x, -y) = \varphi(x, y)$: injectivity is the hypothesis that
+fails.
+
+The set $Z = \lbrace (x, 0) : x \ne 0\rbrace$ is closed in $U$, and its compact subsets lie in segments
+$[-T, T] \times \lbrace 0\rbrace$, so they have content zero. By parts 5 and 4 of
+<Ref id="01QT" number />, the left side is the sum of the integrals over the open half-planes $H_+ = \lbrace y > 0\rbrace$
+and $H_- = \lbrace y \lt 0\rbrace$.
+
+We claim $\varphi$ maps $H_+$ bijectively onto $V_0 = \mathbb{R}^2 \setminus \lbrace (u, 0) : u \ge 0\rbrace$.
+If $y > 0$, then either $x = 0$ and $\varphi(x, y) = (-y^2, 0)$ with $-y^2 \lt 0$, or $2xy \ne 0$; in both
+cases $\varphi(x, y) \in V_0$. Conversely let $(u, v) \in V_0$ and $\rho = \sqrt{u^2 + v^2}$. A solution
+of $x^2 - y^2 = u$, $2xy = v$ has $(x^2 + y^2)^2 = (x^2 - y^2)^2 + (2xy)^2 = \rho^2$, so
+$x^2 + y^2 = \rho$ and $y^2 = (\rho - u)/2$. Here $\rho > u$, since $\rho \ge \lvert u\rvert$ with
+equality only if $v = 0$, and then $u \lt 0$. So the only possible $y > 0$ is $y = \sqrt{(\rho - u)/2}$,
+and then $x = v/(2y)$. This pair is a solution: $2xy = v$, and
+$$
+x^2 - y^2 = \frac{v^2}{2(\rho - u)} - \frac{\rho - u}{2} = \frac{v^2 - \rho^2 + 2\rho u - u^2}{2(\rho - u)} = \frac{2\rho u - 2u^2}{2(\rho - u)} = u ,
+$$
+using $v^2 - \rho^2 = -u^2$. This proves the claim. The change of variables theorem for nonnegative
+functions on $H_+ \to V_0$, followed by part 5 of <Ref id="01QT" number /> for the closed ray, gives
+$\int_{H_+} (f \circ \varphi)\lvert\det J_\varphi\rvert = \int_{V_0} f = \int_{\mathbb{R}^2} f$.
+
+For $H_-$, note $\varphi = \varphi \circ m$ where $m(x, y) = (-x, -y)$ is a linear bijection
+$H_- \to H_+$ with $\lvert\det m\rvert = 1$. Changing variables by $m$ turns the integral over $H_-$ into
+the integral over $H_+$ just computed. Adding the two halves gives $2\int_{\mathbb{R}^2} f$: each point
+of $V_0$ is covered twice.
+</Solution>
+</Exercise>
+
+<Exercise id="030C" difficulty="1">
+Let $F(t) = \int_0^\pi \cos(tx)\,dx$ for $t \in \mathbb{R}$. Show that $F$ is differentiable with
+$F'(t) = -\int_0^\pi x\sin(tx)\,dx$. Check this against the formula $F(t) = \sin(\pi t)/t$ for $t \ne 0$,
+and deduce that $\sin(\pi t)/t \to \pi$ as $t \to 0$.
+
+<Solution>
+The function $f(x, t) = \cos(tx)$ is continuous on $[0, \pi] \times \mathbb{R}$, and so is
+$\partial_t f(x, t) = -x\sin(tx)$. The theorem on integrals depending on a parameter, with
+$J = \mathbb{R}$, gives the formula for $F'$. For $t \ne 0$, $\sin(tx)/t$ is an antiderivative of
+$\cos(tx)$ in $x$, so $F(t) = \sin(\pi t)/t$. Integrating by parts,
+$$
+-\int_0^\pi x\sin(tx)\,dx = \Bigl[\frac{x\cos(tx)}{t}\Bigr]_0^\pi - \int_0^\pi \frac{\cos(tx)}{t}\,dx
+= \frac{\pi\cos(\pi t)}{t} - \frac{\sin(\pi t)}{t^2},
+$$
+which is the derivative of $\sin(\pi t)/t$ by the quotient rule. Finally, $F$ is
+continuous at $0$ with $F(0) = \int_0^\pi 1\,dx = \pi$, so $\sin(\pi t)/t = F(t) \to \pi$ as $t \to 0$.
+</Solution>
+</Exercise>
+
+## Where this leads
+
+This chapter supplies the integrals over regions of $\mathbb{R}^n$ that the rest of the book needs, with two working
+tools: Fubini's theorem, which reduces them to one-variable integrals, and the change of variables formula. Complex
+analysis uses Fubini for continuous functions and integrals depending on a parameter to show in <Ref id="00NU" /> that
+integrals of holomorphic functions are holomorphic, and the Gaussian integral gives $\Gamma(1/2) = \sqrt\pi$ for the
+Gamma function of <Ref id="00NY" />. In <Ref id="00NP" /> the change of variables formula shows that the area
+$dx\,dy/y^2$ on the upper half-plane is unchanged by the action of $\operatorname{SL}_2(\mathbb{R})$. The region $D$
+above is, up to its boundary, the standard fundamental domain for $\operatorname{SL}_2(\mathbb{Z})$, and integrals
+over it underlie the Petersson inner product on modular forms. In algebraic number theory, <Ref id="00Q5" /> uses
+volumes and their behaviour under linear maps to prove Minkowski's theorem and the finiteness of the class group.

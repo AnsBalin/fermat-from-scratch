@@ -1,0 +1,1138 @@
+---
+id: "00NE"
+title: "Continuity and differentiation on the real line"
+summary: "Limits of functions and continuity, the intermediate and extreme value theorems, uniform continuity on closed intervals, derivatives, the mean value theorem and Taylor's theorem."
+kind: theorem
+area: analysis
+level: undergrad
+unit: analysis
+requires: ["00ND"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "rudin-pma Ch. 4-5"
+  - "abbott Ch. 4-5"
+lean:
+  - "intermediate_value_Icc"
+  - "IsCompact.exists_isMaxOn"
+  - "IsCompact.uniformContinuousOn_of_continuous"
+  - "exists_deriv_eq_slope"
+  - "taylor_mean_remainder_lagrange"
+tags: []
+---
+
+How many real solutions does the equation
+$$
+x^3 - 3x + 1 = 0
+$$
+have? Let us put $f(x) = x^3 - 3x + 1$ and compute a few values.
+
+| $x$ | $-2$ | $-1$ | $0$ | $1$ | $2$ |
+| --- | --- | --- | --- | --- | --- |
+| $f(x)$ | $-1$ | $3$ | $1$ | $-1$ | $3$ |
+
+The sign changes three times: between $-2$ and $-1$, between $0$ and $1$, and between $1$ and $2$. The
+graph of $f$ is an unbroken curve, and an unbroken curve that passes from below the axis to above it must
+cross the axis somewhere. So there should be at least three solutions.
+
+<Diagram name="00NE-three-crossings" alt="The graph of x cubed minus 3x plus 1 for x between -2.1 and 2.1. The points of the graph above -2, -1, 0, 1 and 2 are marked, at heights -1, 3, 1, -1 and 3. The curve crosses the horizontal axis at three marked places: just to the right of -2, between 0 and 1, and between 1 and 2. It has a hill at x = -1 and a valley at x = 1.">
+The five values from the table, and the three crossings that they force on an unbroken curve.
+</Diagram>
+
+This argument is convincing, but it cannot be complete, because it has not used that $x$ runs through the
+*real* numbers. Suppose that we allow only rational $x$. The table stays the same, and nearby inputs still
+give nearby outputs. Yet now there is no solution at all. To see this, let $x = m/n$ be a solution in
+lowest terms, with $n \ge 1$. Multiplying the equation by $n^3$ gives $m^3 = n^2(3m - n)$, so every prime
+that divides $n$ divides $m$. Hence $n = 1$, and the equation becomes $m(m^2 - 3) = -1$. So $m = 1$ or
+$m = -1$. But $f(1) = -1$ and $f(-1) = 3$. On the rationals, then, $f$ passes from negative to positive
+three times without ever being zero. The points where it should cross are missing.
+
+So the statement "an unbroken curve must cross" is a theorem about the real numbers, and its proof has to
+use the least upper bound property. The same is true of a second fact that is often used without comment:
+an unbroken curve over a closed interval has a highest point. On the rational numbers in $[0, 1]$ the
+function $1/f$ is defined everywhere, and nearby inputs give nearby outputs. But it takes arbitrarily large
+values close to the missing solution between $0$ and $1$. The first half of this chapter makes "unbroken"
+precise and proves these two theorems, the intermediate value theorem and the extreme value theorem.
+
+Are there exactly three solutions, or could there be more? Values at finitely many points cannot decide
+this. We need to know that between the points of the table the function does not turn round unexpectedly.
+The derivative tells us that, and it is the subject of the second half. The derivative of $f$ at a point is
+a single number, which describes the graph very close to that point. The mean value theorem connects it
+with the values of $f$ at points far apart, and it will show that there are no more than three solutions.
+
+The function $f(x) = x^3 - 3x + 1$ will be our guiding example throughout the chapter.
+
+## Limits and continuity
+
+Throughout, $D$ is a subset of $\mathbb{R}$ and $f \colon D \to \mathbb{R}$ is a function. The absolute
+value, the triangle inequality, suprema and infima are those of <Ref id="00NC" />, and convergence of
+sequences is that of <Ref id="00ND" />.
+
+We begin with limits. Look at the quotient
+$$
+q(x) = \frac{x^3 - 1}{x - 1} .
+$$
+It is not defined at $x = 1$. For every other $x$ it equals $x^2 + x + 1$, because
+$x^3 - 1 = (x - 1)(x^2 + x + 1)$. So for $x$ close to $1$, but different from $1$, its value is close to
+$3$. We want to say that $q(x)$ tends to $3$ as $x$ tends to $1$, even though $q(1)$ does not exist.
+Quotients of this kind are exactly what we shall meet with derivatives.
+
+For such a statement to make sense about a point $a$, there must be points of $D$ arbitrarily close to $a$,
+other than $a$ itself.
+
+<Definition id="01ML" name="Limit point">
+A real number $a$ is a *limit point* of $D$ if for every $\delta \gt 0$ there is $x \in D$ with
+$0 \lt \lvert x - a\rvert \lt \delta$. The point $a$ need not lie in $D$. A point of $D$ that is not a
+limit point of $D$ is an *isolated point* of $D$.
+</Definition>
+
+For example, $0$ is a limit point of $(0, 1]$, although it does not belong to it. Every point of $[0, 1]$
+is a limit point of $\mathbb{Q} \cap [0, 1]$, by the density of $\mathbb{Q}$ (<Ref id="01LT" number />).
+The set $\mathbb{Z}$ has no limit points at all, since two different integers are at distance at least $1$;
+all its points are isolated.
+
+The definition of a limit is modelled on the one for sequences. There, someone prescribes a tolerance
+$\varepsilon$, and we answer with a place $N$ in the sequence from which on the tolerance is respected.
+Here we answer with a distance $\delta$ from $a$ within which it is respected.
+
+<Definition id="01MM" name="Limit of a function">
+Let $a$ be a limit point of $D$ and $L \in \mathbb{R}$. We say that $f(x)$ *tends to* $L$ as $x$ tends to
+$a$, and write $\lim_{x \to a} f(x) = L$, if for every $\varepsilon \gt 0$ there is $\delta \gt 0$ such
+that
+$$
+\lvert f(x) - L\rvert \lt \varepsilon \quad \text{for every } x \in D \text{ with } 0 \lt \lvert x - a\rvert \lt \delta .
+$$
+</Definition>
+
+**The quotient above.** Let $\varepsilon \gt 0$. For $x \ne 1$ we have
+$$
+q(x) - 3 = x^2 + x + 1 - 3 = x^2 + x - 2 = (x - 1)(x + 2) .
+$$
+If $\lvert x - 1\rvert \lt 1$, then $0 \lt x \lt 2$ and $\lvert x + 2\rvert \lt 4$. So
+$\delta = \min(1, \varepsilon/4)$ works: for $0 \lt \lvert x - 1\rvert \lt \delta$ we get
+$\lvert q(x) - 3\rvert \lt 4\delta \le \varepsilon$. Hence $\lim_{x \to 1} q(x) = 3$.
+
+The value $f(a)$, if it exists, plays no part in the definition: only points $x \ne a$ are tested. If we
+define $q(1)$ to be $100$, the limit at $1$ is still $3$.
+
+A limit is unique when it exists. Suppose that $L \ne L'$ both satisfy the definition, and put
+$\varepsilon = \lvert L - L'\rvert / 2$. Take the smaller of the two values of $\delta$, and a point
+$x \in D$ with $0 \lt \lvert x - a\rvert \lt \delta$. Then
+$$
+\lvert L - L'\rvert \le \lvert L - f(x)\rvert + \lvert f(x) - L'\rvert \lt 2\varepsilon = \lvert L - L'\rvert ,
+$$
+which is absurd. The point $x$ in this argument exists because $a$ is a limit point. If no points of $D$
+other than $a$ came near $a$, every number $L$ would satisfy the condition, for lack of any $x$ to test.
+
+We shall use one more remark several times. Suppose that $\lim_{x \to a} f(x) = L$, and let
+$D' \subseteq D$ be a smaller set of which $a$ is still a limit point. Then the restriction of $f$ to $D'$
+also tends to $L$ at $a$, since the condition is only being tested at fewer points.
+
+Now to the word "unbroken". Whether a curve is broken at a point depends on whether the values near the
+point are close to the value at the point. The definition of a limit says what "close" means, and now the
+value $f(c)$ does play a part.
+
+<Definition id="01MN" name="Continuity">
+The function $f$ is *continuous at* $c \in D$ if for every $\varepsilon \gt 0$ there is $\delta \gt 0$ such
+that
+$$
+\lvert f(x) - f(c)\rvert \lt \varepsilon \quad \text{for every } x \in D \text{ with } \lvert x - c\rvert \lt \delta .
+$$
+It is *continuous on* $D$, or simply *continuous*, if it is continuous at every point of $D$.
+</Definition>
+
+The two definitions are related as follows. If $c \in D$ is a limit point of $D$, then $f$ is continuous at
+$c$ exactly when $\lim_{x \to c} f(x) = f(c)$; the point $x = c$, which the limit does not test, always
+satisfies $\lvert f(c) - f(c)\rvert \lt \varepsilon$. If $c$ is an isolated point of $D$, then $f$ is
+automatically continuous at $c$: choose $\delta$ so small that $c$ is the only point of $D$ within $\delta$
+of $c$.
+
+**Our guiding function is continuous at $1$.** Here $f(1) = -1$, and
+$$
+f(x) - f(1) = x^3 - 3x + 2 = (x - 1)(x^2 + x - 2) .
+$$
+If $\lvert x - 1\rvert \lt 1$, then $0 \lt x \lt 2$, so $\lvert x^2 + x - 2\rvert \le x^2 + x + 2 \lt 8$.
+So $\delta = \min(1, \varepsilon/8)$ works. We do not want to repeat such estimates at every point and for
+every function. The next section provides rules that make them unnecessary.
+
+**A jump.** Let $h(x) = 0$ for $x \lt 0$ and $h(x) = 1$ for $x \ge 0$. At $0$ take $\varepsilon = 1/2$.
+Whatever $\delta \gt 0$ we choose, the point $x = -\delta/2$ is within $\delta$ of $0$ and
+$\lvert h(x) - h(0)\rvert = 1$. So $h$ is not continuous at $0$.
+
+<Exercise id="1UU0" kind="check">
+Is the function $x \mapsto 1/x$ on $D = \mathbb{R} \setminus \lbrace 0\rbrace$ continuous? Can we define a
+value at $0$ so that the extended function is continuous at $0$?
+<Solution>
+The function is continuous at every $c \ne 0$. Let $\varepsilon \gt 0$. If
+$\lvert x - c\rvert \lt \lvert c\rvert/2$, then $\lvert x\rvert \gt \lvert c\rvert/2$, so
+$\lvert 1/x - 1/c\rvert = \lvert x - c\rvert/\lvert xc\rvert \le 2\lvert x - c\rvert/\lvert c\rvert^2$, and
+$\delta = \min(\lvert c\rvert/2, \varepsilon\lvert c\rvert^2/2)$ works. Continuity is only asked for at
+points of $D$, and $0$ is not one. No value at $0$ helps. Continuity at $0$ would make the function bounded
+on some interval around $0$ (take $\varepsilon = 1$), and the values $1/(1/n) = n$ are not bounded.
+</Solution>
+</Exercise>
+
+## Limits and continuity by sequences
+
+We already have rules for limits of sequences, and it would be wasteful to prove them again for functions.
+The idea of this section is to test a function along sequences: to find out how $f$ behaves near $a$, we
+let points $x_n$ approach $a$ and watch the values $f(x_n)$. We need two small facts from
+<Ref id="00ND" />, which we record first.
+
+<Theorem id="01N4" name="Two facts about limits of sequences" label="Lemma">
+1. If $x_n \to x$ and $(x_{n_k})$ is a subsequence, then $x_{n_k} \to x$.
+2. If $a \le x_n \le b$ for every $n$ and $x_n \to x$, then $a \le x \le b$.
+</Theorem>
+
+<Proof>
+Part 1 belongs to <Ref id="01M8" number />, part 1. Part 2 follows from part 4 of the same theorem, applied
+with constant sequences: from $a \le x_n$ for all $n$ we get $a \le x$, and from $x_n \le b$ for all $n$ we
+get $x \le b$.
+</Proof>
+
+Part 2 says that the limit of a sequence in $[a, b]$ stays in $[a, b]$. For $(0, 1)$ the corresponding
+statement is false: the sequence $1/(n + 1)$ lies in $(0, 1)$ and its limit $0$ does not. This difference
+between closed and open intervals will matter when we come to maxima.
+
+<Theorem id="01MS" name="Limits and continuity by sequences">
+Let $f \colon D \to \mathbb{R}$.
+
+1. Let $a$ be a limit point of $D$. Then $\lim_{x \to a} f(x) = L$ if and only if $f(x_n) \to L$ for every
+   sequence $(x_n)$ in $D \setminus \lbrace a\rbrace$ with $x_n \to a$.
+2. Let $c \in D$. Then $f$ is continuous at $c$ if and only if $f(x_n) \to f(c)$ for every sequence $(x_n)$
+   in $D$ with $x_n \to c$.
+</Theorem>
+
+In the converse direction of the proof below we are given that *no* $\delta$ works, for some $\varepsilon$.
+We try $\delta = 1, \frac12, \frac13, \dots$ in turn. Each failure gives us a point, and these points form
+the sequence we want.
+
+<Proof>
+**Part 1.** Suppose $\lim_{x \to a} f(x) = L$, and let $x_n \to a$ with
+$x_n \in D \setminus \lbrace a\rbrace$. Given $\varepsilon \gt 0$, take $\delta$ from the definition and
+then $N$ with $\lvert x_n - a\rvert \lt \delta$ for $n \ge N$. Since $x_n \ne a$, we have
+$0 \lt \lvert x_n - a\rvert \lt \delta$, so $\lvert f(x_n) - L\rvert \lt \varepsilon$ for $n \ge N$.
+
+For the converse, suppose that $f(x)$ does not tend to $L$. We find a sequence that shows this. Some
+$\varepsilon \gt 0$ has no $\delta$: for each $n \ge 1$, the choice $\delta = 1/n$ fails, so there is
+$x_n \in D$ with $0 \lt \lvert x_n - a\rvert \lt 1/n$ and $\lvert f(x_n) - L\rvert \ge \varepsilon$. Since
+$1/n \to 0$ (<Ref id="01M8" number />, part 5), $x_n \to a$. The sequence $(x_n)$ lies in
+$D \setminus \lbrace a\rbrace$, but $f(x_n)$ does not tend to $L$.
+
+**Part 2.** The same argument works, with $\lvert x - c\rvert \lt \delta$ in place of
+$0 \lt \lvert x - a\rvert \lt \delta$ and $x_n$ now allowed to equal $c$.
+</Proof>
+
+The theorem is useful in both directions. It lets us show that a limit does *not* exist, by finding two
+sequences along which the function behaves differently. For the jump $h$ above, $h(1/n) \to 1$ and
+$h(-1/n) \to 0$, so $\lim_{x \to 0} h(x)$ does not exist. In the other direction, it transfers the limit
+laws from sequences to functions.
+
+<Theorem id="01MT" name="Algebra of limits and of continuous functions">
+Let $f, g \colon D \to \mathbb{R}$, and let $a$ be a limit point of $D$ with $\lim_{x \to a} f(x) = L$ and
+$\lim_{x \to a} g(x) = M$.
+
+1. $f + g$ tends to $L + M$ and $fg$ tends to $LM$ at $a$.
+2. If $M \ne 0$, then $a$ is a limit point of $D' = \lbrace x \in D : g(x) \ne 0\rbrace$, and
+   $f/g \colon D' \to \mathbb{R}$ tends to $L/M$ at $a$.
+3. If $f$ and $g$ are continuous at $c \in D$, so are $f + g$ and $fg$, and so is $f/g$ (on $D'$) if
+   $g(c) \ne 0$.
+4. If $f$ is continuous at $c \in D$, $f(D) \subseteq E$, and $h \colon E \to \mathbb{R}$ is continuous at
+   $f(c)$, then $h \circ f$ is continuous at $c$.
+
+In particular polynomial functions are continuous on $\mathbb{R}$, and a quotient of polynomials $p/q$ is
+continuous on $\lbrace x : q(x) \ne 0\rbrace$.
+</Theorem>
+
+In part 2 we have to leave out the points where $g$ vanishes, since $f/g$ makes no sense there. The claim
+that $a$ is still a limit point of what remains is part of the statement, because otherwise the limit would
+not be defined.
+
+<Proof>
+**Part 1.** Let $(x_n)$ be a sequence in $D \setminus \lbrace a\rbrace$ tending to $a$. By
+<Ref id="01MS" number />, $f(x_n) \to L$ and $g(x_n) \to M$. The limit laws for sequences
+(<Ref id="01M8" number />, part 2) give $f(x_n) + g(x_n) \to L + M$ and $f(x_n)g(x_n) \to LM$. Since the
+sequence was arbitrary, the same theorem, read in the other direction, gives the claims.
+
+**Part 2.** Near $a$ the values of $g$ are close to $M$, so they are not $0$. To make this precise, take
+$\varepsilon = \lvert M\rvert/2$ in the definition of $\lim g = M$: there is $\delta_0$ with
+$\lvert g(x) - M\rvert \lt \lvert M\rvert/2$, and hence $g(x) \ne 0$, for all $x \in D$ with
+$0 \lt \lvert x - a\rvert \lt \delta_0$. Given $\delta \gt 0$, a point $x \in D$ with
+$0 \lt \lvert x - a\rvert \lt \min(\delta, \delta_0)$ exists and lies in $D'$. So $a$ is a limit point of
+$D'$. Now argue as in part 1, using the limit law for quotients of sequences, which applies because
+$g(x_n) \ne 0$ and $M \ne 0$.
+
+**Part 3.** Let $x_n \to c$ with $x_n \in D$. Then $f(x_n) \to f(c)$ and $g(x_n) \to g(c)$, so the limit
+laws give $f(x_n) + g(x_n) \to f(c) + g(c)$ and $f(x_n)g(x_n) \to f(c)g(c)$. If $g(c) \ne 0$ and all $x_n$
+lie in $D'$, they also give $f(x_n)/g(x_n) \to f(c)/g(c)$. By the sequence criterion for continuity these
+are the claims.
+
+**Part 4.** Let $\varepsilon \gt 0$. Continuity of $h$ at $f(c)$ gives $\eta \gt 0$ with
+$\lvert h(y) - h(f(c))\rvert \lt \varepsilon$ for $y \in E$, $\lvert y - f(c)\rvert \lt \eta$. Continuity
+of $f$ at $c$, applied with $\eta$ in place of $\varepsilon$, gives $\delta$ with
+$\lvert f(x) - f(c)\rvert \lt \eta$ for $x \in D$, $\lvert x - c\rvert \lt \delta$. For such $x$,
+$\lvert h(f(x)) - h(f(c))\rvert \lt \varepsilon$.
+
+**Polynomials.** Constant functions and $x \mapsto x$ are continuous (take $\delta = \varepsilon$ for the
+second), so by part 3 every polynomial, built from these by sums and products, is continuous, and so is
+$p/q$ where $q \ne 0$.
+</Proof>
+
+So our guiding function $f(x) = x^3 - 3x + 1$ is continuous on $\mathbb{R}$, and $1/f$ is continuous
+wherever $f$ is not zero. The formula is built from continuous pieces, and no estimate is needed any more.
+
+## The intermediate value theorem
+
+We can now prove that the curve of the opening crosses the axis. In this theorem and in those of the next
+section, $a \lt b$ are real numbers.
+
+<Theorem id="01MU" name="Intermediate value theorem">
+Let $f \colon [a, b] \to \mathbb{R}$ be continuous, and let $y$ be a real number between $f(a)$ and $f(b)$
+(that is, $f(a) \le y \le f(b)$ or $f(b) \le y \le f(a)$). Then $f(c) = y$ for some $c \in [a, b]$.
+</Theorem>
+
+Before the proof, let us see where the crossing point could come from. Take $f(x) = x^3 - 3x + 1$ on
+$[1, 2]$ and $y = 0$. We have $f(1) = -1$ and $f(2) = 3$. We are looking for a real number that we cannot
+write down, and the least upper bound property is the tool that produces such numbers. So we need a set
+whose supremum is the crossing point. We take the set of points where $f$ is still below $y$, and let $c$
+be its least upper bound. Continuity then rules out both $f(c) \lt y$ and $f(c) \gt y$. If $f(c)$ were less
+than $y$, the function would still be below $y$ slightly to the right of $c$. If $f(c)$ were greater than
+$y$, it would already be above $y$ slightly to the left of $c$.
+
+<Proof>
+**The candidate.** Suppose first that $f(a) \le y \le f(b)$. If $y = f(a)$ or $y = f(b)$ there is nothing
+to prove, so let $f(a) \lt y \lt f(b)$. Put
+$$
+S = \lbrace x \in [a, b] : f(x) \lt y\rbrace .
+$$
+It contains $a$ and is bounded above by $b$, so it has a supremum $c$ by the least upper bound property of
+$\mathbb{R}$ (<Ref id="01LU" number />), and $a \le c \le b$. We show that $f(c) = y$.
+
+**The value $f(c)$ is not less than $y$.** Suppose $f(c) \lt y$. Then $c \ne b$, because $f(b) \gt y$.
+Continuity at $c$ with $\varepsilon = y - f(c)$ gives $\delta \gt 0$ with $f(x) \lt y$ for all
+$x \in [a, b]$ with $\lvert x - c\rvert \lt \delta$. The point $x = \min(c + \delta/2, b)$ is such a point
+and is greater than $c$. So $x \in S$ and $x \gt c$, contradicting that $c$ is an upper bound of $S$.
+
+**The value $f(c)$ is not greater than $y$.** Suppose $f(c) \gt y$. Then $c \ne a$. Continuity with
+$\varepsilon = f(c) - y$ gives $\delta \gt 0$ with $f(x) \gt y$ for all $x \in [a, b]$ with
+$\lvert x - c\rvert \lt \delta$. Let $x \in S$. Then $x \le c$, and $x$ cannot lie in $(c - \delta, c]$,
+where $f \gt y$. So $x \le c - \delta$. Thus $c - \delta$ is an upper bound of $S$ smaller than $c$,
+contradicting that $c$ is the least upper bound.
+
+**Conclusion.** Hence $f(c) = y$. If instead $f(b) \le y \le f(a)$, apply this case to $-f$ and $-y$, which
+satisfy $-f(a) \le -y \le -f(b)$; a point with $-f(c) = -y$ has $f(c) = y$.
+</Proof>
+
+**The three solutions.** By the table of the opening, $f(x) = x^3 - 3x + 1$ has values of opposite sign at
+the ends of $[-2, -1]$, of $[0, 1]$ and of $[1, 2]$. So it has a zero in each of these intervals. None of
+the zeros is an endpoint, since the values there are not $0$. So there are at least three different
+solutions.
+
+The theorem also gives a way to compute them. To find the solution between $1$ and $2$, look at the
+midpoint. Since $f(1.5) = -0.125 \lt 0 \lt f(2)$, there is a solution in $[1.5, 2]$. The next midpoint has
+$f(1.75) \approx 1.109 \gt 0$, so there is one in $[1.5, 1.75]$. Each step halves the interval. Further on
+one finds $f(1.53) \approx -0.0084$ and $f(1.54) \approx 0.0323$, so the solution lies between $1.53$ and
+$1.54$.
+
+Two hypotheses are at work here. *Continuity* is needed: the jump $h$ goes from $0$ to $1$ without taking
+the value $1/2$. *Completeness* is needed: on $\mathbb{Q} \cap [1, 2]$ our $f$ is continuous and changes
+sign, but it has no zero, as we saw in the opening. In the proof, completeness enters at the single moment
+when we take the supremum.
+
+The theorem does not need its interval to be closed. What it uses is that there are no holes, and we give
+this property a name.
+
+<Definition id="01MP" name="Interval">
+A set $I \subseteq \mathbb{R}$ is an *interval* if, whenever $x, y \in I$ and $x \lt z \lt y$, also
+$z \in I$. It is *nondegenerate* if it has more than one point. A point $c \in I$ is an *interior point* of
+$I$ if $(c - \delta, c + \delta) \subseteq I$ for some $\delta \gt 0$.
+</Definition>
+
+The sets $[a, b]$, $(a, b)$, $[a, b)$, $[a, \infty)$ and $\mathbb{R}$ are intervals. So are a single point
+and the empty set, which are degenerate. The set $\mathbb{Q}$ is not an interval, and neither is
+$[0, 1] \cup [2, 3]$. The interior points of $[a, b]$ are the points of $(a, b)$.
+
+We shall need one more observation. Every point of a nondegenerate interval $I$ is a limit point of $I$,
+and also of $I \setminus \lbrace c\rbrace$ for each $c \in I$. For let $a \in I$ and $\delta \gt 0$, and
+let $z \ne a$ be another point of $I$. All points strictly between $a$ and $z$ lie in $I$. Infinitely many
+of them are within $\delta$ of $a$, so at least one is also different from $c$.
+
+<Theorem id="01MV" name="Continuous images of intervals" label="Corollary">
+If $I$ is an interval and $f \colon I \to \mathbb{R}$ is continuous, then $f(I)$ is an interval.
+</Theorem>
+
+<Proof>
+Let $y_1, y_2 \in f(I)$ and $y_1 \lt y \lt y_2$. We must show $y \in f(I)$. Write $y_1 = f(x_1)$ and
+$y_2 = f(x_2)$ with $x_1, x_2 \in I$. Then $x_1 \ne x_2$. Let $[s, t]$ be the closed interval with
+endpoints $x_1$ and $x_2$. It lies in $I$, since $I$ is an interval. The restriction of $f$ to $[s, t]$ is
+continuous, and $y$ lies between $f(s)$ and $f(t)$, which are $y_1$ and $y_2$ in some order. By the
+intermediate value theorem (<Ref id="01MU" number />), $y = f(x)$ for some $x \in [s, t]$, so $y \in f(I)$.
+</Proof>
+
+The converse is false. The function with $g(x) = x$ for $0 \le x \lt 1$ and $g(1) = 0$ is not continuous on
+$[0, 1]$, and its image $[0, 1)$ is an interval.
+
+## Maxima, minima and uniform continuity
+
+Does a continuous function have a largest value? On $(0, 1]$ the function $1/x$ does not, because it is not
+even bounded. On $[0, 1)$ the function $x$ is bounded, but it has no largest value: its supremum is $1$,
+and $1$ is not taken. In both cases the trouble comes from the end of the interval that is missing. On a
+closed interval $[a, b]$ neither can happen.
+
+<Theorem id="01MW" name="Extreme value theorem">
+Let $f \colon [a, b] \to \mathbb{R}$ be continuous. Then $f$ is bounded, and there are points
+$c, d \in [a, b]$ with $f(c) \le f(x) \le f(d)$ for every $x \in [a, b]$. So $f$ attains its minimum and
+its maximum.
+</Theorem>
+
+The proof uses Bolzano-Weierstrass (<Ref id="01MA" number />). A sequence in $[a, b]$ has a convergent
+subsequence, and its limit lies in $[a, b]$ again. So if $f$ misbehaved along a sequence of points, it
+would misbehave near the limit of a subsequence. But that limit is a point of $[a, b]$, and $f$ is
+continuous there.
+
+<Proof>
+**Boundedness.** Suppose $f$ is unbounded. Then for each $n$ there is $x_n \in [a, b]$ with
+$\lvert f(x_n)\rvert \gt n$. The sequence $(x_n)$ is bounded, so by Bolzano-Weierstrass a subsequence
+$(x_{n_k})$ converges to some $x$, and $x \in [a, b]$ by <Ref id="01N4" number />, part 2. By continuity at
+$x$ and the sequence criterion, $f(x_{n_k}) \to f(x)$. So for $\varepsilon = 1$ there is $K$ with
+$\lvert f(x_{n_k})\rvert \lt \lvert f(x)\rvert + 1$ for $k \ge K$. But
+$\lvert f(x_{n_k})\rvert \gt n_k \ge k$, which exceeds $\lvert f(x)\rvert + 1$ for large $k$. This
+contradiction shows that $f$ is bounded.
+
+**The maximum.** The set $f([a, b])$ is nonempty and bounded above, so it has a supremum $M$. For each
+$n \ge 1$, the number $M - 1/n$ is not an upper bound, so there is $x_n \in [a, b]$ with
+$M - 1/n \lt f(x_n) \le M$. We do not know that $(x_n)$ converges, but as before a subsequence $x_{n_k}$
+converges to some $d \in [a, b]$, and $f(x_{n_k}) \to f(d)$. Also
+$\lvert f(x_{n_k}) - M\rvert \lt 1/n_k \le 1/k$, so $f(x_{n_k}) \to M$. Limits of sequences are unique, so
+$f(d) = M$, and $f(x) \le f(d)$ for every $x$.
+
+**The minimum.** Apply the previous step to the continuous function $-f$, whose maximum is attained at some
+$c$; then $f(c) \le f(x)$ for all $x$.
+</Proof>
+
+**The guiding example.** On $[-2, 2]$ the function $f(x) = x^3 - 3x + 1$ has a largest value. We have seen
+$f(-1) = f(2) = 3$. Is $3$ the largest value? At this stage we cannot tell. The theorem says that a maximum
+exists, but not where it is. The lemma on interior extrema below will settle this.
+
+The two functions before the theorem show why the interval has to contain its endpoints. It also has to be
+bounded: the function $x$ has no maximum on $[0, \infty)$. And $f$ has to be continuous. The function with
+$g(x) = x$ for $0 \le x \lt 1$ and $g(1) = 0$ has no maximum on $[0, 1]$.
+
+The same method gives a second property of continuous functions on closed intervals. In the definition of
+continuity, $\delta$ may depend on the point $c$ as well as on $\varepsilon$. Take $1/x$ on $(0, 1]$, with
+$\varepsilon = 1/2$. At $c = 1/2$ the choice $\delta = 1/10$ works. At $c = 1/5$ it does not: we have to
+stay within $1/55$ of $c$, as the figure shows. Closer to $0$ the function is steeper, and $\delta$ must be
+smaller still.
+
+<Diagram name="00NE-delta-depends-on-c" alt="The graph of 1/x for x from about 0.17 to 1. At c = 1/2 a horizontal band from height 1.5 to 2.5 meets the curve above a wide shaded strip of the x-axis, from 0.4 to 0.667. At c = 1/5 a horizontal band of the same height, from 4.5 to 5.5, meets the curve above a very narrow strip, from 0.182 to 0.222.">
+The function $1/x$ with the same tolerance $\varepsilon = 1/2$ at $c = 1/2$ and at $c = 1/5$. The shaded
+strips contain the $x$ for which $1/x$ is within $\varepsilon$ of $1/c$. The strip at $1/5$ is much
+narrower.
+</Diagram>
+
+Some arguments need an estimate that holds across a whole interval at once. The construction of the
+integral in the next chapter is one of them. For those we want a single $\delta$ that serves every point.
+
+<Definition id="01MO" name="Uniform continuity">
+The function $f$ is *uniformly continuous* on $D$ if for every $\varepsilon \gt 0$ there is $\delta \gt 0$
+such that $\lvert f(x) - f(y)\rvert \lt \varepsilon$ for all $x, y \in D$ with
+$\lvert x - y\rvert \lt \delta$.
+</Definition>
+
+A uniformly continuous function is continuous: fix $y = c$. The converse fails, as $1/x$ on $(0, 1]$ shows.
+The points $1/n$ and $1/(n + 1)$ are within $1/n$ of each other, and their values $n$ and $n + 1$ differ by
+$1$. So no $\delta$ works for $\varepsilon = 1$. An infinite interval can cause the same failure. For $x^2$
+on $\mathbb{R}$, the points $n$ and $n + 1/n$ are within $1/n$ of each other, but
+$(n + 1/n)^2 - n^2 = 2 + 1/n^2 \gt 2$. On closed intervals $[a, b]$, however, the two notions agree.
+
+<Theorem id="01MX" name="Uniform continuity on closed intervals">
+Every continuous function $f \colon [a, b] \to \mathbb{R}$ is uniformly continuous on $[a, b]$.
+</Theorem>
+
+<Proof>
+Suppose $f$ is not uniformly continuous. Then some $\varepsilon \gt 0$ has no $\delta$, so for each
+$n \ge 1$ there are $x_n, y_n \in [a, b]$ with $\lvert x_n - y_n\rvert \lt 1/n$ and
+$\lvert f(x_n) - f(y_n)\rvert \ge \varepsilon$. By Bolzano-Weierstrass, a subsequence $x_{n_k}$ converges
+to some $c$, and $c \in [a, b]$. Then
+$$
+\lvert y_{n_k} - c\rvert \le \lvert y_{n_k} - x_{n_k}\rvert + \lvert x_{n_k} - c\rvert \lt \frac{1}{k} + \lvert x_{n_k} - c\rvert ,
+$$
+so $y_{n_k} \to c$ as well. By continuity at $c$, both $f(x_{n_k})$ and $f(y_{n_k})$ tend to $f(c)$, so
+their difference tends to $0$. This contradicts $\lvert f(x_{n_k}) - f(y_{n_k})\rvert \ge \varepsilon$ for
+all $k$.
+</Proof>
+
+<Exercise id="1UU1" kind="check">
+The function $x^2$ is not uniformly continuous on $\mathbb{R}$. Find a $\delta$, in terms of $\varepsilon$,
+that works for all points of $[0, 10]$ at once.
+<Solution>
+For $x, y \in [0, 10]$ we have
+$\lvert x^2 - y^2\rvert = \lvert x + y\rvert\,\lvert x - y\rvert \le 20\lvert x - y\rvert$. So
+$\delta = \varepsilon/20$ works.
+</Solution>
+</Exercise>
+
+## Monotone functions and continuous inverses
+
+Between $1$ and $2$ the equation $x^3 - 3x + 1 = 0$ has a solution. Now change the right side a little and
+consider $x^3 - 3x + 1 = t$ for small $t$. Does the solution move only a little? If the solution in
+$[1, 2]$ is unique, it is a function of $t$, namely the inverse function of $f$ on that interval. So we are
+asking whether the inverse of a continuous function is continuous.
+
+<Definition id="01MR" name="Monotone functions and extrema">
+A function $f \colon D \to \mathbb{R}$ is *increasing* if $x \lt y$ implies $f(x) \le f(y)$, and *strictly
+increasing* if $x \lt y$ implies $f(x) \lt f(y)$; *decreasing* and *strictly decreasing* are defined with
+the inequalities reversed. It is *monotone* if it is increasing or decreasing. It has a *local maximum* at
+$c \in D$ if there is $\delta \gt 0$ with $f(x) \le f(c)$ for all $x \in D$ with
+$\lvert x - c\rvert \lt \delta$; a *local minimum* is defined with $f(x) \ge f(c)$.
+</Definition>
+
+**The guiding example on $[1, 2]$.** For $1 \le x \lt y$ we compute
+$$
+f(y) - f(x) = (y^3 - x^3) - 3(y - x) = (y - x)(x^2 + xy + y^2 - 3) .
+$$
+Since $x \ge 1$ and $y \gt 1$, we have $x^2 + xy + y^2 \gt 3$. So $f(y) \gt f(x)$: the function is strictly
+increasing on $[1, 2]$. In particular it takes the value $0$ only once there. On the whole line it is not
+monotone, since $f(-2) \lt f(-1)$ and $f(-1) \gt f(1)$. It has a local minimum at $1$. Indeed, for
+$\lvert h\rvert \lt 1$ we have $f(1 + h) = -1 + 3h^2 + h^3 = -1 + h^2(3 + h) \ge -1 = f(1)$.
+
+The key observation about monotone functions is that they can only fail to be continuous by jumping, and
+that a jump leaves a gap in the set of values. If the values fill an interval, there is no jump.
+
+<Diagram name="00NE-jump-leaves-gap" alt="The graph of an increasing function on an interval J, drawn in two pieces. At the point c the graph jumps upwards. On the vertical axis the set of values is marked by thick segments. There are two of them, and between them is a gap of the height of the jump.">
+An increasing function with a jump at $c$. The values, marked on the vertical axis, leave a gap. So the set
+of values is not an interval.
+</Diagram>
+
+<Theorem id="01N5" name="Monotone functions without gaps" label="Lemma">
+Let $J$ be an interval and $g \colon J \to \mathbb{R}$ increasing. If $g(J)$ is an interval, then $g$ is
+continuous.
+</Theorem>
+
+<Proof>
+Let $c \in J$ and $\varepsilon \gt 0$. We look first to the right of $c$ and then to the left.
+
+**To the right of $c$.** We find $\delta_+ \gt 0$ such that $g(x) \lt g(c) + \varepsilon$ for all $x \in J$
+with $c \le x \lt c + \delta_+$. There are two cases.
+
+Suppose that some $x' \in J$ has $g(x') \gt g(c)$. Put $y = \min(g(c) + \varepsilon/2, g(x'))$. Then
+$g(c) \lt y \le g(x')$. Since $g(c)$ and $g(x')$ lie in the interval $g(J)$, so does $y$, and we can write
+$y = g(d)$ with $d \in J$. This is the place where we use that there is no gap. If we had $d \le c$, then
+$g(d) \le g(c)$, because $g$ is increasing. So $d \gt c$, and we put $\delta_+ = d - c$. For $x \in J$ with
+$c \le x \lt d$ we get $g(x) \le g(d) = y \lt g(c) + \varepsilon$.
+
+If no such $x'$ exists, then $g(x) \le g(c)$ for every $x \in J$, and $\delta_+ = 1$ will do.
+
+**To the left of $c$.** We find $\delta_- \gt 0$ such that $g(x) \gt g(c) - \varepsilon$ for all $x \in J$
+with $c - \delta_- \lt x \le c$. If some $x' \in J$ has $g(x') \lt g(c)$, put
+$y = \max(g(c) - \varepsilon/2, g(x'))$. As before $y = g(d)$ for some $d \in J$. Now $g(d) \lt g(c)$, so
+$d \lt c$, and $\delta_- = c - d$ works. If there is no such $x'$, take $\delta_- = 1$.
+
+**Both sides together.** Let $\delta = \min(\delta_+, \delta_-)$ and let $x \in J$ with
+$\lvert x - c\rvert \lt \delta$. If $x \ge c$, then $g(c) \le g(x) \lt g(c) + \varepsilon$. If $x \lt c$,
+then $g(c) - \varepsilon \lt g(x) \le g(c)$. Either way $\lvert g(x) - g(c)\rvert \lt \varepsilon$.
+</Proof>
+
+<Theorem id="01MY" name="Continuous inverses">
+Let $I$ be an interval and $f \colon I \to \mathbb{R}$ continuous and strictly increasing. Then $J = f(I)$
+is an interval, $f$ is a bijection from $I$ to $J$, and the inverse $f^{-1} \colon J \to I$ is continuous
+and strictly increasing. The same holds with "decreasing" in place of "increasing".
+</Theorem>
+
+<Proof>
+By <Ref id="01MV" number />, $J = f(I)$ is an interval. If $x \ne y$ in $I$, say $x \lt y$, then
+$f(x) \lt f(y)$, so $f$ is injective and hence a bijection $I \to J$. Its inverse is strictly increasing:
+if $u \lt v$ in $J$ but $f^{-1}(u) \ge f^{-1}(v)$, applying the increasing function $f$ would give
+$u \ge v$. The image of $f^{-1}$ is $I$, an interval, so <Ref id="01N5" number /> shows that $f^{-1}$ is
+continuous.
+
+If $f$ is strictly decreasing, then $-f$ is continuous and strictly increasing, with image
+$-J = \lbrace -y : y \in J\rbrace$. Since $f^{-1}(y) = (-f)^{-1}(-y)$, the function $f^{-1}$ is the
+composite of $y \mapsto -y$ and the continuous, strictly increasing $(-f)^{-1}$. So it is continuous and
+strictly decreasing.
+</Proof>
+
+In the guiding example, $f$ maps $[1, 2]$ onto an interval with ends $f(1) = -1$ and $f(2) = 3$. So for
+every $t \in [-1, 3]$ the equation $x^3 - 3x + 1 = t$ has exactly one solution $x = s(t)$ in $[1, 2]$, and
+$s(t)$ depends continuously on $t$. We have proved this without a formula for $s(t)$. Another application
+is that $n$-th roots are continuous functions; we carry it out in the Examples. The logarithm will be
+obtained in the same way, as the inverse of the exponential.
+
+It matters that the domain $I$ is an interval. Let $f(x) = x$ on $[0, 1)$ and $f(x) = x - 1$ on $[2, 3]$.
+On $D = [0, 1) \cup [2, 3]$ this function is continuous and strictly increasing, with image $[0, 2]$. Its
+inverse jumps from values below $1$ to the value $2$ at the point $1$.
+
+## The derivative
+
+How steep is the graph of $f(x) = x^3 - 3x + 1$ at the point $c$? Two points determine a line, and the line
+through $(c, f(c))$ and a nearby point $(x, f(x))$ of the graph has slope
+$$
+\frac{f(x) - f(c)}{x - c} = \frac{(x^3 - c^3) - 3(x - c)}{x - c} = x^2 + xc + c^2 - 3 .
+$$
+As $x$ tends to $c$, this tends to $3c^2 - 3$. We take this number as the slope of the graph at $c$. At
+$c = 2$ it is $9$. At $c = 1$ and $c = -1$ it is $0$, and the figure in the opening shows the graph running
+level there.
+
+<Definition id="01MQ" name="Derivative">
+Let $I$ be a nondegenerate interval, $f \colon I \to \mathbb{R}$ and $c \in I$. The function $f$ is
+*differentiable at* $c$ if the limit
+$$
+f'(c) = \lim_{x \to c} \frac{f(x) - f(c)}{x - c}
+$$
+exists, the quotient being a function on $I \setminus \lbrace c\rbrace$. The number $f'(c)$ is the
+*derivative* of $f$ at $c$. If $f$ is differentiable at every point of $I$, the function
+$f' \colon I \to \mathbb{R}$ is the derivative of $f$. We set $f^{(0)} = f$ and $f^{(k+1)} = (f^{(k)})'$
+whenever $f^{(k)}$ is differentiable on $I$. The function $f$ is *$n$ times differentiable on $I$* if
+$f^{(n)}$ is defined on all of $I$.
+</Definition>
+
+At an endpoint of $I$, only points on one side are available, so the derivative there is a one-sided limit.
+For example, $f(x) = x$ on $[0, 1]$ has $f'(0) = f'(1) = 1$. We say that $f$ is *differentiable on* a
+subinterval $J \subseteq I$ if its restriction to $J$ is differentiable at every point of $J$.
+
+In the rest of the chapter, $I$ is a nondegenerate interval. The guiding function has $f'(c) = 3c^2 - 3$ at
+every $c \in \mathbb{R}$. In the computation above, the difference quotient, which is undefined at $x = c$,
+turned out to be the restriction of a function that is defined everywhere and continuous at $c$, namely
+$\varphi(x) = x^2 + xc + c^2 - 3$. This is a general way of looking at derivatives. It avoids division by
+$x - c$, and all the rules of calculus follow from it quickly.
+
+<Theorem id="01N6" name="Derivatives as continuous slopes" label="Lemma">
+Let $f \colon I \to \mathbb{R}$ and $c \in I$. Then $f$ is differentiable at $c$ if and only if there is a
+function $\varphi \colon I \to \mathbb{R}$, continuous at $c$, with
+$$
+f(x) - f(c) = \varphi(x)(x - c) \quad \text{for all } x \in I .
+$$
+In that case $\varphi(c) = f'(c)$.
+</Theorem>
+
+<Proof>
+If $f$ is differentiable at $c$, let $\varphi(x) = (f(x) - f(c))/(x - c)$ for $x \ne c$ and
+$\varphi(c) = f'(c)$. The identity holds (at $x = c$ both sides are $0$), and
+$\lim_{x \to c} \varphi(x) = f'(c) = \varphi(c)$, which is continuity at $c$ because $c$ is a limit point
+of $I$. Conversely, given $\varphi$, the difference quotient equals $\varphi(x)$ for $x \ne c$, and
+$\varphi(x) \to \varphi(c)$ as $x \to c$ by continuity. So $f'(c)$ exists and equals $\varphi(c)$.
+</Proof>
+
+<Theorem id="01MZ" name="Rules for derivatives">
+Let $f, g \colon I \to \mathbb{R}$ be differentiable at $c \in I$.
+
+1. $f$ is continuous at $c$.
+2. $(f + g)'(c) = f'(c) + g'(c)$ and $(fg)'(c) = f'(c)g(c) + f(c)g'(c)$.
+3. If $g(x) \ne 0$ for all $x \in I$, then $(f/g)'(c) = \dfrac{f'(c)g(c) - f(c)g'(c)}{g(c)^2}$.
+4. (Chain rule) Let $J$ be a nondegenerate interval with $f(I) \subseteq J$, and let
+   $h \colon J \to \mathbb{R}$ be differentiable at $f(c)$. Then $(h \circ f)'(c) = h'(f(c))\,f'(c)$.
+5. (Inverse functions) Suppose $f$ is continuous on $I$ and strictly monotone, and $f'(c) \ne 0$. Then
+   $f^{-1} \colon f(I) \to I$ is differentiable at $d = f(c)$, with $(f^{-1})'(d) = 1/f'(c)$.
+</Theorem>
+
+The rules for sums, products and compositions are proved by the same three steps. Write the increments of
+the given functions as slope times $x - c$; collect the terms into one factor times $x - c$; read off the
+value of that factor at $c$.
+
+<Proof>
+Write $f(x) - f(c) = \varphi(x)(x - c)$ and $g(x) - g(c) = \gamma(x)(x - c)$ with $\varphi, \gamma$
+continuous at $c$, as in <Ref id="01N6" number />. So $\varphi(c) = f'(c)$ and $\gamma(c) = g'(c)$.
+
+**Part 1.** The function $f(x) = f(c) + \varphi(x)(x - c)$ is built from functions continuous at $c$ by
+sums and products, so it is continuous at $c$.
+
+**Part 2.** For the sum, $(f + g)(x) - (f + g)(c) = (\varphi(x) + \gamma(x))(x - c)$, and
+$\varphi + \gamma$ is continuous at $c$ with value $f'(c) + g'(c)$. For the product we change one factor at
+a time:
+$$
+f(x)g(x) - f(c)g(c) = (f(x) - f(c))g(x) + f(c)(g(x) - g(c)) = \bigl(\varphi(x)g(x) + f(c)\gamma(x)\bigr)(x - c) .
+$$
+The bracket is continuous at $c$, because $g$ is by part 1, and its value at $c$ is
+$f'(c)g(c) + f(c)g'(c)$.
+
+**Part 3.** First take $f = 1$. Then
+$$
+\frac{1}{g(x)} - \frac{1}{g(c)} = -\frac{g(x) - g(c)}{g(x)g(c)} = \left(-\frac{\gamma(x)}{g(x)g(c)}\right)(x - c) ,
+$$
+and the bracket is continuous at $c$ with value $-g'(c)/g(c)^2$. So $(1/g)'(c) = -g'(c)/g(c)^2$. The
+product rule applied to $f \cdot (1/g)$ gives $f'(c)/g(c) - f(c)g'(c)/g(c)^2$, which is the stated formula.
+
+**Part 4.** Let $d = f(c)$ and write $h(y) - h(d) = \psi(y)(y - d)$ with $\psi \colon J \to \mathbb{R}$
+continuous at $d$. Substituting $y = f(x)$,
+$$
+h(f(x)) - h(f(c)) = \psi(f(x))\bigl(f(x) - f(c)\bigr) = \psi(f(x))\,\varphi(x)\,(x - c) .
+$$
+The function $\psi \circ f$ is continuous at $c$, since $f$ is continuous at $c$ and $\psi$ at $f(c)$. So
+the factor $\psi(f(x))\varphi(x)$ is continuous at $c$, with value $h'(d)f'(c)$.
+
+**Part 5.** Since $f$ is injective and $I$ has more than one point, $J = f(I)$ is a nondegenerate interval,
+and $k = f^{-1} \colon J \to I$ is continuous by <Ref id="01MY" number />. For $y \in J$, put $x = k(y)$ in
+the identity for $f$:
+$$
+y - d = \varphi(k(y))\bigl(k(y) - k(d)\bigr) .
+$$
+The factor $\varphi(k(y))$ is never $0$. At $y = d$ it is $\varphi(c) = f'(c) \ne 0$. For $y \ne d$,
+injectivity gives $k(y) \ne c$, so $\varphi(k(y))$ equals $(y - d)/(k(y) - c)$, a quotient of two nonzero
+numbers. Hence
+$$
+k(y) - k(d) = \frac{1}{\varphi(k(y))}(y - d) .
+$$
+The function $1/(\varphi \circ k)$ is continuous at $d$, because $k$ is continuous at $d$, $\varphi$ is
+continuous at $k(d) = c$, and $\varphi(c) \ne 0$. By <Ref id="01N6" number />,
+$k'(d) = 1/\varphi(c) = 1/f'(c)$.
+</Proof>
+
+With these rules we can differentiate every polynomial and every quotient of polynomials. For $k \ge 1$ the
+function $x^k$ has derivative $kx^{k-1}$. For $k = 1$ the difference quotient is $1$. If the formula holds
+for $k$, the product rule for $x^{k+1} = x^k \cdot x$ gives $kx^{k-1} \cdot x + x^k = (k + 1)x^k$.
+
+Part 1 says that differentiability is the stronger property. It is strictly stronger: the function
+$\lvert x\rvert$ is continuous at $0$ but not differentiable there, as we check in the Examples.
+
+**How fast does the solution move?** Let $s(t)$ be the solution of $x^3 - 3x + 1 = t$ in $[1, 2]$, as in
+the previous section. By part 5, $s'(t) = 1/(3s(t)^2 - 3)$ whenever $s(t) \ne 1$. For $t = 0$, a few more
+halvings of the kind made above give $s(0) \approx 1.532$, so $s'(0) \approx 0.247$. If the right side of
+the equation grows from $0$ to $0.1$, we expect the solution to grow by about $0.0247$, to about $1.5568$.
+The actual solution is $1.5562$, to four decimal places.
+
+At $t = -1$ the solution is $s(-1) = 1$, where $f' = 0$, and part 5 does not apply. In fact $s$ is not
+differentiable at $-1$. If $s(t) = 1 + h$ with $h \gt 0$, then $t + 1 = f(1 + h) + 1 = 3h^2 + h^3$, and the
+difference quotient is
+$$
+\frac{s(t) - s(-1)}{t - (-1)} = \frac{h}{3h^2 + h^3} = \frac{1}{h(3 + h)} ,
+$$
+which is unbounded as $h \to 0$. Where a graph is level, the graph of the inverse function is vertical.
+
+## The mean value theorem
+
+The rules above say nothing about values of $f$ away from $c$. The derivative at $c$ depends only on the
+values of $f$ at points arbitrarily close to $c$. The link to the global behaviour of $f$ goes through
+maxima and minima. At a highest point of the graph that is not an endpoint, the graph can be neither rising
+nor falling, so its slope there must be $0$.
+
+<Theorem id="01N0" name="Interior extrema" label="Lemma">
+If $f \colon I \to \mathbb{R}$ has a local maximum or a local minimum at an interior point $c$ of $I$, and
+$f$ is differentiable at $c$, then $f'(c) = 0$.
+</Theorem>
+
+<Proof>
+Suppose $f$ has a local maximum at the interior point $c$. For a minimum, apply this case to $-f$. Choose
+$\delta \gt 0$ with $(c - \delta, c + \delta) \subseteq I$ and $f(x) \le f(c)$ there. We approach $c$ from
+both sides.
+
+Let $x_n = c + \delta/(n + 1)$ for $n \ge 1$. Then $x_n \to c$ and $x_n \gt c$. Since $f(x_n) - f(c) \le 0$
+and $x_n - c \gt 0$, each quotient $(f(x_n) - f(c))/(x_n - c)$ is $\le 0$. These quotients tend to $f'(c)$
+by <Ref id="01MS" number />, part 1, so $f'(c) \le 0$ (<Ref id="01M8" number />, part 4).
+
+Let $y_n = c - \delta/(n + 1)$. Now $f(y_n) - f(c) \le 0$ and $y_n - c \lt 0$, so the quotients are
+$\ge 0$, and they also tend to $f'(c)$. So $f'(c) \ge 0$. Hence $f'(c) = 0$.
+</Proof>
+
+The point must be an interior point. The function $x$ on $[0, 1]$ has its maximum at $1$, and its
+derivative there is $1$. The converse of the lemma is false: $x^3$ has derivative $0$ at $0$, but no local
+maximum or minimum there.
+
+**The maximum of the guiding example.** We can now finish the question left open above. On $[-2, 2]$ the
+function $f(x) = x^3 - 3x + 1$ has a maximum, by the extreme value theorem. It is attained either at an
+endpoint or at an interior point where $f'(x) = 3x^2 - 3 = 0$, that is, at $-1$ or $1$. So we need to
+compare only four values: $f(-2) = -1$, $f(-1) = 3$, $f(1) = -1$ and $f(2) = 3$. The largest value is $3$
+and the smallest is $-1$. This is how the extreme value theorem is used in practice. It guarantees that a
+maximum exists, and the lemma leaves only a few candidates.
+
+If $f$ takes the same value at both ends of an interval, then its maximum and its minimum cannot both be at
+the ends, unless $f$ is constant. This gives the first half of the next theorem. The second half reduces to
+the first by subtracting a linear function.
+
+<Theorem id="01N1" name="Rolle's theorem and the mean value theorem">
+Let $a \lt b$ and let $f \colon [a, b] \to \mathbb{R}$ be continuous on $[a, b]$ and differentiable on
+$(a, b)$.
+
+1. (Rolle) If $f(a) = f(b)$, there is $\xi \in (a, b)$ with $f'(\xi) = 0$.
+2. (Mean value theorem) There is $\xi \in (a, b)$ with $f(b) - f(a) = f'(\xi)(b - a)$.
+</Theorem>
+
+The number $(f(b) - f(a))/(b - a)$ is the slope of the chord that joins the two ends of the graph. So part
+2 says that somewhere in between the slope of the graph equals the slope of the chord.
+
+<Diagram name="00NE-mean-value" alt="The graph of x cubed minus 3x plus 1 between x = -2 and x = 2, with the straight chord from (-2,-1) to (2,3). Two short tangent lines are drawn, touching the graph near x = -1.15 at the top of the hill's left side and near x = 1.15 on the right side of the valley. Both are parallel to the chord.">
+The guiding example on $[-2, 2]$. The chord has slope $(3 - (-1))/4 = 1$. The tangents at
+$\xi_1 = -2/\sqrt 3$ and $\xi_2 = 2/\sqrt 3$ are parallel to it. The theorem promises one such point; here
+there are two.
+</Diagram>
+
+<Proof>
+**Part 1.** By the extreme value theorem (<Ref id="01MW" number />), $f$ attains a minimum at some $c$ and
+a maximum at some $d$ in $[a, b]$. If both $c$ and $d$ are endpoints, then the maximum and the minimum both
+equal $f(a) = f(b)$, so $f$ is constant on $[a, b]$, and every $\xi \in (a, b)$ has $f'(\xi) = 0$.
+Otherwise one of them, say $d$, lies in $(a, b)$. Then $d$ is an interior point of the interval $(a, b)$,
+the restriction of $f$ to $(a, b)$ is differentiable at $d$, and it has a local maximum there. By
+<Ref id="01N0" number />, $f'(d) = 0$. The case $c \in (a, b)$ is the same with a minimum.
+
+**Part 2.** We tilt the picture until the chord is level. Let $m = (f(b) - f(a))/(b - a)$ and
+$g(x) = f(x) - m(x - a)$. Then $g$ is continuous on $[a, b]$ and differentiable on $(a, b)$ with
+$g'(x) = f'(x) - m$, by the rules for derivatives. Also $g(a) = f(a)$ and
+$g(b) = f(b) - (f(b) - f(a)) = f(a)$. Rolle's theorem gives $\xi \in (a, b)$ with
+$0 = g'(\xi) = f'(\xi) - m$, which is the claim.
+</Proof>
+
+For the guiding example on $[-2, 2]$ we can solve for the point: $3\xi^2 - 3 = 1$ gives $\xi^2 = 4/3$, so
+$\xi = \pm 2/\sqrt 3 \approx \pm 1.155$. In most applications we do not know $\xi$, and we do not need to.
+It is enough that the derivative is evaluated *somewhere* in the interval.
+
+**At most three solutions.** Suppose that $x^3 - 3x + 1 = 0$ had four solutions
+$r_1 \lt r_2 \lt r_3 \lt r_4$. By Rolle's theorem the derivative would have a zero in each of the intervals
+$(r_1, r_2)$, $(r_2, r_3)$ and $(r_3, r_4)$. But $3x^2 - 3$ has only the two zeros $-1$ and $1$. So there
+are at most three solutions. Together with the intermediate value theorem this answers the question of the
+opening: there are exactly three. The same argument, repeated, shows that a polynomial of degree $n$ has at
+most $n$ real zeros, but we know this from algebra already.
+
+Differentiability must hold at *every* point of $(a, b)$. The function $\lvert x\rvert$ on $[-1, 1]$ takes
+equal values at the ends, and its derivative is $-1$ or $1$ wherever it exists. One bad point, $0$, is
+enough to make Rolle's theorem fail. Continuity at the endpoints is needed too. The function with
+$g(x) = x$ for $0 \lt x \le 1$ and $g(0) = 1$ has $g(0) = g(1)$, and its derivative on $(0, 1)$ is always
+$1$.
+
+The most frequently used consequence concerns the sign of the derivative.
+
+<Theorem id="01N2" name="The sign of the derivative" label="Corollary">
+Let $f \colon I \to \mathbb{R}$ be continuous on $I$ and differentiable at every interior point of $I$.
+
+1. If $f'(x) = 0$ at every interior point $x$, then $f$ is constant.
+2. If $f'(x) \ge 0$ at every interior point, $f$ is increasing; if $f'(x) \gt 0$ at every interior point,
+   $f$ is strictly increasing. The same holds with $\le$, $\lt$ and "decreasing".
+</Theorem>
+
+<Proof>
+Let $x \lt y$ be points of $I$. Then $[x, y] \subseteq I$, $f$ is continuous on $[x, y]$, and every point
+of $(x, y)$ is an interior point of $I$, so $f$ is differentiable on $(x, y)$. (A limit over
+$I \setminus \lbrace t\rbrace$ restricts to a limit over $(x, y) \setminus \lbrace t\rbrace$, as remarked
+after the definition of limits.) By the mean value theorem (<Ref id="01N1" number />),
+$f(y) - f(x) = f'(\xi)(y - x)$ for some $\xi \in (x, y)$, and $y - x \gt 0$.
+
+If $f' = 0$ at interior points, then $f(y) = f(x)$; as $x \lt y$ were arbitrary, $f$ is constant. If
+$f' \ge 0$, then $f(y) \ge f(x)$, and if $f' \gt 0$, then $f(y) \gt f(x)$. The decreasing cases are the
+same with the inequalities reversed.
+</Proof>
+
+For $f(x) = x^3 - 3x + 1$ we have $f'(x) = 3(x - 1)(x + 1)$. This is positive for $x \lt -1$, negative for
+$-1 \lt x \lt 1$, and positive for $x \gt 1$. So $f$ is strictly increasing on $(-\infty, -1]$, strictly
+decreasing on $[-1, 1]$ and strictly increasing on $[1, \infty)$. The computation with $x^2 + xy + y^2$
+that we made for $[1, 2]$ has become unnecessary. We also see the shape of the graph in the opening: a hill
+at $-1$, a valley at $1$, and one zero on each of the three pieces.
+
+In the corollary the domain must be an interval. On $(0, 1) \cup (2, 3)$ the function that is $0$ on the
+first piece and $1$ on the second has derivative $0$ everywhere, but it is not constant.
+
+<Exercise id="1UU2" kind="check">
+Two functions $F, G \colon I \to \mathbb{R}$ are differentiable with $F' = G'$ on $I$. How are $F$ and $G$
+related?
+<Solution>
+They differ by a constant. The function $F - G$ is differentiable, hence continuous, with derivative $0$.
+By part 1 of the corollary it is constant.
+</Solution>
+</Exercise>
+
+## Taylor's theorem
+
+Near a point $a$, the simplest approximation to $f(x)$ is the constant $f(a)$. The mean value theorem
+measures its error: $f(x) = f(a) + f'(\xi)(x - a)$ for some $\xi$ between $a$ and $x$. A better
+approximation is the line $f(a) + f'(a)(x - a)$, which has the same value and the same slope as $f$ at $a$.
+We can go on, and choose a polynomial that agrees with $f$ at $a$ in its first several derivatives. Which
+polynomial is that, and how large is the error?
+
+To find the polynomial, look at one power. The $j$-th derivative of $(x - a)^k$ at $a$ is $k!$ if $j = k$
+and $0$ otherwise; the proof below checks this. So the coefficient of $(x - a)^k$ has to be
+$f^{(k)}(a)/k!$. The theorem says that the error looks like the next term, except that the derivative is
+evaluated at an unknown point $\xi$ instead of $a$.
+
+<Theorem id="01N3" name="Taylor's theorem with Lagrange remainder">
+Let $n \ge 1$, let $J$ be an open interval and let $f \colon J \to \mathbb{R}$ be $n$ times differentiable
+on $J$. For all $a, x \in J$ there is $\xi$ with
+$$
+f(x) = \sum_{k=0}^{n-1} \frac{f^{(k)}(a)}{k!}(x - a)^k + \frac{f^{(n)}(\xi)}{n!}(x - a)^n ,
+$$
+where $\xi$ lies strictly between $a$ and $x$ if $x \ne a$, and $\xi = a$ if $x = a$.
+</Theorem>
+
+For $n = 1$ this is the mean value theorem. The sum is the *Taylor polynomial* of degree at most $n - 1$ of
+$f$ at $a$, and the last term is the *remainder*.
+
+**The guiding example at $a = 1$.** We have $f(1) = -1$, $f'(1) = 0$, $f''(x) = 6x$ and $f'''(x) = 6$. For
+$n = 2$ the theorem says that
+$$
+f(x) = -1 + \frac{6\xi}{2}(x - 1)^2 = -1 + 3\xi(x - 1)^2
+$$
+for some $\xi$ between $1$ and $x$. Here we can find $\xi$. With $x = 1 + h$ we computed
+$f(1 + h) = -1 + 3h^2 + h^3 = -1 + 3\bigl(1 + \tfrac h3\bigr)h^2$. So $\xi = 1 + h/3$, a point one third of
+the way from $1$ to $x$. For $n = 3$ the remainder is $\frac{6}{6}h^3 = h^3$, and we get the exact
+expansion of $f$ in powers of $h$.
+
+The proof extends the idea used for the mean value theorem. We subtract from $f$ its Taylor polynomial and
+also a multiple of $(t - a)^n$, chosen so that the difference vanishes at $x$. The difference vanishes at
+$a$ as well, together with its first $n - 1$ derivatives. So Rolle's theorem can be applied $n$ times: a
+zero of the function between $a$ and $x$ leads to a zero of its first derivative, still closer to $a$, then
+to one of the second derivative, and so on.
+
+<Proof>
+If $x = a$, take $\xi = a$: both sides equal $f(a)$, since every term with $k \ge 1$ and the remainder
+contain $(x - a)^k = 0$. Assume $x \ne a$.
+
+**Derivatives of powers.** The function $t \mapsto t^k$ has derivative $kt^{k-1}$ for $k \ge 1$, so by the
+chain rule $t \mapsto (t - a)^k$ has derivative $k(t - a)^{k-1}$. Differentiating $j$ times, the $j$-th
+derivative of $(t - a)^k$ is $\frac{k!}{(k - j)!}(t - a)^{k-j}$ for $j \le k$ and $0$ for $j \gt k$. At
+$t = a$ it is therefore $k!$ if $j = k$ and $0$ if $j \ne k$.
+
+**The auxiliary function.** Let $P(t) = \sum_{k=0}^{n-1} \frac{f^{(k)}(a)}{k!}(t - a)^k$. By the previous
+paragraph, $P^{(j)}(a) = f^{(j)}(a)$ for $0 \le j \le n - 1$, and $P^{(n)} = 0$ because $P$ has degree at
+most $n - 1$. Since $(x - a)^n \ne 0$, there is a unique real $M$ with $f(x) = P(x) + M(x - a)^n$. Define
+$$
+g(t) = f(t) - P(t) - M(t - a)^n \quad (t \in J) .
+$$
+Then $g$ is $n$ times differentiable on $J$, with
+$$
+g^{(j)}(a) = 0 \text{ for } 0 \le j \le n - 1, \qquad g(x) = 0, \qquad g^{(n)}(t) = f^{(n)}(t) - n!\,M .
+$$
+
+**Rolle, $n$ times.** Put $\xi_0 = x$. Suppose that $1 \le j \le n$ and that $\xi_{j-1} \ne a$ lies in the
+closed interval between $a$ and $x$ with $g^{(j-1)}(\xi_{j-1}) = 0$. The function $g^{(j-1)}$ is
+differentiable on $J$, since $j - 1 \le n - 1$, so it is continuous on the closed interval between $a$ and
+$\xi_{j-1}$ and differentiable inside it. It vanishes at both ends. By Rolle's theorem
+(<Ref id="01N1" number />, part 1) there is $\xi_j$ strictly between $a$ and $\xi_{j-1}$ with
+$g^{(j)}(\xi_j) = 0$, and $\xi_j \ne a$. After $n$ steps we reach $\xi = \xi_n$, strictly between $a$ and
+$x$, with $0 = g^{(n)}(\xi) = f^{(n)}(\xi) - n!\,M$. So $M = f^{(n)}(\xi)/n!$, and the definition of $M$ is
+the formula claimed.
+</Proof>
+
+The theorem gives a useful estimate as soon as we can bound $f^{(n)}$ between $a$ and $x$. If
+$\lvert f^{(n)}(t)\rvert \le B$ there, then the error is at most $B\lvert x - a\rvert^n/n!$. For $x$ close
+to $a$ the power $\lvert x - a\rvert^n$ is small, and this is the reason why Taylor polynomials approximate
+well. The theorem does not say that for a fixed $x$ the error tends to $0$ as $n$ grows. That depends on
+how fast the derivatives grow, and has to be checked for each function.
+
+## Examples
+
+**The absolute value.** The function $\lvert x\rvert$ is uniformly continuous on $\mathbb{R}$: by the
+second triangle inequality,
+$\bigl\lvert \lvert x\rvert - \lvert y\rvert\bigr\rvert \le \lvert x - y\rvert$, so $\delta = \varepsilon$
+works everywhere. It is not differentiable at $0$. The difference quotient $\lvert x\rvert/x$ equals $1$
+for $x \gt 0$ and $-1$ for $x \lt 0$. Along the sequence $1/n$ it tends to $1$, and along $-1/n$ it tends
+to $-1$. So by the sequence criterion (<Ref id="01MS" number />) it has no limit at $0$. At every $c \ne 0$
+the function agrees with $x$ or with $-x$ on an interval around $c$, and it is differentiable with
+derivative $1$ or $-1$.
+
+**A function differentiable at exactly one point.** Pictures of smooth curves can mislead us about how
+strange a function may be. Define $f(x) = x^2$ for $x \in \mathbb{Q}$ and $f(x) = 0$ for
+$x \notin \mathbb{Q}$.
+
+We first note that both rationals and irrationals come arbitrarily close to every real number $c$. For
+rationals this is the density of $\mathbb{Q}$ (<Ref id="01LT" number />). For irrationals, given $n \ge 1$,
+choose a rational $q$ with $c - 1/n - \sqrt 2 \lt q \lt c - \sqrt 2$. Then $q + \sqrt 2$ lies in
+$(c - 1/n, c)$. It is irrational, because otherwise $\sqrt 2 = (q + \sqrt 2) - q$ would be rational, and no
+rational number squares to $2$ (the opening of <Ref id="00NC" />).
+
+At $c = 0$, every $x \ne 0$ satisfies $\lvert f(x) - f(0)\rvert \le x^2$, so
+$\lvert (f(x) - f(0))/x\rvert \le \lvert x\rvert$. Hence $f'(0) = 0$. At $c \ne 0$ the function is not
+continuous, and so not differentiable. If $c$ is rational, choose irrationals $x_n \to c$. Then
+$f(x_n) = 0$, which does not tend to $f(c) = c^2 \ne 0$. If $c$ is irrational, choose rationals
+$q_n \to c$. Then $f(q_n) = q_n^2 \to c^2 \ne 0 = f(c)$.
+
+So a function can be differentiable at a point without being continuous at any other. The derivative at one
+point tells us about that point only. The mean value theorem needs differentiability on a whole interval.
+
+**Roots.** For an integer $n \ge 1$, the function $x \mapsto x^n$ is continuous and strictly increasing on
+$[0, \infty)$, and its image is $[0, \infty)$, since every $y \gt 0$ has an $n$-th root
+(<Ref id="01LV" number />). By the theorem on continuous inverses (<Ref id="01MY" number />), the root
+$y \mapsto y^{1/n}$ is continuous and strictly increasing on $[0, \infty)$. On $(0, \infty)$ the derivative
+of $x^n$ is $nx^{n-1} \ne 0$. So by part 5 of <Ref id="01MZ" number /> the root is differentiable at every
+$y \gt 0$, with
+$$
+\frac{d}{dy}\, y^{1/n} = \frac{1}{n\,(y^{1/n})^{n-1}} .
+$$
+For $n = 2$ this is $1/(2\sqrt y)$. At $y = 0$ and $n \ge 2$ the root is not differentiable: the quotient
+$y^{1/n}/y = 1/(y^{1/n})^{n-1}$ is unbounded as $y \to 0$. This is the same effect as for $s(t)$ at
+$t = -1$ above. The graph of $x^n$ is level at $0$, so the graph of the root is vertical there.
+
+**A Taylor estimate.** How large is $\sqrt{101}$? Take $g(y) = \sqrt y$ on $J = (0, \infty)$. From the
+previous example and the quotient rule,
+$$
+g'(y) = \frac{1}{2\sqrt y}, \qquad g''(y) = -\frac{2g'(y)}{(2\sqrt y)^2} = -\frac{1}{4y\sqrt y} .
+$$
+Taylor's theorem with $n = 2$, $a = 100$ and $x = 101$ gives, for some $\xi \in (100, 101)$,
+$$
+\sqrt{101} = 10 + \frac{1}{20} - \frac{1}{8\,\xi\sqrt{\xi}} .
+$$
+Since $\xi\sqrt\xi \gt 100 \cdot 10 = 1000$, the last term lies in $(-1/8000, 0)$. So
+$10.049875 \lt \sqrt{101} \lt 10.05$. We have found the root to within $0.000125$ by hand, and we know that
+the error is no larger. The true value is $10.0498756\ldots$
+
+## Exercises
+
+<Exercise id="02YS" difficulty="1">
+Let $I$ be an interval and $f \colon I \to \mathbb{R}$ continuous on $I$ and differentiable at its interior
+points, with $\lvert f'(x)\rvert \le K$ at every interior point. Show that
+$\lvert f(x) - f(y)\rvert \le K\lvert x - y\rvert$ for all $x, y \in I$, and deduce that $f$ is uniformly
+continuous. Then show that $\sqrt x$ is uniformly continuous on $[0, 1]$ but satisfies no such inequality
+there for any $K$.
+
+<Solution>
+Let $x \lt y$ in $I$. As in the proof of the corollary on the sign of the derivative, $f$ is continuous on
+$[x, y]$ and differentiable on $(x, y)$, so the mean value theorem gives $\xi \in (x, y)$ with
+$f(y) - f(x) = f'(\xi)(y - x)$. Taking absolute values, $\lvert f(y) - f(x)\rvert \le K(y - x)$. If $K = 0$
+the function is constant. Otherwise, given $\varepsilon \gt 0$, the choice $\delta = \varepsilon / K$ gives
+$\lvert f(x) - f(y)\rvert \lt \varepsilon$ whenever $\lvert x - y\rvert \lt \delta$, which is uniform
+continuity.
+
+The square root is continuous on $[0, 1]$ (Examples), so it is uniformly continuous by the theorem on
+closed intervals. Suppose $\sqrt x \le K x$ for all $x \in (0, 1]$, which is the inequality with $y = 0$.
+Dividing by $\sqrt x$ gives $1 \le K\sqrt x$, which fails once $x \lt 1/K^2$ (and fails for every $x$ if
+$K \le 0$). So the converse of the first statement is false: uniform continuity does not give a bound on
+the slopes of chords. This is consistent with the derivative $1/(2\sqrt x)$ being unbounded near $0$.
+</Solution>
+</Exercise>
+
+<Exercise id="02YT" difficulty="2">
+Show that a polynomial $p(x) = c_n x^n + \dots + c_1 x + c_0$ with real coefficients, $c_n \ne 0$ and $n$
+odd has a real root. Give an example showing that "$n$ odd" is needed.
+
+<Hint>
+
+Show that for $\lvert x\rvert$ large, $p(x)$ has the same sign as $c_n x^n$.
+
+</Hint>
+
+<Solution>
+Dividing by $c_n$ does not change the roots, so we may assume $c_n = 1$. Let
+$R = 1 + \lvert c_0\rvert + \dots + \lvert c_{n-1}\rvert$, so $R \ge 1$. For $\lvert x\rvert \ge R$ and
+$0 \le k \le n - 1$ we have $\lvert x\rvert^k \le \lvert x\rvert^{n-1}$, because $\lvert x\rvert \ge 1$.
+Hence
+$$
+\Bigl\lvert \sum_{k=0}^{n-1} c_k x^k \Bigr\rvert \le \Bigl(\sum_{k=0}^{n-1} \lvert c_k\rvert\Bigr)\lvert x\rvert^{n-1} \lt R\,\lvert x\rvert^{n-1} \le \lvert x\rvert^n .
+$$
+So $p(x) = x^n + \sum_{k \lt n} c_k x^k$ is nonzero and has the sign of $x^n$, which is the sign of $x$
+because $n$ is odd. In particular $p(-R) \lt 0 \lt p(R)$. The polynomial $p$ is continuous, so the
+intermediate value theorem on $[-R, R]$ gives $c$ with $p(c) = 0$.
+
+For even degree the conclusion fails: $x^2 + 1 \ge 1$ has no real root. In the proof, oddness is used
+exactly once, to say that $x^n$ has opposite signs at $-R$ and $R$. This exercise is used in
+<Ref id="00N4" /> to show that every real square matrix of odd size has a real eigenvalue.
+</Solution>
+</Exercise>
+
+<Exercise id="02YU" difficulty="2">
+Let $f(x) = x^3 + x$ on $\mathbb{R}$. Show that $f$ is a bijection from $\mathbb{R}$ to $\mathbb{R}$ whose
+inverse is differentiable everywhere, and compute $(f^{-1})'(2)$ and $(f^{-1})'(10)$.
+
+<Solution>
+The derivative is $f'(x) = 3x^2 + 1 \ge 1 \gt 0$, so $f$ is strictly increasing by the corollary on the
+sign of the derivative. It is continuous, so its image is an interval. For $n \ge 1$ we have
+$f(n) = n^3 + n \ge n$ and $f(-n) = -f(n) \le -n$, so the image is unbounded above and below, and an
+interval with this property is all of $\mathbb{R}$: any real $y$ lies between $f(-n)$ and $f(n)$ for
+$n \gt \lvert y\rvert$. So $f \colon \mathbb{R} \to \mathbb{R}$ is a bijection. Since $f'(c) \ne 0$ at
+every $c$, the inverse rule shows that $f^{-1}$ is differentiable at every $d = f(c)$, that is, everywhere,
+with $(f^{-1})'(d) = 1/f'(f^{-1}(d))$.
+
+Now $f(1) = 2$ and $f'(1) = 4$, so $(f^{-1})'(2) = 1/4$. Also $f(2) = 10$ and $f'(2) = 13$, so
+$(f^{-1})'(10) = 1/13$. We never needed a formula for $f^{-1}$, which would require solving a cubic
+equation.
+</Solution>
+</Exercise>
+
+<Exercise id="02YV" difficulty="2">
+Show that every continuous $f \colon [0, 1] \to [0, 1]$ has a *fixed point*, a point $c$ with $f(c) = c$.
+Show by example that this fails for continuous maps $[0, 1) \to [0, 1)$ and for discontinuous maps
+$[0, 1] \to [0, 1]$.
+
+<Solution>
+Let $g(x) = f(x) - x$, a continuous function on $[0, 1]$. Since $0 \le f(x) \le 1$, we have
+$g(0) = f(0) \ge 0$ and $g(1) = f(1) - 1 \le 0$. So $0$ lies between $g(1)$ and $g(0)$, and the
+intermediate value theorem gives $c \in [0, 1]$ with $g(c) = 0$, that is, $f(c) = c$.
+
+On $[0, 1)$, the map $f(x) = (1 + x)/2$ is continuous with values in $[1/2, 1) \subseteq [0, 1)$. A fixed
+point would satisfy $(1 + c)/2 = c$, so $c = 1$, which is not in the domain. On $[0, 1]$, the map with
+$f(x) = 1$ for $x \lt 1/2$ and $f(x) = 0$ for $x \ge 1/2$ has no fixed point: a fixed point $c \lt 1/2$
+would equal $1$, and one with $c \ge 1/2$ would equal $0$.
+</Solution>
+</Exercise>
+
+<Exercise id="02YW" difficulty="3">
+(Darboux) Let $a \lt b$ and let $f \colon [a, b] \to \mathbb{R}$ be differentiable on $[a, b]$, with
+one-sided derivatives at the endpoints as in the definition. Show that if $f'(a) \lt y \lt f'(b)$, then
+$f'(\xi) = y$ for some $\xi \in (a, b)$. Deduce that no differentiable function on $[-1, 1]$ has derivative
+equal to $-1$ for $x \lt 0$ and to $1$ for $x \ge 0$.
+
+<Hint>
+
+Find a minimum of $g(x) = f(x) - yx$.
+
+</Hint>
+
+<Solution>
+The function $g(x) = f(x) - yx$ is differentiable on $[a, b]$, with $g' = f' - y$, so it is continuous, and
+by the extreme value theorem it attains a minimum at some $c \in [a, b]$. We show that $c$ is not an
+endpoint.
+
+Since $g'(a) = f'(a) - y \lt 0$, taking $\varepsilon = -g'(a)$ in the definition of the derivative gives
+$\delta \gt 0$ with $(g(x) - g(a))/(x - a) \lt 0$ for $a \lt x \lt a + \delta$, $x \le b$. For such $x$ we
+have $x - a \gt 0$, so $g(x) \lt g(a)$. So the minimum is not at $a$. Similarly $g'(b) \gt 0$ gives
+$(g(x) - g(b))/(x - b) \gt 0$ for $x$ slightly less than $b$, and there $x - b \lt 0$, so $g(x) \lt g(b)$.
+So the minimum is not at $b$.
+
+Hence $c \in (a, b)$ is an interior point of $[a, b]$ at which $g$ has a local minimum, and the lemma on
+interior extrema gives $g'(c) = 0$, that is, $f'(c) = y$.
+
+For the last part, suppose $f$ were such a function. Restrict it to $[-1, 0]$, where $f'(-1) = -1$ and
+$f'(0) = 1$, and take $y = 0$. Then $f'(\xi) = 0$ for some $\xi \in (-1, 0)$, but $f' = -1$ there. So a
+derivative, even a discontinuous one, cannot jump: it has the intermediate value property. (The function
+$\lvert x\rvert$ comes close, but it is not differentiable at $0$.)
+</Solution>
+</Exercise>
+
+<Exercise id="1UU3" difficulty="2">
+For a real number $t$, let $f_t(x) = x^3 - 3x + t$. Determine, for every $t$, how many real zeros $f_t$
+has.
+
+<Hint>
+
+Where is $f_t$ increasing, and where is it decreasing? The answer depends on the signs of $f_t(-1)$ and
+$f_t(1)$.
+
+</Hint>
+
+<Solution>
+The derivative $3x^2 - 3 = 3(x - 1)(x + 1)$ does not depend on $t$. So for every $t$ the function is
+strictly increasing on $(-\infty, -1]$, strictly decreasing on $[-1, 1]$ and strictly increasing on
+$[1, \infty)$. Hence $f_t$ has at most one zero on each of these three pieces. The values at the turning
+points are $f_t(-1) = t + 2$ and $f_t(1) = t - 2$. By Exercise 2 and its proof, $f_t(-R) \lt 0 \lt f_t(R)$
+for all large $R$.
+
+*If $-2 \lt t \lt 2$*, then $f_t(-1) \gt 0 \gt f_t(1)$. The signs at $-R$, $-1$, $1$ and $R$ alternate, so
+the intermediate value theorem gives a zero strictly inside each piece. There are three zeros.
+
+*If $t = 2$*, then $f_t(1) = 0$. The first piece contains one zero, because the sign changes from $-R$ to
+$-1$. On $[-1, 1]$ and on $[1, \infty)$ the only zero is $1$. So there are two zeros. They are $1$ and
+$-2$, since $x^3 - 3x + 2 = (x - 1)^2(x + 2)$. If $t = -2$, note that $f_{-2}(x) = -f_2(-x)$, so the zeros
+are $-1$ and $2$.
+
+*If $t \gt 2$*, then $f_t(1) \gt 0$. On $[-1, \infty)$ the smallest value of $f_t$ is $f_t(1)$, so there is
+no zero there. The first piece contains one. So there is exactly one zero. If $t \lt -2$, the same relation
+$f_t(x) = -f_{-t}(-x)$ gives exactly one zero.
+
+So there are three zeros for $\lvert t\rvert \lt 2$, two for $\lvert t\rvert = 2$ and one for
+$\lvert t\rvert \gt 2$. The guiding example of this chapter is the case $t = 1$. As $t$ grows towards $2$,
+two of the zeros approach each other; they meet at $t = 2$ and then disappear.
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The integral of the next chapter, <Ref id="00NF" />, uses uniform continuity to show that continuous
+functions can be integrated, and the mean value theorem to prove the fundamental theorem of calculus. Power
+series and the functions they define, the exponential, the logarithm and the trigonometric functions, come
+in <Ref id="00NI" />, where the theorems here supply their monotonicity, inverses and derivatives.
+Derivatives of functions of several variables are the subject of <Ref id="00NN" />.
+
+The guiding example will return as well: in Galois theory, equations such as $x^3 - 3x + 1 = 0$ are studied
+through the symmetries of their solutions, and it matters there how many of the solutions are real.
+
+The proofs of the extreme value theorem and of uniform continuity used only that a sequence in $[a, b]$ has
+a subsequence converging in $[a, b]$. That property is called compactness, and <Ref id="00NJ" /> studies it
+in metric spaces, where both theorems hold with the same proofs. The intermediate value theorem likewise
+becomes a statement about connectedness in <Ref id="00NK" />.

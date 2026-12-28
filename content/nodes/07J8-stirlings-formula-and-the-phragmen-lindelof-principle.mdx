@@ -1,0 +1,748 @@
+---
+id: "07J8"
+title: "Stirling's formula and the Phragmén-Lindelöf principle"
+summary: "How the Gamma function decays along vertical lines, and how bounds on the two edges of a strip give bounds inside: convexity bounds for the zeta function and completed L-functions."
+kind: theorem
+area: analysis
+level: grad
+unit: fourier-analysis
+requires: ["07J7"]
+recommended: ["0025"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "titchmarsh-zeta Ch. V"
+  - "iwaniec-kowalski Ch. 5"
+  - "rudin-rca Ch. 12"
+  - "lang-complex Ch. XII, XV"
+lean:
+  - "PhragmenLindelof.vertical_strip"
+tags: []
+---
+
+If $\Lambda(s)$ is the Mellin transform of a function $f(y)$, the integral
+$\frac{1}{2\pi i}\int_{(\sigma)}\Lambda(s)y^{-s}\,ds$ recovers $f(y)$ (<Ref id="07Y7" number />). The
+arguments that use it move the line of integration from one abscissa to another. Moving the line is an
+application of Cauchy's theorem to a tall rectangle (<Ref id="07YA" />), and it is legitimate only if the integrals along the two short
+horizontal sides tend to $0$. So we must know that $\Lambda(\sigma + it)$ is small when $\lvert t\rvert$ is large, for
+every $\sigma$ between the old line and the new one.
+
+For the functions of number theory this information is available at the two ends but not in between. Take
+$\xi(s) = \pi^{-s/2}\Gamma(s/2)\zeta(s)$. To the right of $\sigma = 1$ the zeta function is a convergent series and is
+bounded on vertical lines, so there the size of $\xi$ is the size of the Gamma function. To the left of $\sigma = 0$ the
+functional equation $\xi(s) = \xi(1 - s)$ carries the same knowledge over. In the critical strip
+$0 \le \sigma \le 1$ neither description is available. The natural hope is that a holomorphic function which is
+small on both edges of a strip is small inside, by the maximum modulus principle.
+
+That principle, however, is about bounded regions, and for a strip the hope is false as it stands. Consider
+$$
+f(s) = e^{\cos s} \qquad\text{on}\qquad -\tfrac{\pi}{2} \le \sigma \le \tfrac{\pi}{2} .
+$$
+Writing $\cos(\sigma + it) = \cos\sigma\cosh t - i\sin\sigma\sinh t$, we get
+$\lvert f(\sigma + it)\rvert = e^{\cos\sigma\cosh t}$. On the two edges $\cos\sigma = 0$, so $\lvert f\rvert = 1$. On the
+central line $\sigma = 0$ the modulus is $e^{\cosh t}$, which for $t = 5$ is already about $10^{32}$.
+
+<Diagram name="07J8-ridge-in-the-strip" alt="A vertical strip bounded by the lines sigma = minus pi/2 and sigma = pi/2, on which the modulus of f is 1. Inside are level curves of the logarithm of the modulus of f, namely cos(sigma) cosh(t). The level 1 curves cross at the origin. The levels 2, 4 and 8 are nested arches opening away from the real axis, one family above and one below, rising into the strip on both sides of the central line. The level one half curves lie to the left and right of the origin. All the curves bend towards the two edges as t goes to plus or minus infinity.">
+Level curves of $\log\lvert f\rvert = \cos\sigma\cosh t$ for $f(s) = e^{\cos s}$, marked with their values. A ridge
+climbs along the central line, while the level curves crowd against the edges, where $\lvert f\rvert = 1$ throughout.
+</Diagram>
+
+This function grows like the exponential of an exponential. Phragmén and Lindelöf discovered that the hope fails only
+for functions that grow about as fast as this one. If a function is bounded on the two edges of the strip, and inside the strip it
+grows at a definitely slower rate than the example, then it is bounded inside, by the same constant. The functions of number
+theory grow far more slowly than that, so for them the bounds on the edges are enough.
+
+To use this we must first know the bounds on the edges, and those come from the Gamma function. We therefore begin with
+Stirling's formula, which gives the exact rate of decay of $\Gamma(\sigma + it)$ as $\lvert t\rvert$ grows. Then we prove the
+principle of Phragmén and Lindelöf, and apply the two together to the zeta function and to products of Gamma functions
+and Dirichlet series.
+
+Throughout, $s = \sigma + it$ with $\sigma$ and $t$ real, and $\operatorname{Log}$ and $\operatorname{Arg}$ are the principal logarithm and argument on
+the slit plane $\mathbb{C}^- = \mathbb{C} \setminus (-\infty, 0]$ (<Ref id="01RB" />). For a real function $g \gt 0$, the statement
+$f = O(g)$ on a set means that $\lvert f\rvert \le Cg$ there for some constant $C$; a subscript, as in $O_\varepsilon$, names a
+quantity on which $C$ may depend.
+
+## Stirling's formula
+
+Gauss's formula (<Ref id="01TB" number />, part 3) expresses $\log\Gamma(s)$, for real $s \gt 0$, through sums
+$\log s + \log(s + 1) + \cdots + \log(s + n)$. Such a sum is close to the integral of $\log(s + x)$ over
+$0 \le x \le n$, which we can compute. The first lemma writes down the error exactly.
+
+Let $h \colon \mathbb{R} \to \mathbb{R}$ be the function of period $1$ with
+$$
+h(x) = \tfrac12x(1 - x) \qquad (0 \le x \le 1) .
+$$
+It is continuous, and $0 \le h \le \frac18$. It vanishes at every integer, and between consecutive integers $h'' = -1$.
+These two properties make it the right function to integrate against $f''$ by parts.
+
+<Theorem id="0800" name="The trapezoidal rule with remainder" label="Lemma">
+Let $n \ge 1$ be an integer and $f \colon [0, n] \to \mathbb{R}$ twice continuously differentiable. Then
+$$
+\sum_{k=0}^nf(k) = \int_0^nf(x)\,dx + \frac{f(0) + f(n)}{2} + \int_0^nh(x)f''(x)\,dx .
+$$
+</Theorem>
+
+<Proof>
+On $[0, 1]$ we have $h' = \frac12 - x$ and $h'' = -1$, with $h(0) = h(1) = 0$. Integrating by parts twice
+(<Ref id="01NH" number />),
+$$
+\int_0^1hf'' = \bigl[hf'\bigr]_0^1 - \int_0^1h'f' = -\bigl[h'f\bigr]_0^1 + \int_0^1h''f
+= \frac{f(1) + f(0)}{2} - \int_0^1f .
+$$
+Since $h$ has period $1$, the same identity holds on each $[k, k + 1]$ with $0 \le k \lt n$:
+$\frac12(f(k) + f(k + 1)) = \int_k^{k+1}f + \int_k^{k+1}hf''$. Adding these, the left sides give every $f(k)$ with weight $1$,
+except $f(0)$ and $f(n)$, which have weight $\frac12$. Adding $\frac12(f(0) + f(n))$ to both sides gives the claim.
+</Proof>
+
+When $f(x) = \log(s + x)$, the integral and the end-point terms in this lemma contribute $(s - \frac12)\log s - s$ to
+$\log\Gamma(s)$ in the limit $n \to \infty$, as we shall see in the proof of Stirling's formula. This expression is the main term of the formula, and it makes sense for
+complex $s$ once $\log$ is replaced by $\operatorname{Log}$. Before proving the formula we work out what the main term looks like
+high up in a vertical strip. We need this twice: to find a constant in the formula, and later to apply it.
+
+<Theorem id="0801" name="The main term in a vertical strip" label="Lemma">
+Let $a \le b$ be real. There are constants $K$ and $T \ge 1$ such that for $a \le \sigma \le b$ and $t \ge T$ the point $s = \sigma + it$ satisfies
+$$
+\bigl(s - \tfrac12\bigr)\operatorname{Log}s - s = \bigl(s - \tfrac12\bigr)\Bigl(\log t + \frac{i\pi}{2}\Bigr) - it + E(s),
+\qquad \lvert E(s)\rvert \le \frac{K}{t} .
+$$
+In particular the real part of the left side is $(\sigma - \frac12)\log t - \frac{\pi t}{2} + O(1/t)$.
+</Theorem>
+
+<Proof>
+Let $m = \max(\lvert a\rvert, \lvert b\rvert)$ and $T = \max(1, 2m)$. For $t \ge T$ write $s = it(1 + w)$ with $w = -i\sigma/t$, so
+$\lvert w\rvert \le m/t \le \frac12$. Then $1 + w$ has positive real part, so its argument lies in $(-\frac{\pi}{2}, \frac{\pi}{2})$, and adding the
+argument $\frac{\pi}{2}$ of $it$ gives a number in $(0, \pi)$. Hence
+$\operatorname{Log}s = \log t + \frac{i\pi}{2} + \operatorname{Log}(1 + w)$.
+
+Next, integrating the derivative $1/(1 + z)$ of $\operatorname{Log}(1 + z)$ along $[0, w]$ (<Ref id="01RC" number />, <Ref id="01RK" number />),
+$$
+\operatorname{Log}(1 + w) - w = \int_0^1\Bigl(\frac{w}{1 + uw} - w\Bigr)du = -\int_0^1\frac{uw^2}{1 + uw}\,du ,
+$$
+and $\lvert 1 + uw\rvert \ge \frac12$, so $\lvert\operatorname{Log}(1 + w) - w\rvert \le \lvert w\rvert^2$. Therefore
+$$
+\begin{aligned}
+\bigl(s - \tfrac12\bigr)\operatorname{Log}(1 + w) &= \bigl(it + \sigma - \tfrac12\bigr)\Bigl(-\frac{i\sigma}{t}\Bigr) + \bigl(s - \tfrac12\bigr)\bigl(\operatorname{Log}(1 + w) - w\bigr) \\
+&= \sigma + E(s) ,
+\end{aligned}
+$$
+where
+$$
+\lvert E(s)\rvert \le \frac{(m + \frac12)m}{t} + \bigl(t + m + \tfrac12\bigr)\frac{m^2}{t^2} \le \frac{K}{t}
+$$
+for a constant $K$ depending only on $m$. Subtracting $s = \sigma + it$ gives the formula. The real part of
+$(\sigma - \frac12 + it)(\log t + \frac{i\pi}{2}) - it$ is $(\sigma - \frac12)\log t - \frac{\pi t}{2}$.
+</Proof>
+
+<Theorem id="0802" name="Stirling's formula" notation="$\log\Gamma(s)$">
+There is exactly one holomorphic function on $\mathbb{C}^-$, written $\log\Gamma$, that is real on $(0, \infty)$ and satisfies
+$e^{\log\Gamma(s)} = \Gamma(s)$. For all $s \in \mathbb{C}^-$,
+$$
+\begin{gathered}
+\log\Gamma(s) = \bigl(s - \tfrac12\bigr)\operatorname{Log}s - s + \tfrac12\log 2\pi + R(s) , \\
+R(s) = \int_0^\infty\frac{h(x)}{(s + x)^2}\,dx .
+\end{gathered}
+$$
+For $0 \lt \delta \le \pi$ and every $s \ne 0$ with $\lvert\operatorname{Arg}s\rvert \le \pi - \delta$,
+$$
+\lvert R(s)\rvert \le \frac{1}{8\sin^2(\delta/2)}\cdot\frac{1}{\lvert s\rvert} .
+$$
+</Theorem>
+
+In particular $\lvert R(s)\rvert \le \frac{1}{8s}$ for real $s \gt 0$ and $\lvert R(s)\rvert \le \frac{1}{4\lvert s\rvert}$ for $\operatorname{Re}s \ge 0$, $s \ne 0$.
+Some restriction on the argument is unavoidable. The function $\Gamma$ has poles at the negative integers, so $\log\Gamma(s)$ cannot stay
+close to $(s - \frac12)\operatorname{Log}s - s$ near the negative real axis. As $\delta \to 0$ the bound becomes useless, as it must.
+
+The function $\log\Gamma(s)$ is in general not $\operatorname{Log}(\Gamma(s))$. Its imaginary part is not confined to $(-\pi, \pi]$: it
+grows like $t\log t$ on vertical lines.
+
+<Proof>
+We first prove the formula for real $s \gt 0$ with an unknown constant, then extend it to $\mathbb{C}^-$, and finally find the constant on the line $\sigma = \frac12$, where the reflection formula gives $\lvert\Gamma\rvert$ exactly.
+
+**Step 1: real $s \gt 0$.** By Gauss's formula and continuity of the real logarithm,
+$$
+\log\Gamma(s) = \lim_{n \to \infty}\Bigl(s\log n + \sum_{k=1}^n\log k - \sum_{k=0}^n\log(s + k)\Bigr) .
+$$
+Apply the trapezoidal rule to $f(x) = \log(s + x)$ on $[0, n]$, with $f''(x) = -(s + x)^{-2}$ and with $(s + x)\log(s + x) - (s + x)$ as a primitive of $f$:
+$$
+\begin{aligned}
+\sum_{k=0}^n\log(s + k) &= \bigl(s + n + \tfrac12\bigr)\log(s + n) - n - \bigl(s - \tfrac12\bigr)\log s \\
+&\qquad - \int_0^n\frac{h(x)}{(s + x)^2}\,dx .
+\end{aligned}
+$$
+Taking $s = 1$ and $n - 1$ in place of $n$ (for $n \ge 2$),
+$$
+\sum_{k=1}^n\log k = \bigl(n + \tfrac12\bigr)\log n - n + 1 - \int_0^{n-1}\frac{h(x)}{(1 + x)^2}\,dx .
+$$
+The bracket in the limit is therefore
+$$
+\begin{aligned}
+&\bigl(s - \tfrac12\bigr)\log s - \bigl(s + n + \tfrac12\bigr)\log\Bigl(1 + \frac sn\Bigr) + 1 \\
+&\qquad - \int_0^{n-1}\frac{h(x)}{(1 + x)^2}\,dx + \int_0^n\frac{h(x)}{(s + x)^2}\,dx .
+\end{aligned}
+$$
+Since $n\log(1 + s/n) \to s$ (the derivative of $\log(1 + sx)$ at $x = 0$) and $\log(1 + s/n) \to 0$, the second term tends to $-s$. The integrals converge because $h$ is bounded. So
+$$
+\log\Gamma(s) = \bigl(s - \tfrac12\bigr)\log s - s + C + R(s), \qquad C = 1 - \int_0^\infty\frac{h(x)}{(1 + x)^2}\,dx . \tag{1}
+$$
+
+**Step 2: the bound for $R$.** Let $s = re^{i\theta}$ with $r \gt 0$ and $\lvert\theta\rvert \le \pi - \delta$, and let $x \ge 0$. Because
+$\cos\theta = \cos^2\frac\theta2 - \sin^2\frac\theta2$,
+$$
+\begin{aligned}
+\lvert s + x\rvert^2 &= r^2 + x^2 + 2rx\cos\theta = (r + x)^2\cos^2\tfrac\theta2 + (r - x)^2\sin^2\tfrac\theta2 \\
+&\ge (r + x)^2\sin^2\tfrac\delta2 ,
+\end{aligned} \tag{2}
+$$
+where the last step uses $\cos\frac{\lvert\theta\rvert}{2} \ge \cos(\frac\pi2 - \frac\delta2) = \sin\frac\delta2$. Hence the integral defining $R(s)$ converges absolutely, and
+$$
+\lvert R(s)\rvert \le \frac{1}{8\sin^2(\delta/2)}\int_0^\infty\frac{dx}{(r + x)^2} = \frac{1}{8\sin^2(\delta/2)}\cdot\frac1r .
+$$
+
+**Step 3: extension to $\mathbb{C}^-$.** Every $s_0 \in \mathbb{C}^-$ has a neighbourhood on which $\lvert s\rvert \ge r_0$ and
+$\lvert\operatorname{Arg}s\rvert \le \pi - \delta$ for some $r_0, \delta \gt 0$. There the integrand of $R$ is at most
+$\frac{1}{8\sin^2(\delta/2)}(r_0 + x)^{-2}$ by (2), an integrable function of $x$, and for fixed $x$ it is holomorphic in $s$. So $R$ is holomorphic on
+$\mathbb{C}^-$ (<Ref id="06K7" number />), and so is
+$$
+L(s) = \bigl(s - \tfrac12\bigr)\operatorname{Log}s - s + C + R(s) .
+$$
+By (1), $e^{L(s)} = \Gamma(s)$ for $s \in (0, \infty)$. Both sides are holomorphic on the connected set $\mathbb{C}^-$, so they agree on all of it by the identity theorem (<Ref id="01RZ" number />). So $\log\Gamma = L$ has the required properties. It is the only such function. Indeed, the difference of two of them is a
+continuous function on the connected set $\mathbb{C}^-$ with values in $2\pi i\mathbb{Z}$, so it is constant. It is also real on $(0, \infty)$, so the constant is $0$.
+
+**Step 4: the constant.** The function $\overline{\Gamma(\bar s)}$ is holomorphic where $\Gamma$ is, and agrees with $\Gamma$ on $(0, \infty)$, so
+$\Gamma(\bar s) = \overline{\Gamma(s)}$ wherever $\Gamma$ is defined. For $s = \frac12 + it$ we have $1 - s = \bar s$, and the reflection formula (<Ref id="01TB" number />, part 4) gives
+$$
+\lvert\Gamma(\tfrac12 + it)\rvert^2 = \Gamma(s)\Gamma(1 - s) = \frac{\pi}{\sin(\frac{\pi}{2} + \pi it)} = \frac{\pi}{\cos(\pi it)} = \frac{\pi}{\cosh\pi t} . \tag{3}
+$$
+As $t \to \infty$, $\cosh\pi t = \frac12e^{\pi t}(1 + e^{-2\pi t})$, so
+$$
+\log\lvert\Gamma(\tfrac12 + it)\rvert = \tfrac12\log 2\pi - \tfrac{\pi t}{2} + o(1) .
+$$
+On the other hand, $\log\lvert\Gamma(s)\rvert = \operatorname{Re}L(s)$, and by the previous lemma with $\sigma = \frac12$, together with $R(s) \to 0$, this is $-\frac{\pi t}{2} + C + o(1)$. Comparing, $C = \frac12\log 2\pi$.
+</Proof>
+
+For $s = n$ this is the formula for factorials that usually carries Stirling's name.
+
+<Theorem id="0803" name="Stirling's formula for factorials" label="Corollary">
+For every integer $n \ge 1$,
+$$
+\sqrt{2\pi n}\,\Bigl(\frac ne\Bigr)^n \le n! \le \sqrt{2\pi n}\,\Bigl(\frac ne\Bigr)^ne^{1/(8n)} .
+$$
+In particular $n! \sim \sqrt{2\pi n}\,(n/e)^n$ as $n \to \infty$.
+</Theorem>
+
+<Proof>
+We have $n! = n\Gamma(n) = e^{\log n + \log\Gamma(n)}$, and by the theorem
+$\log n + \log\Gamma(n) = (n + \frac12)\log n - n + \frac12\log 2\pi + R(n)$. Here $0 \le R(n) \le \frac{1}{8n}$, since $h \ge 0$ and by the bound with $\delta = \pi$.
+</Proof>
+
+## The Gamma function on vertical lines
+
+<Theorem id="0804" name="Decay of the Gamma function on vertical lines" label="Corollary">
+Let $a \lt b$ be real and $t_0 \gt 0$. There is a constant $K$ such that for $a \le \sigma \le b$ and $\lvert t\rvert \ge t_0$,
+$$
+\lvert\Gamma(\sigma + it)\rvert = \sqrt{2\pi}\,\lvert t\rvert^{\sigma - 1/2}e^{-\pi\lvert t\rvert/2}\,e^{E(\sigma, t)} , \qquad \lvert E(\sigma, t)\rvert \le \frac{K}{\lvert t\rvert} .
+$$
+So $\lvert\Gamma(\sigma + it)\rvert = \sqrt{2\pi}\,\lvert t\rvert^{\sigma - 1/2}e^{-\pi\lvert t\rvert/2}\bigl(1 + O(1/\lvert t\rvert)\bigr)$ uniformly in this region. In particular the quotient of
+$\lvert\Gamma(\sigma + it)\rvert$ by $\lvert t\rvert^{\sigma - 1/2}e^{-\pi\lvert t\rvert/2}$ lies between two positive constants.
+</Theorem>
+
+<Proof>
+Since $\Gamma(\bar s) = \overline{\Gamma(s)}$, it is enough to treat $t \ge t_0$. Take real parts in Stirling's formula. By the lemma on the main term, there are $K_1$ and $T \ge 1$ such that for $t \ge T$ and $a \le \sigma \le b$
+$$
+\begin{gathered}
+\log\lvert\Gamma(s)\rvert = \bigl(\sigma - \tfrac12\bigr)\log t - \frac{\pi t}{2} + \tfrac12\log 2\pi + E(\sigma, t), \\
+\lvert E(\sigma, t)\rvert \le \frac{K_1}{t} + \lvert R(s)\rvert .
+\end{gathered}
+$$
+The proof of the lemma has $T \ge 2\max(\lvert a\rvert, \lvert b\rvert)$, so $\operatorname{Re}s \ge -t/2$, and $\lvert\operatorname{Arg}s\rvert \le \frac{3\pi}{4}$. The bound for $R$ with $\delta = \frac\pi4$ then gives $\lvert R(s)\rvert \le K_2/t$. This proves the claim for $t \ge T$. If $t_0 \lt T$, the function $E(\sigma, t)$, defined by the displayed equation in the statement, is continuous on the compact rectangle $a \le \sigma \le b$, $t_0 \le t \le T$, because $\Gamma$ has neither poles nor zeros there (<Ref id="01TB" number />). So it is bounded there by some $K_3$, and $K_3 \le K_3T/t$.
+
+Finally $\lvert E\rvert \le K/t_0$ throughout, and $\lvert e^u - 1\rvert \le \lvert u\rvert e^{\lvert u\rvert}$ turns $e^E$ into $1 + O(1/\lvert t\rvert)$ and bounds it above and below.
+</Proof>
+
+On the line $\sigma = \frac12$ we can compare with the exact value (3):
+$\sqrt{\pi/\cosh\pi t} = \sqrt{2\pi}\,e^{-\pi t/2}(1 + e^{-2\pi t})^{-1/2}$, which has the predicted size, with a relative error far smaller than $1/t$.
+
+The exponential $e^{-\pi\lvert t\rvert/2}$ does not depend on $\sigma$. The real part of $s$ enters only through the power
+$\lvert t\rvert^{\sigma - 1/2}$. Hence in a quotient of two Gamma functions with the same imaginary part the exponentials cancel and a power of
+$\lvert t\rvert$ remains. This observation will give the growth of the zeta function to the left of the critical strip.
+
+## The duplication formula
+
+Functional equations are written with Gamma factors in more than one way. The translation between them is an identity of
+Legendre, which also follows from Gauss's formula. The products for $\Gamma(s)$ and $\Gamma(s + \frac12)$ have the denominators
+$s(s + 1)(s + 2)\cdots$ and $(s + \frac12)(s + \frac32)\cdots$. After doubling, their factors are $2s, 2s + 2, \dots$ and
+$2s + 1, 2s + 3, \dots$, and together these are the factors in the product for $\Gamma(2s)$.
+
+<Theorem id="0805" name="Duplication formula">
+For every $s \in \mathbb{C}$ with $2s \notin \lbrace 0, -1, -2, \dots\rbrace$,
+$$
+\Gamma(s)\,\Gamma\bigl(s + \tfrac12\bigr) = 2^{1 - 2s}\sqrt\pi\,\Gamma(2s) .
+$$
+With $\Gamma_\mathbb{R}(s) = \pi^{-s/2}\Gamma(s/2)$ and $\Gamma_\mathbb{C}(s) = 2(2\pi)^{-s}\Gamma(s)$ this says
+$\Gamma_\mathbb{R}(s)\,\Gamma_\mathbb{R}(s + 1) = \Gamma_\mathbb{C}(s)$ for $s \notin \lbrace 0, -1, -2, \dots\rbrace$.
+</Theorem>
+
+<Proof>
+First let $s \gt 0$ be real, and write $G_n(s) = n!\,n^s/\bigl(s(s + 1)\cdots(s + n)\bigr)$, so that $G_n(s) \to \Gamma(s)$. The product
+of the denominators of $G_n(s)$ and $G_n(s + \frac12)$ is
+$$
+\begin{aligned}
+\prod_{k=0}^n(s + k)\bigl(s + k + \tfrac12\bigr) &= 2^{-2n-2}\prod_{k=0}^n(2s + 2k)(2s + 2k + 1) \\
+&= 2^{-2n-2}\prod_{j=0}^{2n+1}(2s + j) .
+\end{aligned}
+$$
+The last product is the denominator of $G_{2n+1}(2s)$. Hence
+$$
+\begin{gathered}
+\frac{G_n(s)\,G_n(s + \frac12)}{G_{2n+1}(2s)} = \frac{(n!)^2\,n^{2s + 1/2}\,2^{2n+2}}{(2n + 1)!\,(2n + 1)^{2s}} = c_n\Bigl(\frac{n}{2n + 1}\Bigr)^{2s}, \\
+c_n = \frac{(n!)^2\,n^{1/2}\,2^{2n+2}}{(2n + 1)!} ,
+\end{gathered}
+$$
+where $c_n$ does not depend on $s$. As $n \to \infty$ the left side tends to $\Gamma(s)\Gamma(s + \frac12)/\Gamma(2s)$ and $(n/(2n + 1))^{2s} \to 2^{-2s}$. So $c_n$ has a limit $c$, and
+$\Gamma(s)\Gamma(s + \frac12) = c\,2^{-2s}\,\Gamma(2s)$ for all real $s \gt 0$. Put $s = \frac12$: the left side is $\Gamma(\frac12)$, and the right side is $c/2$. By (3) with $t = 0$, $\Gamma(\frac12)^2 = \pi$, and $\Gamma(\frac12) \gt 0$, so $c = 2\sqrt\pi$.
+
+The set of $s$ with $2s \notin \lbrace 0, -1, \dots\rbrace$ is the plane without a discrete set of real points; it is connected, and both sides are holomorphic on it, since $s$ or $s + \frac12$ is a nonpositive integer only when $2s$ is. They agree on $(0, \infty)$, so they agree everywhere (<Ref id="01RZ" number />).
+
+For the last statement, apply the formula at $s/2$:
+$$
+\begin{aligned}
+\Gamma_\mathbb{R}(s)\Gamma_\mathbb{R}(s + 1) &= \pi^{-s - 1/2}\,\Gamma\Bigl(\frac s2\Bigr)\Gamma\Bigl(\frac{s + 1}{2}\Bigr) = \pi^{-s - 1/2}\cdot2^{1 - s}\sqrt\pi\,\Gamma(s) \\
+&= 2(2\pi)^{-s}\Gamma(s) .
+\end{aligned}
+$$
+</Proof>
+
+## The Phragmén-Lindelöf principle
+
+Let $f$ be holomorphic in a strip and bounded on its two edges. The maximum modulus principle applies to the rectangle $\lvert t\rvert \le T$ inside the strip, but the bound it gives involves the unknown size of $f$ on the two horizontal sides. The remedy is to multiply $f$ by an auxiliary function that has modulus at most $1$ and decays so fast that the product is small on the horizontal sides when $T$ is large. This bounds the product. To get back to $f$ itself, we take a family of such auxiliary functions, depending on a parameter $\eta \gt 0$, that tend to $1$ at each fixed point as $\eta \to 0$.
+
+The opening example suggests which functions to take. Rescale the cosine so that it belongs to a strip slightly wider than ours. Then on our strip, edges included, its exponential grows like the exponential of an exponential, and the inverse of this function decays at the same rate.
+
+<Theorem id="0806" name="Phragmén-Lindelöf principle" long="Phragmén-Lindelöf principle for a strip">
+Let $a \lt b$ and $M \ge 0$, and let $A, B \ge 0$ and $c$ be real numbers with
+$$
+c \lt \frac{\pi}{b - a} .
+$$
+
+1. Let $f$ be continuous on the strip $a \le \sigma \le b$ and holomorphic in its interior, with $\lvert f(\sigma + it)\rvert \le A\exp(Be^{c\lvert t\rvert})$ there. If $\lvert f\rvert \le M$ on both lines $\sigma = a$ and $\sigma = b$, then $\lvert f\rvert \le M$ on the whole strip.
+2. Let $t_0 \in \mathbb{R}$, and let $f$ be continuous on the half-strip $a \le \sigma \le b$, $t \ge t_0$, and holomorphic in its interior, with the same growth condition there. If $\lvert f\rvert \le M$ on the three sides of the half-strip, then $\lvert f\rvert \le M$ on the whole half-strip.
+</Theorem>
+
+<Proof>
+Replacing $f(s)$ by $f(s + \frac{a + b}{2})$ we may assume that the strip is $-r \le \sigma \le r$ with $r = \frac{b - a}{2}$. Then $c \lt \frac{\pi}{2r}$. Choose $d$ with $\max(c, 0) \lt d \lt \frac{\pi}{2r}$. For $\lvert\sigma\rvert \le r$ we have $\lvert d\sigma\rvert \le dr \lt \frac\pi2$, so
+$$
+\operatorname{Re}\cos(ds) = \cos(d\sigma)\cosh(dt) \ge \kappa\cosh(dt), \qquad \kappa = \cos(dr) \gt 0 .
+$$
+For $\eta \gt 0$ put $f_\eta(s) = f(s)e^{-\eta\cos(ds)}$. It is continuous on the region and holomorphic inside, and $\lvert f_\eta\rvert \le \lvert f\rvert$ everywhere. Moreover, since $\cosh(dt) \ge \frac12e^{d\lvert t\rvert}$,
+$$
+\lvert f_\eta(\sigma + it)\rvert \le A\exp\bigl(Be^{c\lvert t\rvert} - \tfrac12\eta\kappa e^{d\lvert t\rvert}\bigr) \longrightarrow 0 \qquad (\lvert t\rvert \to \infty) ,
+$$
+uniformly in $\sigma$, because $d \gt c$ and $d \gt 0$. This is the only place where the growth condition is used.
+
+Let $M' \gt M$. Take a point $s$ of the strip in part 1, and choose $T \gt \lvert\operatorname{Im}s\rvert$ so large that $\lvert f_\eta\rvert \le M'$ on the horizontal segments $t = \pm T$ of the strip. On the vertical sides of the rectangle $\lvert\sigma\rvert \le r$, $\lvert t\rvert \le T$ we have $\lvert f_\eta\rvert \le \lvert f\rvert \le M$. So $\lvert f_\eta\rvert \le M'$ on the boundary of a bounded region, and the maximum modulus principle (<Ref id="01S3" number />, part 2) gives $\lvert f_\eta(s)\rvert \le M'$. In part 2 use the rectangle $t_0 \le t \le T$ instead; its lower side is part of the boundary of the half-strip, where $\lvert f_\eta\rvert \le \lvert f\rvert \le M$.
+
+Thus $\lvert f(s)\rvert\,e^{-\eta\operatorname{Re}\cos(ds)} \le M'$ for every $\eta \gt 0$ and every $M' \gt M$. With $s$ fixed, let $\eta \to 0$ and then $M' \to M$ to get $\lvert f(s)\rvert \le M$.
+</Proof>
+
+The theorem becomes false if $c = \pi/(b - a)$ is allowed. In the opening example the strip has width $\pi$, so $\pi/(b - a) = 1$. There $\lvert e^{\cos s}\rvert \le e^{\cosh t} \le e^{e^{\lvert t\rvert}}$, so the growth condition holds with $c = 1$, but the conclusion fails. For a strip $\lvert\sigma\rvert \le \frac{b - a}{2}$ of any other width, $\exp\bigl(\cos\frac{\pi s}{b - a}\bigr)$ is an example of the same kind.
+
+In practice the growth condition is checked in the following much stronger form.
+
+<Definition id="0807" name="Finite order in a strip">
+Let $f$ be a function on the strip $a \le \sigma \le b$, or on the part $t \ge t_0$ or $\lvert t\rvert \ge t_0$ of it. We say that $f$ has *finite order* there if there are real numbers $A, B \ge 0$ and $T \ge 1$ such that
+$$
+\lvert f(\sigma + it)\rvert \le A\exp(\lvert t\rvert^B)
+$$
+for all $\sigma + it$ in the region with $\lvert t\rvert \ge T$.
+</Definition>
+
+If $f$ is also continuous on the closed region, it is bounded on the compact part $\lvert t\rvert \le T$. For every $c \gt 0$ the function $\lvert t\rvert^Be^{-c\lvert t\rvert}$ is bounded, so $\lvert t\rvert^B \le B'e^{c\lvert t\rvert}$ for some $B'$. Hence *a continuous function of finite order satisfies the growth condition of the theorem for every $c \gt 0$*, whatever the width of the strip. Bounded functions, $e^{\alpha s}$, polynomials, and, by <Ref id="0804" number />, $\Gamma(s)$ and $1/\Gamma(s)$ for $\lvert t\rvert \ge t_0$ all have finite order in every vertical strip, and so do sums and products of functions of finite order.
+
+## Interpolating between the edges
+
+Usually the bounds on the two edges are different, and then we want a bound inside that passes gradually from one to the other. The method is to divide $f$ by a function without zeros that has the expected size.
+
+<Theorem id="0808" name="Hadamard's three lines theorem">
+Let $f$ be continuous on the strip $a \le \sigma \le b$, holomorphic in the interior, and bounded; or, more generally, let $f$ satisfy the growth condition of <Ref id="0806" number />. Put $M(\sigma) = \sup_{t \in \mathbb{R}}\lvert f(\sigma + it)\rvert$, and suppose that $M(a)$ and $M(b)$ are finite. Then for $0 \le \theta \le 1$,
+$$
+M\bigl((1 - \theta)a + \theta b\bigr) \le M(a)^{1 - \theta}\,M(b)^\theta ,
+$$
+with the convention $0^0 = 1$.
+</Theorem>
+
+<Proof>
+For $\theta = 0$ and $\theta = 1$ there is nothing to prove. Let $\eta \gt 0$, $m_a = M(a) + \eta$ and $m_b = M(b) + \eta$; these are positive. With $\vartheta(s) = \frac{s - a}{b - a}$ put
+$$
+g(s) = f(s)\,m_a^{\vartheta(s) - 1}\,m_b^{-\vartheta(s)} ,
+$$
+where $m^z = e^{z\log m}$. The modulus of $m_a^{\vartheta(s) - 1}m_b^{-\vartheta(s)}$ depends only on $\sigma$, because $\operatorname{Re}\vartheta(s) = \frac{\sigma - a}{b - a}$. It is bounded on the strip, so $g$ satisfies the same growth condition as $f$. On $\sigma = a$ it equals $m_a^{-1}$, and on $\sigma = b$ it equals $m_b^{-1}$. So $\lvert g\rvert \le 1$ on both edges, and $\lvert g\rvert \le 1$ on the strip by <Ref id="0806" number />. On the line $\sigma = (1 - \theta)a + \theta b$ this says $\lvert f\rvert \le m_a^{1 - \theta}m_b^\theta$. Let $\eta \to 0$.
+</Proof>
+
+We may apply the inequality to the strip between any two lines $\sigma = \sigma_1$ and $\sigma = \sigma_2$ with $a \le \sigma_1 \lt \sigma_2 \le b$. If $f$ is not identically zero, it therefore says that $\log M(\sigma)$ is a convex function of $\sigma$. The next theorem is the version for functions that grow or decay like powers of $\lvert t\rvert$ on the edges. There it is the exponent of $\lvert t\rvert$ that is interpolated linearly.
+
+<Theorem id="0809" name="Convexity in a strip" long="Convexity theorem for functions of finite order in a strip">
+Let $a \lt b$, let $\alpha, \beta \in \mathbb{R}$, and let $\ell$ be the affine function with $\ell(a) = \alpha$ and $\ell(b) = \beta$, that is,
+$$
+\ell(\sigma) = \alpha + (\beta - \alpha)\frac{\sigma - a}{b - a} .
+$$
+
+1. Let $t_0 \ge 0$, and let $f$ be continuous on the half-strip $a \le \sigma \le b$, $t \ge t_0$, holomorphic in its interior, and of finite order. If $f(a + it) = O((1 + t)^\alpha)$ and $f(b + it) = O((1 + t)^\beta)$ for $t \ge t_0$, then there is a constant $C'$ with
+   $$
+   \lvert f(\sigma + it)\rvert \le C'(1 + t)^{\ell(\sigma)} \qquad (a \le \sigma \le b,\ t \ge t_0) .
+   $$
+2. Let $f$ be continuous on the strip $a \le \sigma \le b$, holomorphic in its interior, and of finite order. If $\lvert f(a + it)\rvert \le C(1 + \lvert t\rvert)^\alpha$ and $\lvert f(b + it)\rvert \le C(1 + \lvert t\rvert)^\beta$ for all real $t$, then $\lvert f(\sigma + it)\rvert \le C'(1 + \lvert t\rvert)^{\ell(\sigma)}$ on the whole strip, for some constant $C'$.
+</Theorem>
+
+There is no restriction on the signs of $\alpha$ and $\beta$. If $f$ decays like $\lvert t\rvert^{-N}$ on both edges, it decays like $\lvert t\rvert^{-N}$ inside.
+
+<Proof>
+The comparison function should be $t^{\ell(\sigma)}$, but it has to be holomorphic and without zeros. So we use $u^{\ell(s)}$, where $u$ is an affine function of $s$ close to $t$.
+
+**Part 1.** For $s$ in the half-strip put
+$$
+u(s) = 1 - i(s - a) = 1 + t - i(\sigma - a), \qquad \varphi(s) = \exp\bigl(\ell(s)\operatorname{Log}u(s)\bigr) ,
+$$
+where $\ell(s) = \alpha + (\beta - \alpha)\frac{s - a}{b - a}$. Since $\operatorname{Re}u = 1 + t \ge 1$, the function $\varphi$ is defined and holomorphic on a neighbourhood of the half-strip, and it has no zeros. We compute its size:
+$$
+\log\lvert\varphi(s)\rvert = \operatorname{Re}\ell(s)\,\log\lvert u\rvert - \operatorname{Im}\ell(s)\,\operatorname{Arg}u .
+$$
+Here $\operatorname{Re}\ell(s) = \ell(\sigma)$, whose modulus is at most $\mu = \max(\lvert\alpha\rvert, \lvert\beta\rvert)$, and $1 + t \le \lvert u\rvert \le (1 + t)(1 + b - a)$. So the first term differs from $\ell(\sigma)\log(1 + t)$ by at most $\mu\log(1 + b - a)$. For the second term, $\operatorname{Im}\ell(s) = \frac{(\beta - \alpha)t}{b - a}$, and
+$$
+\lvert\operatorname{Arg}u\rvert \le \lvert\tan\operatorname{Arg}u\rvert = \frac{\sigma - a}{1 + t} \le \frac{b - a}{1 + t} ,
+$$
+so it is at most $\lvert\beta - \alpha\rvert$ in modulus. With $K = (1 + b - a)^\mu e^{\lvert\beta - \alpha\rvert}$ we have shown
+$$
+K^{-1}(1 + t)^{\ell(\sigma)} \le \lvert\varphi(\sigma + it)\rvert \le K(1 + t)^{\ell(\sigma)} . \tag{4}
+$$
+
+Consider $g = f/\varphi$. By (4), $\lvert g\rvert \le K(1 + t)^\mu\lvert f\rvert$, so $g$ is of finite order, and it is continuous on the half-strip and holomorphic inside. On the edges $\sigma = a$ and $\sigma = b$ it is bounded, by (4) and the hypotheses; on the segment $t = t_0$ it is bounded by continuity. The Phragmén-Lindelöf principle (<Ref id="0806" number />, part 2) shows that $\lvert g\rvert \le M$ on the half-strip for some $M$. So $\lvert f\rvert \le M\lvert\varphi\rvert \le MK(1 + t)^{\ell(\sigma)}$.
+
+**Part 2.** Apply part 1 with $t_0 = 0$ to $f(s)$ and to $\overline{f(\bar s)}$. The second function is continuous on the strip and holomorphic inside, and its values on the upper half-strip are the conjugates of those of $f$ on the lower half-strip.
+</Proof>
+
+## Growth of the zeta function
+
+The function $\xi(s) = \pi^{-s/2}\Gamma(s/2)\zeta(s)$ satisfies $\xi(s) = \xi(1 - s)$, and $\xi(s) + \frac1s + \frac{1}{1 - s}$ extends to an entire function that is bounded in every vertical strip of finite width (<Ref id="07YH" number />). In particular $\zeta(s) = \pi^{s/2}\,\xi(s)/\Gamma(s/2)$ is holomorphic for $t \ne 0$ and has finite order in $a \le \sigma \le b$, $\lvert t\rvert \ge 1$, for all $a \lt b$: the function $\xi$ is bounded there, and $1/\Gamma(s/2)$ is bounded by a power of $\lvert t\rvert$ times $e^{\pi\lvert t\rvert/4}$, by <Ref id="0804" number />.
+
+<Theorem id="080A" name="The zeta function across the functional equation" label="Lemma">
+Let $a \lt b$. For $a \le \sigma \le b$ and $\lvert t\rvert \ge 1$,
+$$
+\lvert\zeta(\sigma + it)\rvert = \Bigl(\frac{\lvert t\rvert}{2\pi}\Bigr)^{\frac12 - \sigma}\,\lvert\zeta(1 - \sigma - it)\rvert\,\bigl(1 + O(1/\lvert t\rvert)\bigr) ,
+$$
+where the constant in $O$ depends only on $a$ and $b$.
+</Theorem>
+
+<Proof>
+The functional equation (<Ref id="07YH" number />) reads $\zeta(s) = \pi^{s - 1/2}\,\dfrac{\Gamma((1 - s)/2)}{\Gamma(s/2)}\,\zeta(1 - s)$. The imaginary parts of $\frac{1 - s}{2}$ and $\frac s2$ are $\mp\frac t2$, so by <Ref id="0804" number />, applied with $\lvert t\rvert/2 \ge \frac12$ in place of $\lvert t\rvert$, the exponentials cancel and
+$$
+\biggl\lvert\frac{\Gamma((1 - s)/2)}{\Gamma(s/2)}\biggr\rvert = \Bigl(\frac{\lvert t\rvert}{2}\Bigr)^{\frac{1 - \sigma}{2} - \frac12 - \frac\sigma2 + \frac12}e^{O(1/\lvert t\rvert)} = \Bigl(\frac{\lvert t\rvert}{2}\Bigr)^{\frac12 - \sigma}\bigl(1 + O(1/\lvert t\rvert)\bigr) .
+$$
+Multiply by $\lvert\pi^{s - 1/2}\rvert = \pi^{\sigma - 1/2}$.
+</Proof>
+
+So for a fixed $\sigma \lt 0$ the zeta function grows along the line exactly like $\lvert t\rvert^{1/2 - \sigma}$. Indeed $\lvert\zeta(1 - \sigma - it)\rvert$ lies between two positive constants there: for $x \gt 1$ the Euler product (<Ref id="03T9" number />, part 2) gives
+$\zeta(2x)/\zeta(x) = \prod_p(1 + p^{-x})^{-1} \le \lvert\zeta(x + it)\rvert \le \zeta(x)$. The convexity theorem now bridges the critical strip.
+
+<Theorem id="080B" name="Convexity bound for the zeta function">
+For every $\varepsilon \gt 0$ there is a constant $C_\varepsilon$ such that
+$$
+\lvert\zeta(\sigma + it)\rvert \le C_\varepsilon\,\lvert t\rvert^{\frac{1 - \sigma}{2} + \varepsilon} \qquad (0 \le \sigma \le 1,\ \lvert t\rvert \ge 1) .
+$$
+In particular $\zeta(\frac12 + it) = O_\varepsilon(\lvert t\rvert^{1/4 + \varepsilon})$.
+</Theorem>
+
+<Proof>
+Since $\zeta(\bar s) = \overline{\zeta(s)}$ we may take $t \ge 1$. We may assume $\varepsilon \le 1$, since for $\lvert t\rvert \ge 1$ the bound is weaker for larger $\varepsilon$. Use the half-strip $-\varepsilon \le \sigma \le 1 + \varepsilon$, $t \ge 1$, slightly wider than the critical strip so that the edges lie where the series for $\zeta(s)$ or for $\zeta(1 - s)$ converges absolutely.
+
+On the right edge $\lvert\zeta(1 + \varepsilon + it)\rvert \le \zeta(1 + \varepsilon)$, so the exponent there is $\beta = 0$. On the left edge <Ref id="080A" number /> gives $\zeta(-\varepsilon + it) = O(t^{1/2 + \varepsilon})$, because $\lvert\zeta(1 + \varepsilon - it)\rvert \le \zeta(1 + \varepsilon)$; so $\alpha = \frac12 + \varepsilon$. We saw above that $\zeta$ is of finite order on the half-strip. By <Ref id="0809" number />, part 1, $\zeta(\sigma + it) = O((1 + t)^{\ell(\sigma)})$ with
+$$
+\ell(\sigma) = \Bigl(\frac12 + \varepsilon\Bigr)\frac{1 + \varepsilon - \sigma}{1 + 2\varepsilon} = \frac{1 - \sigma}{2} + \frac\varepsilon2 .
+$$
+For $0 \le \sigma \le 1$ and $t \ge 1$ this is at most a constant times $t^{(1 - \sigma)/2 + \varepsilon}$, since $1 + t \le 2t$.
+</Proof>
+
+<Diagram name="07J8-convexity-exponent" alt="Graph of an exponent of the absolute value of t against sigma. For sigma less than 0 it is the line one half minus sigma, falling to the point (0, 1/2). For sigma greater than 1 it is 0. Between them a thick segment joins (0, 1/2) to (1, 0), labelled (1 - sigma)/2, passing through (1/2, 1/4), which is marked. A dashed line continues the left-hand line from (0, 1/2) down to (1/2, 0) and then follows the axis to (1, 0).">
+The exponents of $\lvert t\rvert$ in our bounds for $\zeta(\sigma + it)$, up to $\varepsilon$. The two outer pieces are forced by the
+series and the functional equation; the convexity bound joins their end points by a chord. The dashed line continues the outer pieces until they meet, at $\sigma = \frac12$.
+</Diagram>
+
+<Aside kind="note">
+The convexity bound uses nothing about $\zeta$ beyond its finite order and its size on two lines, and it is not the best possible. Exponents smaller than $\frac14$ on the line $\sigma = \frac12$ are known. The *Lindelöf hypothesis* is the conjecture that $\zeta(\frac12 + it) = O_\varepsilon(\lvert t\rvert^\varepsilon)$ for every $\varepsilon \gt 0$. If it holds, the convexity theorem, applied on each side of the line $\sigma = \frac12$, gives the exponents on the dashed line in the figure. For moving contours the convexity bound is enough.
+</Aside>
+
+## Completed Dirichlet series
+
+For the applications ahead we need the corresponding statement for a completed $L$-function: a product $\Lambda(s)$ of exponentials, Gamma functions and a Dirichlet series. On the edges the exponential decay of the Gamma function outweighs any power of $\lvert t\rvert$. So the conclusion is simpler than for $\zeta$ itself: $\Lambda$ decays faster than every power of $\lvert t\rvert$, uniformly in the strip.
+
+By a *Gamma factor* we mean a function
+$$
+\gamma(s) = Q^s\prod_{j=1}^m\Gamma(\lambda_js + \mu_j), \qquad Q \gt 0,\ m \ge 1,\ \lambda_j \gt 0,\ \mu_j \in \mathbb{C} .
+$$
+The functions $\Gamma_\mathbb{R}$ and $\Gamma_\mathbb{C}$ above are, up to constants, Gamma factors.
+
+<Theorem id="080C" name="Decay of completed Dirichlet series" long="Rapid decay of completed Dirichlet series in vertical strips">
+Let $\Lambda$ be a meromorphic function on $\mathbb{C}$ such that for every vertical strip $\sigma_1 \le \sigma \le \sigma_2$ there is $t_0 \ge 0$ for which $\Lambda$ is holomorphic and of finite order on the part $\lvert t\rvert \ge t_0$ of the strip. (This holds, for example, if $\Lambda$ is entire and bounded in every vertical strip of finite width.) Suppose there are real numbers $k$ and $c$, a constant $\varepsilon' \in \mathbb{C}$, Gamma factors $\gamma$ and $\gamma'$, and Dirichlet series $D(s) = \sum_{n \ge 1}a_nn^{-s}$ and $D'(s) = \sum_{n \ge 1}a_n'n^{-s}$ that converge absolutely for $\sigma \ge c$, with
+$$
+\Lambda(s) = \gamma(s)D(s), \qquad \Lambda(k - s) = \varepsilon'\gamma'(s)D'(s) \qquad (\sigma \ge c)
+$$
+away from poles. Then for every vertical strip $\sigma_1 \le \sigma \le \sigma_2$, with $t_0$ as above, and every $N \ge 0$ there is a constant $C$ with
+$$
+\lvert\Lambda(\sigma + it)\rvert \le C(1 + \lvert t\rvert)^{-N} \qquad (\sigma_1 \le \sigma \le \sigma_2,\ \lvert t\rvert \ge t_0) .
+$$
+</Theorem>
+
+If $\Lambda$ is entire we may take $t_0 = 0$ in the conclusion, since $\Lambda$ is bounded on compact sets.
+
+<Proof>
+*Gamma factors.* We claim that on a line $\sigma = c'$ a Gamma factor $\gamma$ satisfies $\gamma(c' + it) = O(\lvert t\rvert^{-N})$ for $\lvert t\rvert$ large and every $N$. The factor $\lvert Q^s\rvert = Q^{c'}$ is constant. The real part of $\lambda_js + \mu_j$ is constant on the line, and its imaginary part is $t_j = \lambda_jt + \operatorname{Im}\mu_j$. If $\lvert t\rvert$ is so large that $\frac12\lambda_j\lvert t\rvert \ge \lvert\operatorname{Im}\mu_j\rvert + 1$, then $\frac12\lambda_j\lvert t\rvert \le \lvert t_j\rvert \le 2\lambda_j\lvert t\rvert$ and $\lvert t_j\rvert \ge 1$. By <Ref id="0804" number />, $\lvert\Gamma(\lambda_js + \mu_j)\rvert$ is at most a power of $\lvert t\rvert$ times $e^{-\pi\lambda_j\lvert t\rvert/4}$. The product over $j$ therefore decays faster than any power, as $m \ge 1$ and every $\lambda_j$ is positive.
+
+*The two edges.* Enlarging the strip we may assume that $\sigma_2 = c'$ and $\sigma_1 = k - c'$ with $c' \ge c$ and $k - c' \lt c'$; replace $t_0$ by a value $t_1 \ge t_0$ suitable for the larger strip. On $\sigma = c'$ we have $\lvert D(s)\rvert \le \sum\lvert a_n\rvert n^{-c'} \lt \infty$, so $\Lambda(c' + it) = O(\lvert t\rvert^{-N})$ for $\lvert t\rvert$ large. On the left edge,
+$$
+\Lambda(k - c' + it) = \varepsilon'\,\gamma'(c' - it)\,D'(c' - it) = O(\lvert t\rvert^{-N})
+$$
+for the same reason. Since $\Lambda$ is continuous on the edges for $\lvert t\rvert \ge t_1$, both bounds hold with $(1 + \lvert t\rvert)^{-N}$ for all $\lvert t\rvert \ge t_1$, after enlarging the constants.
+
+*The inside.* Apply <Ref id="0809" number />, part 1, with $\alpha = \beta = -N$, to $\Lambda(s)$ and to $\overline{\Lambda(\bar s)}$ on the half-strip $t \ge t_1$. This is the claim for $\lvert t\rvert \ge t_1$. In the original strip the remaining part $t_0 \le \lvert t\rvert \le t_1$ is compact and $\Lambda$ is continuous on it, so the bound extends to $\lvert t\rvert \ge t_0$ with a larger constant.
+</Proof>
+
+The assumption of finite order cannot be dropped: <Ref id="080F" number /> gives a function that decays on both edges and is enormous inside. When $\Lambda$ is constructed as the Mellin transform of a function $f(y)$ with a symmetry under $y \mapsto 1/y$, the assumption comes for free: <Ref id="07YG" number />, part 2, shows that $\Lambda$ is bounded in vertical strips once its poles, at most two and simple, are subtracted. In the opposite direction we start from a Dirichlet series and look for the function $f$. Then a condition such as "entire and bounded in vertical strips" has to be part of the hypotheses. Boundedness alone would not make the inversion integral converge, but by the theorem it implies the decay that does.
+
+The first application is a theorem of Hecke. A power series $F(\tau) = \sum a_ne^{2\pi in\tau}$ on the upper half-plane $\mathbb{H}$ satisfies $F(\tau + 1) = F(\tau)$, because each of its terms does. A symmetry under $\tau \mapsto -1/\tau$ is a much stronger condition, which a power series has only for special coefficients. Hecke showed that it is equivalent to a functional equation of the Dirichlet series with the same coefficients.
+
+<Theorem id="080D" name="Hecke's converse theorem" long="Hecke's converse theorem for level one">
+Let $k \ge 2$ be an even integer and $(a_n)_{n \ge 0}$ complex numbers with $a_n = O(n^A)$ for $n \ge 1$, for some $A \ge 0$. Put
+$$
+\begin{gathered}
+F(\tau) = \sum_{n \ge 0}a_ne^{2\pi in\tau} \quad (\tau \in \mathbb{H}), \\
+\Lambda(s) = (2\pi)^{-s}\,\Gamma(s)\sum_{n \ge 1}\frac{a_n}{n^s} \quad (\sigma \gt A + 1) .
+\end{gathered}
+$$
+The following are equivalent.
+
+1. $F(-1/\tau) = \tau^kF(\tau)$ for all $\tau \in \mathbb{H}$.
+2. The function $\Lambda$ extends to a meromorphic function on $\mathbb{C}$ such that
+   $$
+   \Lambda(s) + \frac{a_0}{s} + \frac{i^ka_0}{k - s}
+   $$
+   is entire and of finite order in every vertical strip, and $\Lambda(k - s) = i^k\Lambda(s)$.
+
+In (2) one may replace "of finite order" by "bounded" without changing the condition.
+</Theorem>
+
+<Proof>
+*Preparation.* For $\operatorname{Im}\tau \ge y_0 \gt 0$ the terms of $F$ are bounded by $\lvert a_n\rvert e^{-2\pi ny_0}$, whose sum is finite. So $F$ converges uniformly on compact subsets of $\mathbb{H}$ and is holomorphic (<Ref id="01S4" number />). Put $f(y) = F(iy) = \sum_{n \ge 0}a_ne^{-2\pi ny}$ for $y \gt 0$. Then (1) is equivalent to
+$$
+f(1/y) = i^ky^kf(y) \qquad (y \gt 0) . \tag{5}
+$$
+Indeed, for $\tau = iy$ we have $-1/\tau = i/y$ and $\tau^k = i^ky^k$, so (5) is (1) on the imaginary half-axis. Both sides of (1) are holomorphic on the connected set $\mathbb{H}$, so if they agree on that half-axis they agree everywhere (<Ref id="01RZ" number />).
+
+Choose $c \gt \max(A + 1, k)$. Then $\sum_{n \ge 1}\lvert a_n\rvert n^{-c}$ is finite. So we may use Hecke's correspondence between exponential series and Dirichlet series (<Ref id="07YK" number />) with $\lambda = 2\pi$, with the same coefficients $b_n = a_n$ on both sides, and with $\varepsilon = i^k$. The functions called $f$ and $g$ there are both our $f$, and $\Lambda_a = \Lambda_b = \Lambda$. As $i^k = \pm1$, the functional equation $\Lambda(s) = i^k\Lambda(k - s)$ of that theorem is the same as $\Lambda(k - s) = i^k\Lambda(s)$.
+
+*(1) implies (2).* By (5), part 1 of the correspondence applies. It says that $\Lambda$ extends to a meromorphic function with the functional equation in (2), and that $\Lambda(s) + \frac{a_0}{s} + \frac{i^ka_0}{k - s}$ is entire and bounded in every vertical strip of finite width. So (2) holds in the stronger form with "bounded".
+
+*(2) implies (1).* Part 2 of the correspondence gives (5), and so (1), once we know a bound $\lvert\Lambda(\sigma + it)\rvert \le C\lvert t\rvert^{-1-\delta}$ for $k - c \le \sigma \le c$ and $\lvert t\rvert \ge 1$, with some $\delta \gt 0$. This is where the growth condition in (2) is used. The function $\Lambda$ is meromorphic with poles at most at $0$ and $k$, and it has finite order on $\lvert t\rvert \ge 1$ in every vertical strip, since $a_0/s$ and $a_0/(k - s)$ are bounded there. For $\sigma \ge c$ we have $\Lambda(s) = \gamma(s)D(s)$ with the Gamma factor $\gamma(s) = (2\pi)^{-s}\Gamma(s)$ and $D(s) = \sum_{n \ge 1}a_nn^{-s}$, and $\Lambda(k - s) = i^k\gamma(s)D(s)$. So <Ref id="080C" number /> applies, and with $N = 2$ it gives the bound with $\delta = 1$.
+
+*Bounded or of finite order.* A bounded function has finite order. Conversely, (2) with finite order implies (1), which implies (2) with "bounded".
+</Proof>
+
+Functions $F$ as in (1) are, in the language of a later chapter, modular forms of weight $k$ for $\operatorname{SL}_2(\mathbb{Z})$ (<Ref id="002K" />).
+
+## Examples
+
+**Stirling's formula in numbers.** Let $S(s) = \exp\bigl((s - \frac12)\operatorname{Log}s - s + \frac12\log 2\pi\bigr)$ be the main term.
+
+| $s$ | $\Gamma(s)$ | $S(s)$ | $R(s)$ |
+| --- | --- | --- | --- |
+| $10$ | $362880$ | $359869.56\ldots$ | $0.0083306$ |
+| $\frac12 + 10i$ | $(3.37872 + 1.68937i)\cdot10^{-7}$ | $(3.36316 + 1.71669i)\cdot10^{-7}$ | $0.0004160 - 0.0083153i$ |
+
+In both cases the relative error is less than $1$ per cent, although $\lvert s\rvert$ is only about $10$. The theorem guarantees $\lvert R(10)\rvert \le \frac{1}{80} = 0.0125$ and $\lvert R(\frac12 + 10i)\rvert \le \frac{1}{4\lvert s\rvert} \approx 0.02497$. The true remainders are close to $\frac{1}{12s}$, which is $0.0083333$ for $s = 10$; <Ref id="080G" number /> explains this. On the critical line the size is known exactly: $\lvert\Gamma(\frac12 + 10i)\rvert = \sqrt{\pi/\cosh 10\pi} = 3.77753\ldots\cdot10^{-7}$.
+
+**The size of $\xi$ on the critical line.** The function $\xi(\frac12 + it)$ is real, because $\xi(\bar s) = \overline{\xi(s)}$ and $\xi(1 - s) = \xi(s)$. By <Ref id="0804" number />,
+$$
+\begin{aligned}
+\lvert\xi(\tfrac12 + it)\rvert &= \pi^{-1/4}\,\lvert\Gamma(\tfrac14 + \tfrac{it}{2})\rvert\,\lvert\zeta(\tfrac12 + it)\rvert \\
+&\approx \pi^{-1/4}\sqrt{2\pi}\,\Bigl(\frac{\lvert t\rvert}{2}\Bigr)^{-1/4}e^{-\pi\lvert t\rvert/4}\,\lvert\zeta(\tfrac12 + it)\rvert .
+\end{aligned}
+$$
+By the convexity bound (<Ref id="080B" number />) this is $O_\varepsilon(\lvert t\rvert^{\varepsilon}e^{-\pi\lvert t\rvert/4})$. Numerically $\xi(\frac12 + 10i) \approx -7.57\cdot10^{-4}$, $\xi(\frac12 + 20i) \approx 1.83\cdot10^{-7}$ and $\xi(\frac12 + 40i) \approx -2.65\cdot10^{-14}$. The zeta function hardly contributes: $\lvert\zeta(\frac12 + it)\rvert$ is $1.55$, $1.15$ and $1.31$ at these three points, and $2.69$ at $t = 100$, where $t^{1/4} = 3.16$.
+
+**The exponential as an inverse Mellin transform.** For $y \gt 0$ and $\sigma \gt 0$, Mellin inversion gives $e^{-y} = \frac{1}{2\pi i}\int_{(\sigma)}\Gamma(s)y^{-s}\,ds$ (<Ref id="07Y7" number />). The exact rate of decay of $\Gamma$ shows for which complex numbers this remains true. For $z \ne 0$ with $\lvert\operatorname{Arg}z\rvert \lt \frac\pi2$, put $z^{-s} = e^{-s\operatorname{Log}z}$. Then $\lvert z^{-s}\rvert = \lvert z\rvert^{-\sigma}e^{t\operatorname{Arg}z}$. If $\lvert\operatorname{Arg}z\rvert \le \frac\pi2 - \delta$, the integrand is at most a constant times $\lvert z\rvert^{-\sigma}(1 + \lvert t\rvert)^{\lvert\sigma - 1/2\rvert}e^{-\delta\lvert t\rvert}$. So the integral converges absolutely and is a holomorphic function of $z$ in the right half-plane (<Ref id="06K7" number />). It agrees with $e^{-z}$ for $z \gt 0$, and therefore, by the identity theorem,
+$$
+e^{-z} = \frac{1}{2\pi i}\int_{(\sigma)}\Gamma(s)z^{-s}\,ds \qquad (\operatorname{Re}z \gt 0,\ \sigma \gt 0) .
+$$
+For $\operatorname{Arg}z$ beyond $\pm\frac\pi2$ the factor $z^{-s}$ grows faster than $\Gamma(s)$ decays, and the integral diverges.
+
+**A use of Hecke's theorem.** Let $\sigma_3(n) = \sum_{d \mid n}d^3$, and let
+$$
+F(\tau) = \frac{1}{240} + \sum_{n \ge 1}\sigma_3(n)e^{2\pi in\tau} .
+$$
+We show $F(-1/\tau) = \tau^4F(\tau)$. The coefficients satisfy $\sigma_3(n) \le n\cdot n^3 = n^4$, so we may take $A = 4$. Writing $n = de$,
+$$
+\sum_{n \ge 1}\frac{\sigma_3(n)}{n^s} = \sum_{d, e \ge 1}\frac{d^3}{(de)^s} = \zeta(s)\zeta(s - 3) \qquad (\sigma \gt 4) ,
+$$
+and $\Lambda(s) = (2\pi)^{-s}\Gamma(s)\zeta(s)\zeta(s - 3)$. We express this through $\xi$. By $\Gamma(z + 1) = z\Gamma(z)$, applied twice, $\Gamma(\frac{s + 1}{2}) = \frac{(s - 1)(s - 3)}{4}\Gamma(\frac{s - 3}{2})$. With the duplication formula (<Ref id="0805" number />),
+$$
+\begin{aligned}
+\xi(s)\xi(s - 3) &= \pi^{\frac32 - s}\,\Gamma\Bigl(\frac s2\Bigr)\Gamma\Bigl(\frac{s - 3}{2}\Bigr)\zeta(s)\zeta(s - 3) \\
+&= \pi^{\frac32 - s}\cdot\frac{4\cdot2^{1 - s}\sqrt\pi\,\Gamma(s)}{(s - 1)(s - 3)}\,\zeta(s)\zeta(s - 3) ,
+\end{aligned}
+$$
+that is,
+$$
+\Lambda(s) = \frac{(s - 1)(s - 3)}{8\pi^2}\,\xi(s)\,\xi(s - 3) .
+$$
+Replace $s$ by $4 - s$. The polynomial $(s - 1)(s - 3)$ is unchanged, and $\xi(4 - s) = \xi(s - 3)$, $\xi(1 - s) = \xi(s)$. So $\Lambda(4 - s) = \Lambda(s)$, and $i^4 = 1$, as required. The poles of $\xi$ are simple, at $0$ and $1$, so $\xi(s)\xi(s - 3)$ has at most simple poles at $0, 1, 3, 4$, and the polynomial removes those at $1$ and $3$. At $s = 0$ the residue of $\xi$ is $-1$, so the residue of $\Lambda$ is
+$$
+-\frac{3}{8\pi^2}\,\xi(-3) = -\frac{3}{8\pi^2}\,\xi(4) = -\frac{3}{8\pi^2}\cdot\pi^{-2}\Gamma(2)\zeta(4) = -\frac{3}{8\pi^4}\cdot\frac{\pi^4}{90} = -\frac{1}{240} ,
+$$
+using $\zeta(4) = \pi^4/90$ (<Ref id="01T8" number />). This is $-a_0$. By the symmetry $s \mapsto 4 - s$ the residue at $s = 4$ is $+\frac{1}{240}$, which is the residue of $-\frac{a_0}{4 - s}$. So $\Lambda(s) + \frac{a_0}{s} + \frac{a_0}{4 - s}$ is entire. It is of finite order in vertical strips, since $\xi$ is bounded for $\lvert t\rvert \ge 1$ in every strip and the other factor is a polynomial. Hecke's theorem applies. As a check, both $F(\frac i2)$ and $(2i)^4F(2i) = 16F(2i)$ are $0.0667224658\ldots$. We were not free to choose the constant term $\frac{1}{240}$: condition (2) forces $a_0$ to be minus the residue of $\Lambda$ at $0$.
+
+## Exercises
+
+<Exercise id="080E" difficulty="1" about="0804">
+Show that for real $t \ne 0$
+$$
+\lvert\Gamma(1 + it)\rvert^2 = \frac{\pi t}{\sinh\pi t}, \qquad \lvert\Gamma(it)\rvert^2 = \frac{\pi}{t\sinh\pi t} ,
+$$
+and compare both with the corollary on vertical lines.
+
+<Solution>
+
+Since $\Gamma(\bar s) = \overline{\Gamma(s)}$, $\lvert\Gamma(1 + it)\rvert^2 = \Gamma(1 + it)\Gamma(1 - it) = it\,\Gamma(it)\Gamma(1 - it) = \frac{\pi it}{\sin(\pi it)}$ by the reflection formula. Here $\sin(\pi it) = i\sinh\pi t$, so the value is $\frac{\pi t}{\sinh\pi t}$. As $\Gamma(1 + it) = it\,\Gamma(it)$, dividing by $t^2$ gives the second formula.
+
+For $t \gt 0$, $\sinh\pi t = \frac12e^{\pi t}(1 - e^{-2\pi t})$. So $\lvert\Gamma(1 + it)\rvert = \sqrt{2\pi}\,t^{1/2}e^{-\pi t/2}(1 - e^{-2\pi t})^{-1/2}$ and $\lvert\Gamma(it)\rvert = \sqrt{2\pi}\,t^{-1/2}e^{-\pi t/2}(1 - e^{-2\pi t})^{-1/2}$. The exponents $\sigma - \frac12 = \frac12$ and $-\frac12$ are as predicted. The relative error is exponentially small, and at $t = 1$ it is already below $0.1$ per cent.
+
+</Solution>
+</Exercise>
+
+<Exercise id="080F" difficulty="1" about="080C 0809">
+On the strip $-\frac\pi2 \le \sigma \le \frac\pi2$ let $f_N(s) = e^{\cos s}(s + 3)^{-N}$, where $N \ge 0$ is an integer. Show that $\lvert f_N\rvert \le 2^N(1 + \lvert t\rvert)^{-N}$ on both edges, but that $f_N$ is not bounded on the line $\sigma = 0$. Which hypothesis of the convexity theorem fails?
+
+<Solution>
+
+On the strip $\operatorname{Re}(s + 3) \ge 3 - \frac\pi2 \gt 1$, so $\lvert s + 3\rvert \ge \max(1, \lvert t\rvert) \ge \frac12(1 + \lvert t\rvert)$. On the edges $\lvert e^{\cos s}\rvert = 1$, so $\lvert f_N\rvert \le 2^N(1 + \lvert t\rvert)^{-N}$. On the central line $\lvert f_N(it)\rvert = e^{\cosh t}(9 + t^2)^{-N/2} \to \infty$.
+
+The function is continuous on the strip and holomorphic inside, and the bounds on the edges hold. What fails is finite order: $\cosh t$ exceeds $\lvert t\rvert^B + \log A + \frac N2\log(9 + t^2)$ for large $t$, whatever $A$ and $B$ are. It even fails to satisfy the growth condition of the Phragmén-Lindelöf principle, since the strip has width $\pi$ and the condition would need some $c \lt 1$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="080G" difficulty="2" about="0802">
+(The next term.) Show that for $0 \lt \delta \le \pi$ and $s \ne 0$ with $\lvert\operatorname{Arg}s\rvert \le \pi - \delta$,
+$$
+\Bigl\lvert R(s) - \frac{1}{12s}\Bigr\rvert \le \frac{1}{48\sin^3(\delta/2)}\cdot\frac{1}{\lvert s\rvert^2} .
+$$
+Deduce that $n! = \sqrt{2\pi n}\,(n/e)^n\bigl(1 + \frac{1}{12n} + O(n^{-2})\bigr)$, and test this for $n = 10$.
+
+<Hint>
+
+The mean value of $h$ over a period is $\frac1{12}$. Integrate by parts against $h - \frac{1}{12}$.
+
+</Hint>
+
+<Solution>
+
+We have $\int_0^1h = \frac12(\frac12 - \frac13) = \frac{1}{12}$ and $\int_0^\infty\frac{dx}{(s + x)^2} = \frac1s$, so
+$$
+R(s) - \frac{1}{12s} = \int_0^\infty\frac{h(x) - \frac{1}{12}}{(s + x)^2}\,dx .
+$$
+Let $g(x) = \int_0^x(h(v) - \frac{1}{12})\,dv$. It has period $1$, because the integral over a period is $0$, and for $0 \le x \le 1$
+$$
+g(x) = \frac{x^2}{4} - \frac{x^3}{6} - \frac{x}{12} = -\frac{x(1 - x)(1 - 2x)}{12} .
+$$
+As $x(1 - x) \le \frac14$ and $\lvert1 - 2x\rvert \le 1$, $\lvert g\rvert \le \frac{1}{48}$. Integrating by parts on $[0, X]$ and letting $X \to \infty$, with boundary terms $0$ at $x = 0$ and $g(X)(s + X)^{-2} \to 0$,
+$$
+R(s) - \frac{1}{12s} = 2\int_0^\infty\frac{g(x)}{(s + x)^3}\,dx .
+$$
+By inequality (2), $\lvert s + x\rvert \ge (\lvert s\rvert + x)\sin\frac\delta2$, so the modulus is at most
+$\frac{2}{48\sin^3(\delta/2)}\int_0^\infty\frac{dx}{(\lvert s\rvert + x)^3} = \frac{1}{48\sin^3(\delta/2)\lvert s\rvert^2}$.
+
+For the factorial, $n! = \sqrt{2\pi n}(n/e)^ne^{R(n)}$ and $R(n) = \frac{1}{12n} + O(n^{-2})$, so $e^{R(n)} = 1 + \frac{1}{12n} + O(n^{-2})$. For $n = 10$: $\sqrt{20\pi}\,(10/e)^{10} = 3598695.6\ldots$, and multiplying by $1 + \frac{1}{120}$ gives $3628684.7\ldots$, while $10! = 3628800$. The relative error has dropped from about $8\cdot10^{-3}$ to about $3\cdot10^{-5}$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="080H" difficulty="2" about="0806">
+(Sectors.) Let $\alpha \gt \frac12$ and let $S = \lbrace z \ne 0 : \lvert\operatorname{Arg}z\rvert \le \frac{\pi}{2\alpha}\rbrace \cup \lbrace0\rbrace$, a closed sector of opening $\pi/\alpha$. Let $f$ be continuous on $S$ and holomorphic in its interior, with $\lvert f(z)\rvert \le A\exp(B\lvert z\rvert^\rho)$ for some $A, B \ge 0$ and $\rho \lt \alpha$. If $\lvert f\rvert \le M$ on the two bounding rays, show that $\lvert f\rvert \le M$ on $S$. Show that $\rho = \alpha$ is not allowed.
+
+<Hint>
+
+The exponential function maps a strip onto a sector.
+
+</Hint>
+
+<Solution>
+
+We may assume $\rho \ge 0$: if $\rho \lt 0$, then for $\lvert z\rvert \ge 1$ the bound is at most $Ae^B$, and on the compact set $S \cap \lbrace\lvert z\rvert \le 1\rbrace$ the function $f$ is bounded, so the condition holds with $\rho = 0$ and other constants.
+
+For $s = \sigma + it$ with $\lvert\sigma\rvert \le \frac{\pi}{2\alpha}$ put $g(s) = f(e^{-is})$. Since $e^{-is} = e^te^{-i\sigma}$ and $\frac{\pi}{2\alpha} \lt \pi$, the map $s \mapsto e^{-is}$ is a bijection from the closed strip onto $S \setminus \lbrace0\rbrace$, taking the interior into the interior and the two edges to the two rays. So $g$ is continuous on the strip and holomorphic inside, $\lvert g\rvert \le M$ on the edges, and
+$$
+\lvert g(\sigma + it)\rvert \le A\exp(Be^{\rho t}) \le A\exp(Be^{\rho\lvert t\rvert}) .
+$$
+The strip has width $\pi/\alpha$, so the principle requires $\rho \lt \alpha$, which holds. Hence $\lvert g\rvert \le M$, so $\lvert f\rvert \le M$ on $S \setminus \lbrace0\rbrace$, and at $0$ by continuity.
+
+For $\rho = \alpha$ take $f(z) = \exp(z^\alpha)$ with $z^\alpha = e^{\alpha\operatorname{Log}z}$ and $f(0) = 1$. On the rays $\operatorname{Arg}z = \pm\frac{\pi}{2\alpha}$ the number $z^\alpha$ is purely imaginary, so $\lvert f\rvert = 1$, while $f(x) = e^{x^\alpha}$ is unbounded on the positive axis. It satisfies the bound with $A = B = 1$ and $\rho = \alpha$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="080I" difficulty="2" about="080C">
+(Exponential decay.) In the situation of <Ref id="080C" number />, suppose that $\Lambda$ is entire. Write $\gamma(s) = Q^s\prod_j\Gamma(\lambda_js + \mu_j)$ and $\gamma'(s) = Q'^s\prod_j\Gamma(\lambda_j's + \mu_j')$, and let $0 \lt \theta \lt \frac\pi2\min\bigl(\sum_j\lambda_j, \sum_j\lambda_j'\bigr)$. Show that in every vertical strip of finite width $\Lambda(\sigma + it) = O(e^{-\theta\lvert t\rvert})$.
+
+<Hint>
+
+Look at $\Lambda(s)e^{-i\theta s}$ on the upper half of the strip.
+
+</Hint>
+
+<Solution>
+
+As in the proof of the theorem we may take the strip to be $k - c' \le \sigma \le c'$ with $c' \ge c$ and $k - c' \lt c'$. By <Ref id="0804" number />, with $\lvert\lambda_jt + \operatorname{Im}\mu_j\rvert \ge \lambda_j\lvert t\rvert - \lvert\operatorname{Im}\mu_j\rvert$, there is $P$ with
+$$
+\gamma(c' + it) = O\bigl(\lvert t\rvert^Pe^{-\frac\pi2\lvert t\rvert\sum_j\lambda_j}\bigr) = O(e^{-\theta\lvert t\rvert}) \qquad (\lvert t\rvert \to \infty) ,
+$$
+and similarly for $\gamma'$. So $\Lambda(\sigma + it) = O(e^{-\theta\lvert t\rvert})$ on both edges.
+
+Let $g(s) = \Lambda(s)e^{-i\theta s}$. Then $\lvert g(\sigma + it)\rvert = \lvert\Lambda(\sigma + it)\rvert e^{\theta t}$. On the half-strip $t \ge 0$ the function $g$ is bounded on the two edges by what we just proved, and on the bottom side by continuity. It is of finite order, as $\Lambda$ is. By <Ref id="0806" number />, part 2, $g$ is bounded on the half-strip, which means $\Lambda(\sigma + it) = O(e^{-\theta t})$ there. For $t \le 0$ apply the same argument to $\overline{\Lambda(\bar s)}$, whose edge bounds are the same.
+
+</Solution>
+</Exercise>
+
+<Exercise id="080J" difficulty="3" about="080B">
+Let $\chi$ be a primitive Dirichlet character modulo $N \gt 1$. Show that for every $\varepsilon \gt 0$
+$$
+L(\sigma + it, \chi) = O\bigl(\lvert t\rvert^{\frac{1 - \sigma}{2} + \varepsilon}\bigr) \qquad (0 \le \sigma \le 1,\ \lvert t\rvert \ge 1) ,
+$$
+with a constant depending on $\chi$ and $\varepsilon$.
+
+<Hint>
+
+To see that $L(s, \chi)$ has finite order, first show $\lvert L(s, \chi)\rvert \le N\lvert s\rvert/\sigma$ for $\sigma \gt 0$ by comparing the sum with an integral of $\sum_{n \le x}\chi(n)$. Then use the functional equation for $\sigma \le \frac12$.
+
+</Hint>
+
+<Solution>
+
+*Finite order.* Let $X(x) = \sum_{1 \le n \le x}\chi(n)$. The sum of $\chi$ over $N$ consecutive integers is $0$, as $\chi$ is not trivial, so $\lvert X(x)\rvert \le N$. For $\sigma \gt 1$, since $n^{-s} = s\int_n^\infty x^{-s-1}\,dx$ and $\sum_n\lvert s\rvert\int_n^\infty x^{-\sigma-1}\,dx = \frac{\lvert s\rvert}{\sigma}\sum_nn^{-\sigma}$ is finite, we may exchange sum and integral (<Ref id="06K2" number />):
+$$
+L(s, \chi) = \sum_{n \ge 1}\chi(n)\,s\int_n^\infty x^{-s-1}\,dx = s\int_1^\infty X(x)\,x^{-s-1}\,dx .
+$$
+The right side is holomorphic for $\sigma \gt 0$ (<Ref id="06K7" number />, with the bound $Nx^{-\sigma_0-1}$ on $\sigma \ge \sigma_0 \gt 0$), so it equals the continuation of $L(s, \chi)$ (<Ref id="03TG" number />) there, and $\lvert L(s, \chi)\rvert \le N\lvert s\rvert/\sigma$. In particular $L(s, \chi)$ is $O(\lvert t\rvert)$ on $\frac12 \le \sigma \le b$, $\lvert t\rvert \ge 1$, for each $b$.
+
+*Functional equation.* By <Ref id="03TG" number />, with $\chi(-1) = (-1)^{\kappa}$ and $\kappa \in \lbrace0, 1\rbrace$,
+$$
+\lvert L(s, \chi)\rvert = \Bigl(\frac N\pi\Bigr)^{\frac12 - \sigma}\biggl\lvert\frac{\Gamma\bigl(\frac{1 - s + \kappa}{2}\bigr)}{\Gamma\bigl(\frac{s + \kappa}{2}\bigr)}\biggr\rvert\,\lvert L(1 - s, \bar\chi)\rvert .
+$$
+By <Ref id="0804" number /> the quotient of Gamma values is, up to a factor between two positive constants, $(\lvert t\rvert/2)^{\frac{1 - \sigma + \kappa}{2} - \frac{\sigma + \kappa}{2}} = (\lvert t\rvert/2)^{\frac12 - \sigma}$, uniformly for $\sigma$ in a bounded interval and $\lvert t\rvert \ge 1$. So $L(s, \chi)$ is bounded by a power of $\lvert t\rvert$ also for $a \le \sigma \le \frac12$, $\lvert t\rvert \ge 1$, by the first step for $\bar\chi$. Hence it is of finite order on every vertical strip with $\lvert t\rvert \ge 1$.
+
+*Convexity.* Let $0 \lt \varepsilon \le 1$. On $\sigma = 1 + \varepsilon$ we have $\lvert L(s, \chi)\rvert \le \zeta(1 + \varepsilon)$, and on $\sigma = -\varepsilon$ the formula above gives $L(s, \chi) = O(\lvert t\rvert^{1/2 + \varepsilon})$. The convexity theorem (<Ref id="0809" number />) on $-\varepsilon \le \sigma \le 1 + \varepsilon$, $t \ge 1$ gives the exponent $\frac{1 - \sigma}{2} + \frac\varepsilon2$, exactly as for $\zeta$. For $t \le -1$ use $\overline{L(\bar s, \chi)} = L(s, \bar\chi)$.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+Hecke's converse theorem for level one (<Ref id="080D" number />) is the simplest case of a much more general theorem, in which functional equations, for a Dirichlet series and for its twists by characters, characterise the $L$-functions of automorphic forms on $\operatorname{GL}_2$ (<Ref id="003D" />). The hypothesis there is again that the completed $L$-functions are entire and bounded in vertical strips, and <Ref id="080C" number /> supplies the decay needed to invert the Mellin transform. The same pair of tools, Stirling's formula and Phragmén-Lindelöf, controls Eisenstein series and the integrals of Rankin and Selberg type, wherever a contour has to be moved across a critical strip.

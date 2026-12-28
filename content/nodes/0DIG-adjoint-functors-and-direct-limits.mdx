@@ -1,0 +1,587 @@
+---
+id: "0DIG"
+title: "Adjoint functors and direct limits"
+summary: "Adjoint functors and the limits or colimits they preserve; direct limits over directed sets, their exactness, and modules and localisations as direct limits."
+kind: theorem
+area: foundations
+level: grad
+unit: further-commutative-algebra
+requires: ["0DIF"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 65
+sources:
+  - "weibel App. A"
+  - "vakil Ch. 1"
+  - "atiyah-macdonald Ch. 2 (exercises on direct limits)"
+lean:
+  - "CategoryTheory.Adjunction"
+  - "Module.DirectLimit"
+tags: []
+---
+
+Let $S$ be a set and $M$ a module over a ring $A$. A linear map from the free module $A^{(S)}$ to $M$ is determined by the images of the basis
+elements, and these can be any elements of $M$. So the linear maps $A^{(S)} \to M$ are the same as the maps of sets $S \to M$. Two functors are at
+work here in opposite directions. One builds a module from a set, and the other forgets that a module is more than a set. Homomorphisms *out of* the result of the
+first correspond to maps *into* the result of the second.
+
+On <Ref id="0DIF" /> we studied a single object through the maps into it or out of it, and we defined limits and colimits in this way. In the example such a
+description holds for all sets $S$ and all modules $M$ at once, and it is compatible with the maps between them. Two functors related like this are called
+adjoint, and we have met many such pairs without the name. Being adjoint has a consequence that we shall use again and again: one of the two functors preserves all colimits and the other all limits.
+
+The second subject is a kind of colimit that behaves better than colimits in general. The field $\mathbb{Q}$ is the union of its subrings
+$\mathbb{Z}[1/n]$. Finitely many rational numbers lie together in one of these subrings, so an equation between
+them can be checked there. Direct limits make the same argument available when the objects are linked by maps that need not be
+injective.
+
+## Adjoint functors
+
+Throughout, $\mathcal{C}$ and $\mathcal{D}$ are categories, and rings are commutative with $1$.
+
+The tensor product with a module $N$ is linked to $\operatorname{Hom}$ by the bijection
+$\operatorname{Hom}_A(M \otimes N, P) \cong \operatorname{Hom}_A(M, \operatorname{Hom}_A(N, P))$
+(<Ref id="0262" />). On the left the functor $- \otimes N$ is applied to the source, and on the right the
+functor $\operatorname{Hom}_A(N, -)$ is applied to the target. This situation is very common, and it has
+strong consequences for limits and colimits.
+
+<Definition id="0BYD" name="Adjoint functors" notation="$F \dashv G$">
+Let $F \colon \mathcal{C} \to \mathcal{D}$ and $G \colon \mathcal{D} \to \mathcal{C}$ be functors. An
+*adjunction* between $F$ and $G$ is a family of bijections
+$$
+\Phi_{X, Y} \colon \operatorname{Hom}_{\mathcal{D}}(F(X), Y) \to \operatorname{Hom}_{\mathcal{C}}(X, G(Y)),
+$$
+one for each object $X$ of $\mathcal{C}$ and $Y$ of $\mathcal{D}$, such that
+$$
+\Phi(g \circ F(u)) = \Phi(g) \circ u, \qquad \Phi(v \circ g) = G(v) \circ \Phi(g) \tag{1}
+$$
+for all $g \colon F(X) \to Y$, $u \colon X' \to X$ and $v \colon Y \to Y'$. Then $F$ is a *left adjoint*
+of $G$ and $G$ is a *right adjoint* of $F$, written $F \dashv G$.
+
+The *unit* of the adjunction is the family $\eta_X = \Phi(\mathrm{id}_{F(X)}) \colon X \to G(F(X))$, and
+the *counit* is the family $\varepsilon_Y = \Phi^{-1}(\mathrm{id}_{G(Y)}) \colon F(G(Y)) \to Y$.
+</Definition>
+
+The equations (1) say that $\Phi_{X, Y}$ is natural in $X$ and in $Y$. Taking inverses, we also have
+$$
+\Phi^{-1}(f \circ u) = \Phi^{-1}(f) \circ F(u), \qquad \Phi^{-1}(G(v) \circ f) = v \circ \Phi^{-1}(f) \tag{2}
+$$
+for $f \colon X \to G(Y)$.
+
+For the functors $F = - \otimes_A N$ and $G = \operatorname{Hom}_A(N, -)$ the bijection is
+$\Phi(g)(m)(n) = g(m \otimes n)$. The unit $\eta_M \colon M \to \operatorname{Hom}_A(N, M \otimes_A N)$ corresponds to the
+identity of $M \otimes_A N$, so it sends $m$ to the map $n \mapsto m \otimes n$. The counit
+$\varepsilon_P \colon \operatorname{Hom}_A(N, P) \otimes_A N \to P$ corresponds to the identity of
+$\operatorname{Hom}_A(N, P)$, so it is evaluation, $f \otimes n \mapsto f(n)$. From these two families of maps the
+whole bijection can be recovered, and this is true for every adjunction.
+
+<Theorem id="0BYE" name="Unit and counit" label="Proposition">
+1. Let $\Phi$ be an adjunction between $F$ and $G$. The families $\eta \colon \mathrm{id} \to GF$ and
+   $\varepsilon \colon FG \to \mathrm{id}$ are natural transformations. For
+   $g \colon F(X) \to Y$ and $f \colon X \to G(Y)$,
+   $$
+   \Phi(g) = G(g) \circ \eta_X, \qquad \Phi^{-1}(f) = \varepsilon_Y \circ F(f) ,
+   $$
+   and $\varepsilon_{F(X)} \circ F(\eta_X) = \mathrm{id}_{F(X)}$,
+   $G(\varepsilon_Y) \circ \eta_{G(Y)} = \mathrm{id}_{G(Y)}$ for all $X$ and $Y$.
+2. Conversely, let $\eta \colon \mathrm{id} \to GF$ and $\varepsilon \colon FG \to \mathrm{id}$ be
+   natural transformations that satisfy the last two equations. Then $\Phi(g) = G(g) \circ \eta_X$
+   defines an adjunction between $F$ and $G$ with unit $\eta$ and counit $\varepsilon$.
+</Theorem>
+
+<Proof>
+*Part 1.* Write $g = g \circ \mathrm{id}_{F(X)}$. The second equation in (1) gives
+$\Phi(g) = G(g) \circ \eta_X$. Write $f = \mathrm{id}_{G(Y)} \circ f$. The first equation in (2) gives
+$\Phi^{-1}(f) = \varepsilon_Y \circ F(f)$. The two remaining equations are
+$\Phi^{-1}(\Phi(\mathrm{id}_{F(X)})) = \mathrm{id}_{F(X)}$ and
+$\Phi(\Phi^{-1}(\mathrm{id}_{G(Y)})) = \mathrm{id}_{G(Y)}$ written with these formulas. For
+$u \colon X' \to X$, both $G(F(u)) \circ \eta_{X'}$ and $\eta_X \circ u$ are equal to $\Phi(F(u))$: the
+first by the formula just proved, the second by the first equation in (1) with
+$g = \mathrm{id}_{F(X)}$. So $\eta$ is natural. For $v \colon Y \to Y'$, both
+$\varepsilon_{Y'} \circ F(G(v))$ and $v \circ \varepsilon_Y$ are equal to $\Phi^{-1}(G(v))$, by the
+formula and by the second equation in (2). So $\varepsilon$ is natural.
+
+*Part 2.* Put $\Psi(f) = \varepsilon_Y \circ F(f)$. For $g \colon F(X) \to Y$,
+$$
+\Psi(\Phi(g)) = \varepsilon_Y \circ F(G(g)) \circ F(\eta_X) = g \circ \varepsilon_{F(X)} \circ F(\eta_X) = g ,
+$$
+where the middle step is naturality of $\varepsilon$. For $f \colon X \to G(Y)$,
+$$
+\Phi(\Psi(f)) = G(\varepsilon_Y) \circ G(F(f)) \circ \eta_X = G(\varepsilon_Y) \circ \eta_{G(Y)} \circ f = f
+$$
+by naturality of $\eta$. So $\Phi$ is bijective. The first equation in (1) follows from
+$G(g \circ F(u)) \circ \eta_{X'} = G(g) \circ \eta_X \circ u$, again by naturality of $\eta$, and the
+second from $G(v \circ g) = G(v) \circ G(g)$. The unit is $\Phi(\mathrm{id}_{F(X)}) = \eta_X$ and the
+counit is $\Psi(\mathrm{id}_{G(Y)}) = \varepsilon_Y$.
+</Proof>
+
+An adjunction says that the functor $Y \mapsto \operatorname{Hom}_{\mathcal{C}}(X, G(Y))$ is represented by
+$F(X)$, with universal element $\eta_X$. So the uniqueness of representing objects (<Ref id="0BY5" />) gives the uniqueness of
+adjoints. It also gives a way to construct a left adjoint one object at a time.
+
+<Theorem id="0BYF" name="Uniqueness and existence of adjoints">
+1. Let $G$ and $G'$ be right adjoints of $F$, with adjunctions $\Phi$ and $\Phi'$. There is exactly one
+   natural transformation $\theta \colon G \to G'$ with $\Phi'(g) = \theta_Y \circ \Phi(g)$ for all
+   $g \colon F(X) \to Y$, and it is an isomorphism. Likewise a left adjoint is unique up to a unique
+   isomorphism compatible with the adjunctions.
+2. Let $G \colon \mathcal{D} \to \mathcal{C}$ be a functor. Suppose that for every object $X$ of
+   $\mathcal{C}$ we are given a pair $(F(X), \eta_X)$ that represents the functor
+   $Y \mapsto \operatorname{Hom}_{\mathcal{C}}(X, G(Y))$ on $\mathcal{D}$. Then there is exactly one way
+   to define $F$ on morphisms such that $F$ is a functor and $\eta \colon \mathrm{id} \to GF$ is natural.
+   With this definition $F$ is left adjoint to $G$ with unit $\eta$.
+</Theorem>
+
+<Proof>
+*Part 1.* Fix $Y$. The maps $\Phi' \circ \Phi^{-1} \colon \operatorname{Hom}(X, G(Y)) \to \operatorname{Hom}(X, G'(Y))$
+are bijective and, by the equations (1) and (2), natural in $X$. By <Ref id="0BY2" /> they are composition with
+exactly one morphism $\theta_Y \colon G(Y) \to G'(Y)$, and $\theta_Y$ is an isomorphism. It remains to see that $\theta$ is
+natural. Let $v \colon Y \to Y'$ and $f \colon X \to G(Y)$, and put $g = \Phi^{-1}(f)$. Then
+$$
+\begin{aligned}
+\theta_{Y'} \circ G(v) \circ f &= \theta_{Y'} \circ \Phi(v \circ g) = \Phi'(v \circ g) \\
+&= G'(v) \circ \Phi'(g) = G'(v) \circ \theta_Y \circ f .
+\end{aligned}
+$$
+For $X = G(Y)$ and $f = \mathrm{id}$ this is $\theta_{Y'} \circ G(v) = G'(v) \circ \theta_Y$. The
+statement for left adjoints is the same statement for the opposite categories, where $G$ becomes a left
+adjoint of $F$.
+
+*Part 2.* Let $u \colon X \to X'$ be a morphism of $\mathcal{C}$. Naturality of $\eta$ requires
+$G(F(u)) \circ \eta_X = \eta_{X'} \circ u$. Since $(F(X), \eta_X)$ represents the functor
+$\operatorname{Hom}_{\mathcal{C}}(X, G(-))$, there is exactly one morphism
+$F(u) \colon F(X) \to F(X')$ with this property, and we take it as the definition. For a second morphism
+$u' \colon X' \to X''$ we have
+$$
+G(F(u') \circ F(u)) \circ \eta_X = G(F(u')) \circ \eta_{X'} \circ u = \eta_{X''} \circ u' \circ u ,
+$$
+so $F(u') \circ F(u) = F(u' \circ u)$ by uniqueness, and similarly $F(\mathrm{id}_X) = \mathrm{id}_{F(X)}$. Now
+put $\Phi(g) = G(g) \circ \eta_X$ for $g \colon F(X) \to Y$. This is bijective because $(F(X), \eta_X)$ is a
+representing pair. The second equation in (1) holds because $G$ is a functor. For the first, let
+$u \colon X' \to X$; then
+$\Phi(g \circ F(u)) = G(g) \circ G(F(u)) \circ \eta_{X'} = G(g) \circ \eta_X \circ u = \Phi(g) \circ u$.
+</Proof>
+
+The adjunctions that we use most often are all known to us in another form.
+
+<Theorem id="0BYG" name="Adjunctions for modules and algebras" label="Proposition">
+Let $A \to B$ be a homomorphism of rings and $N$ an $A$-module.
+
+1. Extension of scalars $M \mapsto B \otimes_A M$, from $A$-modules to $B$-modules, is left adjoint
+   to restriction of scalars. For an $A$-module $M$ and a $B$-module $P$, the bijection
+   $$
+   \operatorname{Hom}_B(B \otimes_A M, P) \cong \operatorname{Hom}_A(M, P)
+   $$
+   sends $g$ to $m \mapsto g(1 \otimes m)$, and its inverse sends $f$ to the map with
+   $b \otimes m \mapsto b f(m)$.
+2. The functor $M \mapsto M \otimes_A N$ from $A$-modules to $A$-modules is left adjoint to
+   $P \mapsto \operatorname{Hom}_A(N, P)$.
+3. The functor that sends a set $S$ to the free module $A^{(S)}$ is left adjoint to the forgetful
+   functor from $A$-modules to sets.
+4. The functor $C \mapsto B \otimes_A C$ from $A$-algebras to $B$-algebras is left adjoint to the
+   functor that regards a $B$-algebra as an $A$-algebra.
+</Theorem>
+
+<Proof>
+*Part 1.* Let $f \colon M \to P$ be $A$-linear. The map $(b, m) \mapsto b f(m)$ is $A$-bilinear, so there is an
+$A$-linear map $h \colon B \otimes_A M \to P$ with $h(b \otimes m) = b f(m)$. It is $B$-linear, because
+$h(b'(b \otimes m)) = b'b f(m) = b' h(b \otimes m)$ and the pure tensors span. We have
+$h(1 \otimes m) = f(m)$. Conversely, if $g$ is $B$-linear and $f(m) = g(1 \otimes m)$, then
+$b f(m) = g(b \otimes m)$, so we get back $g$. The equations (1) hold: for $A$-linear
+$u \colon M' \to M$ and $B$-linear $v \colon P \to P'$,
+$g((\mathrm{id} \otimes u)(1 \otimes m')) = g(1 \otimes u(m'))$ and $(v \circ g)(1 \otimes m) = v(g(1 \otimes m))$.
+
+*Part 2.* This is <Ref id="0262" />, and the equations (1) say that the bijections are natural in $M$ and in $P$, which is
+<Ref id="0BXB" />, part 3.
+
+*Part 3.* By <Ref id="01KG" /> a linear map $A^{(S)} \to M$ is given by an arbitrary map
+$S \to M$, the images of the basis elements. So $A^{(S)}$ with the map $s \mapsto e_s$ represents the
+functor $M \mapsto \operatorname{Hom}_{\mathrm{Sets}}(S, M)$, and part 2 of <Ref id="0BYF" /> applies.
+
+*Part 4.* By <Ref id="026B" />, a homomorphism of rings $B \otimes_A C \to D$ that extends a given
+$B \to D$ is the same as a homomorphism $v \colon C \to D$ whose composite with $A \to C$ is
+$A \to B \to D$, that is, a homomorphism of $A$-algebras. The bijection sends $w$ to
+$c \mapsto w(1 \otimes c)$, so the equations (1) are checked as in part 1.
+</Proof>
+
+In part 1 the unit is the map $M \to B \otimes_A M$, $m \mapsto 1 \otimes m$, and the counit is the map
+$B \otimes_A P \to P$, $b \otimes p \mapsto bp$. In part 3 the unit sends $s \in S$ to the basis element $e_s$, and the
+counit $A^{(M)} \to M$ sends the basis element $e_m$ to $m$: it is the standard way to write $M$ as a quotient of a free
+module.
+
+Since $S^{-1}A \otimes_A M \cong S^{-1}M$ (<Ref id="026J" />), localisation of modules is a case of part 1:
+it is left adjoint to regarding an $S^{-1}A$-module as an $A$-module, which is <Ref id="026I" />.
+
+Let $D \colon J \to \mathcal{C}$ be a diagram, that is, a functor from a small category $J$, and let $F \colon \mathcal{C} \to \mathcal{D}$ be a functor. Limits and colimits of diagrams are those of <Ref id="0BY7" />. We say
+that $F$ *preserves* a colimit $(i_j \colon D(j) \to C)$ if $(F(i_j) \colon F(D(j)) \to F(C))$ is a
+colimit of the diagram $F \circ D$, and similarly for limits.
+
+<Theorem id="0BYH" name="Adjoints preserve limits and colimits">
+A right adjoint functor preserves all limits that exist in its source. A left adjoint functor preserves
+all colimits that exist in its source.
+</Theorem>
+
+<Proof>
+Let $\Phi$ be an adjunction between $F \colon \mathcal{C} \to \mathcal{D}$ and
+$G \colon \mathcal{D} \to \mathcal{C}$, let $D \colon J \to \mathcal{D}$ be a diagram and
+$(p_j \colon L \to D(j))$ a limit of it. Let $(t_j \colon T \to G(D(j)))$ be a cone over $G \circ D$. The
+morphisms $\Phi^{-1}(t_j) \colon F(T) \to D(j)$ form a cone over $D$, because for $u \colon j \to j'$ the
+second equation in (2) gives
+$$
+D(u) \circ \Phi^{-1}(t_j) = \Phi^{-1}(G(D(u)) \circ t_j) = \Phi^{-1}(t_{j'}) .
+$$
+A morphism $t \colon T \to G(L)$ is $\Phi(\ell)$ for exactly one $\ell \colon F(T) \to L$, and
+$G(p_j) \circ \Phi(\ell) = \Phi(p_j \circ \ell)$. So $t$ satisfies $G(p_j) \circ t = t_j$ for all $j$ if
+and only if $p_j \circ \ell = \Phi^{-1}(t_j)$ for all $j$. There is exactly one such $\ell$ because $L$ is
+a limit, so there is exactly one such $t$. The second statement is the first one for the opposite
+categories, where $F$ is a right adjoint of $G$.
+</Proof>
+
+For example, let $M' \xrightarrow{f} M \xrightarrow{g} M'' \to 0$ be an exact sequence of $A$-modules. The
+exactness says that $g$ identifies $M''$ with $\operatorname{coker} f$, which is the coequaliser of $f$ and
+the zero map. The functor $- \otimes_A N$ is a left adjoint, so it preserves this coequaliser, and
+$M' \otimes N \to M \otimes N \to M'' \otimes N \to 0$ is exact. This is <Ref id="0264" /> again. The proof given there passed to
+$\operatorname{Hom}$ by the adjunction and back, and the proof of <Ref id="0BYH" /> does the same for an arbitrary pair of
+adjoint functors.
+For the same reason tensor products commute with arbitrary direct sums. They do not commute with inverse limits
+in general; see <Ref id="0BYX" />.
+
+## Direct limits over a directed set
+
+The ring $\mathbb{Z}[1/p]$ is the union of the groups
+$\mathbb{Z} \subseteq \frac1p\mathbb{Z} \subseteq \frac1{p^2}\mathbb{Z} \subseteq \cdots$, and the field
+$\overline{\mathbb{Q}}$ is the union of the number fields in it. Direct limits generalise such increasing
+unions to systems in which the maps need not be injective. They are colimits, but of a special kind
+that can be computed as directly as limits can.
+
+We allow the index set to be slightly more general than in <Ref id="01Q1" />: in this section a
+*directed set* is a nonempty set $\Lambda$ with a relation $\le$ that is reflexive and
+transitive and such that any two elements $\lambda, \mu$ have an upper bound $\nu$, with $\lambda \le \nu$
+and $\mu \le \nu$. We do not ask that $\lambda \le \mu$ and $\mu \le \lambda$ imply $\lambda = \mu$. For example, the nonzero
+integers are directed by divisibility, and $1$ and $-1$ divide each other. We regard $\Lambda$ as a small category whose
+objects are the elements of $\Lambda$, with exactly one morphism $\lambda \to \mu$ if $\lambda \le \mu$ and none
+otherwise. A diagram of shape $\Lambda$ then consists of the following data.
+
+<Definition id="0BYI" name="Direct system and direct limit" notation="$\varinjlim_\lambda M_\lambda$">
+Let $\Lambda$ be a directed set. A *direct system* over $\Lambda$ in a category $\mathcal{C}$ consists of
+an object $M_\lambda$ for each $\lambda \in \Lambda$ and a morphism
+$\varphi_{\lambda\mu} \colon M_\lambda \to M_\mu$ for each pair $\lambda \le \mu$, such that
+$\varphi_{\lambda\lambda} = \mathrm{id}$ and $\varphi_{\mu\nu} \circ \varphi_{\lambda\mu} = \varphi_{\lambda\nu}$
+whenever $\lambda \le \mu \le \nu$. A *direct limit* $\varinjlim_\lambda M_\lambda$ is a colimit of this
+diagram.
+
+A *morphism* $(M_\lambda) \to (N_\lambda)$ of direct systems over $\Lambda$ is a family of morphisms
+$f_\lambda \colon M_\lambda \to N_\lambda$ with
+$\varphi^N_{\lambda\mu} \circ f_\lambda = f_\mu \circ \varphi^M_{\lambda\mu}$ for all $\lambda \le \mu$.
+</Definition>
+
+Written out, the direct limit comes with morphisms $\varphi_\lambda \colon M_\lambda \to \varinjlim M_\lambda$ such that
+$\varphi_\mu \circ \varphi_{\lambda\mu} = \varphi_\lambda$, and for every compatible family
+$\psi_\lambda \colon M_\lambda \to N$, meaning $\psi_\mu \circ \varphi_{\lambda\mu} = \psi_\lambda$, there is
+exactly one $\psi \colon \varinjlim M_\lambda \to N$ with $\psi \circ \varphi_\lambda = \psi_\lambda$. A
+morphism $(f_\lambda) \colon (M_\lambda) \to (N_\lambda)$ of direct systems gives the compatible family
+$\varphi^N_\lambda \circ f_\lambda \colon M_\lambda \to \varinjlim N_\lambda$, and so it induces a morphism
+$\varinjlim f_\lambda \colon \varinjlim M_\lambda \to \varinjlim N_\lambda$.
+
+<Theorem id="0BYJ" name="Construction of direct limits">
+Let $(M_\lambda, \varphi_{\lambda\mu})$ be a direct system over a directed set $\Lambda$ in the category of
+sets, of modules over a ring $A$, of rings, or of $A$-algebras. On the disjoint union of the sets
+$M_\lambda$ let $a \sim b$, for $a \in M_\lambda$ and $b \in M_\mu$, mean that there is
+$\nu \ge \lambda, \mu$ with $\varphi_{\lambda\nu}(a) = \varphi_{\mu\nu}(b)$.
+
+1. This is an equivalence relation. Let $M$ be the set of classes and
+   $\varphi_\lambda \colon M_\lambda \to M$ the map that sends an element to its class. There is exactly
+   one structure of a set, $A$-module, ring or $A$-algebra on $M$ for which every $\varphi_\lambda$
+   is a morphism, and with it $M$ and the $\varphi_\lambda$ are a direct limit.
+2. Every element of $M$ is $\varphi_\lambda(a)$ for some $\lambda$ and some $a \in M_\lambda$. For
+   $a, b \in M_\lambda$ we have $\varphi_\lambda(a) = \varphi_\lambda(b)$ if and only if
+   $\varphi_{\lambda\mu}(a) = \varphi_{\lambda\mu}(b)$ for some $\mu \ge \lambda$. In particular, for
+   modules and rings, $\varphi_\lambda(a) = 0$ if and only if $\varphi_{\lambda\mu}(a) = 0$ for some
+   $\mu \ge \lambda$.
+3. Let $\psi_\lambda \colon M_\lambda \to N$ be a compatible family of morphisms. The induced morphism
+   $\psi \colon M \to N$ is an isomorphism if and only if every element of $N$ is
+   $\psi_\lambda(a)$ for some $\lambda$ and $a \in M_\lambda$, and any $a, b \in M_\lambda$ with
+   $\psi_\lambda(a) = \psi_\lambda(b)$ satisfy $\varphi_{\lambda\mu}(a) = \varphi_{\lambda\mu}(b)$ for some
+   $\mu \ge \lambda$.
+</Theorem>
+
+<Proof>
+The idea is that any finite number of elements of the $M_\lambda$ can be moved to a common stage, and any
+finite number of equations between them that hold in the limit already hold at some stage.
+
+*The relation.* It is reflexive and symmetric. Suppose $a \in M_\lambda$, $b \in M_\mu$, $c \in M_\rho$, that
+$a$ and $b$ have the same image in $M_\nu$, and that $b$ and $c$ have the same image in $M_{\nu'}$.
+Choose $\sigma \ge \nu, \nu'$. In $M_\sigma$ the images of $a$ and $b$ agree, and those of $b$ and $c$
+agree, so $a \sim c$. An element $a \in M_\lambda$ is equivalent to $\varphi_{\lambda\mu}(a)$ for every
+$\mu \ge \lambda$, as we see with $\nu = \mu$. Hence $\varphi_\mu \circ \varphi_{\lambda\mu} = \varphi_\lambda$.
+
+*Part 2.* The first claim holds by the construction of $M$. If $a, b \in M_\lambda$ have the same class, there
+is $\nu \ge \lambda$ with $\varphi_{\lambda\nu}(a) = \varphi_{\lambda\nu}(b)$, and the converse is the
+definition of $\sim$. For modules and rings take $b = 0$; that $\varphi_\lambda(0)$ is the zero of $M$ is part of what we show next.
+
+*The operations.* Consider first addition. If all $\varphi_\lambda$ are to be morphisms, then for
+$x = \varphi_\lambda(a)$ and $y = \varphi_\mu(b)$ and any $\nu \ge \lambda, \mu$ we must have
+$$
+x + y = \varphi_\nu\bigl(\varphi_{\lambda\nu}(a) + \varphi_{\mu\nu}(b)\bigr) . \tag{3}
+$$
+So there is at most one possible addition. We show that the right-hand side does not depend on the
+choices. Let $x = \varphi_{\lambda'}(a')$, $y = \varphi_{\mu'}(b')$ and $\nu' \ge \lambda', \mu'$ be other
+choices. There is a stage at which the images of $a$ and $a'$ agree, and one at which the images of $b$
+and $b'$ agree. Let $\rho$ be an upper bound of these two stages and of $\nu$ and $\nu'$. Then
+$\varphi_{\lambda\nu}(a) + \varphi_{\mu\nu}(b)$ and $\varphi_{\lambda'\nu'}(a') + \varphi_{\mu'\nu'}(b')$ have
+the same image in $M_\rho$, so they define the same element of $M$. Multiplication of two elements and
+multiplication by an element of $A$ are defined and treated in the same way. The zero element is
+the class of $0 \in M_\lambda$ for any $\lambda$, and it does not depend on $\lambda$ because the maps
+$\varphi_{\lambda\mu}$ send $0$ to $0$; the same goes for the identity. Each axiom for modules, rings or
+algebras involves at most three elements of $M$, which we can represent in a single $M_\nu$. It holds
+there, so it holds in $M$. The maps $\varphi_\lambda$ are morphisms by (3) with $\lambda = \mu = \nu$.
+For $A$-algebras, the structure map is the composite of $A \to M_\lambda$ with $\varphi_\lambda$, for any $\lambda$.
+
+*Universal property.* Let $\psi_\lambda \colon M_\lambda \to N$ be a compatible family. A map $\psi$ with
+$\psi \circ \varphi_\lambda = \psi_\lambda$ must send the class of $a \in M_\lambda$ to $\psi_\lambda(a)$,
+so there is at most one. If $a \in M_\lambda$ and $b \in M_\mu$ have the same image $c$ in $M_\nu$, then
+$\psi_\lambda(a) = \psi_\nu(c) = \psi_\mu(b)$, so $\psi$ is well defined. It respects the operations by
+(3), because each $\psi_\nu$ does.
+
+*Part 3.* A morphism in any of these categories is an isomorphism if and only if it is bijective. The
+first condition says that $\psi$ is surjective. By part 2 the second one says that
+$\psi(\varphi_\lambda(a)) = \psi(\varphi_\lambda(b))$ implies $\varphi_\lambda(a) = \varphi_\lambda(b)$. Any two
+elements of $M$ can be written as $\varphi_\lambda(a)$ and $\varphi_\lambda(b)$ with the same $\lambda$,
+so this is the injectivity of $\psi$.
+</Proof>
+
+The construction shows that the direct limit of a system of $A$-algebras, regarded only as an $A$-module or as a set,
+is the direct limit of the underlying modules or sets. So we may speak of the direct limit
+without saying in which category it is taken. A useful special case of part 2: a direct limit of rings
+$R_\lambda$ is the zero ring if and only if some $R_\lambda$ is zero, since both mean that $1 = 0$ at
+some stage.
+
+An inverse limit of surjective maps need not be surjective, and this is why the exactness of inverse limits needed the
+Mittag-Leffler condition (<Ref id="02E4" />). Direct limits over directed sets preserve exactness without any condition.
+
+<Theorem id="0BYK" name="Direct limits are exact">
+Let $(M'_\lambda) \xrightarrow{f} (M_\lambda) \xrightarrow{g} (M''_\lambda)$ be morphisms of direct systems
+of $A$-modules over a directed set $\Lambda$, and suppose that
+$M'_\lambda \xrightarrow{f_\lambda} M_\lambda \xrightarrow{g_\lambda} M''_\lambda$ is exact at $M_\lambda$ for
+every $\lambda$. Then
+$$
+\varinjlim M'_\lambda \to \varinjlim M_\lambda \to \varinjlim M''_\lambda
+$$
+is exact at $\varinjlim M_\lambda$. In particular a direct limit of injective maps is injective, and a
+direct limit of short exact sequences is a short exact sequence.
+</Theorem>
+
+<Proof>
+Write $f$ and $g$ for the maps between the limits. We have $g \circ f = 0$, because every element of
+$\varinjlim M'_\lambda$ is some $\varphi'_\lambda(a)$, and
+$g(f(\varphi'_\lambda(a))) = \varphi''_\lambda(g_\lambda(f_\lambda(a))) = 0$. Conversely let
+$x = \varphi_\lambda(b)$ with $g(x) = 0$. Then $\varphi''_\lambda(g_\lambda(b)) = 0$, so by
+<Ref id="0BYJ" /> there is $\mu \ge \lambda$ with
+$0 = \varphi''_{\lambda\mu}(g_\lambda(b)) = g_\mu(\varphi_{\lambda\mu}(b))$. By exactness at stage $\mu$ there is
+$a \in M'_\mu$ with $f_\mu(a) = \varphi_{\lambda\mu}(b)$. Therefore
+$f(\varphi'_\mu(a)) = \varphi_\mu(\varphi_{\lambda\mu}(b)) = x$. For the last sentence, apply this at each place of
+$0 \to M'_\lambda \to M_\lambda$ and of $0 \to M'_\lambda \to M_\lambda \to M''_\lambda \to 0$.
+</Proof>
+
+The proof uses that the index set is directed, since two elements that agree in the limit must agree at some
+later stage. Colimits of other shapes need not be exact. For instance, cokernels are colimits, by <Ref id="0BYC" />. The inclusion
+$\mathbb{Z} \to \mathbb{Q}$ is injective and commutes with multiplication by $2$ on both groups. But the
+map that it induces on the cokernels is $\mathbb{Z}/2 \to \mathbb{Q}/2\mathbb{Q} = 0$, which is not injective.
+
+<Theorem id="0BYL" name="Direct limits commute with tensor products">
+Let $(M_\lambda)$ be a direct system of $A$-modules over a directed set and $N$ an $A$-module. The maps
+$\varphi_\lambda \otimes \mathrm{id}_N$ induce an isomorphism
+$$
+\varinjlim_\lambda\, (M_\lambda \otimes_A N) \cong \bigl(\varinjlim_\lambda M_\lambda\bigr) \otimes_A N .
+$$
+If the $M_\lambda$ form a direct system of $A$-algebras and $N$ is an $A$-algebra, this is an
+isomorphism of $A$-algebras, and in particular an isomorphism of $N$-algebras.
+</Theorem>
+
+<Proof>
+The functor $- \otimes_A N$ is a left adjoint (<Ref id="0BYG" />), so it preserves colimits
+(<Ref id="0BYH" />). This says that $(\varinjlim M_\lambda) \otimes N$, with the maps
+$\varphi_\lambda \otimes \mathrm{id}_N$, is a direct limit of the system $(M_\lambda \otimes N)$, which is
+the first claim. In the case of algebras the maps $\varphi_\lambda \otimes \mathrm{id}_N$ are
+homomorphisms of rings, by the formula for the product of pure tensors, and they are compatible with the
+maps from $N$. So the induced bijection is a homomorphism of $A$-algebras and of $N$-algebras.
+</Proof>
+
+For local rings we also want to know the maximal ideal and the residue field of the limit. For this the maps of the system
+should be local homomorphisms (<Ref id="0BXS" />), that is, send maximal ideals into maximal ideals. The inclusion
+$\mathbb{Z}_{(p)} \to \mathbb{Q}$ is not local: it sends $p$, which generates the maximal ideal, to a unit. For the system
+$\mathbb{Z}_{(p)} \to \mathbb{Q} \to \mathbb{Q} \to \cdots$, with identity maps from the second stage on, the limit is $\mathbb{Q}$, and
+the maximal ideal of the first ring does not go into that of the limit.
+
+<Theorem id="0BYM" name="Direct limits of local rings" label="Proposition">
+Let $(R_\lambda, \mathfrak{m}_\lambda, k_\lambda)$ be a direct system of local rings over a directed set in
+which all maps $\varphi_{\lambda\mu}$ are local homomorphisms. Then $R = \varinjlim R_\lambda$ is a local
+ring. Its maximal ideal is
+$\mathfrak{m} = \varinjlim \mathfrak{m}_\lambda = \bigcup_\lambda \varphi_\lambda(\mathfrak{m}_\lambda)$, its
+residue field is $\varinjlim k_\lambda$, and the maps $\varphi_\lambda \colon R_\lambda \to R$ are local
+homomorphisms.
+</Theorem>
+
+<Proof>
+The sequences $0 \to \mathfrak{m}_\lambda \to R_\lambda \to k_\lambda \to 0$ form an exact sequence of direct
+systems of abelian groups, because the maps are local. By <Ref id="0BYK" /> the map
+$\varinjlim \mathfrak{m}_\lambda \to R$ is injective, and $R/\mathfrak{m} \cong \varinjlim k_\lambda$, where
+$\mathfrak{m}$ is its image. By <Ref id="0BYJ" /> we have
+$\mathfrak{m} = \bigcup_\lambda \varphi_\lambda(\mathfrak{m}_\lambda)$. This is the kernel of the ring homomorphism
+$R \to \varinjlim k_\lambda$, so it is an ideal. We show that it is the set of non-units of $R$. Then $R$ is
+local with maximal ideal $\mathfrak{m}$ by <Ref id="024E" />, part 2, and the remaining claims follow.
+
+Let $x \in R$ with $x \notin \mathfrak{m}$. Write $x = \varphi_\lambda(a)$. Then $a \notin \mathfrak{m}_\lambda$, so
+$a$ is a unit of $R_\lambda$, and $x$ is a unit of $R$. On the other hand, no element of $\mathfrak{m}$ is a unit,
+because $R/\mathfrak{m} = \varinjlim k_\lambda$ is not the zero ring: none of the $k_\lambda$ is zero.
+</Proof>
+
+Finally we collect the direct limits that occur most often. They reduce questions about general modules and rings to
+finitely generated ones, and they describe localisation at a prime as a limit of localisations at single
+elements. For instance, $\mathbb{Z}_{(p)}$ is the union of its subrings $\mathbb{Z}[1/n]$ with $n$ not divisible by $p$.
+
+<Theorem id="0BYN" name="Modules, algebras and localisations as direct limits" label="Proposition">
+Let $A$ be a ring.
+
+1. Every $A$-module is the direct limit of its finitely generated submodules, ordered by inclusion.
+2. Every $A$-algebra is the direct limit of its finitely generated $A$-subalgebras, ordered by inclusion.
+3. Let $S \subseteq A$ be multiplicative and $M$ an $A$-module. For $f, g \in S$ let $f \le g$ mean
+   that $f$ divides $g$ in $A$. Then $S$ is directed. For $f \le g$ there is exactly one $A_f$-linear map
+   $M_f \to M_g$ with $m/1 \mapsto m/1$, where $A_f \to A_g$ is the homomorphism of $A$-algebras, and
+   $$
+   \varinjlim_{f \in S} M_f \cong S^{-1}M .
+   $$
+   In particular $A_{\mathfrak{p}} = \varinjlim_{f \notin \mathfrak{p}} A_f$ for every prime $\mathfrak{p}$ of
+   $A$, and this is an isomorphism of rings.
+</Theorem>
+
+<Proof>
+(1) and (2) The sum of two finitely generated submodules is finitely generated, and the subalgebra generated
+by two finitely generated subalgebras is finitely generated. So the index sets are directed; they are nonempty because of
+the submodule $0$ and the image of $A$. The inclusions into the whole module
+or algebra form a compatible family. Every element lies in a finitely generated submodule or subalgebra, and the
+inclusions are injective, so part 3 of <Ref id="0BYJ" /> gives the claim.
+
+(3) The relation is reflexive and transitive, and $fg \in S$ is an upper bound of $f$ and $g$. Suppose $g = fh$ with
+$h \in A$. In $A_g$ the image of $f$ is a unit, with inverse $h/g$. So by <Ref id="026H" /> there is exactly one
+homomorphism $A_f \to A_g$ of $A$-algebras, and through it $M_g$ is an $A_f$-module. By <Ref id="026I" /> there is
+exactly one $A_f$-linear map $M_f \to M_g$ with $m/1 \mapsto m/1$. By uniqueness these maps form a direct
+system. In the same way each $f \in S$ gives a map $\psi_f \colon M_f \to S^{-1}M$, $m/f^n \mapsto m/f^n$, and
+these are compatible. We check the two conditions in part 3 of <Ref id="0BYJ" />. An element $m/s$ of
+$S^{-1}M$ is $\psi_s(m/s)$. For the second condition it suffices, since the maps are linear, to consider an
+element $m/f^n$ of $M_f$ with $\psi_f(m/f^n) = 0$. By <Ref id="026F" />, part 3, there is $t \in S$ with
+$tm = 0$. Then $f \le ft$, and the image of $m/1$ in $M_{ft}$ is $0$, because $(ft)m = 0$. The image of
+$m/f^n$ is this element multiplied by the inverse of $f^n$, so it is $0$ as well. This proves
+the isomorphism. For $M = A$ all the maps are ring homomorphisms.
+</Proof>
+
+In geometric terms, $A_f$ will be the ring of functions on the open set where $f \ne 0$, and part 3 says
+that $A_{\mathfrak{p}}$ consists of the functions defined on some such neighbourhood of the point
+$\mathfrak{p}$, two of them being identified when they agree on a smaller neighbourhood.
+
+## Examples
+
+**A direct limit that vanishes.** Direct limits forget everything that eventually becomes zero. Consider the system
+$$
+\mathbb{Z}/p \xrightarrow{\ 0\ } \mathbb{Z}/p \xrightarrow{\ 0\ } \mathbb{Z}/p \to \cdots .
+$$
+Every element is zero at the next stage, so the direct limit is $0$, although no group in the system is zero. For
+nonzero rings this cannot happen: the element $1$ is sent to $1$ at every stage, so it never becomes zero.
+
+## Exercises
+
+<Exercise id="0BYW" difficulty="1" about="0BYJ">
+Let $p$ be a prime.
+
+1. Show that the direct limit of $\mathbb{Z} \xrightarrow{p} \mathbb{Z} \xrightarrow{p} \mathbb{Z} \to \cdots$, with every map multiplication by $p$, is $\mathbb{Z}[1/p]$.
+2. Order the integers $n \ge 1$ by divisibility, and for $n \mid m$ let $\mathbb{Z}/n \to \mathbb{Z}/m$ be multiplication by $m/n$. Show that the
+   direct limit is $\mathbb{Q}/\mathbb{Z}$.
+3. Compute the direct limit of the system obtained from the first one by applying $- \otimes_{\mathbb{Z}} \mathbb{Z}/p$, in two ways.
+
+<Solution>
+
+We use part 3 of <Ref id="0BYJ" />.
+
+(1) Index the copies of $\mathbb{Z}$ by $n \ge 0$ and let $\psi_n \colon \mathbb{Z} \to \mathbb{Z}[1/p]$, $\psi_n(a) = a/p^n$. The family is compatible, since
+$\psi_{n + 1}(pa) = \psi_n(a)$. Every element of $\mathbb{Z}[1/p]$ has the form $a/p^n$, and each $\psi_n$ is injective. So $\varinjlim = \mathbb{Z}[1/p]$.
+
+(2) Let $\psi_n(a + n\mathbb{Z}) = a/n + \mathbb{Z}$. This is well defined and injective, because $a/n \in \mathbb{Z}$ if and only if $n \mid a$. It is
+compatible, because $(am/n)/m = a/n$. Every element of $\mathbb{Q}/\mathbb{Z}$ is of this form.
+
+(3) After tensoring, all maps are multiplication by $p$ on $\mathbb{Z}/p$, that is, zero. So the direct limit is $0$. On the other hand, by
+<Ref id="0BYL" /> it is $\mathbb{Z}[1/p] \otimes \mathbb{Z}/p \cong \mathbb{Z}[1/p]/p\mathbb{Z}[1/p]$, and this is $0$ because $p$ is a unit in $\mathbb{Z}[1/p]$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0BYX" difficulty="2" about="0BYH" name="Tensor products and inverse limits">
+Let $\mathbb{Z}_p = \varprojlim_n \mathbb{Z}/p^n$. Show that
+$\bigl(\varprojlim_n \mathbb{Z}/p^n\bigr) \otimes_{\mathbb{Z}} \mathbb{Q}$ and $\varprojlim_n (\mathbb{Z}/p^n \otimes_{\mathbb{Z}} \mathbb{Q})$ are not isomorphic. Deduce that
+the functor $- \otimes_{\mathbb{Z}} \mathbb{Q}$ from abelian groups to abelian groups has no left adjoint.
+
+<Solution>
+
+In $\mathbb{Z}/p^n \otimes \mathbb{Q}$ we have $a \otimes r = a \otimes p^n(r/p^n) = p^na \otimes r/p^n = 0$. So every group in the second system is $0$, and its limit is $0$.
+
+The group $\mathbb{Z}_p \otimes \mathbb{Q}$ is the localisation of the $\mathbb{Z}$-module $\mathbb{Z}_p$ at the nonzero integers (<Ref id="026J" />). In it the
+element $1/1$ is zero only if $k \cdot 1 = 0$ in $\mathbb{Z}_p$ for some integer $k \ne 0$ (<Ref id="026F" />). But $k \cdot 1 = 0$ means that $p^n \mid k$ for all $n$, which is impossible. So
+$\mathbb{Z}_p \otimes \mathbb{Q} \ne 0$.
+
+If the functor had a left adjoint, it would be a right adjoint, and it would preserve limits (<Ref id="0BYH" />). It does not preserve the limit
+$\varprojlim \mathbb{Z}/p^n$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0BYY" difficulty="3" about="0BYJ 0BY6" name="Homomorphisms into a direct limit">
+Let $B = A[x_1, \dots, x_n]/(f_1, \dots, f_r)$ and let $(R_\lambda)$ be a direct system of $A$-algebras over a directed set, with direct limit $R$.
+
+1. Show that the natural map
+   $$
+   \varinjlim_\lambda \operatorname{Hom}_{A\text{-alg}}(B, R_\lambda) \to \operatorname{Hom}_{A\text{-alg}}(B, R)
+   $$
+   is bijective.
+2. Show by an example with $A = \mathbb{Z}$ that this can fail for an algebra $B$ that is not of this form.
+
+<Hint>
+
+Describe both sides as sets of solutions. A solution is a finite amount of data that satisfies finitely many equations.
+
+</Hint>
+
+<Hint>
+
+For the second part, write $\mathbb{Q}$ as a direct limit of proper subrings.
+
+</Hint>
+
+<Solution>
+
+(1) By <Ref id="0BY6" /> the claim is that the map $\varinjlim F(R_\lambda) \to F(R)$ is bijective, where $F$ is the functor of solutions of
+$f_1 = \dots = f_r = 0$. We use part 3 of <Ref id="0BYJ" />, for sets.
+
+Let $(a_1, \dots, a_n) \in F(R)$. Each $a_i$ comes from some stage, and the index set is directed, so there are $\lambda$ and
+$b_i \in R_\lambda$ with $\varphi_\lambda(b_i) = a_i$ for all $i$. The elements $f_j(b_1, \dots, b_n) \in R_\lambda$ go to $f_j(a_1, \dots, a_n) = 0$ in $R$.
+So each of them becomes zero at some later stage. There are finitely many, so there is $\mu \ge \lambda$ at which all are zero. Then
+$(\varphi_{\lambda\mu}(b_i))_i \in F(R_\mu)$, and it goes to $(a_i)$.
+
+Let $(b_i), (b'_i) \in F(R_\lambda)$ have the same image in $F(R)$. For each $i$ the elements $b_i$ and $b'_i$ become equal at some later stage, and there is one
+stage $\mu$ at which this holds for all $i$. So the two solutions agree in $F(R_\mu)$.
+
+(2) Take $B = \mathbb{Q}$ and $R_n = \mathbb{Z}[1/n!]$ for $n \ge 1$, with the inclusions. The direct limit is the union, which is $\mathbb{Q}$. There is no ring homomorphism
+$\mathbb{Q} \to \mathbb{Z}[1/n!]$, since a prime $q > n$ is a unit in $\mathbb{Q}$ but not in $\mathbb{Z}[1/n!]$. So the left-hand side is empty, while the
+right-hand side contains the identity.
+
+Part 1 says that an object given by finitely many equations descends from a direct limit, for example from
+$A_{\mathfrak{p}} = \varinjlim A_f$, to one of its stages. For homomorphisms between algebras this is the principle behind
+<Ref id="0C65" />.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The rest of this unit uses direct limits in two ways. Direct limits of flat modules are flat (<Ref id="0C07" />), and direct limits of local rings
+are the means by which the henselisation of a local ring is built (<Ref id="0C8B" />).
+
+In the geometric units, part 3 of <Ref id="0BYN" /> becomes the description of the local ring of a space at a point, as the direct limit of the rings of functions on the
+neighbourhoods of the point.

@@ -1,0 +1,340 @@
+---
+id: "0004"
+title: "Fermat's Last Theorem for exponent 3"
+summary: "The equation $a^3+b^3=c^3$ in nonzero integers: a congruence mod 9 when $3 \\nmid abc$, and descent in $\\mathbb{Z}[\\omega]$ when $3 \\mid c$."
+kind: theorem
+area: flt-proof
+level: undergrad
+unit: fermat-three
+requires: ["0090"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 40
+sources:
+  - "ireland-rosen Ch. 17 §8"
+  - "hardy-wright §13.4"
+  - "edwards Ch. 2"
+lean:
+  # Mathlib, Mathlib/NumberTheory/FLT/Three.lean (checked against mathlib4 master, Dec 2026).
+  - "fermatLastTheoremThree"
+  - "fermatLastTheoremThree_case_1"
+  - "FermatLastTheoremForThree_of_FermatLastTheoremThreeGen"
+tags: ["exponent-3", "descent", "eisenstein-integers"]
+---
+
+Cubes of whole numbers come tantalisingly close to adding up:
+$$
+\begin{aligned}
+6^3 + 8^3 &= 216 + 512 = 728 = 9^3 - 1, \\
+9^3 + 10^3 &= 729 + 1000 = 1729 = 12^3 + 1 .
+\end{aligned}
+$$
+In each case the sum of two cubes misses a third cube by exactly $1$. Can the gap ever close? This
+chapter proves that it cannot: there are no nonzero integers $a, b, c$ with $a^3 + b^3 = c^3$.
+
+Exponent $3$ needs a proof of its own. The modern proof of Fermat's Last Theorem, which fills most
+of this book, works only for prime exponents $p \ge 5$. Every exponent $n \ge 3$ is divisible by
+$4$ or by an odd prime (<Ref id="0001" />), so the exponents $4$ and $3$ have to be settled by hand.
+Exponent $4$ fell to Fermat's descent in $\mathbb{Z}$ (<Ref id="0003" />). Exponent $3$ is the
+subject of this chapter, and almost all of the work has already been done in
+<Ref id="0090" />.
+
+The plan is to sort a hypothetical solution by how the prime $3$ divides it. Look at the near
+misses again: in each of them $3$ divides some of the numbers ($6$ and $9$ in the first, $9$ and
+$12$ in the second). That is not a coincidence. We will see that if $3$ divides none of $a, b, c$,
+then a short computation with remainders modulo $9$ already shows $a^3 + b^3 \ne c^3$. If $3$
+divides one of them, we rearrange the equation so that $3$ divides $c$. Then we move into the ring
+$\mathbb{Z}[\omega]$ of Eisenstein integers, where the descent of the previous chapter rules the
+equation out.
+
+## Cubes modulo 9
+
+Write the remainders modulo $9$ of the integers prime to $3$, and cube them:
+$$
+\begin{array}{c|cccccc}
+n \bmod 9 & 1 & 2 & 4 & 5 & 7 & 8 \\ \hline
+n^3 \bmod 9 & 1 & 8 & 1 & 8 & 1 & 8
+\end{array}
+$$
+For example $2^3 = 8$, $4^3 = 64 = 7 \cdot 9 + 1$, $5^3 = 125 = 13 \cdot 9 + 8$ and
+$7^3 = 343 = 38 \cdot 9 + 1$. Since $8 \equiv -1$, every cube of an integer prime to $3$ is
+congruent to $1$ or to $-1$ modulo $9$. (Only the remainder of $n$ modulo $9$ matters, since
+$n \equiv n' \pmod 9$ implies $n^3 \equiv n'^3 \pmod 9$.)
+
+Now suppose $3$ divides none of $a$, $b$, $c$. Then $a^3$ and $b^3$ are each $\pm 1$ modulo $9$, so
+their sum is congruent to one of
+$$
+1 + 1 = 2, \qquad 1 - 1 = 0, \qquad -1 - 1 = -2 .
+$$
+But $c^3$ is congruent to $1$ or $-1$. The sets $\{0, 2, -2\}$ and $\{1, -1\}$ of residues modulo
+$9$ do not meet, so $a^3 + b^3 \ne c^3$.
+
+<Diagram name="0004-cubes-mod-nine" alt="The residues 0 to 8 modulo 9 arranged on a clock. Arrows send 2 and 5 to 8, and 4 and 7 to 1; 1 and 8 have loops to themselves. The residues 1 and 8 are drawn as filled circles. The residues 0, 2 and 7 are drawn as framed squares. No residue is both a circle and a square.">
+Cubing sends every residue prime to $3$ to $1$ or $8 \equiv -1$ (circles). A sum of two of these
+is $0$, $2$ or $7 \equiv -2$ (squares), and no square is a circle.
+</Diagram>
+
+This argument is called the *first case*. It uses nothing but arithmetic modulo $9$, and the same
+argument works for any $a, b, c$ in $\mathbb{Z}[\omega]$ not divisible by $\lambda = 1 - \omega$
+(<Ref id="0087" />, Exercise 2). What it cannot handle is a solution in which $3$ divides one of
+the numbers. Say $3 \mid c$, while $3 \nmid a$ and $3 \nmid b$. Then $c^3$ is divisible by $27$,
+and $a^3 + b^3$ can be too: $1^3 + 8^3 = 513 = 27 \cdot 19$. The previous chapter explained why
+no congruence modulo a power of $3$ can rule this *second case* out, and proved instead, by a
+descent, that it cannot happen. We now recall what we need from it.
+
+## From the integers to the Eisenstein integers
+
+Throughout, $\omega = e^{2\pi i/3}$, $R = \mathbb{Z}[\omega]$ and $\lambda = 1 - \omega$. Two
+results do the work.
+
+- **Divisibility by $\lambda$ (part 2 of <Ref id="01AB" />).** For an integer $n$, we have
+  $\lambda \mid n$ in $R$ if and only if $3 \mid n$ in $\mathbb{Z}$.
+- **The descent (<Ref id="01AH" />).** Let $\varepsilon$ be a unit of $R$ and let
+  $\alpha, \beta, \gamma \in R$ with $\gamma \ne 0$. If $\alpha$ and $\beta$ are coprime,
+  $\lambda \nmid \alpha$, $\lambda \nmid \beta$ and $\lambda \mid \gamma$, then
+  $\alpha^3 + \beta^3 \ne \varepsilon\gamma^3$.
+
+To apply the descent to integers $a, b, c$, we must check its hypotheses inside $R$. The first
+result translates "$3$ divides" into "$\lambda$ divides". Coprimality needs a word too, because
+coprime in $\mathbb{Z}$ means that no prime number divides both, while coprime in $R$ means that
+every common divisor in $R$ is a unit. There are many more candidate divisors in $R$, such as
+$\lambda$ or $2 + 3\omega$. Bézout's identity bridges the gap.
+
+If $a$ and $b$ are integers with $\gcd(a, b) = 1$, then by Bézout's identity (<Ref id="017O" />)
+there are integers $x, y$ with $ax + by = 1$. Any $\delta \in R$ that divides both $a$ and $b$ in
+$R$ then divides $ax + by = 1$, so $\delta$ is a unit. Hence $a$ and $b$ are coprime in $R$.
+
+## Fermat's Last Theorem for exponent 3
+
+<Theorem id="0159" name="Fermat's Last Theorem for exponent 3">
+There are no integers $a, b, c$, all nonzero, with
+$$
+a^3 + b^3 = c^3 .
+$$
+</Theorem>
+
+Signs are allowed in this statement. That costs nothing extra: since $(-x)^3 = -x^3$, a solution
+with negative entries can be rearranged into one with positive entries (<Ref id="0005" /> carries
+this out for every odd exponent). It is convenient here, because the proof moves terms from one
+side of the equation to the other.
+
+The proof follows the plan of the opening. We first make $a, b, c$ pairwise coprime, then use the
+congruence modulo $9$ to show that $3$ divides exactly one of them, then rearrange so that it is
+$c$, and finally hand the equation to the descent.
+
+<Proof>
+Suppose, to reach a contradiction, that $a^3 + b^3 = c^3$ with $a, b, c$ nonzero integers.
+
+**Step 1: we may take $a, b, c$ pairwise coprime.** Let $d = \gcd(a, b)$, which is at least $1$
+because $a \ne 0$. Then $d^3$ divides $a^3 + b^3 = c^3$. For each prime $p$ this gives
+$3v_p(d) \le 3v_p(c)$, so $v_p(d) \le v_p(c)$, and therefore $d \mid c$ (valuations,
+<Ref id="017Y" />). Dividing $a$, $b$ and $c$ by $d$ gives a solution in nonzero integers with
+$\gcd(a, b) = 1$, and we replace our solution by this one.
+
+The new solution is pairwise coprime. If a prime $p$ divided $a$ and $c$, it would divide
+$c^3 - a^3 = b^3$, hence $b$ by Euclid's lemma, contradicting $\gcd(a, b) = 1$. In the same way no
+prime divides both $b$ and $c$.
+
+**Step 2: $3$ divides exactly one of $a, b, c$.** If $3$ divided none of them, the congruence
+modulo $9$ of the previous section would give $a^3 + b^3 \ne c^3$. So $3$ divides at least one of
+them, and by Step 1 it divides at most one.
+
+**Step 3: we may take $3 \mid c$.** If $3 \mid c$ there is nothing to do. If $3 \mid a$, rewrite
+the equation as
+$$
+c^3 + (-b)^3 = a^3 ,
+$$
+which is the same equation because $(-b)^3 = -b^3$. The triple $(c, -b, a)$ again consists of
+nonzero, pairwise coprime integers, and now $3$ divides its last entry. If $3 \mid b$, swap $a$ and
+$b$ and argue in the same way. So from now on $3 \mid c$, and $3 \nmid a$, $3 \nmid b$.
+
+**Step 4: the descent.** Take $\alpha = a$, $\beta = b$, $\gamma = c$ and $\varepsilon = 1$, all
+regarded as elements of $R$. We check the hypotheses of the descent theorem.
+
+- $\gamma = c \ne 0$.
+- $\lambda \nmid a$ and $\lambda \nmid b$, because $3 \nmid a$ and $3 \nmid b$ (part 2 of
+  <Ref id="01AB" />).
+- $\lambda \mid c$, because $3 \mid c$ (the same result).
+- $a$ and $b$ are coprime in $R$, by the Bézout argument of the previous section, since
+  $\gcd(a, b) = 1$.
+
+So the descent theorem (<Ref id="01AH" />) applies and says that $a^3 + b^3 \ne 1 \cdot c^3$. This
+contradicts our assumption, so no solution in nonzero integers exists.
+</Proof>
+
+Notice how little of the unit $\varepsilon$ we used: here $\varepsilon = 1$. The descent theorem
+had to be proved for every unit only to keep its own induction going. Notice also that Step 3 moved
+a term across the equals sign for free, because the coefficient of $c^3$ is $1$ and $-1 = (-1)^3$
+is a cube. Over $R$, with a general unit $\varepsilon$ in front of $\gamma^3$, the same move needs
+an extra argument; Exercise 4 supplies it.
+
+<Aside kind="history">
+Euler published a proof for exponent $3$ in his *Elements of Algebra* (1770). It contains a gap:
+at a key point he treats numbers $p + q\sqrt{-3}$ as if they factored uniquely, which is not true
+in $\mathbb{Z}[\sqrt{-3}]$. The statement he needed is true, and the gap can be filled, for example
+by passing to the larger ring $\mathbb{Z}[\omega]$ as we did here; Edwards <Cite key="edwards" at="Ch. 2" /> discusses
+Euler's argument and its repair in detail. A complete proof along these lines, working in
+$\mathbb{Z}[\omega]$, is usually credited to Gauss; it was found among his papers and published
+only after his death, in his collected works.
+</Aside>
+
+## Examples
+
+**The near misses, revisited.** If $3$ divides none of $a, b, c$, the congruence modulo $9$ says
+more than $a^3 + b^3 \ne c^3$. The gap $c^3 - (a^3 + b^3)$ is congruent modulo $9$ to $\pm 1$
+minus one of $0, \pm 2$, that is, to one of $\pm 1$, $\pm 3$. So it is never a multiple of $9$.
+For instance $1^3 + 1^3 = 2 = 1^3 + 1$ has gap $-1$, and $2^3 + 4^3 = 72 = 4^3 + 8$ has gap
+$-8 \equiv 1$. The two
+near misses of the opening have gaps $\pm 1$ as well, but there $3$ divides some of the bases
+($6$ and $9$, or $9$ and $12$), so the first case says nothing about them. Gaps of $\pm 1$ are
+allowed in both cases; what the theorem forbids is a gap of $0$.
+
+**The second case cannot be settled by congruences.** Take $a = 1$, $b = 8$, so $3 \nmid ab$ and
+$a^3 + b^3 = 513$. If $513$ were $c^3$, then $3 \mid c$. Congruences modulo powers of $3$ do not
+contradict this. Modulo $27$, both $513$ and every $c^3$ with $3 \mid c$ are $0$. Even modulo
+$729 = 3^6$, the number $513$ is congruent to a cube of a multiple of $3$:
+$$
+21^3 = 9261 = 513 + 12 \cdot 729 .
+$$
+What rules out $513 = c^3$ is the factor $19$ in $513 = 3^3 \cdot 19$, which a congruence modulo a
+power of $3$ cannot see, and which the descent detects through unique factorisation in $R$.
+
+**The coefficient must be a unit.** The equations $x^3 + y^3 = 2z^3$ and $x^3 + y^3 = 9z^3$ have
+the solutions $(1, 1, 1)$ and $(1, 2, 1)$. Our proof does not apply to them because $2$ and $9$ are
+not units of $R$: the descent of <Ref id="0090" /> is only stated for a unit $\varepsilon$. Its
+key step, that each of three pairwise coprime factors of $\varepsilon\gamma^3$ is a unit times a
+cube, fails when $\varepsilon$ has prime factors of its own. For $1^3 + 2^3 = 9 = \omega\lambda^4$,
+the factor $\lambda^4$ is not a cube.
+
+**Zero is excluded for a reason.** The equations $1^3 + (-1)^3 = 0^3$ and $5^3 + 0^3 = 5^3$ are
+solutions with a zero entry. The theorem says that solutions of this trivial kind are the only
+ones.
+
+## Exercises
+
+<Exercise id="02MH" difficulty="1">
+Deduce that $a^n + b^n = c^n$ has no solutions in positive integers when $3 \mid n$.
+
+<Solution>
+
+Write $n = 3k$ with $k \ge 1$. A solution in positive integers would give
+$$
+(a^k)^3 + (b^k)^3 = (c^k)^3
+$$
+with $a^k, b^k, c^k$ positive, hence nonzero, integers. The theorem rules this out. This is the
+case $d = 3$ of the reduction in <Ref id="0001" />.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02MI" difficulty="2" about="0159">
+Show that the only rational numbers $X, Y$ with $X^3 + Y^3 = 1$ are $(X, Y) = (1, 0)$ and $(0, 1)$.
+
+<Solution>
+
+Write $X = a/c$ and $Y = b/c$ with a common denominator $c \ge 1$ and $a, b \in \mathbb{Z}$. Then
+$a^3 + b^3 = c^3$ with $c \ne 0$. By the theorem, the three integers $a, b, c$ cannot all be
+nonzero, so $a = 0$ or $b = 0$. If $a = 0$ then $b^3 = c^3$, so $b = c$ (cubing is strictly
+increasing on $\mathbb{Z}$), and $(X, Y) = (0, 1)$. In the same way $b = 0$ gives $(1, 0)$.
+
+The curve $X^3 + Y^3 = 1$ is, after a change of variables, an elliptic curve, the kind of object
+at the heart of the modern proof. So this exercise determines all rational points on one
+particular elliptic curve.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02MJ" difficulty="2">
+Without using the theorem, show that any integer solution of $a^3 + b^3 = c^3$ must have
+$7 \mid abc$. (Using an auxiliary prime such as $7 = 2 \cdot 3 + 1$ is Sophie Germain's idea for
+larger exponents.)
+
+<Solution>
+
+We cube the residues modulo $7$. We have $0^3 = 0$, and for $n \equiv 1, 2, 3, 4, 5, 6$:
+$$
+1, \quad 8 \equiv 1, \quad 27 \equiv 6, \quad 64 \equiv 1, \quad 125 \equiv 6, \quad 216 \equiv 6 .
+$$
+So a cube prime to $7$ is $\equiv \pm 1 \pmod 7$. If $7 \nmid abc$, then $a^3 + b^3$ is congruent
+to $0$ or $\pm 2$ modulo $7$, and $c^3$ to $\pm 1$. The differences $0 - (\pm 1)$ and
+$\pm 2 - (\pm 1)$ are $\pm 1$ or $\pm 3$, never divisible by $7$. So $7 \mid abc$.
+
+Combined with Step 2 of the proof, a solution would need $3 \mid abc$ and $7 \mid abc$. Conditions
+like these do not finish the proof: the descent is still needed.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02MK" difficulty="3">
+Prove the stronger theorem: there are no $\alpha, \beta, \gamma \in R$, all nonzero, and no unit
+$\varepsilon$, with $\alpha^3 + \beta^3 = \varepsilon\gamma^3$.
+
+<Hint>
+
+First reduce to $\alpha$ and $\beta$ coprime, and check that then $\lambda$ divides at most one of
+$\alpha, \beta, \gamma$.
+
+</Hint>
+
+<Hint>
+
+Rule out $\lambda \nmid \alpha\beta\gamma$ modulo $\lambda^4$. If $\lambda \mid \alpha$, show that
+$\varepsilon = \pm 1$ using the lemma on units close to $\pm 1$ (<Ref id="01AE" />), and rearrange.
+
+</Hint>
+
+<Solution>
+
+Call $(\alpha, \beta, \gamma, \varepsilon)$ a solution if $\alpha, \beta, \gamma$ are nonzero,
+$\varepsilon$ is a unit and $\alpha^3 + \beta^3 = \varepsilon\gamma^3$.
+
+*Reduction to coprime $\alpha, \beta$.* Recall that $R$ is a UFD (<Ref id="0084" />). Suppose a
+solution exists, and choose one with $N(\alpha)$ as small as possible (well-ordering). If a prime
+$\pi$ divided $\alpha$ and $\beta$, then $\pi^3$ would divide $\alpha^3 + \beta^3 = \varepsilon\gamma^3$,
+so $3v_\pi(\gamma) \ge 3$ and $\pi \mid \gamma$. Then $(\alpha/\pi, \beta/\pi, \gamma/\pi, \varepsilon)$
+would be a solution with $N(\alpha/\pi) = N(\alpha)/N(\pi) < N(\alpha)$, as $N(\pi) \ge 2$. So
+$\alpha$ and $\beta$ are coprime. Then $\gamma$ is coprime to each of them: a prime dividing
+$\alpha$ and $\gamma$ divides $\varepsilon\gamma^3 - \alpha^3 = \beta^3$, hence $\beta$; and the same
+with $\alpha$ and $\beta$ exchanged. So $\lambda$ divides at most one of $\alpha, \beta, \gamma$.
+
+*Case $\lambda \nmid \alpha\beta\gamma$.* By the cube congruence (<Ref id="01AC" />) there are signs
+$r, s, t \in \{1, -1\}$ with $\alpha^3 \equiv s$, $\beta^3 \equiv t$ and $\gamma^3 \equiv r$ modulo
+$\lambda^4$. Then $s + t \equiv \varepsilon r \pmod{\lambda^4}$. If $s = -t$, this says
+$\lambda^4 \mid \varepsilon r$, impossible since $\varepsilon r$ is a unit. If $s = t$, it says
+$2s \equiv \varepsilon r \pmod{\lambda^4}$. Since $2 \equiv -1 \pmod 3$ and $\lambda^2 \mid 3$, we
+get $-s \equiv \varepsilon r \pmod{\lambda^2}$, and multiplying by $r$, $\varepsilon \equiv -sr
+\pmod{\lambda^2}$. The lemma on units close to $\pm 1$ gives $\varepsilon = -sr$. Substituting back,
+$2s \equiv -sr^2 = -s \pmod{\lambda^4}$, so $\lambda^4 \mid 3s$, impossible because
+$v_\lambda(3s) = 2$.
+
+*Case $\lambda \mid \alpha$.* Then $\lambda \nmid \beta$ and $\lambda \nmid \gamma$, and
+$\lambda^3 \mid \alpha^3$. With $t$ and $r$ as before,
+$\alpha^3 = \varepsilon\gamma^3 - \beta^3 \equiv \varepsilon r - t \pmod{\lambda^4}$, so
+$\varepsilon r - t \equiv 0 \pmod{\lambda^3}$, and in particular modulo $\lambda^2$. Multiplying by
+$r$ gives $\varepsilon \equiv tr \pmod{\lambda^2}$, so $\varepsilon = tr = \pm 1$ by the lemma.
+Then $\varepsilon^3 = \varepsilon$, so $\varepsilon\gamma^3 = (\varepsilon\gamma)^3$, and
+$$
+(\varepsilon\gamma)^3 + (-\beta)^3 = \alpha^3 .
+$$
+This is an equation of the shape in the descent theorem with unit $1$: the elements
+$\varepsilon\gamma$ and $-\beta$ are coprime and not divisible by $\lambda$, while $\alpha \ne 0$
+is divisible by $\lambda$. The descent theorem (<Ref id="01AH" />) says it cannot hold.
+
+*Case $\lambda \mid \beta$.* Exchange $\alpha$ and $\beta$ and use the previous case.
+
+*Case $\lambda \mid \gamma$.* Then $\lambda \nmid \alpha\beta$, and the descent theorem applies
+directly.
+
+The cases cover every possibility, so no solution exists.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+- <Ref id="0005" /> combines this result with exponent $4$ (<Ref id="0003" />) and the reduction of
+  <Ref id="0001" />: Fermat's Last Theorem follows once it holds for every prime $p \ge 5$.
+- Kummer's theorem for regular primes (<Ref id="000C" />) generalises both cases of this proof to
+  $\mathbb{Z}[\zeta_p]$: a congruence argument when $p \nmid abc$ (<Ref id="000A" />) and a descent
+  on the power of $1 - \zeta_p$ when $p \mid c$ (<Ref id="000B" />).

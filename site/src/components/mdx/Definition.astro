@@ -1,0 +1,25 @@
+---
+import ResultSource from './ResultSource.astro';
+import { renderInlineTex, texToPlain } from '../../lib/tex';
+import { getResults, resultAnchor } from '../../lib/results';
+// <Definition id="018X" name="Quotient group"> ... </Definition>
+// `id` is the permanent id (npm run tag-results). `source` cites the paper it comes from. `long`, `uses`, `notation` and `lean` are read
+// by the tools only.
+interface Props {
+  id?: string;
+  name?: string;
+  long?: string;
+  uses?: string;
+  notation?: string;
+  lean?: string;
+  source?: string;
+}
+
+const { id, name, source } = Astro.props;
+const r = id ? (await getResults(Astro.locals.rewrites)).get(id) : undefined;
+---
+
+<div class="env env--definition" id={id ? resultAnchor(id) : undefined} role="group" aria-label={name ? `Definition: ${texToPlain(name)}` : 'Definition'}>
+  <span class="env__head"><span class="env__label">Definition</span>{name && <span class="env__name"> (<Fragment set:html={renderInlineTex(name)} />)</span>}{source && <ResultSource source={source} />}.{r?.number && r.number.includes(' ') && <a class="env__ref" href={`#${resultAnchor(r.id)}`} title="Link to this definition">{r.number}</a>}</span>
+  <div class="env__body"><slot /></div>
+</div>

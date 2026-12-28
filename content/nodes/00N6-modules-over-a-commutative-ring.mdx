@@ -1,0 +1,881 @@
+---
+id: "00N6"
+title: "Modules over a commutative ring"
+summary: "Modules, submodules, quotients and homomorphisms over a commutative ring, direct sums, free modules and their rank, and matrices of maps between free modules."
+kind: definition
+area: linear-algebra
+level: undergrad
+unit: linear-algebra
+requires: ["00N5"]
+recommended: ["0052"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "dummit-foote Ch. 10"
+  - "atiyah-macdonald Ch. 2"
+lean:
+  - "Module"
+  - "Submodule"
+  - "LinearMap"
+  - "Module.Basis"
+  - "Module.Free"
+tags: ["modules", "free-modules", "needs-split"]
+---
+
+Linear algebra rests on being able to divide. If $2v = 0$ in a real vector space, we multiply by
+$\tfrac12$ and conclude that $v = 0$. If $3v = 2w$, we divide and find that $v$ is a multiple of $w$.
+What is left of the theory when the scalars can be added and multiplied, but not divided?
+
+The question is not idle, because such scalars are common. Take any abelian group $A$, written
+additively. For $a \in A$ and a positive integer $n$ put $na = a + \cdots + a$ with $n$ terms, and
+put $0a = 0$ and $(-n)a = -(na)$. In this way every integer acts on $A$. The laws of multiples in an
+abelian group say that
+$$
+(m + n)a = ma + na, \qquad m(a + b) = ma + mb, \qquad (mn)a = m(na), \qquad 1a = a ,
+$$
+and these are the same four rules that scalars obey in a vector space. So an abelian group looks
+like a "vector space over $\mathbb{Z}$". Let us see how far the likeness goes.
+
+Take $A = \mathbb{Z}/6$. Here $2 \cdot \bar 3 = \bar 0$, although the scalar $2$ is not zero and the
+element $\bar 3$ is not zero. So we cannot cancel the scalar $2$. There is a more serious
+difference. We have $6a = 0$ for *every* $a \in \mathbb{Z}/6$, and this is a relation with a nonzero
+coefficient. So no element of $\mathbb{Z}/6$ is linearly independent, not even on its own, and
+$\mathbb{Z}/6$ has no basis over $\mathbb{Z}$. The theorem on which all of linear algebra was built,
+that every finitely generated space has a basis (<Ref id="01IJ" number />), is false here.
+
+There is a second source of examples, and it lies inside linear algebra itself. Let $T$ be the
+rotation of $\mathbb{R}^2$ by a quarter turn, so that $Te_1 = e_2$ and $Te_2 = -e_1$. We can
+substitute $T$ into a real polynomial $f = c_0 + c_1X + \cdots + c_dX^d$, and we use the
+result to let $f$ act on vectors:
+$$
+f \cdot v = f(T)v = c_0v + c_1Tv + \cdots + c_dT^dv .
+$$
+For example, $X \cdot e_1 = Te_1 = e_2$, and $(X^2 + 1) \cdot e_1 = T^2e_1 + e_1 = -e_1 + e_1 = 0$.
+Because $(fg)(T) = f(T)g(T)$ and $(f + g)(T) = f(T) + g(T)$ (<Ref id="01JZ" number />), the same four
+rules hold again. This time the scalars are the elements of the polynomial ring $\mathbb{R}[X]$.
+
+What does this second point of view tell us about $T$? A subspace $W$ of $\mathbb{R}^2$ that is closed
+under multiplication by all these new scalars must be closed under $X$, that is, $T(W) \subseteq W$. A
+quarter turn moves every line through $0$ to a different line. So the only such subspaces are $0$ and
+$\mathbb{R}^2$. A geometric fact about $T$ has become a fact about which subsets are closed under
+scalars.
+
+An abelian group on which a ring acts by these four rules is called a *module* over the ring. In
+this chapter we rebuild the basic language of linear algebra for modules: submodules, quotients,
+linear maps, direct sums, bases and matrices. Most of it carries over with the same proofs. The
+places to watch are those where division was really used, because there the theory changes. The two
+examples $\mathbb{Z}/6$ and the quarter turn will be with us throughout.
+
+## Modules
+
+Throughout, $R$ is a commutative ring with $1$ (<Ref id="0193" number />).
+
+<Definition id="01K7" name="Module">
+An *$R$-module* is an abelian group $M$, written additively, with a map
+$R \times M \to M$, $(r, m) \mapsto rm$, such that for all $r, s \in R$ and $m, n \in M$
+$$
+\begin{aligned}
+r(m + n) &= rm + rn, & (r + s)m &= rm + sm, \\
+(rs)m &= r(sm), & 1m &= m.
+\end{aligned}
+$$
+</Definition>
+
+This is the definition of a vector space (<Ref id="01IB" number />) with the field replaced by a
+ring. The simplest consequences are proved as before. From $0m = (0 + 0)m = 0m + 0m$ we get
+$0m = 0$, and from $r0 = r(0 + 0) = r0 + r0$ we get $r0 = 0$. Then $(-1)m + m = (-1 + 1)m = 0m = 0$,
+so $(-1)m = -m$.
+
+Here are the examples to keep in mind.
+
+- **Vector spaces.** If $R$ is a field, an $R$-module is the same thing as a vector space over $R$.
+- **Abelian groups.** Every abelian group is a $\mathbb{Z}$-module, with the integer multiples of the
+  opening. Moreover this is the only way to make it one. For a positive integer $n$ the rules
+  force $nm = (1 + \cdots + 1)m = 1m + \cdots + 1m = m + \cdots + m$, and then
+  $(-n)m = (-1)(nm) = -(nm)$. So "abelian group" and "$\mathbb{Z}$-module" are two names for the same
+  thing.
+- **The ring itself.** The ring $R$ is a module over itself, with scalars acting by multiplication in
+  $R$. More generally the set $R^n$ of columns of length $n$ is a module, with entrywise operations.
+- **An operator.** The quarter turn makes $\mathbb{R}^2$ into an $\mathbb{R}[X]$-module. Every
+  operator on a vector space gives a module in the same way, as we shall see at the end of the chapter.
+
+One familiar rule for vector spaces is not among the consequences we derived. In a vector space, $av = 0$ implies $a = 0$ or
+$v = 0$ (<Ref id="01IF" number />). The proof multiplies by $a^{-1}$. In a module the implication can
+fail, as $2 \cdot \bar 3 = \bar 0$ in $\mathbb{Z}/6$ shows. Whenever an argument divides by a scalar,
+we have to stop and look for another one.
+
+<Exercise id="1USU" kind="check">
+Can $\mathbb{Z}/6$ be made into a vector space over $\mathbb{Q}$, with its usual addition?
+
+<Solution>
+
+No. The rules force the integer $2 \in \mathbb{Q}$ to act by
+$2\cdot\bar 3 = (1 + 1)\bar 3 = \bar 3 + \bar 3 = \bar 0$. Then
+$\bar 3 = (\tfrac12 \cdot 2)\bar 3 = \tfrac12(2 \cdot \bar 3) = \tfrac12 \cdot \bar 0 = \bar 0$,
+which is false.
+
+</Solution>
+</Exercise>
+
+## Submodules, linear maps and quotients
+
+The next definitions are copied from vector spaces, with "scalar" now meaning an element of $R$.
+
+<Definition id="01K8" name="Submodules, linear maps and quotients">
+Let $M$ and $P$ be $R$-modules.
+
+1. A *submodule* of $M$ is a subgroup $N \subseteq M$ with $rn \in N$ for all $r \in R$, $n \in N$.
+2. A map $f \colon M \to P$ is *$R$-linear* (a *homomorphism*) if $f(m + m') = f(m) + f(m')$ and
+   $f(rm) = rf(m)$ for all $m, m' \in M$ and $r \in R$. A bijective $R$-linear map is an
+   *isomorphism*, written $M \cong P$. We write $\operatorname{Hom}_R(M, P)$ for the set of
+   $R$-linear maps and $\operatorname{End}_R(M) = \operatorname{Hom}_R(M, M)$. Kernel and image are
+   as for groups: $\ker f = \{m \in M : f(m) = 0\}$ and $\operatorname{im} f = \{f(m) : m \in M\}$.
+3. For a submodule $N$ of $M$, the *quotient module* $M/N$ is the quotient group of cosets $m + N$,
+   with $r(m + N) = rm + N$.
+</Definition>
+
+The rule in part 3 is stated in terms of a representative $m$ of the coset. We check below that a
+different representative gives the same answer.
+
+Over $\mathbb{Z}$ these notions are the old ones for abelian groups. A subgroup is automatically
+closed under integer multiples, so a submodule is a subgroup. A homomorphism of groups automatically
+respects integer multiples, so a $\mathbb{Z}$-linear map is a group homomorphism. For example, the
+submodules of $\mathbb{Z}/6$ are its four subgroups
+$$
+\{\bar 0\}, \qquad \{\bar 0, \bar 3\}, \qquad \{\bar 0, \bar 2, \bar 4\}, \qquad \mathbb{Z}/6 .
+$$
+For the quarter turn, we found in the opening that $\mathbb{R}^2$ has only the submodules $0$ and
+$\mathbb{R}^2$ over $\mathbb{R}[X]$. Over $\mathbb{R}$ the same abelian group has infinitely many: all
+the lines through $0$. The more scalars there are, the fewer subsets are closed under them.
+
+For the module $R$ itself, a submodule is a subgroup $I \subseteq R$ with $rI \subseteq I$ for every
+$r \in R$. So the submodules of $R$ are exactly its ideals (<Ref id="019J" number />). Ideals were
+introduced as the sets we can reduce a ring modulo; now they are also the "subspaces" of $R$.
+
+This already shows a new phenomenon. The multiples of $2$ form a submodule $2\mathbb{Z}$ of
+$\mathbb{Z}$, and the map $\mathbb{Z} \to 2\mathbb{Z}$, $n \mapsto 2n$, is an isomorphism. So
+$\mathbb{Z}$ is isomorphic to a submodule that is strictly smaller than itself. A finite-dimensional
+vector space cannot do this, because a proper subspace has smaller dimension
+(<Ref id="01IM" number />).
+
+## Generators, annihilators and torsion
+
+In a vector space the span of one nonzero vector $v$ is always a line, a copy of the field. In a
+module the multiples of one element can behave in many ways. In $\mathbb{Z}/6$ the multiples of
+$\bar 1$ are all six elements, those of $\bar 2$ are three elements, and those of $\bar 3$ are two.
+What distinguishes them is which scalars give zero: the multiples of $6$, of $3$ and of $2$
+respectively. We give this set of scalars a name.
+
+<Definition id="01K9" name="Generators, annihilators and torsion">
+Let $M$ be an $R$-module.
+
+1. For a subset $S \subseteq M$, the submodule $\langle S \rangle$ *generated* by $S$ is the set of
+   finite sums $r_1s_1 + \cdots + r_ks_k$ with $r_i \in R$, $s_i \in S$ (the empty sum being $0$).
+   The module $M$ is *finitely generated* if $M = \langle S \rangle$ for a finite $S$, and *cyclic* if
+   $M = Rm = \langle m \rangle$ for one element $m$.
+2. The *annihilator* of $m \in M$ is $\operatorname{Ann}_R(m) = \{r \in R : rm = 0\}$, and that of
+   $M$ is $\operatorname{Ann}_R(M) = \{r \in R : rm = 0 \text{ for all } m \in M\}$.
+3. Suppose $R$ is a domain. An element $m$ is *torsion* if $\operatorname{Ann}_R(m) \ne 0$, that is,
+   $rm = 0$ for some $r \ne 0$. The set of torsion elements is written $M_{\mathrm{tors}}$. The
+   module is *torsion* if $M = M_{\mathrm{tors}}$ and *torsion-free* if $M_{\mathrm{tors}} = 0$.
+</Definition>
+
+The set $\langle S \rangle$ is a submodule, because sums and multiples of such finite sums are again
+such finite sums, and it lies in every submodule that contains $S$.
+
+Both annihilators are ideals of $R$. If $rm = 0$ and $sm = 0$, then $(r + s)m = 0$, and for any
+$t \in R$ we have $(tr)m = t(rm) = 0$; also $0m = 0$. So $\operatorname{Ann}_R(m)$ is an ideal. The
+annihilator of $M$ is the intersection of the ideals $\operatorname{Ann}_R(m)$ for $m \in M$, and so
+it is an ideal too.
+
+For $M = \mathbb{Z}/6$ we read off $\operatorname{Ann}(\bar 1) = (6)$,
+$\operatorname{Ann}(\bar 2) = (3)$ and $\operatorname{Ann}(\bar 3) = (2)$, and
+$\operatorname{Ann}(M) = (6)$. Every element is torsion. In $\mathbb{Z}$, on the other hand, $rm = 0$ with
+$r \ne 0$ forces $m = 0$, so $\mathbb{Z}$ is torsion-free. The group
+$\mathbb{Z} \oplus \mathbb{Z}/6$ of pairs has both kinds of element: $(0, \bar 1)$ is torsion, and
+$(1, \bar 0)$ is not. Over a field every module is torsion-free, which is why the notion never came up
+for vector spaces.
+
+Part 3 asks for a domain, because otherwise the torsion elements need not form a submodule. Let
+$R = \mathbb{Z}/6$ act on itself. Then $\bar 3$ and $\bar 2$ would both be torsion, since
+$\bar 2 \cdot \bar 3 = \bar 0$. Their difference $\bar 3 - \bar 2 = \bar 1$ would not be, since
+$r \cdot \bar 1 = \bar 0$ only for $r = \bar 0$. The next theorem shows that over a domain this does
+not happen.
+
+## First properties
+
+<Theorem id="01KD" name="Linear maps, kernels and quotients" label="Proposition">
+Let $M$ and $P$ be $R$-modules.
+
+1. $\operatorname{Hom}_R(M, P)$ is an $R$-module under $(f + g)(m) = f(m) + g(m)$ and
+   $(rf)(m) = rf(m)$.
+2. The kernel and image of an $R$-linear map are submodules.
+3. For a submodule $N \subseteq M$, the operations on $M/N$ are well defined and make it an
+   $R$-module, and $\pi \colon M \to M/N$, $m \mapsto m + N$, is a surjective $R$-linear map with
+   kernel $N$.
+4. If $R$ is a domain, then $M_{\mathrm{tors}}$ is a submodule of $M$ and $M/M_{\mathrm{tors}}$ is
+   torsion-free.
+</Theorem>
+
+The additive half of each statement is known from groups, so in each part the work is to follow
+the scalars.
+
+<Proof>
+**(1)** Let $f, g \colon M \to P$ be linear and $r \in R$. The map $f + g$ is linear, because
+$$
+(f + g)(m + m') = f(m) + f(m') + g(m) + g(m') = (f + g)(m) + (f + g)(m')
+$$
+and $(f + g)(sm) = sf(m) + sg(m) = s\,(f + g)(m)$. The map $rf$ respects sums, since
+$r(f(m) + f(m')) = rf(m) + rf(m')$. It respects scalars because $R$ is commutative:
+$$
+(rf)(sm) = r\,f(sm) = r(s\,f(m)) = (rs)f(m) = (sr)f(m) = s\,(rf)(m).
+$$
+Two maps are equal when their values agree, so each module axiom for $\operatorname{Hom}_R(M, P)$
+is an identity between values. It holds because the same axiom holds in $P$.
+
+**(2)** The kernel and the image of a homomorphism of groups are subgroups
+(<Ref id="018U" number />). If $f(m) = 0$, then $f(rm) = rf(m) = r0 = 0$, so $rm \in \ker f$. If
+$f(m)$ is an element of the image, then $rf(m) = f(rm)$ is in the image too.
+
+**(3)** Since $M$ is abelian, every subgroup is normal. So $M/N$ is a group, and $\pi$ is a surjective
+homomorphism of groups with kernel $N$ (<Ref id="018Y" number />). The new point is that the scalar
+action is well defined. Suppose $m + N = m' + N$, that is, $m - m' \in N$. Then
+$rm - rm' = r(m - m')$ lies in $N$, because $N$ is a submodule, and so $rm + N = rm' + N$. Each module
+axiom for $M/N$ follows by applying $\pi$ to the same axiom in $M$. For instance
+$$
+(r + s)(m + N) = (r + s)m + N = (rm + sm) + N = r(m + N) + s(m + N).
+$$
+Finally $\pi(rm) = rm + N = r\,\pi(m)$, so $\pi$ is linear.
+
+**(4)** Let $R$ be a domain. The element $0$ is torsion, since $1 \cdot 0 = 0$ and $1 \ne 0$. Let $m$ and
+$m'$ be torsion, say $rm = 0$ and $sm' = 0$ with $r, s \ne 0$. Then
+$$
+rs(m + m') = s(rm) + r(sm') = 0 ,
+$$
+and $rs \ne 0$ because $R$ is a domain. So $m + m'$ is torsion. For every $t \in R$ we have
+$r(tm) = t(rm) = 0$, so $tm$ is torsion; in particular $-m$ is. So $M_{\mathrm{tors}}$ is a submodule.
+
+Now let $m + M_{\mathrm{tors}}$ be a torsion element of the quotient, so that
+$r(m + M_{\mathrm{tors}}) = 0$ with $r \ne 0$. This says that $rm$ is a torsion element of $M$, so
+$s(rm) = 0$ for some $s \ne 0$. Then $(sr)m = 0$ with $sr \ne 0$, so $m$ itself is torsion, and
+$m + M_{\mathrm{tors}}$ is the zero coset. So the quotient is torsion-free.
+</Proof>
+
+Part 4 will be used in <Ref id="00N7" />. It lets us cut a module into two parts that can be studied
+separately: the torsion submodule and a torsion-free quotient.
+
+The isomorphism theorems are the main tool for recognising a quotient. They say how a linear map, or
+a pair of submodules, produces isomorphisms without further calculation.
+
+<Theorem id="01KE" name="Isomorphism theorems">
+Let $M$ be an $R$-module.
+
+1. If $f \colon M \to P$ is $R$-linear and $N \subseteq \ker f$ is a submodule, then
+   $\bar f(m + N) = f(m)$ is a well-defined $R$-linear map $M/N \to P$. For $N = \ker f$ it is an
+   isomorphism $M/\ker f \cong \operatorname{im} f$.
+2. For submodules $N, P$ of $M$: $N/(N \cap P) \cong (N + P)/P$.
+3. For submodules $P \subseteq N \subseteq M$: $(M/P)/(N/P) \cong M/N$.
+</Theorem>
+
+<Proof>
+**(1)** If $m + N = m' + N$, then $m - m' \in N \subseteq \ker f$, so $f(m) - f(m') = f(m - m') = 0$.
+So $\bar f$ is well defined. It is linear because $f$ is:
+$$
+\bar f\bigl((m + N) + (m' + N)\bigr) = f(m + m') = f(m) + f(m'), \qquad
+\bar f\bigl(r(m + N)\bigr) = f(rm) = rf(m) .
+$$
+Its image is the image of $f$. Now let $N = \ker f$. If $\bar f(m + N) = 0$, then $m \in \ker f = N$,
+so $m + N$ is the zero coset. A homomorphism of groups with trivial kernel is injective
+(<Ref id="018U" number />), so $\bar f$ is a bijection onto $\operatorname{im} f$.
+
+**(2)** Here $N + P = \{n + p : n \in N, \ p \in P\}$, which is a submodule of $M$ containing $P$.
+The map $N \to (N + P)/P$, $n \mapsto n + P$, is linear. It is surjective, since
+$(n + p) + P = n + P$. Its kernel is the set of $n \in N$ that lie in $P$, which is $N \cap P$.
+Part 1 gives the isomorphism.
+
+**(3)** The quotient map $M \to M/N$ has kernel $N$, which contains $P$. So by part 1 the map
+$M/P \to M/N$, $m + P \mapsto m + N$, is well defined and linear, and it is surjective. Its kernel is
+the set of cosets $m + P$ with $m \in N$, which is $N/P$. Apply part 1 to this map.
+</Proof>
+
+To see the second and third parts at work, take $M = \mathbb{Z}$ with $N = 4\mathbb{Z}$ and
+$P = 6\mathbb{Z}$. Then $N \cap P = 12\mathbb{Z}$ and $N + P = 2\mathbb{Z}$, because
+$\gcd(4, 6) = 2$. Part 2 says that $4\mathbb{Z}/12\mathbb{Z} \cong 2\mathbb{Z}/6\mathbb{Z}$, and
+both are indeed groups with three elements. For part 3 take $12\mathbb{Z} \subseteq 4\mathbb{Z}
+\subseteq \mathbb{Z}$. Reducing the integers modulo $12$, and then reducing the result modulo the
+multiples of $4$, is the same as reducing modulo $4$ at once.
+
+## Cyclic modules
+
+A vector space spanned by one vector is $0$ or a line. The modules generated by one element are more
+varied, but we can list them all.
+
+<Theorem id="01KF" name="Cyclic modules" label="Proposition">
+For $m \in M$, the map $r + \operatorname{Ann}_R(m) \mapsto rm$ is an isomorphism
+$R/\operatorname{Ann}_R(m) \cong Rm$. So every cyclic module is isomorphic to $R/I$ for an ideal
+$I$, and $\operatorname{Ann}_R(R/I) = I$.
+</Theorem>
+
+<Proof>
+The map $R \to Rm$, $r \mapsto rm$, is linear by the module axioms, and it is surjective by the definition of $Rm$.
+Its kernel is $\operatorname{Ann}_R(m)$. The first isomorphism theorem (<Ref id="01KE" number />, part
+1) gives the isomorphism. If $M = Rm$ is cyclic, this is the second claim, with
+$I = \operatorname{Ann}_R(m)$.
+
+It remains to compute the annihilator of $R/I$. If $r$ annihilates $R/I$, then in particular
+$r + I = r(1 + I) = 0$, so $r \in I$. Conversely, if $r \in I$, then for every $t \in R$ we have
+$r(t + I) = rt + I = 0$, since $rt \in I$. So $\operatorname{Ann}_R(R/I) = I$.
+</Proof>
+
+So a cyclic module is known completely once its annihilator is known, and the annihilator can be
+recovered from the module. In $\mathbb{Z}/6$, the submodule generated by $\bar 2$ is isomorphic to
+$\mathbb{Z}/(3)$, because $\operatorname{Ann}(\bar 2) = (3)$. Over $\mathbb{Z}$, where every ideal is
+$(n)$ with $n \ge 0$ (<Ref id="019Q" number />), the proposition says that a cyclic group is
+isomorphic to $\mathbb{Z}$ or to $\mathbb{Z}/n$. The classification of cyclic groups is the case
+$R = \mathbb{Z}$ of a statement about all rings.
+
+In <Ref id="00N7" /> we shall show that over a principal ideal domain every finitely generated module
+is assembled from cyclic modules. The way of assembling them is the direct sum.
+
+## Direct sums
+
+<Definition id="01KA" name="Direct sums and products">
+Let $(M_i)_{i \in I}$ be a family of $R$-modules. The *product* $\prod_{i \in I} M_i$ is the set of
+families $(m_i)_{i \in I}$ with $m_i \in M_i$, with componentwise operations. The *direct sum*
+$\bigoplus_{i \in I} M_i$ is the submodule of families with $m_i = 0$ for all but finitely many
+$i$. For a finite family we write $M_1 \oplus \cdots \oplus M_k$.
+</Definition>
+
+For a finite family the product and the direct sum are the same module, the set of all $k$-tuples. For an
+infinite family they differ. A family in $\prod_{i \in \mathbb{N}} \mathbb{Z}$ is any sequence of
+integers, while a family in $\bigoplus_{i \in \mathbb{N}} \mathbb{Z}$ is a sequence that is
+eventually $0$. The constant sequence $(1, 1, 1, \dots)$ lies in the first and not in the second. The
+direct sum is the one we need for bases, because a linear combination has only finitely many terms.
+
+Usually we do not build a direct sum from outside. We have a module $M$ in front of us and want to
+recognise it as the direct sum of some of its own submodules.
+
+<Theorem id="1USV" name="Recognising a direct sum" label="Lemma">
+Let $N_1, \dots, N_k$ be submodules of $M$.
+
+1. The map $N_1 \oplus \cdots \oplus N_k \to M$, $(n_1, \dots, n_k) \mapsto n_1 + \cdots + n_k$, is an
+   isomorphism if and only if every $m \in M$ can be written as $m = n_1 + \cdots + n_k$ with
+   $n_i \in N_i$ in exactly one way.
+2. For $k = 2$ this happens if and only if $N_1 + N_2 = M$ and $N_1 \cap N_2 = 0$.
+</Theorem>
+
+<Proof>
+**(1)** The map is linear, because the operations of the direct sum are componentwise. It is surjective
+when every $m$ has at least one such expression, and injective when every $m$ has at most one.
+
+**(2)** The condition $N_1 + N_2 = M$ says that every $m$ has at least one expression $n_1 + n_2$. We
+show that expressions are unique exactly when $N_1 \cap N_2 = 0$. Suppose
+$n_1 + n_2 = n_1' + n_2'$. Then
+$$
+n_1 - n_1' = n_2' - n_2 .
+$$
+The left side lies in $N_1$ and the right side in $N_2$, so this element lies in $N_1 \cap N_2$. If
+the intersection is $0$, then $n_1 = n_1'$ and $n_2 = n_2'$. Conversely, a nonzero element $n$ of the
+intersection has the two expressions $n + 0$ and $0 + n$.
+</Proof>
+
+When the map in the lemma is an isomorphism, we call $M$ the *internal* direct sum of
+$N_1, \dots, N_k$ and write $M = N_1 \oplus \cdots \oplus N_k$. For vector spaces this agrees with
+the direct sums of subspaces used so far.
+
+In $\mathbb{Z}/6$ take the submodules $N_1 = \{\bar 0, \bar 3\}$ and
+$N_2 = \{\bar 0, \bar 2, \bar 4\}$. They meet only in $\bar 0$, and
+$\bar 1 = \bar 3 + \bar 4$ lies in $N_1 + N_2$, so $N_1 + N_2 = \mathbb{Z}/6$. Hence
+$\mathbb{Z}/6 = N_1 \oplus N_2$, and as $N_1 \cong \mathbb{Z}/2$ and $N_2 \cong \mathbb{Z}/3$ we get
+$$
+\mathbb{Z}/6 \cong \mathbb{Z}/2 \oplus \mathbb{Z}/3 .
+$$
+
+Not every module can be split. The submodules of $\mathbb{Z}/4$ are $0$, $\{\bar 0, \bar 2\}$ and
+$\mathbb{Z}/4$ itself. The only submodule that meets $\{\bar 0, \bar 2\}$ in $0$ is $0$, and
+$\{\bar 0, \bar 2\} + 0$ is not everything. So $\{\bar 0, \bar 2\}$ has no complement in
+$\mathbb{Z}/4$. This is another difference from linear algebra over a field, where every subspace of
+a finite-dimensional space has a complement (<Ref id="01IM" number />).
+
+## Free modules
+
+We have seen that $\mathbb{Z}/6$ has no basis. Some modules do have one, and for them much of linear
+algebra works unchanged. For vector spaces we defined a basis as an independent spanning list, and
+then showed that this means unique coordinates (<Ref id="01IH" number />). Here we start from the
+coordinates, because these are what we shall use, and we allow infinite bases from the beginning.
+
+<Definition id="01KB" name="Bases and free modules">
+A family $(e_s)_{s \in S}$ in $M$ is a *basis* if every $m \in M$ can be written as
+$m = \sum_s r_se_s$ with $r_s \in R$, all but finitely many zero, and the coefficients $r_s$ are
+unique. The module $M$ is *free* if it has a basis, and *free of rank $n$* if it has a basis of
+$n$ elements. For a set $S$ we put
+$$
+R^{(S)} = \bigoplus_{s \in S} R, \qquad e_s = (0, \dots, 0, 1, 0, \dots, 0) \ (1 \text{ in place } s),
+$$
+and for $S = \{1, \dots, n\}$ we write $R^n$, whose elements we treat as column vectors.
+</Definition>
+
+The module $R^{(S)}$ is the standard free module. A family $(r_s)_{s \in S}$ in it, with only
+finitely many nonzero entries, is $\sum_s r_se_s$, and its entries are the only possible
+coefficients. So $(e_s)_{s \in S}$ is a basis. For another example, the polynomial ring $R[X]$ is a
+free $R$-module with the infinite basis $1, X, X^2, \dots$, since a polynomial is determined by its
+coefficients. The zero module is free of rank $0$, with the empty basis.
+
+As over a field, a family is a basis exactly when it generates $M$ and is *linearly independent*,
+which means that $\sum_s r_se_s = 0$ (with finitely many nonzero $r_s$) only when every $r_s = 0$.
+Indeed, independence says that the element $0$ has only the expression with all coefficients $0$. If
+some element $m$ has two expressions $\sum_s r_se_s = \sum_s r'_se_s$, then subtracting gives
+$\sum_s (r_s - r'_s)e_s = 0$, and independence gives $r_s = r'_s$ for every $s$.
+
+So far this is familiar. But three facts that we used constantly for vector spaces are false for
+modules, and already for the free module $\mathbb{Z}$ of rank $1$.
+
+- *A generating set need not contain a basis.* The elements $2$ and $3$ generate $\mathbb{Z}$, because
+  $1 = 3 - 2$. They are not independent, since $3 \cdot 2 - 2 \cdot 3 = 0$. But neither can be left
+  out: $2$ alone generates only the even numbers, and $3$ alone only the multiples of $3$.
+- *An independent set need not extend to a basis.* The element $2$ is linearly independent, since
+  $r \cdot 2 = 0$ forces $r = 0$. It does not generate $\mathbb{Z}$, and it cannot be extended,
+  because any two nonzero integers $a$, $b$ satisfy the relation $b \cdot a - a \cdot b = 0$, and $0$
+  is never a member of an independent set, since $1 \cdot 0 = 0$.
+- *A module need not be free.* This is the example $\mathbb{Z}/6$ again.
+
+In each case the vector space proof takes a relation, divides by a nonzero coefficient, and solves for
+one of the vectors. That is the step we have lost.
+
+What survives is the principle that a linear map can be prescribed freely on a basis.
+
+<Theorem id="01KG" name="Universal property of free modules">
+Let $M$ be free with basis $(e_s)_{s \in S}$, let $N$ be an $R$-module and let $(n_s)_{s \in S}$ be
+any family in $N$. There is exactly one $R$-linear map $f \colon M \to N$ with $f(e_s) = n_s$ for
+all $s$. Consequently every $R$-module is a quotient of a free module, and an $R$-module is generated
+by $n$ elements if and only if it is isomorphic to a quotient of $R^n$.
+</Theorem>
+
+<Proof>
+**Uniqueness.** If $f$ is linear with $f(e_s) = n_s$, then $f(\sum_s r_se_s) = \sum_s r_sn_s$. Every
+element of $M$ has the form $\sum_s r_se_s$, so $f$ is determined.
+
+**Existence.** Define $f$ by the formula $f(\sum_s r_se_s) = \sum_s r_sn_s$. This is well defined
+because the coefficients $r_s$ of an element are unique. It is linear because the coefficients of a sum
+are the sums of the coefficients, and the coefficients of a multiple are the multiples. It sends
+$e_s$ to $n_s$.
+
+**Every module is a quotient of a free one.** Let $N$ be any $R$-module. Take the free module $R^{(N)}$,
+with one basis vector for each element of $N$, and let $f \colon R^{(N)} \to N$ be the linear map that
+sends the basis vector $e_s$ to $s$, for every $s \in N$. It is surjective, so
+$N \cong R^{(N)}/\ker f$ by the first isomorphism theorem (<Ref id="01KE" number />, part 1).
+
+**Finitely many generators.** If $m_1, \dots, m_n$ generate $N$, let $f \colon R^n \to N$ be the
+linear map with $f(e_i) = m_i$. It is surjective, so $N \cong R^n/\ker f$. Conversely, the images of
+$e_1, \dots, e_n$ generate any quotient of $R^n$, and an isomorphism carries generators to generators.
+</Proof>
+
+The last part describes a module by *generators and relations*. The generators are the images of the
+$e_i$, and the elements of $\ker f$ are the relations between them. For example, $\mathbb{Z}/6$ is
+generated by $\bar 1$, and it is $\mathbb{Z}/6\mathbb{Z}$, one generator with the single relation
+$6 \cdot \bar 1 = 0$. In <Ref id="00N7" /> we shall write the relations as the columns of a matrix,
+and then simplify the matrix.
+
+## Matrices over a ring
+
+Linear maps between the free modules $R^n$ are given by matrices, exactly as over a field. The
+question of when a matrix is invertible has a new answer.
+
+<Theorem id="01KH" name="Matrices of linear maps">
+Let $m, n \ge 1$. Sending $f$ to the $m \times n$ matrix whose $j$-th column is $f(e_j)$ gives an
+isomorphism of $R$-modules
+$$
+\operatorname{Hom}_R(R^n, R^m) \cong M_{m \times n}(R),
+$$
+whose inverse sends $A$ to $x \mapsto Ax$; under it, composition of maps becomes the product of
+matrices. Moreover, for $A \in M_n(R)$ the following are equivalent:
+
+1. $x \mapsto Ax$ is an automorphism of $R^n$ (an isomorphism from $R^n$ to itself);
+2. $A$ is invertible in $M_n(R)$;
+3. $\det A \in R^\times$;
+4. the columns of $A$ form a basis of $R^n$.
+
+The invertible matrices form the group $\operatorname{GL}_n(R)$.
+</Theorem>
+
+<Proof>
+**The bijection.** By the universal property (<Ref id="01KG" number />), $f$ is determined by its
+columns $f(e_1), \dots, f(e_n)$, and every choice of $n$ columns in $R^m$ comes from some $f$. So
+sending $f$ to its matrix is a bijection. It is linear, since the $j$-th columns of the
+matrices of $f + g$ and $rf$ are $f(e_j) + g(e_j)$ and $rf(e_j)$. If $f$ has matrix $A$ and
+$x = \sum_j x_je_j$, then
+$$
+f(x) = \sum_j x_j f(e_j) = Ax,
+$$
+because $Ax$ is the combination of the columns of $A$ with coefficients $x_j$. So the inverse sends $A$
+to $x \mapsto Ax$.
+
+**Composition.** Let $g \colon R^m \to R^p$ have matrix $B$. Then $(g \circ f)(x) = B(Ax) = (BA)x$,
+since multiplication of matrices is associative. So $g \circ f$ has matrix $BA$.
+
+**(1) and (2) are equivalent.** Let $f(x) = Ax$ and suppose that $f$ is bijective. Its inverse is again
+linear: $f$ sends $f^{-1}(y) + f^{-1}(y')$ to $y + y'$, and $rf^{-1}(y)$ to $ry$, so these elements are
+$f^{-1}(y + y')$ and $f^{-1}(ry)$. Let $B$ be the matrix of $f^{-1}$. From
+$f \circ f^{-1} = f^{-1} \circ f = \mathrm{id}$ we get $AB = BA = I_n$. Conversely, if
+$AB = BA = I_n$, then $x \mapsto Bx$ is an inverse of $f$.
+
+**(2) and (3) are equivalent.** This is the theorem on the adjugate (<Ref id="01JH" number />),
+which was proved over any commutative ring for exactly this purpose.
+
+**(1) and (4) are equivalent.** Let $v_j$ be the $j$-th column of $A$, so that
+$f(x) = \sum_j x_jv_j$. The columns generate $R^n$ exactly when $f$ is surjective. They are linearly
+independent exactly when $\ker f = 0$, that is, when $f$ is injective. Both together say that $f$ is
+bijective.
+
+The product of two invertible matrices is invertible, with inverse the product of the inverses in the
+opposite order, so the invertible matrices form a group.
+</Proof>
+
+Over a field, condition 3 says that $\det A \ne 0$, and $n$ linearly independent vectors in $F^n$
+always form a basis (<Ref id="01IL" number />). Over $\mathbb{Z}$ the units are only $1$ and $-1$, so
+the determinant has to be $\pm 1$, and independence is not enough. Consider
+$$
+A = \begin{pmatrix} 1 & -1 \\ 1 & 1 \end{pmatrix}, \qquad
+B = \begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix}, \qquad
+\det A = 2, \quad \det B = 1 .
+$$
+A combination $a(1, 1) + b(-1, 1) = (a - b, a + b)$ of the columns of $A$ is $0$ only when
+$a = b$ and $a = -b$, so when $a = b = 0$. The columns are independent. But the two
+coordinates of $(a - b, a + b)$ differ by $2b$, so their sum is always even, and $(0, 1)$ is not a
+combination of the columns. The columns of $B$ do form a basis: for instance
+$(1, 0) = (2, 1) - (1, 1)$ and $(0, 1) = 2(1, 1) - (2, 1)$.
+
+<Diagram name="00N6-independent-not-basis" alt="Two pictures of the integer lattice. On the left the vectors (1, 1) and (-1, 1) span a square cell with a hollow lattice point (0, 1) in its centre; the lattice points with even coordinate sum are filled and the others are hollow. On the right the vectors (2, 1) and (1, 1) span a thin parallelogram with no lattice point inside, and every lattice point is filled.">
+Integer combinations of two vectors in $\mathbb{Z}^2$: the points they reach are filled, the points
+they miss are hollow. On the left the determinant is $2$, the cell has a lattice point in its middle,
+and half of the lattice is missed. On the right the determinant is $1$, the cell has lattice
+points only at its corners, and everything is reached.
+</Diagram>
+
+## Rank
+
+For a free module we would like to speak of the number of elements in a basis, as we do for a
+dimension. For vector spaces the exchange lemma shows that this number does not depend on the basis,
+and its proof divides by coefficients. Over a ring we use determinants instead.
+
+<Theorem id="01KI" name="Rank is well defined">
+Let $R \ne 0$. If $R^m \cong R^n$ then $m = n$. Hence any two finite bases of a free module have the
+same number of elements, its *rank*.
+</Theorem>
+
+The idea is this. If $m \gt n$, an isomorphism $R^m \cong R^n$ would let us write the identity matrix
+$I_m$ as the product of an $m \times n$ matrix and an $n \times m$ matrix. The first of these is too
+narrow. If we fill it up to a square with columns of zeros, and fill up the second with rows of
+zeros, the product does not change. But a square matrix with a column of zeros has determinant $0$,
+and $I_m$ does not.
+
+<Proof>
+If $n = 0$, then $R^m \cong 0$, so $m = 0$ because $R \ne 0$. The same argument applies if $m = 0$. So let
+$m, n \ge 1$. By symmetry we may assume $m \ge n$, and we suppose that $m \gt n$.
+
+Let $f \colon R^n \to R^m$ be an isomorphism with matrix $A \in M_{m \times n}(R)$, and let
+$B \in M_{n \times m}(R)$ be the matrix of $f^{-1}$. By <Ref id="01KH" number />, $f \circ f^{-1} =
+\mathrm{id}$ gives $AB = I_m$. Let $A'$ be the $m \times m$ matrix obtained from $A$ by adding
+$m - n$ columns of zeros on the right, and $B'$ the $m \times m$ matrix obtained from $B$ by adding
+$m - n$ rows of zeros at the bottom. The $(i, k)$ entry of $A'B'$ is
+$$
+\sum_{j=1}^{m} a'_{ij}b'_{jk} = \sum_{j=1}^{n} a_{ij}b_{jk} + \sum_{j=n+1}^{m} 0 \cdot 0 ,
+$$
+which is the $(i, k)$ entry of $AB$. So $A'B' = AB = I_m$. Since $\det$ is linear in each column and
+$A'$ has a column of zeros, $\det A' = 0$. The determinant is multiplicative
+(<Ref id="01JG" number />, part 1), so
+$$
+1 = \det I_m = \det A' \det B' = 0 .
+$$
+This is impossible, because $1 \ne 0$ in $R$. So $m = n$.
+
+Finally, let $M$ be free with bases of $m$ and of $n$ elements. By the universal property, sending the
+standard basis to a given basis gives isomorphisms $R^m \cong M$ and $R^n \cong M$. So
+$R^m \cong R^n$, and $m = n$.
+</Proof>
+
+The hypothesis $R \ne 0$ is needed: over the zero ring every module is $0$, since $m = 1m = 0m = 0$,
+and then $R^m \cong R^n$ for all $m$ and $n$. For a nonzero ring, a free module cannot have both a
+finite and an infinite basis either. The members of a finite basis are combinations of finitely many
+members of the other basis, so these finitely many members already generate the module. If there
+were a further member $e_t$, it would be a combination of them, which contradicts independence.
+
+## Operators as modules
+
+We return to the second example of the opening, now for an arbitrary operator.
+
+<Definition id="01KC" name="The module of an operator">
+Let $F$ be a field, $V$ an $F$-vector space and $T \in \operatorname{End}_F(V)$. We write $V_T$ for
+the $F[X]$-module with underlying group $V$ and $f \cdot v = f(T)v$.
+</Definition>
+
+The module axioms hold because of the rules for substituting an operator into polynomials
+(<Ref id="01JZ" number />, part 1; the proof of that part does not use that $V$ is finite-dimensional).
+The identity $f \cdot (v + w) = f \cdot v + f \cdot w$ holds
+because $f(T)$ is linear. The identities $(f + g) \cdot v = f \cdot v + g \cdot v$ and
+$(fg) \cdot v = f \cdot (g \cdot v)$ hold because $(f + g)(T) = f(T) + g(T)$ and
+$(fg)(T) = f(T)g(T)$. And the constant polynomial $1$ gives the identity map. For a matrix
+$A \in M_n(F)$ we write $(F^n)_A$ for the module $V_T$ with $V = F^n$ and $T$ the map
+$x \mapsto Ax$.
+
+The vector space $V$ stays the same, but we have enlarged the set of scalars. The constants in $F$ act
+as before, and the new scalar $X$ acts as $T$. The next result is a dictionary between the language of
+operators, in <Ref id="00N5" />, and the language of modules.
+
+<Theorem id="01KJ" name="Operators as modules" label="Proposition">
+Let $F$ be a field, $V$ and $W$ finite-dimensional $F$-vector spaces, $T \in \operatorname{End}_F(V)$
+and $S \in \operatorname{End}_F(W)$.
+
+1. The submodules of $V_T$ are the subspaces $U \subseteq V$ with $T(U) \subseteq U$.
+2. The $F[X]$-linear maps $V_T \to W_S$ are the $F$-linear maps $\phi \colon V \to W$ with
+   $\phi T = S\phi$. So $V_T \cong W_S$ if and only if $S = \phi T\phi^{-1}$ for a linear
+   isomorphism $\phi$, and for $A, B \in M_n(F)$ we have $(F^n)_A \cong (F^n)_B$ if and only if
+   $B = PAP^{-1}$ for some $P \in \operatorname{GL}_n(F)$.
+3. $V_T$ is a finitely generated torsion $F[X]$-module.
+</Theorem>
+
+In all three parts, the point is that $F[X]$ is built from the constants and the single element $X$ by
+adding and multiplying. So being compatible with all scalars amounts to being compatible with the
+constants and with $X$.
+
+<Proof>
+**(1)** Let $U$ be a submodule. It is closed under multiplication by the constant polynomials, so it is
+a subspace. It is closed under multiplication by $X$, so $T(U) \subseteq U$. Conversely, let $U$ be a
+subspace with $T(U) \subseteq U$. Then $T^k(U) \subseteq U$ for all $k \ge 0$ by induction. Since
+$U$ is closed under sums and scalar multiples, $f(T)(U) \subseteq U$ for every polynomial $f$.
+
+**(2)** Let $\phi \colon V_T \to W_S$ be $F[X]$-linear. Taking constant polynomials as scalars, we see
+that $\phi$ is $F$-linear. Taking $X$, we get
+$$
+\phi(Tv) = \phi(X \cdot v) = X \cdot \phi(v) = S\phi(v) ,
+$$
+so $\phi T = S\phi$. Conversely, let $\phi$ be $F$-linear with $\phi T = S\phi$. Then
+$\phi T^k = S^k\phi$ for all $k \ge 0$: this holds for $k = 0$, and
+$\phi T^{k+1} = (\phi T^k)T = S^k\phi T = S^{k+1}\phi$. Taking linear combinations of these
+equations, $\phi(f(T)v) = f(S)\phi(v)$ for every $f \in F[X]$, which says that
+$\phi(f \cdot v) = f \cdot \phi(v)$. So $\phi$ is $F[X]$-linear.
+
+An isomorphism $V_T \to W_S$ is therefore a bijective $F$-linear map $\phi$ with $\phi T = S\phi$, which
+we can rewrite as $S = \phi T\phi^{-1}$. For $V = W = F^n$, the linear bijections are the maps
+$x \mapsto Px$ with $P \in \operatorname{GL}_n(F)$ (<Ref id="01KH" number />), and the condition
+reads $B = PAP^{-1}$.
+
+**(3)** A basis of $V$ generates $V_T$, even if we use only constant polynomials. To see that $V_T$ is
+torsion, let $n = \dim V$. The space $\operatorname{End}_F(V)$ has dimension $n^2$
+(<Ref id="01IV" number />, part 3). So the $n^2 + 1$ operators $\mathrm{id}, T, \dots, T^{n^2}$ are linearly
+dependent: there is a nonzero $f \in F[X]$ with $f(T) = 0$. Then $f \cdot v = f(T)v = 0$ for every
+$v \in V$, so every element of $V_T$ is torsion.
+</Proof>
+
+Part 2 is the reason modules belong in a linear algebra course. Two matrices $A$ and $B$ with
+$B = PAP^{-1}$ are similar: they describe the same operator in different bases. The proposition says
+that $A$ and $B$ are similar exactly when their modules are isomorphic. So if we can list all finitely
+generated torsion modules over $F[X]$ up to isomorphism, we have listed all square matrices up to
+similarity. This is done in <Ref id="00N7" /> and <Ref id="00N8" />.
+
+The dictionary also gives the minimal polynomial a new meaning. The polynomials that annihilate the
+whole module $V_T$ are those with $f(T) = 0$, so $\operatorname{Ann}_{F[X]}(V_T) = (m_T)$, where
+$m_T$ is the minimal polynomial of $T$ (<Ref id="01JX" number />).
+
+In part 3 it matters that $V$ is finite-dimensional. Let $V = F[X]$, which has infinite dimension over
+$F$, and let $T$ be multiplication by $X$. Then $V_T$ is the module $F[X]$ over itself, and it is
+torsion-free.
+
+**The quarter turn.** Let us find out which module the quarter turn $T$ gives. The elements $e_1$ and
+$X \cdot e_1 = e_2$ span $\mathbb{R}^2$, so $V_T$ is cyclic, generated by $e_1$. By
+<Ref id="01KF" number /> it is isomorphic to $\mathbb{R}[X]/I$ with
+$I = \operatorname{Ann}(e_1)$, and it remains to find $I$. We know that $X^2 + 1 \in I$. The ideals
+of $\mathbb{R}[X]$ are principal (<Ref id="0083" />), so $I = (g)$ for some $g$, which divides
+$X^2 + 1$. The polynomial $X^2 + 1$ has no real root, so it has no divisor of degree $1$, and $g$ is
+a constant or a constant multiple of $X^2 + 1$. A nonzero constant $c$ gives $c \cdot e_1 = ce_1 \ne 0$. So
+$I = (X^2 + 1)$, and
+$$
+V_T \cong \mathbb{R}[X]/(X^2 + 1).
+$$
+By part 2 of the proposition, every operator on a real plane whose module is isomorphic to this one is
+the quarter turn written in another basis. Up to the choice of a basis, the operator $T$ is described
+by the one polynomial $X^2 + 1$.
+
+## Examples
+
+The first two examples ask how a module can fail to be free.
+
+**Modules with no basis.** For $n \ge 2$ the $\mathbb{Z}$-module $\mathbb{Z}/n$ is not free. If
+$(e_s)$ were a basis, it would be nonempty, since $\mathbb{Z}/n \ne 0$. But $ne_s = 0$ is a relation
+with a nonzero coefficient, which contradicts independence. The same argument shows that $R/I$ is not
+free as an $R$-module when $I$ is an ideal with $0 \ne I \ne R$: for a nonzero $r \in I$ and every $m \in R/I$
+we have $rm = 0$.
+
+One might hope that torsion is the only obstacle, but a torsion-free module need not be free either.
+Take the $\mathbb{Z}$-module $\mathbb{Q}$, which is torsion-free. Two nonzero elements
+$a/b$ and $c/d$ satisfy
+$$
+(bc) \cdot \frac{a}{b} - (ad) \cdot \frac{c}{d} = ac - ac = 0
+$$
+with $bc \ne 0$, so they are never independent. A basis of $\mathbb{Q}$ would therefore consist of a single
+element $q$. But then $\mathbb{Q} = \mathbb{Z}q$, and $q/2$ is not an integer multiple of $q$. In
+<Ref id="00N7" /> we shall see that over $\mathbb{Z}$ a *finitely generated* torsion-free module is
+always free. There is no contradiction, because $\mathbb{Q}$ is not finitely generated.
+
+**A submodule of a free module that is not free.** The ring $\mathbb{Z}[X]$ is a free module over
+itself, with basis $1$. Its ideal $I = (2, X)$ is a submodule. Any two nonzero elements $f, g \in I$
+satisfy $g \cdot f - f \cdot g = 0$, a relation whose coefficients $g$ and $-f$ are not zero. So
+a basis of $I$ would have exactly one element $f$, and then $I = \mathbb{Z}[X]f$ would be a principal
+ideal. It is not (<Ref id="0082" />, Exercise 3). So $I$ is not free, although it sits inside a free
+module of rank $1$. Over a principal ideal domain this cannot happen, as <Ref id="00N7" /> shows.
+
+**Two modules on the same space.** Let $F$ be a field and compare the operators on $F^2$ given by
+$$
+I_2 = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix} \quad \text{and} \quad
+J = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix} .
+$$
+On $(F^2)_{I_2}$ the scalar $X$ acts as the identity, so $f \cdot v = f(1)v$, and the multiples of a vector
+$v$ are only its scalar multiples. So this module is not cyclic, and every line is a submodule. In
+$(F^2)_J$ we have $X \cdot e_2 = Je_2 = e_1 + e_2$, so $e_2$ and $X \cdot e_2$ span $F^2$ and the module
+is cyclic. The two modules are not isomorphic, so $I_2$ and $J$ are not similar, although both have the
+characteristic polynomial $(X - 1)^2$. So the module distinguishes two matrices that the characteristic polynomial
+does not.
+
+## Exercises
+
+<Exercise id="02XT" difficulty="1">
+Let $I$ be an ideal of $R$ and $M$ an $R$-module with $I \subseteq \operatorname{Ann}_R(M)$. Show
+that $(r + I)m = rm$ makes $M$ an $R/I$-module, with the same submodules. Deduce that an abelian
+group $A$ with $pA = 0$, for a prime $p$, is a vector space over $\mathbb{F}_p$.
+
+<Solution>
+
+If $r + I = r' + I$ then $r - r' \in I$, so $(r - r')m = 0$ and $rm = r'm$: the action is well defined. Each
+axiom for $R/I$ follows from the same axiom for $R$, since the operations of $R/I$ are computed on
+representatives. A subgroup closed under all $rm$ is closed under all $(r + I)m$, and conversely,
+because these are the same elements. For $A$ with $pA = 0$, take $R = \mathbb{Z}$ and
+$I = (p) \subseteq \operatorname{Ann}_{\mathbb{Z}}(A)$; then $A$ is a module over
+$\mathbb{Z}/p = \mathbb{F}_p$, a field, that is, a vector space.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02XU" difficulty="2">
+Let $m, n \ge 1$ and $g = \gcd(m, n)$. Show that
+$\operatorname{Hom}_{\mathbb{Z}}(\mathbb{Z}/m, \mathbb{Z}/n) \cong \mathbb{Z}/g$.
+
+<Solution>
+
+The module $\mathbb{Z}/m$ is cyclic, generated by $\bar 1$, so a linear $f$ is determined by
+$a = f(\bar 1)$, and $ma = f(m \cdot \bar 1) = f(\bar 0) = 0$. Conversely, if $a \in \mathbb{Z}/n$
+has $ma = 0$, then $f(\bar k) = ka$ is well defined (if $k \equiv k' \pmod m$ then $k - k' = tm$
+and $(k - k')a = t(ma) = 0$) and linear. Since $(f + f')(\bar 1) = f(\bar 1) + f'(\bar 1)$,
+$$
+\operatorname{Hom}_{\mathbb{Z}}(\mathbb{Z}/m, \mathbb{Z}/n) \cong \{a \in \mathbb{Z}/n : ma = 0\}.
+$$
+Write $m = gm'$, $n = gn'$ with $\gcd(m', n') = 1$. For an integer $a$, $n \mid ma$ means
+$n' \mid m'a$, which by Euclid's lemma (<Ref id="017Q" number />) means $n' \mid a$. So the subgroup
+consists of the classes of $0, n', 2n', \dots, (g - 1)n'$: it is cyclic of order $g$, generated by
+the class of $n'$, hence isomorphic to $\mathbb{Z}/g$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02XV" difficulty="2">
+Let $V$ be the space of polynomials of degree at most $d$ with coefficients in $F$, and $D$ the
+derivative $D(x^k) = kx^{k-1}$. Show that for $F = \mathbb{Q}$ the module $V_D$ is cyclic and
+isomorphic to $\mathbb{Q}[X]/(X^{d+1})$. Show that for $F = \mathbb{F}_2$ and $d = 2$ it is not
+cyclic.
+
+<Solution>
+
+Over $\mathbb{Q}$: for $0 \le k \le d$, $D^kx^d = \frac{d!}{(d - k)!}x^{d-k}$, a nonzero multiple of
+$x^{d-k}$. So $x^d, Dx^d, \dots, D^dx^d$ is a basis of $V$, and $x^d$ generates $V_D$. Its
+annihilator contains $X^{d+1}$, since $D^{d+1}$ kills every polynomial of degree at most $d$. If
+$f = \sum_{k \le d} c_kX^k$ kills $x^d$, then $\sum_k c_kD^kx^d = 0$, and independence of the basis
+gives every $c_k = 0$. The annihilator is an ideal $(g)$ of the principal ideal domain
+$\mathbb{Q}[X]$ containing $X^{d+1}$ and no nonzero polynomial of degree at most $d$, so $g$ is
+$X^{d+1}$ times a unit. By the theorem on cyclic modules, $V_D \cong \mathbb{Q}[X]/(X^{d+1})$.
+
+Over $\mathbb{F}_2$ with $d = 2$: $D1 = 0$, $Dx = 1$ and $Dx^2 = 2x = 0$, so $D^2 = 0$. For any
+$v$, the submodule $\mathbb{F}_2[X]v$ is spanned by $v$ and $Dv$, of dimension at most $2 < 3$. So
+no single element generates. The factor $d!/(d - k)!$ above vanishes in $\mathbb{F}_2$, which is
+where the first argument breaks.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02XW" difficulty="3">
+Let $f \colon M \to P$ be a surjective $R$-linear map onto a free module $P$. Show that
+$M = \ker f \oplus N$ for a submodule $N \cong P$. Give an example showing that freeness of $P$ is
+needed.
+
+<Solution>
+
+Let $(e_s)$ be a basis of $P$ and choose $m_s \in M$ with $f(m_s) = e_s$. By the universal property
+there is a linear $\sigma \colon P \to M$ with $\sigma(e_s) = m_s$. Then $f \circ \sigma$ agrees
+with $\mathrm{id}_P$ on the basis, so $f \circ \sigma = \mathrm{id}_P$ by uniqueness. Put
+$N = \sigma(P)$. Every $m$ is
+$$
+m = \bigl(m - \sigma(f(m))\bigr) + \sigma(f(m)),
+$$
+and the first term lies in $\ker f$ because $f(\sigma(f(m))) = f(m)$. If $\sigma(y) \in \ker f$
+then $y = f(\sigma(y)) = 0$, so $\ker f \cap N = 0$ and $M = \ker f \oplus N$. Finally $\sigma$ is
+injective (it has the left inverse $f$), so $N \cong P$.
+
+Without freeness this fails: the quotient map $\mathbb{Z} \to \mathbb{Z}/2$ is surjective with
+kernel $2\mathbb{Z}$, but $\mathbb{Z}$ has no submodule $N \cong \mathbb{Z}/2$, because $\mathbb{Z}$
+is torsion-free.
+
+</Solution>
+</Exercise>
+
+<Exercise id="1USW" difficulty="2">
+Let $F$ be a field. Find all submodules of $(F^2)_D$ and of $(F^2)_J$, where
+$$
+D = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}, \qquad
+J = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix},
+$$
+and $1 \ne -1$ in $F$. Which of the two modules is the direct sum of two nonzero submodules? Show that both modules are
+cyclic, and write each as $F[X]/(g)$.
+
+<Solution>
+
+A submodule is a subspace $U$ with $T(U) \subseteq U$ (<Ref id="01KJ" number />, part 1). Besides
+$0$ and $F^2$ it can only be a line $Fv$, and then $Tv \in Fv$ says that $v$ is an eigenvector. The
+matrix $D$ has the eigenvalues $1$ and $-1$, which are different, with eigenspaces $Fe_1$ and
+$Fe_2$. So the submodules are $0$, $Fe_1$, $Fe_2$ and $F^2$. The only eigenvalue of $J$ is $1$, and
+$J(x, y) = (x + y, y)$ equals $(x, y)$ only for $y = 0$. So the submodules of $(F^2)_J$ are $0$,
+$Fe_1$ and $F^2$.
+
+The first module is $Fe_1 \oplus Fe_2$. The second has only one submodule besides $0$ and $F^2$, so
+two nonzero submodules always have $Fe_1$ in common, and it is not a direct sum of two nonzero
+submodules.
+
+For $D$ take $v = e_1 + e_2$. Then $X \cdot v = e_1 - e_2$ is not a multiple of $v$, since $1 \ne -1$, so $v$
+generates. For $J$ take $e_2$, as in the examples. In both cases the generator $v$ and $X \cdot v$ are
+independent, so a nonzero polynomial $c_0 + c_1X$ of degree at most $1$ does not annihilate $v$. On the
+other hand $(D - I_2)(D + I_2) = 0$ and $(J - I_2)^2 = 0$. The annihilator of $v$ is a principal ideal
+$(g)$, and its nonzero elements have degree at least $2$, so a polynomial of degree $2$ in it is a
+constant times $g$. Hence by <Ref id="01KF" number />
+$$
+(F^2)_D \cong F[X]/\bigl((X - 1)(X + 1)\bigr), \qquad (F^2)_J \cong F[X]/\bigl((X - 1)^2\bigr).
+$$
+We shall see in <Ref id="00N8" /> that every operator can be described by such quotients.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+We now have the language: modules, submodules, quotients, direct sums, free modules and their
+matrices. We have also seen that a general module can be far from free.
+
+- <Ref id="00N7" /> shows that over a principal ideal domain the situation is as good as one could
+  hope. Every finitely generated module is a direct sum of cyclic modules $R/I$. The proof
+  simplifies a matrix of relations, using the theorem on matrices above.
+- <Ref id="00N8" /> applies this to the modules $V_T$ and obtains the rational and Jordan canonical
+  forms of an operator.
+- <Ref id="0122" /> builds tensor products, and <Ref id="00NB" /> exterior and symmetric powers, as
+  quotients of free modules.
+- Much later the book works with modules over the $\ell$-adic integers $\mathbb{Z}_\ell$ and over
+  Hecke algebras. For example, the points of $p$-power order on an elliptic curve $E$ are organised
+  into a module $T_pE$, the Tate module, which is free of rank $2$ over $\mathbb{Z}_p$. The commutative algebra unit continues
+  this chapter with exactness, localisation and Noetherian modules.

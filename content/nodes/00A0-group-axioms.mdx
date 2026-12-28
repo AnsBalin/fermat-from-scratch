@@ -1,0 +1,687 @@
+---
+id: "00A0"
+title: "Groups: the definition and first consequences"
+summary: "The axioms of a group and their first consequences: uniqueness of identity and inverses, cancellation, and the laws of exponents."
+kind: definition
+area: group-theory
+level: undergrad
+unit: groups
+requires: ["0056"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 50
+sources:
+  - "armstrong Ch. 1-3"
+  - "dummit-foote §§1.1-1.4"
+  - "artin-algebra §§2.1-2.2"
+lean: 
+  # Mathlib names (confirmed in correctness review).
+  - "Group"
+  - "CommGroup"
+  - "mul_left_cancel"
+  - "mul_inv_rev"
+  - "zpow_add"
+  - "zpow_mul"
+tags: ["groups"]
+---
+
+On a twelve-hour clock, nine hours after eight o'clock it is five o'clock. Now turn the question
+round: what time was it nine hours before two o'clock? We undo the nine hours by going back nine,
+and land on five o'clock. There is exactly one answer, and we found it by undoing a step.
+
+Recall the residues $\mathbb{Z}/12$ from <Ref id="0055" />. We write $\bar a$ for the residue class
+of the integer $a$: the set of integers that leave the same remainder as $a$ on division by $12$, so
+that $\bar 5 = \overline{17} = \overline{-7}$. The clock is addition in $\mathbb{Z}/12$. The first
+sentence says $\bar 8 + \bar 9 = \bar 5$, and the second solves the equation $x + \bar 9 = \bar 2$ by
+adding $\overline{-9} = \bar 3$ to both sides, which gives $x = \bar 5$.
+
+Multiplication modulo $12$ behaves less well. The equation $\bar 5 x = \bar 7$ can be solved in the
+same spirit. Since $5 \cdot 5 = 25 = 2 \cdot 12 + 1$, multiplying by $\bar 5$ is undone by
+multiplying by $\bar 5$ again, and so $x = \bar 5 \cdot \bar 7 = \overline{35} = \overline{11}$.
+Indeed $5 \cdot 11 = 55 = 4 \cdot 12 + 7$. But the equation $\bar 2 x = \bar 4$ has two solutions,
+$x = \bar 2$ and $x = \bar 8$, since $2 \cdot 8 = 16 = 12 + 4$. And $\bar 2 x = \bar 3$ has none
+at all, because $2x$ is even and so is every number that differs from it by a multiple of $12$.
+The difference is that multiplying by $\bar 5$ can be undone, while multiplying by $\bar 2$ cannot:
+it sends $\bar 0$ and $\bar 6$ to the same place, so no rule can send that place back to both.
+If we keep only the classes whose multiplication can be undone, the *units*
+$(\mathbb{Z}/12)^\times = \{\bar 1, \bar 5, \bar 7, \overline{11}\}$ of <Ref id="0055" />, the
+trouble disappears.
+
+Here is a third system of quite another kind. A triangle cut from card can be lifted out of its
+outline and put back in six ways. We can turn it through $0$, $120$ or $240$ degrees anticlockwise,
+or flip it over about one of its three lines of symmetry. These six moves are its *symmetries*.
+Doing one symmetry and then another is again a symmetry: for instance, turning through $120$ degrees
+and then through $240$ degrees is a turn through $360$ degrees, which puts every corner back where
+it was. The turn through $0$ degrees is a move that does nothing. Every move can be undone by
+another: a turn is undone by the turn through the opposite angle, and a flip by doing the same flip
+again.
+
+The clock, the units modulo $12$ and the triangle share four features. Combining two elements gives
+an element of the same kind. One element does nothing. Each element can be undone by another. And
+brackets do not matter: when we combine three elements in a row, we may combine the first two
+and then the third, or the first with the combination of the last two, and the result is the same.
+For the clock this holds because it holds for adding integers. For the triangle it holds because
+either way the same three motions happen in the same order.
+
+A *group* is any set with a way of combining two elements that has these four features. On this
+page we make the definition exact and draw the first consequences from it. The first of them
+explains what we saw on the clock: in a group, an equation such as $a x = b$ always has exactly one
+solution, found by undoing $a$. We prove this once, from the four features alone, and it then
+holds for the clock, for the triangle, and for every group we meet later in the book. That
+economy is the point of the definition. A larger payoff comes later in this unit. Euler's theorem of
+<Ref id="0056" /> says that $a^{\varphi(n)} \equiv 1 \pmod n$ whenever $\gcd(a, n) = 1$, and
+Lagrange's theorem (<Ref id="018P" number />) will show that it is a special case of a fact about
+all finite groups.
+
+## Groups
+
+<Definition id="01AI" name="Group">
+A *group* is a set $G$ together with a rule, called the *operation*, that assigns to each ordered
+pair $(g, h)$ of elements of $G$ an element $gh$ of $G$, such that:
+
+1. (associativity) $(gh)k = g(hk)$ for all $g, h, k \in G$;
+2. (identity) there is an element $e \in G$ with $eg = ge = g$ for every $g \in G$;
+3. (inverses) for every $g \in G$ there is $h \in G$ with $gh = hg = e$.
+</Definition>
+
+The element $e$ is called an *identity* of $G$, and an element $h$ as in the third condition is an
+*inverse* of $g$. We prove below that a group has only one identity and that each element has only
+one inverse, so that we may speak of *the* identity and *the* inverse, written $g^{-1}$. The element
+$gh$ is the *product* of $g$ and $h$, even when the operation has nothing to do with multiplying
+numbers.
+
+Two features of the definition are easy to read past. First, the product $gh$ is required to be an
+element of $G$. This is the first of the four features in the opening, that combining stays inside
+the set, and it is built into the word "operation". Second, the order of $g$ and $h$ matters: the
+rule is applied to *ordered* pairs, and $gh$ and $hg$ may be different elements. The triangle shows
+this already, as the next page checks. That is why the identity and inverse axioms ask for
+$eg = ge$ and $gh = hg$, on both sides at once. One of the examples near the end of this page shows
+what goes wrong if we ask for less.
+
+A group is never empty, because the identity axiom provides an element $e$. The smallest group is
+the *trivial group* $\{e\}$, with the only possible product $ee = e$.
+
+### The clock and the units are groups
+
+Let $n \ge 1$. We check the axioms for the two systems of the opening, in general.
+
+**Addition modulo $n$.** Take $G = \mathbb{Z}/n$ with the operation $\bar a + \bar b = \overline{a + b}$.
+This is a well-defined operation on $\mathbb{Z}/n$: the class $\overline{a + b}$ depends only on the
+classes $\bar a$ and $\bar b$, not on the integers $a$ and $b$ chosen to represent them
+(<Ref id="0184" />, part 3). The same result says that addition in $\mathbb{Z}/n$ is associative,
+because addition of integers is. The class $\bar 0$ is an identity, since
+$\bar 0 + \bar a = \overline{0 + a} = \bar a$ and likewise $\bar a + \bar 0 = \bar a$. The class
+$\overline{-a}$ is an inverse of $\bar a$, since
+$\bar a + \overline{-a} = \overline{a - a} = \bar 0$, and the sum in the other order is the same. So
+$\mathbb{Z}/n$ is a group under addition.
+
+**Multiplication of units modulo $n$.** Take $G = (\mathbb{Z}/n)^\times$, the set of units: the
+classes $\bar a$ for which some $\bar x$ satisfies $\bar a \bar x = \bar 1$ (<Ref id="0183" />). A
+product of two units is a unit (<Ref id="0185" />), so multiplication is an operation on $G$, and it
+is associative because multiplication of integers is (<Ref id="0184" />, part 3). The class
+$\bar 1$ is a unit, since $\bar 1 \cdot \bar 1 = \bar 1$, and it is an identity. Finally, let
+$\bar a$ be a unit, with $\bar a \bar x = \bar 1$. Multiplication in $\mathbb{Z}/n$ is commutative,
+so also $\bar x \bar a = \bar 1$. This equation says that $\bar x$ is itself a unit, with inverse
+$\bar a$, so $\bar x$ lies in $G$ and is an inverse of $\bar a$ there. So $(\mathbb{Z}/n)^\times$ is a
+group under multiplication. It has $\varphi(n)$ elements (<Ref id="0188" />).
+
+The whole of $\mathbb{Z}/12$ under multiplication is not a group. Multiplication is associative and
+$\bar 1$ is an identity, but $\bar 2$ has no inverse. An inverse would be a solution of $\bar 2 x = \bar 1$, and there is none,
+for the reason given in the opening: $2x$ is even, and so is every integer that differs from it by a
+multiple of $12$, while $1$ is odd. This missing inverse is the source of the bad behaviour we met
+there.
+
+### Each axiom is needed
+
+Each condition in the definition does work of its own. Here are four familiar systems. Each one
+fails the requirement named beside it, and something goes wrong as a result.
+
+- **Combining must stay inside the set.** In the set of nonzero classes of $\mathbb{Z}/6$ under
+  multiplication, $\bar 2 \cdot \bar 3 = \bar 6 = \bar 0$, which is not in the set. So
+  multiplication is not even an operation on this set.
+- **Associativity.** Subtraction is an operation on $\mathbb{Z}$, but $(5 - 3) - 1 = 1$ while
+  $5 - (3 - 1) = 3$. So the expression $5 - 3 - 1$ has no meaning until brackets are put in.
+  (Subtraction fails the identity axiom as well: $a - 0 = a$ for every $a$, but $0 - a \ne a$ when
+  $a \ne 0$.)
+- **Identity.** The positive integers under addition have no identity. An identity $e$ would satisfy
+  $1 + e = 1$, which forces $e = 0$, and $0$ is not a positive integer. Without an identity, the
+  inverse axiom cannot even be stated.
+- **Inverses.** The integers under multiplication have the identity $1$, but $2$ has no inverse,
+  because $2x = 1$ has no integer solution. So multiplying by $2$ cannot be undone.
+
+The definition does not ask that $gh = hg$. Groups in which this holds have a name.
+
+<Definition id="01AJ" name="Abelian groups and order">
+A group $G$ is *abelian* (or *commutative*) if $gh = hg$ for all $g, h \in G$. The *order* of a group
+$G$ is its number of elements, $\#G$, which may be finite or infinite.
+</Definition>
+
+The groups $\mathbb{Z}/n$ and $(\mathbb{Z}/n)^\times$ are abelian, because addition and
+multiplication of integers do not depend on the order of the factors. Their orders are $n$ and
+$\varphi(n)$. The group of six triangle symmetries is not abelian, as we shall see.
+
+In an abelian group the operation is often written $g + h$, the identity $0$ and the inverse of $g$
+as $-g$. This is called *additive notation*, and the other is *multiplicative notation*. The change
+is only one of notation: the axioms say the same thing in both. We used additive notation for
+$\mathbb{Z}/n$ above and multiplicative notation for $(\mathbb{Z}/n)^\times$. By convention,
+additive notation is used only for abelian groups.
+
+## First consequences of the axioms
+
+Throughout this section, $G$ is a group and $e$ is an identity of $G$. The letters $a, b, g, h, k$
+stand for elements of $G$.
+
+The next theorem collects what follows from the axioms in a few lines. Part 3 is the statement
+promised in the opening: an equation $ax = b$ in a group has exactly one solution.
+
+<Theorem id="01AK" name="First consequences of the axioms">
+1. The identity is unique, and each element has exactly one inverse.
+2. (cancellation) If $gh = gk$ then $h = k$; if $hg = kg$ then $h = k$.
+3. For all $a, b \in G$ the equation $ax = b$ has exactly one solution $x$, namely $x = a^{-1}b$, and
+   $ya = b$ has exactly one solution $y = ba^{-1}$.
+4. The inverse of $g^{-1}$ is $g$, and $(gh)^{-1} = h^{-1}g^{-1}$.
+</Theorem>
+
+<Proof>
+Each part uses only the three axioms and the parts before it.
+
+**1.** Suppose $e$ and $e'$ are both identities. Consider the product $ee'$. Because $e'$ is an
+identity, $ee' = e$. Because $e$ is an identity, $ee' = e'$. So $e = e'$.
+
+Now suppose $h$ and $h'$ are both inverses of $g$, so that $gh = hg = e$ and $gh' = h'g = e$. Then
+$$
+h = he = h(gh') = (hg)h' = eh' = h'.
+$$
+The steps use, in turn: $e$ is an identity; $gh' = e$; associativity; $hg = e$; $e$ is an identity.
+
+**2.** Suppose $gh = gk$. Multiply both sides on the left by $g^{-1}$, which gives
+$g^{-1}(gh) = g^{-1}(gk)$. By associativity the left side is $(g^{-1}g)h = eh = h$, and in the same
+way the right side is $(g^{-1}g)k = k$. So $h = k$. If instead $hg = kg$, multiply on the right by
+$g^{-1}$: the left side becomes $(hg)g^{-1} = h(gg^{-1}) = he = h$, the right side becomes $k$, and
+again $h = k$.
+
+**3.** First, $x = a^{-1}b$ is a solution, because
+$$
+a(a^{-1}b) = (aa^{-1})b = eb = b.
+$$
+Next, suppose $x'$ is any solution, so that $ax' = b$. Then $ax' = a(a^{-1}b)$, and left
+cancellation (part 2) gives $x' = a^{-1}b$. So there is exactly one solution. For $ya = b$, the
+element $y = ba^{-1}$ is a solution because $(ba^{-1})a = b(a^{-1}a) = be = b$, and any solution
+equals it by right cancellation.
+
+**4.** The equations $g^{-1}g = e$ and $gg^{-1} = e$ hold because $g^{-1}$ is an inverse of $g$.
+Read the other way round, they say that $g$ is an inverse of $g^{-1}$. By part 1, $g^{-1}$ has only
+one inverse, so $(g^{-1})^{-1} = g$.
+
+For the product, we multiply $gh$ by $h^{-1}g^{-1}$, regrouping one pair of brackets at a time:
+$$
+(gh)(h^{-1}g^{-1}) = g\bigl(h(h^{-1}g^{-1})\bigr) = g\bigl((hh^{-1})g^{-1}\bigr) = g(eg^{-1}) = gg^{-1} = e.
+$$
+The first two steps are associativity, then $hh^{-1} = e$, then the identity axiom. In the same way,
+$$
+(h^{-1}g^{-1})(gh) = h^{-1}\bigl(g^{-1}(gh)\bigr) = h^{-1}\bigl((g^{-1}g)h\bigr) = h^{-1}(eh) = h^{-1}h = e.
+$$
+So $h^{-1}g^{-1}$ is an inverse of $gh$, and by part 1 it is the only one.
+</Proof>
+
+Look back at the opening with part 3 in hand. In $(\mathbb{Z}/12)^\times$ the equation
+$\bar 5 x = \bar 7$ has the single solution $x = \bar 5^{-1}\, \bar 7 = \bar 5 \cdot \bar 7 = \overline{11}$,
+just as we found. The equation $\bar 2 x = \bar 4$ had two solutions in $\mathbb{Z}/12$, and part 3
+forbids that in any group. This gives a second proof that $\mathbb{Z}/12$ under multiplication is not
+a group, and it pins down what fails: cancellation. From $\bar 2 \cdot \bar 2 = \bar 2 \cdot \bar 8$
+we may not conclude $\bar 2 = \bar 8$.
+
+Part 3 has a useful special case. If $gh = e$, then $h$ is a solution of $gx = e$, and so is
+$g^{-1}$. There is only one solution, so $h = g^{-1}$. In words: **to show that $h$ is the inverse of
+$g$, it is enough to check one of the two products $gh = e$ and $hg = e$.** The definition asked for
+both, but in a group each one implies the other.
+
+<Exercise id="04F0" kind="check">
+In the group $(\mathbb{Z}/7)^\times$, solve $\bar 3 x = \bar 5$.
+
+<Solution>
+
+The inverse of $\bar 3$ is $\bar 5$, since $3 \cdot 5 = 15 = 2 \cdot 7 + 1$. So
+$x = \bar 3^{-1} \bar 5 = \bar 5 \cdot \bar 5 = \overline{25} = \bar 4$. Check: $3 \cdot 4 = 12 = 7 + 5$.
+
+</Solution>
+</Exercise>
+
+### The Cayley table
+
+Part 3 has a pleasant reading for a finite group. List all the products in a table, the *Cayley
+table* of $G$, whose entry in row $a$ and column $x$ is $ax$. Row $a$ then lists the products $ax$
+as $x$ runs over $G$. Part 3 says that each $b \in G$ equals $ax$ for exactly one $x$. So **each
+element of $G$ appears exactly once in each row**. In the same way, using the equation $ya = b$,
+each element appears exactly once in each column.
+
+Here is the Cayley table of $(\mathbb{Z}/5)^\times = \{\bar 1, \bar 2, \bar 3, \bar 4\}$, with the
+bars left off:
+$$
+\begin{array}{c|cccc}
+\cdot & 1 & 2 & 3 & 4 \\ \hline
+1 & 1 & 2 & 3 & 4 \\
+2 & 2 & 4 & 1 & 3 \\
+3 & 3 & 1 & 4 & 2 \\
+4 & 4 & 3 & 2 & 1
+\end{array}
+$$
+Every row and every column is a rearrangement of $1, 2, 3, 4$. Compare the row of $\bar 2$ in the
+multiplication table of all of $\mathbb{Z}/12$. As $x$ runs through $\bar 0, \bar 1, \dots, \overline{11}$,
+the products $\bar 2 x$ are
+$$
+\bar 0,\ \bar 2,\ \bar 4,\ \bar 6,\ \bar 8,\ \overline{10},\ \bar 0,\ \bar 2,\ \bar 4,\ \bar 6,\ \bar 8,\ \overline{10}.
+$$
+Each even class appears twice and each odd class not at all. That is the opening's pair of
+equations, $\bar 2 x = \bar 4$ with two solutions and $\bar 2 x = \bar 3$ with none, seen all at
+once.
+
+### The inverse of a product
+
+Part 4 says that the inverse of a product is the product of the inverses *in the reverse order*. To
+undo "first $h$, then $g$", we must first undo $g$ and then undo $h$. Getting dressed gives the
+familiar picture: to undo putting on socks and then shoes, we take off the shoes first.
+
+The order matters only when $g$ and $h$ do not commute. In an abelian group,
+$(gh)^{-1} = h^{-1}g^{-1} = g^{-1}h^{-1}$. For the triangle it matters. Turn the triangle through
+$120$ degrees anticlockwise and then flip it about a line of symmetry. To get back, part 4 says we
+must flip it back first, and then turn through $120$ degrees clockwise. Turning back first and then
+flipping gives a different move. The reason is that a turn and a flip do not commute: the next page,
+<Ref id="00A1" />, labels the corners and checks that turning then flipping moves them differently
+from flipping then turning.
+
+## Products of several elements
+
+Associativity speaks about three elements. Proofs constantly multiply more than three, as in part 4
+above, where we regrouped four factors one pair of brackets at a time. We now show once and for all
+that for any number of factors the brackets do not matter. After this we write products such as
+$g_1 g_2 g_3 g_4$ without brackets.
+
+To say this precisely, let $g_1, \dots, g_n$ be elements of $G$, with $n \ge 1$. A *bracketing* of
+the sequence $g_1, \dots, g_n$ means any way of computing a product of these elements, in this
+order, by multiplying two things at a time. Formally, for $n = 1$ the only bracketing is $g_1$
+itself, and for $n \ge 2$ a bracketing is a product $XY$, where for some $k$ with $1 \le k \lt n$,
+$X$ is a bracketing of $g_1, \dots, g_k$ and $Y$ is a bracketing of $g_{k+1}, \dots, g_n$. For
+example, the five bracketings of four elements are
+$$
+((g_1g_2)g_3)g_4, \quad (g_1(g_2g_3))g_4, \quad (g_1g_2)(g_3g_4), \quad g_1((g_2g_3)g_4), \quad g_1(g_2(g_3g_4)).
+$$
+One bracketing serves as the standard one: multiply from the left, one factor at a time. Write
+$L(g_1, \dots, g_n)$ for it, so that $L(g_1) = g_1$ and
+$L(g_1, \dots, g_n) = L(g_1, \dots, g_{n-1})\, g_n$ for $n \ge 2$. The first product in the list
+above is $L(g_1, g_2, g_3, g_4)$.
+
+<Theorem id="04F1" name="General associativity" label="Proposition">
+Let $g_1, \dots, g_n$ be elements of a group $G$, with $n \ge 1$. Every bracketing of
+$g_1, \dots, g_n$ equals $L(g_1, \dots, g_n)$.
+</Theorem>
+
+<Proof>
+The idea is to move the last factor $g_n$ out of the right-hand piece $Y$ with one use of
+associativity, and so reduce to a product of fewer elements.
+
+We use induction on $n$, assuming the statement for every sequence of fewer than $n$ elements. For
+$n = 1$ there is only one bracketing, $g_1 = L(g_1)$. Let $n \ge 2$ and let $P = XY$ be a
+bracketing, with $X$ a bracketing of $g_1, \dots, g_k$ and $Y$ a bracketing of
+$g_{k+1}, \dots, g_n$. Both have fewer than $n$ factors, so by the induction hypothesis
+$X = L(g_1, \dots, g_k)$ and $Y = L(g_{k+1}, \dots, g_n)$.
+
+If $k = n - 1$, then $Y = g_n$ and $P = L(g_1, \dots, g_{n-1})\,g_n$, which is $L(g_1, \dots, g_n)$
+by definition.
+
+If $k \lt n - 1$, then $Y$ has at least two factors, and by the definition of $L$,
+$Y = Y' g_n$ with $Y' = L(g_{k+1}, \dots, g_{n-1})$. Associativity gives
+$$
+P = X(Y'g_n) = (XY')\,g_n .
+$$
+Now $XY'$ is a bracketing of the $n - 1$ elements $g_1, \dots, g_{n-1}$, so by the induction
+hypothesis $XY' = L(g_1, \dots, g_{n-1})$. Hence $P = L(g_1, \dots, g_{n-1})\,g_n = L(g_1, \dots, g_n)$.
+</Proof>
+
+All five bracketings of four elements listed above are therefore equal. From now on a product
+$g_1 g_2 \cdots g_n$ is written without brackets, and we regroup its factors freely. We may not
+reorder them, unless the group is abelian.
+
+## Powers
+
+Repeating one element gives its powers. For an element $g$ of $G$ we put
+$$
+g^0 = e, \qquad g^{n+1} = g^n g \quad (n \ge 0), \qquad g^{-n} = (g^{-1})^n \quad (n \ge 1).
+$$
+So for $n \ge 1$, the power $g^n$ is the product $g g \cdots g$ of $n$ copies of $g$, and $g^{-n}$ is
+the product of $n$ copies of $g^{-1}$. In particular $g^1 = g$, and the two meanings of $g^{-1}$, as
+the inverse and as a power, agree. In additive notation the power $g^n$ is written $ng$, the
+*multiple* of $g$. On the clock, for example, $5 \cdot \bar 7 = \overline{35} = \overline{11}$, and
+$(-2) \cdot \bar 7 = 2 \cdot \overline{-7} = \overline{-14} = \overline{10}$.
+
+The laws of exponents from school hold in every group. Before proving them, here is what they say in
+$(\mathbb{Z}/7)^\times$ for $g = \bar 3$. The inverse is $\bar 3^{-1} = \bar 5$, since
+$3 \cdot 5 = 15 \equiv 1$. So $\bar 3^{-2} = \bar 5^2 = \overline{25} = \bar 4$. Also
+$\bar 3^5 = \overline{243} = \bar 5$, since $243 = 34 \cdot 7 + 5$. The law $g^m g^n = g^{m+n}$
+with $m = -2$ and $n = 5$ predicts $\bar 3^{-2}\,\bar 3^{5} = \bar 3^3$. The left side is
+$\bar 4 \cdot \bar 5 = \overline{20} = \bar 6$, and the right side is $\overline{27} = \bar 6$.
+
+<Theorem id="01AL" name="Laws of exponents">
+For every element $g$ of a group $G$ and all integers $m$ and $n$,
+$$
+g^m g^n = g^{m+n}, \qquad (g^m)^n = g^{mn}.
+$$
+</Theorem>
+
+<Proof>
+When $m$ and $n$ are both positive, both laws only count factors: $g^m g^n$ is a product of
+$m + n$ copies of $g$, and $(g^m)^n$ is a product of $n$ blocks of $m$ copies. Negative exponents are
+what need care. The idea is to show first that multiplying by $g$ raises any exponent by one, and
+multiplying by $g^{-1}$ lowers it by one. Then an induction can run in both directions from $0$.
+
+**Step 1: $g^n g = g^{n+1}$ and $g^n g^{-1} = g^{n-1}$ for every integer $n$.** For $n \ge 0$ the
+first identity is the definition. For $n = -k$ with $k \ge 1$, write $u = g^{-1}$, so that
+$g^{-k} = u^k = u^{k-1}u$ by the definition of powers of $u$. Then
+$$
+g^{-k}g = (u^{k-1}u)g = u^{k-1}(ug) = u^{k-1}e = u^{k-1} = g^{-(k-1)},
+$$
+because $ug = g^{-1}g = e$. This is $g^{n+1}$, since $-(k - 1) = n + 1$. So the first identity holds
+for all $n$.
+
+For the second identity, apply the first with $n - 1$ in place of $n$: it says $g^{n-1}g = g^n$.
+Multiply both sides on the right by $g^{-1}$. The left side becomes
+$g^{n-1}(gg^{-1}) = g^{n-1}$, so $g^{n-1} = g^n g^{-1}$.
+
+**Step 2: $g^m g^n = g^{m+n}$.** Fix the integer $m$. For $n = 0$, both sides equal $g^m$. Suppose
+the law holds for some integer $n$. Using Step 1 twice,
+$$
+g^m g^{n+1} = g^m (g^n g) = (g^m g^n) g = g^{m+n} g = g^{m+n+1},
+$$
+$$
+g^m g^{n-1} = g^m (g^n g^{-1}) = (g^m g^n) g^{-1} = g^{m+n} g^{-1} = g^{m+n-1}.
+$$
+So the law passes from $n$ to $n + 1$ and to $n - 1$. Starting from $n = 0$ and going up and down,
+it holds for every integer $n$.
+
+**Step 3: $(g^m)^n = g^{mn}$.** First let $n \ge 0$, and induct on $n$. For $n = 0$ both sides are
+$e$. If $(g^m)^n = g^{mn}$, then by the definition of powers and Step 2,
+$$
+(g^m)^{n+1} = (g^m)^n g^m = g^{mn} g^m = g^{mn + m} = g^{m(n+1)}.
+$$
+Now let $n = -k$ with $k \ge 1$. Step 2 gives $g^m g^{-m} = g^0 = e$. By the remark after the first
+consequences, one product equal to $e$ is enough: $(g^m)^{-1} = g^{-m}$. So
+$$
+(g^m)^{-k} = \bigl((g^m)^{-1}\bigr)^k = (g^{-m})^k = g^{-mk},
+$$
+where the last step is the case $n \ge 0$ already proved, applied to the integer $-m$ and the
+exponent $k$. Since $-mk = mn$, this is the law for $n$.
+</Proof>
+
+One law from school algebra is missing. The rule $(gh)^n = g^n h^n$ is false in a general group.
+Already for $n = 2$, the left side is $ghgh$ and the right side is $gghh$, and to pass from one to the
+other we would need to swap the middle factors $h$ and $g$. The rule does hold whenever $gh = hg$,
+and in particular in every abelian group. <Ref id="02R8" /> proves this and finds two permutations
+for which the rule fails.
+
+## Examples
+
+**Numbers under addition.** The integers $\mathbb{Z}$, the rationals $\mathbb{Q}$, the reals
+$\mathbb{R}$ and the complex numbers $\mathbb{C}$ are abelian groups under addition, with identity
+$0$ and with $-a$ the inverse of $a$. They are infinite groups. Each sits inside the next, with the
+same operation: we shall call this a *subgroup* in <Ref id="0071" />.
+
+**Numbers under multiplication.** None of $\mathbb{Q}$, $\mathbb{R}$, $\mathbb{C}$ is a group under
+multiplication, because $0 \cdot x = 0 \ne 1$ for every $x$, so $0$ has no inverse. Remove $0$ and
+the problem goes away. The nonzero rationals $\mathbb{Q}^\times$ form an abelian group under
+multiplication: a product of nonzero rationals is nonzero, $1$ is the identity, and $1/a$ is an
+inverse of $a$. The same holds for $\mathbb{R}^\times$ and $\mathbb{C}^\times$. For $\mathbb{Z}$,
+removing $0$ is not enough, since $2$ still has no inverse among the integers. The integers that do
+have one are $1$ and $-1$, and $\{1, -1\}$ is a group under multiplication of order $2$.
+
+**Two groups with the same table.** Compare $\{1, -1\}$ under multiplication with $\mathbb{Z}/2$
+under addition. Their tables are
+$$
+\begin{array}{c|cc}
+\cdot & 1 & -1 \\ \hline
+1 & 1 & -1 \\
+-1 & -1 & 1
+\end{array}
+\qquad\qquad
+\begin{array}{c|cc}
++ & \bar 0 & \bar 1 \\ \hline
+\bar 0 & \bar 0 & \bar 1 \\
+\bar 1 & \bar 1 & \bar 0
+\end{array}
+$$
+Renaming $1$ as $\bar 0$ and $-1$ as $\bar 1$ turns the first table into the second. As groups the
+two are the same, though their elements and operations are different. In fact every group of order
+$2$ has this table: one element is the identity $e$, the other element $a$ must satisfy $a^2 = e$,
+because $a^2 = a$ would give $a = e$ by cancellation. Groups that differ only by a renaming are
+called *isomorphic*, a notion made precise in <Ref id="0073" />.
+
+**Half of each axiom is not enough.** The identity and inverse axioms each ask for two equations,
+$eg = ge = g$ and $gh = hg = e$. Here is a system that satisfies half of each, and is not a group.
+Let $X$ be a set with at least two elements, and define the operation by $xy = y$: the product is
+always the right-hand factor. It is associative, since $(xy)z = z$ and $x(yz) = yz = z$. Every
+element $e$ satisfies $ey = y$ for all $y$, so every element is an identity "on the left". And for
+each $x$ we have $xe = e$, so every element has an inverse "on the right" with respect to $e$. But
+there is no identity on both sides: $xe = e$, which differs from $x$ whenever $x \ne e$. Cancellation
+fails too, since $ay = by$ for all $a$, $b$, $y$, even when $a \ne b$. On the other hand, asking for
+both conditions on the *same* side is enough to make a group, as the last exercise below shows.
+
+**Units and Euler's theorem.** By the check above, $(\mathbb{Z}/n)^\times$ is an abelian group of
+order $\varphi(n)$. For $n = 7$ it is $\{\bar 1, \bar 2, \bar 3, \bar 4, \bar 5, \bar 6\}$, and the
+inverses pair up as $\bar 1 \leftrightarrow \bar 1$, $\bar 2 \leftrightarrow \bar 4$,
+$\bar 3 \leftrightarrow \bar 5$ and $\bar 6 \leftrightarrow \bar 6$. Euler's theorem says that
+$\bar a^{\varphi(n)} = \bar 1$ for every element $\bar a$ of this group, so here $\bar a^6 = \bar 1$
+for each of the six. The proof in <Ref id="0056" /> used only the group axioms, the number of
+elements, and the fact that the order of the factors in a product of units does not matter. That
+is why it will reappear as a consequence of Lagrange's theorem, which needs no commutativity and
+so applies to every finite group.
+
+The groups so far are all abelian. The next page, <Ref id="00A1" />, works out the triangle in full
+and meets two more families in which the order of the factors matters: permutations and invertible
+matrices.
+
+## Exercises
+
+<Exercise id="02R3" difficulty="1">
+Which of the following are groups? Give a reason in each case.
+
+(a) The odd integers under addition.
+(b) The set $\{1, -1, i, -i\}$ of complex numbers under multiplication.
+(c) The set $\mathbb{Z}$ with the operation $a * b = a + b + 1$.
+(d) The set $\mathbb{Q}$ with the operation $a * b = ab$.
+
+<Solution>
+
+(a) No. The sum $1 + 1 = 2$ is not odd, so addition is not an operation on the odd integers.
+
+(b) Yes. Write $S = \{1, -1, i, -i\}$. Products stay in $S$: each element is $i^k$ for some
+$k \in \{0, 1, 2, 3\}$ (since $i^0 = 1$, $i^2 = -1$, $i^3 = -i$), and $i^k i^l = i^{k+l}$ is again
+a power of $i$, hence in $S$ because $i^4 = 1$. Multiplication of complex numbers is associative, and
+$1$ is an identity. The inverses are $1^{-1} = 1$, $(-1)^{-1} = -1$, $i^{-1} = -i$ and
+$(-i)^{-1} = i$, since $i \cdot (-i) = -i^2 = 1$.
+
+(c) Yes. *Associativity:* $(a * b) * c = (a + b + 1) + c + 1 = a + b + c + 2$, and
+$a * (b * c) = a + (b + c + 1) + 1 = a + b + c + 2$. *Identity:* $-1$, since
+$a * (-1) = a - 1 + 1 = a$ and $(-1) * a = -1 + a + 1 = a$. *Inverses:* the inverse of $a$ is
+$-a - 2$, since $a * (-a - 2) = a - a - 2 + 1 = -1$, and the product in the other order is the same
+because $*$ is commutative. In fact, renaming each integer $a$ as $a + 1$ turns $*$ into ordinary
+addition: $(a * b) + 1 = (a + 1) + (b + 1)$. So this group is $(\mathbb{Z}, +)$ in disguise.
+
+(d) No. Multiplication is associative and $1$ is an identity, and an identity is unique
+(<Ref id="01AK" />, part 1), so any inverse of $0$ would be an $x$ with $0 \cdot x = 1$. But
+$0 \cdot x = 0 \ne 1$ for every $x$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02R4" difficulty="2">
+A group $G$ has exactly three elements, $e$, $a$ and $b$, with identity $e$. Show that there is
+only one possible Cayley table for $G$, and write it down. Which group from this page has this
+table?
+
+<Hint>
+
+Each element appears exactly once in each row and each column. Start with the product $ab$.
+
+</Hint>
+
+<Solution>
+
+The row and the column of $e$ are fixed by the identity axiom: $ex = xe = x$ for each $x$.
+
+Next, $ab$ cannot be $a$: from $ab = a = ae$, left cancellation (<Ref id="01AK" />, part 2) would
+give $b = e$. Nor can $ab$ be $b$: from $ab = b = eb$, right cancellation would give $a = e$. So
+$ab = e$. The same two arguments, with $a$ and $b$ exchanged, give $ba = e$.
+
+Now the row of $a$ contains $ae = a$ and $ab = e$, so its remaining entry $a^2$ must be the
+remaining element $b$, as each element appears exactly once in the row. In the same way the row of
+$b$ contains $be = b$ and $ba = e$, so $b^2 = a$. The table is
+$$
+\begin{array}{c|ccc}
+  & e & a & b \\ \hline
+e & e & a & b \\
+a & a & b & e \\
+b & b & e & a
+\end{array}
+$$
+This is the addition table of $\mathbb{Z}/3$, with $e = \bar 0$, $a = \bar 1$ and $b = \bar 2$.
+
+The argument shows only that a group of order $3$ can have no other table. That this table really is
+the table of a group, associativity included, follows because $\mathbb{Z}/3$ is a group. So up to
+renaming there is exactly one group of order $3$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="04F2" difficulty="1">
+In the group $G = (\mathbb{Z}/7)^\times$:
+
+(a) find the inverse of each element;
+(b) solve the equation $x \cdot \bar 3 = \bar 6$;
+(c) compute $\bar 3^{-4}$ in two ways, as $(\bar 3^{-1})^4$ and as $(\bar 3^4)^{-1}$.
+
+<Solution>
+
+(a) We look for $\bar a \bar x = \bar 1$, that is $ax \equiv 1 \pmod 7$. Since $1 \cdot 1 = 1$,
+$2 \cdot 4 = 8$, $3 \cdot 5 = 15$ and $6 \cdot 6 = 36$ are all $\equiv 1 \pmod 7$, the inverses are
+$\bar 1^{-1} = \bar 1$, $\bar 2^{-1} = \bar 4$, $\bar 4^{-1} = \bar 2$, $\bar 3^{-1} = \bar 5$,
+$\bar 5^{-1} = \bar 3$ and $\bar 6^{-1} = \bar 6$.
+
+(b) By <Ref id="01AK" />, part 3, the unique solution of $y\bar 3 = \bar 6$ is
+$y = \bar 6 \cdot \bar 3^{-1} = \bar 6 \cdot \bar 5 = \overline{30} = \bar 2$. Check:
+$2 \cdot 3 = 6$.
+
+(c) First, $(\bar 3^{-1})^4 = \bar 5^4$. Now $\bar 5^2 = \overline{25} = \bar 4$, so
+$\bar 5^4 = \bar 4^2 = \overline{16} = \bar 2$. Second, $\bar 3^2 = \bar 9 = \bar 2$, so
+$\bar 3^4 = \bar 2^2 = \bar 4$, and $\bar 4^{-1} = \bar 2$ by (a). Both ways give $\bar 2$. They had
+to agree: the first is the definition of $\bar 3^{-4}$, and the second is $(g^4)^{-1} = g^{-4}$,
+which is the law $(g^m)^n = g^{mn}$ with $m = 4$, $n = -1$ (<Ref id="01AL" />).
+
+</Solution>
+</Exercise>
+
+<Exercise id="02R5" difficulty="3">
+Let $G$ be a *finite*, nonempty set with an associative operation in which both cancellation laws
+hold: $gh = gk$ implies $h = k$, and $hg = kg$ implies $h = k$. Show that $G$ is a group. Give an
+example showing that finiteness is needed.
+
+<Hint>
+
+For a fixed $a \in G$, the map $x \mapsto ax$ from $G$ to $G$ is injective. What does that say
+about it, given that $G$ is finite?
+
+</Hint>
+
+<Solution>
+
+Fix $a \in G$, which we may since $G$ is nonempty. The map $x \mapsto ax$ from $G$ to itself is
+injective, by left cancellation. An injective map from a finite set to itself is also surjective,
+because its image has as many elements as the set. So for every $b \in G$ the equation $ax = b$ has
+a solution. By right cancellation, the map $x \mapsto xa$ is injective too, hence surjective, and
+$ya = b$ has a solution for every $b$. This holds for every $a \in G$.
+
+*An identity.* Since $x \mapsto ax$ is surjective, there is $e \in G$ with $ae = a$. We show that
+$be = b$ for every $b \in G$. Write $b = ya$ for some $y$, using surjectivity of $x \mapsto xa$.
+Then
+$$
+be = (ya)e = y(ae) = ya = b.
+$$
+In the same way there is $e'$ with $e'a = a$, and then $e'b = b$ for every $b$: write $b = ax$, and
+$e'b = (e'a)x = ax = b$. Now $e' = e'e$ because $e$ works on the right, and $e'e = e$ because $e'$
+works on the left. So $e = e'$, and this element satisfies $eb = be = b$ for every $b$.
+
+*Inverses.* Let $g \in G$. By surjectivity there are $x$ and $y$ with $gx = e$ and $yg = e$. Then
+$$
+y = ye = y(gx) = (yg)x = ex = x,
+$$
+so $gx = xg = e$, and $x$ is an inverse of $g$. So $G$ is a group.
+
+*Finiteness is needed.* The positive integers under addition form an associative system in which
+both cancellation laws hold: $a + b = a + c$ implies $b = c$. But they have no identity, since
+$1 + e = 1$ would force $e = 0$. The proof breaks at its first step: the map $x \mapsto 1 + x$ is
+injective but not surjective, since it misses $1$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="04F3" difficulty="3">
+Let $G$ be a set with an associative operation. Suppose there is an element $e \in G$ with
+$eg = g$ for every $g \in G$, and that for each $g \in G$ there is an element $g' \in G$ with
+$g'g = e$. Show that $G$ is a group. Then explain why this does not contradict the example "Half of
+each axiom is not enough", where an identity on the left and inverses on the right were not
+enough.
+
+<Hint>
+
+To show $gg' = e$, let $g''$ be an element with $g''g' = e$, and start from
+$gg' = e(gg') = (g''g')(gg')$.
+
+</Hint>
+
+<Hint>
+
+Once $gg' = e$ is known, write $ge = g(g'g)$.
+
+</Hint>
+
+<Solution>
+
+The idea is to prove that the one-sided conditions are in fact two-sided, starting with inverses.
+
+*Inverses work on both sides.* Let $g \in G$, and let $g'$ satisfy $g'g = e$. Apply the hypothesis to
+$g'$: there is $g''$ with $g''g' = e$. Then, using $eh = h$ for $h = gg'$, then $e = g''g'$, then
+associativity to regroup, then $g'g = e$, then $eh = h$ again,
+$$
+gg' = e(gg') = (g''g')(gg') = g''\bigl((g'g)g'\bigr) = g''(eg') = g''g' = e.
+$$
+So $gg' = g'g = e$.
+
+*The identity works on both sides.* For every $g \in G$,
+$$
+ge = g(g'g) = (gg')g = eg = g,
+$$
+using $g'g = e$, associativity, the previous paragraph and $eg = g$. So $eg = ge = g$ for all $g$,
+and $e$ is an identity in the sense of the definition. By the previous paragraph each $g$ has the
+two-sided inverse $g'$. Together with associativity, $G$ is a group.
+
+*No contradiction.* In the example, the identity works on the left, as here, but the inverses work
+on the right: $xe = e$. Inverses on the left do not exist there. For any $g$ and $g'$ the product
+$g'g$ equals $g$, which is not $e$ when $g \ne e$. So the hypothesis of this exercise fails, and the
+computation above, which uses $g'g = e$ at every stage, cannot start. What matters is that the
+identity and the inverses work on the same side.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+We now have the definition of a group, the rules that every group obeys, and powers with their laws.
+Every page of this course uses them.
+
+- <Ref id="00A1" /> builds the stock of non-abelian examples used all through the book: the
+  symmetries of the triangle, the permutations of a set, and groups of invertible matrices.
+- <Ref id="0071" /> studies the groups that sit inside a group, and the powers of a single element,
+  using the laws of exponents proved here.
+- Lagrange's theorem in <Ref id="0072" /> gives Euler's theorem again, now as a fact about every
+  finite group.
+- Rings (<Ref id="0080" />) are abelian groups under addition that carry a multiplication as well.

@@ -1,0 +1,588 @@
+---
+id: "00ST"
+title: "Elementary matrices over $\\mathbb{Z}[1/q]$ and invariance under conjugation"
+summary: "Homomorphisms from the level $N$ subgroup of $\\mathrm{SL}_2(\\mathbb{Z}[1/q])$ to an abelian group killed by $p$ are invariant under conjugation by the whole group on a suitable level."
+kind: theorem
+area: group-theory
+level: research
+unit: hecke-algebras
+requires: ["002J", "00QG", "00OY"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 75
+sources:
+  - "serre1970"
+  - "mennicke1967"
+  - "lean-flt"
+lean:
+  # Analogues in the FLT proof repo, not the same statements: Mennicke's centrality lemma for the
+  # normal closure of an elementary matrix (ours is the version for homomorphisms).
+  - "Ihara.mennickeLemma21"
+  - "Ihara.ihxw14_dio_lemma22_statement_unconditional"
+tags: []
+---
+
+Ihara's lemma, proved on <Ref id="00SU" />, arrives at the following situation. Let $q$ be a prime and $N$ an integer prime to $q$. The matrices in
+$\mathrm{SL}_2(\mathbb{Z}[1/q])$ whose lower left entry is divisible by $N$ form a group $\Gamma_0^{(q)}(N)$, and we are given a homomorphism $\Phi$ from it to a vector space over a field of
+characteristic $p$, where $p$ is an odd prime with $p^2 \nmid N$. What we have to show is that $\Phi$ only depends on congruences: there is an integer $M$, prime to $q$, such that $\Phi$ is trivial on every matrix congruent to the
+identity modulo $M$. Once that is known, the action of the Hecke operators on $\Phi$ can be computed (<Ref id="00SO" />), and Ihara's lemma follows from the result of that computation.
+
+The analogous statement for $\mathrm{SL}_2(\mathbb{Z})$ is false. It is a classical fact, not used in this book, that $\mathrm{SL}_2(\mathbb{Z})$ has subgroups of finite index containing
+no principal congruence subgroup <Cite key="serre1970" />. What changes over $\mathbb{Z}[1/q]$ is that
+$q$ becomes a unit. The diagonal matrix $t_q = \mathrm{diag}(q, q^{-1})$ then lies in $\Gamma_0^{(q)}(N)$, and conjugating by it multiplies the upper right entry of a matrix by $q^2$. Since $\Phi$ takes
+values in an abelian group, a matrix $x \in \Gamma_0^{(q)}(N)$ and its conjugate $t_qxt_q^{-1}$ have the same image, and the same holds for conjugation by every other element of $\Gamma_0^{(q)}(N)$. Mennicke discovered that, with the help of Dirichlet's theorem on primes in progressions,
+this can be used to control conjugation by matrices outside $\Gamma_0^{(q)}(N)$ as well.
+
+This page carries out Mennicke's argument in our situation. The main theorem says that on a suitable principal congruence subgroup, the homomorphism $\Phi$ does not
+change when we conjugate by an arbitrary element of $\mathrm{SL}_2(\mathbb{Z}[1/q])$, although $\Phi$ is only defined on the smaller group $\Gamma_0^{(q)}(N)$. The next page,
+<Ref id="0UH1" />, combines this with facts about the finite group $\mathrm{SL}_2(\mathbb{Z}/M)$ to prove that $\Phi$ is trivial on a principal congruence subgroup. The condition $p^2 \nmid N$ is used only there; the
+theorem of this page holds for every $N$ prime to $q$.
+
+## The group SL2(Z[1/q])
+
+Throughout, $q$ is a prime and $R = \mathbb{Z}[1/q]$ is the ring of rational numbers whose denominator is a power of $q$. Its units are the numbers $\pm q^k$ with $k \in \mathbb{Z}$. We write
+$G = \mathrm{SL}_2(R)$ and use the following elements of $G$: for $x \in R$,
+$$
+\begin{gathered}
+u(x) = \begin{pmatrix} 1 & x \\ 0 & 1 \end{pmatrix}, \qquad l(x) = \begin{pmatrix} 1 & 0 \\ x & 1 \end{pmatrix}, \\
+t_q = \begin{pmatrix} q & 0 \\ 0 & q^{-1} \end{pmatrix}, \qquad w = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix} .
+\end{gathered}
+$$
+The matrices $u(x)$ and $l(x)$ are the *elementary matrices*. They satisfy $u(x)u(y) = u(x + y)$ and $l(x)l(y) = l(x + y)$, and a direct multiplication gives
+$$
+\begin{gathered}
+t_q\,u(x)\,t_q^{-1} = u(q^2x), \qquad t_q\,l(x)\,t_q^{-1} = l(q^{-2}x), \\
+w\,u(x)\,w^{-1} = l(-x), \qquad u(1)\,l(-1)\,u(1) = w .
+\end{gathered} \tag{1}
+$$
+
+Let $M \ge 1$ be an integer prime to $q$. Since $q$ is invertible in $\mathbb{Z}/M$, the reduction map $\mathbb{Z} \to \mathbb{Z}/M$ extends to a ring homomorphism $R \to \mathbb{Z}/M$, sending
+$m/q^k$ to $m \cdot \bar q^{-k}$. It is surjective, and its kernel is $MR$: indeed $m/q^k$ maps to $0$ exactly when $M \mid m$. Applying it to the entries gives a homomorphism
+$\mathrm{red}_M \colon G \to \mathrm{SL}_2(\mathbb{Z}/M)$.
+
+<Definition id="0UQ0" name="Congruence subgroups of SL2(Z[1/q])" notation="$R$ $G$ $\Gamma^{(q)}(M)$ $\Gamma_0^{(q)}(N)$">
+
+Let $q$ be a prime, $R = \mathbb{Z}[1/q]$ and $G = \mathrm{SL}_2(R)$. For an integer $M \ge 1$ with $q \nmid M$, the *principal congruence subgroup of level $M$* is
+$$
+\begin{aligned}
+\Gamma^{(q)}(M) &= \ker\bigl(\mathrm{red}_M \colon G \to \mathrm{SL}_2(\mathbb{Z}/M)\bigr) \\
+&= \Bigl\lbrace \begin{pmatrix} a & b \\ c & d \end{pmatrix} \in G : a - 1,\ b,\ c,\ d - 1 \in MR \Bigr\rbrace .
+\end{aligned}
+$$
+For an integer $N \ge 1$ with $q \nmid N$,
+$$
+\Gamma_0^{(q)}(N) = \Bigl\lbrace \begin{pmatrix} a & b \\ c & d \end{pmatrix} \in G : c \in NR \Bigr\rbrace .
+$$
+
+</Definition>
+
+The group $\Gamma_0^{(q)}(N)$ contains $\Gamma_0(N)$, the matrices $u(x)$ for every $x \in R$, the matrices $l(x)$ for $x \in NR$, and $t_q$. For $N = 1$ it is all of $G$. When $N \mid M$, a matrix of $G$
+lies in $\Gamma_0^{(q)}(N)$ exactly when the lower left entry of its reduction modulo $M$ is divisible by $N$ in $\mathbb{Z}/M$, because an element $m/q^k$ of $R$ lies in $NR$ exactly when $N \mid m$.
+
+<Theorem id="0UQ1" label="Lemma" name="Reduction modulo M on SL2(Z[1/q])">
+
+Let $M \ge 1$ with $q \nmid M$. The map $\mathrm{red}_M \colon G \to \mathrm{SL}_2(\mathbb{Z}/M)$ is surjective, and $\Gamma^{(q)}(M)$ is a normal subgroup of $G$ with
+$G/\Gamma^{(q)}(M) \cong \mathrm{SL}_2(\mathbb{Z}/M)$. If $N \mid M$, then $\Gamma^{(q)}(M) \subseteq \Gamma_0^{(q)}(N)$ and $\Gamma_0^{(q)}(N)$ is the preimage of the subgroup of matrices in
+$\mathrm{SL}_2(\mathbb{Z}/M)$ whose lower left entry lies in $N\mathbb{Z}/M$.
+
+</Theorem>
+
+<Proof>
+
+The restriction of $\mathrm{red}_M$ to $\mathrm{SL}_2(\mathbb{Z}) \subseteq G$ is the usual reduction, which is surjective by <Ref id="04ZB" />. So $\mathrm{red}_M$ is surjective, and its kernel
+$\Gamma^{(q)}(M)$ is normal with the stated quotient. The remaining statements were explained just before the lemma.
+
+</Proof>
+
+In $\mathrm{SL}_2(\mathbb{Z})$ every matrix is a product of elementary matrices, by the Euclidean algorithm. The ring $R$ has a Euclidean algorithm too, and the same argument works. For a
+nonzero $x \in R$ write $x = \pm q^k m$ with $k \in \mathbb{Z}$ and $m$ a positive integer prime to $q$, and put $\lVert x \rVert = m$. If $a, c \in R$ and $c \ne 0$, there is $s \in R$ such that
+$a - sc$ is $0$ or satisfies $\lVert a - sc\rVert \lt \lVert c\rVert$. To see this, write $c = q^ic_0$ and $a = q^ja_0$ with $c_0, a_0 \in \mathbb{Z}$ and $q \nmid c_0$, divide in $\mathbb{Z}$ to get
+$a_0 = s_0c_0 + r_0$ with $\lvert r_0\rvert \lt \lvert c_0\rvert$, and take $s = q^{j - i}s_0$. Then $a - sc = q^jr_0$, which is $0$ or has $\lVert q^jr_0\rVert \le \lvert r_0\rvert \lt \lvert c_0\rvert = \lVert c\rVert$.
+
+<Theorem id="0UQ2" name="Elementary matrices generate SL2(Z[1/q])">
+
+The group $G = \mathrm{SL}_2(\mathbb{Z}[1/q])$ is generated by the matrices $u(x)$ and $l(x)$ with $x \in R$. Moreover every $u(x)$ lies in the subgroup generated by $u(1)$ and $t_q$, and every
+$l(x)$ lies in the subgroup generated by $l(1)$ and $t_q$.
+
+</Theorem>
+
+<Proof>
+
+Let $E$ be the subgroup generated by the elementary matrices. By (1), $w \in E$, and for every unit $\varepsilon$ of $R$ the matrix
+$$
+w(\varepsilon) = u(\varepsilon)\,l(-\varepsilon^{-1})\,u(\varepsilon) = \begin{pmatrix} 0 & \varepsilon \\ -\varepsilon^{-1} & 0 \end{pmatrix}
+$$
+lies in $E$, hence so does $w(\varepsilon)w(1)^{-1} = \mathrm{diag}(\varepsilon, \varepsilon^{-1})$.
+
+Let $g = \begin{pmatrix} a & b \\ c & d \end{pmatrix} \in G$. Left multiplication by $u(s)$ replaces the first row by the first row plus $s$ times the second, and left multiplication by $l(s)$
+replaces the second row by the second row plus $s$ times the first. If $c \ne 0$, choose $s$ with $a - sc = 0$ or $\lVert a - sc\rVert \lt \lVert c\rVert$ and replace $g$ by $u(-s)g$. If the new
+upper left entry is nonzero, reduce the lower left entry modulo it in the same way, using some $l(-s')$. The norms $\lVert\cdot\rVert$ of the entries being reduced are positive integers and
+decrease strictly, so after finitely many steps we reach $e g$ with $e \in E$ and one entry of the first column equal to $0$.
+
+If it is the lower left entry, then $eg = \begin{pmatrix} \varepsilon & b' \\ 0 & \varepsilon^{-1} \end{pmatrix}$ with $\varepsilon$ a unit, and
+$eg = \mathrm{diag}(\varepsilon, \varepsilon^{-1})\,u(\varepsilon^{-1}b')$ lies in $E$, by the first paragraph. If it is the upper left entry, then $w^{-1}eg$ is upper triangular, and lies in $E$ by the previous case. In both
+cases $g \in E$.
+
+For the second statement, every $x \in R$ can be written $x = q^{-2k}m$ with $k \ge 0$ and $m \in \mathbb{Z}$. By (1), $u(x) = t_q^{-k}u(1)^mt_q^{k}$ and $l(x) = t_q^{k}l(1)^mt_q^{-k}$.
+
+</Proof>
+
+## Homomorphisms of SL2(Z[1/q]) to a group of exponent p
+
+From now on $p$ is an odd prime and $V$ is an abelian group, written additively, with $pV = 0$; for instance a vector space over a field of characteristic $p$. Since $3V = 0$ when $p = 3$, we may
+then multiply elements of $V$ by elements of $\mathbb{F}_3$.
+
+Before we come to $\Gamma_0^{(q)}(N)$, we determine the homomorphisms from the whole group $G$ to $V$. This is the case $N = 1$ of the result we are aiming at, and it is used again on the next
+page. The answer depends on whether $p = 3$, because $\mathrm{SL}_2(\mathbb{F}_3)$ has a quotient of order $3$.
+
+<Theorem id="0UQ3" name="Homomorphisms from SL2(Z[1/q]) to a group of exponent p">
+
+Let $p$ be an odd prime, $V$ an abelian group with $pV = 0$, and $\Psi \colon \mathrm{SL}_2(\mathbb{Z}[1/q]) \to V$ a homomorphism.
+
+1. If $p \ge 5$, or if $q = p$, then $\Psi = 0$.
+2. If $p = 3$ and $q \ne 3$, then $\Psi$ is trivial on $\Gamma^{(q)}(3)$. In fact there is a homomorphism $\chi \colon \mathrm{SL}_2(\mathbb{F}_3) \to \mathbb{F}_3$ with $\chi(u(1)) = 1$, independent of $\Psi$, and
+   $\Psi(g) = \chi(\mathrm{red}_3\,g)\,\Psi(u(1))$ for all $g$.
+
+In every case $\Psi$ is trivial on $\Gamma^{(q)}(M)$ for every $M$ with $q \nmid M$ and $3 \mid M$.
+
+</Theorem>
+
+<Proof>
+
+By <Ref id="0UQ2" />, $\Psi$ is determined by its values on elementary matrices, and we show that all of these are determined by $\Psi(u(1))$.
+
+The map $\psi(x) = \Psi(u(x))$ is a homomorphism from the additive group of $R$ to $V$, and $\Psi(l(x)) = \Psi(wu(-x)w^{-1}) = \psi(-x)$ by (1), since $V$ is abelian. By (1),
+$\Psi(w) = \psi(1) + \psi(1) + \psi(1) = 3\psi(1)$. As $w^4 = 1$, we get $12\,\psi(1) = 0$.
+
+If $q = p$, then $p$ is a unit of $R$, so $\psi(x) = \psi(p \cdot x/p) = p\,\psi(x/p) = 0$ for every $x$. Then $\Psi$ vanishes on all elementary matrices, and $\Psi = 0$ by
+<Ref id="0UQ2" />.
+
+If $q \ne p$, the reduction map identifies $R/pR$ with $\mathbb{F}_p$. For $x \in R$ choose an integer $n$ with $x - n \in pR$; then $\psi(x) = n\,\psi(1) + p\,\psi((x - n)/p) = n\,\psi(1)$. If $p \ge 5$,
+then $12$ is invertible modulo $p$, so $\psi(1) = 0$, hence $\psi = 0$, and again $\Psi = 0$.
+
+Let $p = 3 \ne q$. By <Ref id="0217" />, there is a surjective homomorphism $\pi$ from $\mathrm{SL}_2(\mathbb{F}_3)$ onto the alternating group $A_4$ with kernel $\lbrace \pm I\rbrace$. The identity
+and the three products of two disjoint transpositions form a normal subgroup $K_4$ of $A_4$ (conjugation preserves cycle type), of index $3$. Composing $\pi$ with an isomorphism
+$A_4/K_4 \cong \mathbb{F}_3$ gives a homomorphism $\chi \colon \mathrm{SL}_2(\mathbb{F}_3) \to \mathbb{F}_3$. The matrix $u(1)$ has order $3$ and is not $\pm I$, so $\pi(u(1))$ has order $3$ and is not
+in $K_4$, whose elements have order at most $2$. Hence $\chi(u(1)) \ne 0$, and after changing the isomorphism by a sign, $\chi(u(1)) = 1$. Then $\chi(u(n)) = n$ for $n \in \mathbb{F}_3$.
+
+Now $\Psi'(g) = \Psi(g) - \chi(\mathrm{red}_3\,g)\,\psi(1)$ is a homomorphism $G \to V$. For $x \in R$ and $n$ as above, $\Psi'(u(x)) = n\,\psi(1) - n\,\psi(1) = 0$, and
+$\Psi'(l(x)) = \Psi'(wu(-x)w^{-1}) = \Psi'(u(-x)) = 0$. By <Ref id="0UQ2" />, $\Psi' = 0$. This is the formula in part 2, and it shows that $\Psi$ is trivial on $\ker \mathrm{red}_3 = \Gamma^{(q)}(3)$.
+
+The last sentence follows, because $\Gamma^{(q)}(M) \subseteq \Gamma^{(q)}(3)$ when $3 \mid M$.
+
+</Proof>
+
+## Homomorphisms on the level N subgroup
+
+Fix an integer $N \ge 1$ with $q \nmid N$, and a homomorphism $\Phi \colon \Gamma_0^{(q)}(N) \to V$. Because $V$ is abelian,
+$$
+\Phi(gxg^{-1}) = \Phi(g) + \Phi(x) - \Phi(g) = \Phi(x) \qquad \text{for all } g, x \in \Gamma_0^{(q)}(N) . \tag{2}
+$$
+This invariance under conjugation by elements of $\Gamma_0^{(q)}(N)$ is the only structure we have. Our aim is to extend it to conjugation by all of $G$, at the price of restricting $x$ to a
+principal congruence subgroup $\Gamma^{(q)}(M)$ of suitable level.
+
+By <Ref id="0UQ2" />, the group $G$ is generated by $u(1)$, $t_q$ and $l(1)$, and the first two lie in $\Gamma_0^{(q)}(N)$. So only conjugation by $l(1)$, or equivalently by $l(-1)$, has to be
+studied. We do this in three stages. First we show that for $X \in \Gamma^{(q)}(M)$ the value $\Phi(X)$ depends only on the first row of $X$. Then we find, for each $X$, certain special $y \in R$ for which
+conjugation by $l(-y)$ does not change $\Phi(X)$. Finally we use Dirichlet's theorem to pass from a special $y$ to $y = 1$.
+
+For the first stage we need to know some elements on which $\Phi$ vanishes. Since $pV = 0$, it vanishes on every $p$-th power of an element of $\Gamma_0^{(q)}(N)$. For example, $u(x) = u(x/p)^p$ and
+$l(x) = l(x/p)^p$, so $\Phi(u(x)) = 0$ when $x/p \in R$, and $\Phi(l(x)) = 0$ when $x/p \in NR$. Both conditions hold for $x \in M_0R$, where we put
+$$
+M_0 = pN \quad \text{if } q \ne p, \qquad M_0 = N \quad \text{if } q = p .
+$$
+(If $q = p$, then $p$ is a unit of $R$, and no factor $p$ is needed.) The same argument works for all conjugates of elementary matrices, and we will need it for them.
+
+An element $x \in G$ is *unipotent* if $(x - I)^2 = 0$. Then the matrix $n = x - I$ is nilpotent, so it has trace $0$ and determinant $0$, and $(I + sn)(I + s'n) = I + (s + s')n$ for $s, s' \in R$. The elementary matrices are
+unipotent, and so is every conjugate of a unipotent element.
+
+<Theorem id="0UQ4" label="Lemma" name="Unipotent elements are killed">
+
+Let $M \ge 1$ with $q \nmid M$ and $M_0 \mid M$. Then $\Phi$ vanishes on every unipotent element of $\Gamma^{(q)}(M)$. Consequently, if $X, Y \in \Gamma^{(q)}(M)$ have the same first row, then
+$\Phi(X) = \Phi(Y)$; and $\Phi(Xu(\lambda)) = \Phi(Xl(\lambda)) = \Phi(X)$ for all $X \in \Gamma^{(q)}(M)$ and $\lambda \in MR$.
+
+</Theorem>
+
+<Proof>
+
+Let $x = I + n$ be a unipotent element of $\Gamma^{(q)}(M)$, so the entries of $n$ lie in $MR$. Put $y = I + p^{-1}n$. Its entries lie in $R$: if $q \ne p$ because $p \mid M$, and if $q = p$
+because $p$ is a unit of $R$. Its determinant is $1 + p^{-1}\operatorname{tr}(n) + p^{-2}\det(n) = 1$, and its lower left entry lies in $p^{-1}MR \subseteq NR$, as $pN \mid M$ when $q \ne p$ and
+$N \mid M$ when $q = p$. So $y \in \Gamma_0^{(q)}(N)$, and $y^p = I + n = x$ because $n^2 = 0$. Hence $\Phi(x) = p\,\Phi(y) = 0$.
+
+If $X = \begin{pmatrix} a & b \\ c & d\end{pmatrix}$ and $Y$ lie in $\Gamma^{(q)}(M)$ and have the same first row $(a, b)$, then the first row of $YX^{-1}$ is
+$(a, b)\begin{pmatrix} d & -b \\ -c & a \end{pmatrix} = (1, 0)$. So $YX^{-1} = l(\lambda)$ for some $\lambda$, and $\lambda \in MR$ since $YX^{-1} \in \Gamma^{(q)}(M)$. Then
+$\Phi(Y) = \Phi(l(\lambda)) + \Phi(X) = \Phi(X)$. The last statement holds because $u(\lambda)$ and $l(\lambda)$ are unipotent elements of $\Gamma^{(q)}(M)$ for $\lambda \in MR$.
+
+</Proof>
+
+This completes the first stage: on $\Gamma^{(q)}(M)$ the value $\Phi(X)$ depends only on the first row $(a, b)$ of $X$, and it does not change when $b$ is replaced by $b + \lambda a$ with $\lambda \in MR$, which is the first row
+of $Xu(\lambda)$.
+
+The next lemma is the second stage and contains Mennicke's idea. Replacing $X$ by $l(-y)Xl(y)$ changes the first row from $(a, b)$ to $(a + by, b)$. Unless $y \in NR$, the conjugating matrix is not in
+$\Gamma_0^{(q)}(N)$, so (2) says nothing. But if $a + by$ happens to be $a$ times the square of a unit, we can undo the change by multiplying with diagonal matrices, which do lie in
+$\Gamma_0^{(q)}(N)$.
+
+Here is an instance. Take $q = 2$, $p = 3$, $N = 5$ and $M = M_0 = 15$, and let
+$$
+X = \begin{pmatrix} 16 & 105 \\ 135 & 886 \end{pmatrix} \in \Gamma^{(2)}(15), \qquad y = 624 .
+$$
+As $16 + 105 \cdot 624 = 65536 = 2^{12} \cdot 16$, the matrix $W = l(-624)\,X\,l(624)$ has first row $(2^{12} \cdot 16, 105)$, and multiplying $W$ on both sides by $t_2^{-6} = \mathrm{diag}(2^{-6}, 2^6)$ gives a matrix
+with first row $(16, 105)$, the same as that of $X$. The value of $\Phi$ on this product is $\Phi(W) - 12\,\Phi(t_2) = \Phi(W)$, because $3V = 0$. We will conclude that $\Phi(W) = \Phi(X)$, although
+$5 \nmid 624$ and so $l(624)$ does not lie in $\Gamma_0^{(2)}(5)$.
+
+<Theorem id="0UQ5" label="Lemma" name="Mennicke's trick">
+
+Let $M \ge 1$ with $q \nmid M$ and $M_0 \mid M$. Let $s \ge 1$ be an integer divisible by $p$ with $q^{2s} \equiv 1 \pmod M$. Let $X \in \Gamma^{(q)}(M)$ have first row $(a, b)$, and let $y \in R$
+satisfy
+$$
+a + by = q^{2s}a .
+$$
+Then $\Phi(l(-y)\,X\,l(y)) = \Phi(X)$.
+
+</Theorem>
+
+<Proof>
+
+The conjugate has first row $(q^{2s}a, b)$. We bring this back to $(a, b)$ by multiplying with a diagonal matrix on both sides, and check that $\Phi$ does not change.
+
+Put $W = l(-y)Xl(y)$. It lies in $\Gamma^{(q)}(M)$, which is normal in $G$. Left multiplication by $l(-y)$ does not change the first row, and $Xl(y)$ has first row $(a + by, b)$, so the first
+row of $W$ is $(q^{2s}a, b)$. Let $\tau = t_q^s = \mathrm{diag}(q^s, q^{-s})$. Left multiplication by $\tau^{-1}$ divides the first row by $q^s$, and right multiplication by $\tau^{-1}$ divides the
+first column by $q^s$ and multiplies the second by $q^s$. So $Y = \tau^{-1}W\tau^{-1}$ has first row $(a, b)$.
+
+The matrix $\tau^{-2} = \mathrm{diag}(q^{-2s}, q^{2s})$ lies in $\Gamma^{(q)}(M)$ because $q^{2s} \equiv 1 \pmod M$. Hence $Y = (\tau^{-1}W\tau)\,\tau^{-2}$ lies in $\Gamma^{(q)}(M)$ and has the same first
+row as $X$, so $\Phi(Y) = \Phi(X)$ by <Ref id="0UQ4" />. On the other hand $\tau \in \Gamma_0^{(q)}(N)$, so by (2)
+$$
+\Phi(Y) = \Phi(\tau^{-1}W\tau) + \Phi(\tau^{-2}) = \Phi(W) - 2s\,\Phi(t_q) = \Phi(W),
+$$
+since $p \mid s$ and $pV = 0$. So $\Phi(W) = \Phi(X)$.
+
+</Proof>
+
+We need $p \mid s$ because $\Phi(t_q)$ need not be $0$ (see the examples), so without it the correction term $2s\,\Phi(t_q)$ would remain.
+
+It remains to pass from the special values of $y$ in the lemma to $y = 1$. The condition on $y$ is $by = (q^{2s} - 1)a$; we write $t$ for the solution of this equation, when there is one in $R$. The
+third stage rests on two observations, both proved below.
+
+- Not only $l(-t)$ but also $l(-kt)$, for every integer $k \ge 0$, leaves $\Phi(X)$ unchanged.
+- Whether $l(-y)$ changes $\Phi(X)$ depends only on $y$ modulo $NR$, because $l(n) \in \Gamma_0^{(q)}(N)$ for $n \in NR$.
+
+So if $t$ is prime to $N$, we choose $k$ with $kt \equiv 1$ modulo $NR$ and are done. In the numerical instance above, $t = 624 \equiv 4 \pmod 5$, and $k = 4$ will do.
+
+For a general first row $(a, b)$ there are two obstacles. Since $a$ and $b$ are coprime, the element $t = (q^{2s} - 1)a/b$ lies in $R$ only if $b$ divides $q^{2s} - 1$, and even then $t$ need not be
+prime to $N$. We may, however, replace $b$ by $b + \lambda a$ with $\lambda \in MR$, and we will use this freedom to make $b$ divide $q^{2s} - 1$ in such a way that no prime factor of $N$ is left in the
+quotient. For that we need to know the exact power of a prime $\ell$ that divides $q^{2s} - 1$.
+
+## The valuation of x^n - 1
+
+For a prime $\ell$ and a nonzero integer $m$, let $v_\ell(m)$ be the exponent of $\ell$ in $m$.
+
+<Theorem id="0UQ6" label="Lemma" name="Valuation of x^n - 1">
+
+Let $\ell$ be a prime and $x$ an integer with $x \equiv 1 \pmod \ell$, and if $\ell = 2$ assume $x \equiv 1 \pmod 4$. Assume $x \ne 1$. Then for every integer $n \ge 1$,
+$$
+v_\ell(x^n - 1) = v_\ell(x - 1) + v_\ell(n) .
+$$
+
+</Theorem>
+
+<Proof>
+
+Write $x^n - 1 = (x - 1)(1 + x + \dots + x^{n-1})$. If $\ell \nmid n$, the second factor is congruent to $n$ modulo $\ell$, since each $x^i \equiv 1$, so it is prime to $\ell$ and the formula holds.
+
+Let $n = \ell$ and $x = 1 + z$ with $v_\ell(z) \ge 1$, and $v_\ell(z) \ge 2$ if $\ell = 2$. Expanding each $(1 + z)^i$ to first order,
+$$
+\sum_{i=0}^{\ell-1}(1 + z)^i = \ell + z\,\frac{\ell(\ell - 1)}{2} + z^2c
+$$
+for some integer $c$. If $\ell$ is odd, $(\ell - 1)/2$ is an integer, so the middle term has valuation at least $1 + v_\ell(z) \ge 2$, and so does the last. So the sum is
+$\ell$ times a number prime to $\ell$. If $\ell = 2$ the sum is $2 + z$ with $v_2(z) \ge 2$, again of valuation $1$. Hence $v_\ell(x^\ell - 1) = v_\ell(x - 1) + 1$, and $x^\ell$ again satisfies the
+hypotheses.
+
+In general write $n = \ell^jm$ with $\ell \nmid m$. Applying the case $n = \ell$ to $x, x^\ell, \dots, x^{\ell^{j-1}}$ gives $v_\ell(x^{\ell^j} - 1) = v_\ell(x - 1) + j$, and the first case applied to $x^{\ell^j}$
+and $m$ finishes the proof.
+
+</Proof>
+
+The condition $x \equiv 1 \pmod 4$ for $\ell = 2$ is needed: $v_2(3^2 - 1) = 3$, while $v_2(3 - 1) + v_2(2) = 2$. In our application $x$ is an even power of $q$, so for odd $q$ it is $1$ modulo $8$.
+
+## Conjugation by the whole group
+
+The level $M$ has to be chosen with some care. It has to be a multiple of $M_0$, so that <Ref id="0UQ4" /> applies, and for the arithmetic below it should itself be of the form $q^{2s_0} - 1$.
+
+<Definition id="0UQ7" name="Adapted level">
+
+Let $p$ be an odd prime, $q$ a prime and $N \ge 1$ with $q \nmid N$; put $M_0 = pN$ if $q \ne p$ and $M_0 = N$ if $q = p$. A level $M$ is *adapted* to $(N, p, q)$ if $M = q^{2s_0} - 1$ for an even
+integer $s_0 \ge 2$ such that $M_0 \mid M$.
+
+</Definition>
+
+Adapted levels exist, and there are infinitely many: since $q$ is prime to $M_0$, any even multiple $s_0 \ge 2$ of the order of $q$ in $(\mathbb{Z}/M_0)^\times$ will do. An adapted level is prime to
+$q$, and it is divisible by $3$ when $q \ne 3$, because $q^2 \equiv 1 \pmod 3$ then.
+
+For $y \in R$ and $X \in \Gamma^{(q)}(M)$ put
+$$
+D_y(X) = \Phi(l(-y)\,X\,l(y)) - \Phi(X) .
+$$
+This makes sense because $\Gamma^{(q)}(M)$ is normal in $G$. The function $D_y$ measures how far $\Phi$ is from being invariant under conjugation by $l(-y)$, and our goal is to show that $D_1 = 0$. Parts 2
+and 4 of the next lemma are the two observations made after <Ref id="0UQ5" />.
+
+<Theorem id="0UQ8" label="Lemma" name="The defect of a lower elementary matrix">
+
+Let $M \ge 1$ with $q \nmid M$ and $M_0 \mid M$, and let $y \in R$.
+
+1. $D_y$ is a homomorphism $\Gamma^{(q)}(M) \to V$, and $D_y(Xu(\lambda)) = D_y(X)$ for $X \in \Gamma^{(q)}(M)$, $\lambda \in MR$.
+2. $D_{y + n} = D_y$ for every $n \in NR$.
+3. $D_{y + y'}(X) = D_y\bigl(l(-y')Xl(y')\bigr) + D_{y'}(X)$ for $y, y' \in R$.
+4. Let $s \ge 1$ be an integer divisible by $p$ with $q^{2s} \equiv 1 \pmod M$. If $X \in \Gamma^{(q)}(M)$ has first row $(a, b)$ and $t \in R$ satisfies $bt = (q^{2s} - 1)a$, then $D_{kt}(X) = 0$ for every integer $k \ge 0$.
+
+</Theorem>
+
+<Proof>
+
+(1) Both $X \mapsto \Phi(l(-y)Xl(y))$ and $\Phi$ are homomorphisms on $\Gamma^{(q)}(M)$, so their difference is one. The matrices $u(\lambda)$ and $l(-y)u(\lambda)l(y)$ are unipotent elements of
+$\Gamma^{(q)}(M)$, so $D_y(u(\lambda)) = 0$ by <Ref id="0UQ4" />.
+
+(2) Here $l(n) \in \Gamma_0^{(q)}(N)$, so the invariance expressed by equation (2) gives $\Phi(l(-n)\,Z\,l(n)) = \Phi(Z)$ with $Z = l(-y)Xl(y)$.
+
+(3) Put $Z' = l(-y')Xl(y')$. Then $l(-y - y')\,X\,l(y + y') = l(-y)\,Z'\,l(y)$, so
+$$
+\begin{aligned}
+D_{y + y'}(X) &= \bigl[\Phi(l(-y)Z'l(y)) - \Phi(Z')\bigr] + \bigl[\Phi(Z') - \Phi(X)\bigr] \\
+&= D_y(Z') + D_{y'}(X) .
+\end{aligned}
+$$
+
+(4) By <Ref id="0UQ5" />, conjugating $X$ by $l(-t)$ does not change the value of $\Phi$. We conjugate by $l(-t)$ repeatedly. For the matrix reached after $k$ steps the lemma applies to a slightly
+different element $y_k$, but $y_k \equiv t$ modulo $NR$, and by part 2 this is enough.
+
+Write $\eta = q^{2s}$. For $k \ge 0$ let $X_k = l(-kt)Xl(kt)$. As in the proof of <Ref id="0UQ5" />, its first row is $(a + ktb, b) = (a_k, b)$ with $a_k = (1 + k(\eta - 1))a$. Put
+$y_k = (1 + k(\eta - 1))t$. Then
+$$
+a_k + by_k = a_k + (1 + k(\eta - 1))(\eta - 1)a = \eta a_k,
+$$
+so <Ref id="0UQ5" /> gives $D_{y_k}(X_k) = 0$. Since $y_k - t = k(\eta - 1)t$ lies in $MR \subseteq NR$, part 2 gives $D_t(X_k) = 0$. Finally $D_0 = 0$, and
+part 3 gives $D_{(k+1)t}(X) = D_t(X_k) + D_{kt}(X) = D_{kt}(X)$, so $D_{kt}(X) = 0$ for all $k \ge 0$ by induction.
+
+</Proof>
+
+What is still missing is a suitable $t$ for every $X$, namely one that is a unit modulo $N$. The next lemma provides it, after a change of $b$ that is harmless by part 1. This is the arithmetic part of the
+argument, and the place where Dirichlet's theorem is used.
+
+<Theorem id="0UQ9" label="Lemma" name="Moving the upper right entry">
+
+Let $M$ be adapted to $(N, p, q)$, $M = q^{2s_0} - 1$. Let $a, b \in R$ with $a \equiv 1$ and $b \equiv 0$ modulo $M$ and $aR + bR = R$. Then there are $\lambda \in MR$ and an integer $s \ge 1$,
+divisible by $p$ and by $s_0$, such that $b' = b + \lambda a$ divides $q^{2s} - 1$ in $R$ and the element $t = (q^{2s} - 1)a/b'$ of $R$ is prime to $N$, that is, $tR + NR = R$.
+
+</Theorem>
+
+<Proof>
+
+The idea is to take $b' = M\ell'$ for a suitable prime $\ell'$ supplied by Dirichlet's theorem. Now $M = q^{2s_0} - 1$ divides $q^{2s} - 1$ as soon as $s_0 \mid s$, and $\ell'$ does too when $s$ is a
+multiple of the order of $q$ modulo $\ell'$. By <Ref id="0UQ6" />, a prime $\ell \mid N$ divides the quotient $(q^{2s} - 1)/M$ only if it divides $s/s_0$. So we want $s/s_0$ to be prime to $N$, and we
+get this by choosing $\ell'$ such that $\ell' - 1$ contains no unwanted factors. There is one exception. We must have $p \mid s$, and if $p \mid N$ this puts one factor $p$ too many into the quotient. In
+that case we take $b' = Mp\ell'$ instead. To treat both cases together, put $e = 1$ if $p \mid N$ and $e = 0$ otherwise.
+
+**Step 1: the congruence conditions.** Write $a = \pm q^ia_0$ with $a_0$ a positive integer prime to $q$, so that $aR = a_0R$ and $R/a_0R = \mathbb{Z}/a_0$. Since $a$ and $b$ are coprime,
+$\beta = b/M \in R$ is prime to $a_0$; and $p$ is prime to $a_0$ when $e = 1$, because then $p \mid M$ and $a \equiv 1 \pmod M$. Also $a_0$ is prime to $N$, and $a_0$ is odd if $2 \mid N$. By the
+Chinese remainder theorem (<Ref id="01AS" />) there is a class $r$ of integers, modulo
+$$
+A = a_0 \cdot \prod_{\ell \mid N,\ \ell \text{ odd}} \ell \cdot (4 \text{ if } 2 \mid N),
+$$
+such that every $\ell' \equiv r \pmod A$ satisfies: $p^e\ell' \equiv \beta \pmod{a_0}$; $\ell' \equiv 2 \pmod \ell$ for every odd prime $\ell \mid N$; and $\ell' \equiv 3 \pmod 4$ if $2 \mid N$. Each of
+these is a unit class, so $r$ is prime to $A$, and by Dirichlet's theorem (<Ref id="03TX" />) there is a prime $\ell' \equiv r \pmod A$ with $\ell' \nmid qM$.
+
+**Step 2: the element $b'$.** Put $b' = Mp^e\ell'$. Then $b' - b = M(p^e\ell' - \beta)$ is divisible by $Ma_0$, so $b' = b + \lambda a$ with $\lambda \in MR$.
+
+**Step 3: the exponent $s$.** Let $o$ be the order of $q$ modulo $\ell'$, which divides $\ell' - 1$, and let $s$ be the least common multiple of $ps_0$ and $o$. Then $p \mid s$, $s_0 \mid s$, and
+$q^{2s} \equiv 1$ modulo $M$ and modulo $\ell'$. For every prime $\ell \mid N$ we compute $v_\ell(q^{2s} - 1)$ with <Ref id="0UQ6" />, applied to $x = q^{2s_0}$ and $n = s/s_0$. This is allowed:
+$\ell \mid M = x - 1$, and if $\ell = 2$ then $q$ is odd, so $x$ is an odd square and $x \equiv 1 \pmod 8$. So
+$$
+\begin{gathered}
+v_\ell(q^{2s} - 1) = v_\ell(M) + v_\ell(s/s_0), \\
+v_\ell(s/s_0) = \max\bigl(v_\ell(ps_0), v_\ell(o)\bigr) - v_\ell(s_0) .
+\end{gathered}
+$$
+If $\ell$ is odd and $\ell \ne p$, then $\ell \nmid \ell' - 1$ by the choice $\ell' \equiv 2$, so $v_\ell(o) = 0$ and $v_\ell(s/s_0) = 0$. If $\ell = 2$, then $v_2(o) \le v_2(\ell' - 1) = 1 \le v_2(s_0)$, as
+$s_0$ is even, so again $v_2(s/s_0) = 0$. If $\ell = p$ (so $e = 1$), then $v_p(o) = 0$ and $v_p(s/s_0) = 1$.
+
+**Step 4: divisibility and the cofactor.** By Step 3, $q^{2s} - 1$ is divisible by $M$, by $\ell'$, and, when $e = 1$, by $p^{v_p(M) + 1}$. As $\ell'$ is prime to $pM$, it follows that $b' \mid q^{2s} - 1$.
+The cofactor $(q^{2s} - 1)/b'$ has $\ell$-valuation $v_\ell(M) + v_\ell(s/s_0) - v_\ell(M) - e\,[\ell = p] = 0$ for every prime $\ell \mid N$, by Step 3. Since $a$ is prime to $N$ as well,
+$t = a(q^{2s} - 1)/b'$ is prime to $N$.
+
+</Proof>
+
+<Theorem id="0UQA" name="Conjugation invariance on an adapted level">
+
+Let $p$ be an odd prime, $q$ a prime, $N \ge 1$ with $q \nmid N$, and $V$ an abelian group with $pV = 0$. Let $M$ be a level adapted to $(N, p, q)$ and $\Phi \colon \Gamma_0^{(q)}(N) \to V$ a
+homomorphism. Then
+$$
+\Phi(gXg^{-1}) = \Phi(X) \qquad \text{for all } g \in \mathrm{SL}_2(\mathbb{Z}[1/q]) \text{ and } X \in \Gamma^{(q)}(M) .
+$$
+
+</Theorem>
+
+<Proof>
+
+We show that the elements $g$ with the required property form a subgroup of $G$ that contains a set of generators. Let $S$ be the set of $g \in G$ with $\Phi(gXg^{-1}) = \Phi(X)$ for all $X \in \Gamma^{(q)}(M)$. It is a subgroup of $G$: if $g, h \in S$ then
+$\Phi(ghX(gh)^{-1}) = \Phi(g(hXh^{-1})g^{-1}) = \Phi(hXh^{-1}) = \Phi(X)$, and replacing $X$ by $g^{-1}Xg$ shows $g^{-1} \in S$. By (2), $S$ contains $\Gamma_0^{(q)}(N)$, so it contains $u(1)$ and
+$t_q$. By <Ref id="0UQ2" /> it is therefore enough to show $l(-1) \in S$, that is, $D_1(X) = 0$ for every $X \in \Gamma^{(q)}(M)$.
+
+Let $X \in \Gamma^{(q)}(M)$ with first row $(a, b)$. Then $a \equiv 1$, $b \equiv 0 \pmod M$ and $aR + bR = R$, because $ad - bc = 1$. Take $\lambda$, $s$, $b'$ and $t$ as in <Ref id="0UQ9" />,
+and put $X' = Xu(\lambda)$. Its first row is $(a, b')$, and $b't = (q^{2s} - 1)a$. Since $p \mid s$ and $q^{2s} \equiv 1 \pmod M$, part 4 of <Ref id="0UQ8" /> gives $D_{kt}(X') = 0$ for every
+$k \ge 0$. As $t$ is prime to $N$ and $R/NR = \mathbb{Z}/N$, there is an integer $k \ge 1$ with $kt \equiv 1 \pmod{NR}$, and part 2 of that lemma gives $D_1(X') = D_{kt}(X') = 0$. Finally
+$D_1(X) = D_1(X')$ by part 1. So $D_1 = 0$, and $S = G$.
+
+</Proof>
+
+The theorem says that $\Phi$, restricted to $\Gamma^{(q)}(M)$, is a $G$-invariant homomorphism. In group-theoretic terms, the kernel $L$ of this restriction is normal in $G$, and
+$\Gamma^{(q)}(M)/L$ is a central subgroup of $G/L$. What is left to show, that $\Phi$ is trivial on $\Gamma^{(q)}(M)$, is then a question about the finite quotient
+$G/\Gamma^{(q)}(M) \cong \mathrm{SL}_2(\mathbb{Z}/M)$, which is answered on <Ref id="0UH1" />.
+
+<Aside kind="note">
+
+Mennicke used the same stretching argument (<Cite key="mennicke1967" />) to study the normal subgroup of $G$ generated by the elementary matrices of a given level, rather than homomorphisms. There the
+invariance under conjugation by $t_q$, which we got for free from (2), has to be proved separately. Because our $\Phi$ is defined on the whole of $\Gamma_0^{(q)}(N)$, which contains $t_q$, that work is
+unnecessary here. The stronger theorem that every subgroup of finite index in $\mathrm{SL}_2(\mathbb{Z}[1/q])$ contains some $\Gamma^{(q)}(M)$ is discussed in <Cite key="serre1970" />; we do not need it.
+
+</Aside>
+
+## Examples
+
+**The whole proof with numbers.** The matrix used before <Ref id="0UQ5" /> was chosen so that $b = 105$ already divides $2^{12} - 1 = 4095$. In general $b$ has to be moved first. Take again $q = 2$, $p = 3$ and $N = 5$, so $M_0 = 15$. Since $2^4 = 16 \equiv 1 \pmod{15}$, the level $M = 2^4 - 1 = 15$ is adapted, with $s_0 = 2$. The matrix
+$$
+X = \begin{pmatrix} 31 & 30 \\ 435 & 421 \end{pmatrix}
+$$
+has determinant $13051 - 13050 = 1$, and $31 \equiv 421 \equiv 1$, $30 \equiv 435 \equiv 0 \pmod{15}$, so $X \in \Gamma^{(2)}(15)$. Let us see the proof of <Ref id="0UQA" /> at work on $X$.
+
+Here $a = 31$, $b = 30$, $\beta = b/M = 2$ and $e = 0$, as $3 \nmid 5$. We need a prime $\ell' \equiv 2 \pmod{31}$ with $\ell' \equiv 2 \pmod 5$ and $\ell' \nmid 30$. The numbers $2 + 31k$ for
+$k = 1, 2, 3, 4$ are $33$, $64$, $95$, $126$, none of them prime, and $k = 5$ gives $\ell' = 157$, a prime with $157 \equiv 2 \pmod 5$. So $b' = 15 \cdot 157 = 2355 = 30 + 75 \cdot 31$, with
+$\lambda = 75 \in 15\mathbb{Z}$, and
+$$
+X' = Xu(75) = \begin{pmatrix} 31 & 2355 \\ 435 & 33046 \end{pmatrix} .
+$$
+The order of $2$ modulo $157$ is $52$ (indeed $156 = 2^2 \cdot 3 \cdot 13$, and $2^{52} \equiv 1$ while $2^{26}$, $2^{12}$, $2^4$ are not $1$ modulo $157$), so $s = \operatorname{lcm}(6, 52) = 156$. By
+<Ref id="0UQ6" /> with $x = 16$ and $n = 78$, $v_5(2^{312} - 1) = v_5(15) + v_5(78) = 1 = v_5(2355)$. So $t = 31(2^{312} - 1)/2355$ is an integer prime to $5$; in fact $t \equiv 4 \pmod 5$, so
+$k = 4$ gives $kt \equiv 1 \pmod 5$. The proof concludes $D_1(X) = D_1(X') = D_{4t}(X') = 0$: conjugating $X$ by $l(-1)$, which does not lie in $\Gamma_0^{(2)}(5)$, leaves $\Phi(X)$ unchanged for
+every homomorphism $\Phi \colon \Gamma_0^{(2)}(5) \to V$.
+
+**A homomorphism that is not zero on $t_q$.** The map $\Gamma_0^{(q)}(N) \to (\mathbb{Z}/N)^\times$ sending a matrix to its lower right entry modulo $N$ is a homomorphism, since the lower right
+entry of a product $xy$ is $c_xb_y + d_xd_y \equiv d_xd_y \pmod N$. Take $q = 2$, $N = 7$, $p = 3$. The group $(\mathbb{Z}/7)^\times$ is cyclic of order $6$ with $\lbrace \pm 1\rbrace$ as its subgroup of
+order $2$, and composing with the quotient map gives $\Phi \colon \Gamma_0^{(2)}(7) \to (\mathbb{Z}/7)^\times/\lbrace\pm 1\rbrace \cong \mathbb{F}_3$. The lower right entry of $t_2$ is $1/2 \equiv 4$,
+which is not $\pm 1$ modulo $7$, so $\Phi(t_2) \ne 0$. This is why <Ref id="0UQ5" /> insists on $p \mid s$. On $\Gamma^{(2)}(M)$ with $7 \mid M$ this $\Phi$ is zero, as <Ref id="0UH1" /> predicts in
+general.
+
+**The case $p = 3$ of <Ref id="0UQ3" />.** For $q = 2$ the composite $\mathrm{SL}_2(\mathbb{Z}[1/2]) \to \mathrm{SL}_2(\mathbb{F}_3) \to \mathbb{F}_3$ of $\mathrm{red}_3$ and $\chi$ is a nonzero
+homomorphism, as it sends $u(1)$ to $1$. So for $p = 3$ the group $G$ really has a homomorphism to $\mathbb{F}_3$, and it is trivial on $\Gamma^{(2)}(M)$ only when $3 \mid M$. Every adapted level
+for $p = 3$ is a multiple of $3$, so this causes no trouble later.
+
+## Exercises
+
+<Exercise id="0UQB" difficulty="1" about="0UQ2">
+
+Check the identities (1). Then write $t_q$ and $l(1/q)$ as explicit products of elementary matrices with entries in $\lbrace \pm 1, \pm q, \pm q^{-1}\rbrace$.
+
+<Solution>
+
+Multiplying out, $t_qu(x)t_q^{-1} = \begin{pmatrix} 1 & q \cdot x \cdot q \\ 0 & 1\end{pmatrix} = u(q^2x)$ and $t_ql(x)t_q^{-1} = \begin{pmatrix} 1 & 0 \\ q^{-1}xq^{-1} & 1\end{pmatrix} = l(q^{-2}x)$. Next
+$wu(x) = \begin{pmatrix} 0 & 1 \\ -1 & -x\end{pmatrix}$ and $w^{-1} = \begin{pmatrix} 0 & -1 \\ 1 & 0\end{pmatrix}$, so $wu(x)w^{-1} = \begin{pmatrix} 1 & 0 \\ -x & 1 \end{pmatrix} = l(-x)$. Finally
+$u(1)l(-1) = \begin{pmatrix} 0 & 1 \\ -1 & 1\end{pmatrix}$ and multiplying by $u(1)$ on the right gives $\begin{pmatrix} 0 & 1 \\ -1 & 0\end{pmatrix} = w$.
+
+For $t_q$, the proof of <Ref id="0UQ2" /> gives $t_q = w(q)w(1)^{-1}$ with $w(q) = u(q)l(-q^{-1})u(q)$ and $w(1)^{-1} = w^{-1} = u(-1)l(1)u(-1)$ (invert the product $u(1)l(-1)u(1)$). So
+$$
+t_q = u(q)\,l(-q^{-1})\,u(q)\,u(-1)\,l(1)\,u(-1),
+$$
+and indeed $w(q)w^{-1} = \begin{pmatrix} 0 & q \\ -q^{-1} & 0\end{pmatrix}\begin{pmatrix} 0 & -1 \\ 1 & 0\end{pmatrix} = \begin{pmatrix} q & 0 \\ 0 & q^{-1}\end{pmatrix}$. For $l(1/q)$ write
+$1/q = q \cdot q^{-2}$: by (1), $l(1/q) = t_q\,l(q)\,t_q^{-1}$, and substituting the product for $t_q$ (and its inverse, read backwards with signs changed) expresses $l(1/q)$ as a product of
+thirteen elementary matrices with entries in $\lbrace \pm 1, \pm q, \pm q^{-1}\rbrace$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0UQC" difficulty="1" about="0UQ4">
+
+Show that, under the hypotheses of <Ref id="0UQ4" />, $\Phi(X)$ also depends only on the first column of $X \in \Gamma^{(q)}(M)$, and that it does not change when the upper left entry $a$ is
+replaced by $a + sc$ for any $s \in R$ (keeping the lower left entry $c$). Which matrix in $\Gamma_0^{(q)}(N)$ realises the second operation?
+
+<Solution>
+
+If $X, Y \in \Gamma^{(q)}(M)$ have the same first column $(a, c)$, then $X^{-1}Y$ has first column $X^{-1}(a, c)^{T} = (1, 0)^{T}$, so $X^{-1}Y = u(\lambda)$ with $\lambda \in MR$, and
+$\Phi(Y) = \Phi(X) + \Phi(u(\lambda)) = \Phi(X)$ by the lemma.
+
+For the second statement conjugate by $u(s)$, which lies in $\Gamma_0^{(q)}(N)$ for every $s \in R$. The first column of $u(s)Xu(-s)$ is $u(s)X(1, 0)^T = u(s)(a, c)^T = (a + sc, c)^T$, and
+$\Phi(u(s)Xu(-s)) = \Phi(X)$ by (2). Note the asymmetry with rows: there, $a$ may only be changed by multiples $yb$ with $y \in NR$, because $l(y) \in \Gamma_0^{(q)}(N)$ only for such $y$. Removing
+that asymmetry is exactly what <Ref id="0UQA" /> does.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0UQD" difficulty="2" about="0UQ6">
+
+Compute $v_3(2^{36} - 1)$, $v_2(5^{12} - 1)$ and $v_2(3^{12} - 1)$ with <Ref id="0UQ6" /> where it applies, and explain what goes wrong in the last case and how to repair it.
+
+<Solution>
+
+For $\ell = 3$, $x = 2^2 = 4 \equiv 1 \pmod 3$ and $n = 18$: $v_3(4^{18} - 1) = v_3(3) + v_3(18) = 1 + 2 = 3$. For $\ell = 2$, $x = 5 \equiv 1 \pmod 4$, $n = 12$:
+$v_2(5^{12} - 1) = v_2(4) + v_2(12) = 2 + 2 = 4$. For $x = 3$ the lemma does not apply, because $3 \not\equiv 1 \pmod 4$. Instead apply it to $x = 3^2 = 9 \equiv 1 \pmod 8$ and $n = 6$:
+$v_2(3^{12} - 1) = v_2(8) + v_2(6) = 3 + 1 = 4$. Applying the formula blindly to $x = 3$, $n = 12$ would give $1 + 2 = 3$, which is wrong. (Directly: $3^{12} - 1 = 531440 = 2^4 \cdot 33215$, and
+$4^{18} - 1 = 68719476735 = 3^3 \cdot 5 \cdot 7 \cdot 13 \cdot 19 \cdot 37 \cdot 73 \cdot 109$.)
+
+</Solution>
+</Exercise>
+
+<Exercise id="0UQE" difficulty="2" about="0UQ9 0UQA">
+
+Take $q = 2$, $p = 3$, $N = 5$, $M = 15$ as in the examples, and $X \in \Gamma^{(2)}(15)$ with first row $(16, 45)$. Find $\ell'$, $b'$, $s$ and $t$ as in the proof of <Ref id="0UQ9" />, and an
+integer $k$ with $kt \equiv 1 \pmod 5$. Then find such a matrix $X$.
+
+<Solution>
+
+Here $a = 16$, $b = 45$, $\gcd(16, 45) = 1$, $\beta = 3$ and $e = 0$. We need a prime $\ell' \equiv 3 \pmod{16}$ with $\ell' \equiv 2 \pmod 5$ and $\ell' \nmid 30$. By the Chinese
+remainder theorem these congruences say $\ell' \equiv 67 \pmod{80}$, and $67$ is prime. So $b' = 15 \cdot 67 = 1005 = 45 + 60 \cdot 16$, with $\lambda = 60 \in 15\mathbb{Z}$. The order of $2$
+modulo $67$ divides $66 = 2 \cdot 3 \cdot 11$, and $2^{2}$, $2^{6}$, $2^{22}$, $2^{33}$ are not $1$ modulo $67$ (for the last: $67 \equiv 3 \pmod 8$, so $2$ is not a square modulo $67$ and $2^{33} \equiv -1$), so the
+order is $66$ and $s = \operatorname{lcm}(6, 66) = 66$. By <Ref id="0UQ6" />, $v_5(2^{132} - 1) = v_5(15) + v_5(33) = 1 = v_5(1005)$. So $t = 16(2^{132} - 1)/1005$ is an integer prime to $5$; one
+finds $t \equiv 4 \pmod 5$, so $k = 4$.
+
+For the matrix, solve $16d - 45c = 1$ with $c \equiv 0$, $d \equiv 1 \pmod{15}$. The solutions of $16d - 45c = 1$ are $d = 31 + 45j$, $c = 11 + 16j$; the condition $c \equiv 0 \pmod{15}$ means
+$j \equiv 4 \pmod{15}$, and then $d = 211 \equiv 1$. So
+$X = \begin{pmatrix} 16 & 45 \\ 75 & 211 \end{pmatrix}$, of determinant $3376 - 3375 = 1$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0UQF" difficulty="2" about="0UQ3">
+
+Show that $\mathrm{Hom}(\mathrm{SL}_2(\mathbb{Z}[1/q]), \mathbb{F}_3)$ is a line over $\mathbb{F}_3$ when $q \ne 3$ and is $0$ when $q = 3$. What is the value of the nonzero homomorphisms on $t_q$?
+
+<Solution>
+
+By <Ref id="0UQ3" />, every homomorphism $\Psi$ to $\mathbb{F}_3$ is $0$ if $q = 3$, and equals $\Psi(u(1)) \cdot (\chi \circ \mathrm{red}_3)$ if $q \ne 3$. Conversely $\chi \circ \mathrm{red}_3$ is a nonzero
+homomorphism, so for $q \ne 3$ the homomorphisms form the line spanned by it.
+
+For $q \ne 3$ we have $q \equiv \pm 1 \pmod 3$, so $\mathrm{red}_3(t_q) = \mathrm{diag}(q, q^{-1}) \equiv \pm I$, and $\chi(\pm I) = 0$ because $\pm I$ lies in the kernel of $\pi$. So every
+homomorphism to $\mathbb{F}_3$ vanishes on $t_q$. This is consistent with the second example: a homomorphism that does not vanish on $t_q$ can exist on $\Gamma_0^{(q)}(N)$ but not on the whole group.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0UQG" difficulty="2" about="0UQ5">
+
+Drop the hypothesis $p \mid s$ in <Ref id="0UQ5" />, keeping $q^{2s} \equiv 1 \pmod M$. Show that the conclusion becomes $\Phi(l(-y)Xl(y)) = \Phi(X) + 2s\,\Phi(t_q)$. Then show that the correction
+term vanishes whenever $\Phi$ is trivial on $\Gamma^{(q)}(M)$, and check this for the homomorphism of the second example with $q = 2$, $N = 7$, $p = 3$, $M = 21$.
+
+<Solution>
+
+In the proof, $\Phi(Y) = \Phi(X)$ and $\Phi(Y) = \Phi(W) + \Phi(\tau^{-2}) = \Phi(W) - 2s\,\Phi(t_q)$ did not use $p \mid s$. So $\Phi(W) = \Phi(X) + 2s\,\Phi(t_q)$.
+
+The matrix $\tau^{-2} = t_q^{-2s}$ lies in $\Gamma^{(q)}(M)$ because $q^{2s} \equiv 1 \pmod M$. If $\Phi$ is trivial on $\Gamma^{(q)}(M)$, then $2s\,\Phi(t_q) = \Phi(t_q^{2s}) = 0$. So the correction
+term is an obstruction only for homomorphisms that are not yet known to vanish on $\Gamma^{(q)}(M)$, which is the case of interest; this is why the lemma needs $p \mid s$.
+
+In the example, $\Phi$ is the class of the lower right entry in $(\mathbb{Z}/7)^\times/\lbrace \pm 1\rbrace$. The condition $2^{2s} \equiv 1 \pmod{21}$ means $4^s \equiv 1 \pmod 7$, that is $3 \mid s$,
+since $4$ has order $3$ modulo $7$. Then $2s\,\Phi(t_2) = 0$ in $\mathbb{F}_3$, although $\Phi(t_2) \ne 0$. This agrees with the general statement, as $\Phi$ is trivial on $\Gamma^{(2)}(21)$: the lower
+right entry of a matrix there is $1$ modulo $7$.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+<Ref id="0UH1" /> turns <Ref id="0UQA" /> into the statement that every homomorphism $\Gamma_0^{(q)}(N) \to V$ is trivial on $\Gamma^{(q)}(M)$ for an adapted level $M$, when $p^2 \nmid N$. It uses a transfer from subgroups of $G$ to $G$ itself, where <Ref id="0UQ3" />
+gives all homomorphisms. That statement is what Ihara's lemma, <Ref id="00SU" />, needs.

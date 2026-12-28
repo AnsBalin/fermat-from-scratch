@@ -1,0 +1,906 @@
+---
+id: "00N3"
+title: "Determinants"
+summary: "The determinant of a square matrix over any commutative ring: the alternating multilinear characterisation, the Leibniz formula, multiplicativity, cofactor expansion and the adjugate."
+kind: theorem
+area: linear-algebra
+level: undergrad
+unit: linear-algebra
+requires: ["00N1", "0073"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "hoffman-kunze Ch. 5"
+  - "artin-algebra Ch. 1"
+lean:
+  - "Matrix.det"
+  - "Matrix.det_mul"
+  - "Matrix.det_transpose"
+  - "Matrix.det_apply"
+  - "Matrix.mul_adjugate"
+  - "Matrix.det_vandermonde"
+tags: ["needs-split"]
+---
+
+Take the two vectors $u = (3, 1)$ and $v = (1, 2)$ in the plane, and the parallelogram that has them
+as sides. What is its area? One way to find out is to put the parallelogram in a box. Its corners
+are $(0, 0)$, $(3, 1)$, $(4, 3)$ and $(1, 2)$, so it fits exactly into a rectangle of width $4$ and
+height $3$.
+
+<Diagram name="00N3-parallelogram-area" alt="A rectangle of width 4 and height 3 containing a shaded parallelogram with corners (0,0), (3,1), (4,3) and (1,2). The part of the rectangle outside the parallelogram is cut into six pieces: two triangles of area 3/2, two triangles of area 1 and two unit squares.">
+The six pieces outside the parallelogram have total area $7$, and the rectangle has area $12$. So the
+parallelogram has area $5$.
+</Diagram>
+
+The pieces outside the parallelogram are two triangles of area $\tfrac32$, two triangles of area
+$1$ and two squares of area $1$. Together they make $7$, and $12 - 7 = 5$. The same dissection works
+for sides $(a, c)$ and $(b, d)$ in place of $(3, 1)$ and $(1, 2)$, as long as the picture has the
+same shape. The rectangle now has area $(a + b)(c + d)$. The triangles come in two equal pairs, with
+total areas $ac$ and $bd$, and the two small rectangles have area $bc$ each. What remains is
+$$
+(a + b)(c + d) - ac - bd - 2bc = ad - bc .
+$$
+For our two vectors this is $3 \cdot 2 - 1 \cdot 1 = 5$, as it should be.
+
+The number $ad - bc$ contains slightly more than the area. If we exchange the two vectors, we
+get $bc - ad$, which is $-5$ in the example, although the parallelogram has not changed. So
+$ad - bc$ is a *signed* area. Its absolute value is the area. Its sign says in which direction we
+turn to get from the first vector to the second through the smaller angle: it is positive if that
+turn is anticlockwise and negative if it is clockwise. Write the two vectors as the columns of a
+matrix. The number
+$$
+\det \begin{pmatrix} a & b \\ c & d \end{pmatrix} = ad - bc
+$$
+is called the *determinant* of that matrix. For our two vectors the matrix is
+$\begin{pmatrix} 3 & 1 \\ 1 & 2 \end{pmatrix}$, and its determinant is $5$. The determinant is zero exactly when the parallelogram is flat, that
+is, when the two columns lie on one line through $0$. Then they do not form a basis of the plane, and
+the matrix is not invertible. So a single number, computed from the entries, decides whether a
+$2 \times 2$ matrix is invertible.
+
+We want such a number for matrices of every size $n$. It is not clear what formula to write down.
+For $n = 3$ we could dissect a box in space, but for $n = 4$ there is no picture to look at. Instead of
+guessing a formula, we ask which properties the signed area has, and look for a function of $n$
+columns with the same properties. Write $D(u, v)$ for the signed area spanned by $u$ and $v$.
+
+- *Stretching a side stretches the area.* If one vector is multiplied by $r$, the signed area is
+  multiplied by $r$. For negative $r$ the vector is turned round, and the sign changes with it.
+- *Areas on the same side add.* For three vectors $u$, $w$, $w'$ we have
+  $D(u, w + w') = D(u, w) + D(u, w')$. The left half of the next figure shows this. Two
+  parallelograms with the side $u$ are stacked on each other. Cut off the triangle on the right and
+  move it by $-u$. It fits into the gap on the left, and the result is the parallelogram on $u$ and
+  $w + w'$.
+- *A flat parallelogram has area $0$.* In particular $D(u, u) = 0$.
+- *The unit square has area $1$.* That is, $D(e_1, e_2) = 1$ for the standard basis vectors
+  $e_1 = (1, 0)$ and $e_2 = (0, 1)$.
+
+<Diagram name="00N3-additivity-and-shear" alt="Left: a parallelogram with sides u and w, and on top of it one with sides u and w'. A dashed line cuts a triangle off the right-hand end; the same triangle is missing at the left-hand end, beside the vector w + w'. Right: a parallelogram with sides u and w, dashed, and a shaded one with sides u and w + ru; both have base u and the same height.">
+On the left, moving one triangle turns the two stacked parallelograms into the parallelogram on $u$
+and $w + w'$. On the right, replacing $w$ by $w + ru$ slides the top edge along itself: base and
+height stay the same, and so does the area.
+</Diagram>
+
+The right half of the figure shows a consequence. By additivity and stretching,
+$$
+D(u, w + ru) = D(u, w) + r\,D(u, u) = D(u, w) ,
+$$
+so adding a multiple of one side to the other does not change the signed area.
+
+These four properties look modest, but they determine the determinant completely, in every size. We
+shall prove that there is exactly one function of $n$ columns that has them. We shall find its
+formula on the way, and then deduce everything else about determinants from the properties rather
+than from the formula.
+
+The properties mention only addition and multiplication of the entries, nothing special about real
+numbers. This matters to us. Later in the book we take determinants of matrices whose entries are
+integers, residues modulo $n$, or polynomials. Already in <Ref id="00N4" /> we need a determinant
+whose entries are polynomials in a variable $X$. So we allow the entries to come from an arbitrary
+commutative ring from the start. On a first reading nothing is lost by thinking of $\mathbb{Q}$ or
+$\mathbb{R}$. We point out the places where a general ring behaves differently from a field.
+
+Besides the $2 \times 2$ matrix of the opening, one $3 \times 3$ matrix will accompany us through
+the whole chapter:
+$$
+A_0 = \begin{pmatrix} 1 & 2 & 0 \\ 3 & 1 & 4 \\ 0 & 2 & 1 \end{pmatrix} .
+$$
+We shall compute its determinant in three ways, find its inverse, and see over which rings
+it has one.
+
+## Matrices over a ring
+
+Throughout, $R$ is a commutative ring (<Ref id="0193" />) and $n \ge 1$ is an integer. The axioms of a
+commutative ring are those of a field, except that nonzero elements need not have inverses, and that
+$1 = 0$ is not forbidden (it happens only in the ring with one element). An element of $R$ that does have an inverse in $R$ is called a *unit*, and the units form a group under
+multiplication, written $R^\times$. For example $\mathbb{Z}^\times = \{1, -1\}$, while for a field
+$F$ the units are all the nonzero elements.
+
+We write $R^n$ for the set of columns of length $n$ with entries in $R$, with entrywise addition and
+scaling, and $e_1, \dots, e_n$ for the standard columns: $e_i$ has $1$ in row $i$ and $0$ elsewhere.
+A map $f$ from $R^n$ to $R$ or to $R^n$ is called *$R$-linear* if $f(ru + sw) = rf(u) + sf(w)$ for all
+$r, s \in R$ and $u, w \in R^n$, exactly as over a field.
+
+<Definition id="01JB" name="Matrices over a ring">
+$M_n(R)$ is the set of $n \times n$ arrays $A = (a_{ij})$ with entries in $R$, where $i$ indexes
+rows and $j$ columns. Matrices are added entrywise and multiplied by
+$(AB)_{ik} = \sum_{j} a_{ij} b_{jk}$; the identity $I_n$ has entries $1$ on the diagonal and $0$
+elsewhere; the *transpose* $A^{\mathsf{T}}$ has entries $(A^{\mathsf{T}})_{ij} = a_{ji}$. A matrix
+$A$ is *invertible* if $AB = BA = I_n$ for some $B \in M_n(R)$, and the invertible matrices form
+the group $\operatorname{GL}_n(R)$. We write $A = (a_1 \mid \dots \mid a_n)$ when $a_j \in R^n$ is
+the $j$-th column of $A$.
+</Definition>
+
+Over a field these are the matrices of <Ref id="00N1" />, and the definitions agree. The usual rules
+hold over every $R$, by the same computations. Multiplication is associative, because both
+$((AB)C)_{il}$ and $(A(BC))_{il}$ equal $\sum_{j, k} a_{ij} b_{jk} c_{kl}$. It distributes over
+addition, and $I_n A = A = A I_n$. The inverse of $A$, if there is one, is unique: if $B$ and $B'$
+are both inverses, then $B = B(AB') = (BA)B' = B'$. And if $A$ and $C$ are invertible, so is $AC$, with
+inverse $C^{-1}A^{-1}$. This is why the invertible matrices form a group.
+
+A column $x \in R^n$ can be multiplied by $A$ from the left, and $Ax = x_1a_1 + \dots + x_na_n$. We
+shall use two consequences of the product formula again and again. First, $Ae_j = a_j$, the $j$-th
+column of $A$. Second, if $b_j$ is the $j$-th column of $B$, then the $j$-th column of $AB$ is $Ab_j$.
+
+The word "invertible" depends on the ring. The matrix $\begin{pmatrix} 2 & 0 \\ 0 & 1 \end{pmatrix}$
+is invertible in $M_2(\mathbb{Q})$, but its inverse has the entry $\tfrac12$. So in $M_2(\mathbb{Z})$
+it is not invertible. We shall see that the determinant detects this difference.
+
+## Alternating multilinear maps
+
+We now put the properties of signed area into a definition. A function $D$ on $M_n(R)$ can be read as
+a function $D(a_1, \dots, a_n)$ of the $n$ columns, and we ask for the stretching and adding rules in
+each column separately.
+
+<Definition id="01JC" name="Alternating multilinear maps">
+A map $D \colon M_n(R) \to R$, viewed as a function $D(a_1, \dots, a_n)$ of the columns, is
+*multilinear* if it is $R$-linear in each column when the others are held fixed:
+$$
+D(\dots, r u + s w, \dots) = r\,D(\dots, u, \dots) + s\,D(\dots, w, \dots)
+$$
+for $r, s \in R$ and $u, w \in R^n$ in the same position. It is *alternating* if
+$D(A) = 0$ whenever two different columns of $A$ are equal.
+</Definition>
+
+Multilinear does not mean linear. If every column of a $2 \times 2$ matrix is doubled, a multilinear
+$D$ gets multiplied by $2$ twice, so $D(2A) = 4D(A)$, as the area of a parallelogram does. In general
+$D(rA) = r^nD(A)$. Nor is $D(A + B)$ equal to $D(A) + D(B)$ as a rule, since adding matrices changes
+all columns at the same time.
+
+Here are three maps on $M_2(R)$ to compare.
+
+- $D(A) = a_{11}a_{22} - a_{12}a_{21}$ is multilinear, since it is linear in $(a_{11}, a_{21})$ for
+  fixed $(a_{12}, a_{22})$, and the other way round. It is alternating: if $a_{11} = a_{12}$ and
+  $a_{21} = a_{22}$, the two products are equal.
+- $D(A) = a_{11}a_{22}$ is multilinear but not alternating. For the matrix with all entries $1$, whose
+  columns are equal, it has the value $1$.
+- $D(A) = (a_{11}a_{22} - a_{12}a_{21})^2$ vanishes when the columns are equal, so it is
+  alternating. But it is not multilinear over $\mathbb{Q}$, because doubling the first column multiplies
+  it by $4$ and not by $2$.
+
+Let us see how much freedom an alternating multilinear map $D$ on $M_2(R)$ has. Write the columns as
+$a_1 = ae_1 + ce_2$ and $a_2 = be_1 + de_2$ and expand, first in the first column and then in the
+second:
+$$
+D(a_1, a_2) = ab\,D(e_1, e_1) + ad\,D(e_1, e_2) + cb\,D(e_2, e_1) + cd\,D(e_2, e_2) .
+$$
+The first and last terms vanish, because $D$ is alternating. If we knew that $D(e_2, e_1)$ is
+$-D(e_1, e_2)$, we could conclude that
+$$
+D(a_1, a_2) = (ad - bc)\,D(e_1, e_2) .
+$$
+So the formula $ad - bc$ is forced on us by the properties: only the one value $D(e_1, e_2)$ is free.
+The plan for general $n$ is the same. We first find out what happens when columns are exchanged, and
+then expand.
+
+## Permuting columns
+
+Every way of reordering $n$ columns is a permutation, an element $\sigma$ of the group $S_n$. We use
+the sign homomorphism $\operatorname{sgn} \colon S_n \to \{1, -1\}$ (<Ref id="018W" />). It
+sends every transposition to $-1$. For $n = 1$ the group $S_1$ has only the identity, of sign $1$.
+
+For $\tau \in S_n$ and $A = (a_1 \mid \dots \mid a_n)$, write
+$$
+A^\tau = (a_{\tau(1)} \mid \dots \mid a_{\tau(n)})
+$$
+for the matrix whose $j$-th column is $a_{\tau(j)}$. For a transposition $t = (k\,l)$, $A^t$ is $A$
+with columns $k$ and $l$ exchanged. Reordering twice amounts to reordering once by the product:
+the $j$-th column of $(A^\tau)^\rho$ is the $\rho(j)$-th column of $A^\tau$, which is
+$a_{\tau(\rho(j))}$, so $(A^\tau)^\rho = A^{\tau\rho}$.
+
+<Theorem id="01JK" name="Permuting columns" label="Lemma">
+1. Every $\sigma \in S_n$ is a product of transpositions (the identity being the empty product).
+2. If $D$ is alternating and multilinear, then $D(A^\tau) = \operatorname{sgn}(\tau) D(A)$ for all
+   $A$ and all $\tau \in S_n$.
+</Theorem>
+
+The idea for part 2 is to put the *sum* of two columns in both of their places. The result has two equal
+columns, so $D$ vanishes on it, and expanding the sum compares the two orders. Part 1 then extends the
+result from one exchange to every reordering.
+
+<Proof>
+**Part 1.** We use induction on the number $m(\sigma)$ of points that $\sigma$ moves. If
+$m(\sigma) = 0$, then $\sigma$ is the identity. Otherwise pick $i$ with $\sigma(i) \ne i$ and let
+$t = (i\;\sigma(i))$. Then $t\sigma$ sends $i$ to $t(\sigma(i)) = i$, so it fixes $i$. It also fixes
+every $j$ that $\sigma$ fixes. Indeed, such a $j$ is not $i$, and it is not $\sigma(i)$ either: from
+$j = \sigma(i)$ and $j = \sigma(j)$ we would get $\sigma(j) = \sigma(i)$, so $j = i$. Hence $t$ does not
+move $\sigma(j) = j$. So $m(t\sigma) \lt m(\sigma)$, and by induction $t\sigma$ is a product of
+transpositions. Since $tt$ is the identity, $\sigma = t(t\sigma)$ is one too.
+
+**Part 2, for a transposition.** Let $\tau = (k\,l)$ with $k \lt l$. Leave all columns of $A$ in place
+except the $k$-th and the $l$-th, and put $u = a_k + a_l$ in both of these positions. The matrix has two
+equal columns, so $D$ is $0$ on it. Expanding by multilinearity, first in position $k$ and then in
+position $l$,
+$$
+\begin{aligned}
+0 = D(\dots, u, \dots, u, \dots)
+  ={}& D(\dots, a_k, \dots, a_k, \dots) + D(\dots, a_k, \dots, a_l, \dots) \\
+  &+ D(\dots, a_l, \dots, a_k, \dots) + D(\dots, a_l, \dots, a_l, \dots).
+\end{aligned}
+$$
+The first and the last term vanish, because in each of them two columns are equal. The second is
+$D(A)$ and the third is $D(A^\tau)$. So $D(A^\tau) = -D(A)$, and
+$-1 = \operatorname{sgn}(\tau)$.
+
+**Part 2, in general.** By part 1 we can write $\tau = t_1 \cdots t_r$ with transpositions $t_i$. Then
+$A^{\tau} = (A^{t_1 \cdots t_{r-1}})^{t_r}$, so the last factor contributes one change of sign, and
+induction on $r$ gives $D(A^\tau) = (-1)^r D(A)$. Since $\operatorname{sgn}$ is a homomorphism that
+takes each transposition to $-1$, $(-1)^r = \operatorname{sgn}(\tau)$.
+</Proof>
+
+In particular $D(e_2, e_1) = -D(e_1, e_2)$, which was the missing step in the computation for
+$n = 2$.
+
+One might wonder whether we could have started from the other end and called $D$ alternating when
+exchanging two columns changes its sign. Over $\mathbb{R}$ this would be the same condition. If the
+sign changes, then a matrix whose columns $k$ and $l$ are both equal to $u$ satisfies
+$D(\dots, u, \dots, u, \dots) = -D(\dots, u, \dots, u, \dots)$, so twice the value is $0$, and we divide
+by $2$. In a general ring we may not be able to divide by $2$. In $\mathbb{F}_2$ we have $2 = 0$, and in
+$\mathbb{Z}/4$ the element $2$ is not zero but $2 \cdot 2 = 0$. Over such rings the sign condition is
+weaker, and it does not determine the determinant (Exercise 3). The condition that $D$ vanishes when
+two columns are equal is the right one over every ring.
+
+## The formula
+
+Now we expand for $n = 3$. Write each column as $a_j = a_{1j}e_1 + a_{2j}e_2 + a_{3j}e_3$. Choosing one
+of the three terms in each of the three columns gives $27$ terms, of the form
+$$
+a_{f(1)\,1}\,a_{f(2)\,2}\,a_{f(3)\,3}\;D(e_{f(1)}, e_{f(2)}, e_{f(3)}) ,
+$$
+where $f(j) \in \{1, 2, 3\}$ is the row chosen in column $j$. If two of the chosen rows are the same,
+two of the columns of $(e_{f(1)} \mid e_{f(2)} \mid e_{f(3)})$ are equal and the term is zero. That
+disposes of $21$ terms. In the remaining $6$ the three rows are different, so $f$ is a permutation
+$\sigma$ of $\{1, 2, 3\}$, and by the lemma the last factor is
+$\operatorname{sgn}(\sigma)\,D(e_1, e_2, e_3)$. The same works for every $n$, and it tells us what the
+determinant has to be.
+
+<Definition id="01JD" name="Determinant">
+The *determinant* of $A = (a_{ij}) \in M_n(R)$ is
+$$
+\det A = \sum_{\sigma \in S_n} \operatorname{sgn}(\sigma) \prod_{i=1}^{n} a_{\sigma(i)\, i} .
+$$
+Here $\operatorname{sgn}(\sigma) = \pm 1$ is read in $R$. The formula is the *Leibniz formula*.
+</Definition>
+
+The term for $\sigma$ takes from column $i$ the entry in row $\sigma(i)$. So it uses exactly one entry
+from each column. Because $\sigma$ is a bijection, it also uses exactly one entry from each row. One can
+think of $n$ rooks placed on the matrix so that no two of them attack each other; there is one term for
+each such placement.
+
+For $n = 1$ there is one permutation, and $\det(a) = a$. For $n = 2$ there are two. The identity has
+sign $1$ and gives $a_{11}a_{22}$. The transposition $(1\,2)$ has sign $-1$ and gives $a_{21}a_{12}$.
+So $\det A = a_{11}a_{22} - a_{21}a_{12}$, which is the $ad - bc$ of the opening. For $n = 3$ there are
+six terms, and the next figure shows them for the matrix $A_0$.
+
+<Diagram name="00N3-six-permutations" alt="Six copies of the matrix with rows 1 2 0, 3 1 4, 0 2 1. In each copy three entries are framed, one in every row and every column, for the permutations e, (1 2), (2 3), (1 3), (1 2 3) and (1 3 2). Below each copy is the signed product of the framed entries: 1, minus 6, minus 8, 0, 0, 0.">
+The six terms of $\det A_0$. In the grid for $\sigma$ the framed entry of column $i$ is in row
+$\sigma(i)$. The signed products add up to $1 - 6 - 8 + 0 + 0 + 0 = -13$.
+</Diagram>
+
+So $\det A_0 = -13$. Notice how much work the formula does not save. For $n = 4$ it has $24$ terms, and
+for $n = 10$ it has $10! = 3628800$. The formula is valuable for proofs. For computations we shall find
+better ways.
+
+## The characterisation
+
+Here is the central result of the chapter. It says that the Leibniz formula does have the properties we
+asked for, and that nothing else does.
+
+<Theorem id="01JF" name="Characterisation of the determinant">
+The map $\det \colon M_n(R) \to R$ is multilinear and alternating, and $\det I_n = 1$. Every
+alternating multilinear map $D \colon M_n(R) \to R$ satisfies
+$$
+D(A) = \det(A)\, D(I_n) \quad \text{for all } A \in M_n(R).
+$$
+In particular $\det$ is the only alternating multilinear map with value $1$ at $I_n$.
+</Theorem>
+
+The second statement is the expansion we did for $n = 2$ and $n = 3$. For the first statement, the only
+part that needs an idea is that $\det$ is alternating. When two columns are equal, we pair each term
+of the Leibniz formula with another term that has the same product and the opposite sign.
+
+<Proof>
+**Step 1: every alternating multilinear map is a multiple of $\det$.** Let $D$ be alternating and
+multilinear. Write each column as $a_j = \sum_{i} a_{ij} e_i$ and expand by multilinearity, one column
+at a time:
+$$
+D(A) = \sum_{f} \Bigl(\prod_{j=1}^n a_{f(j)\, j}\Bigr) D(e_{f(1)}, \dots, e_{f(n)}) .
+$$
+The sum is over all maps $f \colon \{1, \dots, n\} \to \{1, \dots, n\}$, where $f(j)$ is the row chosen in
+column $j$. If $f$ is not injective, two columns of $(e_{f(1)} \mid \dots \mid e_{f(n)})$ are equal and
+the term vanishes. An injective map from a finite set to itself is a bijection, so the remaining $f$
+are the permutations $\sigma \in S_n$. For these,
+$(e_{\sigma(1)} \mid \dots \mid e_{\sigma(n)})$ is $I_n$ with its columns reordered by $\sigma$, that is,
+$I_n^\sigma$. So $D(e_{\sigma(1)}, \dots, e_{\sigma(n)}) = \operatorname{sgn}(\sigma) D(I_n)$ by the
+lemma on permuting columns, and
+$$
+D(A) = \sum_{\sigma \in S_n} \Bigl(\prod_{j=1}^n a_{\sigma(j)\, j}\Bigr)\operatorname{sgn}(\sigma)\,D(I_n)
+= \det(A)\, D(I_n) .
+$$
+
+**Step 2: $\det$ is multilinear.** Fix a column $j$. The term $\operatorname{sgn}(\sigma)\prod_i
+a_{\sigma(i)\, i}$ contains exactly one entry of column $j$ as a factor, namely $a_{\sigma(j)\, j}$. The
+other factors do not involve column $j$. So the term is linear in column $j$ when the other columns are
+fixed, and a sum of linear functions is linear.
+
+**Step 3: $\det$ is alternating.** Suppose that columns $k \ne l$ of $A$ are equal, and let
+$t = (k\,l)$. We compare the terms of $\sigma$ and of $\sigma t$. For $i \ne k, l$ we have
+$\sigma t(i) = \sigma(i)$, so both terms use the same entry of column $i$. In columns $k$ and $l$ the term
+of $\sigma$ uses
+$$
+a_{\sigma(k)\, k} \cdot a_{\sigma(l)\, l} ,
+$$
+while the term of $\sigma t$ uses $a_{\sigma(l)\, k} \cdot a_{\sigma(k)\, l}$. Since columns $k$ and
+$l$ are equal, $a_{\sigma(l)\, k} = a_{\sigma(l)\, l}$ and $a_{\sigma(k)\, l} = a_{\sigma(k)\, k}$. So
+these are the same two factors in the other order, and the products for $\sigma$ and $\sigma t$ are
+equal. The signs are opposite, because $\operatorname{sgn}(\sigma t) = -\operatorname{sgn}(\sigma)$.
+
+The map $\sigma \mapsto \sigma t$ is its own inverse and changes the sign, so it is a bijection from the
+permutations of sign $1$ to those of sign $-1$. Every permutation therefore occurs in exactly one
+pair $\{\sigma, \sigma t\}$ with $\operatorname{sgn}(\sigma) = 1$. The two terms of each pair cancel, and
+$\det A = 0$.
+
+**Step 4: the value at $I_n$.** For $A = I_n$ the entry $a_{\sigma(i)\, i}$ is $1$ if $\sigma(i) = i$ and
+$0$ otherwise. So the product is $1$ for the identity permutation and $0$ for every other one, and
+$\det I_n = 1$.
+
+The last statement of the theorem follows from step 1 with $D(I_n) = 1$.
+</Proof>
+
+In step 3 we cancelled terms in pairs and never divided by $2$. That is why the theorem holds over
+every commutative ring.
+
+None of the conditions can be left out. The map $A \mapsto a_{11}a_{22}\cdots a_{nn}$ is multilinear
+with value $1$ at $I_n$, but for $n \ge 2$ it is not alternating and it is not the determinant. Over
+$\mathbb{Q}$ the map $A \mapsto (\det A)^2$ vanishes when two columns are equal and has the value $1$ at
+$I_n$, but it is not multilinear. And $2\det$ is alternating and multilinear, but its value at $I_n$
+is $2$. Commutativity of $R$ is needed as well. Multiply the first column by $r$ and the second by $s$.
+Taking out $r$ first and then $s$ gives $rs\,D(A)$, and taking them out in the other order gives
+$sr\,D(A)$. If $rs$ and $sr$ could differ, already the definition of a multilinear map would be in
+trouble.
+
+What the theorem gives us is a method. To prove an identity between determinants, we check that
+one side is alternating and multilinear in some columns and compare values at the identity matrix. No
+sum over permutations needs to be handled again. The next proof shows how well this works.
+
+## Properties of the determinant
+
+<Theorem id="01JG" name="Properties of the determinant">
+Let $A, B \in M_n(R)$.
+
+1. $\det(AB) = \det(A)\det(B)$.
+2. $\det A^{\mathsf{T}} = \det A$. Hence $\det$ is also multilinear and alternating in the rows.
+3. Swapping two columns (or rows) changes the sign of $\det A$; adding $r$ times one column to a
+   different column (or a row to a row) leaves $\det A$ unchanged.
+4. If $\varphi \colon R \to S$ is a ring homomorphism and $\varphi(A)$ is $A$ with $\varphi$
+   applied to each entry, then $\det \varphi(A) = \varphi(\det A)$.
+5. (Block triangular matrices) If $1 \le k \lt n$ and
+   $A = \begin{pmatrix} P & Q \\ 0 & S \end{pmatrix}$ with $P \in M_k(R)$, $S \in M_{n-k}(R)$,
+   then $\det A = \det P \det S$. The same holds for $\begin{pmatrix} P & 0 \\ Q & S \end{pmatrix}$.
+   In particular the determinant of a triangular matrix is the product of its diagonal entries.
+</Theorem>
+
+Before the proof, here is what the parts mean for area. For a real $2 \times 2$ matrix $A$, the map
+$x \mapsto Ax$ sends the unit square, with sides $e_1$ and $e_2$, to the parallelogram on the columns
+of $A$. So $\det A$ is the factor by which the map multiplies the signed area of the unit square. Part 1
+says that when one map is applied after another, the factors multiply. Part 3 is the shear of the
+second figure. Part 5 is the rule that makes determinants computable, since we can use part 3 to
+produce zeros and then read off a triangular matrix. Part 4 looks technical, but we shall use it as
+often as any of the others. It says that we may reduce modulo $m$, or substitute a number for a
+variable, before or after taking the determinant.
+
+<Proof>
+**Part 1.** Fix $A$ and consider $D(B) = \det(AB)$ as a function of $B$. The $j$-th column of $AB$ is
+$Ab_j$, which depends linearly on $b_j$ and not on the other columns of $B$. Since $\det$ is
+multilinear, so is $D$. If $b_k = b_l$ with $k \ne l$, then $Ab_k = Ab_l$, so $AB$ has two equal columns
+and $D(B) = 0$. So $D$ is alternating and multilinear, and the characterisation gives
+$$
+\det(AB) = D(B) = \det(B)\, D(I_n) = \det(B) \det(A) .
+$$
+
+**Part 2.** By definition
+$\det A^{\mathsf{T}} = \sum_\sigma \operatorname{sgn}(\sigma) \prod_i a_{i\, \sigma(i)}$. In the
+product for $\sigma$, write $j = \sigma(i)$, so $i = \sigma^{-1}(j)$. As $i$ runs over
+$1, \dots, n$ so does $j$, and the product becomes $\prod_j a_{\sigma^{-1}(j)\, j}$. Moreover
+$\operatorname{sgn}(\sigma^{-1}) = \operatorname{sgn}(\sigma)$, since the product of the two signs is
+$\operatorname{sgn}(e) = 1$. So
+$$
+\det A^{\mathsf{T}} = \sum_\sigma \operatorname{sgn}(\sigma^{-1}) \prod_j a_{\sigma^{-1}(j)\, j} .
+$$
+As $\sigma$ runs over $S_n$, so does $\sigma^{-1}$. Hence the sum is $\det A$. The rows of $A$ are the
+columns of $A^{\mathsf{T}}$, so $\det$ is multilinear and alternating in the rows.
+
+**Part 3.** The statement about swapping columns is the lemma on permuting columns with $D = \det$. Now
+let $k \ne l$ and add $ra_l$ to column $k$. By linearity in column $k$ the determinant becomes
+$\det A + r\det A'$, where $A'$ is $A$ with $a_l$ in position $k$. In $A'$ the columns $k$ and $l$ are
+equal, so $\det A' = 0$. For rows, apply this to $A^{\mathsf{T}}$ and use part 2.
+
+**Part 4.** The homomorphism $\varphi$ preserves sums and products, and it sends $1$ to $1$ and $-1$ to
+$-1$. So it carries the Leibniz sum for $A$ to the Leibniz sum for $\varphi(A)$, term by term.
+
+**Part 5.** The zero block says that $a_{ij} = 0$ when $i \gt k$ and $j \le k$. So the term of $\sigma$
+in the Leibniz formula can be nonzero only if $\sigma(j) \le k$ for every $j \le k$. Then $\sigma$ maps
+$\{1, \dots, k\}$ injectively into itself, hence onto itself, and so it also maps
+$\{k + 1, \dots, n\}$ onto itself. Such a $\sigma$ is the same thing as a pair. Its restriction to the
+first $k$ numbers is some $\sigma_1 \in S_k$. Its restriction to the last $n - k$ numbers, renumbered
+$1, \dots, n - k$, is some $\sigma_2 \in S_{n-k}$. Every pair $(\sigma_1, \sigma_2)$ occurs exactly
+once.
+
+We claim that $\operatorname{sgn}(\sigma) = \operatorname{sgn}(\sigma_1)\operatorname{sgn}(\sigma_2)$.
+Write $\sigma_1$ as a product of $r$ transpositions of $\{1, \dots, k\}$ and $\sigma_2$ as a product of
+$s$ transpositions of $\{1, \dots, n - k\}$, by part 1 of the lemma on permuting columns. Regard
+the first as transpositions in $S_n$ that fix all numbers beyond $k$, and shift the numbers in the
+second by $k$. The product of all $r + s$ of them, first those for $\sigma_1$ and then those for
+$\sigma_2$, is $\sigma$. So
+$\operatorname{sgn}(\sigma) = (-1)^{r + s} = (-1)^r(-1)^s$, which proves the claim. Therefore
+$$
+\det A = \sum_{\sigma_1, \sigma_2} \operatorname{sgn}(\sigma_1)\operatorname{sgn}(\sigma_2)
+\prod_{i \le k} p_{\sigma_1(i)\, i} \prod_{i \le n-k} s_{\sigma_2(i)\, i} = \det P \det S .
+$$
+The transpose of $\begin{pmatrix} P & 0 \\ Q & S \end{pmatrix}$ is
+$\begin{pmatrix} P^{\mathsf{T}} & Q^{\mathsf{T}} \\ 0 & S^{\mathsf{T}} \end{pmatrix}$, so the other case
+follows by part 2. For a triangular matrix, use the rule with $k = 1$ repeatedly: each time it splits
+off one diagonal entry.
+</Proof>
+
+**Computing a determinant.** Parts 3 and 5 give a practical method. We use row operations to make the
+matrix upper triangular, keep track of the sign changes, and multiply the diagonal entries. For $A_0$,
+subtract $3$ times row $1$ from row $2$. Then the first column is $e_1$, and the block rule leaves a
+$2 \times 2$ determinant:
+$$
+\det \begin{pmatrix} 1 & 2 & 0 \\ 3 & 1 & 4 \\ 0 & 2 & 1 \end{pmatrix}
+= \det \begin{pmatrix} 1 & 2 & 0 \\ 0 & -5 & 4 \\ 0 & 2 & 1 \end{pmatrix}
+= 1 \cdot \det \begin{pmatrix} -5 & 4 \\ 2 & 1 \end{pmatrix} = -5 - 8 = -13 .
+$$
+This agrees with the sum of six terms. One warning belongs here. Multiplying a row by $r$ multiplies the
+determinant by $r$, by linearity in that row. So a row reduction that scales rows changes the
+determinant, and the factors have to be recorded.
+
+<Exercise id="02XF" kind="check">
+Without expanding, why is $\det \begin{pmatrix} 1 & 4 & 7 \\ 2 & 5 & 8 \\ 3 & 6 & 9 \end{pmatrix} = 0$?
+<Solution>The columns go up in equal steps: the third column minus the second equals the second
+minus the first. So if we subtract twice the second column from the third and then add the first,
+the third column becomes zero. By part 3 these operations do not change the determinant. A
+multilinear map vanishes on a matrix with a zero column, because the zero column is $0$ times
+itself. So the determinant is $0$.</Solution>
+</Exercise>
+
+**Reducing modulo a prime.** Part 4 applies to the reduction $\mathbb{Z} \to \mathbb{Z}/m$. The
+determinant of $A_0$ with its entries read modulo $13$ is the class of $-13$, which is $0$. We can
+confirm this by hand, because modulo $13$ the columns must satisfy a linear relation, by a result we
+prove below. Indeed $7a_1 + 3a_2 - 6a_3 = (13, 0, 0)$ for the columns $a_1, a_2, a_3$ of $A_0$, and this
+is zero modulo $13$.
+
+**The determinant as a homomorphism.** If $A$ is invertible, then
+$\det(A)\det(A^{-1}) = \det(I_n) = 1$, so $\det A$ is a unit. Together with part 1 this says that
+$\det \colon \operatorname{GL}_n(R) \to R^\times$ is a group homomorphism. Its kernel consists of the
+matrices of determinant $1$. This is a normal subgroup of $\operatorname{GL}_n(R)$
+(part 3 of <Ref id="018U" number />), written $\operatorname{SL}_n(R)$.
+
+## Cofactor expansion and the adjugate
+
+We know that an invertible matrix has a unit as its determinant. We now want the converse, and even a
+formula for the inverse. In the $2 \times 2$ case there is a formula that needs no division until the
+last moment:
+$$
+\begin{pmatrix} a & b \\ c & d \end{pmatrix} \begin{pmatrix} d & -b \\ -c & a \end{pmatrix}
+= \begin{pmatrix} ad - bc & 0 \\ 0 & ad - bc \end{pmatrix} .
+$$
+If $ad - bc$ is a unit, dividing by it gives the inverse. The second matrix is built from the
+entries of the first, moved to other places and with signs. For larger $n$ the role of these entries is
+played by determinants of smaller matrices.
+
+<Definition id="01JE" name="Minors, cofactors and the adjugate">
+For $n \ge 2$ and $A \in M_n(R)$, let $A_{ij} \in M_{n-1}(R)$ be the matrix obtained by deleting
+row $i$ and column $j$. Its determinant $\det A_{ij}$ is a *minor* of $A$, and
+$(-1)^{i+j} \det A_{ij}$ is the $(i, j)$ *cofactor*. The *adjugate* $\operatorname{adj}(A) \in M_n(R)$
+is the matrix of cofactors with rows and columns exchanged:
+$$
+\operatorname{adj}(A)_{ji} = (-1)^{i+j} \det A_{ij} .
+$$
+For $n = 1$ we set $\operatorname{adj}(A) = (1)$.
+</Definition>
+
+Note the exchange of indices: the $(i, j)$ cofactor goes in position $(j, i)$. The signs
+$(-1)^{i + j}$ follow a chessboard pattern, with $+$ in the top left corner. For
+$A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$, deleting row $1$ and column $2$ leaves the single
+entry $c$. So the $(1, 2)$ cofactor is $-c$, and it goes in position $(2, 1)$ of the adjugate. The other
+three positions work the same way, and
+$\operatorname{adj}(A) = \begin{pmatrix} d & -b \\ -c & a \end{pmatrix}$, the matrix we multiplied by
+above.
+
+<Theorem id="01JH" name="Cofactor expansion and the adjugate">
+Let $n \ge 2$ and $A \in M_n(R)$. For every $j$ and every $i$,
+$$
+\det A = \sum_{i'=1}^{n} (-1)^{i'+j} a_{i'j} \det A_{i'j}
+       = \sum_{j'=1}^{n} (-1)^{i+j'} a_{ij'} \det A_{ij'} ,
+$$
+the expansions along column $j$ and along row $i$. Moreover, for every $n \ge 1$,
+$$
+A \operatorname{adj}(A) = \operatorname{adj}(A) A = \det(A) I_n ,
+$$
+and $A$ is invertible in $M_n(R)$ if and only if $\det A \in R^\times$, in which case
+$A^{-1} = (\det A)^{-1} \operatorname{adj}(A)$.
+</Theorem>
+
+The first idea is linearity. Column $j$ of $A$ is the combination $\sum_{i'} a_{i'j}e_{i'}$, so $\det A$
+is the same combination of determinants in which column $j$ is a standard column $e_{i'}$. Such a
+determinant is, up to sign, the determinant of the smaller matrix $A_{i'j}$. The second idea explains the
+zeros off the diagonal of $A\operatorname{adj}(A)$. Each of these entries turns out to be the
+expansion of a determinant with two equal rows.
+
+<Proof>
+**Step 1: a standard column.** Let $n \ge 2$, fix $i$ and $j$, and let $M$ be the matrix $A$ with column
+$j$ replaced by $e_i$. We show that
+$$
+\det M = (-1)^{i+j} \det A_{ij} .
+$$
+In row $i$, the matrix $M$ has the entry $1$ in column $j$. For each column $k \ne j$, subtract $a_{ik}$
+times column $j$ from column $k$. By part 3 of the properties of the determinant (<Ref id="01JG" number />)
+this does not change the determinant. It makes row $i$ zero except for the $1$ in column $j$. The entries
+outside row $i$ and column $j$ do not change, because column $j$ is zero outside row $i$. They are still
+the entries of $A$, that is, of $A_{ij}$.
+
+Now move column $j$ to the last place by exchanging it with its right-hand neighbour $n - j$ times. The
+other columns keep their order, and the determinant is multiplied by $(-1)^{n-j}$. In the same way move
+row $i$ to the bottom by $n - i$ exchanges, at the cost of $(-1)^{n-i}$. The result is
+$\begin{pmatrix} A_{ij} & 0 \\ 0 & 1 \end{pmatrix}$, whose determinant is $\det A_{ij}$ by the block
+rule. The total sign is $(-1)^{2n - i - j} = (-1)^{i + j}$.
+
+**Step 2: the expansions.** Write $a_j = \sum_{i'} a_{i'j} e_{i'}$. By linearity in column $j$, $\det A$ is
+the sum over $i'$ of $a_{i'j}$ times the determinant of $A$ with column $j$ replaced by $e_{i'}$, and step
+1 gives the expansion along column $j$. For the expansion along row $i$, apply the column expansion to
+$A^{\mathsf{T}}$ and its column $i$. Its entries are $a_{ij'}$, and deleting row $j'$ and column $i$ of
+$A^{\mathsf{T}}$ leaves $(A_{ij'})^{\mathsf{T}}$, which has the same determinant as $A_{ij'}$.
+
+**Step 3: $A\operatorname{adj}(A) = \det(A)I_n$.** For $n = 1$ both sides are $(a_{11})$. Let
+$n \ge 2$. The $(i, k)$ entry of the product is
+$$
+\sum_{j} a_{ij}\operatorname{adj}(A)_{jk} = \sum_{j} (-1)^{k+j} a_{ij} \det A_{kj} .
+$$
+If $k = i$, this is the expansion of $\det A$ along row $i$. If $k \ne i$, the entries come from row
+$i$ but the minors belong to row $k$. Let $A'$ be the matrix $A$ with row $k$ replaced by a copy of row
+$i$. Deleting row $k$ removes the only change, so $A'_{kj} = A_{kj}$. Hence the sum is the expansion of
+$\det A'$ along its row $k$. But $A'$ has two equal rows, so $\det A' = 0$.
+
+**Step 4: $\operatorname{adj}(A)A = \det(A)I_n$.** The $(i, k)$ entry of the product is
+$\sum_j (-1)^{i+j} a_{jk}\det A_{ji}$. For $k = i$ it is the expansion of $\det A$ along column $i$.
+For $k \ne i$ it is the expansion along column $i$ of the matrix $A$ with column $i$ replaced by a copy
+of column $k$. That matrix has two equal columns, so the sum is $0$. The case $n = 1$ is as in step 3.
+
+**Step 5: invertible matrices.** If $AB = I_n$ for some $B$, then $\det A \det B = 1$, so $\det A$ is a
+unit. Conversely, if $\det A$ is a unit, put $B = (\det A)^{-1}\operatorname{adj}(A)$. Steps 3 and 4
+say that $AB = BA = I_n$, so $A$ is invertible and $B$ is its inverse.
+</Proof>
+
+Step 5 used only $AB = I_n$ in the first half. So over any commutative ring, a square matrix with an
+inverse on one side has a two-sided inverse, which must then be the same matrix. Over a field we knew this
+from <Ref id="01IZ" />, where the proof counted dimensions. Here there are no dimensions to count, and
+the determinant does the work.
+
+**The guiding matrix.** Expanding $\det A_0$ along its first row, we get
+$$
+\det A_0 = 1 \cdot \det\begin{pmatrix} 1 & 4 \\ 2 & 1 \end{pmatrix}
+- 2 \cdot \det\begin{pmatrix} 3 & 4 \\ 0 & 1 \end{pmatrix} + 0
+= 1 \cdot (-7) - 2 \cdot 3 = -13 ,
+$$
+for the third time the same number. Working out all nine cofactors and exchanging rows and columns gives
+$$
+\operatorname{adj}(A_0) = \begin{pmatrix} -7 & -2 & 8 \\ -3 & 1 & -4 \\ 6 & -2 & -5 \end{pmatrix},
+\qquad A_0\operatorname{adj}(A_0) = -13\, I_3 .
+$$
+For instance, the top left entry of the product is $1 \cdot (-7) + 2 \cdot (-3) + 0 \cdot 6 = -13$, and the
+entry to its right is $1 \cdot (-2) + 2 \cdot 1 + 0 \cdot (-2) = 0$. Now the theorem answers the question
+where $A_0$ is invertible. Over $\mathbb{Q}$ it is, with inverse
+$-\tfrac{1}{13}\operatorname{adj}(A_0)$. Over $\mathbb{Z}$ it is not, because $-13$ is not a unit of
+$\mathbb{Z}$. Over $\mathbb{Z}/p$ for a prime $p$ it is invertible exactly when $p \ne 13$, because then
+the class of $-13$ is a nonzero element of a field. The relation modulo $13$ that we used earlier was not
+found by luck either. Modulo $13$ the product $A_0\operatorname{adj}(A_0)$ is zero, so every column of
+$\operatorname{adj}(A_0)$ gives a relation between the columns of $A_0$. Its first column is
+$(-7, -3, 6)$, and changing all signs gives the coefficients $7, 3, -6$.
+
+Over a general ring the condition is that $\det A$ is a unit, and it is not enough that $\det A \ne 0$.
+The matrix $A_0$ shows this over $\mathbb{Z}$.
+
+<Exercise id="1USO" kind="check">
+Over which of the rings $\mathbb{Z}$, $\mathbb{Q}$, $\mathbb{Z}/10$ is
+$\begin{pmatrix} 3 & 1 \\ 1 & 2 \end{pmatrix}$, the matrix of the opening, invertible?
+<Solution>Its determinant is $5$. This is a unit in $\mathbb{Q}$, but not in $\mathbb{Z}$. In
+$\mathbb{Z}/10$ it is not zero, but $5 \cdot 2 = 0$ there, so $5$ is not a unit. So the matrix is
+invertible over $\mathbb{Q}$ only.</Solution>
+</Exercise>
+
+The adjugate identity is worth more than the formula for the inverse. It contains no division, and it
+holds for every matrix over every commutative ring, invertible or not. We shall apply it in
+<Ref id="00N5" /> to a matrix of polynomials. As a way of computing inverses of matrices with
+many rows, on the other hand, it is slow, and the row reduction of <Ref id="00N1" /> is better.
+
+## Determinants over a field
+
+Over a field every nonzero element is a unit, and the results take their simplest form. This is the
+version one uses in linear algebra day by day. It also lets us speak of the determinant of a linear map
+from a space to itself, without choosing a basis.
+
+<Theorem id="01JI" name="Determinants over a field" label="Corollary">
+Let $F$ be a field and $A \in M_n(F)$. Then $\det A \ne 0$ if and only if $A$ is invertible, if and
+only if the columns of $A$ are linearly independent. Similar matrices have equal determinants. So
+for a nonzero finite-dimensional $F$-vector space $V$ and $T \in \operatorname{End}_F(V)$, the
+*determinant* $\det T \coloneqq \det [T]$, for the matrix $[T]$ of $T$ in any basis, does not
+depend on the basis, and $\det(ST) = \det S \det T$.
+</Theorem>
+
+<Proof>
+**The equivalences.** In a field the units are the nonzero elements, so the first equivalence is the last
+statement of the previous theorem. The columns $a_1, \dots, a_n$ are linearly independent exactly when
+$Ax = x_1a_1 + \dots + x_na_n = 0$ forces $x = 0$, that is, when the map $x \mapsto Ax$ on $F^n$ is
+injective. For a linear map from $F^n$ to itself this is the same as being bijective
+(<Ref id="01IZ" />). And the map $x \mapsto Ax$ is bijective exactly when its matrix $A$ is
+invertible (part 4 of <Ref id="01IV" number />).
+
+**Similar matrices.** If $B = P^{-1}AP$, then
+$\det B = \det(P^{-1}) \det(A) \det(P) = \det(A)\det(P^{-1}P) = \det A$, since multiplication in $F$ is
+commutative.
+
+**Linear maps.** The matrices of $T$ in two bases are similar (<Ref id="01IW" />), so they have the same
+determinant, and $\det T$ is well defined. In a fixed basis $[ST] = [S][T]$, which gives
+$\det(ST) = \det S \det T$.
+</Proof>
+
+For example, let $T$ be the reflection of $\mathbb{R}^2$ in the line $y = x$, which exchanges the two
+coordinates. In the standard basis its matrix is $\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$, of
+determinant $-1$. In the basis $(1, 1), (1, -1)$ its matrix is
+$\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$, again of determinant $-1$. The number belongs to the
+reflection and not to either matrix. It says that $T$ preserves areas and reverses orientation.
+
+It is essential here that $T$ maps $V$ to *itself* and that the same basis is used on both sides. For a
+map between two different spaces we could change the two bases independently, and multiplying one basis
+vector by $2$ on one side only would double the determinant or halve it.
+
+## The Vandermonde determinant
+
+Our last result is a determinant with a pattern. In <Ref id="00N2" /> we looked at
+polynomials through their values at given points. Suppose that a polynomial
+$f = c_0 + c_1X + \dots + c_{n-1}X^{n-1}$ is to take prescribed values at $x_1, \dots, x_n$. That
+is a system of $n$ linear equations for the $n$ coefficients, and the matrix of the system has the rows
+$(1, x_j, x_j^2, \dots, x_j^{n-1})$. The next result computes the determinant of its transpose, which is
+the same number.
+
+<Theorem id="01JJ" name="Vandermonde determinant" label="Proposition">
+For $x_1, \dots, x_n \in R$, the matrix $V$ with entries $V_{ij} = x_j^{\,i-1}$ has
+$$
+\det V = \prod_{1 \le i \lt j \le n} (x_j - x_i) .
+$$
+</Theorem>
+
+Here $x_j^{\,0}$ means $1$, also when $x_j = 0$. For $n = 2$ the statement is
+$\det\begin{pmatrix} 1 & 1 \\ x_1 & x_2 \end{pmatrix} = x_2 - x_1$. In general both sides vanish when
+$x_i = x_j$ for some $i \ne j$, the left side because $V$ then has two equal columns. The proof
+uses row operations to turn the first column into $e_1$, and what remains is a smaller matrix of the same
+kind.
+
+<Proof>
+We use induction on $n$. For $n = 1$ both sides are $1$, the right side being an empty product.
+
+Let $n \ge 2$. For $i = n, n - 1, \dots, 2$, in this order, subtract $x_1$ times row $i - 1$ from row
+$i$. Working from the bottom up, each step uses a row that has not been changed yet. By part 3 of the
+properties of the determinant, $\det V$ stays the same. In column $j$, row $i \ge 2$ now has the entry
+$$
+x_j^{\,i-1} - x_1 x_j^{\,i-2} = (x_j - x_1)\, x_j^{\,i-2} .
+$$
+For $j = 1$ this is $0$, so the first column has become $e_1$. By the block rule, $\det V$ is the
+determinant of the remaining matrix, with rows $i = 2, \dots, n$ and columns $j = 2, \dots, n$ and the
+entries just displayed. Column $j$ of that matrix is $x_j - x_1$ times the column with entries
+$x_j^{\,i-2}$. Taking these factors out by multilinearity leaves the Vandermonde matrix of the $n - 1$
+elements $x_2, \dots, x_n$. By induction
+$$
+\det V = \prod_{j=2}^{n} (x_j - x_1) \prod_{2 \le i \lt j \le n} (x_j - x_i) ,
+$$
+and this is the product over all pairs $i \lt j$, the pairs with $i = 1$ coming first.
+</Proof>
+
+If $R$ is a field and the $x_j$ are distinct, the product is nonzero. So the system for the
+coefficients $c_0, \dots, c_{n-1}$ has exactly one solution, whatever the prescribed values are. This
+recovers what the Lagrange polynomials showed in <Ref id="00N2" />. Over a ring that is not a field,
+distinct points are not enough. Over $\mathbb{Z}$ with $x_1 = 0$ and $x_2 = 2$ the determinant is $2$, and
+no polynomial $c_0 + c_1X$ with integer coefficients takes the value $0$ at $0$ and $1$ at $2$.
+
+## Examples
+
+**Two by two.** Let $A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$ over any $R$. By the theorem on
+the adjugate, $A$ is invertible exactly when $ad - bc$ is a unit of $R$, and then
+$$
+A^{-1} = (ad - bc)^{-1}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix} .
+$$
+The matrices with $ad - bc = 1$ form $\operatorname{SL}_2(R)$, the kernel of
+$\det \colon \operatorname{GL}_2(R) \to R^\times$. For them the inverse needs no division at all.
+
+**Integer matrices.** The units of $\mathbb{Z}$ are $1$ and $-1$. So a matrix in $M_n(\mathbb{Z})$ has
+an inverse with integer entries exactly when its determinant is $\pm 1$. The matrix
+$\begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix}$ has determinant $1$ and inverse
+$\begin{pmatrix} 1 & -1 \\ -1 & 2 \end{pmatrix}$. The matrix
+$\begin{pmatrix} 2 & 0 \\ 0 & 1 \end{pmatrix}$ has determinant $2$. It is invertible over
+$\mathbb{Q}$, where $2$ is a unit, but not over $\mathbb{Z}$. Now reduce its entries modulo a prime. By
+part 4 of the properties of the determinant, the determinant of the reduced matrix is the residue of
+$2$. Modulo $3$ that residue is a unit, so the reduction is invertible over $\mathbb{Z}/3$. Modulo $2$
+the residue is $0$, so the reduction is not invertible over $\mathbb{Z}/2$.
+
+**A polynomial matrix.** Let $F$ be a field and $R = F[X]$. For
+$A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$ with $a, b, c, d \in F$,
+$$
+\det(X I_2 - A) = \det\begin{pmatrix} X - a & -b \\ -c & X - d \end{pmatrix}
+= (X - a)(X - d) - bc = X^2 - (a + d)X + (ad - bc).
+$$
+We can check this against what we already know. Evaluating at $X = 0$ is a ring homomorphism
+$F[X] \to F$. So by part 4 it turns the left side into $\det(-A)$ and the right side into $ad - bc$.
+Multiplying both columns of $A$ by $-1$ multiplies the determinant by $(-1)^2 = 1$, so indeed
+$\det(-A) = \det A = ad - bc$. This polynomial is the subject of <Ref id="00N4" />.
+
+## Exercises
+
+<Exercise id="02XG" difficulty="1">
+Let $B = \begin{pmatrix} 2 & 1 & 3 \\ 1 & 0 & 1 \\ 4 & 1 & 2 \end{pmatrix}$. Compute $\det B$ and
+$\operatorname{adj}(B)$. Over which of $\mathbb{Z}$, $\mathbb{Q}$, $\mathbb{Z}/3$, $\mathbb{Z}/5$ is
+$B$ invertible? Find the inverse over $\mathbb{Z}/5$.
+
+<Solution>
+The second row contains a zero, so we expand along it. The signs there are $-, +, -$, and
+$$
+\det B = -1 \cdot (1 \cdot 2 - 3 \cdot 1) + 0 - 1 \cdot (2 \cdot 1 - 1 \cdot 4) = 1 + 2 = 3 .
+$$
+The nine cofactors $(-1)^{i+j}\det B_{ij}$, with the $(i, j)$ cofactor placed in position $(j, i)$, give
+$$
+\operatorname{adj}(B) = \begin{pmatrix} -1 & 1 & 1 \\ 2 & -8 & 1 \\ 1 & 2 & -1 \end{pmatrix},
+$$
+and multiplying out confirms $B \operatorname{adj}(B) = 3 I_3$. For example, the top left entry is
+$2 \cdot (-1) + 1 \cdot 2 + 3 \cdot 1 = 3$.
+
+The matrix is invertible over a ring exactly when its determinant there is a unit, and over
+$\mathbb{Z}/m$ the determinant is the residue of $3$ (part 4 of the properties of the determinant). In
+$\mathbb{Q}$ and in $\mathbb{Z}/5$ the element $3$ is a unit. In $\mathbb{Z}$ it is not, and in
+$\mathbb{Z}/3$ it is $0$. So $B$ is invertible over $\mathbb{Q}$ and over $\mathbb{Z}/5$ only.
+
+In $\mathbb{Z}/5$ we have $3 \cdot 2 = 6 = 1$, so $3^{-1} = 2$ and $B^{-1} = 2\operatorname{adj}(B)$.
+Reduced modulo $5$ this is
+$$
+\begin{pmatrix} 3 & 2 & 2 \\ 4 & 4 & 2 \\ 2 & 4 & 3 \end{pmatrix}.
+$$
+</Solution>
+</Exercise>
+
+<Exercise id="02XH" difficulty="2">
+(Cramer's rule.) Let $A \in M_n(R)$ with $\det A \in R^\times$, and $b \in R^n$. Show that
+$Ax = b$ has exactly one solution $x \in R^n$, given by $x_j = \det(A_j)/\det(A)$, where $A_j$ is $A$
+with column $j$ replaced by $b$.
+
+<Solution>
+By the theorem on the adjugate, $A$ is invertible. So $x = A^{-1}b$ is a solution, and it is the only
+one, because $Ax = b$ implies $x = A^{-1}Ax = A^{-1}b$.
+
+For the formula, note that $b = Ax = \sum_k x_k a_k$ is a combination of the columns of $A$. Substitute
+this in column $j$ of $A_j$ and use linearity in that column:
+$$
+\det A_j = \sum_k x_k \det(a_1, \dots, a_{j-1}, a_k, a_{j+1}, \dots, a_n) = x_j \det A ,
+$$
+since for $k \ne j$ the column $a_k$ appears twice and the term vanishes, and for $k = j$ the
+matrix is $A$ itself. Dividing by the unit
+$\det A$ gives the formula.
+</Solution>
+</Exercise>
+
+<Exercise id="02XI" difficulty="2">
+Call $D \colon M_2(R) \to R$ *antisymmetric* if swapping the two columns changes the sign of $D$.
+
+1. Show that alternating multilinear maps are antisymmetric.
+2. Show that if $2$ is not a zero divisor in $R$ (that is, $2r = 0$ implies $r = 0$), then every
+   antisymmetric multilinear map is alternating.
+3. Over $R = \mathbb{Z}/4$, show that $D(A) = 2a_{11}a_{12}$ is multilinear and antisymmetric but not
+   alternating. Why does $D(A) = \det(A) D(I_2)$ fail?
+
+<Solution>
+(1) This is the lemma on permuting columns with $\tau = (1\,2)$.
+
+(2) If both columns equal $u$, swapping them changes nothing, so $D(u, u) = -D(u, u)$, that is
+$2D(u, u) = 0$, and hence $D(u, u) = 0$.
+
+(3) The map $D$ is linear in column $1$ (through $a_{11}$) and in column $2$ (through $a_{12}$).
+Swapping the columns gives $2a_{12}a_{11} = D(A)$. On the other hand $D(A) + D(A) = 4a_{11}a_{12} = 0$ in
+$\mathbb{Z}/4$, so $D(A) = -D(A)$. Hence swapping the columns does change the sign of $D$, and $D$ is
+antisymmetric. But when both columns are equal to $e_1$ we get $D = 2 \ne 0$, so $D$ is not alternating.
+
+Here $D(I_2) = 2 \cdot 1 \cdot 0 = 0$, so $\det(A)D(I_2) = 0$ for every $A$, while $D(e_1, e_1) = 2$. The
+characterisation of the determinant does not apply, because it was proved for alternating maps. In its
+proof we dropped every term in which two columns are equal, and for this $D$ such terms survive.
+Moreover, the map $\det + D$ is multilinear and antisymmetric and has the value $1$ at $I_2$, but it is
+not $\det$. So antisymmetry does not single out the determinant over $\mathbb{Z}/4$.
+</Solution>
+</Exercise>
+
+<Exercise id="02XJ" difficulty="2">
+Let $q$ be a prime power. Using that $\#\operatorname{GL}_n(\mathbb{F}_q) =
+(q^n - 1)(q^n - q)\cdots(q^n - q^{n-1})$ (counted in <Ref id="00N1" />), show that
+$\#\operatorname{SL}_n(\mathbb{F}_q) = \#\operatorname{GL}_n(\mathbb{F}_q)/(q - 1)$. Compute
+$\#\operatorname{SL}_2(\mathbb{F}_3)$.
+
+<Solution>
+The determinant is a homomorphism $\operatorname{GL}_n(\mathbb{F}_q) \to \mathbb{F}_q^\times$ with
+kernel $\operatorname{SL}_n(\mathbb{F}_q)$. It is surjective: for $c \in \mathbb{F}_q^\times$ the
+diagonal matrix with entries $c, 1, \dots, 1$ has determinant $c$. The group $\mathbb{F}_q^\times$ has
+$q - 1$ elements. So $\#\operatorname{GL}_n(\mathbb{F}_q) = \#\operatorname{SL}_n(\mathbb{F}_q) \cdot (q - 1)$,
+because the order of a finite group is the order of the kernel times the order of the image of a
+homomorphism (part 5 of <Ref id="018U" number />).
+
+For $n = 2$, $q = 3$: $\#\operatorname{GL}_2(\mathbb{F}_3) =
+8 \cdot 6 = 48$, so $\#\operatorname{SL}_2(\mathbb{F}_3) = 24$.
+</Solution>
+</Exercise>
+
+<Exercise id="1USP" difficulty="2">
+Let $n \ge 2$ and let $J \in M_n(R)$ be the matrix with all entries equal to $1$. For $x \in R$, show that
+$$
+\det(xI_n + J) = x^{n-1}(x + n) .
+$$
+For which primes $p$ is the $4 \times 4$ matrix with $2$ on the diagonal and $1$ elsewhere invertible
+over $\mathbb{Z}/p$?
+
+<Hint>
+
+Add all the other rows to the first row, and look for a common factor.
+
+</Hint>
+
+<Solution>
+The matrix $xI_n + J$ has $x + 1$ on the diagonal and $1$ elsewhere, so each column has the sum
+$x + n$. Adding rows $2, \dots, n$ to row $1$ does not change the determinant, and every entry of row
+$1$ becomes $x + n$. By linearity in the first row we may take this factor out:
+$$
+\det(xI_n + J) = (x + n)\det M ,
+$$
+where $M$ has first row $(1, 1, \dots, 1)$ and its other rows are those of $xI_n + J$. Now subtract row
+$1$ from each of the other rows. Row $i \ge 2$ becomes zero except for the entry
+$(x + 1) - 1 = x$ on the diagonal. The matrix is now upper triangular with diagonal entries
+$1, x, \dots, x$, so $\det M = x^{n-1}$.
+
+For the last question take $n = 4$ and $x = 1$. The determinant is $1 \cdot 5 = 5$ over $\mathbb{Z}$, and
+over $\mathbb{Z}/p$ it is the residue of $5$. So the matrix is invertible over $\mathbb{Z}/p$ for every
+prime $p \ne 5$. For $p = 5$ it is not, and indeed all four columns then add up to $(5, 5, 5, 5) = 0$.
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The determinant turns a question about a whole matrix, whether it is invertible, into a question
+about one element of the ring, whether it is a unit.
+
+- In <Ref id="00N4" /> we take the determinant of $X I_n - A$, a matrix over $F[X]$. The result is a
+  polynomial, and its roots are the numbers $\lambda$ for which $Av = \lambda v$ has a nonzero
+  solution $v$.
+- In <Ref id="00N5" /> we apply the adjugate identity to the same matrix over $R[X]$. That is the key
+  step in the proof of the Cayley-Hamilton theorem.
+- Alternating multilinear maps return in <Ref id="00NB" />, where they are organised into exterior
+  powers.
+
+Further on, the same adjugate argument proves Nakayama's lemma in commutative algebra. Later
+still, symmetries of the torsion points of an elliptic curve are recorded as $2 \times 2$ matrices with
+entries in $\mathbb{F}_p$. The determinants of these matrices form a simple and well understood
+homomorphism, the mod $p$ cyclotomic character, and this fact is used repeatedly in the proof of
+Fermat's Last Theorem.

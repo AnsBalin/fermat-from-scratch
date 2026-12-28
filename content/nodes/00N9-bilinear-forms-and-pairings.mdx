@@ -1,0 +1,850 @@
+---
+id: "00N9"
+title: "Bilinear forms and pairings"
+summary: "Bilinear forms and their Gram matrices, perfect pairings over fields and rings, orthogonal complements, and alternating forms with their symplectic bases."
+kind: definition
+area: linear-algebra
+level: undergrad
+unit: linear-algebra
+requires: ["00N2", "00N6"]
+recommended: ["00N4"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "artin-algebra Ch. 8"
+  - "hoffman-kunze Ch. 10"
+lean:
+  - "LinearMap.BilinForm"
+  - "LinearMap.IsAlt"
+tags: []
+---
+
+Take two vectors in the plane, $v = (2, 1)$ and $w = (-1, 2)$. Are they perpendicular? The dot
+product answers this:
+$$
+v_1w_1 + v_2w_2 = 2 \cdot (-1) + 1 \cdot 2 = 0 ,
+$$
+so they are. Are they parallel? For that question we use the determinant with columns $v$ and $w$:
+$$
+v_1w_2 - v_2w_1 = 2 \cdot 2 - 1 \cdot (-1) = 5 ,
+$$
+which is not $0$, so they are not.
+
+Both answers were computed in the same way. We multiplied each coordinate of $v$ by each
+coordinate of $w$, and added up the four products $v_iw_j$ with certain fixed coefficients. For the
+dot product the coefficients are $1, 0, 0, 1$, and for the determinant they are $0, 1, -1, 0$. Any
+formula of this shape has a useful property. If we hold $w$ fixed, the result is linear in $v$, and
+if we hold $v$ fixed, it is linear in $w$. A function of two vectors with this property is called a
+*bilinear form*.
+
+We have met others already. The trace pairing $(A, C) \mapsto \operatorname{tr}(AC)$ takes two
+square matrices and returns a scalar. The evaluation pairing $(v, \lambda) \mapsto \lambda(v)$
+takes a vector and a functional (<Ref id="00N2" />), so its two arguments do not even come from the
+same space.
+
+The two examples in the plane also differ in an important way. Swapping $v$ and $w$ does not change
+the dot product, but it changes the sign of the determinant. The dot product of a nonzero real
+vector with itself is positive, while the determinant of a vector with itself is always $0$. In
+this chapter we first study what all bilinear forms have in common, and then the forms that behave
+like the determinant. We shall find that every such form, in any dimension, is built from copies of
+the $2 \times 2$ determinant. Forms that behave like the dot product have the next chapter,
+<Ref id="0120" />, to themselves.
+
+Three forms on the plane will accompany us. For $x = (x_1, x_2)$ and $y = (y_1, y_2)$, put
+$$
+\begin{aligned}
+s(x, y) &= x_1y_1 + x_2y_2, \\
+h(x, y) &= x_1y_1 - x_2y_2, \\
+d(x, y) &= x_1y_2 - x_2y_1 .
+\end{aligned}
+$$
+The first is the dot product and the third is the determinant. The second looks like a small
+variation on the first, but we shall see that its geometry is quite different.
+
+## Bilinear forms and Gram matrices
+
+Throughout, $F$ is a field, and $V$ and $W$ are finite-dimensional vector spaces over $F$. We write
+$V^*$ for the dual space and $e_1^*, \dots, e_n^*$ for the dual basis of a basis
+$e_1, \dots, e_n$, as in <Ref id="00N2" />.
+
+<Definition id="01KX" name="Bilinear forms and Gram matrices">
+A *bilinear form* (or *pairing*) $B \colon V \times W \to F$ is a map such that $v \mapsto B(v, w)$
+is linear for each $w \in W$ and $w \mapsto B(v, w)$ is linear for each $v \in V$. If
+$v_1, \dots, v_m$ is a basis of $V$ and $w_1, \dots, w_n$ is a basis of $W$, the *Gram matrix* of
+$B$ in these bases is the $m \times n$ matrix $G$ with entries $G_{ij} = B(v_i, w_j)$.
+</Definition>
+
+In the standard basis $e_1, e_2$ of $F^2$, the entry $G_{ij}$ is the value on the pair
+$(e_i, e_j)$. For the determinant, $d(e_1, e_1) = 0$, $d(e_1, e_2) = 1$, $d(e_2, e_1) = -1$ and
+$d(e_2, e_2) = 0$. Doing the same for the other two forms, we get the Gram matrices
+$$
+s \colon \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}, \qquad
+h \colon \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}, \qquad
+d \colon \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}.
+$$
+
+Bilinear does not mean linear on pairs. Doubling both arguments of a bilinear form gives
+$B(2v, 2w) = 2B(v, 2w) = 4B(v, w)$, since one factor $2$ comes out of each argument. A linear map
+would only double.
+
+The Gram matrix records the whole form. To see this, write $v = \sum_i x_i v_i$ and
+$w = \sum_j y_j w_j$. Linearity in the first argument lets us take the sum over $i$ and the
+scalars $x_i$ outside; linearity in the second does the same for $j$. So
+$$
+B(v, w) = \sum_i x_i\, B\Bigl(v_i, \sum_j y_jw_j\Bigr) = \sum_{i,j} x_i G_{ij} y_j = x^{\mathsf{T}} G y, \tag{1}
+$$
+where $x$ and $y$ are the coordinate columns of $v$ and $w$. Conversely, let $G$ be any
+$m \times n$ matrix. The formula $B(v, w) = x^{\mathsf{T}}Gy$ defines a bilinear form, because a
+matrix product is linear in each factor, and its value on $(v_i, w_j)$ is the entry $G_{ij}$. So
+once bases are chosen, bilinear forms on $V \times W$ correspond exactly to $m \times n$ matrices.
+
+### Changing the basis
+
+The Gram matrix depends on the bases. Take the form $h$ and the basis $v_1 = (1, 1)$,
+$v_2 = (1, -1)$ of $\mathbb{R}^2$. We find
+$$
+h(v_1, v_1) = 1 - 1 = 0, \qquad h(v_1, v_2) = h(v_2, v_1) = 1 + 1 = 2, \qquad h(v_2, v_2) = 1 - 1 = 0 ,
+$$
+so in this basis the Gram matrix of $h$ is $\begin{pmatrix} 0 & 2 \\ 2 & 0 \end{pmatrix}$. It looks
+nothing like $\operatorname{diag}(1, -1)$, yet it describes the same form.
+
+Here is the general rule. Let $v_1', \dots, v_m'$ be a new basis of $V$, and let $P$ be the
+invertible matrix whose $j$-th column holds the coordinates of $v_j'$ in the old basis. If a vector
+has old coordinates $x$ and new coordinates $x'$, then $x = Px'$. Let $Q$ be the matrix
+constructed in the same way from a new basis of $W$, so that $y = Qy'$. Substituting in (1), and using
+$(Px')^{\mathsf{T}} = x'^{\mathsf{T}}P^{\mathsf{T}}$ (<Ref id="01J7" number />, part 3), we get
+$$
+B(v, w) = (Px')^{\mathsf{T}} G (Qy') = x'^{\mathsf{T}}(P^{\mathsf{T}} G Q)y' .
+$$
+So the new Gram matrix is $P^{\mathsf{T}}GQ$.
+
+The most important case is $W = V$, with the same basis used for both arguments. Then the Gram
+matrix is square, and the rule is
+$$
+G' = P^{\mathsf{T}} G P. \tag{2}
+$$
+Square matrices $G$ and $G'$ related in this way, with $P$ invertible, are called *congruent*. For
+the example above,
+$$
+\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}
+\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}
+\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}
+= \begin{pmatrix} 1 & -1 \\ 1 & 1 \end{pmatrix}
+\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}
+= \begin{pmatrix} 0 & 2 \\ 2 & 0 \end{pmatrix},
+$$
+as we found directly.
+
+Compare this with the rule for a linear map from $V$ to itself, whose matrix $A$ becomes
+$P^{-1}AP$ (<Ref id="01IW" number />). Both kinds of object are recorded by a square matrix, but
+they are different objects. A linear map takes one vector, whose coordinates are converted by $P$,
+and returns a vector, whose coordinates must be converted back by $P^{-1}$. A bilinear form takes
+two vectors, so $P$ is needed twice, and returns a scalar, which needs no conversion.
+
+One consequence is that a bilinear form does not have a determinant of its own. Similar matrices
+have equal determinants, but for congruent matrices the properties of the determinant
+(<Ref id="01JG" number />, parts 1 and 2) give
+$$
+\det G' = \det(P^{\mathsf{T}})\det(G)\det(P) = \det(P)^2 \det G .
+$$
+In the example, $\det G = -1$, $\det P = -2$ and $\det G' = -4$. What does survive a change of basis
+is whether the determinant is zero, because $\det P \neq 0$. The next section explains what this
+means for the form.
+
+<Exercise id="1UT2" kind="check">
+What is the Gram matrix of the determinant $d$ in the basis $v_1 = (1, 1)$, $v_2 = (1, -1)$?
+
+<Solution>
+
+The diagonal entries are $d(v_i, v_i) = 0$. The others are $d(v_1, v_2) = 1 \cdot (-1) - 1 \cdot 1 = -2$ and
+$d(v_2, v_1) = 1 \cdot 1 - (-1) \cdot 1 = 2$. So the matrix is
+$\begin{pmatrix} 0 & -2 \\ 2 & 0 \end{pmatrix}$, which is $\det(P) = -2$ times the old one.
+
+</Solution>
+</Exercise>
+
+## Perfect pairings
+
+Fix $v \in V$ and let $w$ vary. Then $B(v, w)$ is a linear function of $w$, that is, a functional on
+$W$. We write it $B(v, \cdot\,)$, with a dot in the place of the variable. So a bilinear form turns
+vectors of $V$ into functionals on $W$. In the same way it turns vectors of $W$ into functionals
+on $V$. The question of this section is when this translation is a perfect match: different vectors
+give different functionals, and every functional comes from some vector.
+
+For the dot product on $F^2$, the vector $v = (a, b)$ gives the functional
+$w \mapsto aw_1 + bw_2$. Every functional on $F^2$ has this form for exactly one pair $(a, b)$, so
+vectors and functionals match perfectly. The determinant matches them too, in a different way:
+$(a, b)$ gives $w \mapsto aw_2 - bw_1$, so the functional $w \mapsto pw_1 + qw_2$ comes from the
+vector $(q, -p)$ and from no other.
+
+Now take $B(x, y) = x_1y_1$ on $F^2$. The vector $e_2 = (0, 1)$ gives the zero functional, so
+information is lost. Moreover $w \mapsto w_2$ does not come from any vector, so functionals are
+missed.
+
+<Definition id="01KY" name="Kernels and perfect pairings">
+A bilinear form $B \colon V \times W \to F$ gives two linear maps
+$$
+B_L \colon V \to W^*, \quad B_L(v) = B(v, \cdot\,), \qquad
+B_R \colon W \to V^*, \quad B_R(w) = B(\cdot\,, w).
+$$
+The *left kernel* is $\ker B_L = \lbrace v : B(v, w) = 0 \text{ for all } w \rbrace$ and the
+*right kernel* is $\ker B_R$. The form is a *perfect pairing* if $B_L$ and $B_R$ are both
+isomorphisms.
+</Definition>
+
+The map $B_L$ is linear because $B$ is linear in its first argument:
+$B(av + v', \cdot\,) = aB(v, \cdot\,) + B(v', \cdot\,)$. For $B_R$ we use linearity in the second.
+
+The two kernels can be different subspaces. For $B(x, y) = x_1y_2$ on $F^2$, the left kernel consists
+of the $x$ with $x_1 = 0$, which is the line $Fe_2$, and the right kernel consists of the $y$ with
+$y_2 = 0$, which is the line $Fe_1$. The next theorem shows that when $V$ and $W$ have the same
+dimension the two kernels at least have the same size, and that a single determinant decides
+whether the pairing is perfect.
+
+<Theorem id="01L0" name="Perfect pairings over a field">
+Let $B \colon V \times W \to F$ be bilinear with Gram matrix $G$ in some bases. Then
+$\dim \ker B_L = \dim V - \operatorname{rank} G$ and $\dim \ker B_R = \dim W - \operatorname{rank} G$.
+The following are equivalent:
+1. $B$ is a perfect pairing;
+2. $\dim V = \dim W$ and $\ker B_L = 0$;
+3. $\dim V = \dim W$ and $\det G \neq 0$.
+
+When $V = W = 0$ all three hold, with the usual convention that the empty matrix has determinant $1$.
+</Theorem>
+
+The idea is that $B_L$ and $B_R$ are linear maps, so we can write down their matrices. These turn out
+to be $G^{\mathsf{T}}$ and $G$, and everything we know about the rank of a matrix applies.
+
+<Proof>
+**Step 1: the matrices of $B_L$ and $B_R$.** Let $v_1, \dots, v_m$ and $w_1, \dots, w_n$ be the
+bases, and use the dual bases $w_j^*$ of $W^*$ and $v_i^*$ of $V^*$. Every functional $\lambda$ on
+$W$ is $\sum_j \lambda(w_j)w_j^*$ (<Ref id="01J6" number />). For $\lambda = B_L(v_i)$ this gives
+$$
+B_L(v_i) = \sum_j B(v_i, w_j)\, w_j^* = \sum_j G_{ij}\, w_j^* .
+$$
+The coordinates of $B_L(v_i)$ form the $i$-th column of the matrix of $B_L$, and we see that they
+are the $i$-th row of $G$. So the matrix of $B_L$ is $G^{\mathsf{T}}$. In the same way
+$B_R(w_j) = \sum_i G_{ij}\, v_i^*$, so the matrix of $B_R$ is $G$.
+
+**Step 2: the kernels.** A matrix and its transpose have the same rank (<Ref id="01J9" number />), so
+$B_L$ and $B_R$ both have rank $\operatorname{rank} G$. Rank-nullity (<Ref id="01IY" number />) gives
+the two kernel dimensions.
+
+**Step 3: condition 1 implies condition 2.** If $B$ is perfect, then $B_L \colon V \to W^*$ is an isomorphism. So
+$\ker B_L = 0$, and $\dim V = \dim W^* = \dim W$, where the last equality is part of the dual basis
+theorem (<Ref id="01J6" number />).
+
+**Step 4: condition 2 implies condition 3.** Let $n = \dim V = \dim W$ and $\ker B_L = 0$. By Step 2,
+$\operatorname{rank} G = n$. So the $n$ columns of the square matrix $G$ span a space of
+dimension $n$, and therefore they are linearly independent. Then $\det G \neq 0$
+(<Ref id="01JI" number />).
+
+**Step 5: condition 3 implies condition 1.** If $G$ is square with $\det G \neq 0$, its columns are independent
+(<Ref id="01JI" number />), so $\operatorname{rank} G = \dim V = \dim W$. By Step 2 both kernels are
+zero. An injective linear map between spaces of the same finite dimension is an isomorphism
+(<Ref id="01IZ" number />), so $B_L \colon V \to W^*$ and $B_R \colon W \to V^*$ are both
+isomorphisms.
+</Proof>
+
+The three forms $s$, $h$ and $d$ have Gram matrices of determinant $1$, $-1$ and $1$, so all three are
+perfect. The form $x_1y_1$ has Gram matrix $\operatorname{diag}(1, 0)$ of determinant $0$, and is not.
+
+The theorem saves work, because a perfect pairing needs two isomorphisms, but condition 2 asks
+only about one kernel. The condition $\dim V = \dim W$ cannot be left out of condition 2. On $F \times F^2$
+the form $B(x, y) = xy_1$ has left kernel $0$, since $B(x, e_1) = x$, but the vector $e_2$ lies in the
+right kernel, and the pairing is not perfect.
+
+### Pairings over a ring
+
+Later in the book the scalars will often be integers, or residue classes modulo $n$, rather than
+elements of a field. The definitions carry over. Let $R$ be a commutative ring with $1$, and use
+the $R$-modules of <Ref id="00N6" /> in place of vector spaces. A bilinear form
+$B \colon M \times N \to R$ is a map that is $R$-linear in each argument. We put
+$M^* = \operatorname{Hom}_R(M, R)$, and call $B$ perfect when $B_L \colon M \to N^*$ and
+$B_R \colon N \to M^*$ are isomorphisms. When $M$ and $N$ are free with finite bases, Gram matrices
+are defined as before, and formulas (1) and (2) hold with the same proof.
+
+One thing changes. Consider $B(x, y) = 2xy$ on $\mathbb{Z} \times \mathbb{Z}$. If $2xy = 0$ for all
+$y$, then $x = 0$, so the left kernel is zero, and so is the right one. Over a field, where
+both sides would have dimension $1$, that would be enough for a perfect pairing. But the functional $y \mapsto y$ on
+$\mathbb{Z}$ is not $B(x, \cdot\,)$ for any integer $x$, because that would need $2x = 1$. The
+functionals that do occur are $y \mapsto 2xy$, multiplication by an even integer. So nothing is
+lost, yet half of the functionals are missed, and the pairing is not perfect.
+
+The Gram matrix of this form is $(2)$. Its determinant is not zero, but it is not invertible in
+$\mathbb{Z}$ either. That turns out to be the whole story.
+
+<Theorem id="01L1" name="Perfect pairings over a ring">
+Let $R$ be a commutative ring and $B \colon R^n \times R^n \to R$ a bilinear form with Gram matrix
+$G$ in the standard bases. Then $B_L$ is an isomorphism if and only if $\det G \in R^\times$, if
+and only if $B_R$ is an isomorphism. So $B$ is perfect exactly when $\det G \in R^\times$.
+</Theorem>
+
+<Proof>
+As over a field, we find the matrices of $B_L$ and $B_R$. For this we need a basis of $(R^n)^*$.
+
+**The dual basis.** Let $\epsilon_j \colon R^n \to R$ be the $j$-th coordinate function,
+$\epsilon_j(y) = y_j$. A functional $\lambda$ on $R^n$ equals $\sum_j \lambda(e_j)\epsilon_j$, since
+both sides are linear and take the value $\lambda(e_k)$ on each standard basis vector $e_k$. The
+coefficients are unique, since $\sum_j a_j \epsilon_j$ takes the value $a_k$ on $e_k$. So
+$(R^n)^*$ is free with basis $\epsilon_1, \dots, \epsilon_n$.
+
+**The matrices.** The coefficient of $\epsilon_j$ in $B_L(e_i)$ is $B(e_i, e_j) = G_{ij}$, so the matrix of
+$B_L$ is $G^{\mathsf{T}}$. The coefficient of $\epsilon_i$ in $B_R(e_j)$ is $B(e_i, e_j) = G_{ij}$, so
+the matrix of $B_R$ is $G$.
+
+**The conclusion.** A linear map between free modules of rank $n$ is an isomorphism exactly when its
+matrix is invertible, and a square matrix over $R$ is invertible if and only if its determinant is
+a unit (<Ref id="01JH" number />). Since $\det G^{\mathsf{T}} = \det G$ (<Ref id="01JG" number />,
+part 2), $B_L$ is an isomorphism exactly when $\det G \in R^\times$, and so is $B_R$.
+</Proof>
+
+Over a field the units are the nonzero elements, and we recover the condition $\det G \neq 0$. Over
+$\mathbb{Z}$ the units are $1$ and $-1$. So the formulas for $s$, $h$ and $d$ define perfect pairings
+on $\mathbb{Z}^2$ as well, while $2xy$ is not perfect on $\mathbb{Z}$. The answer also depends on the ring for
+one and the same matrix. The matrix $(2)$ gives a perfect pairing over $\mathbb{Q}$, where $2$ is a
+unit, a pairing with zero kernels that is not perfect over $\mathbb{Z}$, and the zero form over
+$\mathbb{Z}/2$.
+
+We took the same $n$ on both sides, and this is no restriction. If $R \neq 0$ and
+$R^m \times R^n \to R$ is a perfect pairing, then $R^m \cong (R^n)^* \cong R^n$, and so $m = n$,
+because the rank of a free module over a nonzero ring is well defined (<Ref id="01KI" number />).
+
+## Symmetric and alternating forms
+
+From now on $W = V$, and both arguments come from the same space. This makes it possible to ask what
+happens when the arguments are swapped, or when they are equal.
+
+<Definition id="01KZ" name="Symmetric, skew-symmetric and alternating forms">
+A bilinear form $B \colon V \times V \to F$ is
+- *symmetric* if $B(v, w) = B(w, v)$ for all $v, w$;
+- *skew-symmetric* if $B(v, w) = -B(w, v)$ for all $v, w$;
+- *alternating* if $B(v, v) = 0$ for all $v$.
+
+Let $B$ be a form of one of these kinds. Vectors $u$ and $v$ are *orthogonal* if $B(u, v) = 0$. The *orthogonal complement* of a subspace $U \subseteq V$ is
+$$
+U^\perp = \lbrace v \in V : B(u, v) = 0 \text{ for all } u \in U \rbrace,
+$$
+a subspace. The form is *nondegenerate* if $V^\perp = 0$, and $V^\perp$ is called its *radical*.
+</Definition>
+
+The forms $s$ and $h$ are symmetric. The determinant $d$ is skew-symmetric, and it is also
+alternating, since $d(v, v) = v_1v_2 - v_2v_1 = 0$. A general bilinear form is none of these. For
+example, $B(x, y) = x_1y_2$ has $B(e_1, e_2) = 1$ and $B(e_2, e_1) = 0$, so it is neither symmetric nor
+skew-symmetric, and $B(e_1 + e_2, e_1 + e_2) = 1$, so it is not alternating.
+
+For the determinant, the sign change and the vanishing on equal arguments come together. This is
+nearly always so.
+
+<Theorem id="01L3" name="Alternating and skew-symmetric forms" label="Lemma">
+Every alternating form is skew-symmetric. If $2 \neq 0$ in $F$, every skew-symmetric form is
+alternating.
+</Theorem>
+
+<Proof>
+Let $B$ be alternating. The idea is to use the vanishing on the vector $v + w$. Expanding,
+$$
+0 = B(v + w, v + w) = B(v, v) + B(v, w) + B(w, v) + B(w, w) = B(v, w) + B(w, v) ,
+$$
+because $B(v, v) = B(w, w) = 0$. So $B(v, w) = -B(w, v)$.
+
+Now let $B$ be skew-symmetric. Taking $w = v$ gives $B(v, v) = -B(v, v)$, so $2B(v, v) = 0$. If
+$2 \neq 0$ in $F$, then $2$ has an inverse in the field $F$, and $B(v, v) = 0$.
+</Proof>
+
+The hypothesis $2 \neq 0$ is needed. Suppose $2 = 0$ in $F$, as in $\mathbb{F}_2$. Then $-1 = 1$,
+so skew-symmetric means the same as symmetric. The form $B(x, y) = xy$ on $\mathbb{F}_2$ is
+symmetric, hence skew-symmetric, but $B(1, 1) = 1$, so it is not alternating. For this reason we
+define alternating forms by $B(v, v) = 0$, the stronger condition, which behaves well over every
+field.
+
+The lemma also justifies the word "orthogonal". The definition writes $B(u, v) = 0$, with $u$
+first, but for a symmetric or skew-symmetric form $B(v, u) = \pm B(u, v)$, so $B(u, v) = 0$ exactly
+when $B(v, u) = 0$. By the lemma this covers all three kinds.
+
+All these properties can be read off the Gram matrix $G$ in a basis $v_1, \dots, v_n$.
+
+- *The form is symmetric exactly when $G^{\mathsf{T}} = G$, and skew-symmetric exactly when
+  $G^{\mathsf{T}} = -G$.* The matrix of the form $(v, w) \mapsto B(w, v)$ is $G^{\mathsf{T}}$, and two
+  forms are equal exactly when their matrices are.
+- *The form is alternating exactly when $G^{\mathsf{T}} = -G$ and the diagonal entries of $G$ are
+  $0$.* An alternating form is skew-symmetric by the lemma, and $G_{ii} = B(v_i, v_i) = 0$.
+  Conversely, if $G$ satisfies the two conditions, then for $v = \sum_i x_iv_i$
+  $$
+  B(v, v) = \sum_i G_{ii}x_i^2 + \sum_{i \lt j}(G_{ij} + G_{ji})x_ix_j = 0 .
+  $$
+- *The form is nondegenerate exactly when $\det G \neq 0$, and exactly when it is a perfect
+  pairing.* The radical $V^\perp$ is the right kernel by definition, and it is also the left kernel,
+  because $B(v, w) = 0$ exactly when $B(w, v) = 0$. The theorem on perfect pairings
+  (<Ref id="01L0" number />), with $W = V$, says that this kernel is zero exactly when
+  $\det G \neq 0$, and exactly when the pairing is perfect.
+
+We use the same words for a bilinear form $B \colon M \times M \to R$ on a module over a commutative
+ring $R$. The expansion of $B(v + w, v + w)$ above works there too, so alternating forms over any
+commutative ring are skew-symmetric.
+
+## Orthogonal complements
+
+For the dot product on $\mathbb{R}^2$, the orthogonal complement of a line $U$ through $0$ is the line
+perpendicular to it. The two lines together span the plane, and taking the complement twice gives
+back $U$. We ask how much of this holds for other forms.
+
+Let $U$ be the line spanned by $(2, 1)$. A vector $y$ lies in $U^\perp$ when its value against
+$(2, 1)$ is zero, which is one linear equation for each form:
+$$
+s \colon \ 2y_1 + y_2 = 0, \qquad h \colon \ 2y_1 - y_2 = 0, \qquad d \colon \ 2y_2 - y_1 = 0 .
+$$
+So $U^\perp$ is spanned by $(-1, 2)$, by $(1, 2)$ and by $(2, 1)$ respectively. For the determinant,
+$U^\perp$ is $U$ itself.
+
+<Diagram name="00N9-orthogonal-complements" alt="Three copies of the plane, each with the line U through the origin and the point (2, 1). For the form x1y1 + x2y2 the complement of U is the perpendicular line through (-1, 2). For x1y1 - x2y2 it is the line through (1, 2), the mirror image of U in the diagonal line, which is drawn faintly. For x1y2 - x2y1 it is the line U itself.">
+One line $U$ and its orthogonal complement (dashed) for three forms. In the middle picture
+$U^\perp$ is the mirror image of $U$ in the diagonal $x_1 = x_2$. So as $U$ turns towards the
+diagonal, $U^\perp$ turns to meet it, and the diagonal is its own complement.
+</Diagram>
+
+In every case $U^\perp$ is a line, so the dimensions add up to $2$. But a line and its complement
+span the plane only if they are different lines. For $d$ this always fails, and for $h$ it fails for the
+two lines spanned by $(1, 1)$ and $(1, -1)$. In each failing case the form is zero on all pairs of
+vectors of $U$. Part 1 of the next lemma says that $V = U \oplus U^\perp$ whenever the form is
+nondegenerate on $U$.
+
+<Theorem id="01L2" name="Orthogonal complements" label="Lemma">
+Let $B$ be a symmetric or skew-symmetric form on $V$ and $U \subseteq V$ a subspace.
+1. If $B$ restricted to $U \times U$ is nondegenerate, then $V = U \oplus U^\perp$.
+2. If $B$ is nondegenerate on $V$, then $\dim U + \dim U^\perp = \dim V$ and $(U^\perp)^\perp = U$.
+</Theorem>
+
+The two parts have different hypotheses. Part 1 asks for nondegeneracy on the small space $U$, and
+nothing about $V$. Part 2 asks for it on the big space $V$, and says nothing about whether $U$ and
+$U^\perp$ overlap.
+
+<Proof>
+**(1)** We must split a given $v \in V$ as $v = u + (v - u)$ with $u \in U$ and $v - u \in U^\perp$.
+The second condition says that $B(u', v - u) = 0$ for all $u' \in U$, that is,
+$$
+B(u', u) = B(u', v) \quad \text{for all } u' \in U . \tag{3}
+$$
+So we need a vector $u \in U$ whose functional $B(\cdot\,, u)$ on $U$ is the given functional
+$u' \mapsto B(u', v)$. Since $B$ is nondegenerate on $U$, its restriction to $U \times U$ is a perfect
+pairing, by the third property of Gram matrices above. So every functional on $U$ is $B(\cdot\,, u)$ for exactly one
+$u \in U$. Hence there is exactly one $u \in U$ satisfying (3). Every $v \in V$ therefore has
+exactly one expression as a sum of a vector of $U$ and a vector of $U^\perp$, which says that
+$V = U \oplus U^\perp$.
+
+**(2)** Now $B$ is nondegenerate on $V$, so $B_R \colon V \to V^*$ is an isomorphism. A vector $v$ lies
+in $U^\perp$ exactly when the functional $B_R(v) = B(\cdot\,, v)$ vanishes on $U$. In the language of
+<Ref id="00N2" />, this says that $B_R(v)$ lies in the annihilator $U^{\circ}$. So $B_R$ maps $U^\perp$
+isomorphically onto $U^{\circ}$, and by the theorem on annihilators (<Ref id="01J8" number />)
+$$
+\dim U^\perp = \dim U^{\circ} = \dim V - \dim U .
+$$
+Apply this formula to the subspace $U^\perp$ in place of $U$:
+$\dim (U^\perp)^\perp = \dim V - \dim U^\perp = \dim U$. Finally, every $u \in U$ is orthogonal to all of
+$U^\perp$, so $U \subseteq (U^\perp)^\perp$. A subspace of the same dimension is the whole space
+(<Ref id="01IM" number />), so $(U^\perp)^\perp = U$.
+</Proof>
+
+Part 1 is the tool for taking a form apart. When $V = U \oplus U^\perp$, vectors from the two
+summands pair to zero. So in a basis of $V$ made from a basis of $U$ followed by a basis of
+$U^\perp$, the Gram matrix consists of two square blocks on the diagonal and zeros elsewhere. We can
+then study the form on each summand separately.
+
+Nondegeneracy is needed in part 2 as well. For the zero form on $V \neq 0$ and $U = 0$ we have
+$U^\perp = V$ and $(U^\perp)^\perp = V \neq U$. With $U = V$ the dimensions add up to $2\dim V$.
+
+<Exercise id="1UT3" kind="check">
+On $\mathbb{R}^2$ with the form $h$, does the line $U$ spanned by $(1, 1)$ satisfy the hypothesis of
+part 1? What does part 2 say about $U$?
+
+<Solution>
+
+No: $h((1, 1), (1, 1)) = 0$, so $h$ is zero on $U \times U$. The form is nondegenerate on
+$\mathbb{R}^2$, so part 2 applies and gives $\dim U^\perp = 1$. In fact $U^\perp = U$, which agrees with
+$(U^\perp)^\perp = U$, but $U + U^\perp$ is not the plane.
+
+</Solution>
+</Exercise>
+
+## Symplectic bases
+
+We now find all alternating forms. On the plane we know one, the determinant $d$, whose Gram matrix
+in the standard basis is
+$$
+J = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}.
+$$
+In higher dimensions we can build more by placing copies of $J$ along the diagonal of a larger
+matrix, and we can add rows and columns of zeros. For instance, on $F^5$ the form
+$$
+(x_1y_2 - x_2y_1) + (x_3y_4 - x_4y_3)
+$$
+is alternating. It is a determinant in the first two coordinates, plus a determinant in the next two, and
+the fifth coordinate does not appear. The theorem says that in a well-chosen basis every
+alternating form looks like this, over every field.
+
+<Theorem id="01L4" name="Symplectic bases">
+Let $B$ be an alternating form on $V$. There is a basis
+$e_1, f_1, \dots, e_r, f_r, z_1, \dots, z_s$ of $V$ such that $B(e_i, f_i) = 1$ and
+$B(f_i, e_i) = -1$ for each $i$, and $B$ is zero on every other ordered pair of basis vectors. So
+the Gram matrix is block diagonal, with $r$ blocks
+$$
+J = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}
+$$
+followed by an $s \times s$ zero block. The vectors $z_1, \dots, z_s$ are a basis of $V^\perp$, so
+$\operatorname{rank} G = 2r$ is even. If $B$ is nondegenerate, $\dim V$ is even.
+</Theorem>
+
+The idea is to find one plane on which $B$ looks like $J$ and to split it off with the lemma on
+orthogonal complements. What remains is an alternating form on a smaller space, and we repeat. We
+cannot split off a line instead, because an alternating form is zero on every line.
+
+<Proof>
+We use induction on $\dim V$. For $V = 0$ the empty basis works.
+
+**Step 1: finding a plane.** If $B = 0$, any basis of $V$ will do, with $r = 0$ and $s = \dim V$.
+Otherwise there are $v, w$ with $B(v, w) = c \neq 0$. Put $e = v$ and $f = c^{-1}w$. Then
+$B(e, f) = c^{-1}c = 1$. By the lemma on alternating forms (<Ref id="01L3" number />),
+$B(f, e) = -1$, and $B(e, e) = B(f, f) = 0$ because $B$ is alternating.
+
+The vectors $e$ and $f$ are linearly independent. Suppose $ae + bf = 0$. Pairing with $f$ gives
+$0 = B(ae + bf, f) = a$, and pairing with $e$ gives $0 = B(e, ae + bf) = b$. So their span $P$ is
+a plane, and the Gram matrix of $B$ on $P$ in the basis $e, f$ is $J$.
+
+**Step 2: splitting it off.** Since $\det J = 1 \neq 0$, the restriction of $B$ to $P$ is
+nondegenerate. By part 1 of the lemma on orthogonal complements (<Ref id="01L2" number />),
+$V = P \oplus P^\perp$.
+
+**Step 3: repeating.** The restriction of $B$ to $P^\perp$ is again alternating, and
+$\dim P^\perp = \dim V - 2$. By induction $P^\perp$ has a basis $e_2, f_2, \dots, e_r, f_r, z_1, \dots, z_s$ of
+the required kind. Put $e_1 = e$ and $f_1 = f$ in front of it. This is a basis of $V$. Vectors of $P$ and
+of $P^\perp$ pair to zero, so the Gram matrix of the whole basis is the block $J$ followed by the
+Gram matrix on $P^\perp$, and it has the shape claimed.
+
+**Step 4: the radical and the rank.** Let $G$ be this Gram matrix, and let a vector have coordinates
+$y$. It lies in $V^\perp$ exactly when $x^{\mathsf{T}}Gy = 0$ for all $x$, that is, when $Gy = 0$.
+Each block $J$ is invertible, so $Gy = 0$ means that the coordinates along
+$e_1, f_1, \dots, e_r, f_r$ are all zero. So $V^\perp$ is the span of $z_1, \dots, z_s$. Then
+$\operatorname{rank} G = \dim V - \dim V^\perp = 2r$ by <Ref id="01L0" number />. If $B$ is nondegenerate, then $s = 0$ and
+$\dim V = 2r$.
+</Proof>
+
+A basis as in the theorem is called a *symplectic basis*. A form usually has many symplectic
+bases, since in Step 1 any two vectors $v$ and $w$ with $B(v, w) \neq 0$ will do. But the numbers $r$ and $s$ do not depend on
+the choice, because $s = \dim V^\perp$ and $2r = \dim V - s$. So, up to a change of basis, an alternating
+form is determined by two numbers: the dimension of $V$ and the rank $2r$. In particular there is no
+nondegenerate alternating form on a space of odd dimension. On $F^3$, for example, every
+alternating form has a nonzero vector that is orthogonal to everything.
+
+The proof is also a method of computation. To carry out Step 2 by hand we need the component of a
+vector $v$ in $P^\perp$. It is
+$$
+v' = v - B(e, v)f + B(f, v)e . \tag{4}
+$$
+Indeed $B(e, v') = B(e, v) - B(e, v)B(e, f) + B(f, v)B(e, e) = 0$, and
+$B(f, v') = B(f, v) - B(e, v)B(f, f) + B(f, v)B(f, e) = B(f, v) - B(f, v) = 0$. Exercise 5 uses this
+to find a symplectic basis of a form on a space of dimension $4$.
+
+## Alternating forms on the plane
+
+We return to the plane, where the determinant measures signed area, and a linear map $T$
+multiplies all signed areas by $\det T$. So $T$ preserves areas and orientation exactly when
+$\det T = 1$. We say that $T$ *preserves* a form $B$ if $B(Tv, Tw) = B(v, w)$ for all $v, w$.
+
+For most forms, preserving the form is a strong condition. The shear
+$T = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ has determinant $1$, but it does not preserve the
+dot product on $\mathbb{R}^2$: it sends $e_2$ to $(1, 1)$, and $s(e_2, e_2) = 1$ while
+$s(Te_2, Te_2) = 2$. For an alternating form on the plane the single equation $\det T = 1$ is
+enough. We state this over a commutative ring, because that is how it will be used.
+
+<Theorem id="01L5" name="Alternating forms on the plane">
+Let $R$ be a commutative ring. The alternating forms on $R^2$ are exactly $B_c(v, w) = c\det(v\ w)$
+for $c \in R$, where $(v\ w)$ is the matrix with columns $v$ and $w$. For every
+$T \in M_2(R)$,
+$$
+B_c(Tv, Tw) = \det(T)\, B_c(v, w).
+$$
+So if $c$ is not a zero divisor, $T$ preserves $B_c$ if and only if $\det T = 1$.
+</Theorem>
+
+Here "$c$ is not a zero divisor" means that $cx = 0$ only for $x = 0$.
+
+<Proof>
+**The forms $B_c$ are alternating.** The determinant is linear in each column and vanishes when the
+two columns are equal (<Ref id="01JF" number />). Multiplying it by $c$ keeps both properties.
+
+**There are no others.** Let $B$ be an alternating form on $R^2$ and put $c = B(e_1, e_2)$. Then
+$B(e_1, e_1) = B(e_2, e_2) = 0$. Alternating forms over $R$ are skew-symmetric, so
+$B(e_2, e_1) = -c$. The Gram matrix of $B$ is therefore $cJ$, which is also the Gram matrix of $B_c$.
+Hence $B = B_c$.
+
+**The effect of $T$.** The matrix with columns $Tv$ and $Tw$ is the product $T\,(v\ w)$. The
+determinant is multiplicative (<Ref id="01JG" number />, part 1), so
+$$
+B_c(Tv, Tw) = c\det\bigl(T\,(v\ w)\bigr) = c\det(T)\det(v\ w) = \det(T)B_c(v, w) .
+$$
+
+**Preserving $B_c$.** If $\det T = 1$, this says that $T$ preserves $B_c$. Conversely, suppose that
+$T$ preserves $B_c$. Taking $v = e_1$ and $w = e_2$ gives $c\det T = c$, so $c(\det T - 1) = 0$.
+When $c$ is not a zero divisor, $\det T = 1$.
+</Proof>
+
+The condition on $c$ is needed. Over $\mathbb{Z}/4$ take $c = 2$ and $T = \operatorname{diag}(3, 1)$.
+Then $\det T = 3 \neq 1$, but $3 \cdot 2 = 6 = 2$ in $\mathbb{Z}/4$, so $B_2(Tv, Tw) = 3B_2(v, w) = B_2(v, w)$ and $T$ preserves
+$B_2$. If $B_c$ is a perfect pairing, this cannot happen: its Gram matrix $cJ$ has determinant $c^2$, so
+$c$ is a unit, and a unit is not a zero divisor.
+
+The formula can also be read the other way round. If we know how $T$ changes one perfect alternating
+pairing on $R^2$, then we know $\det T$, without computing a matrix for $T$. This is how the theorem
+will be used for elliptic curves.
+
+## Examples
+
+**The evaluation pairing.** The pairing $V \times V^* \to F$, $(v, \lambda) \mapsto \lambda(v)$, has
+the entries $e_j^*(e_i) = \delta_{ij}$ in its Gram matrix, for a basis of $V$ and its dual basis. So the Gram matrix is
+the identity, and the pairing is perfect. Here $B_R \colon V^* \to V^*$ is the identity map, and
+$B_L \colon V \to V^{**}$ is the evaluation map of <Ref id="01J5" number />. So the theorem gives a
+second proof that the evaluation map is an isomorphism.
+
+Every perfect pairing $B \colon V \times W \to F$ is this example in disguise. The isomorphism $B_R$
+identifies $W$ with $V^*$, and under this identification $B(v, w)$ is the value at $v$ of the
+functional $B_R(w)$.
+
+**An alternating form on $F^3$.** Fix a nonzero $a \in F^3$ and set $B(v, w) = \det(a\ v\ w)$, the
+determinant of the matrix with columns $a, v, w$. This is bilinear and alternating, since a determinant with two equal
+columns vanishes. Because $3$ is odd, the radical cannot be zero. We show that it is the line $Fa$.
+
+First, $B(a, w) = \det(a\ a\ w) = 0$ for all $w$, so $Fa$ lies in the radical. Now let
+$v \notin Fa$. Then $a, v$ are independent and extend to a basis $a, v, w$ of $F^3$
+(<Ref id="01IJ" number />), and $\det(a\ v\ w) \neq 0$ because the columns are independent. So $v$ is not
+in the radical. Hence the radical is $Fa$, and in the theorem on symplectic bases $s = 1$ and
+$r = 1$. Over $\mathbb{R}$, $B(v, w)$ is the signed volume of the box with edges $a, v, w$. A vector $v$
+is in the radical exactly when that box is flat for every $w$.
+
+For $a = (0, 0, 1)$ we get $B(v, w) = v_1w_2 - v_2w_1$, and $e_1, e_2, e_3$ is already a symplectic
+basis. For $a = (1, 1, 1)$ we follow the proof. Expanding along the first column,
+$$
+B(e_1, e_2) = \det\begin{pmatrix} 1 & 1 & 0 \\ 1 & 0 & 1 \\ 1 & 0 & 0 \end{pmatrix} = 1 ,
+$$
+since only the entry in the third row contributes, with cofactor $1 \cdot 1 - 0 \cdot 0 = 1$. So we
+take $e = e_1$ and $f = e_2$, with span $P$. The vector $a$ is in the radical, so it lies in $P^\perp$.
+As $P^\perp$ has dimension $3 - 2 = 1$, it is spanned by $a$, and $e_1, e_2, a$ is a symplectic basis.
+
+**The trace pairing.** On $M_n(F)$ the form $B(A, C) = \operatorname{tr}(AC)$ is symmetric, because
+$\operatorname{tr}(AC) = \sum_{i,j} a_{ij}c_{ji} = \operatorname{tr}(CA)$. To find its Gram matrix we
+use the matrix units $E_{ij}$, with a $1$ in place $(i, j)$ and $0$ elsewhere. The product
+$E_{ij}E_{kl}$ is $E_{il}$ if $j = k$, and $0$ otherwise. So $\operatorname{tr}(E_{ij}E_{kl})$ is $1$
+if $j = k$ and $i = l$, and $0$ otherwise. In other words, $E_{ij}$ pairs to $1$ with $E_{ji}$ and to
+$0$ with every other matrix unit. The Gram matrix therefore has exactly one $1$ in each row and
+each column and zeros elsewhere. Its determinant is $\pm 1$, so the trace pairing is perfect over
+every field.
+
+For $n = 2$ and the basis $E_{11}, E_{12}, E_{21}, E_{22}$ the Gram matrix is
+$$
+\begin{pmatrix} 1 & 0 & 0 & 0 \\ 0 & 0 & 1 & 0 \\ 0 & 1 & 0 & 0 \\ 0 & 0 & 0 & 1 \end{pmatrix}.
+$$
+
+## Exercises
+
+<Exercise id="02Y5" difficulty="1">
+Let $B(A, C) = \operatorname{tr}(AC)$ on $M_2(F)$, and let $U = FI$ be the scalar matrices. Show
+that $U^\perp$ is the space of matrices of trace $0$. For which fields is
+$M_2(F) = U \oplus U^\perp$?
+
+<Solution>
+
+For $C \in M_2(F)$ and $c \in F$, $B(cI, C) = c\operatorname{tr}(C)$. This vanishes for all $c$
+exactly when $\operatorname{tr} C = 0$, so $U^\perp$ is the trace-zero matrices, of dimension $3$.
+
+The restriction of $B$ to $U$ has $1 \times 1$ Gram matrix $B(I, I) = \operatorname{tr}(I) = 2$.
+If $2 \neq 0$ in $F$, the restriction is nondegenerate and the lemma on orthogonal complements gives
+$M_2(F) = U \oplus U^\perp$: every matrix is $\tfrac12 \operatorname{tr}(A)I$ plus a trace-zero
+matrix. If $2 = 0$ in $F$, then $\operatorname{tr} I = 0$, so $I \in U \cap U^\perp$ and the sum is
+not direct. The trace pairing is still perfect on $M_2(F)$ (by the examples), so this shows that a
+nondegenerate form can be degenerate on a subspace.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02Y6" difficulty="2">
+Let $B$ be the bilinear form on $\mathbb{Z}^2$ with Gram matrix
+$G = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$. Show that $B$ has zero left and right kernels
+but is not perfect, and find a functional on $\mathbb{Z}^2$ that is not of the form
+$B(x, \cdot\,)$.
+
+<Solution>
+
+Here $\det G = 3$, which is not a unit of $\mathbb{Z}$, so $B$ is not perfect by the theorem over
+rings. Viewed over $\mathbb{Q}$, $\det G \neq 0$, so the kernels over $\mathbb{Q}$ are zero by the
+theorem over a field. An integer vector in either kernel also lies in the kernel over
+$\mathbb{Q}$, because its pairing with the standard basis vectors is zero. So both kernels over $\mathbb{Z}$ are zero.
+
+The functional $B(x, \cdot\,)$ has coordinates $G^{\mathsf{T}}x$ in the dual basis. For the first
+coordinate functional $\epsilon_1$ we need $2x_1 + x_2 = 1$ and $x_1 + 2x_2 = 0$, whose only
+solution is $x = (2/3, -1/3)$. It is not integral, so $\epsilon_1$ is not $B(x, \cdot\,)$ for any
+$x \in \mathbb{Z}^2$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02Y7" difficulty="2">
+A square matrix $A$ over $F$ is *alternating* if $A^{\mathsf{T}} = -A$ and its diagonal entries
+are $0$. Show that an alternating matrix of odd size is not invertible, over every field. Show also
+that the hypothesis on the diagonal cannot be dropped when $2 = 0$ in $F$, but can be dropped when
+$2 \neq 0$.
+
+<Solution>
+
+The form $B(x, y) = x^{\mathsf{T}}Ay$ on $F^n$ has Gram matrix $A$ in the standard basis. It is
+alternating, because
+$$
+B(x, x) = \sum_{i,j} x_i A_{ij} x_j = \sum_i A_{ii}x_i^2 + \sum_{i \lt j}(A_{ij} + A_{ji})x_ix_j = 0 .
+$$
+By the theorem on symplectic bases its rank is even. If $n$ is odd, $\operatorname{rank} A \neq n$,
+so $A$ is not invertible.
+
+If $2 = 0$ in $F$, the $1 \times 1$ matrix $(1)$ satisfies $A^{\mathsf{T}} = A = -A$ and is
+invertible, so the diagonal condition is needed. If $2 \neq 0$, then $A^{\mathsf{T}} = -A$ forces
+$A_{ii} = -A_{ii}$, so $2A_{ii} = 0$ and $A_{ii} = 0$; the condition is automatic. Over such a
+field there is also a direct argument: $\det A = \det A^{\mathsf{T}} = \det(-A) = (-1)^n\det A$, so
+$2\det A = 0$ for odd $n$, and $\det A = 0$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02Y8" difficulty="3">
+Let $G$ be an invertible alternating matrix over $F$ (as in the previous exercise). Show that
+$\det G$ is a square in $F$. Check this for the general $4 \times 4$ alternating matrix by finding a
+polynomial whose square is its determinant.
+
+<Hint>
+
+Use a symplectic basis and the change-of-basis rule for Gram matrices.
+
+</Hint>
+
+<Solution>
+
+The form $B(x, y) = x^{\mathsf{T}}Gy$ on $F^{2r}$ is alternating and nondegenerate. By the theorem
+on symplectic bases there is an invertible $P$ (whose columns are a symplectic basis) with
+$P^{\mathsf{T}}GP = J_{2r}$, the block diagonal matrix with $r$ blocks $J$. Each block has
+determinant $1$, so taking determinants, $\det(P)^2\det G = 1$ and
+$\det G = (\det P^{-1})^2$.
+
+For
+$$
+G = \begin{pmatrix} 0 & a & b & c \\ -a & 0 & d & e \\ -b & -d & 0 & f \\ -c & -e & -f & 0 \end{pmatrix}
+$$
+put $q = af - be + cd$. We expand $\det G$ along the first row (<Ref id="01JH" number />). The three
+$3 \times 3$ determinants that we need are
+$$
+\begin{aligned}
+\det\begin{pmatrix} -a & d & e \\ -b & 0 & f \\ -c & -f & 0 \end{pmatrix} &= -af^2 - cdf + bef = -fq, \\
+\det\begin{pmatrix} -a & 0 & e \\ -b & -d & f \\ -c & -e & 0 \end{pmatrix} &= -aef + be^2 - cde = -eq, \\
+\det\begin{pmatrix} -a & 0 & d \\ -b & -d & 0 \\ -c & -e & -f \end{pmatrix} &= -adf + bde - cd^2 = -dq .
+\end{aligned}
+$$
+With the signs $-, +, -$ of the expansion,
+$$
+\det G = -a(-fq) + b(-eq) - c(-dq) = (af - be + cd)\,q = (af - be + cd)^2 .
+$$
+The polynomial $af - be + cd$ is the
+*Pfaffian* of $G$. The computation used only
+additions and multiplications, so the identity holds over every commutative ring, although the
+argument with symplectic bases needs a field.
+
+</Solution>
+</Exercise>
+
+<Exercise id="1UT4" difficulty="2">
+Let $B$ be the alternating form on $\mathbb{Q}^4$ with Gram matrix
+$$
+G = \begin{pmatrix} 0 & 1 & 2 & 0 \\ -1 & 0 & 1 & 1 \\ -2 & -1 & 0 & 1 \\ 0 & -1 & -1 & 0 \end{pmatrix}
+$$
+in the standard basis $e_1, e_2, e_3, e_4$. Find a symplectic basis, and use it to compute $\det G$.
+
+<Hint>
+
+Start with the pair $e_1, e_2$, and use formula (4) to move $e_3$ and $e_4$ into the orthogonal
+complement of their span.
+
+</Hint>
+
+<Solution>
+
+Since $B(e_1, e_2) = 1$, we may take $e = e_1$ and $f = e_2$ as the first pair. Formula (4) gives
+$$
+\begin{aligned}
+e_3' &= e_3 - B(e_1, e_3)e_2 + B(e_2, e_3)e_1 = e_3 - 2e_2 + e_1 = (1, -2, 1, 0), \\
+e_4' &= e_4 - B(e_1, e_4)e_2 + B(e_2, e_4)e_1 = e_4 + e_1 = (1, 0, 0, 1).
+\end{aligned}
+$$
+Both are orthogonal to $e_1$ and $e_2$. To pair them with each other, use that $e_3'$ is orthogonal
+to $e_1$, so $B(e_3', e_4') = B(e_3', e_4)$, and this is
+$$
+B(e_3, e_4) - 2B(e_2, e_4) + B(e_1, e_4) = 1 - 2 + 0 = -1 .
+$$
+So the second pair is $e_3', -e_4'$, and a symplectic basis is
+$$
+(1, 0, 0, 0), \quad (0, 1, 0, 0), \quad (1, -2, 1, 0), \quad (-1, 0, 0, -1) .
+$$
+
+Let $P$ be the matrix with these columns. It is upper triangular with diagonal entries $1, 1, 1, -1$,
+so $\det P = -1$. The Gram matrix in the new basis has two blocks $J$, so its determinant is $1$.
+From $\det(P)^2\det G = 1$ we get $\det G = 1$. The formula of the previous exercise agrees: here
+$af - be + cd = 1 \cdot 1 - 2 \cdot 1 + 0 \cdot 1 = -1$, whose square is $1$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="1UT5" difficulty="2">
+Let $B$ be a bilinear form on $V$ with Gram matrix $G$ in some basis, and let $T \colon V \to V$ be
+linear with matrix $A$ in that basis.
+
+(a) Show that $T$ preserves $B$ if and only if $A^{\mathsf{T}}GA = G$.
+
+(b) Suppose that $B$ is a perfect pairing. Deduce that a linear map that preserves $B$ has
+determinant $1$ or $-1$.
+
+(c) Find a linear map of $\mathbb{R}^2$ that has determinant $-1$ and preserves the form
+$h(x, y) = x_1y_1 - x_2y_2$, and one that has determinant $1$ and does not preserve $h$.
+
+<Solution>
+
+(a) If $v$ and $w$ have coordinates $x$ and $y$, then $Tv$ and $Tw$ have coordinates $Ax$ and $Ay$, so
+$B(Tv, Tw) = (Ax)^{\mathsf{T}}G(Ay) = x^{\mathsf{T}}(A^{\mathsf{T}}GA)y$. So $A^{\mathsf{T}}GA$ is the
+Gram matrix of the form $(v, w) \mapsto B(Tv, Tw)$. Two forms are equal exactly when their Gram
+matrices are equal, so $T$ preserves $B$ if and only if $A^{\mathsf{T}}GA = G$.
+
+(b) Taking determinants in (a) gives $\det(A)^2\det G = \det G$. Since $B$ is perfect,
+$\det G \neq 0$ (<Ref id="01L0" number />), so $\det(A)^2 = 1$. In a field this means
+$(\det A - 1)(\det A + 1) = 0$, so $\det A$ is $1$ or $-1$.
+
+(c) The map $(x_1, x_2) \mapsto (x_1, -x_2)$ has determinant $-1$ and changes neither $x_1y_1$ nor
+$x_2y_2$, so it preserves $h$. The map $(x_1, x_2) \mapsto (2x_1, \tfrac12x_2)$ has determinant $1$ and
+sends $e_1$ to $2e_1$; as $h(e_1, e_1) = 1$ and $h(2e_1, 2e_1) = 4$, it does not preserve $h$. For a
+nonzero alternating form on the plane neither of these could happen, by the theorem on alternating
+forms on the plane (<Ref id="01L5" number />).
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+A bilinear form is recorded by its Gram matrix $G$, which changes to $P^{\mathsf{T}}GP$ when the
+basis changes. Its determinant decides whether the form matches vectors with functionals: over a
+field it must be nonzero, and over a ring it must be a unit. Alternating forms are classified by a
+dimension and a rank.
+
+- Symmetric forms are the subject of <Ref id="0120" />. There the lemma on orthogonal complements is
+  used to split off lines instead of planes. The outcome is less uniform, because it depends on the
+  field. Inner products (<Ref id="0121" />) build on that chapter.
+- On an elliptic curve, the points of order dividing $n$ form a free module of rank $2$ over
+  $\mathbb{Z}/n$. Later in the book we construct the Weil pairing on this module: a perfect
+  alternating pairing with values in the $n$-th roots of unity. With the theorem on alternating
+  forms on the plane, it ties the determinant of the Galois action on these points to the Galois
+  action on roots of unity.
+- Perfect pairings over rings such as the $\ell$-adic integers $\mathbb{Z}_\ell$ appear in duality
+  arguments later in the proof. There, as for $2xy$ over $\mathbb{Z}$, a pairing with zero kernels is
+  not enough: it has to be perfect.

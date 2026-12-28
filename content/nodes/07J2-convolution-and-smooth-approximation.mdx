@@ -1,0 +1,911 @@
+---
+id: "07J2"
+title: "Convolution and smooth approximation"
+summary: "Convolution on $\\mathbb{R}^n$, Young's inequality, approximate identities, and the density of smooth functions with compact support in $L^p$."
+kind: technique
+area: analysis
+level: grad
+unit: fourier-analysis
+requires: ["0698", "0697"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "folland-real-analysis Ch. 8 (§8.2)"
+  - "rudin-rca Ch. 9"
+  - "stein-shakarchi-fourier Ch. 5"
+lean:
+  - "MeasureTheory.convolution"
+  - "ContDiffBump"
+tags: []
+---
+
+Take a function on the line with jumps and corners, and replace its value at each point $x$ by its
+average over the window $[x - t, x + t]$. The new function is better behaved. A jump becomes a ramp
+of width $2t$, because as $x$ moves across the jump the average changes gradually. A corner becomes a
+rounded bend. If we average again, the ramp in turn loses its corners. And if the window is short, not much
+has been lost: away from the jumps the average over $[x - t, x + t]$ is close to the original value at
+$x$, and it gets closer as $t \to 0$.
+
+The average can be written as an integral over the whole line. Let $k_t = \frac{1}{2t}\mathbf{1}_{[-t, t]}$, a
+function with integral $1$. Then
+$$
+\frac{1}{2t}\int_{x-t}^{x+t} f(u)\,du = \int_{\mathbb{R}} k_t(x - u)f(u)\,du .
+$$
+Nothing forces us to weigh all points of the window equally. We may replace $k_t$ by any function of
+integral $1$ that is concentrated near $0$, for instance by a smooth hill. The result is an expression
+that makes sense for two functions on $\mathbb{R}^n$, their convolution. It is the subject of this page.
+
+Two facts make it one of the most used tools of analysis. The convolution of a rough function with a
+smooth one is smooth. And if the smooth function is a hill that gets narrower and narrower, the convolution converges
+to the rough function. Together they show that arbitrary functions in $L^p(\mathbb{R}^n)$ can be approximated by smooth
+functions with compact support. So a statement about $L^p$ can often be proved for smooth functions first,
+where we may differentiate and integrate by parts, and then carried over by a limit.
+
+## Convolution
+
+Throughout, $n \ge 1$, functions on $\mathbb{R}^n$ are complex valued unless we say otherwise, "measurable" means Lebesgue
+measurable, and $\lvert x\rvert$ is the Euclidean norm of $x \in \mathbb{R}^n$. We write
+$B(x, r)$ and $\bar B(x, r)$ for open and closed balls, and $L^p$ is $L^p(\mathbb{R}^n)$ for Lebesgue measure.
+
+We shall often substitute $y \mapsto x - y$ in an integral over $\mathbb{R}^n$. This map is a $C^1$ bijection whose
+Jacobian determinant is $(-1)^n$, so by the change of variables formula (<Ref id="06M7" />)
+$$
+\int h(x - y)\,dy = \int h(y)\,dy \tag{1}
+$$
+for every measurable $h \colon \mathbb{R}^n \to [0, \infty]$ and every integrable $h \colon \mathbb{R}^n \to \mathbb{C}$.
+In particular $y \mapsto x - y$ and $x \mapsto x - y$ carry null sets to null sets.
+
+<Definition id="07O0" name="Convolution" notation="$f * g$">
+Let $f, g \colon \mathbb{R}^n \to \mathbb{C}$ be measurable. Their *convolution* at $x \in \mathbb{R}^n$ is
+$$
+(f * g)(x) = \int_{\mathbb{R}^n} f(x - y)g(y)\,dy ,
+$$
+whenever $\int\lvert f(x - y)g(y)\rvert\,dy \lt \infty$. We then say that $f * g$ is *defined at $x$*. At points where
+it is not defined we give $f * g$ the value $0$.
+</Definition>
+
+The value $0$ is only a convention that makes $f * g$ a function on all of $\mathbb{R}^n$. In the theorems below the set
+where $f * g$ is not defined is null, and usually empty. That it need not be empty is shown by
+$f(x) = \lvert x\rvert^{-1/2}\,\mathbf{1}_{[-1, 1]}(x)$ on $\mathbb{R}$, with $f(0) = 0$. This function is integrable, but
+$f(0 - y)f(y) = \lvert y\rvert^{-1}$ for $0 \lt \lvert y\rvert \le 1$, which is not integrable, so $f * f$ is not defined at
+$0$.
+
+Elements of $L^p$ are classes of functions modulo equality almost everywhere, so before anything else we
+check that $f * g$ depends only on the classes of $f$ and $g$, and that it is measurable.
+
+<Theorem id="07O1" name="Convolution is well defined" label="Lemma">
+Let $f, g \colon \mathbb{R}^n \to \mathbb{C}$ be measurable, and let $D$ be the set of points at which $f * g$ is defined.
+
+1. For each $x$ the function $y \mapsto f(x - y)g(y)$ is measurable. The set $D$ is a Borel set and $f * g$ is a Borel function.
+2. If $f_1 = f$ and $g_1 = g$ almost everywhere, then $f_1 * g_1$ is defined at the same points as $f * g$, and
+   $f_1 * g_1 = f * g$ at every point.
+3. $g * f$ is defined at the same points as $f * g$, and $g * f = f * g$.
+</Theorem>
+
+<Proof>
+We begin with (2). Let $M = \lbrace f \ne f_1\rbrace$ and $N = \lbrace g \ne g_1\rbrace$,
+two null sets. Fix $x$. If $f(x - y)g(y) \ne f_1(x - y)g_1(y)$, then $y \in x - M$ or $y \in N$, and both of these
+sets are null. So for each $x$ the functions $y \mapsto f(x - y)g(y)$ and $y \mapsto f_1(x - y)g_1(y)$ agree almost everywhere.
+If one is measurable, so is the other, because Lebesgue measure is complete (<Ref id="06GD" />). If one is integrable, so is the
+other, with the same integral (<Ref id="06I8" /> and <Ref id="06ID" />). This gives (2), once we know the measurability
+claimed in (1).
+
+For (1), choose Borel functions $f_0$ and $g_0$ that agree with $f$ and $g$ almost everywhere (<Ref id="06OB" />).
+The map $(x, y) \mapsto (x - y, y)$ from $\mathbb{R}^{2n}$ to itself is continuous, hence Borel, so
+$H(x, y) = f_0(x - y)g_0(y)$ is a Borel function on $\mathbb{R}^{2n}$. For fixed $x$ the section $y \mapsto H(x, y)$ is Borel, and
+it agrees almost everywhere with $y \mapsto f(x - y)g(y)$, which is therefore measurable. By what we have just
+proved, $f * g$ and $f_0 * g_0$ are defined at the same points and are equal. So we may work with $H$.
+
+The Borel sets of $\mathbb{R}^{2n}$ form the product $\sigma$-algebra of those of the two factors (<Ref id="06O3" />). So Tonelli's theorem
+(<Ref id="06O7" />) says that $x \mapsto \int\lvert H(x, y)\rvert\,dy$ is a Borel function with values in $[0, \infty]$, and $D$, the set
+where it is finite, is a Borel set. To treat $f * g$ itself, write $H = H_1 - H_2 + i(H_3 - H_4)$, where the $H_j \ge 0$ are the positive and negative
+parts of the real and imaginary parts of $H$. Again by Tonelli each $I_j(x) = \int H_j(x, y)\,dy$ is a Borel function,
+and it is finite on $D$. On $D$ we have $f * g = I_1 - I_2 + i(I_3 - I_4)$, and off $D$ we have $f * g = 0$. So
+$f * g$ is a Borel function.
+
+For (3), fix $x$ and apply formula (1) above to $h(y) = \lvert f(x - y)g(y)\rvert$, for which $h(x - y) = \lvert f(y)g(x - y)\rvert$. So the two
+convolutions are defined at the same points. At such a point the same formula for $h(y) = f(x - y)g(y)$ gives
+$(f * g)(x) = (g * f)(x)$.
+</Proof>
+
+It follows that we may speak of $f * g$ for elements $f$ and $g$ of $L^p$ spaces, and that when proving
+something about it we may assume that $f$ and $g$ are Borel functions. Convolution is also linear in each
+variable: if $f * g$ and $f' * g$ are both defined at $x$, then so is $(f + cf') * g$ for $c \in \mathbb{C}$, and
+its value there is $(f * g)(x) + c(f' * g)(x)$, by linearity of the integral.
+
+There remains the question of when the integral converges.
+
+<Theorem id="07O2" name="Convolution of integrable functions">
+Let $f, g \in L^1(\mathbb{R}^n)$. Then $f * g$ is defined almost everywhere, it lies in $L^1(\mathbb{R}^n)$, and
+$$
+\lVert f * g\rVert_1 \le \lVert f\rVert_1\,\lVert g\rVert_1 , \qquad \int f * g = \int f \int g .
+$$
+More precisely, the function $(x, y) \mapsto f(x - y)g(y)$ is integrable on $\mathbb{R}^{2n}$, and the integral of its absolute value is
+$\lVert f\rVert_1\,\lVert g\rVert_1$.
+The product $*$ on $L^1(\mathbb{R}^n)$ is bilinear and commutative.
+</Theorem>
+
+<Proof>
+In dimension one this is <Ref id="06OL" />, and the argument is the same. We may take $f$ and $g$ Borel. Indeed, if they are changed on null sets $M$ and $N$, then
+$f(x - y)g(y)$ changes only where $x - y \in M$ or $y \in N$. This set is the image of the null set
+$(M \times \mathbb{R}^n) \cup (\mathbb{R}^n \times N)$ under the linear bijection $(u, y) \mapsto (u + y, y)$, so it is null (<Ref id="06M7" />). By
+Tonelli's theorem,
+integrating first over $x$, and by translation invariance,
+$$
+\iint\lvert f(x - y)g(y)\rvert\,dy\,dx = \int\Bigl(\int\lvert f(x - y)\rvert\,dx\Bigr)\lvert g(y)\rvert\,dy = \lVert f\rVert_1\,\lVert g\rVert_1 \lt \infty .
+$$
+So the inner integral $\int\lvert f(x - y)g(y)\rvert\,dy$ is finite for almost every $x$, that is, $f * g$ is defined almost everywhere.
+Where it is defined, $\lvert(f * g)(x)\rvert \le \int\lvert f(x - y)g(y)\rvert\,dy$, and integrating over $x$ gives the
+norm inequality. Since $f(x - y)g(y)$ is integrable on $\mathbb{R}^{2n}$, Fubini's theorem (<Ref id="06O8" />) allows the same computation without
+the absolute values, which gives $\int f * g = \int f\int g$. Commutativity is part (3) of <Ref id="07O1" number />, and bilinearity was noted after it.
+</Proof>
+
+For nonnegative $f$ and $g$ the inequality is an equality, by the second formula. In probability, if $f$ and $g$ are
+the densities of two independent random variables, then $f * g$ is the density of their sum. The formula
+$\int f * g = \int f\int g$ then says that total probability $1$ is preserved.
+
+The next theorem lets one factor lie in $L^p$. Its first part is a case of what is called Young's inequality
+for convolutions. (It is not the inequality between numbers of the same name, <Ref id="06Q5" number />.)
+
+<Theorem id="07O3" name="Young's inequality for convolutions" long="Young's inequality for the convolution of an integrable function with a p-integrable one">
+Let $1 \le p, q \le \infty$.
+
+1. If $f \in L^1(\mathbb{R}^n)$ and $g \in L^p(\mathbb{R}^n)$, then $f * g$ is defined almost everywhere, it lies in
+   $L^p(\mathbb{R}^n)$, and $\lVert f * g\rVert_p \le \lVert f\rVert_1\,\lVert g\rVert_p$.
+2. If $\frac1p + \frac1q = 1$, $f \in L^p(\mathbb{R}^n)$ and $g \in L^q(\mathbb{R}^n)$, then $f * g$ is defined at every point of
+   $\mathbb{R}^n$, it is uniformly continuous, and
+   $$
+   \sup_{x \in \mathbb{R}^n}\lvert (f * g)(x)\rvert \le \lVert f\rVert_p\,\lVert g\rVert_q .
+   $$
+</Theorem>
+
+For (1) the idea is to regard $\int\lvert f(x - y)\rvert\lvert g(y)\rvert\,dy$ as an integral of $\lvert g\rvert$ against the
+measure $\lvert f(x - y)\rvert\,dy$, whose total mass is $\lVert f\rVert_1$, and to apply Hölder's inequality for that measure.
+
+<Proof>
+**Part (2).** Fix $x$. By formula (1) applied to $\lvert f\rvert^p$ when $p \lt \infty$, and because $y \mapsto x - y$ preserves
+null sets when $p = \infty$, the function $y \mapsto f(x - y)$ has the same $L^p$ norm as $f$. Hölder's inequality (<Ref id="06Q6" />)
+gives
+$$
+\int\lvert f(x - y)g(y)\rvert\,dy \le \lVert f\rVert_p\,\lVert g\rVert_q \lt \infty .
+$$
+So $f * g$ is defined at $x$, with the stated bound. For uniform continuity, at least one of $p$ and $q$ is finite. Since
+$f * g = g * f$ we may assume that $p \lt \infty$. For $x, h \in \mathbb{R}^n$, Hölder's inequality in the same way gives
+$$
+\begin{aligned}
+\lvert (f * g)(x + h) - (f * g)(x)\rvert &\le \int\lvert f(x + h - y) - f(x - y)\rvert\,\lvert g(y)\rvert\,dy \\
+&\le \lVert f(\cdot + h) - f\rVert_p\,\lVert g\rVert_q .
+\end{aligned}
+$$
+The right-hand side does not depend on $x$, and it tends to $0$ as $h \to 0$ by continuity of translation in $L^p$
+(<Ref id="06QF" />).
+
+**Part (1).** For $p = \infty$, this follows from part (2) with exponents $1$ and $\infty$. For $p = 1$ it is the previous theorem (<Ref id="07O2" number />). Let
+$1 \lt p \lt \infty$, with conjugate exponent $q$, and take $f$ and $g$ Borel. For each $x$ write
+$\lvert f(x - y)\rvert = \lvert f(x - y)\rvert^{1/q}\lvert f(x - y)\rvert^{1/p}$. Hölder's inequality gives
+$$
+\int\lvert f(x - y)\rvert\,\lvert g(y)\rvert\,dy \le \Bigl(\int\lvert f(x - y)\rvert\,dy\Bigr)^{1/q}\Bigl(\int\lvert f(x - y)\rvert\,\lvert g(y)\rvert^p\,dy\Bigr)^{1/p} .
+$$
+The first factor is $\lVert f\rVert_1^{1/q}$. Raise both sides to the power $p$ and integrate over $x$. The previous theorem
+applies to the integrable functions $\lvert f\rvert$ and $\lvert g\rvert^p$, and
+$$
+\begin{aligned}
+\int\Bigl(\int\lvert f(x - y)\rvert\,\lvert g(y)\rvert\,dy\Bigr)^p dx &\le \lVert f\rVert_1^{p/q}\int\bigl(\lvert f\rvert * \lvert g\rvert^p\bigr)(x)\,dx \\
+&= \lVert f\rVert_1^{p/q}\,\lVert f\rVert_1\,\lVert g\rVert_p^p = \lVert f\rVert_1^p\,\lVert g\rVert_p^p ,
+\end{aligned}
+$$
+since $p/q + 1 = p$. As the left-hand side is finite, the inner integral is finite for almost every $x$, so $f * g$ is defined almost
+everywhere. It is bounded in absolute value by the inner integral. Taking $p$-th roots gives the claim.
+</Proof>
+
+For a fixed $f \in L^1$, then, the map $g \mapsto f * g$ is a bounded operator on every $L^p$, of norm at most
+$\lVert f\rVert_1$. Convolving with $f_1$ and then with $f_2$ is the same as convolving with $f_2 * f_1$:
+
+<Theorem id="07O4" name="Associativity of convolution" label="Proposition">
+Let $f, g \in L^1(\mathbb{R}^n)$ and $h \in L^p(\mathbb{R}^n)$ with $1 \le p \le \infty$. Then
+$(f * g) * h = f * (g * h)$ almost everywhere.
+</Theorem>
+
+<Proof>
+Take $f$, $g$ and $h$ Borel. For nonnegative Borel functions $u$ and $v$ let us write, for the length of this proof,
+$(u \mathbin{\bar *} v)(x) = \int u(x - y)v(y)\,dy \in [0, \infty]$, with the value $\infty$ allowed. Put
+$$
+A(x) = \iint\lvert f(x - z - y)\,g(y)\,h(z)\rvert\,dy\,dz .
+$$
+Then $A = (\lvert f\rvert \mathbin{\bar *} \lvert g\rvert) \mathbin{\bar *} \lvert h\rvert$. By <Ref id="07O2" number />
+$\lvert f\rvert \mathbin{\bar *} \lvert g\rvert$ is finite almost everywhere and integrable, and by Young's inequality (<Ref id="07O3" number />)
+$A(x) \lt \infty$ for almost every $x$.
+
+Fix $x$ with $A(x) \lt \infty$. Then $(y, z) \mapsto f(x - z - y)g(y)h(z)$ is integrable on $\mathbb{R}^{2n}$, and we may
+integrate in either order. We first integrate over $y$. By Tonelli's theorem the inner integral
+$\lvert h(z)\rvert\int\lvert f(x - z - y)g(y)\rvert\,dy$ is finite for almost every $z$. For such $z$ either $f * g$ is defined at $x - z$ or $h(z) = 0$, and in
+both cases the integral of $f(x - z - y)g(y)h(z)$ over $y$ is $(f * g)(x - z)h(z)$. So
+$$
+\iint f(x - z - y)g(y)h(z)\,dy\,dz = ((f * g) * h)(x) .
+$$
+In the inner integral on the left, for fixed $z$, substitute $y = w - z$. Then integrate over $z$ first:
+$$
+\begin{aligned}
+\iint f(x - w)g(w - z)h(z)\,dw\,dz &= \int f(x - w)\Bigl(\int g(w - z)h(z)\,dz\Bigr)dw \\
+&= (f * (g * h))(x) .
+\end{aligned}
+$$
+Here Fubini's theorem applies because the same substitution, by Tonelli's theorem, shows that
+$\iint\lvert f(x - w)g(w - z)h(z)\rvert\,dw\,dz = A(x)$ is finite. As before, for almost every $w$ either $g * h$ is defined at $w$ or $f(x - w) = 0$, so the middle expression is the convolution of $f$ with $g * h$ at $x$.
+</Proof>
+
+Thus $L^1(\mathbb{R}^n)$ with the product $*$ is a commutative ring, except that it has no identity element (an exercise below).
+The approximate identities of a later section will be a substitute.
+
+### Supports
+
+The *support* of a function $f$ on $\mathbb{R}^n$ is the closure of $\lbrace f \ne 0\rbrace$, written $\operatorname{supp} f$.
+For sets $A, B \subseteq \mathbb{R}^n$ we write $A + B = \lbrace a + b : a \in A,\ b \in B\rbrace$. The averaging over windows
+in the opening can change a function only within distance $t$ of the points where it is not zero, and
+the general statement is as follows.
+
+<Theorem id="07O5" name="Support of a convolution" label="Proposition">
+Let $f, g \colon \mathbb{R}^n \to \mathbb{C}$ be measurable.
+
+1. If $f = 0$ outside $A$ and $g = 0$ outside $B$, then $f * g$ is defined and equal to $0$ at every point outside $A + B$.
+2. $\operatorname{supp}(f * g) \subseteq \overline{\operatorname{supp} f + \operatorname{supp} g}$. If one of $\operatorname{supp} f$ and
+   $\operatorname{supp} g$ is compact, then $\operatorname{supp} f + \operatorname{supp} g$ is closed. If both are compact, it is compact.
+</Theorem>
+
+<Proof>
+(1) Suppose $f(x - y)g(y) \ne 0$ for some $y$. Then $x - y \in A$ and $y \in B$, so $x = (x - y) + y \in A + B$. Hence for
+$x \notin A + B$ the integrand $y \mapsto f(x - y)g(y)$ vanishes identically.
+
+(2) By (1) with $A = \operatorname{supp} f$ and $B = \operatorname{supp} g$, the set $\lbrace f * g \ne 0\rbrace$ lies in $A + B$, and we take closures.
+Suppose that $A$ is compact and $B$ is closed, and let $x_m = a_m + b_m \to x$ with $a_m \in A$ and $b_m \in B$. Some subsequence
+of $(a_m)$ converges to a point $a \in A$. Along it $b_m = x_m - a_m \to x - a$, which lies in $B$ because $B$ is closed. So
+$x = a + (x - a) \in A + B$. The case where $B$ is compact is the same. If both are compact, $A + B$ is the image of the compact set
+$A \times B$ under the continuous map $(a, b) \mapsto a + b$, so it is compact (<Ref id="01P1" />).
+</Proof>
+
+<Exercise id="07O6" kind="check">
+Let $f = \mathbf{1}_{[0, 1]}$ and $g = \mathbf{1}_{[5, 7]}$ on $\mathbb{R}$. Outside which interval must $f * g$ vanish, and what is $\int f * g$?
+
+<Solution>
+
+It vanishes outside $[0, 1] + [5, 7] = [5, 8]$, and $\int f * g = \int f\int g = 1 \cdot 2 = 2$.
+
+</Solution>
+</Exercise>
+
+## Derivatives in several variables
+
+Before differentiating a convolution we need notation for higher partial derivatives.
+
+A *multi-index* is an $n$-tuple $\alpha = (\alpha_1, \dots, \alpha_n)$ of integers $\alpha_i \ge 0$. The functions of class $C^k$
+in <Ref id="01Q6" /> have values in $\mathbb{R}^m$; a function with values in $\mathbb{C}$ is $C^k$ if its real and
+imaginary parts are, and its partial derivatives are taken in both parts.
+
+<Definition id="07O7" name="Multi-index notation" notation="$\lvert\alpha\rvert$ $\alpha!$ $x^\alpha$ $\partial^\alpha$ $\beta \le \alpha$">
+For multi-indices $\alpha$ and $\beta$ and $x \in \mathbb{R}^n$ put
+$$
+\begin{gathered}
+\lvert\alpha\rvert = \alpha_1 + \cdots + \alpha_n, \qquad \alpha! = \alpha_1!\cdots\alpha_n!, \qquad x^\alpha = x_1^{\alpha_1}\cdots x_n^{\alpha_n}, \\
+\partial^\alpha = \partial_1^{\alpha_1}\cdots\partial_n^{\alpha_n} .
+\end{gathered}
+$$
+Here $\partial_j$ is the partial derivative in the $j$-th variable, and $\partial^\alpha$ is applied to functions of class $C^k$
+with $k \ge \lvert\alpha\rvert$. We write $\beta \le \alpha$ if $\beta_i \le \alpha_i$ for every $i$, and then
+$\binom{\alpha}{\beta} = \prod_i\binom{\alpha_i}{\beta_i}$.
+</Definition>
+
+For example, in three variables $\alpha = (2, 0, 1)$ gives $\lvert\alpha\rvert = 3$, $x^\alpha = x_1^2x_3$ and
+$\partial^\alpha = \partial_1^2\partial_3$. We call $\lvert\alpha\rvert$ the *order* of $\partial^\alpha$. The order in which the individual derivatives are taken does not matter: for a $C^k$
+function, two adjacent derivatives $\partial_i\partial_j$ in a product of at most $k$ of them can be exchanged by
+<Ref id="01QD" />, applied to the real and imaginary parts. So every product of $m \le k$ partial derivatives applied to a $C^k$
+function equals $\partial^\alpha$ for some $\alpha$ with $\lvert\alpha\rvert = m$, and $\partial^\alpha\partial^\beta = \partial^{\alpha + \beta}$.
+
+For $U \subseteq \mathbb{R}^n$ open and $0 \le k \le \infty$ we write $C^k(U)$ for the space of $C^k$ functions
+$U \to \mathbb{C}$, where $C^0$ means continuous, and *smooth* means $C^\infty$. We write $C_c^k(U)$ for the space of those $f \in C^k(U)$ whose
+support is a compact subset of $U$. Such an $f$, extended by $0$, is a $C^k$ function on $\mathbb{R}^n$: every point outside
+$\operatorname{supp} f$ has a neighbourhood on which the extended function is $0$. We therefore regard $C_c^k(U)$ as a
+subspace of $C_c^k(\mathbb{R}^n)$.
+
+<Theorem id="07O8" name="Products and composites of Cᵏ functions" long="Leibniz's formula, and products and composites of Cᵏ functions" label="Lemma">
+Let $U \subseteq \mathbb{R}^n$ be open and $0 \le k \le \infty$.
+
+1. If $f, g \in C^k(U)$, then $fg \in C^k(U)$, and for $\lvert\alpha\rvert \le k$
+   $$
+   \partial^\alpha(fg) = \sum_{\beta \le \alpha}\binom{\alpha}{\beta}\,\partial^\beta f\;\partial^{\alpha - \beta}g .
+   $$
+2. If $V \subseteq \mathbb{R}^m$ is open, $h \colon U \to \mathbb{R}^m$ is $C^k$ with $h(U) \subseteq V$, and $g \in C^k(V)$, then $g \circ h \in C^k(U)$.
+</Theorem>
+
+<Proof>
+It is enough to treat finite $k$, and we use induction on $k$. For $k = 0$ both statements are about
+continuity. Let $k \ge 1$.
+
+(1) The product rule of one variable gives $\partial_j(fg) = (\partial_jf)g + f\,\partial_jg$. Both terms are products of $C^{k-1}$
+functions, so they are $C^{k-1}$ by induction, and $fg$ is $C^k$. For the formula, take first a power of a single $\partial_j$. Then
+$\partial_j^m(fg) = \sum_{i=0}^m\binom mi\partial_j^if\,\partial_j^{m-i}g$ for $m \le k$, by induction on $m$: differentiating the formula for
+$m$ once more, the coefficient of $\partial_j^if\,\partial_j^{m+1-i}g$ becomes $\binom m{i-1} + \binom mi = \binom{m+1}i$. Now
+apply $\partial_n^{\alpha_n}$, then $\partial_{n-1}^{\alpha_{n-1}}$, and so on down to $\partial_1^{\alpha_1}$. Each step introduces a sum over
+one index $\beta_j \le \alpha_j$ with the factor $\binom{\alpha_j}{\beta_j}$, and the product of these factors is $\binom\alpha\beta$.
+
+(2) By the chain rule (<Ref id="01QA" />), applied to the real and imaginary parts of $g$, the function $g \circ h$ is $C^1$ and
+$\partial_j(g \circ h) = \sum_{i=1}^m(\partial_ig \circ h)\,\partial_jh_i$. Here $\partial_ig$ is $C^{k-1}$ and $h$ is $C^{k-1}$, so by induction
+$\partial_ig \circ h$ is $C^{k-1}$. By (1) for $k - 1$ each term of the sum is $C^{k-1}$. So $g \circ h$ is $C^k$.
+</Proof>
+
+In particular, if $g \in C^k(U)$ has no zeros, then $1/g \in C^k(U)$, since $z \mapsto 1/z$ is a smooth function of the real and
+imaginary parts of $z \ne 0$: these parts are $u/(u^2 + v^2)$ and $-v/(u^2 + v^2)$ for $z = u + iv$.
+
+## Convolution with a smooth function
+
+In $(\varphi * g)(x) = \int\varphi(x - y)g(y)\,dy$ the variable $x$ occurs only in $\varphi$. If we may differentiate under the
+integral sign, all derivatives fall on $\varphi$, and nothing at all is asked of $g$ except that the integrals
+converge. The natural condition on $g$ is the following.
+
+<Definition id="07O9" name="Locally integrable function" notation="$L^1_{\mathrm{loc}}(U)$">
+Let $U \subseteq \mathbb{R}^n$ be open. A measurable function $g \colon U \to \mathbb{C}$ is *locally integrable* if $\int_K\lvert g\rvert \lt \infty$ for every
+compact $K \subseteq U$. The space of locally integrable functions on $U$, modulo equality almost everywhere, is
+$L^1_{\mathrm{loc}}(U)$.
+</Definition>
+
+Continuous functions on $U$ are locally integrable, since they are bounded on compact sets. So are the elements of $L^p(U)$ for every
+$1 \le p \le \infty$, because $L^p(K) \subseteq L^1(K)$ for a set $K$ of finite measure (<Ref id="06QC" />). On $\mathbb{R}$, the function
+$1/x$ is locally integrable on $(0, \infty)$ but not, however we define it at $0$, on $\mathbb{R}$.
+
+<Theorem id="07OA" name="Smoothing by convolution">
+Let $0 \le k \le \infty$ and suppose that one of the following holds:
+
+1. $\varphi \in C_c^k(\mathbb{R}^n)$ and $g \in L^1_{\mathrm{loc}}(\mathbb{R}^n)$;
+2. $\varphi \in C^k(\mathbb{R}^n)$, the function $\partial^\alpha\varphi$ is bounded for each $\alpha$ with $\lvert\alpha\rvert \le k$, and $g \in L^1(\mathbb{R}^n)$.
+
+Then $\varphi * g$ is defined at every point, it lies in $C^k(\mathbb{R}^n)$, and
+$$
+\partial^\alpha(\varphi * g) = (\partial^\alpha\varphi) * g \qquad\text{for every } \alpha \text{ with } \lvert\alpha\rvert \le k .
+$$
+</Theorem>
+
+(For $k = \infty$ the condition $\lvert\alpha\rvert \le k$ is no condition.) The two cases balance the size of $\varphi$ against that of $g$. If
+$g$ is only locally integrable, it may be large far away, and $\varphi$ has to vanish there: for $\varphi = g = 1$ the integral
+$\int\varphi(x - y)g(y)\,dy$ is infinite at every $x$. If $g$ is integrable, it is enough that $\varphi$ and its derivatives are bounded.
+
+<Proof>
+We may assume that $k$ is finite. To differentiate under the integral sign we need, for each point $x_0$, an integrable function of $y$ that dominates $\partial^\alpha\varphi(x - y)g(y)$ for all $x$ near $x_0$. We look for it first. Let $\lvert\alpha\rvert \le k$ and let $M_\alpha$ be the supremum of $\lvert\partial^\alpha\varphi\rvert$, which is
+finite in case (1) too, because $\partial^\alpha\varphi$ is continuous with compact support. In case (2),
+$$
+\lvert\partial^\alpha\varphi(x - y)g(y)\rvert \le M_\alpha\lvert g(y)\rvert \qquad\text{for all } x, y \in \mathbb{R}^n ,
+$$
+and the right-hand side is integrable in $y$. In case (1), choose $R$ with $\operatorname{supp}\varphi \subseteq \bar B(0, R)$. Then
+$\partial^\alpha\varphi$ also vanishes outside $\bar B(0, R)$. If $\lvert x - x_0\rvert \lt 1$ and $\partial^\alpha\varphi(x - y) \ne 0$, then
+$\lvert y - x_0\rvert \le \lvert y - x\rvert + \lvert x - x_0\rvert \lt R + 1$. So
+$$
+\lvert\partial^\alpha\varphi(x - y)g(y)\rvert \le M_\alpha\,\mathbf{1}_{\bar B(x_0, R + 1)}(y)\,\lvert g(y)\rvert \qquad\text{for } \lvert x - x_0\rvert \lt 1 \text{ and all } y ,
+$$
+and the right-hand side is integrable because $g$ is locally integrable. In both cases it follows that $(\partial^\alpha\varphi) * g$ is defined
+everywhere. It is continuous, by the theorem on continuity of parameter integrals (<Ref id="06K3" />), since
+$x \mapsto \partial^\alpha\varphi(x - y)g(y)$ is continuous for each $y$.
+
+With $\alpha = 0$ this proves the theorem for $k = 0$. Let $k \ge 1$ and suppose the theorem is known for $k - 1$. For
+each $j$ and $y$ the partial derivative of $\varphi(x - y)g(y)$ with respect to $x_j$ is $\partial_j\varphi(x - y)g(y)$. It is dominated
+near every $x_0$, as we have seen. By <Ref id="06K5" />, the function $\varphi * g$ is $C^1$ and
+$$
+\partial_j(\varphi * g) = (\partial_j\varphi) * g .
+$$
+The function $\partial_j\varphi$ satisfies the hypothesis (1) or (2) with $k - 1$ in place of $k$. So the right-hand side is $C^{k-1}$, which
+makes $\varphi * g$ a $C^k$ function, and $\partial^\beta\partial_j(\varphi * g) = (\partial^\beta\partial_j\varphi) * g$ for
+$\lvert\beta\rvert \le k - 1$. This is the formula of the theorem, because every $\partial^\alpha$ with $1 \le \lvert\alpha\rvert \le k$ is of the form $\partial^\beta\partial_j$.
+</Proof>
+
+The convolution inherits the regularity of the better of its two factors. If both are differentiable, we may choose where to put the derivatives. For
+$\varphi \in C_c^k(\mathbb{R}^n)$ and $g \in C^k(\mathbb{R}^n)$ and $\lvert\alpha\rvert \le k$ we have
+$$
+(\partial^\alpha\varphi) * g = \partial^\alpha(\varphi * g) = \varphi * (\partial^\alpha g) . \tag{2}
+$$
+The first equality is the theorem. For the second, fix $x_0$ and write $(\varphi * g)(x) = \int\varphi(y)g(x - y)\,dy$. For $\lvert x - x_0\rvert \lt 1$ and
+$y \in \operatorname{supp}\varphi$ the points $x - y$ stay in a compact set, on which the derivatives of $g$ of order at most $k$ are bounded, so
+the integrand and its derivatives in $x$ are dominated by constant multiples of $\lvert\varphi\rvert$, and we may differentiate under the integral sign as before.
+
+## Approximate identities
+
+We now let the averaging window shrink. The following definition says what is needed of the weights.
+
+<Definition id="07OB" name="Approximate identity" notation="$\varphi_t$">
+Let $T \subseteq (0, \infty)$ be a set with $\inf T = 0$, for example $(0, \infty)$ itself or $\lbrace 1/N : N \ge 1\rbrace$. A family $(k_t)_{t \in T}$ in
+$L^1(\mathbb{R}^n)$ is an *approximate identity* (as $t \to 0$) if
+
+1. $\int k_t = 1$ for every $t \in T$;
+2. $\sup_{t \in T}\lVert k_t\rVert_1 \lt \infty$;
+3. for every $\delta \gt 0$, $\displaystyle\int_{\lvert y\rvert \gt \delta}\lvert k_t(y)\rvert\,dy \to 0$ as $t \to 0$ in $T$.
+
+For $\varphi \in L^1(\mathbb{R}^n)$ and $t \gt 0$ we put $\varphi_t(x) = t^{-n}\varphi(x/t)$.
+</Definition>
+
+If $k_t \ge 0$, then (2) follows from (1). It is a genuine condition only for functions that change sign. Condition (3) says that
+the mass of $k_t$ concentrates at the origin. The definition allows sequences $(k_N)$ with $N \to \infty$, by writing $t = 1/N$. The simplest way
+to make an approximate identity is to rescale one function.
+
+<Theorem id="07OC" name="Rescaling gives an approximate identity" label="Lemma">
+Let $\varphi \in L^1(\mathbb{R}^n)$ with $\int\varphi = 1$. Then $(\varphi_t)_{t \gt 0}$ is an approximate identity, and
+$\lVert\varphi_t\rVert_1 = \lVert\varphi\rVert_1$ for every $t$.
+</Theorem>
+
+<Proof>
+The substitution $x = ty$ has Jacobian determinant $t^n$, so $\int h(x/t)\,t^{-n}\,dx = \int h(y)\,dy$ for integrable $h$ and for measurable
+$h \ge 0$ (<Ref id="06M7" />). With $h = \varphi$ and $h = \lvert\varphi\rvert$ we get $\int\varphi_t = 1$ and $\lVert\varphi_t\rVert_1 = \lVert\varphi\rVert_1$.
+With $h = \lvert\varphi\rvert\,\mathbf{1}_{\lbrace\lvert y\rvert \gt \delta/t\rbrace}$ we get
+$$
+\int_{\lvert x\rvert \gt \delta}\lvert\varphi_t(x)\rvert\,dx = \int_{\lvert y\rvert \gt \delta/t}\lvert\varphi(y)\rvert\,dy .
+$$
+As $t \to 0$ the integrand on the right tends to $0$ at every point $y$ and is dominated by $\lvert\varphi\rvert$, so the integral tends to $0$ by dominated convergence
+(<Ref id="06K0" />).
+</Proof>
+
+<Theorem id="07OD" name="Convergence of approximate identities">
+Let $(k_t)_{t \in T}$ be an approximate identity on $\mathbb{R}^n$.
+
+1. If $1 \le p \lt \infty$ and $f \in L^p(\mathbb{R}^n)$, then $\lVert k_t * f - f\rVert_p \to 0$ as $t \to 0$.
+2. If $f$ is bounded and uniformly continuous on $\mathbb{R}^n$, then $k_t * f \to f$ uniformly on $\mathbb{R}^n$.
+3. If $f$ is bounded and measurable, and continuous at the point $x$, then $(k_t * f)(x) \to f(x)$. If $f$ is continuous at
+   every point of a compact set $K$, then $k_t * f \to f$ uniformly on $K$.
+</Theorem>
+
+All parts rest on the same observation. Because $\int k_t = 1$, the number $f(x)$ equals $\int f(x)k_t(y)\,dy$, so the difference
+$(k_t * f)(x) - f(x)$ is an average of the differences $f(x - y) - f(x)$, with weights $k_t(y)$. For small $y$ the differences are small, and large $y$ carry little
+weight.
+
+<Proof>
+Put $M = \sup_t\lVert k_t\rVert_1$. At every point $x$ where $k_t * f$ is defined,
+$$
+\begin{aligned}
+(k_t * f)(x) - f(x) &= (f * k_t)(x) - f(x)\int k_t(y)\,dy \\
+&= \int\bigl(f(x - y) - f(x)\bigr)k_t(y)\,dy .
+\end{aligned} \tag{3}
+$$
+
+**Parts (2) and (3).** Let $\lvert f\rvert \le B$ everywhere. Then $k_t * f$ is defined at every point, by Young's inequality (<Ref id="07O3" number />, part 2).
+For $\delta \gt 0$ we split the integral in (3) at $\lvert y\rvert = \delta$ and get
+$$
+\lvert(k_t * f)(x) - f(x)\rvert \le M\sup_{\lvert y\rvert \le \delta}\lvert f(x - y) - f(x)\rvert + 2B\int_{\lvert y\rvert \gt \delta}\lvert k_t(y)\rvert\,dy . \tag{4}
+$$
+Let $\varepsilon \gt 0$. If $f$ is continuous at $x$, we can choose $\delta$ so that the first term is less than $\varepsilon$. With this
+$\delta$ fixed, the second term is less than $\varepsilon$ for all small $t$, by condition (3) of the definition. This proves convergence at $x$. If $f$ is uniformly
+continuous, the same $\delta$ serves for all $x$, and since the second term does not depend on $x$, the convergence is uniform.
+
+Finally suppose that $f$ is continuous at every point of a compact set $K$. It is enough to find, for given $\varepsilon \gt 0$, some $\delta \gt 0$ with
+$\lvert f(x - y) - f(x)\rvert \lt \varepsilon$ for all $x \in K$ and $\lvert y\rvert \le \delta$. For each $a \in K$ choose $r_a \gt 0$ such that
+$\lvert f(z) - f(a)\rvert \lt \varepsilon/2$ for $\lvert z - a\rvert \lt 2r_a$. By compactness finitely many of the balls $B(a, r_a)$ cover $K$. Let
+$\delta$ be half the smallest of their radii. For $x \in K$ and $\lvert y\rvert \le \delta$, the point $x$ lies in one of these balls $B(a, r_a)$, and then $x$ and $x - y$ both lie in
+$B(a, 2r_a)$. So $\lvert f(x - y) - f(x)\rvert \lt \varepsilon$.
+
+**Part (1).** Take $f$ and $k_t$ Borel, and let
+$$
+\omega(y) = \int\lvert f(x - y) - f(x)\rvert^p\,dx = \lVert f(\cdot - y) - f\rVert_p^p .
+$$
+By Minkowski's inequality $\omega(y) \le (2\lVert f\rVert_p)^p$, and by continuity of translation (<Ref id="06QF" />) $\omega$ is continuous with $\omega(0) = 0$.
+By Young's inequality $k_t * f$ is defined at almost every $x$. We claim that at such $x$
+$$
+\lvert(k_t * f)(x) - f(x)\rvert^p \le M^{p-1}\int\lvert f(x - y) - f(x)\rvert^p\,\lvert k_t(y)\rvert\,dy .
+$$
+For $p = 1$ this is (3). For $p \gt 1$ let $q$ be the conjugate exponent. Write $\lvert k_t\rvert = \lvert k_t\rvert^{1/p}\lvert k_t\rvert^{1/q}$ in (3) and apply
+Hölder's inequality. The factor coming from $\lvert k_t\rvert^{1/q}$ is at most $M^{1/q}$, and raising to the power $p$ turns it into $M^{p/q} = M^{p-1}$.
+
+The function $(x, y) \mapsto \lvert f(x - y) - f(x)\rvert^p\lvert k_t(y)\rvert$ is Borel, so by Tonelli's theorem we may integrate the claim over $x$ first. For every $\delta \gt 0$
+$$
+\begin{aligned}
+\lVert k_t * f - f\rVert_p^p &\le M^{p-1}\int\omega(y)\,\lvert k_t(y)\rvert\,dy \\
+&\le M^p\sup_{\lvert y\rvert \le \delta}\omega(y) + M^{p-1}(2\lVert f\rVert_p)^p\int_{\lvert y\rvert \gt \delta}\lvert k_t(y)\rvert\,dy .
+\end{aligned}
+$$
+Given $\varepsilon \gt 0$, choose $\delta$ such that the first term is less than $\varepsilon$, and then the second is less than $\varepsilon$ for all small $t$.
+</Proof>
+
+Part (1) fails for $p = \infty$. When $f \in L^\infty$, the function $k_t * f$ is continuous by Young's inequality,
+and uniform limits of continuous functions are continuous. A function with a jump therefore cannot be the uniform limit of its convolutions $k_t * f$, and in the examples we shall see
+how large the distance remains.
+
+For $p \lt \infty$, part (1) also gives a pointwise statement along a subsequence. A sequence that converges in $L^p$ has a subsequence that converges almost everywhere (<Ref id="06Q9" />), so there are
+$t_1 \gt t_2 \gt \cdots$ in $T$ tending to $0$ with $k_{t_j} * f \to f$ almost everywhere.
+
+## Smooth functions with compact support
+
+To combine smoothing with approximation we need a smooth function with compact support and integral $1$. Polynomials, exponentials and trigonometric functions, and their sums and products, are of no use here. They are given on all of $\mathbb{R}$ by convergent power series,
+and such a function vanishes identically as soon as it vanishes on an interval. The way out is to join two different formulas at a point where all derivatives match.
+
+<Theorem id="07OE" name="Smooth bump functions" label="Lemma" lean="ContDiffBump">
+1. The function $h \colon \mathbb{R} \to \mathbb{R}$ with $h(s) = e^{-1/s}$ for $s \gt 0$ and $h(s) = 0$ for $s \le 0$ is smooth.
+2. There is a function $\varphi \in C_c^\infty(\mathbb{R}^n)$ with $\varphi \ge 0$, $\operatorname{supp}\varphi = \bar B(0, 1)$,
+   $\int\varphi = 1$, and $\varphi(x)$ depending only on $\lvert x\rvert$.
+</Theorem>
+
+<Proof>
+(1) On $(0, \infty)$ we claim that $h^{(m)}(s) = P_m(1/s)e^{-1/s}$ for a polynomial $P_m$. This holds for $m = 0$ with $P_0 = 1$, and differentiating,
+$$
+\frac{d}{ds}\bigl(P_m(1/s)e^{-1/s}\bigr) = \frac{1}{s^2}\bigl(P_m(1/s) - P_m'(1/s)\bigr)e^{-1/s} ,
+$$
+so $P_{m+1}(u) = u^2(P_m(u) - P_m'(u))$ works. Next, for every polynomial $P$,
+$$
+P(1/s)e^{-1/s} \to 0 \quad\text{as } s \to 0^+ . \tag{5}
+$$
+Indeed, put $u = 1/s \to \infty$. If $P$ has degree $d$, there is a constant $C$ with $\lvert P(u)\rvert \le Cu^d$ for $u \ge 1$, while $e^u \ge u^{d+1}/(d+1)!$ by the exponential series
+(<Ref id="01OP" />). So $\lvert P(u)\rvert e^{-u} \le C(d+1)!/u \to 0$.
+
+Now we show by induction on $m$ that $h$ is $m$ times differentiable on $\mathbb{R}$, with $h^{(m)}(s) = 0$ for $s \le 0$ and $h^{(m)}(s) = P_m(1/s)e^{-1/s}$ for $s \gt 0$. For $m = 0$ this is
+the definition. If it holds for $m$, then $h^{(m)}$ is differentiable at each $s \ne 0$ with the derivative claimed. At $s = 0$ the difference
+quotient $\bigl(h^{(m)}(s) - h^{(m)}(0)\bigr)/s$ is $0$ for $s \lt 0$ and is $\frac1sP_m(1/s)e^{-1/s}$ for $s \gt 0$. This has the form (5) with the polynomial $uP_m(u)$, so it tends to $0$. So
+$h^{(m+1)}(0)$ exists and is $0$. Each $h^{(m)}$ is differentiable, hence continuous, so $h$ is smooth.
+
+(2) Let $\psi(x) = h(1 - \lvert x\rvert^2)$. The map $x \mapsto 1 - \lvert x\rvert^2$ is a polynomial, so $\psi$ is smooth, by the lemma on composites (<Ref id="07O8" number />). It is positive exactly when
+$\lvert x\rvert \lt 1$, so its support is $\bar B(0, 1)$. Its integral $I$ is finite, since $\psi$ is continuous with compact support, and it is positive, since a nonnegative function with integral $0$ vanishes almost everywhere
+(<Ref id="06I8" />). Put $\varphi = \psi/I$.
+</Proof>
+
+From now on $\varphi$ denotes such a function, and $\varphi_t(x) = t^{-n}\varphi(x/t)$ as before. So $\varphi_t \ge 0$ is smooth with integral $1$ and
+$\operatorname{supp}\varphi_t = \bar B(0, t)$. By the lemma on rescaling (<Ref id="07OC" number />), $(\varphi_t)_{t \gt 0}$ is an approximate identity. If $f$ is any locally integrable function, then $\varphi_t * f$ is smooth, and
+it is called a *mollification* of $f$. Its value at $x$ is a weighted average of the values of $f$ on the ball $\bar B(x, t)$.
+
+<Diagram name="07J2-mollification" alt="Graph of a function f on the interval from minus 0.7 to 4.2, with two mollifications. The function f is 1 on [0, 1], then drops to 0.4 on (1, 2], then is 0 up to 2.5, then rises linearly to 0.9 at 3 and falls linearly to 0 at 3.5. A solid curve for t = 0.15 follows f closely, with steep smooth transitions at the jumps at 0, 1 and 2, and a slightly rounded tip at 3. A dashed curve for t = 0.6 is much flatter: its transitions spread over an interval of length 1.2 around each jump, and its peak near 3 is only about 0.54 high.">
+The mollification $\varphi_t * f$ of a function $f$ (thin line) for $t = 0.6$ (dashed) and $t = 0.15$ (thick). Each differs from $f$ only
+within distance $t$ of a jump or a corner. Where the whole window lies in one straight piece of the graph, $f$ is reproduced exactly, because $\varphi$ is even.
+</Diagram>
+
+### Cut-off functions
+
+For a set $K \subseteq \mathbb{R}^n$ and $r \gt 0$ let $K_r = \lbrace x : d(x, K) \le r\rbrace$, where $d(x, K) = \inf_{y \in K}\lvert x - y\rvert$ is the distance. If $K$ is compact and
+nonempty, then $K_r$ is closed, since $x \mapsto d(x, K)$ is continuous, and bounded, so it is compact by Heine-Borel (<Ref id="01P0" />). If moreover $K \subseteq U$ with $U$ open, then
+$K_r \subseteq U$ for some $r \gt 0$. For $U = \mathbb{R}^n$ any $r$ will do. Otherwise the continuous function $x \mapsto d(x, \mathbb{R}^n \setminus U)$ is positive on $K$ and has a positive minimum
+$m$ there (<Ref id="01P1" />). Take $r = m/2$. For $x \in K_r$ there is a point $y \in K$ with $\lvert x - y\rvert \lt m$. Since every point outside $U$ has distance at least $m$ from $y$, it follows that $x \in U$.
+
+<Theorem id="07OF" name="Smooth cut-off functions">
+Let $U \subseteq \mathbb{R}^n$ be open and $K \subseteq U$ compact. There is $\chi \in C_c^\infty(U)$ with $0 \le \chi \le 1$ and with $\chi = 1$ on an open set containing $K$.
+</Theorem>
+
+The distance function gives a continuous function of this kind at once: for small $\delta \gt 0$ the function $\max\bigl(0, 1 - d(x, K_\delta)/\delta\bigr)$ is $1$ on $K_\delta$ and $0$ outside $K_{2\delta}$. But it has corners. To get a
+smooth function we take the indicator of a set slightly larger than $K$ and mollify it.
+
+<Proof>
+If $K = \varnothing$, take $\chi = 0$. Otherwise choose $\delta \gt 0$ with $K_{3\delta} \subseteq U$, and put
+$$
+\chi = \varphi_\delta * \mathbf{1}_{K_{2\delta}} .
+$$
+The set $K_{2\delta}$ is compact, so its indicator is integrable, and $\chi$ is smooth by the smoothing theorem (<Ref id="07OA" number />). Since
+$\chi(x) = \int\varphi_\delta(y)\,\mathbf{1}_{K_{2\delta}}(x - y)\,dy$ with $\varphi_\delta \ge 0$ and $\int\varphi_\delta = 1$, we have $0 \le \chi \le 1$. If $d(x, K) \lt \delta$, then for every $y$ with
+$\lvert y\rvert \le \delta$ the point $x - y$ lies in $K_{2\delta}$, so $\chi(x) = \int\varphi_\delta = 1$. The set of these $x$ is open and contains $K$. If $\chi(x) \ne 0$, then
+$x - y \in K_{2\delta}$ for some $\lvert y\rvert \le \delta$, so $x \in K_{3\delta}$. So the support of $\chi$ is a closed subset of the compact set $K_{3\delta} \subseteq U$.
+</Proof>
+
+<Diagram name="07J2-cutoff" alt="A horizontal line with marked segments, and above it the graph of the cut-off function. The set K is a thick segment in the middle. Around it, on each side, are marked the ends of the neighbourhoods K_delta, K_2delta and K_3delta at equal distances delta, and further out the ends of the open set U. The dashed graph of the indicator of K_2delta jumps from 0 to 1 at the ends of K_2delta. The solid graph of chi is 0 outside K_3delta, rises smoothly between K_3delta and K_delta, and is 1 on K_delta.">
+The cut-off function $\chi$ (solid) is the mollification by $\varphi_\delta$ of the indicator of $K_{2\delta}$ (dashed). The two differ only within distance $\delta$ of the jumps, so $\chi$ is $1$ on
+$K_\delta$ and $0$ outside $K_{3\delta}$.
+</Diagram>
+
+A cut-off function lets us pass from a function on $U$ to one with compact support in $U$ without changing it near $K$. For $U = \mathbb{R}^n$ it is often convenient to scale one cut-off function. Let
+$\chi \in C_c^\infty(\mathbb{R}^n)$ be $1$ on $\bar B(0, 1)$, and put $\chi^{(R)}(x) = \chi(x/R)$. Then $\chi^{(R)} = 1$ on $\bar B(0, R)$, and
+$\partial^\alpha\chi^{(R)}(x) = R^{-\lvert\alpha\rvert}(\partial^\alpha\chi)(x/R)$, so the derivatives of order at least $1$ tend to $0$ uniformly as $R \to \infty$.
+
+Several cut-off functions can be arranged to add up to $1$. The continuous version of the next theorem is <Ref id="01QR" />.
+
+<Theorem id="07OG" name="Smooth partitions of unity">
+Let $K \subseteq \mathbb{R}^n$ be compact and let $U_1, \dots, U_m$ be open sets with $K \subseteq U_1 \cup \cdots \cup U_m$. There are functions $\chi_i \in C_c^\infty(U_i)$ with
+$0 \le \chi_i \le 1$ for $1 \le i \le m$, such that $\sum_i\chi_i \le 1$ everywhere and $\sum_i\chi_i = 1$ on an open set containing $K$.
+</Theorem>
+
+<Proof>
+**Step 1: compact pieces.** Each $x \in K$ lies in some $U_{i(x)}$, and there is $r_x \gt 0$ with $\bar B(x, r_x) \subseteq U_{i(x)}$. By compactness $K$ is covered by finitely
+many of the balls $B(x, r_x)$, say those for $x \in S$. Let $K_i$ be the union of the closed balls $\bar B(x, r_x)$ with $x \in S$ and $i(x) = i$. Then $K_i$ is a compact subset of $U_i$ and
+$K \subseteq K_1 \cup \cdots \cup K_m$.
+
+**Step 2: the functions.** By the previous theorem (<Ref id="07OF" number />) there are $\psi_i \in C_c^\infty(U_i)$ with $0 \le \psi_i \le 1$ and $\psi_i = 1$ on an open set $V_i \supseteq K_i$. Put
+$$
+\chi_1 = \psi_1, \qquad \chi_i = \psi_i(1 - \psi_1)(1 - \psi_2)\cdots(1 - \psi_{i-1}) \quad (2 \le i \le m) .
+$$
+These functions are smooth with values in $[0, 1]$, and $\operatorname{supp}\chi_i \subseteq \operatorname{supp}\psi_i$. By induction on $j$,
+$$
+\chi_1 + \cdots + \chi_j = 1 - (1 - \psi_1)\cdots(1 - \psi_j) ,
+$$
+because adding $\chi_{j+1} = \psi_{j+1}(1 - \psi_1)\cdots(1 - \psi_j)$ changes the right-hand side to $1 - (1 - \psi_1)\cdots(1 - \psi_j)(1 - \psi_{j+1})$. For $j = m$ the sum is at most $1$, and it equals $1$ wherever
+some $\psi_i$ equals $1$, in particular on the open set $V_1 \cup \cdots \cup V_m$, which contains $K$.
+</Proof>
+
+### Density
+
+<Theorem id="07OH" name="Density of smooth functions with compact support">
+Let $U \subseteq \mathbb{R}^n$ be open.
+
+1. For $1 \le p \lt \infty$ the space $C_c^\infty(U)$ is dense in $L^p(U)$.
+2. Let $0 \le k \lt \infty$ and $g \in C_c^k(U)$. For all small $t$ the function $\varphi_t * g$ lies in $C_c^\infty(U)$, and as $t \to 0$ we have
+   $\partial^\alpha(\varphi_t * g) \to \partial^\alpha g$ uniformly on $\mathbb{R}^n$ for every $\alpha$ with $\lvert\alpha\rvert \le k$.
+</Theorem>
+
+<Proof>
+We begin with (2). If $g = 0$ there is nothing to prove. Otherwise let $K = \operatorname{supp} g$ and choose $r \gt 0$ with $K_r \subseteq U$. The function $\varphi_t * g$ is smooth, and its support lies in
+$K + \bar B(0, t) \subseteq K_t$, by the proposition on supports (<Ref id="07O5" number />). So $\varphi_t * g \in C_c^\infty(U)$ for $t \le r$. For $\lvert\alpha\rvert \le k$ we have
+$\partial^\alpha(\varphi_t * g) = \varphi_t * \partial^\alpha g$ by formula (2) above. The function $\partial^\alpha g$ is continuous and vanishes outside some ball $\bar B(0, R)$, so it is bounded. It is also uniformly continuous: it is so on the compact ball $\bar B(0, R + 1)$
+(<Ref id="01P1" />), and if two points at distance less than $1$ are not both in this ball, then $\partial^\alpha g$ vanishes at both. So by the convergence theorem (<Ref id="07OD" number />, part 2), $\varphi_t * \partial^\alpha g \to \partial^\alpha g$ uniformly.
+
+(1) Let $f \in L^p(U)$ and $\varepsilon \gt 0$. There is $g \in C_c(U)$ with $\lVert f - g\rVert_p \lt \varepsilon$ (<Ref id="06QE" />). By part (2) of the present theorem with $k = 0$, the functions $\varphi_t * g$ lie in $C_c^\infty(U)$ for small $t$,
+and $\lVert\varphi_t * g - g\rVert_p \to 0$ by part (1) of the convergence theorem. So $\lVert f - \varphi_t * g\rVert_p \lt 2\varepsilon$ for small $t$.
+</Proof>
+
+A typical use is to extend an identity. If two bounded operators on $L^p(\mathbb{R}^n)$ with $p \lt \infty$ agree on $C_c^\infty(\mathbb{R}^n)$, then they are equal, because they are continuous and agree on a dense subspace.
+
+The last result says that a function is determined by its integrals against smooth functions with compact support. It is often called the fundamental lemma of the calculus of variations.
+
+<Theorem id="07OI" name="Fundamental lemma of the calculus of variations" label="Corollary">
+Let $U \subseteq \mathbb{R}^n$ be open and $f \in L^1_{\mathrm{loc}}(U)$. If $\int_U f\eta = 0$ for every $\eta \in C_c^\infty(U)$, then $f = 0$ almost everywhere on $U$.
+</Theorem>
+
+<Proof>
+Let $K \subseteq U$ be compact, and let $\chi \in C_c^\infty(U)$ be a cut-off function that is $1$ on $K$ (<Ref id="07OF" number />). The function $\chi f$, extended by $0$, lies in $L^1(\mathbb{R}^n)$, because $f$ is integrable over the compact set
+$\operatorname{supp}\chi$ and $\chi$ is bounded. For every $x \in \mathbb{R}^n$ and $t \gt 0$,
+$$
+(\varphi_t * (\chi f))(x) = \int_U f(y)\,\chi(y)\varphi_t(x - y)\,dy = 0 ,
+$$
+by hypothesis, since $y \mapsto \chi(y)\varphi_t(x - y)$ belongs to $C_c^\infty(U)$. But $\varphi_t * (\chi f) \to \chi f$ in $L^1(\mathbb{R}^n)$ as $t \to 0$, by <Ref id="07OD" number />, part 1. So $\chi f = 0$ almost everywhere, and $f = 0$ almost everywhere on $K$.
+
+Finally $U$ is the union of the compact sets $\lbrace x : \lvert x\rvert \le j,\ d(x, \mathbb{R}^n \setminus U) \ge 1/j\rbrace$ for $j \ge 1$ (for $U = \mathbb{R}^n$ drop the second condition), and a countable union of null sets is null.
+</Proof>
+
+## Examples
+
+**Repeated averaging of a box.** Let $b_1 = \mathbf{1}_{[0, 1]}$ on $\mathbb{R}$, and $b_{m+1} = b_1 * b_m$. For every $m$
+$$
+b_{m+1}(x) = \int_0^1 b_m(x - y)\,dy = \int_{x-1}^x b_m(u)\,du ,
+$$
+the average of $b_m$ over the window $[x - 1, x]$. For $m = 1$ this is the length of $[x - 1, x] \cap [0, 1]$, so
+$$
+b_2(x) = \begin{cases} x & \text{for } 0 \le x \le 1, \\ 2 - x & \text{for } 1 \le x \le 2, \\ 0 & \text{otherwise}.\end{cases}
+$$
+The two jumps have become three corners. One more integration gives
+$$
+b_3(x) = \begin{cases} \frac12x^2 & \text{for } 0 \le x \le 1, \\ \frac12(-2x^2 + 6x - 3) & \text{for } 1 \le x \le 2, \\ \frac12(3 - x)^2 & \text{for } 2 \le x \le 3, \\ 0 & \text{otherwise}.\end{cases}
+$$
+The middle piece is the sum $\int_{x-1}^1 u\,du + \int_1^x(2 - u)\,du = \frac12\bigl(1 - (x - 1)^2\bigr) + \frac12\bigl(1 - (2 - x)^2\bigr)$, multiplied out.
+
+The function $b_3$ is $C^1$: the slopes of the first two pieces at $x = 1$ are $1$ and $\frac12(-4 + 6) = 1$, and by symmetry the last two agree at $x = 2$.
+
+In general $b_m$ has integral $1$, because $\int b_1 * b_m = \int b_1\int b_m$, and support $[0, m]$. Indeed, if $b_m$ is positive on $(0, m)$ and $0$ outside $[0, m]$, then the integral of $b_m$
+over $[x - 1, x]$ is positive for $0 \lt x \lt m + 1$ and $0$ for all other $x$, so the claim about the support follows by induction. For $m \ge 2$ the function $b_m$ is of class $C^{m-2}$, as an exercise shows. Each convolution with $b_1$ adds one derivative and widens the support by $1$.
+
+<Diagram name="07J2-box-splines" alt="Graphs of the four functions b1, b2, b3, b4 over the interval from 0 to 4. b1 is the box of height 1 on [0, 1]. b2 is the triangle with vertices (0, 0), (1, 1), (2, 0). b3 is a rounded hill on [0, 3] with maximum 3/4 at 3/2. b4 is a lower and wider hill on [0, 4] with maximum 2/3 at 2.">
+The iterated convolutions $b_1, \dots, b_4$ of the box with itself. All have integral $1$; each is smoother and wider than the one before. The first two have maximum $1$, and after that the maximum goes down, to $\frac34$ and $\frac23$.
+</Diagram>
+
+**The Gaussian and the heat kernel.** Let $\gamma(x) = e^{-\pi\lvert x\rvert^2}$ on $\mathbb{R}^n$. Its integral is $1$ (<Ref id="06MC" />). So the functions
+$$
+\gamma_t(x) = t^{-n}e^{-\pi\lvert x\rvert^2/t^2} \qquad (t \gt 0)
+$$
+form an approximate identity. They do not have compact support, but they are positive and all their derivatives are bounded: $\partial^\alpha\gamma$ is a polynomial times $\gamma$, and $e^{-\pi\lvert x\rvert^2}$ decreases faster than every power of $\lvert x\rvert$ grows, as in (5). So for $f \in L^1(\mathbb{R}^n)$ the
+convolution $\gamma_t * f$ is smooth, by case (2) of the smoothing theorem (<Ref id="07OA" number />), and it tends to $f$ in $L^1$. This is the approximate identity we shall use to invert the Fourier transform.
+
+With another parameter it describes the flow of heat. The *heat kernel* is
+$$
+H_s(x) = (4\pi s)^{-n/2}e^{-\lvert x\rvert^2/4s} = \gamma_{\sqrt{4\pi s}}(x) \qquad (s \gt 0) .
+$$
+If $f$ is the temperature at time $0$ in an infinite homogeneous medium, then $H_s * f$ is the temperature at time $s$, in suitable units. A direct computation shows that $H_s$ satisfies the heat equation: with $\Delta = \partial_1^2 + \cdots + \partial_n^2$,
+$$
+\partial_sH_s(x) = \Bigl(\frac{\lvert x\rvert^2}{4s^2} - \frac{n}{2s}\Bigr)H_s(x) = \Delta H_s(x) ,
+$$
+since $\partial_jH_s = -\frac{x_j}{2s}H_s$ and $\partial_j^2H_s = \bigl(\frac{x_j^2}{4s^2} - \frac1{2s}\bigr)H_s$. In these terms the convergence theorem says that for a bounded continuous $f$ the temperature tends to its initial value at every point as $s \to 0$.
+And if $f$ is integrable, then the initial temperature may have jumps, but at every positive time the temperature is smooth.
+
+**Convolution can lose everything.** If $c$ is a constant function and $f \in L^1(\mathbb{R}^n)$, then $(c * f)(x) = c\int f$ for every $x$. So $c * f$ remembers only the integral of $f$, and it is $0$ for all $f$ with integral $0$. Convolution
+by a fixed function need not be injective.
+
+**Failure of uniform convergence.** Part (1) of the convergence theorem (<Ref id="07OD" number />) excludes $p = \infty$, and part (2) asks for uniform continuity. Two examples show that neither restriction can be dropped. First let $f = \mathbf{1}_{[0, \infty)}$ on $\mathbb{R}$, an element of $L^\infty(\mathbb{R})$. For the even function $\varphi$ in dimension one,
+$$
+(\varphi_t * f)(x) = \int_{-\infty}^x\varphi_t(y)\,dy ,
+$$
+which is $0$ for $x \le -t$, equals $\frac12$ at $x = 0$, and is $1$ for $x \ge t$. For $x \gt 0$ near $0$ the function $f$ is $1$ while $\varphi_t * f$ is near $\frac12$. So $\lVert\varphi_t * f - f\rVert_\infty \ge \frac12$ for every $t$, and there is no
+uniform convergence. At every $x \ne 0$ the values do converge, in agreement with part (3) of the theorem.
+
+Continuity of $f$ does not help if it is not uniform. Let $f(x) = \sin(\pi x^2)$. As $\lvert x\rvert \to \infty$ the function oscillates faster and faster, and an average over a window of fixed length $t$ flattens these oscillations out. We claim that for a fixed $t$ we have
+$(\varphi_t * f)(x) \to 0$ as $x \to \infty$. Since $\sin(\pi u^2) = -\frac{1}{2\pi u}\frac{d}{du}\cos(\pi u^2)$ and $\varphi_t(x - u)$ vanishes at $u = x \pm t$, integration by parts gives, for $x \gt t$,
+$$
+\begin{aligned}
+(\varphi_t * f)(x) &= \int_{x-t}^{x+t}\varphi_t(x - u)\sin(\pi u^2)\,du \\
+&= \int_{x-t}^{x+t}\cos(\pi u^2)\,\frac{d}{du}\Bigl(\frac{\varphi_t(x - u)}{2\pi u}\Bigr)du ,
+\end{aligned}
+$$
+and the derivative in the last integral is at most $\frac{C_t}{x - t} + \frac{C_t}{(x - t)^2}$ in absolute value, where $C_t$ is a common bound for $\lvert\varphi_t\rvert$ and $\lvert\varphi_t'\rvert$. The interval of integration has the fixed length $2t$, so the integral tends to $0$ as $x \to \infty$, as claimed. But $f$ takes the value $1$ at $x = \sqrt{2m + \frac12}$ for every integer $m \ge 0$. So
+$\sup\lvert\varphi_t * f - f\rvert \ge 1$ for every $t$.
+
+## Exercises
+
+<Exercise id="07OJ" difficulty="1">
+Let $0 \lt a \le b$. Compute $\mathbf{1}_{[0, a]} * \mathbf{1}_{[0, b]}$ on $\mathbb{R}$. Check that its integral is $ab$, and that its maximum agrees with the bound in Young's inequality, part (2), for the exponents $p = 1$ and $q = \infty$.
+
+<Solution>
+
+The value at $x$ is $\int\mathbf{1}_{[0, a]}(x - y)\mathbf{1}_{[0, b]}(y)\,dy$, the length of $[x - a, x] \cap [0, b]$. So it is
+$$
+\begin{cases} x & \text{for } 0 \le x \le a, \\ a & \text{for } a \le x \le b, \\ a + b - x & \text{for } b \le x \le a + b, \\ 0 & \text{otherwise}.\end{cases}
+$$
+The graph is a trapezium of height $a$ whose parallel sides have lengths $a + b$ and $b - a$. Its area is $\frac12a\bigl((a + b) + (b - a)\bigr) = ab$. The maximum is $a = \lVert\mathbf{1}_{[0, a]}\rVert_1\lVert\mathbf{1}_{[0, b]}\rVert_\infty$, so for
+these functions the bound is attained.
+
+</Solution>
+</Exercise>
+
+<Exercise id="07OK" difficulty="1">
+For $a \in \mathbb{R}^n$ write $(\tau_af)(x) = f(x - a)$. Let $f \in L^1(\mathbb{R}^n)$ and $g \in L^p(\mathbb{R}^n)$. Show that $\tau_a(f * g) = (\tau_af) * g = f * (\tau_ag)$. Deduce that if $g \in L^\infty(\mathbb{R})$ has period $1$, then so does
+$f * g$, and that it is
+$$
+(f * g)(x) = \int_0^1F(x - y)g(y)\,dy, \qquad F(u) = \sum_{m \in \mathbb{Z}}f(u + m) .
+$$
+
+<Solution>
+
+At every point $x$ we have $((\tau_af) * g)(x) = \int f(x - a - y)g(y)\,dy = (f * g)(x - a)$, and one side is defined exactly when the other is. By commutativity
+$f * (\tau_ag) = (\tau_ag) * f = \tau_a(g * f) = \tau_a(f * g)$.
+
+If $\tau_1g = g$, then $\tau_1(f * g) = f * (\tau_1g) = f * g$, which is the periodicity. For the formula, cut $\mathbb{R}$ into the intervals $[m, m + 1)$:
+$$
+\begin{aligned}
+(f * g)(x) &= \sum_{m \in \mathbb{Z}}\int_0^1f(x - y - m)g(y + m)\,dy \\
+&= \sum_{m \in \mathbb{Z}}\int_0^1f(x - y - m)g(y)\,dy .
+\end{aligned}
+$$
+Now $\sum_m\int_0^1\lvert f(x - y - m)\rvert\,dy = \lVert f\rVert_1 \lt \infty$. So for almost every $y \in [0, 1]$ the series $\sum_mf(x - y - m) = F(x - y)$ converges absolutely (<Ref id="06K2" />). And since
+$\sum_m\int_0^1\lvert f(x - y - m)g(y)\rvert\,dy \le \lVert f\rVert_1\lVert g\rVert_\infty$, the same result allows us to exchange the sum and the integral, which gives the formula. We shall
+meet the sum $F$ again in <Ref id="07J6" />.
+
+</Solution>
+</Exercise>
+
+<Exercise id="07OL" difficulty="2">
+Show that $L^1(\mathbb{R}^n)$ has no identity element for convolution: there is no $e \in L^1(\mathbb{R}^n)$ with $e * f = f$ for all $f \in L^1(\mathbb{R}^n)$.
+
+<Hint>
+
+Choose $f$ bounded, so that $e * f$ is continuous.
+
+</Hint>
+
+<Solution>
+
+Suppose that $e$ exists and let $f = \mathbf{1}_Q$ with $Q = [0, 1]^n$. Then $f \in L^1 \cap L^\infty$, so $e * f$ is a continuous function by Young's inequality, part (2). It would be equal to $\mathbf{1}_Q$ almost everywhere. Every ball around the origin meets both the
+interior of $Q$ and the complement of $Q$ in nonempty open sets, that is, in sets of positive measure. So every ball around the origin contains points where the continuous function $e * f$ is $1$ and points where it is $0$. This contradicts
+its continuity at the origin.
+
+</Solution>
+</Exercise>
+
+<Exercise id="07OM" difficulty="2">
+Let $1 \lt p, q \lt \infty$ with $\frac1p + \frac1q = 1$, and let $f \in L^p(\mathbb{R}^n)$ and $g \in L^q(\mathbb{R}^n)$. Show that $(f * g)(x) \to 0$ as $\lvert x\rvert \to \infty$. Show by an example that this can fail for $p = 1$ and $q = \infty$.
+
+<Hint>
+
+First take $f$ and $g$ in $C_c(\mathbb{R}^n)$.
+
+</Hint>
+
+<Solution>
+
+Choose $f_j, g_j \in C_c(\mathbb{R}^n)$ with $f_j \to f$ in $L^p$ and $g_j \to g$ in $L^q$ (<Ref id="06QE" />). By bilinearity and Young's inequality, part (2),
+$$
+\sup_x\lvert(f * g)(x) - (f_j * g_j)(x)\rvert \le \lVert f - f_j\rVert_p\lVert g\rVert_q + \lVert f_j\rVert_p\lVert g - g_j\rVert_q \to 0 ,
+$$
+since the norms $\lVert f_j\rVert_p$ are bounded. Given $\varepsilon \gt 0$, choose $j$ for which the left-hand side is less than $\varepsilon$. The function $f_j * g_j$ has compact support, by the proposition on supports. So
+$\lvert(f * g)(x)\rvert \lt \varepsilon$ outside a compact set.
+
+For $p = 1$ and $q = \infty$ take any $f \in L^1$ with $\int f = 1$ and $g = 1$. Then $f * g$ is the constant $1$. The proof breaks down because $C_c(\mathbb{R}^n)$ is not dense in $L^\infty(\mathbb{R}^n)$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="07ON" difficulty="2">
+Let $f \in L^\infty(\mathbb{R}^n)$. Show that $\lVert\varphi_t * f - f\rVert_\infty \to 0$ as $t \to 0$ if and only if $f$ agrees almost everywhere with a bounded uniformly continuous function.
+
+<Solution>
+
+If $f$ agrees almost everywhere with a bounded uniformly continuous $f_0$, then $\varphi_t * f = \varphi_t * f_0$ converges uniformly to $f_0$, by part (2) of the convergence theorem (<Ref id="07OD" number />).
+
+Conversely, each $u_j = \varphi_{1/j} * f$ is bounded and uniformly continuous, by Young's inequality, part (2), with $p = 1$ and $q = \infty$. If $\lVert u_j - f\rVert_\infty \to 0$, then $(u_j)$ is a Cauchy sequence for $\lVert\cdot\rVert_\infty$. For a
+continuous function $u$ the essential supremum is the supremum, because $\lbrace\lvert u\rvert \gt M\rbrace$ is open and a nonempty open set has positive measure. So $(u_j)$ is uniformly Cauchy, and it converges uniformly to a
+bounded continuous function $f_0$ (<Ref id="01OG" />). A uniform limit of uniformly continuous functions is uniformly continuous: given $\varepsilon \gt 0$, choose $j$ with $\sup\lvert u_j - f_0\rvert \lt \varepsilon$ and $\delta$
+with $\lvert u_j(x) - u_j(x')\rvert \lt \varepsilon$ for $\lvert x - x'\rvert \lt \delta$, and then $\lvert f_0(x) - f_0(x')\rvert \lt 3\varepsilon$ for such $x$ and $x'$. Finally
+$\lVert f - f_0\rVert_\infty \le \lVert f - u_j\rVert_\infty + \lVert u_j - f_0\rVert_\infty \to 0$, so $f = f_0$ almost everywhere.
+
+</Solution>
+</Exercise>
+
+<Exercise id="07OO" difficulty="2">
+Let $b_m$ be the iterated convolutions of $b_1 = \mathbf{1}_{[0, 1]}$ from the first example above, and write $x_+ = \max(x, 0)$.
+
+1. Show that for $m \ge 2$ the function $b_{m+1}$ is differentiable with $b_{m+1}'(x) = b_m(x) - b_m(x - 1)$, and that $b_m \in C^{m-2}(\mathbb{R})$.
+2. Show that for $m \ge 2$
+   $$
+   b_m(x) = \frac{1}{(m-1)!}\sum_{j=0}^m(-1)^j\binom mj(x - j)_+^{m-1} .
+   $$
+3. Compute $b_4(2)$.
+
+<Solution>
+
+(1) By the formula of the examples $b_{m+1}(x) = \int_{x-1}^xb_m(u)\,du$. For $m \ge 2$ the function $b_m$ is continuous ($b_2$ by its formula, and later ones because they are convolutions of an integrable function with a bounded one), so the fundamental theorem of calculus gives
+$b_{m+1}'(x) = b_m(x) - b_m(x - 1)$. Now $b_2 \in C^0$, and if $b_m \in C^{m-2}$, then $b_{m+1}' \in C^{m-2}$, so $b_{m+1} \in C^{m-1}$.
+
+(2) For $m = 2$ the formula reads $x_+ - 2(x - 1)_+ + (x - 2)_+$. This is $0$ for $x \le 0$, then $x$ on $[0, 1]$, then $x - 2(x - 1) = 2 - x$ on $[1, 2]$, then $2 - x + (x - 2) = 0$. So it is $b_2$. Suppose that the formula holds for some $m \ge 2$, and let
+$c(x)$ be the right-hand side for $m + 1$. The function $x \mapsto x_+^m$ has derivative $mx_+^{m-1}$, for $m \ge 2$. With $\binom{m+1}j = \binom mj + \binom m{j-1}$,
+$$
+\begin{aligned}
+c'(x) &= \frac{1}{(m-1)!}\sum_{j=0}^{m+1}(-1)^j\Bigl(\binom mj + \binom m{j-1}\Bigr)(x - j)_+^{m-1} \\
+&= b_m(x) - b_m(x - 1) ,
+\end{aligned}
+$$
+because replacing $j$ by $j + 1$ in the terms with $\binom m{j-1}$ gives $-\sum_j(-1)^j\binom mj(x - 1 - j)_+^{m-1}$. So $c' = b_{m+1}'$. Both $c$ and $b_{m+1}$ vanish for $x \le 0$, so they are equal.
+
+(3) $b_4(2) = \frac16\bigl(2^3 - 4 \cdot 1^3\bigr) = \frac46 = \frac23$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="07OP" difficulty="2">
+Show that the heat kernel satisfies $H_s * H_{s'} = H_{s + s'}$ for $s, s' \gt 0$. What does this mean for the temperature $H_s * f$, with $f \in L^p(\mathbb{R}^n)$?
+
+<Hint>
+
+Reduce to $n = 1$ and complete the square in the exponent.
+
+</Hint>
+
+<Solution>
+
+In $n$ variables $H_s(x) = \prod_iH_s^{(1)}(x_i)$, where $H^{(1)}_s$ is the kernel on $\mathbb{R}$, and by Tonelli's theorem the integral defining $(H_s * H_{s'})(x)$ is the product of the integrals in the separate variables. So let $n = 1$. With $a = \frac1{4s}$ and $b = \frac1{4s'}$,
+$$
+a(x - y)^2 + by^2 = (a + b)\Bigl(y - \frac{ax}{a + b}\Bigr)^2 + \frac{ab}{a + b}x^2 ,
+$$
+as one sees by expanding: the coefficients of $x^2$ on the right are $\frac{a^2}{a+b} + \frac{ab}{a+b} = a$. Here $\frac{ab}{a + b} = \frac{1}{4(s + s')}$. From $\int e^{-\pi u^2}\,du = 1$ we get, by translating and rescaling, $\int e^{-(a+b)(y - c)^2}\,dy = \sqrt{\pi/(a + b)}$ for every $c \in \mathbb{R}$. So
+$$
+(H_s * H_{s'})(x) = \frac{1}{4\pi\sqrt{ss'}}\sqrt{\frac{\pi}{a + b}}\;e^{-x^2/4(s + s')} .
+$$
+Since $a + b = \frac{s + s'}{4ss'}$, the constant is $\frac{1}{4\pi\sqrt{ss'}} \cdot \frac{2\sqrt{\pi ss'}}{\sqrt{s + s'}} = \frac{1}{\sqrt{4\pi(s + s')}}$, as claimed.
+
+By associativity $H_s * (H_{s'} * f) = H_{s + s'} * f$ almost everywhere. The equality holds at every point, because both sides are continuous: $H_s$ and $H_{s + s'}$ lie in $L^q$ for the exponent $q$ conjugate to $p$, and part (2) of
+Young's inequality applies. Letting heat flow for a time $s'$ and then for a time $s$ is the same as letting it flow for the time $s + s'$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="07OQ" difficulty="3">
+Let $f \in L^1_{\mathrm{loc}}(\mathbb{R})$ with $\int f\eta' = 0$ for every $\eta \in C_c^\infty(\mathbb{R})$. Show that $f$ is almost everywhere equal to a constant. (If $f$ is $C^1$, integration by parts turns the hypothesis into $\int f'\eta = 0$, and then $f' = 0$. Here
+no differentiability is assumed.)
+
+<Hint>
+
+Show that every mollification $\varphi_t * f$ is constant.
+
+</Hint>
+
+<Hint>
+
+On a bounded interval $(-R, R)$, the function $\varphi_t * f$ with $t \lt 1$ depends only on the values of $f$ on $(-R - 1, R + 1)$.
+
+</Hint>
+
+<Solution>
+
+By the smoothing theorem $u_t = \varphi_t * f$ is smooth and
+$$
+u_t'(x) = \int\varphi_t'(x - y)f(y)\,dy .
+$$
+For fixed $x$ let $\eta(y) = -\varphi_t(x - y)$, a function in $C_c^\infty(\mathbb{R})$ with $\eta'(y) = \varphi_t'(x - y)$. So $u_t'(x) = \int f\eta' = 0$ for every $x$, and $u_t$ is a constant $c_t$.
+
+Let $R \gt 0$ and $f_R = f\,\mathbf{1}_{(-R-1, R+1)}$, which lies in $L^1(\mathbb{R})$. For $\lvert x\rvert \lt R$ and $t \lt 1$ the integral defining $u_t(x)$ involves only $y$ with $\lvert y - x\rvert \le t \lt 1$, so $u_t(x) = (\varphi_t * f_R)(x)$. By the convergence
+theorem $\varphi_t * f_R \to f_R$ in $L^1(\mathbb{R})$, and therefore
+$$
+\int_{-R}^R\lvert c_t - f(x)\rvert\,dx \to 0 \quad\text{as } t \to 0 .
+$$
+In particular $2R\lvert c_t - c_{t'}\rvert \le \int_{-R}^R\lvert c_t - f\rvert + \int_{-R}^R\lvert f - c_{t'}\rvert$ is small when $t$ and $t'$ are small. So $c_t$ converges to some $c \in \mathbb{C}$ as $t \to 0$, and $\int_{-R}^R\lvert c - f\rvert = 0$. Hence $f = c$ almost everywhere on
+$(-R, R)$. The number $c$ does not depend on $R$, and $R$ was arbitrary.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+Convolution looks complicated next to the pointwise product of functions. In <Ref id="07J3" /> we shall see that the Fourier transform turns the one into the other: the transform of $f * g$ is the product of the transforms (<Ref id="07Q2" number />). The same page recovers a function from its transform by means of the Gaussian
+approximate identity $\gamma_t$, and the density of $C_c^\infty$ is used throughout the theory, for instance for the space of Schwartz functions in <Ref id="07J4" />.
+
+Only the group structure of $\mathbb{R}^n$ and the invariance of Lebesgue measure entered the definition of $f * g$. On a compact group with its Haar measure there is an analogous convolution, and the operators $g \mapsto f * g$ are the main tool of
+<Ref id="07JC" /> and <Ref id="0DID" />. Much later in the book, functions on groups of matrices over the $p$-adic numbers with convolution as their product will give Hecke algebras.

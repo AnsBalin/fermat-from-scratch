@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The fundamental domain of SL₂(ℤ)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+  :root {
+    --ink: #1d1c1a; --paper: #fbfaf7; --muted: #6b6b6b; --rule: #d9d5cc; --panel: #f3f1ec;
+    --blue: #0072B2; --verm: #D55E00; --green: #009E73; --purple: #CC79A7;
+    --tileA: #f6f4ef; --tileB: #e4e9ef; --gamma: #f2c29a;
+    --serif: "STIX Two Text", "STIXGeneral", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ink: #e8e6e1; --paper: #16171a; --muted: #9a9a9a; --rule: #3a3b40; --panel: #1f2024;
+      --blue: #56B4E9; --verm: #F0A04B; --green: #3CC79A; --purple: #E3A3C9;
+      --tileA: #1c1d21; --tileB: #23303d; --gamma: #6b4a2a;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ink: #e8e6e1; --paper: #16171a; --muted: #9a9a9a; --rule: #3a3b40; --panel: #1f2024;
+    --blue: #56B4E9; --verm: #F0A04B; --green: #3CC79A; --purple: #E3A3C9;
+    --tileA: #1c1d21; --tileB: #23303d; --gamma: #6b4a2a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--serif); font-size: 1.125rem; line-height: 1.6; }
+  main { max-width: 74rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+  h1 { font-weight: 600; font-size: 2rem; margin: 0 0 .25rem; }
+  .lede { max-width: 68ch; color: var(--muted); margin: 0 0 1rem; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 1.5rem; align-items: start; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+  .figure { border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+  svg { display: block; width: 100%; height: auto; touch-action: none; }
+  aside.panel { background: var(--panel); border-radius: 6px; padding: 1rem 1.1rem; font-size: 1rem; }
+  .controls { font-family: var(--sans); font-size: .9rem; display: grid; gap: .6rem; margin-bottom: 1rem; }
+  button, select, input { font: inherit; font-family: var(--sans); font-size: .9rem; color: var(--ink);
+    background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: .3rem .5rem; }
+  button { cursor: pointer; }
+  button[aria-pressed="true"] { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
+  input[type=number] { width: 4.2rem; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .matrix { display: inline-grid; grid-template-columns: auto auto; gap: 0 .9rem; padding: .1rem .5rem;
+    border-left: 1.5px solid var(--ink); border-right: 1.5px solid var(--ink); border-radius: 4px; font-variant-numeric: tabular-nums; }
+  .readout { font-family: var(--sans); font-size: .9rem; }
+  .readout dt { color: var(--muted); } .readout dd { margin: 0 0 .5rem; }
+  .row { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; }
+  .warn { color: var(--verm); font-weight: 600; } .ok { color: var(--green); }
+  details { margin-top: 1rem; max-width: 68ch; } summary { cursor: pointer; font-weight: 600; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .tile { stroke: var(--rule); stroke-width: .6; vector-effect: non-scaling-stroke; }
+  .tA { fill: var(--tileA); } .tB { fill: var(--tileB); }
+  .g0 { fill: var(--gamma); fill-opacity: .9; stroke: var(--verm); stroke-width: 1.2; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tiling the upper half-plane</h1>
+  <p class="lede">The group SL₂(ℤ) acts on the upper half-plane by <i>z</i> ↦ (<i>az</i> + <i>b</i>)/(<i>cz</i> + <i>d</i>).
+    Every point can be moved into the shaded region <i>F</i>, and the images of <i>F</i> tile the plane.
+    Hover or click a tile to see which group element produced it; use the keyboard by focusing the picture.</p>
+  <div class="layout">
+    <div>
+      <div class="figure">
+        <svg id="hp" viewBox="0 0 880 420" tabindex="0" role="application" aria-roledescription="tiling"
+             aria-labelledby="hp-title" aria-describedby="hp-help">
+          <title id="hp-title">Images of the standard fundamental domain under SL2(Z)</title>
+        </svg>
+      </div>
+      <p id="hp-help" class="sr-only">Arrow keys move a cursor; left and right move sideways, up and down change
+        the height. Enter pins the tile under the cursor. The readout panel names the group element.</p>
+      <details>
+        <summary>What you are seeing (text description)</summary>
+        <p>The region <i>F</i> is bounded by the vertical lines Re <i>z</i> = ±1/2 and lies above the unit circle.
+          Its corners are ρ = e<sup>2πi/3</sup>, ρ + 1 and the cusp at infinity. Each other tile is
+          γ<i>F</i> for exactly one γ in PSL₂(ℤ) = SL₂(ℤ)/{±1}; tiles are curvilinear triangles bounded by
+          vertical lines and semicircles centred on the real axis, with one corner at a rational cusp. They get
+          smaller near the real line and accumulate at every rational number. The two shades alternate, so
+          neighbouring tiles always differ, because crossing a side corresponds to multiplying by S or T.
+          With Γ₀(<i>N</i>) switched on, the highlighted union of [SL₂(ℤ) : Γ₀(<i>N</i>)] tiles, one per
+          coset, is a fundamental domain for Γ₀(<i>N</i>).</p>
+      </details>
+    </div>
+    <aside class="panel" aria-label="Controls and readout">
+      <div class="controls">
+        <div class="row">
+          <button id="g0" aria-pressed="false">Show Γ₀(<i>N</i>)</button>
+          <label class="row">N <select id="N" aria-label="level N">
+            <option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option>
+            <option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option>
+            <option>13</option></select></label>
+        </div>
+        <fieldset style="border:1px solid var(--rule);border-radius:4px;padding:.5rem">
+          <legend>Show the tile γ<i>F</i> for γ =</legend>
+          <div class="row"><input id="ma" type="number" value="1" aria-label="a"><input id="mb" type="number" value="0" aria-label="b"></div>
+          <div class="row" style="margin-top:.3rem"><input id="mc" type="number" value="1" aria-label="c"><input id="md" type="number" value="1" aria-label="d">
+            <button id="show">Show</button></div>
+        </fieldset>
+        <button id="theme">Light / dark</button>
+      </div>
+      <dl class="readout" id="readout"></dl>
+      <p id="live" class="sr-only" aria-live="polite"></p>
+    </aside>
+  </div>
+</main>
+
+<script type="module">
+// ==== MATH START ====
+// Matrices are arrays [a, b, c, d] meaning [[a, b], [c, d]]. Points are {re, im}; INF is the cusp at infinity.
+const INF = "inf";
+const I2 = [1, 0, 0, 1], S = [0, -1, 1, 0], T = [1, 1, 0, 1], Tinv = [1, -1, 0, 1];
+function mul(M, N) {
+  return [M[0] * N[0] + M[1] * N[2], M[0] * N[1] + M[1] * N[3], M[2] * N[0] + M[3] * N[2], M[2] * N[1] + M[3] * N[3]];
+}
+function det(M) { return M[0] * M[3] - M[1] * M[2]; }
+// Representative of +-M in PSL2(Z): c > 0, or c = 0 and d > 0.
+function normalise(M) { return (M[2] < 0 || (M[2] === 0 && M[3] < 0)) ? M.map(v => -v) : M.slice(); }
+function key(M) { return normalise(M).join(","); }
+function mobius(M, z) {
+  const [a, b, c, d] = M;
+  if (z === INF) return c === 0 ? INF : { re: a / c, im: 0 };
+  const nr = a * z.re + b, ni = a * z.im, dr = c * z.re + d, di = c * z.im;
+  const den = dr * dr + di * di;
+  if (den === 0) return INF;
+  return { re: (nr * dr + ni * di) / den, im: (ni * dr - nr * di) / den };
+}
+// Move z into F: returns {w, g, word} with z = g(w), w in F, g a product of the letters in word.
+function reduceToF(z, maxSteps = 1000) {
+  let w = { re: z.re, im: z.im }, g = I2.slice();
+  const word = [];
+  for (let k = 0; k < maxSteps; k++) {
+    const n = Math.round(w.re);
+    if (n !== 0) { w = { re: w.re - n, im: w.im }; g = mul(g, [1, n, 0, 1]); word.push(n === 1 ? "T" : `T^${n}`); }
+    const r2 = w.re * w.re + w.im * w.im;
+    if (r2 < 1 - 1e-12) {
+      w = { re: -w.re / r2, im: w.im / r2 };          // w_new = S(w_old) = -1/w_old
+      g = mul(g, S); word.push("S");                   // S^{-1} = -S = S in PSL2(Z)
+    } else break;
+  }
+  return { w, g: normalise(g), word };
+}
+// Points along the hyperbolic geodesic from z1 to z2 (either may be INF; ytop clips vertical rays).
+function geodesic(z1, z2, n, ytop) {
+  if (z1 === INF && z2 === INF) return [];
+  if (z1 === INF) return geodesic(z2, z1, n, ytop).reverse();
+  if (z2 === INF) return [{ re: z1.re, im: z1.im }, { re: z1.re, im: ytop }];
+  if (Math.abs(z1.re - z2.re) < 1e-12) return [{ ...z1 }, { ...z2 }];
+  const x0 = (z1.re * z1.re + z1.im * z1.im - z2.re * z2.re - z2.im * z2.im) / (2 * (z1.re - z2.re));
+  const r = Math.hypot(z1.re - x0, z1.im);
+  const t1 = Math.atan2(z1.im, z1.re - x0), t2 = Math.atan2(z2.im, z2.re - x0);
+  const pts = [];
+  for (let k = 0; k <= n; k++) { const t = t1 + (t2 - t1) * k / n; pts.push({ re: x0 + r * Math.cos(t), im: r * Math.sin(t) }); }
+  return pts;
+}
+const RHO = { re: -0.5, im: Math.sqrt(3) / 2 }, RHO1 = { re: 0.5, im: Math.sqrt(3) / 2 };
+// The tile g(F) as a polygon (array of points), clipped at height ytop.
+function tilePolygon(g, ytop, n = 24) {
+  const A = mobius(g, INF), B = mobius(g, RHO), C = mobius(g, RHO1);
+  return [...geodesic(A, B, n, ytop), ...geodesic(B, C, n, ytop), ...geodesic(C, A, n, ytop)];
+}
+function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; }
+function primeFactors(n) { const ps = []; for (let q = 2; q * q <= n; q++) if (n % q === 0) { ps.push(q); while (n % q === 0) n /= q; } if (n > 1) ps.push(n); return ps; }
+// [SL2(Z) : Gamma_0(N)] = N * prod_{l | N} (1 + 1/l)
+function indexGamma0(N) { let r = N; for (const l of primeFactors(N)) r = r / l * (l + 1); return r; }
+// Right coset Gamma_0(N) g is determined by the bottom row (c : d) in P^1(Z/N).
+function cosetKey(g, N) {
+  const m = v => ((v % N) + N) % N, c = m(g[2]), d = m(g[3]);
+  let best = null;
+  for (let u = 1; u < N || u === 1; u++) {
+    if (gcd(u, N) !== 1) continue;
+    const s = `${m(u * c)}:${m(u * d)}`;
+    if (best === null || s < best) best = s;
+    if (N === 1) break;
+  }
+  return best;
+}
+// Coset representatives whose tiles form a connected union: grow from the identity tile across
+// sides (right multiplication by S, T, T^-1), preferring large tiles, adding a tile when its coset is new.
+function gamma0Domain(N) {
+  const want = indexGamma0(N), seen = new Set(), reps = [], tried = new Set();
+  const height = g => { const z = mobius(g, { re: 0, im: 2 }); return z === INF ? Infinity : z.im; };
+  let frontier = [I2.slice()];
+  while (frontier.length && reps.length < want) {
+    frontier.sort((x, y) => height(y) - height(x));
+    const g = frontier.shift(), k = key(g);
+    if (tried.has(k)) continue;
+    tried.add(k);
+    const ck = cosetKey(g, N);
+    if (seen.has(ck)) continue;
+    seen.add(ck); reps.push(normalise(g));
+    for (const s of [S, T, Tinv]) frontier.push(mul(g, s));
+  }
+  return reps;
+}
+// ==== MATH END ====
+
+// ---------- UI ----------
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const W = 880, H = 420, X0 = -2.2, X1 = 2.2, SC = W / (X1 - X0), YTOP = H / SC + 0.2;
+const sx = x => (x - X0) * SC, sy = y => H - 16 - y * SC;
+const ix = px => X0 + px / SC, iy = py => (H - 16 - py) / SC;
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (parent) parent.appendChild(e); return e; };
+const polyD = pts => pts.map((p, i) => (i ? "L" : "M") + sx(p.re).toFixed(1) + " " + sy(Math.min(p.im, YTOP)).toFixed(1)).join("") + "Z";
+const svg = $("hp");
+const state = { gamma: false, N: 5, pinned: null, hover: null, cursor: { re: 0.15, im: 1.3 } };
+
+function enumerateTiles(maxTiles = 5000, minPx = 1.2) {
+  const out = [], seen = new Set([key(I2)]), queue = [[I2.slice(), 0]];
+  while (queue.length && out.length < maxTiles) {
+    const [g, depth] = queue.shift();
+    const poly = tilePolygon(g, YTOP, 18);
+    const xs = poly.map(p => p.re), ys = poly.map(p => p.im);
+    const minx = Math.min(...xs), maxx = Math.max(...xs), maxy = Math.max(...ys);
+    const visible = maxx > X0 - 1 && minx < X1 + 1;
+    const size = Math.min(maxx - minx, maxy) * SC;
+    if (!visible || size < minPx) continue;
+    out.push({ g, depth, poly });
+    for (const s of [S, T, Tinv]) {
+      const h = mul(g, s), k = key(h);
+      if (!seen.has(k)) { seen.add(k); queue.push([h, depth + 1]); }
+    }
+  }
+  return out;
+}
+const tiles = enumerateTiles();
+const tileLayer = el("g", { "aria-hidden": "true" }, svg);
+for (const t of tiles) el("path", { d: polyD(t.poly), class: `tile ${t.depth % 2 ? "tB" : "tA"}` }, tileLayer);
+const gammaLayer = el("g", { "aria-hidden": "true" }, svg);
+const axis = el("g", { "aria-hidden": "true" }, svg);
+el("line", { x1: 0, x2: W, y1: sy(0), y2: sy(0), stroke: "var(--ink)", "stroke-width": 1.2 }, axis);
+for (let x = -2; x <= 2; x++) { const t = el("text", { x: sx(x), y: H - 2, "text-anchor": "middle", "font-size": 13, fill: "var(--muted)", "font-family": "var(--sans)" }, axis); t.textContent = x; }
+el("path", { d: polyD(tilePolygon(I2, YTOP)), fill: "none", stroke: "var(--blue)", "stroke-width": 2.5 }, axis);
+const lblF = el("text", { x: sx(0), y: sy(1.45), "text-anchor": "middle", "font-style": "italic", "font-size": 24, fill: "var(--blue)" }, axis); lblF.textContent = "F";
+const hiLayer = el("g", { "aria-hidden": "true" }, svg);
+
+function matrixHTML(g) { return `<span class="matrix"><span>${g[0]}</span><span>${g[1]}</span><span>${g[2]}</span><span>${g[3]}</span></span>`; }
+function describe(g, word, src) {
+  const inG0 = state.gamma && ((g[2] % state.N) + state.N) % state.N === 0;
+  return `<dt>${src}</dt><dd>γ = ${matrixHTML(g)}</dd>
+    <dt>As a word in S, T (up to sign)</dt><dd>${word.length ? word.join(" · ") : "identity"}</dd>
+    <dt>γ(∞), γ(ρ), γ(ρ + 1)</dt><dd>${[INF, RHO, RHO1].map(z => { const w = mobius(g, z); return w === INF ? "∞" : `${w.re.toFixed(3)}${w.im > 1e-12 ? ` + ${w.im.toFixed(3)}i` : ""}`; }).join(", ")}</dd>
+    ${state.gamma ? `<dt>Coset Γ₀(${state.N})γ ↔ (c : d) mod ${state.N}</dt><dd>(${cosetKey(g, state.N)})${inG0 ? ' <span class="ok">γ ∈ Γ₀(N)</span>' : ""}</dd>` : ""}`;
+}
+function wordOf(g) {
+  // Re-derive a word by reducing the image of an interior point of F.
+  const z = mobius(g, { re: 0.1, im: 1.7 });
+  return reduceToF(z).word;
+}
+function renderGamma() {
+  gammaLayer.replaceChildren();
+  if (!state.gamma) return "";
+  const reps = gamma0Domain(state.N), idx = indexGamma0(state.N);
+  for (const g of reps) el("path", { d: polyD(tilePolygon(g, YTOP, 40)), class: "g0" }, gammaLayer);
+  return `<dt>Fundamental domain for Γ₀(${state.N})</dt><dd>${reps.length} tiles, index [SL₂(ℤ) : Γ₀(${state.N})] = ${idx}
+    <span class="${reps.length === idx ? "ok" : "warn"}">${reps.length === idx ? "✓" : "mismatch"}</span></dd>`;
+}
+let gammaText = "";
+function render() {
+  hiLayer.replaceChildren();
+  const target = state.pinned || state.hover;
+  let html = gammaText;
+  if (target) {
+    el("path", { d: polyD(tilePolygon(target.g, YTOP, 40)), fill: "var(--verm)", "fill-opacity": .25, stroke: "var(--verm)", "stroke-width": 2.5 }, hiLayer);
+    html += describe(target.g, target.word, state.pinned ? "Pinned tile" : "Tile under pointer");
+  } else html += "<dd>Hover over a tile, or focus the picture and use the arrow keys.</dd>";
+  if (document.activeElement === svg) {
+    const c = state.cursor;
+    el("circle", { cx: sx(c.re), cy: sy(c.im), r: 6, fill: "none", stroke: "var(--blue)", "stroke-width": 2.5 }, hiLayer);
+  }
+  $("readout").innerHTML = html;
+}
+function at(z) { const r = reduceToF(z); return { g: r.g, word: r.word, z }; }
+svg.addEventListener("pointermove", e => {
+  const r = svg.getBoundingClientRect(), z = { re: ix((e.clientX - r.left) / r.width * W), im: iy((e.clientY - r.top) / r.height * H) };
+  if (z.im <= 0.01) return;
+  state.hover = at(z); render();
+});
+svg.addEventListener("pointerleave", () => { state.hover = null; render(); });
+svg.addEventListener("click", e => {
+  const r = svg.getBoundingClientRect(), z = { re: ix((e.clientX - r.left) / r.width * W), im: iy((e.clientY - r.top) / r.height * H) };
+  if (z.im <= 0.01) return;
+  state.pinned = at(z); state.cursor = z; announce(); render();
+});
+svg.addEventListener("keydown", e => {
+  const c = state.cursor, dx = 0.06 * Math.max(c.im, 0.05) * (e.shiftKey ? 5 : 1);
+  if (e.key === "ArrowLeft") c.re -= dx; else if (e.key === "ArrowRight") c.re += dx;
+  else if (e.key === "ArrowUp") c.im = Math.min(YTOP - 0.1, c.im * 1.08);
+  else if (e.key === "ArrowDown") c.im = Math.max(0.02, c.im / 1.08);
+  else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); state.pinned = at({ ...c }); announce(); render(); return; }
+  else if (e.key === "Escape") { state.pinned = null; render(); return; }
+  else return;
+  e.preventDefault(); state.hover = at({ ...c }); render();
+});
+svg.addEventListener("focus", render); svg.addEventListener("blur", render);
+function announce() { const g = state.pinned.g; $("live").textContent = `Pinned tile for matrix a ${g[0]}, b ${g[1]}, c ${g[2]}, d ${g[3]}.`; }
+$("show").addEventListener("click", () => {
+  const g = ["ma", "mb", "mc", "md"].map(id => parseInt($(id).value, 10));
+  if (g.some(Number.isNaN) || det(g) !== 1) { $("live").textContent = "That matrix does not have determinant 1."; $("readout").innerHTML = gammaText + `<dd class="warn">ad − bc = ${det(g)}; need 1.</dd>`; return; }
+  state.pinned = { g: normalise(g), word: wordOf(g) }; announce(); render();
+});
+$("g0").addEventListener("click", () => { state.gamma = !state.gamma; $("g0").setAttribute("aria-pressed", state.gamma); gammaText = renderGamma(); render(); });
+$("N").addEventListener("change", () => { state.N = +$("N").value; gammaText = renderGamma(); render(); });
+$("theme").addEventListener("click", () => { const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; r.dataset.theme = dark ? "light" : "dark"; });
+render();
+</script>
+</body>
+</html>

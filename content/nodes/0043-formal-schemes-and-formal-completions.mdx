@@ -1,0 +1,357 @@
+---
+id: "0043"
+title: "Formal schemes as systems of schemes"
+summary: "Formal schemes over a complete discrete valuation ring as systems of schemes over its truncations; étale morphisms tested on Artinian points; étale and injective gives open; free quotients."
+kind: technique
+area: algebraic-geometry
+level: research
+unit: cerednik-drinfeld
+requires: ["0DJ5", "0VIF"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 80
+sources:
+  - "boutot-carayol1991"
+  - "hartshorne II.9"
+  - "gortz-wedhorn"
+  - "lean-flt"
+lean:
+  - "AlgebraicGeometry.isOpenImmersion_of_etale_of_universallyInjective"
+  - "AlgebraicGeometry.UniversallyInjective.of_forall_isAlgClosed_points_eq"
+tags: []
+---
+
+Let $\mathcal O$ be a complete discrete valuation ring with uniformiser $\lambda$, and compare the two rings $\mathcal O[x, y]/(xy - \lambda)$ and $\mathcal O[x, y]/(xy - \lambda^2)$. Modulo $\lambda$ both become $\mathbb F[x, y]/(xy)$, the coordinate ring of two lines crossing in one point. Modulo $\lambda^2$ they are different. In the first ring $\lambda = xy$ lies in the square of the maximal ideal of the origin, and the cotangent space at the origin has dimension $2$. In the second, $xy$ is zero modulo $\lambda^2$, and $\lambda$, $x$, $y$ are three independent cotangent vectors. The exponent $e$ in $xy = \lambda^e$ is the *thickness* of the crossing point. The special fibre does not see it, but the reductions modulo $\lambda^n$ do.
+
+Thicknesses are exactly what Ribet's argument needs to know about a Shimura curve at a prime $q$ dividing the discriminant of its quaternion algebra. They are the lengths of the edges of the dual graph of the special fibre, and the monodromy pairing on the character group of the Jacobian is built from them. That character group, with its pairing, is where the level of the Frey representation is lowered to $2$. The theorem of Čerednik and Drinfeld describes the curve near characteristic $q$ as a quotient of Drinfeld's $q$-adic upper half-plane. That space is glued from infinitely many pieces, one for each vertex and each edge of the Bruhat–Tits tree, and it is described most simply by its reductions modulo $q^n$, each of which is an honest scheme over $W/q^nW$.
+
+So we shall work with sequences of schemes over the truncations $\mathcal O/\lambda^n\mathcal O$, compatible under reduction, and call them formal schemes. Everything we prove is a statement about each member of the sequence, and the proofs are scheme theory. Two results carry the weight later. The first says when a morphism of such systems is an open immersion: when the residue field is algebraically closed, it suffices that the morphism is étale and injective on points with values in the residue field. Étaleness, in turn, can be tested on points with values in Artinian rings. The second constructs the quotient of a system by a group acting freely and discontinuously. Together they turn the uniformisation of the Shimura curve into a statement about a single sequence of morphisms of schemes.
+
+## Systems of schemes over the truncations
+
+Throughout, $\mathcal O$ is a complete discrete valuation ring with uniformiser $\lambda$ and residue field $\mathbb F = \mathcal O/\lambda\mathcal O$, as in <Ref id="02GB" />. For $n \ge 1$ we write $\mathcal O_n = \mathcal O/\lambda^n\mathcal O$. It is an Artinian local ring with residue field $\mathbb F$, and $\operatorname{Spec}\mathcal O_n \to \operatorname{Spec}\mathcal O_{n+1}$ is a closed immersion. The case we need is $\mathcal O = W = W(\overline{\mathbb F}_q)$ with $\lambda = q$, where $\mathcal O_n = W/q^nW$; the rings $\mathbb Z_q$ and $\mathbb Z_{q^2}$ also occur.
+
+<Definition id="0WG0" name="Formal scheme over O" notation="$X = (X_n)_{n \ge 1}$">
+A *formal $\mathcal O$-scheme* $X$ is a sequence $(X_n)_{n \ge 1}$ of $\mathcal O_n$-schemes together with morphisms of $\mathcal O_{n+1}$-schemes $i_n \colon X_n \to X_{n+1}$ such that, for every $n$, the morphism
+$$
+X_n \to X_{n+1} \times_{\operatorname{Spec}\mathcal O_{n+1}} \operatorname{Spec}\mathcal O_n
+$$
+with components $i_n$ and the structure morphism of $X_n$ is an isomorphism. A *morphism* $f \colon X \to Y$ of formal $\mathcal O$-schemes is a sequence of morphisms of $\mathcal O_n$-schemes $f_n \colon X_n \to Y_n$ with $f_{n+1} \circ i_n = i_n \circ f_n$ for all $n$. The formal $\mathcal O$-scheme $X$ is *locally of finite type* if every $X_n$ is locally of finite type over $\mathcal O_n$. The $\mathbb F$-scheme $X_1$ is the *special fibre* of $X$.
+</Definition>
+
+The morphism $i_n$ is the base change of the closed immersion $\operatorname{Spec}\mathcal O_n \to \operatorname{Spec}\mathcal O_{n+1}$, so it is a closed immersion whose ideal is $\lambda^n\mathcal O_{X_{n+1}}$. This ideal is nilpotent, because $(\lambda^n)^2 = \lambda^{2n}$ is zero in $\mathcal O_{n+1}$, and every prime ideal contains every nilpotent element; so $i_n$ is a homeomorphism. Composing these homeomorphisms we identify the underlying spaces of all the $X_n$ with one topological space $\lvert X\rvert$, the space of $X_1$. A morphism $f$ induces one continuous map $\lvert X\rvert \to \lvert Y\rvert$, since $f_{n+1} \circ i_n = i_n \circ f_n$. If $X$ is locally of finite type, every $X_n$ is locally Noetherian (<Ref id="0CM6" />), because $\mathcal O_n$ is Noetherian.
+
+The basic examples are obtained from rings, and new formal schemes are obtained from old ones by restricting to open sets and by enlarging $\mathcal O$.
+
+<Definition id="0WG1" name="Affine formal schemes, open subsystems and base change" notation="$\operatorname{Spf} R$, $X\vert_U$, $X_{\mathcal O'}$">
+1. For an $\mathcal O$-algebra $R$, $\operatorname{Spf} R$ is the formal $\mathcal O$-scheme $(\operatorname{Spec} R/\lambda^nR)_{n \ge 1}$, with $i_n$ given by the reduction maps $R/\lambda^{n+1}R \to R/\lambda^nR$.
+2. Let $X$ be a formal $\mathcal O$-scheme and $U \subseteq \lvert X\rvert$ an open subset. The *open subsystem* $X\vert_U$ is the formal $\mathcal O$-scheme whose $n$th member is the open subscheme of $X_n$ with underlying set $U$, with the restrictions of the $i_n$. A morphism $f \colon Z \to X$ of formal $\mathcal O$-schemes is an *open immersion* if every $f_n$ is an open immersion.
+3. Let $\mathcal O \to \mathcal O'$ be a local homomorphism to a complete discrete valuation ring $\mathcal O'$ of which $\lambda$ is a uniformiser, and put $\mathcal O'_n = \mathcal O'/\lambda^n\mathcal O'$. The *base change* of a formal $\mathcal O$-scheme $X$ is $X_{\mathcal O'} = \bigl(X_n \times_{\operatorname{Spec}\mathcal O_n} \operatorname{Spec}\mathcal O'_n\bigr)_{n \ge 1}$, with the morphisms induced by the $i_n$.
+</Definition>
+
+These are formal schemes. For $\operatorname{Spf} R$ this is the computation $(R/\lambda^{n+1}R) \otimes_{\mathcal O_{n+1}} \mathcal O_n = R/\lambda^nR$ together with <Ref id="0CK1" />. For $X\vert_U$ it is <Ref id="0CK2" />. For the base change, $\mathcal O' \otimes_{\mathcal O} \mathcal O_n = \mathcal O'/\lambda^n\mathcal O' = \mathcal O'_n$, so $\mathcal O'_{n+1} \otimes_{\mathcal O_{n+1}} \mathcal O_n = \mathcal O'_n$, and the condition of the definition follows by composing fibre products. The system $\operatorname{Spf} R$ only sees the quotients $R/\lambda^nR$. Since $\lambda R$ is finitely generated, these are also the quotients of the $\lambda$-adic completion $\widehat R$ (<Ref id="02E8" />), so $\operatorname{Spf} R = \operatorname{Spf}\widehat R$. For a set $S$ we write $X \times S$ for the formal scheme $\bigl(\bigsqcup_{s \in S} X_n\bigr)_n$. The uniformisation uses such products with $S = \mathbb Z$.
+
+<Aside kind="note">
+In the literature a formal scheme is a locally topologically ringed space (<Cite key="hartshorne" at="II.9" />), and Drinfeld's space is usually treated in that language (<Cite key="boutot-carayol1991" />). We never use the ringed space. Every statement in this part of the book is a statement about the schemes $X_n$.
+</Aside>
+
+## Points with values in schemes on which the uniformiser is nilpotent
+
+The moduli problems of the coming pages are functors on schemes on which $q$ is nilpotent. A formal scheme gives such a functor, and it is determined by it.
+
+<Definition id="0WG2" name="Points of a formal scheme" notation="$\mathrm{Nilp}_{\mathcal O}$, $T^{(n)}$, $X(T)$">
+Let $\mathrm{Nilp}_{\mathcal O}$ be the category of $\mathcal O$-schemes $T$ on which $\lambda$ is locally nilpotent, that is, every point of $T$ has an open neighbourhood on which some power of $\lambda$ is zero, with morphisms of $\mathcal O$-schemes. For $T$ in $\mathrm{Nilp}_{\mathcal O}$ put $T^{(n)} = T \times_{\operatorname{Spec}\mathcal O} \operatorname{Spec}\mathcal O_n$. For a formal $\mathcal O$-scheme $X$ the set of *$T$-points* is
+$$
+X(T) = \varprojlim_n \operatorname{Hom}_{\mathcal O_n}\bigl(T^{(n)}, X_n\bigr),
+$$
+where the transition map sends $g \colon T^{(n+1)} \to X_{n+1}$ to the morphism $T^{(n)} \to X_{n+1} \times_{\operatorname{Spec}\mathcal O_{n+1}} \operatorname{Spec}\mathcal O_n \cong X_n$ with components $g\vert_{T^{(n)}}$ and the structure morphism of $T^{(n)}$. For a ring $A$ we write $X(A) = X(\operatorname{Spec} A)$. A contravariant functor $G$ from $\mathrm{Nilp}_{\mathcal O}$ to sets is *represented* by $X$ if it is isomorphic to $T \mapsto X(T)$.
+</Definition>
+
+<Theorem id="0WG3" label="Lemma" name="Points determine morphisms">
+Let $X$ and $Y$ be formal $\mathcal O$-schemes.
+
+1. Let $T$ be in $\mathrm{Nilp}_{\mathcal O}$ with $\lambda^N\mathcal O_T = 0$. For every $n \ge N$ the projection $X(T) \to \operatorname{Hom}_{\mathcal O_n}(T, X_n)$ is bijective.
+2. With pull-back along morphisms of $\mathrm{Nilp}_{\mathcal O}$, $T \mapsto X(T)$ is a contravariant functor. A morphism $f \colon X \to Y$ induces a natural transformation $f_\ast \colon X(-) \to Y(-)$, given at the level $n$ by composition with $f_n$, and $f \mapsto f_\ast$ is a bijection from the morphisms $X \to Y$ to the natural transformations $X(-) \to Y(-)$.
+3. In the situation of part 3 of <Ref id="0WG1" />, $X_{\mathcal O'}(T) = X(T)$ for every $T$ in $\mathrm{Nilp}_{\mathcal O'}$, regarded as an $\mathcal O$-scheme.
+</Theorem>
+
+<Proof>
+**Part 1.** If $\lambda^N\mathcal O_T = 0$, then for $n \ge N$ the closed immersion $T^{(n)} \to T$, whose ideal is $\lambda^n\mathcal O_T$, is the identity. The structure morphism $T \to \operatorname{Spec}\mathcal O_{n+1}$ factors through $\operatorname{Spec}\mathcal O_n$, since $\lambda^n$ maps to zero in $\Gamma(T, \mathcal O_T)$ (<Ref id="0CI7" />, part 4). By the universal property of the fibre product (<Ref id="0CK0" />), morphisms of $\mathcal O_{n+1}$-schemes $T \to X_{n+1}$ then correspond to morphisms of $\mathcal O_n$-schemes $T \to X_{n+1} \times_{\operatorname{Spec}\mathcal O_{n+1}} \operatorname{Spec}\mathcal O_n \cong X_n$. So the transition maps are bijective from $N$ on, and the limit is $\operatorname{Hom}_{\mathcal O_n}(T, X_n)$ for each $n \ge N$.
+
+**Part 2.** A morphism $u \colon T' \to T$ restricts to morphisms $T'^{(n)} \to T^{(n)}$ compatible with the transition maps, and precomposition defines $X(T) \to X(T')$; this is a functor, and composition with the $f_n$ is natural. Each $\operatorname{Hom}_{\mathcal O_n}(T^{(n)}, X_n)$ is a sheaf on $T$ for the Zariski topology (<Ref id="0CI9" />), and so is their limit. Hence a natural transformation is determined by its values on those $T$ on which some power of $\lambda$ vanishes, because every $T$ is covered by such open subschemes.
+
+Let $h \colon X(-) \to Y(-)$ be natural. The scheme $X_n$ lies in $\mathrm{Nilp}_{\mathcal O}$ with $\lambda^n = 0$, so by part 1 $\mathrm{id}_{X_n}$ is an element of $X(X_n)$; let $f_n \colon X_n \to Y_n$ be its image $h(\mathrm{id}_{X_n}) \in Y(X_n) = \operatorname{Hom}_{\mathcal O_n}(X_n, Y_n)$. Let $T$ satisfy $\lambda^N\mathcal O_T = 0$, let $n \ge N$ and let $\xi \in X(T) = \operatorname{Hom}_{\mathcal O_n}(T, X_n)$. Naturality of $h$ for the morphism $\xi \colon T \to X_n$ gives $h(\xi) = h(\mathrm{id}_{X_n} \circ \xi) = f_n \circ \xi$. So $h$ is composition with $f_n$ on such $T$. Under part 1 the element $\mathrm{id}_{X_n}$ of $X(X_n)$ is the same as $i_n \in \operatorname{Hom}_{\mathcal O_{n+1}}(X_n, X_{n+1})$, and naturality for the morphism $i_n \colon X_n \to X_{n+1}$ of $\mathrm{Nilp}_{\mathcal O}$ gives
+$$
+i_n \circ f_n = h(\mathrm{id}_{X_n}) = h(\mathrm{id}_{X_{n+1}} \circ i_n) = f_{n+1} \circ i_n ,
+$$
+read in $\operatorname{Hom}_{\mathcal O_{n+1}}(X_n, Y_{n+1})$. So $f = (f_n)$ is a morphism with $f_\ast = h$, and it is the only one, because $f_n$ is recovered from $f_\ast$ as $f_\ast(\mathrm{id}_{X_n})$.
+
+**Part 3.** For $T$ in $\mathrm{Nilp}_{\mathcal O'}$ we have $T \times_{\mathcal O} \mathcal O_n = T \times_{\mathcal O'} \mathcal O'_n$, since $\mathcal O' \otimes_{\mathcal O} \mathcal O_n = \mathcal O'_n$, and $\operatorname{Hom}_{\mathcal O'_n}(T^{(n)}, X_n \times_{\mathcal O_n} \mathcal O'_n) = \operatorname{Hom}_{\mathcal O_n}(T^{(n)}, X_n)$ by <Ref id="0CK0" />. These identifications are compatible with the transition maps.
+</Proof>
+
+When $\mathbb F$ is algebraically closed we write $X(\mathbb F)$ for the points with values in $\operatorname{Spec}\mathbb F$, an $\mathcal O$-scheme through the residue map. By part 1, $X(\mathbb F) = X_n(\mathbb F)$ for every $n$.
+
+## Étale monomorphisms of schemes
+
+We now leave formal schemes for a moment and prove the scheme-theoretic facts on which the open immersion criterion rests. The first lemma says that on a scheme locally of finite type over $\mathcal O_n$, with $\mathbb F$ algebraically closed, every nonempty closed set contains a point with residue field $\mathbb F$. So a closed set is empty as soon as it has no $\mathbb F$-points. This is a form of the Nullstellensatz.
+
+<Theorem id="0WG4" label="Lemma" name="Points over the residue field">
+Let $X$ be a scheme locally of finite type over $\mathcal O_n$.
+
+1. Every nonempty closed subset $Z$ of $X$ contains a point $z$ whose residue field $\kappa(z)$ is a finite extension of $\mathbb F$.
+2. Suppose that $\mathbb F$ is algebraically closed. Sending an $\mathbb F$-point $\operatorname{Spec}\mathbb F \to X$ to its image is a bijection from $X(\mathbb F)$ onto the set of points $x \in X$ for which $\mathbb F \to \kappa(x)$ is bijective, and every nonempty closed subset of $X$ contains such a point.
+</Theorem>
+
+In both parts $\kappa(x)$ is an $\mathcal O_n$-algebra in which the image of $\lambda$ is nilpotent, hence zero, so it is an extension field of $\mathbb F$.
+
+<Proof>
+**Part 1.** Choose an affine open $U = \operatorname{Spec} C$ of $X$ that meets $Z$. The ring $C$ is a finitely generated $\mathcal O_n$-algebra (<Ref id="0CM2" />), and $Z \cap U$ is a nonempty closed subset $V(I)$ of $\operatorname{Spec} C$, with $I \ne C$. Let $\mathfrak m$ be a maximal ideal containing $I$, and $z$ the corresponding point of $Z$. The field $\kappa(z) = C/\mathfrak m$ is finitely generated as an $\mathcal O_n$-algebra and $\lambda$ maps to zero in it, so it is finitely generated as an $\mathbb F$-algebra, and Zariski's lemma (<Ref id="02AF" />) shows that it is finite over $\mathbb F$.
+
+**Part 2.** By part 2 of <Ref id="0CID" />, morphisms $\operatorname{Spec}\mathbb F \to X$ correspond to pairs $(x, \beta)$ of a point $x$ and a homomorphism $\beta \colon \kappa(x) \to \mathbb F$; the morphism is one of $\mathcal O_n$-schemes exactly when $\beta$ is a homomorphism of $\mathbb F$-algebras. If such a $\beta$ exists, then $\beta$ composed with $\mathbb F \to \kappa(x)$ is the identity, and $\beta$ is injective, being a homomorphism of fields; so $\beta$ and $\mathbb F \to \kappa(x)$ are inverse bijections. Conversely, if $\mathbb F \to \kappa(x)$ is bijective, its inverse is the only possible $\beta$. This proves the bijection. If $Z$ is a nonempty closed subset, part 1 gives $z \in Z$ with $\kappa(z)$ finite over $\mathbb F$, and since $\mathbb F$ is algebraically closed, $\mathbb F \to \kappa(z)$ is bijective.
+</Proof>
+
+Recall that a morphism $f \colon X \to Y$ is a *monomorphism* if $f \circ u = f \circ v$ implies $u = v$ for all morphisms $u, v \colon T \to X$. An open immersion is étale and a monomorphism. A converse is the main point of this section.
+
+<Theorem id="0WG5" name="Étale monomorphisms are open immersions" lean="AlgebraicGeometry.isOpenImmersion_of_etale_of_universallyInjective">
+Let $Y$ be a locally Noetherian scheme and $f \colon X \to Y$ an étale morphism that is a monomorphism. Then $f$ is an open immersion.
+</Theorem>
+
+The idea is that for a monomorphism $f \colon X \to Y$ the diagonal identifies $X$ with $X \times_Y X$, so that after the faithfully flat base change along $f$ it becomes an isomorphism; faithful flatness then brings the isomorphism back.
+
+<Proof>
+**$f$ is injective.** Let $x, x' \in X$ with $f(x) = f(x') = y$. The ring $\kappa(x) \otimes_{\kappa(y)} \kappa(x')$ is not zero, being a tensor product of two nonzero vector spaces over a field, so it has a quotient field $K$. The two homomorphisms $\kappa(x) \to K$ and $\kappa(x') \to K$ agree on $\kappa(y)$. By part 2 of <Ref id="0CID" /> they give morphisms $u, u' \colon \operatorname{Spec} K \to X$ with images $x$ and $x'$, and $f \circ u$ and $f \circ u'$ both correspond to the point $y$ with the same homomorphism $\kappa(y) \to K$. So $f \circ u = f \circ u'$, hence $u = u'$ and $x = x'$.
+
+**$f$ is an isomorphism over affine pieces.** Let $x \in X$. Choose an affine open $\operatorname{Spec} A \subseteq Y$ containing $f(x)$ and an affine open $\operatorname{Spec} B \subseteq f^{-1}(\operatorname{Spec} A)$ containing $x$, and let $g \colon \operatorname{Spec} B \to \operatorname{Spec} A$ be the restriction of $f$. It is étale, since étaleness is a condition at each point that is tested on affine charts (<Ref id="0CU0" />). It is a monomorphism: if $g \circ u = g \circ v$, then $f \circ (j \circ u) = f \circ (j \circ v)$ for the inclusion $j$ of $\operatorname{Spec} B$, so $j \circ u = j \circ v$, and $u = v$ because $j$ is an open immersion. The ring $A$ is Noetherian, and the étale, hence smooth, morphism $g$ is open (<Ref id="0CUA" />, part 2), so $V = g(\operatorname{Spec} B)$ is open in $\operatorname{Spec} A$.
+
+Let $a \in A$ with $D(a) \subseteq V$. Then $g^{-1}(D(a)) = \operatorname{Spec} B_a$ (<Ref id="0CI2" />, part 2), and $g$ maps $\operatorname{Spec} B_a$ onto $D(a) = \operatorname{Spec} A_a$. The homomorphism $\varphi \colon A_a \to B_a$ is étale (<Ref id="0CU3" />, part 2), in particular flat, and every prime of $A_a$ is the preimage of a prime of $B_a$, so $\varphi$ is faithfully flat (<Ref id="0C0N" />). The morphism $\operatorname{Spec} B_a \to \operatorname{Spec} A_a$ is again a monomorphism, by the argument just given. Let $j_1, j_2 \colon B_a \to B_a \otimes_{A_a} B_a$ be $b \mapsto b \otimes 1$ and $b \mapsto 1 \otimes b$. They agree on $A_a$, so the two projections $\operatorname{Spec}(B_a \otimes_{A_a} B_a) \to \operatorname{Spec} B_a$ have the same composite with $g$, and the monomorphism property gives $\operatorname{Spec} j_1 = \operatorname{Spec} j_2$, hence $j_1 = j_2$ (<Ref id="0CI7" />). Then every element $\sum_i b_i \otimes b'_i$ equals $\sum_i (b_i \otimes 1)(b'_i \otimes 1) = j_2\bigl(\sum_i b_ib'_i\bigr)$, so $j_2$ is surjective; it is injective because the multiplication map is a left inverse. Now $j_2$ is $\varphi \otimes \mathrm{id}_{B_a} \colon A_a \otimes_{A_a} B_a \to B_a \otimes_{A_a} B_a$, so the faithful flatness of $B_a$ shows that $\varphi$ is bijective (<Ref id="0C0M" />). Thus $g$ restricts to isomorphisms $\operatorname{Spec} B_a \to D(a)$ for the basic opens $D(a)$ covering $V$, and $g \colon \operatorname{Spec} B \to V$ is an isomorphism (<Ref id="0CA0" />, part 2).
+
+**Conclusion.** Every point of $X$ has an open neighbourhood $U_x$ that $f$ maps isomorphically onto an open subscheme $f(U_x)$ of $Y$. So $f(X) = \bigcup_x f(U_x)$ is open. Since $f$ is injective, $f^{-1}(f(U_x)) = U_x$, and the morphism $X \to f(X)$ induced by $f$ (<Ref id="0CA0" />, part 1) is an isomorphism over each member of the open cover $(f(U_x))_x$ of $f(X)$, hence an isomorphism by part 2 of <Ref id="0CA0" />.
+</Proof>
+
+Over $\mathcal O_n$ with algebraically closed residue field, an étale morphism of schemes locally of finite type is a monomorphism as soon as it is injective on $\mathbb F$-points.
+
+<Theorem id="0WG6" label="Corollary" name="Étale and injective on points over the residue field">
+Suppose that $\mathbb F$ is algebraically closed. Let $X$ and $Y$ be schemes locally of finite type over $\mathcal O_n$ and $f \colon X \to Y$ an étale morphism of $\mathcal O_n$-schemes such that $X(\mathbb F) \to Y(\mathbb F)$ is injective. Then $f$ is an open immersion.
+</Theorem>
+
+<Proof>
+The morphism $f$ is locally of finite type (<Ref id="0CM5" />, part 4) and $Y$ is locally Noetherian, so $f$ is locally of finite presentation (<Ref id="0CM6" />). Being étale, it is unramified, and the diagonal $\Delta \colon X \to X \times_Y X$ is an open immersion (<Ref id="0CUD" />). Let $Z$ be the complement of $\Delta(X)$, a closed subset of $X \times_Y X$, which is locally of finite type over $\mathcal O_n$ (<Ref id="0CM5" />, parts 1 and 2). If $Z$ were nonempty, part 2 of <Ref id="0WG4" /> would give an $\mathbb F$-point $\zeta$ of $X \times_Y X$ with image in $Z$. Its projections $x_1 = \mathrm{pr}_1 \circ \zeta$ and $x_2 = \mathrm{pr}_2 \circ \zeta$ are $\mathbb F$-points of $X$ with $f \circ x_1 = f \circ x_2$, so $x_1 = x_2$ by hypothesis, and then $\zeta = \Delta \circ x_1$ has image in $\Delta(X)$, a contradiction. So $\Delta$ is a surjective open immersion, that is, an isomorphism. Then $f$ is a monomorphism: if $f \circ u = f \circ v$, the morphism $(u, v)$ into $X \times_Y X$ equals $\Delta \circ w$ for some $w$, and $u = \mathrm{pr}_1 \circ \Delta \circ w = w = v$. Now <Ref id="0WG5" /> applies.
+</Proof>
+
+Étaleness itself will be checked through completed local rings, which are the rings that deformation theory computes.
+
+<Theorem id="0WG7" label="Lemma" name="Étaleness from completed local rings">
+Let $f \colon X \to Y$ be a morphism locally of finite type between locally Noetherian schemes, let $x \in X$ and $y = f(x)$, and suppose that $\kappa(y) \to \kappa(x)$ is bijective and that the induced homomorphism $\widehat{\mathcal O}_{Y,y} \to \widehat{\mathcal O}_{X,x}$ of completions for the maximal ideals is an isomorphism. Then $f$ is étale at $x$.
+</Theorem>
+
+<Proof>
+By <Ref id="0C1D" />, $\widehat{\mathcal O}_{X,x}$ is a Noetherian local ring with maximal ideal $\mathfrak m_x\widehat{\mathcal O}_{X,x}$, and $\mathcal O_{X,x} \to \widehat{\mathcal O}_{X,x}$ is a flat local homomorphism, hence faithfully flat (<Ref id="0C0O" />); likewise for $y$. The morphism $f$ is locally of finite presentation (<Ref id="0CM6" />).
+
+*Unramified.* The isomorphism of completions maps the maximal ideal $\mathfrak m_y\widehat{\mathcal O}_{Y,y}$ onto the maximal ideal $\mathfrak m_x\widehat{\mathcal O}_{X,x}$, so $\mathfrak m_y\widehat{\mathcal O}_{X,x} = \mathfrak m_x\widehat{\mathcal O}_{X,x}$. Let $N = \mathfrak m_x/\mathfrak m_y\mathcal O_{X,x}$. Since $\widehat{\mathcal O}_{X,x}$ is flat over $\mathcal O_{X,x}$, tensoring the exact sequence $0 \to \mathfrak m_y\mathcal O_{X,x} \to \mathfrak m_x \to N \to 0$ with it gives $N \otimes \widehat{\mathcal O}_{X,x} = \mathfrak m_x\widehat{\mathcal O}_{X,x}/\mathfrak m_y\widehat{\mathcal O}_{X,x} = 0$, so $N = 0$ by faithful flatness (<Ref id="0C0M" />). Thus $\mathfrak m_y\mathcal O_{X,x} = \mathfrak m_x$, and with $\kappa(x) = \kappa(y)$ part 1 of <Ref id="0CUC" /> shows that $f$ is unramified at $x$.
+
+*Flat.* The ring $\widehat{\mathcal O}_{X,x} \cong \widehat{\mathcal O}_{Y,y}$ is flat over $\mathcal O_{Y,y}$ (<Ref id="02EN" />). Let $u \colon M' \to M$ be an injective homomorphism of $\mathcal O_{Y,y}$-modules. Then $(u \otimes \mathcal O_{X,x}) \otimes_{\mathcal O_{X,x}} \widehat{\mathcal O}_{X,x} = u \otimes \widehat{\mathcal O}_{X,x}$ (<Ref id="0C05" />) is injective, so $u \otimes \mathcal O_{X,x}$ is injective by faithful flatness. So $\mathcal O_{X,x}$ is flat over $\mathcal O_{Y,y}$, and $f$ is étale at $x$ by part 3 of <Ref id="0CU3" />.
+</Proof>
+
+## Étale morphisms of formal schemes
+
+From now on we mainly need $\mathbb F$ algebraically closed. Points with values in Artinian rings connect the formal scheme with its completed local rings, through the category $\mathrm{CNL}_{\mathcal O}$ of <Ref id="02GB" /> and its subcategory $\mathrm{Art}_{\mathcal O}$ of Artinian objects (<Ref id="02GG" />). An object $A$ of $\mathrm{Art}_{\mathcal O}$ has nilpotent maximal ideal (<Ref id="02GF" />), which contains $\lambda$, so $\operatorname{Spec} A$ is in $\mathrm{Nilp}_{\mathcal O}$.
+
+<Definition id="0WG8" name="Étale morphisms and Artinian points" notation="$X_x(A)$">
+1. A morphism $f \colon X \to Y$ of formal $\mathcal O$-schemes is *étale* if every $f_n$ is étale.
+2. Let $X$ be a formal $\mathcal O$-scheme, $x \in \lvert X\rvert$ and $A$ an object of $\mathrm{Art}_{\mathcal O}$. Then $X_x(A)$ is the set of $\xi \in X(A)$ that map the closed point of $\operatorname{Spec} A$ to $x$.
+</Definition>
+
+<Theorem id="0WG9" label="Lemma" name="Artinian points and the completed local ring">
+Suppose that $\mathbb F$ is algebraically closed. Let $X$ be a scheme locally of finite type over $\mathcal O_n$ and $x \in X$ a point with $\mathbb F \to \kappa(x)$ bijective.
+
+1. The completion $\widehat{\mathcal O}_{X,x}$, an $\mathcal O$-algebra through $\mathcal O \to \mathcal O_n$, is an object of $\mathrm{CNL}_{\mathcal O}$ in which $\lambda^n = 0$.
+2. For $A$ in $\mathrm{Art}_{\mathcal O}$ with $\lambda^nA = 0$, let $X_x(A)$ be the set of morphisms of $\mathcal O_n$-schemes $\operatorname{Spec} A \to X$ that map the closed point to $x$. There is a bijection $X_x(A) \to \operatorname{Hom}_{\mathrm{CNL}_{\mathcal O}}(\widehat{\mathcal O}_{X,x}, A)$, natural in $A$, and natural for morphisms $f \colon X \to Y$ of $\mathcal O_n$-schemes locally of finite type, in the sense that composition with $f$ corresponds to composition with $\widehat{\mathcal O}_{Y,f(x)} \to \widehat{\mathcal O}_{X,x}$.
+</Theorem>
+
+<Proof>
+**Part 1.** By <Ref id="0C1D" /> the completion is a Noetherian local ring with maximal ideal $\mathfrak m_x\widehat{\mathcal O}_{X,x}$ and residue field $\kappa(x)$, and it is complete for this ideal (<Ref id="02E8" />). The composite $\mathcal O \to \kappa(x)$ is the residue map followed by $\mathbb F \to \kappa(x)$, which is surjective. And $\lambda^n = 0$ already in $\mathcal O_n$.
+
+**Part 2.** By part 1 of <Ref id="0CID" />, a morphism $\xi \colon \operatorname{Spec} A \to X$ mapping the closed point to $x$ is the same as a local homomorphism $\alpha \colon \mathcal O_{X,x} \to A$, and $\xi$ is a morphism of $\mathcal O_n$-schemes exactly when $\alpha$ is a homomorphism of $\mathcal O_n$-algebras. Let $t$ satisfy $\mathfrak m_A^t = 0$. A local $\alpha$ maps $\mathfrak m_x^t$ into $\mathfrak m_A^t = 0$; conversely, every homomorphism of $\mathcal O_n$-algebras $\mathcal O_{X,x}/\mathfrak m_x^t \to A$ maps $\mathfrak m_x$ to nilpotent elements, which lie in $\mathfrak m_A$. So $X_x(A)$ is the set of $\mathcal O$-algebra homomorphisms $\mathcal O_{X,x}/\mathfrak m_x^t \to A$. By <Ref id="02E8" />, $\mathcal O_{X,x}/\mathfrak m_x^t = \widehat{\mathcal O}_{X,x}/\mathfrak m_x^t\widehat{\mathcal O}_{X,x}$, and by part 2 of <Ref id="02GH" /> every morphism $\widehat{\mathcal O}_{X,x} \to A$ of $\mathrm{CNL}_{\mathcal O}$ factors through this quotient, while every $\mathcal O$-algebra homomorphism from the quotient is a morphism of $\mathrm{CNL}_{\mathcal O}$ (<Ref id="02GC" />). The identifications do not depend on $t$ and are compatible with homomorphisms $A \to A'$ and with the maps induced by $f$ on local rings and their completions.
+</Proof>
+
+<Theorem id="0WGA" label="Lemma" name="A morphism of CNL bijective on Artinian points is an isomorphism">
+Let $\varphi \colon R \to S$ be a morphism of $\mathrm{CNL}_{\mathcal O}$ such that $\psi \mapsto \psi \circ \varphi$ is a bijection $\operatorname{Hom}(S, A) \to \operatorname{Hom}(R, A)$ for every object $A$ of $\mathrm{Art}_{\mathcal O}$. Then $\varphi$ is an isomorphism.
+</Theorem>
+
+<Proof>
+For $k \ge 1$ let $p_k \colon R \to R/\mathfrak m_R^k$ and $s_k \colon S \to S/\mathfrak m_S^k$ be the projections; the targets are objects of $\mathrm{Art}_{\mathcal O}$ (<Ref id="02GH" />, part 1). There is exactly one $\psi_k \colon S \to R/\mathfrak m_R^k$ with $\psi_k \circ \varphi = p_k$. The reduction of $\psi_{k+1}$ modulo $\mathfrak m_R^k$ has the same property, so it is $\psi_k$. Since $R = \varprojlim_k R/\mathfrak m_R^k$ (<Ref id="02GH" />, part 1), the $\psi_k$ define a homomorphism of $\mathcal O$-algebras $\psi \colon S \to R$, a morphism of $\mathrm{CNL}_{\mathcal O}$ by <Ref id="02GC" />, with $p_k \circ \psi \circ \varphi = p_k$ for all $k$. Hence $\psi \circ \varphi = \mathrm{id}_R$. Next, $s_k$ and $s_k \circ \varphi \circ \psi$ are two morphisms $S \to S/\mathfrak m_S^k$ whose composites with $\varphi$ are $s_k \circ \varphi$ and $s_k \circ \varphi \circ \psi \circ \varphi = s_k \circ \varphi$. By injectivity they are equal, for every $k$, so $\varphi \circ \psi = \mathrm{id}_S$.
+</Proof>
+
+The next proposition gives three equivalent forms of étaleness. The second is the infinitesimal lifting property, the form in which étaleness is often defined. The third is the form that deformation theory produces.
+
+<Theorem id="0WGB" label="Proposition" name="Criteria for étale morphisms of formal schemes">
+Let $f \colon X \to Y$ be a morphism of formal $\mathcal O$-schemes locally of finite type. The following are equivalent.
+
+1. $f$ is étale.
+2. For every affine scheme $T$ in $\mathrm{Nilp}_{\mathcal O}$ and every closed subscheme $T_0 \subseteq T$ defined by an ideal of square zero, the map $X(T) \to X(T_0) \times_{Y(T_0)} Y(T)$ is bijective.
+
+If $\mathbb F$ is algebraically closed, they are also equivalent to:
+
+3. For every $x \in X(\mathbb F)$ and every object $A$ of $\mathrm{Art}_{\mathcal O}$, the map $X_x(A) \to Y_{f(x)}(A)$ induced by $f$ is bijective.
+</Theorem>
+
+In part 3 we write $x$ also for the image point of the $\mathbb F$-point $x$.
+
+<Proof>
+Each $f_n$ is locally of finite type (<Ref id="0CM5" />, part 4) and $Y_n$ is locally Noetherian, so $f_n$ is locally of finite presentation (<Ref id="0CM6" />).
+
+**1 and 2.** An affine $T$ in $\mathrm{Nilp}_{\mathcal O}$ is quasi-compact, so $\lambda^n\mathcal O_T = 0$ for some $n$, and then also on $T_0$. By part 1 of <Ref id="0WG3" />, $X(T) = \operatorname{Hom}_{\mathcal O_n}(T, X_n)$, and similarly for $T_0$ and for $Y$. For $\eta \in Y(T)$, the fibre of $X(T) \to Y(T)$ over $\eta$ is the set of morphisms $T \to X_n$ of $Y_n$-schemes, $T$ being a $Y_n$-scheme through $\eta$. So condition 2 for the schemes $T$ with $\lambda^n\mathcal O_T = 0$ says that $\operatorname{Hom}_{Y_n}(T, X_n) \to \operatorname{Hom}_{Y_n}(T_0, X_n)$ is bijective for all affine $Y_n$-schemes $T$ and square-zero $T_0$, and every affine $Y_n$-scheme arises in this way. By part 2 of <Ref id="0CUT" /> this holds if and only if $f_n$ is étale.
+
+**1 implies 3.** Let $x \in X(\mathbb F)$, $y = f(x)$, and $A$ in $\mathrm{Art}_{\mathcal O}$ with $\lambda^n A = 0$. Let $\eta \in Y_y(A)$ make $\operatorname{Spec} A$ a $Y_n$-scheme. Part 3 of <Ref id="0CUS" />, applied to $f_n$ and the nilpotent ideal $\mathfrak m_A$, shows that reduction is a bijection from the morphisms $\operatorname{Spec} A \to X_n$ of $Y_n$-schemes to the morphisms $\operatorname{Spec}\mathbb F \to X_n$ of $Y_n$-schemes. The latter are the $\mathbb F$-points $x'$ with $f \circ x' = \eta_0$, the reduction of $\eta$. The point $x$ is one of them, and an element of $X_x(A)$ over $\eta$ has a reduction with image point $x$, which is $x$ itself by part 2 of <Ref id="0WG4" />. So exactly one element of $X_x(A)$ maps to $\eta$.
+
+**3 implies 1.** Fix $n$, let $x \in X_n(\mathbb F) = X(\mathbb F)$ and $y = f(x)$, so that $\mathbb F \to \kappa(x)$ and $\mathbb F \to \kappa(y)$ are bijective. For $A$ in $\mathrm{Art}_{\mathcal O}$ with $\lambda^nA = 0$, the sets $X_x(A)$ of the definition and of the preceding lemma coincide, by part 1 of <Ref id="0WG3" />. So by <Ref id="0WG9" />, composition with $\widehat{\mathcal O}_{Y_n,y} \to \widehat{\mathcal O}_{X_n,x}$ is bijective on morphisms into every $A$ with $\lambda^nA = 0$; for the other objects $A$ both sets of morphisms are empty, since $\lambda^n$ is zero in the two completions. By <Ref id="0WGA" /> the completions are isomorphic, and $f_n$ is étale at $x$ by <Ref id="0WG7" />. The set of points where $f_n$ is étale is open (<Ref id="0CU3" />, part 1). Its complement is closed and contains no point with residue field $\mathbb F$, so it is empty by part 2 of <Ref id="0WG4" />.
+</Proof>
+
+<Theorem id="0WGC" name="Open immersion criterion for formal schemes">
+Suppose that $\mathbb F$ is algebraically closed. Let $f \colon X \to Y$ be an étale morphism of formal $\mathcal O$-schemes locally of finite type such that $X(\mathbb F) \to Y(\mathbb F)$ is injective. Then $U = f(\lvert X\rvert)$ is open in $\lvert Y\rvert$, and $f$ induces an isomorphism $X_n \to (Y\vert_U)_n$ for every $n$; in particular $f$ is an open immersion. If moreover $X(\mathbb F) \to Y(\mathbb F)$ is bijective, then $f$ is an isomorphism.
+</Theorem>
+
+<Proof>
+For each $n$, the morphism $f_n$ is étale, the schemes $X_n$ and $Y_n$ are locally of finite type over $\mathcal O_n$, and $X_n(\mathbb F) = X(\mathbb F) \to Y(\mathbb F) = Y_n(\mathbb F)$ is injective. By <Ref id="0WG6" />, $f_n$ is an open immersion. Its image is the subset $U$ of the common space $\lvert Y\rvert$, which is therefore open, and $f_n$ is an isomorphism onto the open subscheme of $Y_n$ on $U$ (<Ref id="0CA0" />, part 1).
+
+If $X(\mathbb F) \to Y(\mathbb F)$ is surjective, let $Z$ be the complement of $U$ in $\lvert Y_1\rvert$. If $Z$ were nonempty, it would contain a point $y$ (part 2 of <Ref id="0WG4" />) with $\mathbb F \to \kappa(y)$ bijective, and the corresponding $\mathbb F$-point of $Y$ would be $f \circ x'$ for some $x' \in X(\mathbb F)$, whose image lies in $U$. So $U = \lvert Y\rvert$ and every $f_n$ is an isomorphism.
+</Proof>
+
+## Quotients by free actions
+
+An *action* of a group $\Gamma$ on a formal $\mathcal O$-scheme $X$ is a homomorphism from $\Gamma$ to the group of automorphisms of $X$. Each $\gamma \in \Gamma$ is then a sequence of automorphisms $\gamma_n$ of the $X_n$ compatible with the $i_n$; they all induce the same homeomorphism of $\lvert X\rvert$, which we also call $\gamma$. For an open set $W \subseteq \lvert X\rvert$ stable under $\Gamma$, the automorphism $\gamma_n$ gives a ring automorphism $\gamma_n^\sharp$ of $\mathcal O_{X_n}(W)$, and we write $\mathcal O_{X_n}(W)^\Gamma$ for the ring of sections fixed by all of them. We call an open set $U \subseteq \lvert X\rvert$ *wandering* if $\gamma(U) \cap U = \varnothing$ for every $\gamma \in \Gamma \setminus \lbrace 1\rbrace$. The hypothesis of the next theorem is that the wandering sets cover $\lvert X\rvert$: small enough open sets are moved off themselves by every nontrivial element. For a scheme $T$, the group $\Gamma$ acts on $X(T)$ by composition, and $\Gamma\backslash X(T)$ denotes the set of orbits; it should not be confused with $(\Gamma\backslash X)(T)$, the $T$-points of the quotient.
+
+<Theorem id="0WGD" name="Quotient by a free and discontinuous action">
+Let a group $\Gamma$ act on a formal $\mathcal O$-scheme $X$, and suppose that every point of $\lvert X\rvert$ has an open neighbourhood $U$ with $\gamma(U) \cap U = \varnothing$ for every $\gamma \in \Gamma \setminus \lbrace 1\rbrace$. Let $p \colon \lvert X\rvert \to \Gamma\backslash\lvert X\rvert$ be the map to the set of orbits, with the quotient topology, and for each $n$ let $\mathcal O_{\Gamma\backslash X_n}$ be the presheaf $V \mapsto \mathcal O_{X_n}(p^{-1}V)^\Gamma$.
+
+1. The ringed space $\Gamma\backslash X_n = (\Gamma\backslash\lvert X\rvert, \mathcal O_{\Gamma\backslash X_n})$ is a scheme over $\mathcal O_n$, and $p$ with the inclusions $\mathcal O_{X_n}(p^{-1}V)^\Gamma \subseteq \mathcal O_{X_n}(p^{-1}V)$ is a morphism of $\mathcal O_n$-schemes $p_n \colon X_n \to \Gamma\backslash X_n$. For every open $U$ as above, $p_n$ maps the open subscheme of $X_n$ on $U$ isomorphically onto the open subscheme of $\Gamma\backslash X_n$ on $p(U)$.
+2. With the morphisms $\bar\imath_n \colon \Gamma\backslash X_n \to \Gamma\backslash X_{n+1}$ given by the identity of $\Gamma\backslash\lvert X\rvert$ and the maps $\mathcal O_{X_{n+1}}(p^{-1}V)^\Gamma \to \mathcal O_{X_n}(p^{-1}V)^\Gamma$ induced by $i_n$, the schemes $\Gamma\backslash X_n$ form a formal $\mathcal O$-scheme $\Gamma\backslash X$, and $p = (p_n)$ is a morphism of formal $\mathcal O$-schemes $X \to \Gamma\backslash X$. If $X$ is locally of finite type, so is $\Gamma\backslash X$.
+3. Every morphism $g \colon X \to Z$ of formal $\mathcal O$-schemes with $g \circ \gamma = g$ for all $\gamma \in \Gamma$ is $\bar g \circ p$ for exactly one morphism $\bar g \colon \Gamma\backslash X \to Z$.
+4. For every field $K$ that is an $\mathcal O$-algebra in which $\lambda = 0$, the map $\Gamma\backslash X(K) \to (\Gamma\backslash X)(K)$, $\Gamma\xi \mapsto p \circ \xi$, is bijective.
+5. If $\lvert X\rvert = \bigcup_{\gamma \in \Gamma}\gamma(V)$ for a quasi-compact open set $V$, then $\lvert\Gamma\backslash X\rvert$ is quasi-compact.
+</Theorem>
+
+<Proof>
+Every open subset of a wandering set is wandering.
+
+**Part 1.** For an open $V \subseteq \lvert X\rvert$ the set $p^{-1}(p(V)) = \bigcup_\gamma \gamma(V)$ is open, so $p$ is open. Let $U$ be wandering. If $u, u' \in U$ and $p(u) = p(u')$, then $u' = \gamma(u)$ for some $\gamma$, so $\gamma(U) \cap U \ne \varnothing$ and $\gamma = 1$. Hence $p$ restricts to a continuous open bijection, that is, a homeomorphism, from $U$ onto the open set $p(U)$. Moreover $p^{-1}(p(U))$ is the disjoint union of the sets $\gamma(U)$, since $\gamma(U) \cap \delta(U) = \delta\bigl(\delta^{-1}\gamma(U) \cap U\bigr)$ is empty for $\gamma \ne \delta$.
+
+The presheaf $\mathcal O_{\Gamma\backslash X_n}$ is a sheaf. Indeed, if $(V_j)$ covers $V$, then $(p^{-1}V_j)$ covers $p^{-1}V$, and a section of $\mathcal O_{X_n}$ over $p^{-1}V$ whose restrictions are invariant is itself invariant, since $\gamma_n^\sharp$ commutes with restriction and a section is determined by its restrictions. Let $V \subseteq p(U)$ be open and $V_U = U \cap p^{-1}(V)$, so that $p^{-1}(V) = \bigsqcup_\gamma \gamma(V_U)$. We claim that restriction $\mathcal O_{X_n}(p^{-1}V)^\Gamma \to \mathcal O_{X_n}(V_U)$ is bijective. As $\gamma_n$ maps $V_U$ onto $\gamma(V_U)$, its comorphism is an isomorphism $\gamma_n^\sharp \colon \mathcal O_{X_n}(\gamma(V_U)) \to \mathcal O_{X_n}(V_U)$. An invariant section $t$ satisfies $\gamma_n^\sharp(t\vert_{\gamma(V_U)}) = (\gamma_n^\sharp t)\vert_{V_U} = t\vert_{V_U}$, so it is determined by $t\vert_{V_U}$. Conversely, given $s$ on $V_U$, the sections $(\gamma_n^\sharp)^{-1}(s)$ on the disjoint open sets $\gamma(V_U)$ define a section $\tilde s$ on $p^{-1}(V)$. For $\delta \in \Gamma$ we have $(\delta\gamma)_n^\sharp = \gamma_n^\sharp \circ \delta_n^\sharp$, and $\tilde s$ is $\bigl((\delta\gamma)_n^\sharp\bigr)^{-1}s$ on $\delta\gamma(V_U)$, so the restriction of $\delta_n^\sharp\tilde s$ to $\gamma(V_U)$ is $\delta_n^\sharp\bigl((\delta_n^\sharp)^{-1}(\gamma_n^\sharp)^{-1}s\bigr) = (\gamma_n^\sharp)^{-1}s$, and $\tilde s$ is invariant. This proves the claim. The claim says that $p$ and the inclusions of invariants define an isomorphism of ringed spaces from the open subscheme of $X_n$ on $U$ onto $(p(U), \mathcal O_{\Gamma\backslash X_n}\vert_{p(U)})$. Since the wandering sets cover $\lvert X\rvert$, their images cover $\Gamma\backslash\lvert X\rvert$, so $\Gamma\backslash X_n$ is a scheme, and $p_n$ is a morphism of locally ringed spaces, being an isomorphism on each wandering set. The $\mathcal O_n$-algebra structure of $\mathcal O_{X_n}(\lvert X\rvert)$ lands in the invariants, because every $\gamma_n$ is a morphism of $\mathcal O_n$-schemes, and makes $\Gamma\backslash X_n$ an $\mathcal O_n$-scheme over which $p_n$ is a morphism (<Ref id="0CI7" />, part 4).
+
+**Part 3 at one level.** Let $g \colon X_n \to Z$ be a morphism of schemes with $g \circ \gamma_n = g$ for all $\gamma$. The continuous map $g$ is constant on orbits, so it factors as $\bar g \circ p$ with $\bar g$ continuous. For an open $W \subseteq Z$ we have $g^{-1}(W) = p^{-1}(\bar g^{-1}W)$, and $\gamma_n^\sharp \circ g^\sharp = (g \circ \gamma_n)^\sharp = g^\sharp$, so $g^\sharp$ maps $\mathcal O_Z(W)$ into the invariants $\mathcal O_{\Gamma\backslash X_n}(\bar g^{-1}W)$; this defines $\bar g^\sharp$. At a point $p(x)$ with $x$ in a wandering set, $p_n$ identifies the stalk of $\mathcal O_{\Gamma\backslash X_n}$ with $\mathcal O_{X_n,x}$, and $\bar g^\sharp$ becomes the local homomorphism $g^\sharp_x$. So $\bar g$ is a morphism of schemes with $\bar g \circ p_n = g$. It is unique, because $p$ is surjective and the maps $p_n^\sharp$ are injective.
+
+**Part 2.** The closed immersions $i_n$ commute with the action, so $i_n^\sharp$ maps invariant sections to invariant sections, and $\bar\imath_n \circ p_n = p_{n+1} \circ i_n$. Over $p(U)$ for a wandering $U$, the isomorphisms of part 1 identify $\bar\imath_n$ with the restriction of $i_n$ to $U$. That restriction induces an isomorphism onto the base change of the open subscheme of $X_{n+1}$ on $U$ to $\mathcal O_n$ (<Ref id="0CK2" />). So the morphism $\Gamma\backslash X_n \to \Gamma\backslash X_{n+1} \times_{\operatorname{Spec}\mathcal O_{n+1}} \operatorname{Spec}\mathcal O_n$ is an isomorphism over each member of an open cover, hence an isomorphism (<Ref id="0CA0" />, part 2). The relation $\bar\imath_n \circ p_n = p_{n+1} \circ i_n$ says that $p$ is a morphism of formal schemes. Being locally of finite type is a property of affine opens, and $\Gamma\backslash X_n$ is covered by open subschemes isomorphic to open subschemes of $X_n$.
+
+**Part 3.** Let $g = (g_n)$ be invariant. By the case of one level, $g_n = \bar g_n \circ p_n$ for unique morphisms $\bar g_n$. Both $\bar g_{n+1} \circ \bar\imath_n$ and $i_n \circ \bar g_n$ composed with $p_n$ give $g_{n+1} \circ i_n = i_n \circ g_n$, so they are equal by uniqueness, and $\bar g = (\bar g_n)$ is a morphism of formal schemes. It is unique because each $\bar g_n$ is.
+
+**Part 4.** Here $\lambda = 0$ in $K$, so $X(K) = X_1(K)$ and $(\Gamma\backslash X)(K) = (\Gamma\backslash X_1)(K)$. The map is well defined, since $p \circ \gamma = p$. Let $\zeta \colon \operatorname{Spec} K \to \Gamma\backslash X_1$ have image $p(u)$ with $u$ in a wandering set $U$. Then $\zeta$ factors through the open subscheme on $p(U)$ (<Ref id="0CA0" />, part 1), and composing with the inverse of the isomorphism of part 1 gives $\xi$ with $p \circ \xi = \zeta$. If $p \circ \xi = p \circ \xi'$, the image points of $\xi$ and $\xi'$ lie in one orbit, so the image point of $\xi'$ is $\gamma$ applied to that of $\xi$ for some $\gamma$. Let $U'$ be a wandering set containing the image point of $\xi'$. Then $\gamma_1 \circ \xi$ and $\xi'$ are two morphisms into the open subscheme on $U'$ with the same composite $p \circ \xi' = p \circ \gamma_1 \circ \xi$, and $p$ is an isomorphism on $U'$, so $\xi' = \gamma_1 \circ \xi$.
+
+**Part 5.** $\lvert\Gamma\backslash X\rvert = p(V)$ is the continuous image of a quasi-compact space.
+</Proof>
+
+The theorem does not say that $\Gamma\backslash X_n$ is separated, and in general it need not be. Where separatedness is needed later, the special fibre of the quotient will have been embedded as an open subscheme of a separated scheme by <Ref id="0WG6" />.
+
+A finite group can also be divided out, through the quotient of a scheme by a finite group whose invariant affine open sets cover it (<Ref id="0W82" />). The quotient is compatible with reduction modulo $\lambda^n$ when the order of the group is invertible, and this is the only case we use.
+
+<Theorem id="0WGE" label="Lemma" name="Quotients by finite groups of invertible order">
+Let $G$ be a finite group whose order is invertible in $\mathcal O$, acting on a formal $\mathcal O$-scheme $X$. Suppose that $\lvert X\rvert$ is covered by $G$-stable open sets $U$ such that every $(X\vert_U)_n$ is affine. Then the quotient schemes $X_n/G$ of <Ref id="0W80" />, with the morphisms induced by the $i_n$, form a formal $\mathcal O$-scheme $G\backslash X$, the quotient maps form a morphism $p \colon X \to G\backslash X$, and every $G$-invariant morphism of formal $\mathcal O$-schemes $X \to Z$ factors uniquely through $p$. If $X$ is locally of finite type, so is $G\backslash X$.
+</Theorem>
+
+<Proof>
+By part 1 of <Ref id="0W82" />, each $X_n/G$ is a scheme with underlying space $\lvert X\rvert/G$; for $U$ as in the hypothesis with $(X\vert_U)_n = \operatorname{Spec} B_n$, the image $p(U)$ is affine with ring $B_n^G$. Because $(X\vert_U)_n = (X\vert_U)_{n+1} \times_{\mathcal O_{n+1}} \mathcal O_n$, the homomorphism $B_{n+1} \to B_n$ is surjective with kernel $\lambda^nB_{n+1}$. Let $e = \lvert G\rvert^{-1}\sum_{g \in G} g$, an $\mathcal O$-linear map $B_{n+1} \to B_{n+1}^G$ that is the identity on $B_{n+1}^G$. The map $B_{n+1}^G \to B_n^G$ is surjective: if $c \in B_n^G$ is the image of $b$, then $e(b)$ maps to $c$. Its kernel is $\lambda^nB_{n+1}^G$: if $a \in B_{n+1}^G$ maps to zero, then $a = \lambda^nb$ with $b \in B_{n+1}$, and $a = e(a) = \lambda^ne(b)$. So $B_{n+1}^G \otimes_{\mathcal O_{n+1}} \mathcal O_n \to B_n^G$ is an isomorphism. The morphism $X_n/G \to X_{n+1}/G$ induced by $i_n$ through part 3 of <Ref id="0W82" /> is, over $p(U)$, the spectrum of $B_{n+1}^G \to B_n^G$. As in the proof of <Ref id="0WGD" />, $X_n/G \to (X_{n+1}/G) \times_{\mathcal O_{n+1}} \mathcal O_n$ is therefore an isomorphism over an open cover, hence an isomorphism, and $G\backslash X$ is a formal scheme. The universal property follows level by level from part 3 of <Ref id="0W82" />, with compatibility by uniqueness as before. If $X$ is locally of finite type, each $B_n$ is a finitely generated $\mathcal O_n$-algebra, and so is $B_n^G$ by part 4 of <Ref id="0W81" />.
+</Proof>
+
+In our applications $\lambda = q$, and the lemma applies to groups of order prime to $q$. The exercises show what goes wrong otherwise.
+
+## Examples
+
+**An automorphism of the formal line that is not an automorphism of the line.** The formal affine line is $\operatorname{Spf}\mathcal O[t] = (\operatorname{Spec}\mathcal O_n[t])_n$. Let $f_n$ be given by $t \mapsto t + \lambda t^2$. In the ring of power series in $t$ with coefficients in $\mathbb Z[\lambda]$, the series
+$$
+g(t) = \sum_{k \ge 0} (-1)^kC_k\lambda^kt^{k+1}, \qquad C_k = \frac{1}{k + 1}\binom{2k}{k},
+$$
+with the Catalan numbers $C_k$, satisfies $g + \lambda g^2 = t$. Indeed, comparing the coefficients of $\lambda^kt^{k+1}$ for $k \ge 1$, the equation $g + \lambda g^2 = t$ says $C_k = \sum_{i + j = k - 1} C_iC_j$, which is the recurrence of the Catalan numbers, and the coefficient of $t$ is $C_0 = 1$. Modulo $\lambda^n$ the series $g$ is a polynomial, and $t \mapsto g(t)$ is inverse to $f_n$ on $\mathcal O_n[t]$. One composite sends $t$ to $g + \lambda g^2 = t$. The other is then the identity as well, because $t + \lambda t^2$ has a two-sided compositional inverse among power series with zero constant term and linear coefficient $1$, and $g$ is its right inverse. So $(f_n)$ is an automorphism of $\operatorname{Spf}\mathcal O[t]$. It does not come from an automorphism of the affine line over $\mathcal O$, whose automorphisms are $t \mapsto at + b$ with $a \in \mathcal O^\times$ and $b \in \mathcal O$.
+
+**A chain of lines and its quotients.** For $i \in \mathbb Z$ let $V_i = \operatorname{Spf}\mathcal O[u_i, v_i]/(u_iv_i - \lambda)$. Glue the open subsystem of $V_i$ where $v_i$ is invertible, whose $n$th ring is $\mathcal O_n[v_i, v_i^{-1}]$ because $u_i = \lambda v_i^{-1}$, to the open subsystem of $V_{i+1}$ where $u_{i+1}$ is invertible, whose $n$th ring is $\mathcal O_n[u_{i+1}, u_{i+1}^{-1}]$, by $u_{i+1} = v_i^{-1}$; then also $v_{i+1} = \lambda u_{i+1}^{-1} = \lambda v_i$ and $u_i = \lambda u_{i+1}$. No other pairs are glued. In $V_{i+1}$ the two glued sets meet where both $u_{i+1}$ and $v_{i+1}$ are invertible, which is empty because $u_{i+1}v_{i+1} = \lambda$ is nilpotent. So all triple intersections are empty, the cocycle condition of <Ref id="0CIA" /> holds at every level, and the glued schemes form a formal $\mathcal O$-scheme $C$, the chain.
+
+Its special fibre is an infinite chain of projective lines. The line $P_i$ is the axis $u_i = 0$ in $V_i$, with coordinate $v_i$, together with the axis $v_{i+1} = 0$ in $V_{i+1}$, with coordinate $u_{i+1} = v_i^{-1}$; these are the two standard charts of $\mathbb P^1_{\mathbb F}$, and the origins of $V_i$ and $V_{i+1}$ are its points $v_i = 0$ and $v_i = \infty$. (Gluing by $u_{i+1} = v_i$ instead would give an affine line with a doubled origin.) Consecutive lines $P_{i-1}$ and $P_i$ cross at the origin $x_i$ of $V_i$, and every crossing has thickness $1$. The shift $\tau$, which maps $V_i$ to $V_{i+1}$ by $u_i \mapsto u_{i+1}$ and $v_i \mapsto v_{i+1}$, is compatible with the gluing, so $\mathbb Z$ acts on $C$.
+
+For the subgroup $m\mathbb Z$ with $m \ge 2$, every $V_i$ is wandering, because $\tau^{mk}(V_i) = V_{i+mk}$ is disjoint from $V_i$ for $k \ne 0$. <Ref id="0WGD" /> applies, and $(m\mathbb Z)\backslash C$ is a formal scheme whose special fibre is a cycle of $m$ lines, each crossing the next. For $m = 2$ it consists of two lines meeting in two points. For the full group $\mathbb Z$ the theorem does not apply (see the exercises). This is the pattern of the coming pages, where the chain is replaced by the Bruhat–Tits tree, whose vertices have $q + 1$ neighbours instead of $2$, and the groups that act preserve the types of vertices, so that no element moves a vertex to a neighbour.
+
+<Diagram name="0043-chain-and-quotient" alt="Top: an infinite zigzag of line segments P_{-2}, P_{-1}, P_0, P_1, each crossing the next at a node x_i; an arrow labelled tau squared shifts the chain by two steps. Bottom: the quotient by 2Z, two curves P-bar_0 (solid) and P-bar_1 (dashed) crossing each other at two points x-bar_0 and x-bar_1.">
+The special fibre of the chain $C$, with $P_{i-1}$ and $P_i$ crossing at $x_i$, and of its quotient by $2\mathbb Z$, in which the even lines become $\bar P_0$ and the odd lines $\bar P_1$.
+</Diagram>
+
+## Exercises
+
+<Exercise id="0WGF" difficulty="1" name="The thickness is seen modulo the square of the uniformiser">
+For $e \ge 1$ let $X^{(e)} = \operatorname{Spf}\mathcal O[x, y]/(xy - \lambda^e)$. Show that $X^{(1)}_1 \cong X^{(2)}_1$, and that $X^{(1)}_2$ and $X^{(2)}_2$ are not isomorphic as schemes, by computing $\dim_{\mathbb F}\mathfrak m/\mathfrak m^2$ for the local ring at the origin.
+
+<Solution>
+
+Modulo $\lambda$ both rings are $\mathbb F[x, y]/(xy)$. Let $R^{(e)} = \mathcal O_2[x, y]/(xy - \lambda^e)$ and $\mathfrak m = (\lambda, x, y)$, the ideal of the origin, a maximal ideal with residue field $\mathbb F$; the local ring at the origin has the same quotient $\mathfrak m/\mathfrak m^2$. For $e = 1$, $\lambda = xy \in \mathfrak m^2$, so $\mathfrak m/\mathfrak m^2$ is spanned by $x$ and $y$, and $R^{(1)}/\mathfrak m^2 = \mathcal O[x, y]/(\lambda, x^2, xy, y^2) = \mathbb F[x, y]/(x, y)^2$ shows that they are independent: the dimension is $2$. For $e = 2$, $\lambda^2 = 0$ in $\mathcal O_2$, so $R^{(2)} = \mathcal O_2[x, y]/(xy)$ and $R^{(2)}/\mathfrak m^2 = \mathcal O[x, y]/(\lambda^2, \lambda x, \lambda y, x^2, xy, y^2)$, which has the $\mathbb F$-basis $1, \lambda, x, y$. The dimension is $3$. An isomorphism $X^{(1)}_2 \to X^{(2)}_2$ induces an isomorphism of the reduced schemes, both equal to $\operatorname{Spec}\mathbb F[x, y]/(xy)$. So it maps the origin, the only singular point of this curve, to the origin, and induces an isomorphism of the local rings there, which is impossible since $2 \ne 3$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0WGG" difficulty="2" name="Finite type is decided on the special fibre">
+Let $X$ be a formal $\mathcal O$-scheme whose special fibre $X_1$ is locally of finite type over $\mathbb F$. Show that $X$ is locally of finite type.
+
+<Hint>
+
+Let $B$ be the ring of an affine open of $X_{n+1}$ and $C \subseteq B$ the subalgebra generated by lifts of generators of $B/\lambda^nB$. Show that $B = C + \lambda^jB$ for all $j$.
+
+</Hint>
+
+<Solution>
+
+We argue by induction on $n$; let $X_n$ be locally of finite type over $\mathcal O_n$. Let $U$ be an affine open of $X_{n+1}$ with ring $B$. The corresponding open of $X_n$ has ring $B/\lambda^nB$, which is a finitely generated $\mathcal O_n$-algebra; choose $b_1, \dots, b_r \in B$ whose images generate it, and let $C = \mathcal O_{n+1}[b_1, \dots, b_r]$. Then $B = C + \lambda^nB$. Substituting this into itself gives $B = C + \lambda^n(C + \lambda^nB) = C + \lambda^{2n}B$, and $\lambda^{2n} = 0$ in $\mathcal O_{n+1}$. So $B = C$ is finitely generated, and $X_{n+1}$ is locally of finite type (<Ref id="0CM4" />).
+
+</Solution>
+</Exercise>
+
+<Exercise id="0WGH" difficulty="2" name="Flat formal schemes and the special fibre">
+1. Let $f \colon X \to Y$ be a morphism of formal $\mathcal O$-schemes locally of finite type such that every $X_n$ is flat over $\mathcal O_n$. Show that if $f_1$ is étale, then $f$ is étale.
+2. Show that the flatness hypothesis cannot be dropped: let $Y = \operatorname{Spf}\mathcal O[\varepsilon]/(\varepsilon^2)$, $X = \operatorname{Spf}\mathcal O[\varepsilon]/(\varepsilon^2, \lambda\varepsilon)$ and $f$ the closed immersion. Show that $f_1$ is an isomorphism but $f_2$ is not.
+
+<Solution>
+
+1. Fix $n$ and $x \in X_n$, with image $y$ in $Y_n$ and $s$ the closed point of $\operatorname{Spec}\mathcal O_n$. The fibres of $X_n$ and $Y_n$ over $s$ are $X_1$ and $Y_1$, and the fibre of $f_n$ is $f_1$. By the fibre criterion for flatness (<Ref id="0COM" />), applied with $X_n$ flat over $\mathcal O_n$ and $f_1$ flat at $x$, $f_n$ is flat at $x$. The fibre of $f_n$ over the point $y$ is the fibre of $f_1$ over $y$, because $\kappa(y)$ is an $\mathbb F$-algebra; so it is étale over $\kappa(y)$, and $f_n$ is unramified at $x$ by part 3 of <Ref id="0CU7" />. By part 3 of <Ref id="0CU3" />, $f_n$ is étale at $x$.
+2. Modulo $\lambda$ both rings are $\mathbb F[\varepsilon]/(\varepsilon^2)$ and $f_1$ is the identity. Modulo $\lambda^2$ the ring of $Y_2$ is free of rank $2$ over $\mathcal O_2$, of length $4$, while the ring of $X_2$ is $\mathcal O_2 \oplus \mathbb F\varepsilon$, of length $3$. So $f_2$ is not an isomorphism. It is not even flat: otherwise the ring of $X_2$ would be flat over $\mathcal O_2$, being flat over the free $\mathcal O_2$-module $\mathcal O_2[\varepsilon]/(\varepsilon^2)$ (<Ref id="0C07" />, part 2). But for $M = \mathcal O_2[\varepsilon]/(\varepsilon^2, \lambda\varepsilon)$ the map $\lambda\mathcal O_2 \otimes M \to M$ is not injective: since $\lambda\mathcal O_2 \cong \mathbb F$, the source is $M/\lambda M = \mathbb F[\varepsilon]/(\varepsilon^2)$, of dimension $2$, and the image is $\lambda M = \mathbb F\lambda$, of dimension $1$. So $f_1$ is étale and $f_2$ is not.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0WGI" difficulty="1" name="Quotients and points with values in rings that are not fields">
+Let $\Gamma = \mathbb Z/2$ act on $X = \operatorname{Spf}\mathcal O \sqcup \operatorname{Spf}\mathcal O$ by exchanging the two copies, and let $T = \operatorname{Spec}(\mathbb F \times \mathbb F)$. Compute $\Gamma\backslash X$, the set $\Gamma\backslash X(T)$ and the set $(\Gamma\backslash X)(T)$, and conclude that part 4 of <Ref id="0WGD" /> fails for $T$.
+
+<Solution>
+
+Each copy is wandering, and the quotient is $\operatorname{Spf}\mathcal O$, with $p$ the identity on each copy. The scheme $T$ is the disjoint union of two copies of $\operatorname{Spec}\mathbb F$ (<Ref id="0CIB" />), and $X(T)$ consists of the four maps from the two points of $T$ to the two copies of $\operatorname{Spf}\mathcal O$, each copy having exactly one $\mathbb F$-point. The group exchanges the copies, so it has two orbits on $X(T)$: the two maps that send both points to the same copy, and the two that send them to different copies. But $(\Gamma\backslash X)(T) = \operatorname{Hom}_{\mathcal O}(T, \operatorname{Spec}\mathbb F)$ has one element. Over each of the two points of $T$ a lift is unique up to $\Gamma$, but the element of $\Gamma$ relating two lifts may differ from one point to the other.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0WGJ" difficulty="2" name="The chain modulo the full group of shifts">
+In the chain $C$ of the examples, show that no open neighbourhood of the point $x_0$ is wandering for the action of $\mathbb Z$. Describe the special fibre of $(2\mathbb Z)\backslash C$, and show that $\tau$ induces an automorphism of $(2\mathbb Z)\backslash C$ of order $2$ that exchanges the two lines.
+
+<Solution>
+
+An open neighbourhood $U$ of $x_0$ contains every generisation of $x_0$, in particular the generic points $\eta_{-1}$ and $\eta_0$ of the lines $P_{-1}$ and $P_0$, which pass through $x_0$. The shift maps $P_{-1}$ to $P_0$, hence $\eta_{-1}$ to $\eta_0$, so $\eta_0 \in \tau(U) \cap U$. For $2\mathbb Z$ the lines $P_{2k}$ have one image $\bar P_0$ and the lines $P_{2k+1}$ one image $\bar P_1$; the points $x_{2k}$ have one image $\bar x_0$, and the points $x_{2k+1}$ one image $\bar x_1$. So the special fibre consists of two projective lines meeting in the two points $\bar x_0$ and $\bar x_1$, each a crossing of thickness $1$, since $p$ is an isomorphism on each $V_i$. The morphism $p \circ \tau$ is invariant under $2\mathbb Z$, because $\tau$ commutes with $\tau^2$, so by part 3 of <Ref id="0WGD" /> it factors through an automorphism $\bar\tau$ of the quotient, with $\bar\tau^2 = \mathrm{id}$ because $p \circ \tau^2 = p$. It maps $\bar P_0$ to $\bar P_1$ and $\bar x_0$ to $\bar x_1$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0WGK" difficulty="2" name="Invariants and reduction when the order is not invertible">
+Let $\mathcal O = \mathbb Z_2$, $B = \mathcal O[x]$ and $G = \lbrace 1, \sigma\rbrace$ with $\sigma(x) = -x$. Show that $B^G/2B^G \to (B/2B)^G$ is not surjective. Which step of the proof of <Ref id="0WGE" /> fails?
+
+<Solution>
+
+The invariants are $B^G = \mathcal O[x^2]$, since $\sigma$ changes the sign of the odd coefficients and $\mathcal O$ has no $2$-torsion. So $B^G/2B^G = \mathbb F_2[x^2]$. Modulo $2$ the automorphism $\sigma$ is the identity, so $(B/2B)^G = \mathbb F_2[x]$, which contains $x$. The proof used the averaging operator $e = \frac12(1 + \sigma)$ to lift an invariant element to an invariant element, and $\frac12$ is not in $\mathbb Z_2$.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+Drinfeld's upper half-plane is constructed on <Ref id="00VF" /> as a formal scheme over $\mathbb Z_q$ in the sense of <Ref id="0WG0" />, each member glued from affine edge charts along the Bruhat–Tits tree, much like the chain above, and its quotients by discrete groups acting freely and preserving the types of vertices are formed with <Ref id="0WGD" />. On <Ref id="00VL" /> the uniformisation morphism, from such a quotient of the special fibre of the upper half-plane to the moduli scheme of QM abelian surfaces in characteristic $q$, is shown to be étale by deformation theory and injective on $\overline{\mathbb F}_q$-points, so <Ref id="0WG6" /> makes it an open immersion, and <Ref id="0VI8" /> uses this to find a proper open piece of the special fibre. The semistable model of <Ref id="0042" /> is then a quotient by a finite group.

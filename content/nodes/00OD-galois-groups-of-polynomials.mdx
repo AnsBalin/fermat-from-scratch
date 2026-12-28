@@ -1,0 +1,937 @@
+---
+id: "00OD"
+title: 'Galois groups of polynomials'
+summary: 'The Galois group of a polynomial as a group of permutations of its roots: transitivity, the discriminant and $A_n$, and the Galois groups of cubics and quartics.'
+kind: technique
+area: galois-theory
+level: undergrad
+unit: galois-theory
+requires: ["00OA", "00B0", "00O8"]
+recommended: ["00AC", "00NE"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "dummit-foote §14.6"
+  - "milne-fields"
+lean:
+  - 'Polynomial.Gal'
+scope: course
+---
+
+Consider the cubic polynomials $x^3 - 3x + 1$ and $x^3 - 2$. Both are irreducible over $\mathbb{Q}$.
+Adjoining one root of either gives a field of degree $3$. Does that field contain the other two
+roots as well?
+
+For $x^3 - 2$ it need not. The real root $\sqrt[3]{2}$ generates a field inside $\mathbb{R}$, and
+the other two roots $\omega\sqrt[3]{2}$ and $\omega^2\sqrt[3]{2}$, with $\omega = e^{2\pi i/3}$, are
+not real. So the splitting field is larger than $\mathbb{Q}(\sqrt[3]{2})$, and it has degree $6$
+(<Ref id="00O9" />).
+
+For $x^3 - 3x + 1$ the answer is different, and trigonometry shows it. The identity
+$\cos 3t = 4\cos^3 t - 3\cos t$ says that $y = 2\cos t$ satisfies $y^3 - 3y = 2\cos 3t$. For
+$t = 2\pi/9$ the right-hand side is $2\cos(2\pi/3) = -1$, so $r_1 = 2\cos(2\pi/9)$ is a root. The
+angles $4\pi/9$ and $8\pi/9$ also have $2\cos 3t = -1$, so $r_2 = 2\cos(4\pi/9)$ and
+$r_3 = 2\cos(8\pi/9)$ are roots too. The cosine is strictly decreasing between $0$ and $\pi$, so the
+three numbers are different, and they are all the roots. Finally the double-angle formula
+$\cos 2t = 2\cos^2 t - 1$ gives
+$$
+r_2 = r_1^2 - 2, \qquad r_3 = r_2^2 - 2 .
+$$
+So $r_2$ and $r_3$ are polynomials in $r_1$ with rational coefficients. The field $\mathbb{Q}(r_1)$,
+of degree $3$, already contains every root.
+
+<Diagram name="00OD-two-cubics" alt="Left: the three real roots r3, r2, r1 of x cubed minus 3x + 1 on the real line, with arrows from r1 to r2, r2 to r3 and r3 to r1. Right: the three roots of x cubed minus 2 on a circle in the complex plane, with a dashed double arrow exchanging the two non-real roots.">
+Left, the map $r \mapsto r^2 - 2$ moves the roots of $x^3 - 3x + 1$ in a cycle. Every automorphism
+is a power of this one, so no automorphism exchanges just two roots. Right, complex conjugation does
+exchange just two roots of $x^3 - 2$.
+</Diagram>
+
+So the Galois groups of the two splitting fields have orders $3$ and $6$. The first contains only
+the cyclic permutations of the three roots, and the second contains all permutations of them. We
+found this by knowing the roots. Can we tell the two cases apart from the coefficients alone? In
+this chapter we shall see that we can. A single number computed from the coefficients, the
+discriminant, decides. For $x^3 - 3x + 1$ it is $81 = 9^2$, which is a square in $\mathbb{Q}$. For
+$x^3 - 2$ it is $-108$, which is not.
+
+We first describe the Galois group of any polynomial as a group of permutations of its roots, and
+see what the factorisation and the discriminant of the polynomial say about that group. Then we
+determine the possible groups for cubics and quartics. At the end we give a simple test which shows
+that many polynomials of prime degree have the largest possible group.
+
+## The Galois group of a polynomial
+
+Throughout, $K$ is a field. A finite extension $L/K$ is *Galois* if
+$\#\operatorname{Aut}(L/K) = [L : K]$, and then $\operatorname{Gal}(L/K) = \operatorname{Aut}(L/K)$
+(<Ref id="00O9" />). Permutations are composed from right to left, as in <Ref id="00B0" />.
+
+Let $f \in K[x]$ be separable of degree $n \ge 1$, that is, $f$ has $n$ distinct roots in a
+splitting field. Let $L$ be a splitting field of $f$ over $K$, and number the roots of $f$ in $L$ as
+$\alpha_1, \dots, \alpha_n$. Since $L$ is the splitting field of a separable polynomial, $L/K$ is
+Galois (<Ref id="01W9" number />, condition 4).
+
+An automorphism $\sigma$ of $L$ over $K$ must send each root of $f$ to a root of $f$. It is
+determined by what it does to the roots, because they generate $L$. So we can record $\sigma$ by a
+permutation of the numbers $1, \dots, n$.
+
+<Definition id="01WT" name="Galois group of a polynomial">
+The *Galois group* of $f$ over $K$ is $G_f = \operatorname{Gal}(L/K)$. For $\sigma \in G_f$, let
+$\pi_\sigma \in S_n$ be the permutation with
+$$
+\sigma(\alpha_i) = \alpha_{\pi_\sigma(i)} \qquad (1 \le i \le n).
+$$
+</Definition>
+
+By <Ref id="01WB" number />, the permutation $\pi_\sigma$ exists and is unique, and
+$\sigma \mapsto \pi_\sigma$ is an injective group homomorphism $G_f \to S_n$. From now on we
+identify $G_f$ with its image, and regard it as a subgroup of $S_n$. For example, number the roots
+of $x^3 - 3x + 1$ as in the opening. The automorphism with $r_1 \mapsto r_2$ sends $r_2 = r_1^2 - 2$
+to $r_2^2 - 2 = r_3$, and so it becomes the $3$-cycle $(1\,2\,3)$. The Galois group is
+$\{e, (1\,2\,3), (1\,3\,2)\} = A_3$.
+
+Two choices were made, the numbering of the roots and the splitting field. A different numbering
+replaces the image by a conjugate subgroup $\rho G_f \rho^{-1}$, where $\rho \in S_n$ is the
+renumbering. A different splitting field $L'$ is $K$-isomorphic to $L$ (<Ref id="01U7" number />),
+and an isomorphism carries roots to roots, so it gives the same subgroup up to conjugation of the
+same kind. So $G_f$ is well defined as a subgroup of $S_n$ up to conjugacy.
+
+This is enough for the properties we shall study. The statement "$G_f \subseteq A_n$" does not
+depend on the choices, because $A_n$ is normal in $S_n$. The same is true of transitivity: a
+subgroup $G$ of $S_n$ is *transitive* if for all $i, j \in \{1, \dots, n\}$ there is $\pi \in G$
+with $\pi(i) = j$, and conjugation only renames the points.
+
+The factorisation of $f$ over $K$ can be seen in the group. Take $f = (x^2 - 2)(x^2 - 3)$ over
+$\mathbb{Q}$, with the roots $\pm\sqrt 2$ and $\pm\sqrt 3$. An automorphism can exchange $\sqrt 2$
+and $-\sqrt 2$, but it can never send $\sqrt 2$ to $\sqrt 3$, because the two have different minimal
+polynomials. The orbits of $G_f$ on the roots are $\{\pm\sqrt 2\}$ and $\{\pm\sqrt 3\}$, one for
+each irreducible factor.
+
+<Theorem id="01WW" name="Orbits and irreducible factors">
+Let $f \in K[x]$ be monic and separable of degree $n \ge 1$, and let $f = g_1 \cdots g_r$ be its
+factorisation into monic irreducible polynomials in $K[x]$. The orbits of $G_f$ on the roots of $f$
+are exactly the sets of roots of $g_1, \dots, g_r$. In particular $G_f$ is transitive if and only if
+$f$ is irreducible, and then $n$ divides $\#G_f$.
+</Theorem>
+
+An orbit stays inside the root set of one factor, because automorphisms fix the coefficients of that
+factor. To see that it is the whole root set we build a polynomial from an orbit. Its coefficients
+are fixed by the whole group, so they lie in $K$, and the polynomial must then be a multiple of the
+irreducible factor.
+
+<Proof>
+**The root sets.** Each root $\alpha$ of $f$ is a root of some $g_k$, because
+$f(\alpha) = \prod_k g_k(\alpha)$ and $L$ is a field. It is a root of only one of them, because $f$
+has no repeated roots. So the root sets $Z_1, \dots, Z_r$ of $g_1, \dots, g_r$ partition the roots
+of $f$. We show that each $Z_k$ is a single orbit.
+
+**An orbit does not leave $Z_k$.** If $g_k(\alpha) = 0$ and $\sigma \in G_f$, then
+$g_k(\sigma(\alpha)) = \sigma(g_k(\alpha)) = 0$, because $\sigma$ fixes the coefficients of $g_k$.
+
+**An orbit fills $Z_k$.** Let $\alpha \in Z_k$, let $O$ be its orbit under $G_f$, and put
+$$
+h = \prod_{\beta \in O}(x - \beta) \in L[x] .
+$$
+Every $\sigma \in G_f$ permutes $O$. So applying $\sigma$ to the coefficients of $h$ gives
+$\prod_{\beta \in O}(x - \sigma(\beta)) = h$, and the coefficients of $h$ are fixed by $G_f$. Since
+$L/K$ is Galois, the elements of $L$ fixed by $G_f$ are those of $K$ (<Ref id="01W9" number />,
+condition 2). So $h \in K[x]$. It has $\alpha$ as a root, so it is divisible by the minimal
+polynomial $g_k$ of $\alpha$ (<Ref id="01TT" number />). Hence every root of $g_k$ is a root of $h$,
+that is, $Z_k \subseteq O$. Together with the previous step, $O = Z_k$.
+
+**The last sentence.** The group $G_f$ is transitive exactly when there is one orbit, that is, when
+$r = 1$. In that case the orbit-stabiliser theorem (<Ref id="01AP" number />, part 3) gives
+$\#G_f = n \cdot \#\operatorname{Stab}(\alpha_1)$.
+</Proof>
+
+## The discriminant
+
+Factorisation tells us the orbits. For the two cubics of the opening it does not help, since both
+are irreducible. We need a quantity that distinguishes the permutations in $A_3$ from the others.
+The sign of a permutation does this, and there is an expression in the roots which changes by
+exactly that sign: the product of all differences of roots. For three roots it is
+$$
+\delta = (\alpha_1 - \alpha_2)(\alpha_1 - \alpha_3)(\alpha_2 - \alpha_3) .
+$$
+Exchanging $\alpha_1$ and $\alpha_2$ turns it into
+$(\alpha_2 - \alpha_1)(\alpha_2 - \alpha_3)(\alpha_1 - \alpha_3) = -\delta$. The $3$-cycle
+$\alpha_1 \mapsto \alpha_2 \mapsto \alpha_3 \mapsto \alpha_1$ turns it into
+$(\alpha_2 - \alpha_3)(\alpha_2 - \alpha_1)(\alpha_3 - \alpha_1) = \delta$. The square $\delta^2$ is
+not changed by any permutation.
+
+<Definition id="01WU" name="Discriminant">
+Let $f \in K[x]$ be monic of degree $n \ge 1$, with roots $\alpha_1, \dots, \alpha_n$ (listed with
+multiplicity) in a splitting field. Put
+$$
+\delta = \prod_{1 \le i \lt j \le n} (\alpha_i - \alpha_j), \qquad
+\operatorname{disc}(f) = \delta^2 = \prod_{1 \le i \lt j \le n} (\alpha_i - \alpha_j)^2 .
+$$
+For $n = 1$ both products are empty and equal $1$.
+</Definition>
+
+Reordering the roots can change the sign of $\delta$ but not $\delta^2$, and any two splitting
+fields are $K$-isomorphic, so $\operatorname{disc}(f)$ depends only on $f$. It is zero exactly when
+two roots coincide, that is, when $f$ is not separable. For a polynomial with leading coefficient
+$c \ne 0$ we use the discriminant of the monic polynomial $c^{-1}f$; nothing on this page needs
+more.
+
+For a quadratic $x^2 + bx + c$ we have $\alpha_1 + \alpha_2 = -b$ and $\alpha_1\alpha_2 = c$, so
+$$
+\operatorname{disc}(x^2 + bx + c) = (\alpha_1 - \alpha_2)^2 = (\alpha_1 + \alpha_2)^2 - 4\alpha_1\alpha_2 = b^2 - 4c .
+$$
+This is the discriminant of the quadratic formula. When $\operatorname{char} K \ne 2$, the roots lie
+in $K$ exactly when it is a square in $K$. In other words, for a separable quadratic $f$ the group
+$G_f$ is trivial exactly when $\operatorname{disc}(f)$ is a square. The next theorem extends this to every degree, with $A_n$ in
+place of the trivial group $A_2$.
+
+<Theorem id="01WX" name="The discriminant">
+Let $f \in K[x]$ be monic and separable of degree $n \ge 1$, with roots $\alpha_1, \dots, \alpha_n$
+in a splitting field $L$, and let $\delta$ be as in the definition.
+
+1. $\operatorname{disc}(f) = (-1)^{n(n-1)/2} \prod_{i=1}^{n} f'(\alpha_i)$, where $f'$ is the
+   formal derivative.
+2. For every $\sigma \in G_f$, $\sigma(\delta) = \operatorname{sgn}(\pi_\sigma)\,\delta$.
+3. $\operatorname{disc}(f)$ is a nonzero element of $K$.
+4. Suppose $\operatorname{char} K \ne 2$. Then $G_f \subseteq A_n$ if and only if
+   $\operatorname{disc}(f)$ is a square in $K$. More precisely, the field $K(\delta)$ is the fixed
+   field of $G_f \cap A_n$.
+5. For $a, b \in K$, $\operatorname{disc}(x^3 + ax + b) = -4a^3 - 27b^2$.
+</Theorem>
+
+Part 2 is the key, and part 4 is its consequence: the group lies in $A_n$ exactly when it fixes
+$\delta$, that is, when the square root $\delta$ of the discriminant lies in $K$. Parts 1 and 5 are
+for computing. With part 5 we get $-4(-3)^3 - 27 = 108 - 27 = 81$ for $x^3 - 3x + 1$ and
+$-27 \cdot (-2)^2 = -108$ for $x^3 - 2$, the two numbers of the opening.
+
+<Proof>
+For $n = 1$ we have $\delta = 1$, $f' = 1$ and $S_1 = A_1 = \{e\}$ with $\operatorname{sgn}(e) = 1$,
+and parts 1 to 4 hold. Let $n \ge 2$.
+
+**(1)** By the product rule, $f = \prod_j (x - \alpha_j)$ has derivative
+$f' = \sum_j \prod_{k \ne j}(x - \alpha_k)$. At $x = \alpha_i$ every summand with $j \ne i$ contains
+the factor $x - \alpha_i$ and vanishes, so $f'(\alpha_i) = \prod_{k \ne i}(\alpha_i - \alpha_k)$.
+Now multiply over $i$. Each pair $i \lt j$ contributes two factors, one from $f'(\alpha_i)$ and one
+from $f'(\alpha_j)$, with product
+$$
+(\alpha_i - \alpha_j)(\alpha_j - \alpha_i) = -(\alpha_i - \alpha_j)^2 .
+$$
+There are $n(n-1)/2$ pairs, so $\prod_i f'(\alpha_i) = (-1)^{n(n-1)/2}\operatorname{disc}(f)$, which
+is part 1 after moving the sign to the other side.
+
+**(2)** Write $\pi = \pi_\sigma$. Then
+$\sigma(\delta) = \prod_{i \lt j}(\alpha_{\pi(i)} - \alpha_{\pi(j)})$. As $\{i, j\}$ runs over all
+pairs, $\{\pi(i), \pi(j)\}$ runs over all pairs once, because $\pi$ is a bijection. So the factors
+of $\sigma(\delta)$ are the factors of $\delta$ up to order and signs. The factor belonging to
+$i \lt j$ is a factor of $\delta$ if $\pi(i) \lt \pi(j)$, and it is the negative of one if
+$\pi(i) \gt \pi(j)$. So $\sigma(\delta) = (-1)^{N}\delta$, where $N$ is the number of pairs
+$i \lt j$ with $\pi(i) \gt \pi(j)$. The sign of $\pi$ was defined (<Ref id="0073" />) by
+$$
+\operatorname{sgn}(\pi) = \prod_{i \lt j} \frac{\pi(j) - \pi(i)}{j - i} .
+$$
+By the same reasoning the numerators are the denominators up to order and signs, with $N$ minus
+signs, so $\operatorname{sgn}(\pi) = (-1)^N$. Hence
+$\sigma(\delta) = \operatorname{sgn}(\pi_\sigma)\,\delta$.
+
+**(3)** Since $f$ is separable, $\delta \ne 0$. By (2),
+$\sigma(\delta^2) = \operatorname{sgn}(\pi_\sigma)^2\delta^2 = \delta^2$ for every $\sigma \in G_f$.
+So $\delta^2$ is fixed by $G_f$, and it lies in $K$ (<Ref id="01W9" number />, condition 2).
+
+**(4)** Since $\operatorname{char} K \ne 2$ and $\delta \ne 0$, we have $-\delta \ne \delta$. By
+(2), $\sigma$ fixes $\delta$ exactly when $\pi_\sigma$ is even. So the set of $\sigma \in G_f$ that
+fix $K(\delta)$ is $G_f \cap A_n$. This set is $\operatorname{Gal}(L/K(\delta))$, and by the
+fundamental theorem (<Ref id="01WF" number />, part 1) its fixed field is $K(\delta)$.
+
+If $G_f \subseteq A_n$, then $K(\delta)$ is the fixed field of $G_f$, which is $K$. So
+$\delta \in K$, and $\operatorname{disc}(f) = \delta^2$ is a square in $K$. Conversely, suppose that
+$\operatorname{disc}(f) = c^2$ with $c \in K$. Then $\delta^2 = c^2$, so $\delta = \pm c \in K$.
+Hence every $\sigma \in G_f$ fixes $\delta$, and every $\pi_\sigma$ is even.
+
+**(5)** Let $\alpha_1, \alpha_2, \alpha_3$ be the roots of $f = x^3 + ax + b$. Comparing
+coefficients in $f = (x - \alpha_1)(x - \alpha_2)(x - \alpha_3)$ gives
+$$
+\textstyle\sum_i \alpha_i = 0, \qquad \sum_{i \lt j} \alpha_i\alpha_j = a, \qquad \alpha_1\alpha_2\alpha_3 = -b .
+$$
+By (1), $\operatorname{disc}(f) = (-1)^3 \prod_i (3\alpha_i^2 + a)$. To expand the product, put
+$\beta_i = \alpha_i^2$. Then
+$$
+\begin{aligned}
+\textstyle\sum_i \beta_i &= \big(\textstyle\sum_i \alpha_i\big)^2 - 2\sum_{i \lt j}\alpha_i\alpha_j = -2a, \\
+\textstyle\sum_{i \lt j} \beta_i\beta_j &= \big(\textstyle\sum_{i \lt j}\alpha_i\alpha_j\big)^2 - 2\alpha_1\alpha_2\alpha_3\sum_i \alpha_i = a^2, \\
+\beta_1\beta_2\beta_3 &= (\alpha_1\alpha_2\alpha_3)^2 = b^2 .
+\end{aligned}
+$$
+For the middle line, square $\alpha_1\alpha_2 + \alpha_1\alpha_3 + \alpha_2\alpha_3$. The cross
+terms are $2\alpha_1\alpha_2\alpha_3(\alpha_1 + \alpha_2 + \alpha_3)$. So
+$$
+\begin{aligned}
+\textstyle\prod_i (a + 3\beta_i) &= a^3 + 3a^2\textstyle\sum_i\beta_i + 9a\sum_{i \lt j}\beta_i\beta_j + 27\beta_1\beta_2\beta_3 \\
+&= a^3 - 6a^3 + 9a^3 + 27b^2 = 4a^3 + 27b^2 ,
+\end{aligned}
+$$
+and $\operatorname{disc}(f) = -4a^3 - 27b^2$. Separability was not used here. The identity in (1)
+and this computation hold for every monic cubic of this shape, and when $f$ has a repeated root both
+sides are $0$.
+</Proof>
+
+Part 4 fails in characteristic $2$. The polynomial $x^2 + x + 1$ is irreducible over $\mathbb{F}_2$,
+and its group has order $2$, so it is not contained in $A_2 = \{e\}$. Yet its discriminant is
+$1 - 4 = 1$, a square. In general, in characteristic $2$ we have $-\delta = \delta$, so every
+$\sigma$ fixes $\delta$. Then $\delta$ always lies in $K$ and the discriminant is always a square.
+It cannot tell whether the permutations are even.
+
+## Cubics
+
+For an irreducible cubic, the discriminant settles everything.
+
+<Theorem id="01WY" name="Cubics">
+Let $\operatorname{char} K \ne 2$ and let $f \in K[x]$ be a monic, irreducible, separable cubic.
+Then $G_f = A_3$ if $\operatorname{disc}(f)$ is a square in $K$, and $G_f = S_3$ otherwise.
+</Theorem>
+
+<Proof>
+By the theorem on orbits (<Ref id="01WW" number />), $3$ divides $\#G_f$, and $\#G_f$ divides
+$\#S_3 = 6$. The only subgroup of $S_3$ of order $3$ is $A_3$, so $G_f$ is $A_3$ or $S_3$. By part 4
+of the theorem on the discriminant (this is where $\operatorname{char} K \ne 2$ is used),
+$G_f \subseteq A_3$ exactly when $\operatorname{disc}(f)$ is a square in $K$.
+</Proof>
+
+This is the promised test. If the discriminant is a square, one root generates the splitting field,
+as for $x^3 - 3x + 1$. If it is not, the splitting field has degree $6$, as for $x^3 - 2$. The
+theorem applies to every irreducible cubic $x^3 + ax + b$ over $\mathbb{Q}$, and we need no
+information about its roots.
+
+<Exercise id="1UW1" kind="check">
+The cubic $x^3 - 2x$ has discriminant $-4 \cdot (-8) = 32$, which is not a square in $\mathbb{Q}$.
+Is its Galois group $S_3$?
+
+<Solution>
+No. The cubic is $x(x^2 - 2)$, which is reducible, so the theorem does not apply. The splitting
+field is $\mathbb{Q}(\sqrt 2)$, and the group has order $2$. It is generated by the transposition
+that exchanges $\sqrt 2$ and $-\sqrt 2$. The discriminant is right to say that the group is not
+contained in $A_3$, but irreducibility is needed for the conclusion that it is $S_3$.
+</Solution>
+</Exercise>
+
+## Quartics
+
+The group $S_4$ has many more subgroups than $S_3$, and the discriminant alone does not separate
+them. We need one more auxiliary polynomial. The idea comes from a special feature of the number
+$4$: four roots can be split into two pairs in exactly three ways. So every permutation of the four
+roots gives a permutation of three objects, and a problem about quartics becomes in part a problem
+about cubics.
+
+<Diagram name="00OD-three-pairings" alt="Three copies of a square with corners numbered 1, 2, 3, 4 in order. In the first the sides 12 and 34 are thick, in the second the diagonals 13 and 24, in the third the sides 14 and 23. They are labelled P1, P2, P3 with the corresponding expressions theta 1, theta 2, theta 3.">
+The three pairings of four roots and the quantity attached to each. The two diagonals of the square
+form $P_2$. A symmetry of the square keeps $P_2$ and may exchange $P_1$ and $P_3$.
+</Diagram>
+
+To each pairing we attach the sum of the two products of paired roots. A permutation of the roots
+then permutes these three sums in the way in which it permutes the pairings.
+
+<Definition id="01WV" name="Resolvent cubic">
+Let $f = x^4 + ax^3 + bx^2 + cx + d \in K[x]$ have roots $\alpha_1, \dots, \alpha_4$ in a splitting
+field. Put
+$$
+\theta_1 = \alpha_1\alpha_2 + \alpha_3\alpha_4, \quad
+\theta_2 = \alpha_1\alpha_3 + \alpha_2\alpha_4, \quad
+\theta_3 = \alpha_1\alpha_4 + \alpha_2\alpha_3 .
+$$
+The *resolvent cubic* of $f$ is $R(x) = (x - \theta_1)(x - \theta_2)(x - \theta_3)$.
+</Definition>
+
+Another numbering of the roots only permutes $\theta_1, \theta_2, \theta_3$, and an isomorphism of
+splitting fields carries the roots of $f$ to the roots of $f$. So $R$ depends only on $f$.
+
+For example, let $\rho = \sqrt[4]{2}$ and $f = x^4 - 2$, with roots $\alpha_1 = \rho$,
+$\alpha_2 = i\rho$, $\alpha_3 = -\rho$, $\alpha_4 = -i\rho$. In the complex plane they are the
+corners of a square, numbered in order. We find
+$$
+\theta_1 = i\rho^2 + i\rho^2 = 2\sqrt 2\,i, \qquad \theta_2 = -\rho^2 + \rho^2 = 0, \qquad \theta_3 = -i\rho^2 - i\rho^2 = -2\sqrt 2\,i ,
+$$
+so $R = x(x^2 + 8)$. The resolvent has rational coefficients, although the $\theta_k$ do not all lie
+in $\mathbb{Q}$. The rational root $\theta_2 = 0$ belongs to the pairing by diagonals.
+
+We now name the subgroups of $S_4$ that will occur. We write
+$$
+V = \{e, (1\,2)(3\,4), (1\,3)(2\,4), (1\,4)(2\,3)\}
+$$
+for the normal subgroup of $S_4$ of order $4$ (<Ref id="00B0" />), and
+$$
+D = \langle (1\,2\,3\,4), (1\,3) \rangle, \qquad C = \langle (1\,2\,3\,4) \rangle .
+$$
+Here $D$ is the group of symmetries of a square whose corners are numbered $1, 2, 3, 4$ in order, a
+dihedral group $\operatorname{Dih}_4$ of order $8$ (<Ref id="00AC" />), and $C$ is the cyclic group
+of its four rotations. The next lemma makes the action on the three pairings precise.
+
+<Theorem id="01X1" name="S_4 acting on the three pairings" label="Lemma">
+Let $\Pi$ be the set of the three partitions of $\{1, 2, 3, 4\}$ into two pairs. The action of $S_4$
+on $\Pi$, $\pi \cdot \{\{i,j\},\{k,l\}\} = \{\{\pi(i),\pi(j)\},\{\pi(k),\pi(l)\}\}$, gives a
+surjective homomorphism $S_4 \to \operatorname{Sym}(\Pi)$ with kernel $V$. The stabiliser of the
+pairing $\{\{1,3\},\{2,4\}\}$ is the group $D$, which has the eight elements
+$$
+e,\ (1\,2\,3\,4),\ (1\,3)(2\,4),\ (1\,4\,3\,2),\ (1\,3),\ (2\,4),\ (1\,2)(3\,4),\ (1\,4)(2\,3),
+$$
+and $D \cap A_4 = V$.
+</Theorem>
+
+<Proof>
+Write $P_1 = \{\{1,2\},\{3,4\}\}$, $P_2 = \{\{1,3\},\{2,4\}\}$ and $P_3 = \{\{1,4\},\{2,3\}\}$, as
+in the figure. A permutation of $\{1,2,3,4\}$ carries a partition into pairs to a partition into
+pairs, so this is an action. An action of a group on a set is the same as a homomorphism into the
+permutations of the set (<Ref id="01AO" number />).
+
+**The elements of $V$ act as the identity.** The permutation $(1\,2)(3\,4)$ keeps the pairs
+$\{1,2\}$ and $\{3,4\}$, exchanges $\{1,3\}$ with $\{2,4\}$, and exchanges $\{1,4\}$ with $\{2,3\}$.
+So it fixes $P_1$, $P_2$ and $P_3$. The other two elements of $V$ behave in the same way, after
+renaming the points.
+
+**The homomorphism is surjective, with kernel $V$.** The transposition $(1\,2)$ fixes $P_1$ and
+swaps $P_2$ and $P_3$, while $(1\,3)$ fixes $P_2$ and swaps $P_1$ and $P_3$. So the image contains
+two different transpositions of $\Pi$. Their product is a $3$-cycle, so the order of the image is
+divisible by $2$ and by $3$, and the image is all of $\operatorname{Sym}(\Pi)$, which has order $6$.
+The kernel therefore has order $24/6 = 4$. It contains $V$, so it equals $V$.
+
+**The stabiliser of $P_2$.** It is the preimage of a subgroup of order $2$ of
+$\operatorname{Sym}(\Pi)$, so it has order $2 \cdot 4 = 8$. Each of the eight listed permutations
+maps the pairs $\{1,3\}$ and $\{2,4\}$ to themselves or to each other, so the stabiliser consists of
+exactly these eight. It contains $(1\,2\,3\,4)$ and $(1\,3)$, so it contains the subgroup $D$
+generated by them. The order of $D$ is a multiple of $4$, since $D$ contains the cyclic group $C$,
+and it is more than $4$, since $(1\,3) \notin C$. As it divides $8$, it is $8$, and $D$ is the whole
+stabiliser.
+
+**The even elements.** The $4$-cycles and the transpositions in the list are odd
+(<Ref id="018W" number />, part 2). The even elements are $e$ and the three products of two
+transpositions, so $D \cap A_4 = V$.
+</Proof>
+
+<Theorem id="01X2" name="Subgroups of order 12 of S_4" label="Lemma">
+The only subgroup of $S_4$ of order $12$ is $A_4$.
+</Theorem>
+
+<Proof>
+Let $H \le S_4$ have order $12$, so index $2$. Then $H$ is normal (<Ref id="018V" number />) and
+$S_4/H$ is a group of order $2$, so $g^2 \in H$ for every $g \in S_4$. A $3$-cycle $c$ satisfies
+$c^3 = e$, so $c = c^4 = (c^2)^2 \in H$. Hence $H$ contains the eight $3$-cycles and $e$. All nine
+are even, so the subgroup $H \cap A_4$ of $A_4$ has at least $9$ elements. Its order divides $12$
+(<Ref id="018P" number />), so it is $A_4$. Therefore $A_4 \subseteq H$, and as $\#H = \#A_4$,
+$H = A_4$.
+</Proof>
+
+We can now state the result for quartics. The plan is this. A permutation of the roots permutes
+$\theta_1, \theta_2, \theta_3$, and by the first lemma it fixes all three exactly when it lies in
+$V$. So the image of $G_f$ in the permutations of the three $\theta_k$ is the Galois group of $R$,
+which the cubic theory gives us. What remains is the part of $G_f$ inside $V$, and this is pinned
+down by the fact that $4$ divides $\#G_f$.
+
+<Theorem id="01WZ" name="Quartics">
+Let $\operatorname{char} K \ne 2$, let $f = x^4 + ax^3 + bx^2 + cx + d \in K[x]$ be irreducible and
+separable, and let $R$ be its resolvent cubic. Then:
+
+1. $R = x^3 - bx^2 + (ac - 4d)x - (a^2d - 4bd + c^2)$, so $R \in K[x]$; $R$ is separable, and
+   $\operatorname{disc}(R) = \operatorname{disc}(f)$.
+2. Up to renumbering the roots, $G_f$ is given by the table:
+
+| $R$ over $K$ | $\operatorname{disc}(f)$ | $G_f$ | $\#G_f$ |
+| --- | --- | --- | --- |
+| irreducible | not a square | $S_4$ | $24$ |
+| irreducible | a square | $A_4$ | $12$ |
+| splits into linear factors | a square | $V$ | $4$ |
+| exactly one root in $K$ | not a square | $D$ or $C$ | $8$ or $4$ |
+
+3. In the last case, $G_f = C$ if $f$ is reducible over $K(\sqrt{\operatorname{disc}(f)})$, and
+   $G_f = D$ if $f$ stays irreducible over that field.
+</Theorem>
+
+The table covers every case. A cubic with two roots in $K$ has its third root in $K$ too, since the
+sum of the roots is a coefficient. In the first two rows the discriminant is what distinguishes
+$S_4$ from $A_4$. In the last two rows the second column adds no condition: the proof shows that the
+factorisation of $R$ already decides whether the discriminant is a square.
+
+<Diagram name="00OD-groups-of-quartics" alt="A diagram of five groups with lines for inclusions. S4 of order 24 is at the top. Below it are A4 of order 12 and D of order 8. A4 contains V of order 4, and D contains V and C, both of order 4. A4 and V are framed. Beside each group is its image: S3, A3, order 2 for D and for C, and 1 for V.">
+The five possible groups, with their images in the permutations of the three pairings. The framed
+groups lie in $A_4$, so for them the discriminant is a square. The groups $D$ and $C$ agree in both
+respects, which is why part 3 is needed.
+</Diagram>
+
+<Proof>
+Let $L$ be a splitting field of $f$, with roots $\alpha_1, \dots, \alpha_4$, and let
+$G = G_f \le S_4$.
+
+**Step 1: the coefficients of $R$.** Write $e_1 = \sum\alpha_i$,
+$e_2 = \sum_{i \lt j}\alpha_i\alpha_j$, $e_3 = \sum_{i \lt j \lt k}\alpha_i\alpha_j\alpha_k$ and
+$e_4 = \alpha_1\alpha_2\alpha_3\alpha_4$. Comparing coefficients in $f = \prod_i (x - \alpha_i)$
+gives $e_1 = -a$, $e_2 = b$, $e_3 = -c$ and $e_4 = d$. Write $R = x^3 - s_1x^2 + s_2x - s_3$, so
+that $s_1 = \theta_1 + \theta_2 + \theta_3$,
+$s_2 = \theta_1\theta_2 + \theta_1\theta_3 + \theta_2\theta_3$ and $s_3 = \theta_1\theta_2\theta_3$.
+
+*The sum.* The six products in $\theta_1 + \theta_2 + \theta_3$ are the six products
+$\alpha_i\alpha_j$ with $i \lt j$, so $s_1 = e_2 = b$.
+
+*The products of two.* Multiplying out gives
+$$
+\begin{aligned}
+\theta_1\theta_2 &= \alpha_1^2\alpha_2\alpha_3 + \alpha_2^2\alpha_1\alpha_4 + \alpha_3^2\alpha_1\alpha_4 + \alpha_4^2\alpha_2\alpha_3 , \\
+\theta_1\theta_3 &= \alpha_1^2\alpha_2\alpha_4 + \alpha_2^2\alpha_1\alpha_3 + \alpha_3^2\alpha_2\alpha_4 + \alpha_4^2\alpha_1\alpha_3 , \\
+\theta_2\theta_3 &= \alpha_1^2\alpha_3\alpha_4 + \alpha_2^2\alpha_3\alpha_4 + \alpha_3^2\alpha_1\alpha_2 + \alpha_4^2\alpha_1\alpha_2 .
+\end{aligned}
+$$
+These are twelve different monomials of the shape $\alpha_i^2\alpha_j\alpha_k$ with $i, j, k$
+distinct. There are exactly twelve monomials of this shape, since there are $4$ choices for $i$ and
+then $3$ choices for the pair $\{j, k\}$. So $s_2$ is the sum of all of them. On the other hand
+expand $e_1e_3$ into the $16$ products of one $\alpha_i$ with one triple product. If $\alpha_i$ is
+the root missing from the triple, the product is $e_4$, and this happens four times. Otherwise the
+product is one of the twelve monomials above, and each arises once. So $e_1e_3 = 4e_4 + s_2$, and
+$$
+s_2 = e_1e_3 - 4e_4 = ac - 4d .
+$$
+
+*The product of all three.* Multiplying $\theta_1\theta_2$ by
+$\theta_3 = \alpha_1\alpha_4 + \alpha_2\alpha_3$ gives eight terms, and
+$$
+s_3 = e_4\,(\alpha_1^2 + \alpha_2^2 + \alpha_3^2 + \alpha_4^2) + \big(\alpha_1^2\alpha_2^2\alpha_3^2 + \alpha_1^2\alpha_2^2\alpha_4^2 + \alpha_1^2\alpha_3^2\alpha_4^2 + \alpha_2^2\alpha_3^2\alpha_4^2\big).
+$$
+In the first bracket, $\sum \alpha_i^2 = e_1^2 - 2e_2$. The second bracket is the sum of the squares
+of the four triple products. To express it, square $e_3$. The result is the sum of these squares
+plus twice the sum of the products of two different triples. Two different triples share exactly two
+indices $i, j$, their product is $e_4\alpha_i\alpha_j$, and each pair $\{i, j\}$ arises from exactly
+one pair of triples. So $e_3^2$ is the second bracket plus $2e_2e_4$. Therefore
+$$
+s_3 = e_4(e_1^2 - 2e_2) + e_3^2 - 2e_2e_4 = e_1^2e_4 + e_3^2 - 4e_2e_4 = a^2d + c^2 - 4bd .
+$$
+This proves the formula for $R$, and in particular $R \in K[x]$.
+
+**Step 2: $\operatorname{disc}(R) = \operatorname{disc}(f)$.** We have
+$$
+\theta_1 - \theta_2 = \alpha_1\alpha_2 + \alpha_3\alpha_4 - \alpha_1\alpha_3 - \alpha_2\alpha_4 = \alpha_1(\alpha_2 - \alpha_3) - \alpha_4(\alpha_2 - \alpha_3) = (\alpha_1 - \alpha_4)(\alpha_2 - \alpha_3) ,
+$$
+and in the same way
+$$
+\theta_1 - \theta_3 = (\alpha_1 - \alpha_3)(\alpha_2 - \alpha_4), \qquad
+\theta_2 - \theta_3 = (\alpha_1 - \alpha_2)(\alpha_3 - \alpha_4).
+$$
+The six factors on the right are the six differences of the roots of $f$. Squaring and multiplying
+gives $\operatorname{disc}(R) = \operatorname{disc}(f)$. This is not zero because $f$ is separable.
+So the $\theta_k$ are distinct and $R$ is separable.
+
+**Step 3: the image of $G$.** The quantity $\theta_k$ belongs to the pairing $P_k$. For
+$\sigma \in G$, $\sigma(\theta_k)$ is the quantity belonging to $\pi_\sigma \cdot P_k$, so $\sigma$
+permutes $\theta_1, \theta_2, \theta_3$ as $\pi_\sigma$ permutes the pairings. Let
+$M = K(\theta_1, \theta_2, \theta_3) \subseteq L$, the splitting field of the separable cubic $R$
+over $K$. It is Galois over $K$, so by the fundamental theorem (<Ref id="01WF" number />, part 4)
+restriction $G \to \operatorname{Gal}(M/K)$ is surjective. Its kernel consists of the $\sigma$ that
+fix every $\theta_k$. Since the $\theta_k$ are distinct, these are the $\sigma$ for which
+$\pi_\sigma$ fixes every pairing, and by the first lemma they are the elements of $G \cap V$. So
+$$
+\#G = \#(G \cap V) \cdot m, \qquad m = [M : K] = \#\operatorname{Gal}(M/K) . \tag{1}
+$$
+By the theorem on orbits, $G$ is transitive and $4$ divides $\#G$. Also $\#(G \cap V)$ divides $4$.
+We now go through the possible factorisations of $R$ over $K$.
+
+**Step 4: $R$ irreducible.** By the theorem on cubics, $\operatorname{Gal}(M/K)$ is $A_3$ or $S_3$,
+so $m$ is $3$ if $\operatorname{disc}(R) = \operatorname{disc}(f)$ is a square and $6$ if it is not.
+
+If $m = 3$, then $4$ divides $3 \cdot \#(G \cap V)$, so $\#(G \cap V) = 4$ and $\#G = 12$. By the
+second lemma $G = A_4$.
+
+If $m = 6$, then $4$ divides $6 \cdot \#(G \cap V)$, so $\#(G \cap V)$ is $2$ or $4$. If it were
+$2$, then $\#G = 12$, so $G = A_4$ by the second lemma. But $A_4$ contains $V$, so $\#(G \cap V)$
+would be $4$, a contradiction. So $\#(G \cap V) = 4$, $\#G = 24$ and $G = S_4$.
+
+**Step 5: $R$ splits into linear factors.** Then $M = K$ and $m = 1$, so $G \subseteq V$ by (1). As
+$4$ divides $\#G$, $G = V$. All elements of $V$ are even, so $\operatorname{disc}(f)$ is a square by
+part 4 of the theorem on the discriminant.
+
+**Step 6: $R$ has exactly one root in $K$.** Then $R$ is a linear factor times an irreducible
+quadratic, $M$ is the splitting field of that quadratic, and $m = 2$. By the first lemma every
+permutation of the three pairings comes from a renumbering of the roots of $f$, so we may renumber
+them in such a way that the root of $R$ in $K$ is $\theta_2$. Every $\sigma \in G$ fixes $\theta_2$,
+so $\pi_\sigma$ fixes the pairing $P_2$, and $G \subseteq D$ by the first lemma. By (1),
+$\#G = 2 \cdot \#(G \cap V)$, and since $4$ divides $\#G$, this is $4$ or $8$.
+
+If $\#G = 8$, then $G = D$. Suppose that $\#G = 4$. We show that $G$ contains a $4$-cycle. By
+transitivity $G$ contains an element sending $1$ to $2$ and one sending $1$ to $4$. In the list of
+the elements of $D$ the candidates are
+$$
+1 \mapsto 2\colon\ (1\,2\,3\,4),\ (1\,2)(3\,4), \qquad\qquad 1 \mapsto 4\colon\ (1\,4\,3\,2),\ (1\,4)(2\,3) .
+$$
+If neither $4$-cycle were in $G$, then $G$ would contain $(1\,2)(3\,4)$ and $(1\,4)(2\,3)$, and also
+their product $(1\,3)(2\,4)$. So $G$ would be $V$, and by (1) $m$ would be $1$, a contradiction. The
+two $4$-cycles are inverse to each other, so $G$ contains $C$, and $G = C$ because both have order
+$4$.
+
+Neither $D$ nor $C$ lies in $A_4$, since both contain the odd permutation $(1\,2\,3\,4)$. So
+$\operatorname{disc}(f)$ is not a square. This completes the table.
+
+**Step 7: $D$ or $C$.** Let $\delta$ be the square root of $\operatorname{disc}(f)$ from the
+definition. By part 4 of the theorem on the discriminant, $K(\delta)$ is the fixed field of
+$G \cap A_4$, so $\operatorname{Gal}(L/K(\delta)) = G \cap A_4$. Now $L$ is also a splitting field
+of $f$ over $K(\delta)$, so the theorem on orbits applies with $K(\delta)$ in place of $K$: $f$ is
+irreducible over $K(\delta)$ exactly when $G \cap A_4$ is transitive.
+
+For $G = D$ we have $G \cap A_4 = V$ by the first lemma, and $V$ is transitive. For $G = C$ we have
+$G \cap A_4 = \{e, (1\,3)(2\,4)\}$, whose orbits are $\{1, 3\}$ and $\{2, 4\}$, so it is not
+transitive. So $f$ is reducible over $K(\delta)$ exactly when $G = C$.
+</Proof>
+
+For $x^4 - 2$ the root of $R$ in $\mathbb{Q}$ was $\theta_2 = 0$, so $G$ is a subgroup of $D$. The
+four roots are the corners of an actual square, and the Galois group consists of symmetries of that
+square. We decide below whether it contains all of them.
+
+Irreducibility is again needed. The resolvent cubic of $(x^2 - 2)(x^2 - 3) = x^4 - 5x^2 + 6$ is
+$$
+x^3 + 5x^2 - 24x - 120 = (x + 5)(x^2 - 24) ,
+$$
+with exactly one rational root. But the group of this polynomial is neither $D$ nor $C$. It consists
+of the four sign changes of $\sqrt 2$ and $\sqrt 3$. With the numbering
+$\sqrt 2, \sqrt 3, -\sqrt 2, -\sqrt 3$ it is $\{e, (1\,3), (2\,4), (1\,3)(2\,4)\}$, which is not
+transitive.
+
+## Prime degree with two non-real roots
+
+For higher degrees there are too many subgroups for a table. But one can often show that the group
+is as large as possible, by finding enough elements in it. The next lemma says that in prime degree
+two elements are enough, a transposition and a $p$-cycle.
+
+<Theorem id="01X3" name="Generating S_p" label="Lemma">
+Let $p$ be a prime and $H \le S_p$ a subgroup that contains a transposition and a $p$-cycle. Then
+$H = S_p$.
+</Theorem>
+
+<Proof>
+**Step 1: a $p$-cycle that moves $a$ to $b$.** Let $(a\,b) \in H$ be a transposition and $c \in H$ a
+$p$-cycle. The powers of $c$ move $a$ through all $p$ points, so $c^k(a) = b$ for some $k$ with
+$1 \le k \le p - 1$. The element $c^k$ has order $p/\gcd(p, k) = p$ (<Ref id="018L" number />), and
+here we use that $p$ is prime. So $\langle c^k\rangle$ is a subgroup of order $p$ of the group
+$\langle c\rangle$ of order $p$, and the two are equal. The cycle of $c^k$ through any point is its
+orbit under $\langle c^k\rangle = \langle c\rangle$, which is all $p$ points. So $c^k$ is again a
+$p$-cycle, and it sends $a$ to $b$.
+
+**Step 2: neighbouring transpositions.** Renumber the points so that $c^k = (1\,2\,\dots\,p)$,
+$a = 1$ and $b = 2$. Renumbering conjugates $H$ inside $S_p$, and a conjugate of $H$ is $S_p$ if and
+only if $H$ is. Now $H$ contains $(1\,2)$ and $\gamma = (1\,2\,\dots\,p)$. By
+<Ref id="01B2" number />, $\gamma^i(1\,2)\gamma^{-i} = (1+i\ \ 2+i)$ for $0 \le i \le p - 2$, so $H$
+contains $(1\,2), (2\,3), \dots, (p-1\ \ p)$.
+
+**Step 3: all transpositions.** We show by induction on $j - i$ that $H$ contains $(i\,j)$ for all
+$i \lt j$. For $j = i + 1$ this is Step 2. For larger $j$, again by <Ref id="01B2" number />,
+$(i\ \ j) = (j-1\ \ j)(i\ \ j-1)(j-1\ \ j)$, a product of three elements of $H$. Every permutation
+is a product of transpositions (<Ref id="01B0" number />), so $H = S_p$.
+</Proof>
+
+Primality matters. In degree $4$, the group $D$ contains the transposition $(1\,3)$ and the
+$4$-cycle $(1\,2\,3\,4)$, and it is not $S_4$. Step 1 fails: the power of $(1\,2\,3\,4)$ that sends
+$1$ to $3$ is $(1\,3)(2\,4)$, which is not a $4$-cycle.
+
+For a polynomial over $\mathbb{Q}$, complex conjugation is an automorphism that comes for free. If
+only two of the roots are non-real, it acts on the roots as a transposition.
+
+<Theorem id="01X0" name="Prime degree with two non-real roots">
+Let $p$ be a prime and let $f \in \mathbb{Q}[x]$ be irreducible of degree $p$ with exactly $p - 2$
+real roots. Then $f$ has exactly two non-real roots in $\mathbb{C}$, and $G_f \cong S_p$.
+</Theorem>
+
+<Proof>
+**Step 1: the roots.** Since $\operatorname{char}\mathbb{Q} = 0$ and $f$ is irreducible, $f$ is
+separable (<Ref id="01UU" number />). Let $r_1, \dots, r_{p-2}$ be its real roots, which are
+distinct. By the factor theorem (<Ref id="01A6" number />) we can write
+$f = c\,(x - r_1)\cdots(x - r_{p-2})\,q(x)$ in $\mathbb{R}[x]$, with $c$ the leading coefficient and
+$q \in \mathbb{R}[x]$ monic of degree $2$. A real root of $q$ would be a real root of $f$ different
+from all the $r_k$, or a repeated root of $f$, and there is neither. So $q$ has no real root, its
+discriminant is negative, and by the quadratic formula its roots are $z$ and $\bar z$ with
+$z \in \mathbb{C} \setminus \mathbb{R}$. So $f$ splits over $\mathbb{C}$, with exactly two non-real
+roots $z, \bar z$. Let $L = \mathbb{Q}(r_1, \dots, r_{p-2}, z, \bar z) \subseteq \mathbb{C}$, a
+splitting field of $f$.
+
+**Step 2: a transposition.** Complex conjugation is a field automorphism of $\mathbb{C}$ fixing
+$\mathbb{Q}$. It fixes each $r_k$ and swaps $z$ and $\bar z$, so it maps the set of generators of
+$L$ onto itself, and hence $L$ onto $L$. Its restriction to $L$ is an element of $G_f$ that acts on
+the roots as a transposition.
+
+**Step 3: a $p$-cycle.** By the theorem on orbits, $p$ divides $\#G_f$, because $f$ is irreducible.
+By Cauchy's theorem (<Ref id="01AQ" number />), $G_f$ has an element of order $p$. The order of a
+permutation is the least common multiple of the lengths of its cycles (<Ref id="01AZ" number />,
+part 4). So each of these lengths is $1$ or $p$. As the element is not $e$, one length is $p$, and
+the element is a single $p$-cycle.
+
+By the lemma, $G_f = S_p$.
+</Proof>
+
+The theorem uses only the number of real roots and irreducibility. Both can usually be read off from
+a rough graph and a criterion such as Eisenstein's. In the examples we use it to exhibit a quintic
+with group $S_5$.
+
+## Examples
+
+**The two cubics.** The cubic $x^3 - 2$ is irreducible by Eisenstein's criterion at $2$
+(<Ref id="01A9" number />), and its discriminant is $-108$. This is negative, so it is not a square
+in $\mathbb{Q}$, and $G = S_3$. This agrees with the degree $6$ found in the opening. The cubic
+$x^3 - 3x + 1$ is irreducible, because a rational root of a monic polynomial with integer
+coefficients is an integer dividing the constant term, and neither $1$ nor $-1$ is a root. Its
+discriminant is $81 = 9^2$, so $G = A_3$. The splitting field is $\mathbb{Q}(r_1)$, of degree $3$,
+and the group is generated by the $3$-cycle $r_1 \mapsto r_2 \mapsto r_3 \mapsto r_1$, as in the
+first figure.
+
+**$x^4 - 2$: the group $D$.** This is irreducible by Eisenstein at $2$. The formula in part 1 of the
+theorem on quartics, with $a = b = c = 0$ and $d = -2$, gives $R = x^3 + 8x = x(x^2 + 8)$, as we
+found from the roots. It has exactly one rational root, since $-8$ is not a square. So $G$ is $D$ or
+$C$. To decide, we compute the degree of the splitting field $\mathbb{Q}(\sqrt[4]{2}, i)$. It
+contains $\mathbb{Q}(\sqrt[4]{2})$, which has degree $4$ and lies inside $\mathbb{R}$. Since
+$i \notin \mathbb{R}$, the splitting field has degree $8$. So $G = D$, and every symmetry of the
+square formed by the four roots comes from an automorphism.
+
+**$x^4 + 1$: the group $V$.** Replacing $x$ by $x + 1$ gives $x^4 + 4x^3 + 6x^2 + 4x + 2$, which is
+irreducible by Eisenstein at $2$, so $x^4 + 1$ is irreducible. Here $R = x^3 - 4x = x(x - 2)(x + 2)$
+splits, so $G = V$. The discriminant is $-4 \cdot (-4)^3 = 256 = 16^2$, a square, as the table says.
+The roots are $\pm\zeta, \pm\zeta^3$ with $\zeta = e^{2\pi i/8}$, and the splitting field is
+$\mathbb{Q}(\zeta) = \mathbb{Q}(i, \sqrt 2)$, of degree $4$.
+
+**$x^4 + x + 1$: the group $S_4$.** We first show that it is irreducible, by reducing modulo $2$
+(<Ref id="1US3" number />). In $\mathbb{F}_2[x]$ the polynomial $x^4 + x + 1$ has no root, since its
+values at $0$ and $1$ are $1$. If it were reducible, it would be a product of two irreducible
+quadratics. The only irreducible quadratic over $\mathbb{F}_2$ is $x^2 + x + 1$, and its square is
+$x^4 + x^2 + 1$. So $x^4 + x + 1$ is irreducible over $\mathbb{F}_2$, and therefore over
+$\mathbb{Q}$. Next, $R = x^3 - 4x - 1$ has the values $-4$ at $1$ and $2$ at $-1$, so it has no
+rational root and is irreducible. Its discriminant is $-4 \cdot (-64) - 27 = 229$. This lies
+strictly between $15^2 = 225$ and $16^2 = 256$, so it is not a square, and $G = S_4$.
+
+**$x^4 + 8x + 12$: the group $A_4$.** This polynomial has no real root, because
+$$
+x^4 + 8x + 12 = (x^2 - 2)^2 + 4(x + 1)^2 + 4 .
+$$
+If it were reducible over $\mathbb{Q}$, it would be a product of two quadratics, and by Gauss's
+lemma (<Ref id="01A8" number />, part 2) we could take them monic with integer coefficients. Since
+there is no $x^3$ term, they would be $x^2 + ux + v$ and $x^2 - ux + w$. Comparing coefficients,
+$v + w = u^2$, $u(w - v) = 8$ and $vw = 12$. So $u$ divides $8$, and
+$$
+u^4 - \frac{64}{u^2} = (v + w)^2 - (w - v)^2 = 4vw = 48 .
+$$
+For $u^2 = 1, 4, 16, 64$ the left side is $-63$, $0$, $252$ and $4095$, so there is no solution. The
+polynomial is irreducible.
+
+Its resolvent cubic is $R = x^3 - 48x - 64$. Putting $x = 4y$ gives $64(y^3 - 3y - 1)$, and
+$y^3 - 3y - 1$ has no rational root, since its values at $1$ and $-1$ are $-3$ and $1$. So $R$ is
+irreducible. The discriminant is
+$$
+-4 \cdot (-48)^3 - 27 \cdot 64^2 = 442368 - 110592 = 331776 = 576^2 ,
+$$
+so $G = A_4$. The substitution $y \mapsto -y$ turns $y^3 - 3y - 1$ into $-(y^3 - 3y + 1)$. So the
+splitting field of $R$ is the cyclic cubic field $\mathbb{Q}(r_1)$ of the opening, which now appears
+inside a field of degree $12$.
+
+**$x^5 - 4x + 2$: the group $S_5$.** Let $f = x^5 - 4x + 2$, which is irreducible by Eisenstein at
+$2$. Its values at $-2, -1, 0, 1, 2$ are $-22, 5, 2, -1, 26$. By the intermediate value theorem
+(<Ref id="01MU" number />) it has a real root in each of the intervals $(-2, -1)$, $(0, 1)$ and
+$(1, 2)$. It has no more. By Rolle's theorem (<Ref id="01N1" number />) the derivative vanishes
+somewhere between any two real roots, so four real roots would give three real zeros of
+$f' = 5x^4 - 4$. But $5x^4 = 4$ has only two real solutions. So $f$ has exactly $3 = 5 - 2$ real
+roots, and $G = S_5$ by the last theorem.
+
+**The $2$-torsion field of an elliptic curve.** Elliptic curves are the curves at the centre of the
+proof of Fermat's Last Theorem, and they appear later in the book. Here we need only one fact about
+them. For an elliptic curve $y^2 = x^3 + Ax + B$ over $\mathbb{Q}$, the points of order $2$ are
+$(e, 0)$ with $e$ a root of $x^3 + Ax + B$. The field they generate is the splitting field of the
+cubic, and its Galois group is a subgroup of $S_3$ described by the results above. The discriminant
+of the curve is
+$$
+\Delta = -16(4A^3 + 27B^2) = 16\operatorname{disc}(x^3 + Ax + B) .
+$$
+Since $16 = 4^2$, the number $\Delta$ is a square exactly when the discriminant of the cubic is. So,
+when the cubic is irreducible, the $2$-torsion field is cyclic of degree $3$ if $\Delta$ is a square
+in $\mathbb{Q}$, and it has group $S_3$ if not.
+
+## Exercises
+
+<Exercise id="033P" difficulty="1">
+Find the Galois group of $x^3 - x - 1$ over $\mathbb{Q}$.
+
+<Solution>
+
+A rational root would be an integer dividing $1$ (rational root test, <Ref id="0086" />), but
+$f(1) = -1$ and $f(-1) = -1$. So the cubic has no rational root and is irreducible. With $a = -1$
+and $b = -1$, $\operatorname{disc} = -4(-1) - 27 = -23$, which is negative and hence not a square in
+$\mathbb{Q}$. By the theorem on cubics, $G = S_3$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="033Q" difficulty="2">
+Let $f = x^4 - 4x^2 + 2 \in \mathbb{Q}[x]$.
+
+(a) Show that $f$ is irreducible, compute $R$ and $\operatorname{disc}(f)$, and conclude that $G_f$
+is $D$ or $C$.
+
+(b) Show that $f$ factors over $\mathbb{Q}(\sqrt 2)$ and deduce that $G_f = C$.
+
+(c) Check the answer directly: the roots are $\pm\sqrt{2 \pm \sqrt 2}$, and
+$\sqrt{2 + \sqrt 2}\,\sqrt{2 - \sqrt 2} = \sqrt 2$.
+
+<Solution>
+
+(a) Eisenstein at $2$ applies ($2 \mid -4, 0, 2$ and $4 \nmid 2$), so $f$ is irreducible. With
+$a = 0$, $b = -4$, $c = 0$, $d = 2$,
+$$
+R = x^3 + 4x^2 - 8x - 32 = (x + 4)(x^2 - 8),
+$$
+which has exactly one rational root, $-4$. By part 1 of the theorem on quartics,
+$\operatorname{disc}(f) = \operatorname{disc}(R)$. Here one can compute it from the roots
+$\theta = -4, \pm 2\sqrt 2$ of $R$: the differences are $4\sqrt 2$, $-4 - 2\sqrt 2$ and
+$-4 + 2\sqrt 2$, and
+$$
+(4\sqrt 2)^2 \cdot \big((-4 - 2\sqrt 2)(-4 + 2\sqrt 2)\big)^2 = 32 \cdot 8^2 = 2048 = 2 \cdot 32^2 .
+$$
+So $\operatorname{disc}(f) = 2048$, not a square, and
+$\mathbb{Q}(\sqrt{\operatorname{disc}}) = \mathbb{Q}(\sqrt 2)$. The last row of the table gives $D$
+or $C$.
+
+(b) As a quadratic in $x^2$, $f = (x^2 - 2)^2 - 2 = (x^2 - 2 - \sqrt 2)(x^2 - 2 + \sqrt 2)$ over
+$\mathbb{Q}(\sqrt 2)$. So $f$ is reducible over $\mathbb{Q}(\sqrt{\operatorname{disc}(f)})$ and
+$G_f = C$ by part 3.
+
+(c) Put $u = \sqrt{2 + \sqrt 2}$ and $v = \sqrt{2 - \sqrt 2}$, positive real numbers. Then
+$(uv)^2 = 4 - 2 = 2$, so $uv = \sqrt 2 = u^2 - 2$ and $v = (u^2 - 2)/u$. So all four roots
+$\pm u, \pm v$ lie in $\mathbb{Q}(u)$, which has degree $4$ because $f$ is irreducible. The Galois
+group has order $4$ and is transitive. The automorphism with $u \mapsto v$ sends $\sqrt 2 = u^2 - 2$
+to $v^2 - 2 = -\sqrt 2$, so it sends $v = \sqrt 2/u$ to $-\sqrt 2/v = -u$. So it cycles
+$u \mapsto v \mapsto -u \mapsto -v \mapsto u$ and has order $4$: the group is cyclic, as predicted.
+
+</Solution>
+</Exercise>
+
+<Exercise id="033R" difficulty="2">
+Let $n \ge 1$ and suppose $\operatorname{char} K \nmid n$. Show that
+$$
+\operatorname{disc}(x^n - 1) = (-1)^{(n-1)(n-2)/2}\, n^n .
+$$
+For which $n$ is the discriminant of $x^n - 1$ a square in $\mathbb{Q}$?
+
+<Hint>
+
+Use part 1 of the theorem on the discriminant, and the product of the roots.
+
+</Hint>
+
+<Solution>
+
+Let $f = x^n - 1$ with roots $\zeta_1, \dots, \zeta_n$. They are distinct: $f' = nx^{n-1}$ is
+nonzero at every root since $n \ne 0$ in $K$ and $0$ is not a root, and a repeated root would be a
+root of $f'$ (as in the proof of part 1, $f'(\alpha_i) = \prod_{k \ne i}(\alpha_i - \alpha_k)$). By
+part 1, $\operatorname{disc}(f) = (-1)^{n(n-1)/2}\prod_i n\zeta_i^{n-1}$. Since $\zeta_i^n = 1$,
+$\zeta_i^{n-1} = \zeta_i^{-1}$, so
+$$
+\prod_i n\zeta_i^{n-1} = n^n \Big(\prod_i \zeta_i\Big)^{-1} .
+$$
+The constant term of $\prod_i(x - \zeta_i) = x^n - 1$ is $(-1)^n\prod_i\zeta_i = -1$, so
+$\prod_i \zeta_i = (-1)^{n+1}$, which is its own inverse. Hence
+$\operatorname{disc}(f) = (-1)^{n(n-1)/2 + n + 1}n^n$. Finally
+$$
+\frac{n(n-1)}{2} + n + 1 - \frac{(n-1)(n-2)}{2} = \frac{(n-1)(n - (n-2))}{2} + n + 1 = 2n,
+$$
+which is even, so the two signs agree.
+
+Over $\mathbb{Q}$: if $n$ is even then $n^n = (n^{n/2})^2$, and the sign is $+$ exactly when
+$(n-1)(n-2)/2$ is even, that is, when $n \equiv 1$ or $2 \pmod 4$; so for even $n$ the discriminant
+is a square exactly when $n \equiv 2 \pmod 4$. If $n$ is odd, $n^n = n \cdot (n^{(n-1)/2})^2$, so we
+need $\pm n$ to be a square, where the sign is $+$ for $n \equiv 1 \pmod 4$ and $-$ for
+$n \equiv 3 \pmod 4$; for $n \equiv 3$ the value is negative, and for $n \equiv 1$ it is a square
+exactly when $n$ is. So the discriminant is a square exactly when $n \equiv 2 \pmod 4$, or $n$ is an
+odd perfect square (including $n = 1$). For example $\operatorname{disc}(x^3 - 1) = -27$,
+$\operatorname{disc}(x^4 - 1) = -256$ and $\operatorname{disc}(x^9 - 1) = 3^{18}$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="033S" difficulty="2">
+Why is irreducibility needed in the theorem on prime degree? Give a polynomial of degree $5$ over
+$\mathbb{Q}$ with exactly three real roots whose Galois group is not $S_5$.
+
+<Solution>
+
+Take $f = (x^2 + 1)(x - 1)(x - 2)(x - 3)$. It has exactly three real roots, $1, 2, 3$, and the two
+non-real roots $\pm i$. Its splitting field is $\mathbb{Q}(i)$, of degree $2$, so $G_f$ has order
+$2$: it is generated by complex conjugation, which acts as the transposition swapping $\pm i$.
+
+In the proof, irreducibility was used to get transitivity, hence $5 \mid \#G_f$, hence a $5$-cycle
+by Cauchy's theorem. Here $G_f$ has the four orbits $\{1\}, \{2\}, \{3\}, \{i, -i\}$, matching the
+four irreducible factors, as the theorem on orbits predicts.
+
+</Solution>
+</Exercise>
+
+<Exercise id="033T" difficulty="3">
+Let $K$ be a field with $\operatorname{char} K \ne 2$, and let $f \in K[x]$ be a monic irreducible
+separable quartic whose Galois group is $V$. Show that the splitting field $L$ of $f$ is
+$K(\sqrt{u}, \sqrt{v})$ for some $u, v \in K^\times$, and that $L = K(\alpha)$ for every root
+$\alpha$.
+
+<Solution>
+
+Since $G_f = V$ has order $4 = \deg f$ and acts transitively, the orbit-stabiliser theorem gives a
+trivial stabiliser for each root $\alpha$: no nonidentity element fixes $\alpha$. So
+$\operatorname{Gal}(L/K(\alpha)) = \{e\}$ and, by the fundamental theorem, $K(\alpha) = L$.
+(Directly: $[K(\alpha) : K] = 4 = \#G_f = [L : K]$.)
+
+The group $V$ has three subgroups of order $2$, $H_1 = \langle(1\,2)(3\,4)\rangle$,
+$H_2 = \langle(1\,3)(2\,4)\rangle$, $H_3 = \langle(1\,4)(2\,3)\rangle$. By the fundamental theorem
+their fixed fields $M_1, M_2, M_3$ have degree $2$ over $K$. In characteristic not $2$, a field $M$
+of degree $2$ over $K$ is $K(\sqrt u)$ for some $u \in K^\times$: pick $\beta \in M \setminus K$
+with minimal polynomial $x^2 + sx + t$; then $(2\beta + s)^2 = s^2 - 4t =: u$, and
+$2\beta + s \notin K$ (here $2$ is invertible), so $M = K(2\beta + s) = K(\sqrt u)$ with $u \ne 0$.
+Write $M_1 = K(\sqrt u)$ and $M_2 = K(\sqrt v)$. The compositum $M_1M_2$ is the fixed field of
+$H_1 \cap H_2 = \{e\}$ (<Ref id="01WF" number />, part 5), that is, $L$. So $L = K(\sqrt u, \sqrt v)$.
+
+Concretely, one can take $\sqrt u = \alpha_1 + \alpha_2 - \alpha_3 - \alpha_4$ when this is nonzero
+(it is negated by the two elements of $V$ outside $H_1$ and fixed by $H_1$).
+
+</Solution>
+</Exercise>
+
+<Exercise id="1UW2" difficulty="2">
+(a) Let $F$ be a finite field with $q$ elements and let $f \in F[x]$ be monic and separable, with
+irreducible factors of degrees $d_1, \dots, d_r$. Show that $G_f$ is cyclic, generated by a
+permutation of the roots whose cycles have the lengths $d_1, \dots, d_r$.
+
+(b) Deduce that $x^4 + 1$, which is irreducible over $\mathbb{Q}$, is reducible over $\mathbb{F}_p$
+for every prime $p$.
+
+<Hint>
+In (b), what would the sign of a generator be if $x^4 + 1$ were irreducible over $\mathbb{F}_p$?
+Compare with the discriminant.
+</Hint>
+
+<Solution>
+(a) Let $L$ be the splitting field of $f$ over $F$. It is a finite field, and
+$\operatorname{Gal}(L/F)$ is cyclic, generated by $\varphi \colon x \mapsto x^q$
+(<Ref id="01W4" number />). The cycles of $\pi_\varphi$ are the orbits of the group that it
+generates, which is $G_f$. By the theorem on orbits these are the root sets of the irreducible
+factors, and since $f$ is separable they have $d_1, \dots, d_r$ elements.
+
+(b) For $p = 2$ we have $x^4 + 1 = (x + 1)^4$. Let $p$ be odd. The derivative $4x^3$ is not zero at
+any root, since $0$ is not a root, so $f = x^4 + 1$ is separable over $\mathbb{F}_p$. The product of
+its four roots is $1$. By part 1 of the theorem on the discriminant,
+$$
+\operatorname{disc}(f) = (-1)^{6}\prod_i 4\alpha_i^3 = 256\,\Big(\prod_i \alpha_i\Big)^3 = 256 = 16^2 ,
+$$
+which is a square in $\mathbb{F}_p$. As $p \ne 2$, part 4 gives $G_f \subseteq A_4$. If $f$ were
+irreducible, then by (a) $G_f$ would be generated by a $4$-cycle, which is an odd permutation. This
+is a contradiction, so $f$ is reducible.
+
+So irreducibility over $\mathbb{Q}$ cannot always be proved by reduction modulo a prime. The same
+argument applies to every monic irreducible quartic in $\mathbb{Z}[x]$ with group $V$ or $A_4$, at
+each odd prime at which it stays separable: its discriminant is the square of an integer, and it
+remains a square modulo $p$.
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The theorem on orbits and the discriminant test are the everyday tools for recognising Galois
+groups. In <Ref id="00OG" /> the group $S_5$ found for $x^5 - 4x + 2$ shows that this quintic cannot
+be solved by radicals. For elliptic curves, the field generated by the points of order $2$ of
+$y^2 = x^3 + Ax + B$ is the splitting field of the cubic, and its Galois group can be read off from
+the discriminant of the curve.
+
+There is a further method for finding elements of $G_f$ when $f \in \mathbb{Z}[x]$ is monic. Factor
+$f$ modulo a prime $p$ that does not divide the discriminant. By the last exercise the degrees of the factors are the cycle lengths of a
+permutation of the roots modulo $p$. A theorem of Dedekind says that $G_f$ itself contains a
+permutation with the same cycle lengths. Its proof needs Frobenius elements, and it comes with
+algebraic number theory.

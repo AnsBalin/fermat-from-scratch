@@ -1,0 +1,535 @@
+---
+id: "0052"
+title: "Bézout's identity and coprimality"
+summary: "Bézout's identity $ax + by = \\gcd(a, b)$, coprime integers, and cancelling a coprime factor in a divisibility."
+kind: theorem
+area: foundations
+level: undergrad
+unit: number-theory
+requires: ["0051"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 50
+sources:
+  - "hardy-wright §2.9"
+  - "ireland-rosen Ch. 1 §2"
+lean:
+  - "Int.gcd_eq_gcd_ab"
+  - "Nat.xgcd"
+  - "Nat.Coprime.dvd_of_dvd_mul_left"
+  - "IsCoprime"
+tags: ["bezout", "coprime", "extended-euclid"]
+---
+
+Here are two questions that look alike. If $7$ divides $3c$, must $7$ divide $c$? If $6$ divides
+$4c$, must $6$ divide $c$?
+
+The second answer is no. Take $c = 3$. Then $4c = 12$, which $6$ divides, but $6$ does not divide
+$3$. Something has gone wrong, and it is easy to say what. The number $6$ is $2 \cdot 3$. The factor
+$2$ of $6$ is already supplied by the $4$, so $4c$ only needs to supply a factor $3$, and $c = 3$
+does that without being a multiple of $6$.
+
+The first answer is yes, and here is a proof that does not mention factors at all. Notice that
+$$
+7 \cdot 1 - 3 \cdot 2 = 1 .
+$$
+Multiply both sides by $c$:
+$$
+c = 7c - 2 \cdot (3c) .
+$$
+Look at the two terms on the right. The first, $7c$, is a multiple of $7$. The second is $2$ times
+$3c$, and $3c$ is a multiple of $7$ by assumption, so the second term is a multiple of $7$ too. A
+difference of two multiples of $7$ is a multiple of $7$. So $7$ divides $c$.
+
+Everything rested on one line: writing $1$ in the form $7x + 3y$ with integers $x$ and $y$ (here
+$x = 1$, $y = -2$). Could we do the same for $6$ and $4$? We cannot. Every number of the form
+$6x + 4y$ is even, since $2$ divides both $6x$ and $4y$, so no such number equals $1$. The common
+factor $2$ of $6$ and $4$ is an obstruction to writing $1$ this way, and it is the same factor that
+spoiled the divisibility question.
+
+This chapter shows that a common factor is the *only* obstruction. The precise statement is
+Bézout's identity: the greatest common divisor of $a$ and $b$ can always be written as $ax + by$
+with integers $x$ and $y$. When $a$ and $b$ have no common factor except $\pm 1$, this writes $1$
+as $ax + by$, and the three-line argument above goes through word for word. The resulting rule,
+that $a \mid bc$ and $\gcd(a, b) = 1$ together force $a \mid c$, is used on almost every later
+page about whole numbers. It gives unique factorisation of integers in the next chapter, inverses
+modulo $n$ after that, and, much later, the coprimality of the numbers in a supposed solution of
+Fermat's equation.
+
+Where do the $x$ and $y$ come from for larger numbers? Euclid's algorithm (<Ref id="0051" />)
+finds them, if we run it backwards. Take the pair from that chapter, $1071$ and $462$. The
+divisions were
+$$
+\begin{aligned}
+1071 &= 2 \cdot 462 + 147, \\
+462 &= 3 \cdot 147 + 21, \\
+147 &= 7 \cdot 21 + 0,
+\end{aligned}
+$$
+so $\gcd(1071, 462) = 21$. Solve the second line for its remainder: $21 = 462 - 3 \cdot 147$. Solve
+the first line for its remainder: $147 = 1071 - 2 \cdot 462$. Now substitute the second into the
+first:
+$$
+\begin{aligned}
+21 &= 462 - 3 \cdot 147 \\
+   &= 462 - 3\,(1071 - 2 \cdot 462) \\
+   &= 462 - 3 \cdot 1071 + 6 \cdot 462 \\
+   &= 7 \cdot 462 - 3 \cdot 1071 .
+\end{aligned}
+$$
+As a check, $7 \cdot 462 = 3234$ and $3 \cdot 1071 = 3213$, and these differ by $21$. We shall come
+back to this pair after each result of the chapter.
+
+The same works for any pair. In Euclid's algorithm each new remainder is the number being divided
+minus a multiple of the divisor, and those two numbers are the two previous remainders (counting
+$a$ and $b$ as the first two). If the two previous remainders are each of the form $ax + by$, then
+so is the new one. The first two, $a$ and $b$, are of this form ($a = a \cdot 1 + b \cdot 0$ and
+$b = a \cdot 0 + b \cdot 1$). So every remainder is of this form, the last nonzero one included,
+and that one is the gcd.
+
+## Bézout's identity
+
+Throughout, $a, b, c$ denote integers. An *integer combination* of $a$ and $b$ is an integer of the
+form $ax + by$ with $x, y \in \mathbb{Z}$. For example, $1 = 7 \cdot 1 + 3 \cdot (-2)$ is an integer
+combination of $7$ and $3$, and $21 = 1071 \cdot (-3) + 462 \cdot 7$ is an integer combination of
+$1071$ and $462$.
+
+Two facts about combinations are worth having in hand before the theorem. First, every common
+divisor of $a$ and $b$ divides every combination: if $d \mid a$ and $d \mid b$, then
+$d \mid ax + by$, by rule 3 of the divisibility lemma (<Ref id="017J" number />). Second, the
+combinations are closed under addition and under multiplication by integers, since
+$$
+\begin{aligned}
+(ax + by) + (ax' + by') &= a(x + x') + b(y + y'), \\
+k(ax + by) &= a(kx) + b(ky) .
+\end{aligned}
+$$
+
+<Theorem id="017O" name="Bézout's identity">
+Let $a$ and $b$ be integers. There are integers $x, y$ with
+$$
+ax + by = \gcd(a, b).
+$$
+Moreover, the integer combinations of $a$ and $b$ are exactly the multiples of $\gcd(a, b)$.
+</Theorem>
+
+The back-substitution in the opening can be made into a proof, but keeping track of the indices
+through a long run of the algorithm is fiddly. We give a different argument, which is shorter and
+also explains which numbers are combinations of $a$ and $b$.
+
+The idea is to look at the smallest positive combination of $a$ and $b$, and call it $d$. If we
+divide $a$ by $d$, the remainder is again a combination, and it is smaller than $d$. A smaller
+*positive* combination cannot exist, so the remainder must be $0$, which says that $d$ divides $a$.
+In the same way $d$ divides $b$. A common divisor that is itself a combination is forced to be the
+greatest common divisor, as we shall see.
+
+Smallness is what makes this work. A combination that is not the smallest need not divide
+anything: for $a = 5$ and $b = 3$, the positive combination $5 \cdot 5 + 3 \cdot 3 = 34$ divides
+neither $5$ nor $3$.
+
+<Proof>
+**The case $a = b = 0$.** Then $\gcd(a, b) = 0$ by definition, and $0 = a \cdot 0 + b \cdot 0$.
+Every combination $0 \cdot x + 0 \cdot y$ is $0$, and the only multiple of $0$ is $0$. So both
+statements hold.
+
+From now on suppose that $a$ and $b$ are not both zero. Consider the set of positive combinations,
+$$
+I^{+} = \{\, ax + by \;:\; x, y \in \mathbb{Z} \text{ and } ax + by > 0 \,\} .
+$$
+This set is not empty. Indeed, $a \cdot a + b \cdot b = a^2 + b^2$ is a combination, and it is
+positive because at least one of $a, b$ is nonzero. By the well-ordering principle
+(<Ref id="0050" />), $I^{+}$ has a least element. Call it $d$, and fix integers $x_0, y_0$ with
+$$
+d = ax_0 + by_0 .
+$$
+
+**Step 1: $d$ divides $a$.** Since $d \ge 1$, we may divide $a$ by $d$ (<Ref id="017K" />):
+$a = qd + r$ with $0 \le r < d$. Solving for $r$ and substituting for $d$,
+$$
+\begin{aligned}
+r &= a - qd \\
+  &= a - q(ax_0 + by_0) \\
+  &= a(1 - qx_0) + b(-qy_0) .
+\end{aligned}
+$$
+So $r$ is a combination of $a$ and $b$. If $r$ were positive, it would belong to $I^{+}$ and be
+smaller than $d$, contradicting the choice of $d$ as the least element. So $r = 0$, and $a = qd$.
+
+**Step 2: $d$ divides $b$.** The same argument with the roles of $a$ and $b$ swapped: write
+$b = q'd + r'$ with $0 \le r' < d$; then $r' = a(-q'x_0) + b(1 - q'y_0)$ is a combination smaller
+than $d$, so it is not positive, so $r' = 0$.
+
+**Step 3: $d = \gcd(a, b)$.** Write $g = \gcd(a, b)$. Since $a, b$ are not both zero, $g$ is the
+largest common divisor, and $g \ge 1$. By Steps 1 and 2, $d$ is a common divisor, so $d \le g$. On
+the other hand $g$ divides $a$ and $b$, so it divides the combination $ax_0 + by_0 = d$, by rule 3
+of the divisibility lemma. Since $d \ne 0$, rule 4 of that lemma gives $g \le |d| = d$. So $g = d$,
+and $g = ax_0 + by_0$. This proves the first statement.
+
+**Step 4: the combinations are the multiples of $g$.** Every combination $ax + by$ is a multiple of
+$g$, again by rule 3, because $g \mid a$ and $g \mid b$. Conversely, a multiple $gk$ of $g$ is the
+combination
+$$
+gk = (ax_0 + by_0)k = a(kx_0) + b(ky_0) .
+$$
+So the two sets are equal.
+</Proof>
+
+For our running pair, Bézout's identity says that the integer combinations of $1071$ and $462$ are
+exactly the multiples of $21$. We found $21 = 1071 \cdot (-3) + 462 \cdot 7$, and multiplying by $k$
+gives every multiple of $21$. No combination is, say, $10$: whatever $x$ and $y$ are, $1071x + 462y$
+is divisible by $21$.
+
+The proof also gives a second description of the gcd, beside the one in <Ref id="0051" />. When $a$
+and $b$ are not both zero, $\gcd(a, b)$ is the smallest positive integer combination of $a$ and $b$.
+
+<Exercise id="1URB" kind="check">
+What is the smallest positive integer of the form $12x + 18y$ with $x, y \in \mathbb{Z}$? Find $x$
+and $y$ that give it.
+
+<Solution>
+
+By Bézout's identity it is $\gcd(12, 18) = 6$. One choice is $x = -1$, $y = 1$:
+$12 \cdot (-1) + 18 \cdot 1 = 6$.
+
+</Solution>
+</Exercise>
+
+## Lattice points on a line
+
+Bézout's identity has a picture. Fix $a$, $b$ and $c$, and draw in the plane the line of points
+$(x, y)$ with $ax + by = c$. A solution in integers is a point of this line whose coordinates are
+both integers, a *lattice point*. Bézout's identity, together with its second statement, says that
+the line contains a lattice point exactly when $\gcd(a, b)$ divides $c$.
+
+<Diagram name="0052-lattice-lines" alt="A square grid of integer points with three parallel lines of slope minus two thirds. The line 4x + 6y = 2 passes through the integer points (-4, 3), (-1, 1) and (2, -1), marked with circles. The line 4x + 6y = -4 passes through (-4, 2), (-1, 0) and (2, -2), marked with squares. The dashed line 4x + 6y = -1 runs halfway between them and passes through no integer point.">
+The lines $4x + 6y = c$ for $c = 2, -1, -4$. At every integer point the value of $4x + 6y$ is even,
+so the dashed line $4x + 6y = -1$ passes between the integer points without meeting any. The lines
+with $c = 2$ and $c = -4$ meet them, and along each line consecutive integer points are one step of
+$(3, -2)$ apart.
+</Diagram>
+
+The figure uses the pair $4$ and $6$ from the opening. The lines $4x + 6y = c$ are all parallel.
+Only those with $c$ even pass through lattice points; a line with $c$ odd, such as
+$4x + 6y = -1$, runs between two of them and misses every lattice point. On a line that does
+contain lattice points, they are evenly spaced, one step of $(3, -2)$ apart. Here $3 = 6/2$ and
+$2 = 4/2$ are the coefficients divided by the gcd. This is what always happens: divide the equation
+through by the gcd, so that the coefficients become coprime, and apply Exercise 3.
+
+## Coprimality
+
+The case that matters most is the one where the gcd is $1$. Recall from <Ref id="017L" /> that $a$
+and $b$ are *coprime* when $\gcd(a, b) = 1$, that is, when their only common divisors are $1$ and
+$-1$.
+
+<Theorem id="017P" name="Coprimality criterion" label="Corollary">
+The integers $a$ and $b$ satisfy $\gcd(a, b) = 1$ if and only if $ax + by = 1$ for some integers
+$x, y$.
+</Theorem>
+
+The criterion is useful in both directions. Read forwards, it turns the absence of a common factor
+into an equation we can compute with. Read backwards, a single equation $ax + by = 1$ is enough to
+prove that $a$ and $b$ are coprime, without listing any divisors.
+
+<Proof>
+Suppose $\gcd(a, b) = 1$. Then Bézout's identity gives integers $x, y$ with $ax + by = 1$.
+
+Conversely, suppose $ax + by = 1$, and write $g = \gcd(a, b)$. Every common divisor of $a$ and $b$
+divides every combination of them, so $g \mid 1$. The gcd is never negative. It is not $0$ either,
+because $0$ divides only $0$ and $0 \ne 1$. So $g$ is a positive divisor of $1$, and rule 4 of the
+divisibility lemma gives $g \le 1$. Hence $g = 1$.
+</Proof>
+
+The criterion does not say that $ax + by = d$ forces $\gcd(a, b) = d$ for other values of $d$. For
+example $4 \cdot 1 + 6 \cdot 1 = 10$, but $\gcd(4, 6) = 2$. What $ax + by = d$ does give is that
+$\gcd(a, b)$ divides $d$. The value $1$ is special because its only positive divisor is $1$.
+
+Return to $1071$ and $462$, and divide each by their gcd $21$: $1071 = 21 \cdot 51$ and
+$462 = 21 \cdot 22$. Dividing the identity $1071 \cdot (-3) + 462 \cdot 7 = 21$ through by $21$
+gives
+$$
+51 \cdot (-3) + 22 \cdot 7 = 1 ,
+$$
+and indeed $154 - 153 = 1$. By the criterion, $51$ and $22$ are coprime. Dividing out the gcd has
+left two numbers with no common factor, and the same thing happens for every pair.
+
+<Theorem id="1URC" label="Corollary" name="Dividing out the gcd">
+Let $a, b$ be integers, not both zero, and let $g = \gcd(a, b)$. Then $a = ga'$ and $b = gb'$ for
+integers $a', b'$ with $\gcd(a', b') = 1$.
+</Theorem>
+
+<Proof>
+Since $a$ and $b$ are not both zero, $g \ge 1$. Because $g$ divides $a$ and $b$, there are integers
+$a', b'$ with $a = ga'$ and $b = gb'$. Bézout's identity gives $x, y$ with $ax + by = g$, that is,
+$g a' x + g b' y = g$. Dividing by $g \ne 0$ gives $a'x + b'y = 1$, and the criterion shows that
+$\gcd(a', b') = 1$.
+</Proof>
+
+This is the formal version of the first step in any study of $a^n + b^n = c^n$: a common factor of
+a solution can be divided out, and what remains has no common factor. (<Ref id="0051" /> proved the
+same corollary in an exercise, by a different route.)
+
+## Euclid's lemma
+
+We can now prove the rule from the opening in general.
+
+<Theorem id="017Q" name="Euclid's lemma, general form">
+Let $a, b, c$ be integers. If $a \mid bc$ and $\gcd(a, b) = 1$, then $a \mid c$.
+</Theorem>
+
+<Proof>
+The idea is the one from the opening: write $1$ as a combination of $a$ and $b$, and multiply
+by $c$.
+
+Since $\gcd(a, b) = 1$, the coprimality criterion gives integers $x, y$ with $ax + by = 1$.
+Multiplying both sides by $c$,
+$$
+c = acx + bcy = a\,(cx) + (bc)\,y .
+$$
+We show that each term on the right is a multiple of $a$. The first term is $a$ times the integer
+$cx$. For the second, $a \mid bc$ by hypothesis, so $bc = ak$ for some integer $k$, and then
+$(bc)y = a(ky)$. Since $a$ divides both terms, it divides their sum (rule 3 of the divisibility
+lemma), and that sum is $c$.
+</Proof>
+
+The hypothesis $\gcd(a, b) = 1$ was used once, to produce the equation $ax + by = 1$, and the $1$ in
+it is what turned into $c$. Without the hypothesis the conclusion fails, as $6 \mid 4 \cdot 3$ with
+$6 \nmid 3$ showed in the opening.
+
+The degenerate cases need no special treatment, but it is worth seeing that they behave. If
+$a = \pm 1$, the conclusion $a \mid c$ always holds. If $a = 0$, the hypothesis $\gcd(0, b) = 1$
+means $|b| = 1$, and $0 \mid bc$ means $bc = 0$, so $c = 0$; and indeed $0 \mid 0$.
+
+For the running pair: since $\gcd(51, 22) = 1$, Euclid's lemma says that whenever $51$ divides
+$22c$, it divides $c$. For example, $51 \nmid 22 \cdot 10 = 220$, as the lemma predicts, since
+$51 \nmid 10$. Put the other way round, the multiples of $22$ that $51$ divides are the numbers
+$22c$ with $51 \mid c$, that is, the multiples of $22 \cdot 51 = 1122$. A number divisible by both
+$22$ and $51$ is divisible by their product. The next result proves this for every coprime pair.
+
+<Theorem id="017R" name="Products and coprimality" label="Corollary">
+Let $a, b, c, n$ be integers.
+
+1. If $\gcd(a, b) = 1$ and $\gcd(a, c) = 1$, then $\gcd(a, bc) = 1$.
+2. If $a \mid n$, $b \mid n$ and $\gcd(a, b) = 1$, then $ab \mid n$.
+</Theorem>
+
+Part 1 says that a number coprime to each of two numbers is coprime to their product. Part 2 says
+that when two coprime numbers each divide $n$, so does their product. Both fail without
+coprimality: $4 \mid 12$ and $6 \mid 12$, but $4 \cdot 6 = 24$ does not divide $12$.
+
+<Proof>
+**Part 1.** By the coprimality criterion there are integers $x, y, u, v$ with
+$$
+ax + by = 1 \qquad \text{and} \qquad au + cv = 1 .
+$$
+Multiply these two equations together, and expand the left-hand side:
+$$
+\begin{aligned}
+1 &= (ax + by)(au + cv) \\
+  &= a^2xu + axcv + byau + bcyv \\
+  &= a\,(axu + xcv + byu) + (bc)\,(yv) .
+\end{aligned}
+$$
+The first three terms of the expansion each contain a factor $a$, and we have taken it out; the
+last term is $bc$ times $yv$. So $1$ is an integer combination of $a$ and $bc$, and the criterion
+gives $\gcd(a, bc) = 1$.
+
+**Part 2.** Since $a \mid n$, write $n = ak$ with $k$ an integer. Now $b \mid n = ak$, and
+$\gcd(b, a) = \gcd(a, b) = 1$ (the gcd does not depend on the order of its arguments). So Euclid's
+lemma, applied with $b$ in place of $a$, gives $b \mid k$. Write $k = bl$. Then $n = ak = abl$,
+so $ab \mid n$.
+</Proof>
+
+Part 1 extends to more factors by induction. If $a$ is coprime to each of $b_1, \dots, b_m$, then
+$a$ is coprime to $b_1 \cdots b_m$: apply part 1 to $b_1 \cdots b_{m-1}$ (coprime to $a$ by the
+induction hypothesis) and $b_m$. In particular, if $\gcd(a, b) = 1$ then $\gcd(a, b^m) = 1$ for
+every $m \ge 1$.
+
+## Examples
+
+**Extended Euclid as a table.** Back-substitution is awkward by hand, because it works upwards
+through the algorithm after the algorithm has finished. It is easier to carry the combinations
+along as we go. Take $a = 240$ and $b = 46$. Each row of the table below records a number $r$
+together with integers $x, y$ such that
+$$
+r = 240x + 46y .
+$$
+The first two rows are $240 = 240 \cdot 1 + 46 \cdot 0$ and $46 = 240 \cdot 0 + 46 \cdot 1$. To make
+a new row, divide the $r$ of the row two above by the $r$ of the row above, and call the quotient
+$q$. The new row is the row two above minus $q$ times the row above, in each of the columns $r$,
+$x$ and $y$. Since both old rows satisfy $r = 240x + 46y$, and that equation is preserved by
+subtracting a multiple of one row from another, the new row satisfies it too.
+
+| $q$ | $r$ | $x$ | $y$ |
+| --- | --- | --- | --- |
+| | $240$ | $1$ | $0$ |
+| | $46$ | $0$ | $1$ |
+| $5$ | $10$ | $1$ | $-5$ |
+| $4$ | $6$ | $-4$ | $21$ |
+| $1$ | $4$ | $5$ | $-26$ |
+| $1$ | $2$ | $-9$ | $47$ |
+| $2$ | $0$ | $23$ | $-120$ |
+
+The column $r$ is exactly the list of remainders in Euclid's algorithm, so the last nonzero one is
+the gcd. Reading off its row, $\gcd(240, 46) = 2 = 240 \cdot (-9) + 46 \cdot 47$. As a check,
+$240 \cdot 9 = 2160$ and $46 \cdot 47 = 2162$, and $2162 - 2160 = 2$.
+
+The final row is worth a look too. It says $0 = 240 \cdot 23 + 46 \cdot (-120)$, and indeed
+$240 \cdot 23 = 5520 = 46 \cdot 120$. Here $23 = 46/2$ and $120 = 240/2$. This row is what the next
+example uses.
+
+**The coefficients are not unique.** Adding the last row of the table to the row of the gcd, any
+number of times $t$, gives
+$$
+2 = 240 \cdot (-9 + 23t) + 46 \cdot (47 - 120t) \qquad \text{for every integer } t .
+$$
+For example, $t = 1$ gives $240 \cdot 14 + 46 \cdot (-73) = 3360 - 3358 = 2$. This is the step
+$(3, -2)$ along the line in the figure, for a different pair of numbers. Exercise 3, applied to
+$120x + 23y = 1$, shows that every solution arises in this way.
+
+**Coprimality cannot be dropped from Euclid's lemma.** We have $6 \mid 4 \cdot 9 = 36$, yet
+$6 \nmid 4$ and $6 \nmid 9$. The factor $2$ of $6$ comes from the $4$ and the factor $3$ comes from
+the $9$, so neither factor alone is a multiple of $6$. Here $\gcd(6, 4) = 2$ and $\gcd(6, 9) = 3$,
+so the lemma does not apply with either factor in the role of $b$.
+
+**A Fermat triple is pairwise coprime.** Suppose $a^n + b^n = c^n$ with $n \ge 1$ and
+$\gcd(a, b) = 1$. We show that also $\gcd(a, c) = 1$ and $\gcd(b, c) = 1$.
+
+By the remark after the products corollary, $\gcd(a, b^n) = 1$. Now let $d$ be any common divisor
+of $a$ and $c$. Then $d$ divides $a^n$ and $c^n$, so by rule 3 it divides $c^n - a^n = b^n$. So
+$d$ is a common divisor of $a$ and $b^n$, and by <Ref id="017N" /> every common divisor divides the
+gcd, so $d \mid \gcd(a, b^n) = 1$. The only common divisors of $a$ and $c$ are therefore $\pm 1$,
+and $\gcd(a, c) = 1$. Exchanging the roles of $a$ and $b$ gives $\gcd(b, c) = 1$ in the same way.
+
+So once a common factor of $a$ and $b$ has been divided out, no two of $a$, $b$, $c$ share a
+factor. This is the setting in which every later argument about Fermat's equation starts.
+
+## Exercises
+
+<Exercise id="02OT" difficulty="1">
+Find integers $x, y$ with $1071x + 1029y = \gcd(1071, 1029)$.
+
+<Solution>
+
+Euclid's algorithm gives
+$$
+\begin{aligned}
+1071 &= 1 \cdot 1029 + 42, \\
+1029 &= 24 \cdot 42 + 21, \\
+42 &= 2 \cdot 21 + 0 .
+\end{aligned}
+$$
+So the gcd is $21$. Solve the second line for $21$ and the first for $42$, and substitute:
+$$
+\begin{aligned}
+21 &= 1029 - 24 \cdot 42 \\
+   &= 1029 - 24\,(1071 - 1029) \\
+   &= 25 \cdot 1029 - 24 \cdot 1071 .
+\end{aligned}
+$$
+So $x = -24$ and $y = 25$. Check: $25 \cdot 1029 = 25725$ and $24 \cdot 1071 = 25704$, and the
+difference is $21$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02OU" difficulty="2">
+Let $a, b$ be coprime integers. Show that $\gcd(a + b, a - b)$ is $1$ or $2$, and that it is $2$
+exactly when $a$ and $b$ are both odd. Show also that $\gcd(a + b, ab) = 1$.
+
+<Solution>
+
+Let $d = \gcd(a + b, a - b)$. Then $d$ divides the sum $(a + b) + (a - b) = 2a$ and the difference
+$(a + b) - (a - b) = 2b$. By Bézout, $ax + by = 1$ for some integers $x, y$, so
+$$
+2 = 2ax + 2by = (2a)x + (2b)y ,
+$$
+and $d$ divides $2$ by rule 3. The gcd is not $0$ (since $a + b$ and $a - b$ cannot both be $0$:
+that would force $a = b = 0$, which are not coprime), so $d$ is a positive divisor of $2$, and
+$d \in \{1, 2\}$.
+
+Now $d = 2$ exactly when $a + b$ and $a - b$ are both even. These two numbers differ by $2b$, so
+they are both even or both odd, and $a + b$ is even exactly when $a$ and $b$ have the same parity.
+Since $a, b$ are coprime they are not both even. So $d = 2$ exactly when $a$ and $b$ are both odd.
+
+For the second claim, by part 1 of the products corollary it is enough to show that
+$\gcd(a + b, a) = 1$ and $\gcd(a + b, b) = 1$. A common divisor of $a + b$ and $a$ divides
+$(a + b) - a = b$, so it is a common divisor of $a$ and $b$, and hence it is $\pm 1$. In the same
+way a common divisor of $a + b$ and $b$ divides $a$, and is $\pm 1$.
+
+These two facts are what is needed to split $x^2 + y^2 = z^2$ into coprime factors in
+<Ref id="0002" />.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02OV" difficulty="2">
+Let $a, b \ge 1$ be coprime and let $c$ be an integer. Show that $ax + by = c$ has integer solutions,
+and that if $(x_0, y_0)$ is one solution then all solutions are $(x_0 + bt,\, y_0 - at)$ for
+$t \in \mathbb{Z}$. Find all solutions of $5x + 3y = 1$.
+
+<Solution>
+
+*Existence.* Bézout gives integers $u, v$ with $au + bv = 1$. Multiplying by $c$,
+$a(cu) + b(cv) = c$, so $(cu, cv)$ is a solution.
+
+*Every solution has the stated form.* Let $(x, y)$ be any solution. Subtracting
+$ax_0 + by_0 = c$ from $ax + by = c$ gives
+$$
+a(x - x_0) = b(y_0 - y) .
+$$
+So $b$ divides $a(x - x_0)$. Since $\gcd(b, a) = 1$, Euclid's lemma gives $b \mid x - x_0$. Write
+$x - x_0 = bt$ with $t$ an integer. Substituting, $abt = b(y_0 - y)$, and cancelling $b \ne 0$
+gives $y_0 - y = at$, that is, $y = y_0 - at$.
+
+*Every pair of that form is a solution.* For any integer $t$,
+$$
+a(x_0 + bt) + b(y_0 - at) = ax_0 + abt + by_0 - abt = ax_0 + by_0 = c .
+$$
+
+For $5x + 3y = 1$: since $5 \cdot 2 + 3 \cdot (-3) = 10 - 9 = 1$, we may take $(x_0, y_0) = (2, -3)$.
+So the solutions are $(2 + 3t,\ -3 - 5t)$ for $t \in \mathbb{Z}$. For instance $t = -1$ gives
+$(-1, 2)$, and $5 \cdot (-1) + 3 \cdot 2 = 1$. In a picture like the one above, the solutions are
+evenly spaced along the line, one step of $(3, -5)$ apart.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02OW" difficulty="3">
+Show that Euclid's lemma can fail without coprimality in a strong sense: for every integer $a \ge 2$
+that is not prime (that is, $a = mn$ with $1 < m, n < a$), find $b, c$ with $a \mid bc$ but
+$a \nmid b$ and $a \nmid c$. Then show, conversely, that if $p \ge 2$ has no divisors other than
+$\pm 1, \pm p$, then $p \mid bc$ implies $p \mid b$ or $p \mid c$.
+
+<Solution>
+
+*Composite $a$.* Write $a = mn$ with $1 < m, n < a$, and take $b = m$, $c = n$. Then $bc = a$, so
+$a \mid bc$. But $a \nmid m$: if it did, rule 4 of the divisibility lemma would give $a \le m$,
+since $m \ne 0$, and in fact $m < a$. In the same way $a \nmid n$.
+
+*The converse.* Suppose $p \mid bc$ and $p \nmid b$; we show that $p \mid c$. Let
+$g = \gcd(p, b)$. It is positive, since $p \ne 0$, and it divides $p$, so it is one of the positive
+divisors of $p$, which are $1$ and $p$. If $g = p$, then $p \mid b$, which we excluded. So $g = 1$,
+and Euclid's lemma (with $p$ in the role of $a$) gives $p \mid c$.
+
+So the numbers $p \ge 2$ with no divisors other than $\pm 1, \pm p$ are exactly the ones for which
+"$p \mid bc$ implies $p \mid b$ or $p \mid c$" holds with no coprimality condition. These are the
+primes, and this property of theirs is the starting point of <Ref id="0053" />.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The equation $ax + by = 1$ is used first in <Ref id="0053" />. There the rule for primes, that
+$p \mid bc$ implies $p \mid b$ or $p \mid c$, gives unique factorisation of integers.
+
+In <Ref id="0055" />, the equation $ax + ny = 1$ is read as $ax \equiv 1 \pmod n$. It gives an
+inverse of $a$ modulo $n$, and such an inverse exists exactly when $\gcd(a, n) = 1$.
+
+Later, in the language of rings (<Ref id="0015" />), Bézout says that the ideal $(a, b)$, the set
+of all integer combinations of $a$ and $b$, is generated by the single element $\gcd(a, b)$. This
+makes $\mathbb{Z}$ a principal ideal domain. Not every ring of numbers behaves like this. Kummer's
+work on Fermat's Last Theorem began from the discovery that unique factorisation fails in some
+rings of cyclotomic integers.

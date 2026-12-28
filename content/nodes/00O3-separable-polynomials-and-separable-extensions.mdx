@@ -1,0 +1,844 @@
+---
+id: "00O3"
+title: 'Separable polynomials and separable extensions'
+summary: 'Repeated roots via the derivative, inseparable polynomials in characteristic p, perfect fields, separable degree as a count of embeddings, and the separable closure.'
+kind: theorem
+area: field-theory
+level: undergrad
+unit: galois-theory
+requires: ["0140", "00O2"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 80
+sources:
+  - "dummit-foote §13.5"
+  - "lang-algebra Ch. V §6"
+lean:
+  - 'Polynomial.Separable'
+  - 'Algebra.IsSeparable'
+  - 'PerfectField'
+  - 'separableClosure'
+tags: ["separability", "perfect-fields", "characteristic-p"]
+---
+
+Over the rational numbers, an irreducible polynomial never has a repeated root. The polynomial
+$x^2 - 2$ has the two roots $\pm\sqrt 2$, and $x^3 - 2$ has three different complex roots. We will
+see on this page that this is a general fact in characteristic $0$. In characteristic $p$ it fails,
+and the simplest example already shows how.
+
+Let $p$ be a prime and let $K = \mathbb{F}_p(t)$ be the field of rational functions in one variable
+$t$ over $\mathbb{F}_p$. Its elements are the quotients $g/h$ of polynomials
+$g, h \in \mathbb{F}_p[t]$ with $h \ne 0$ (<Ref id="0140" />). Consider the polynomial
+$$
+f = x^p - t \in K[x] .
+$$
+Its constant term $t$ is not the $p$-th power of any element of $K$. Indeed, suppose
+$t = (g/h)^p$ with $g, h \in \mathbb{F}_p[t]$ and $h \ne 0$. Then $t\,h^p = g^p$, and comparing degrees
+in $t$ gives $1 + p\deg h = p\deg g$. This is impossible, because the left side is not divisible by
+$p$. So $f$ has no root in $K$, and we will prove below that $f$ is even irreducible over $K$.
+
+Now take a field $L \supseteq K$ that contains a root $\alpha$ of $f$, so that $\alpha^p = t$. For
+$p = 3$ we can expand
+$$
+(x - \alpha)^3 = x^3 - 3\alpha x^2 + 3\alpha^2 x - \alpha^3 = x^3 - \alpha^3 = x^3 - t,
+$$
+since $3 = 0$ in $L$. The same happens for every $p$: in characteristic $p$ the middle terms of the
+binomial expansion disappear, and $(x - \alpha)^p = x^p - \alpha^p = f$. So the irreducible
+polynomial $f$, of degree $p$, has a single root $\alpha$, repeated $p$ times.
+
+This matters for counting. A homomorphism from $K(\alpha)$ to another field that fixes $K$ is
+determined by where it sends $\alpha$, and it must send $\alpha$ to a root of $f$. If $f$ had $p$
+different roots in an algebraic closure $\overline{K}$, there would be $p$ such homomorphisms
+$K(\alpha) \to \overline{K}$, as many as the degree $[K(\alpha) : K] = p$. Here there is only one,
+because $f$ has only one root to send $\alpha$ to.
+
+Galois theory compares the symmetries of a field with its degree, and it works only when counts like
+this one come out equal to the degree. Polynomials and extensions for which they do are called
+*separable*. This page is about telling them apart from the others. The main tool is the derivative
+of a polynomial, taken formally, without limits.
+
+<Aside kind="note">
+Throughout this page $p$ denotes an arbitrary prime, $p = 2$ included, whenever a field of
+characteristic $p$ is involved. Elsewhere in the book $p$ is usually the odd prime of Fermat's
+equation; here it is only the characteristic.
+</Aside>
+
+## The formal derivative
+
+Throughout, $K$ is a field. We use the minimal polynomial $m_{\alpha,K}$ of an algebraic element
+and the isomorphism $K[x]/(m_{\alpha,K}) \cong K(\alpha)$ from <Ref id="00O0" />, splitting fields
+from <Ref id="00O1" />, and algebraic closures $\overline{K}$ from <Ref id="00O2" />. A
+homomorphism of fields $\sigma \colon K \to \Omega$ is injective (<Ref id="01TV" number />). As in
+<Ref id="00O1" />, it acts on polynomials coefficient by coefficient: for $f = \sum_i a_i x^i$ we
+write $\sigma f = \sum_i \sigma(a_i) x^i$. This is a ring homomorphism $K[x] \to \Omega[x]$ that
+preserves degrees.
+
+In calculus, the graph of a polynomial touches the axis at a repeated root, and there the derivative
+is zero as well as the polynomial. We would like to use this over any field. A field such as
+$\mathbb{F}_p(t)$ has no limits to define a derivative with, but the rule for differentiating a
+polynomial is a formula in its coefficients, and the formula makes sense everywhere.
+
+<Definition id="01UL" name="Formal derivative">
+The *derivative* of $f = a_0 + a_1 x + \dots + a_n x^n \in K[x]$ is
+$$
+f' = a_1 + 2a_2 x + \dots + n a_n x^{n-1} = \sum_{i \ge 1} i\,a_i\,x^{i-1},
+$$
+where $i a_i$ means $a_i + \dots + a_i$ with $i$ terms.
+</Definition>
+
+Over $\mathbb{Q}$, the derivative of $x^3 + x + 1$ is $3x^2 + 1$, as expected. Over $\mathbb{F}_3$ the
+same polynomial has derivative $1$, because $3 = 0$. This is the new feature of characteristic $p$:
+the derivative of $x^p$ is $p x^{p-1} = 0$, so a nonconstant polynomial can have derivative $0$. In
+particular the polynomial $x^p - t$ of the opening has derivative $0$.
+
+The familiar rules still hold, but since limits are no longer available we must prove them from the
+formula.
+
+<Theorem id="01US" name="Rules for the derivative" label="Lemma">
+For $f, g \in K[x]$ and $c \in K$: $(f + g)' = f' + g'$, $(cf)' = cf'$ and $(fg)' = f'g + fg'$.
+For a homomorphism $\sigma \colon K \to \Omega$, $(\sigma f)' = \sigma(f')$.
+</Theorem>
+
+<Proof>
+The coefficients of $f'$ are $i a_i$, and $i(a_i + b_i) = ia_i + ib_i$ and $i(ca_i) = c(ia_i)$. This
+gives the first two rules.
+
+By these two rules, both sides of the product rule are $K$-linear in $f$ when $g$ is fixed, and
+$K$-linear in $g$ when $f$ is fixed. Every polynomial is a $K$-linear combination of powers of $x$, so
+it suffices to compare the two sides for $f = x^i$ and $g = x^j$. Then
+$(fg)' = (i + j)x^{i+j-1}$, while
+$$
+f'g + fg' = i x^{i-1}x^j + x^i\,j x^{j-1} = (i + j)x^{i+j-1} .
+$$
+When $i = 0$ or $j = 0$, the corresponding term is $0$ on both sides.
+
+Finally, $\sigma$ is additive, so $\sigma(i a_i) = i\,\sigma(a_i)$, which gives
+$(\sigma f)' = \sigma(f')$.
+</Proof>
+
+## Multiple roots
+
+<Definition id="01UM" name="Multiple roots and separable polynomials">
+Let $f \in K[x]$ be nonconstant and let $L$ be an extension of $K$. An element $\beta \in L$ is a
+*multiple root* of $f$ if $(x - \beta)^2$ divides $f$ in $L[x]$. The polynomial $f$ is
+*separable* if it has no multiple root in a splitting field of $f$ over $K$; otherwise it is
+*inseparable*.
+</Definition>
+
+So $x^2 - 2$ is separable over $\mathbb{Q}$, and $x^p - t$ is inseparable over $\mathbb{F}_p(t)$. The
+polynomial $(x^2 + 1)^2$ is inseparable over $\mathbb{Q}$, since $(x - i)^2$ divides it. Some older
+books call a polynomial separable when its irreducible factors are, and would count $(x^2 + 1)^2$ as
+separable. We do not.
+
+As it stands, the definition asks us to find a splitting field and look at the roots there. That is
+often hard, and it leaves open whether a different splitting field might give a different answer. The
+derivative removes both difficulties. The reason is the product rule: if
+$f = (x - \beta)^2 h$, then
+$$
+f' = 2(x - \beta)h + (x - \beta)^2 h' ,
+$$
+so one factor $x - \beta$ survives in $f'$. A multiple root is therefore a common root of $f$ and
+$f'$, and common roots are detected by the greatest common divisor. The gcd can be computed by
+Euclid's algorithm inside $K[x]$, without knowing any roots.
+
+<Theorem id="01UT" name="The derivative criterion">
+Let $f \in K[x]$ be nonconstant and let $L/K$ be any extension over which $f$ splits. Then $f$ has
+a multiple root in $L$ if and only if $\gcd(f, f') \ne 1$, the gcd being computed in $K[x]$. In
+particular $f$ is separable if and only if $\gcd(f, f') = 1$, and this does not depend on the
+splitting field.
+</Theorem>
+
+<Proof>
+**Step 1: the gcd does not change in $L[x]$.** Let $d$ be the monic gcd of $f$ and $f'$ in $K[x]$.
+Since $K[x]$ is a principal ideal domain, $d = uf + vf'$ for some $u, v \in K[x]$ (arithmetic in a
+PID, <Ref id="019W" number />). In $L[x]$ the polynomial $d$ still divides $f$ and $f'$, and any
+common divisor of $f$ and $f'$ in $L[x]$ divides $uf + vf' = d$. So $d$ is also the gcd of $f$ and
+$f'$ in $L[x]$.
+
+**Step 2: a multiple root gives $d \ne 1$.** Suppose $f = (x - \beta)^2 h$ with $\beta \in L$ and
+$h \in L[x]$. By the product rule, $f' = 2(x - \beta)h + (x - \beta)^2 h'$. So $x - \beta$ divides
+both $f$ and $f'$ in $L[x]$, and hence divides $d$. So $d$ is nonconstant.
+
+**Step 3: $d \ne 1$ gives a multiple root.** Suppose $d \ne 1$. Being monic, $d$ is then nonconstant.
+It divides $f$, which is a constant times a product of linear factors in $L[x]$. By unique
+factorisation in $L[x]$ (<Ref id="0084" />), $d$ is itself a product of some of these linear factors,
+so it has a root $\beta \in L$. Then $f(\beta) = 0$ and $f'(\beta) = 0$. By the factor theorem
+(<Ref id="01A6" number />), $f = (x - \beta)h$ with $h \in L[x]$. Differentiating,
+$f' = h + (x - \beta)h'$, and evaluating at $\beta$ gives $h(\beta) = f'(\beta) = 0$. So $x - \beta$
+divides $h$, and $(x - \beta)^2$ divides $f$.
+
+The condition $\gcd(f, f') \ne 1$ refers only to $K[x]$. So the answer is the same for every $L$ over
+which $f$ splits, and in particular for every splitting field.
+</Proof>
+
+The criterion lets us test separability in any extension over which $f$ splits, for instance in
+$\overline{K}$. A separable polynomial of degree $n$ has exactly $n$ different roots there.
+
+Here is the criterion at work, on one polynomial over all fields at once. Let $f = x^3 + x + 1$, so
+$f' = 3x^2 + 1$. Euclid's algorithm, with denominators cleared, gives two identities with integer
+coefficients:
+$$
+3f - xf' = 2x + 3, \qquad 4f' - (6x - 9)(2x + 3) = 31 .
+$$
+They hold over every field $K$, with the integers read in $K$. So a common divisor of $f$ and
+$f'$ divides $2x + 3$, and then divides $31$. If $\operatorname{char} K \ne 31$, then $31$ is a nonzero
+constant, so $\gcd(f, f') = 1$ and $f$ is separable. Over $\mathbb{F}_{31}$, on the other hand, the
+second identity says that $2x + 3$ divides $4f'$, and then the first says that it divides $3f$. Since
+$4$ and $3$ are invertible, $f$ and $f'$ have a common root, namely the root of $2x + 3$. As
+$2 \cdot 14 + 3 = 31$, this root is $14$, and indeed
+$$
+x^3 + x + 1 = (x - 14)^2(x - 3) \quad \text{in } \mathbb{F}_{31}[x] .
+$$
+So $31$ is the only characteristic in which this polynomial has a multiple root. We found it without
+computing a single root over $\mathbb{Q}$.
+
+<Exercise id="1UVD" kind="check">
+Let $\operatorname{char} K = p$ and $a \in K$. Is $x^p - x - a$ separable?
+
+<Solution>
+
+Yes, whatever $a$ is. The derivative is $p x^{p-1} - 1 = -1$, a nonzero constant, so the gcd is $1$.
+
+</Solution>
+</Exercise>
+
+## The Frobenius
+
+The opening example rested on the identity $(x - \alpha)^p = x^p - \alpha^p$. In characteristic $p$,
+raising to the $p$-th power respects addition as well as multiplication. This is the source of
+everything that is special about these fields, so we record it in general and give the map a name.
+
+<Definition id="01UO" name="Frobenius and perfect fields">
+If $K$ has characteristic $p > 0$, the *Frobenius* of $K$ is the map $K \to K$, $a \mapsto a^p$,
+and $K^p = \lbrace a^p : a \in K \rbrace$ is its image. The field $K$ is *perfect* if either
+$\operatorname{char} K = 0$, or $\operatorname{char} K = p > 0$ and $K^p = K$, that is, every
+element of $K$ is a $p$-th power.
+</Definition>
+
+The field $\mathbb{F}_p(t)$ is not perfect: we saw in the opening that $t$ is not a $p$-th power. The
+field $\mathbb{F}_p$ is perfect, because $a^p = a$ for every $a \in \mathbb{F}_p$ by Fermat's little
+theorem (<Ref id="0056" />). We will see below that perfect fields are exactly those over which
+inseparability never occurs.
+
+<Theorem id="01UR" name="Frobenius is a homomorphism" label="Lemma">
+Let $R$ be a commutative ring in which $p \cdot 1 = 0$ for a prime $p$ (for example a field of
+characteristic $p$, or the polynomial ring over one). Then $(a + b)^p = a^p + b^p$ and
+$(ab)^p = a^p b^p$ for all $a, b \in R$, so $a \mapsto a^p$ is a ring homomorphism, and so is
+$a \mapsto a^{p^e}$ for every $e \ge 1$. If $K$ is a field of characteristic $p$, the Frobenius
+$K \to K$ is injective, $K^p$ is a subfield of $K$, and in $K[x]$
+$$
+\Big(\sum_i a_i x^i\Big)^{p^e} = \sum_i a_i^{p^e} x^{i p^e} .
+$$
+</Theorem>
+
+It matters here that $p$ is prime. In $\mathbb{Z}/4$, where $4 \cdot 1 = 0$, raising to the fourth
+power is not additive: $(1 + 1)^4 = 16 = 0$, but $1^4 + 1^4 = 2 \ne 0$. For a prime exponent, all the
+binomial coefficients in the middle of the expansion are divisible by $p$, and this is what the proof
+uses.
+
+<Proof>
+**The $p$-th power map.** Multiplication in $R$ is commutative, so $(ab)^p = a^p b^p$, and $1^p = 1$.
+By the binomial theorem, which holds in any commutative ring,
+$$
+(a + b)^p = a^p + \sum_{k=1}^{p-1} \binom pk a^k b^{p-k} + b^p .
+$$
+Let $1 \le k \le p - 1$. In the equation $k!\,(p - k)!\,\binom pk = p!$ the prime $p$ divides the right
+side, but it divides neither $k!$ nor $(p - k)!$, which are products of integers smaller than $p$. By
+Euclid's lemma (<Ref id="017V" />) $p$ divides $\binom pk$. So each middle term is a multiple of $p \cdot 1 = 0$, and
+$(a + b)^p = a^p + b^p$. Hence $a \mapsto a^p$ is a ring homomorphism, and so is its $e$-fold composite
+$a \mapsto a^{p^e}$.
+
+**Fields.** Let $K$ be a field of characteristic $p$. The Frobenius is a homomorphism of fields, so it
+is injective (<Ref id="01TV" number />). Its image $K^p$ is a subfield: it contains $0$ and $1$, and
+it is closed under the field operations, since $a^p \pm b^p = (a \pm b)^p$, $a^p b^p = (ab)^p$ and
+$(a^p)^{-1} = (a^{-1})^p$ for $a \ne 0$.
+
+**Polynomials.** The ring $K[x]$ is commutative with $p \cdot 1 = 0$, so the $p^e$-th power map is
+additive on it, and $(\sum_i a_i x^i)^{p^e} = \sum_i (a_i x^i)^{p^e} = \sum_i a_i^{p^e} x^{ip^e}$.
+</Proof>
+
+In particular, an element of a field of characteristic $p$ has at most one $p$-th root in any
+extension, since the Frobenius of the extension is injective. Compare this with the $p$ different
+complex $p$-th roots of $2$. This is once more the phenomenon of the opening: all the roots of
+$x^p - t$ have fallen together into one.
+
+## Irreducible polynomials
+
+For an irreducible polynomial the derivative criterion becomes very simple. The gcd of $m$ and $m'$
+divides $m$, so it can only be $1$ or $m$ itself (up to a constant). The second case is rare, because
+$m'$ has smaller degree than $m$: it happens only when $m' = 0$. In characteristic $0$ that is
+impossible. In characteristic $p$ it means that only the exponents $0, p, 2p, \dots$ occur in $m$, as
+in $x^p - t$.
+
+Part 3 of the next theorem carries this one step further. If $m$ is a polynomial in $x^p$, we can
+write it as $m_1(x^p)$ and ask the same question of $m_1$. After finitely many steps we arrive at a
+separable polynomial. Part 4 then says exactly how the roots of $m$ look.
+
+<Theorem id="01UU" name="Irreducible polynomials">
+Let $m \in K[x]$ be irreducible.
+
+1. The polynomial $m$ is separable if and only if $m' \ne 0$.
+2. If $\operatorname{char} K = 0$, then $m$ is separable.
+3. If $\operatorname{char} K = p > 0$, then $m$ is inseparable if and only if $m(x) = g(x^p)$ for
+   some $g \in K[x]$. More precisely, there are an integer $e \ge 0$ and a separable irreducible
+   $g \in K[x]$ with $m(x) = g(x^{p^e})$, and $e$ and $g$ are unique.
+4. Let $\sigma \colon K \to \Omega$ be a homomorphism into an algebraically closed field. With $e$
+   and $g$ as in part 3 (and $e = 0$, $g = m$ in characteristic $0$), the polynomial $\sigma m$
+   has exactly $\deg g$ different roots in $\Omega$, each of multiplicity $p^e$ (multiplicity $1$
+   in characteristic $0$). In particular this number does not depend on $\sigma$ or $\Omega$, and
+   it equals $\deg m$ if and only if $m$ is separable.
+</Theorem>
+
+<Proof>
+**Part 1.** If $m' = 0$, then $\gcd(m, m') = \gcd(m, 0)$ is $m$ made monic, which is not $1$ because
+$m$ is nonconstant; so $m$ is inseparable by the derivative criterion. Now let $m' \ne 0$. The monic
+gcd $d$ divides the irreducible $m$, so $d$ is $1$ or $m$ made monic. It also divides the nonzero
+polynomial $m'$, whose degree is less than $\deg m$, so $d$ cannot have degree $\deg m$. Hence $d = 1$
+and $m$ is separable.
+
+**Part 2.** Let $n = \deg m \ge 1$ and let $a_n \ne 0$ be the leading coefficient. The coefficient of
+$x^{n-1}$ in $m'$ is $n a_n$, which is nonzero in characteristic $0$. So $m' \ne 0$ and part 1
+applies.
+
+**Part 3, the first claim.** Write $m = \sum_i a_i x^i$. Then $m' = \sum_{i \ge 1} i a_i x^{i-1}$ is
+zero exactly when $i a_i = 0$ for every $i$. In characteristic $p$ the integer $i$ is zero in $K$
+precisely when $p \mid i$. So $m' = 0$ exactly when $a_i = 0$ for all $i$ not divisible by $p$, that
+is, when $m = \sum_j a_{pj} x^{pj} = g(x^p)$ with $g = \sum_j a_{pj} x^j$. With part 1 this proves the
+first claim.
+
+**Part 3, existence of $e$ and $g$.** We use induction on $\deg m$. If $m$ is separable, take $e = 0$
+and $g = m$. Otherwise $m(x) = m_1(x^p)$ with $\deg m_1 = \deg m / p \lt \deg m$. The polynomial $m_1$
+is irreducible: a factorisation $m_1 = uv$ into factors of positive degree would give the
+factorisation $m = u(x^p)\,v(x^p)$ into factors of positive degree. By induction
+$m_1(x) = g(x^{p^{e_1}})$ with $g$ separable and irreducible. Replacing $x$ by $x^p$ gives
+$m(x) = g(x^{p^{e_1+1}})$, so $e = e_1 + 1$ works.
+
+**Part 4.** Let $e$ and $g$ be any pair as in part 3, let $c$ be the leading coefficient of $g$ and
+put $d = \deg g$. We first show that $\sigma g$ has $d$ different roots. Since $g$ is separable, the
+derivative criterion gives $u g + v g' = 1$ for some $u, v \in K[x]$. Applying $\sigma$ and the rule
+$(\sigma g)' = \sigma(g')$ gives $(\sigma u)(\sigma g) + (\sigma v)(\sigma g)' = 1$, so
+$\gcd(\sigma g, (\sigma g)') = 1$ in $\Omega[x]$. As $\Omega$ is algebraically closed, $\sigma g$
+splits over $\Omega$, and by the derivative criterion over the field $\Omega$ it has no multiple root.
+So
+$$
+\sigma g = \sigma(c)\prod_{i=1}^{d}(x - \gamma_i), \qquad \gamma_1, \dots, \gamma_d \in \Omega
+\text{ distinct.}
+$$
+
+In characteristic $0$, where $m = g$, this is the claim. In characteristic $p$, choose for each $i$ an
+element $\delta_i \in \Omega$ with $\delta_i^{p^e} = \gamma_i$, which exists because $\Omega$ is
+algebraically closed. By the Frobenius lemma, $(x - \delta_i)^{p^e} = x^{p^e} - \gamma_i$ in
+$\Omega[x]$. Hence
+$$
+\sigma m = (\sigma g)(x^{p^e}) = \sigma(c) \prod_{i=1}^{d} \big(x^{p^e} - \gamma_i\big)
+= \sigma(c) \prod_{i=1}^{d} (x - \delta_i)^{p^e} .
+$$
+The $\delta_i$ are different from each other, because their $p^e$-th powers $\gamma_i$ are. So
+$\sigma m$ has exactly $d$ different roots, each of multiplicity $p^e$. This number equals
+$\deg m = p^e d$ if and only if $e = 0$. If $e = 0$, then $m = g$ is separable; if $e \ge 1$, then $m$
+has roots of multiplicity $p^e \ge 2$ and is inseparable.
+
+**Part 3, uniqueness.** We apply part 4 to the inclusion $K \to \overline{K}$. For every pair $(e, g)$
+as in part 3, $\deg g$ is the number of different roots of $m$ in $\overline{K}$. So $\deg g$ and
+$p^e = \deg m / \deg g$ are determined by $m$. Then $g$ is determined too, because its coefficient of
+$x^i$ is the coefficient of $x^{ip^e}$ in $m$.
+</Proof>
+
+For $m = x^p - t$ over $\mathbb{F}_p(t)$ we have $e = 1$ and $g = x - t$: one root, of multiplicity
+$p$. Exercise 2 treats $x^{2p} - t$ for odd $p$, which has repeated roots but more than one of them. In
+every case the roots of an irreducible polynomial are either all simple or all repeated equally often.
+
+The hypothesis that $m$ is irreducible cannot be left out of part 1. The polynomial
+$(x^2 + 1)^2 \in \mathbb{Q}[x]$ has derivative $4x(x^2 + 1) \ne 0$, yet $\pm i$ are multiple roots. For a
+reducible polynomial the nonvanishing of the derivative proves nothing, and one must compute the gcd,
+which here is $x^2 + 1$.
+
+## Separable elements and perfect fields
+
+We now pass from polynomials to the elements of an extension.
+
+<Definition id="01UN" name="Separable elements and extensions">
+Let $L/K$ be an extension. An element $\alpha \in L$ algebraic over $K$ is *separable over $K$* if
+its minimal polynomial $m_{\alpha,K}$ is separable. An algebraic extension $L/K$ is *separable*
+if every element of $L$ is separable over $K$.
+</Definition>
+
+By part 2 of the theorem on irreducible polynomials, every algebraic extension of a field of
+characteristic $0$ is separable. In characteristic $p$, separability depends on the base field and not
+only on the element. The root $\alpha$ of $x^p - t$ is separable over $K(\alpha)$, where its minimal
+polynomial is $x - \alpha$. Over $K = \mathbb{F}_p(t)$ it is inseparable, once we know that $x^p - t$ is
+its minimal polynomial. We still owe the proof that $x^p - t$ is irreducible. The next lemma supplies
+it, and shows that the only obstacle is the visible one.
+
+<Theorem id="01UV" name="p-th roots" label="Lemma">
+Let $\operatorname{char} K = p > 0$ and $a \in K$. Then $x^p - a$ is irreducible in $K[x]$ if and only
+if $a \notin K^p$. In that case $x^p - a$ is inseparable, and if $\alpha$ is a root of it in some
+extension, then $[K(\alpha) : K] = p$ and $x^p - a = (x - \alpha)^p$.
+</Theorem>
+
+The idea is that over a larger field we know the full factorisation: it is $(x - \alpha)^p$. So a
+factor over $K$ must be a power $(x - \alpha)^k$, and one of its coefficients is $-k\alpha$. If
+$0 \lt k \lt p$, we can divide by $k$ and find $\alpha$ in $K$.
+
+<Proof>
+Choose $\alpha \in \overline{K}$ with $\alpha^p = a$. By the Frobenius lemma
+$(x - \alpha)^p = x^p - \alpha^p = x^p - a$ in $\overline{K}[x]$.
+
+If $a = b^p$ with $b \in K$, then $x - b$ is a factor of $x^p - a$ of degree $1 \lt p$, so $x^p - a$ is
+reducible.
+
+Conversely, suppose $x^p - a$ is reducible. Then $x^p - a = uv$ in $K[x]$ with $u$ monic and
+$1 \le \deg u = k \le p - 1$. In $\overline{K}[x]$, by unique factorisation (<Ref id="0084" />), the
+monic divisor $u$ of $(x - \alpha)^p$ must be $(x - \alpha)^k$. Its coefficient of $x^{k-1}$ is
+$-k\alpha$, and it lies in $K$. Since $1 \le k \le p - 1$, the integer $k$ is not divisible by $p$, so
+$k$ is invertible in $K$ and $\alpha \in K$. Then $a = \alpha^p \in K^p$.
+
+So if $a \notin K^p$, the polynomial $x^p - a$ is irreducible. It is then the minimal polynomial of
+any root $\alpha$ of it, so $[K(\alpha) : K] = p$ (<Ref id="01TY" number />). Its derivative is
+$p x^{p-1} = 0$, so it is inseparable by part 1 of the theorem on irreducible polynomials. The
+factorisation $x^p - a = (x - \alpha)^p$ holds in $K(\alpha)[x]$ by the Frobenius lemma.
+</Proof>
+
+This completes the opening example. Since $t$ is not a $p$-th power in $K = \mathbb{F}_p(t)$, the
+polynomial $x^p - t$ is irreducible and inseparable, and $K(\alpha)/K$ is an extension of degree $p$
+that is not separable.
+
+The same construction works over any field of characteristic $p$ that has an element without a $p$-th
+root in the field, that is, over any field that is not perfect. The next theorem says that this is the
+only way inseparability can arise.
+
+<Theorem id="01UW" name="Perfect fields">
+For a field $K$ the following are equivalent:
+
+1. $K$ is perfect;
+2. every irreducible polynomial in $K[x]$ is separable;
+3. every algebraic extension of $K$ is separable.
+
+Fields of characteristic $0$, finite fields and algebraically closed fields are perfect.
+</Theorem>
+
+The step from (1) to (2) uses the Frobenius backwards. An inseparable irreducible polynomial is a
+polynomial in $x^p$. If its coefficients are $p$-th powers too, then it is itself the $p$-th power of a
+polynomial, and so it is not irreducible.
+
+<Proof>
+**(1) implies (2).** In characteristic $0$ this is part 2 of the theorem on irreducible polynomials.
+Let $\operatorname{char} K = p$ and $K^p = K$, and suppose $m$ is an inseparable irreducible
+polynomial. By part 3 of that theorem, $m = \sum_j b_j x^{pj}$. Each $b_j$ is a $p$-th power,
+$b_j = c_j^p$, so by the Frobenius lemma
+$$
+m = \sum_j c_j^p x^{pj} = \Big(\sum_j c_j x^j\Big)^p .
+$$
+Since $m$ is nonconstant, so is $\sum_j c_j x^j$, and $m$ is a product of $p \ge 2$ factors of
+positive degree. This contradicts irreducibility.
+
+**(2) implies (3).** If $L/K$ is algebraic and $\alpha \in L$, then $m_{\alpha,K}$ is irreducible
+(<Ref id="01TY" number />), hence separable by (2).
+
+**(3) implies (1).** In characteristic $0$ there is nothing to prove. In characteristic $p$, suppose
+$a \in K$ is not a $p$-th power. By the lemma on $p$-th roots, $x^p - a$ is irreducible and
+inseparable, and it is the minimal polynomial of a root $\alpha \in \overline{K}$. So $K(\alpha)/K$ is
+an algebraic extension that is not separable. This contradicts (3).
+
+**The examples.** Fields of characteristic $0$ are perfect by definition. If $K$ is finite of
+characteristic $p$, the Frobenius is an injective map from the finite set $K$ to itself, hence
+surjective, so $K^p = K$. If $K$ is algebraically closed of characteristic $p$ and $a \in K$, the
+polynomial $x^p - a$ has a root $b \in K$, and then $a = b^p$.
+</Proof>
+
+So in most of the fields we care about, separability is automatic. The number fields have
+characteristic $0$, the $p$-adic fields $\mathbb{Q}_p$ met later in the book have characteristic $0$,
+and finite fields are perfect. Inseparability is met in practice over rational function fields
+$\mathbb{F}_p(t)$ and their finite extensions, which are the function fields of curves in
+characteristic $p$.
+
+## Counting embeddings
+
+In the opening we counted the homomorphisms $K(\alpha) \to \overline{K}$ that fix $K$. We now do this
+for every finite extension. Let us first carry out the count in a separable example with two steps.
+
+Let $\theta = \sqrt[3]{2}$ and $\omega = \tfrac12(-1 + \sqrt{-3})$, and let
+$L = \mathbb{Q}(\theta, \omega)$, the splitting field of $x^3 - 2$, which has degree $6$ over
+$\mathbb{Q}$ (<Ref id="00O1" />). To give a homomorphism $\tau \colon L \to \overline{\mathbb{Q}}$ we
+proceed in two stages. First we choose its restriction $\rho$ to $M = \mathbb{Q}(\theta)$, which means
+choosing one of the three roots $\theta, \theta\omega, \theta\omega^2$ of $x^3 - 2$ as the image of
+$\theta$. Then we extend $\rho$ to $L = M(\omega)$, which means choosing one of the two roots
+$\omega, \omega^2$ of $x^2 + x + 1$ as the image of $\omega$. That makes $3 \cdot 2 = 6$ homomorphisms,
+and $6$ is the degree of $L$ over $\mathbb{Q}$. The left half of the figure further down shows these
+choices as a tree, in which each homomorphism $\tau$ is a path from the bottom to the top.
+
+The second stage starts from $\rho$, not from an inclusion: we extend a homomorphism
+$M \to \overline{\mathbb{Q}}$ that may move the elements of $M$. So even if we only care about
+homomorphisms that fix the base field, we are led to extend arbitrary ones, and the definition allows
+for this.
+
+<Definition id="01UP" name="Embeddings and separable degree">
+Let $L/K$ be an extension and $\sigma \colon K \to \Omega$ a homomorphism of fields. An
+*extension of $\sigma$ to $L$* is a homomorphism $\tau \colon L \to \Omega$ with $\tau(a) = \sigma(a)$
+for all $a \in K$. When $K \subseteq \Omega$ and $\sigma$ is the inclusion, an extension of $\sigma$
+is a *$K$-embedding* $L \to \Omega$, as in <Ref id="00O1" />. For a finite extension $L/K$, fix an algebraic closure
+$\overline{K}$ of $K$; the *separable degree* $[L : K]_s$ is the number of $K$-embeddings
+$L \to \overline{K}$.
+</Definition>
+
+So $[\mathbb{Q}(\theta, \omega) : \mathbb{Q}]_s = 6$, while for the extension $K(\alpha)/K$ of the
+opening we found $[K(\alpha) : K]_s = 1$ although $[K(\alpha) : K] = p$. We will show that
+$[L : K]_s$ does not depend on the choice of $\overline{K}$, and much more.
+
+The basic case is that of one generator, where an embedding is the same thing as a choice of root.
+
+<Theorem id="01UZ" name="Extending to one generator" label="Lemma">
+Let $\sigma \colon K \to \Omega$ be a homomorphism of fields, and let $\alpha$ be algebraic over $K$
+with minimal polynomial $m = m_{\alpha,K}$. Then $\tau \mapsto \tau(\alpha)$ is a bijection from the
+set of extensions of $\sigma$ to $K(\alpha)$ onto the set of roots of $\sigma m$ in $\Omega$. If
+$\Omega$ is algebraically closed, the number of extensions is therefore the number of different
+roots of $\sigma m$, which is at most $[K(\alpha) : K]$, with equality if and only if $\alpha$ is
+separable over $K$.
+</Theorem>
+
+<Proof>
+The bijection is <Ref id="01U5" number />: for every root $\beta$ of $\sigma m$ in $\Omega$
+there is exactly one extension $\tau$ of $\sigma$ to $K(\alpha)$ with $\tau(\alpha) = \beta$, and
+every extension arises in this way.
+
+When $\Omega$ is algebraically closed, part 4 of the theorem on irreducible polynomials says that
+the number of different roots of $\sigma m$ is at most $\deg m = [K(\alpha) : K]$, with equality
+exactly when $m$ is separable.
+</Proof>
+
+The target must be algebraically closed for the count to come out right. There is only one
+homomorphism $\mathbb{Q}(\theta) \to \mathbb{R}$, because $\theta$ is the only real root of $x^3 - 2$,
+although $\mathbb{Q}(\theta)$ is separable of degree $3$. The two missing embeddings have their values
+outside $\mathbb{R}$.
+
+<Diagram name="00O3-counting-embeddings" alt="Two trees. Left: over the field Q there is one inclusion at the bottom; it branches into three maps on Q(theta), sending theta to theta, theta omega, theta omega squared; each of these branches into two maps on Q(theta, omega), sending omega to omega or omega squared, giving six leaves. Side labels: degree 3 with 3 choices, degree 2 with 2 choices. Right: over K there is one inclusion; it branches into two maps on K(beta), sending beta to beta or minus beta; each continues by a single edge to one map on K(alpha, beta), sending alpha to alpha, giving two leaves. Side labels: degree 2 with 2 choices, degree p with 1 choice.">
+Every homomorphism on the top field is found by following one path upwards, so the numbers of choices
+multiply. On the left each step has as many branches as its degree. On the right
+($K = \mathbb{F}_p(t)$, $p$ odd, $\alpha^p = t$, $\beta^2 = t$) the step of degree $p$ has only one
+branch, and the count falls short of the degree $2p$.
+</Diagram>
+
+A finite extension is reached by adjoining one element after another, and the numbers of choices
+multiply, as they did for $\mathbb{Q}(\theta, \omega)$. This is the content of the next theorem.
+
+<Theorem id="01UX" name="Counting embeddings">
+Let $L/K$ be a finite extension.
+
+1. For every homomorphism $\sigma \colon K \to \Omega$ into an algebraically closed field, the number
+   of extensions of $\sigma$ to $L$ equals $[L : K]_s$. In particular $[L : K]_s$ does not depend on
+   the choice of $\overline{K}$.
+2. If $K \subseteq M \subseteq L$, then $[L : K]_s = [L : M]_s\,[M : K]_s$.
+3. $1 \le [L : K]_s \le [L : K]$.
+4. $[L : K]_s = [L : K]$ if and only if $L/K$ is separable.
+</Theorem>
+
+<Proof>
+**Part 1.** For a finite extension $L/K$ and $\sigma \colon K \to \Omega$ with $\Omega$ algebraically
+closed, write $N(\sigma, \Omega)$ for the number of extensions of $\sigma$ to $L$. We prove by
+induction on $[L : K]$ that $N(\sigma, \Omega)$ is finite and the same for all choices of $\sigma$ and
+$\Omega$. Taking $\Omega = \overline{K}$ and $\sigma$ the inclusion, the common value is $[L : K]_s$.
+
+If $[L : K] = 1$, then $L = K$ and $\sigma$ is its own unique extension. If $[L : K] \gt 1$, choose
+$\alpha \in L \setminus K$ and put $M = K(\alpha)$. Then $[M : K] \ge 2$, so $[L : M] \lt [L : K]$ by
+the tower law. Every extension $\tau$ of $\sigma$ to $L$ restricts to an extension $\tau|_M$ of
+$\sigma$ to $M$. So we may count the extensions to $L$ by first choosing $\rho = \tau|_M$ and then
+counting the extensions of $\rho$ to $L$.
+
+By the lemma on one generator, the number of choices of $\rho$ is the number of different roots of
+$\sigma m_{\alpha,K}$ in $\Omega$. By part 4 of the theorem on irreducible polynomials, this is a number
+$r$ that depends only on $m_{\alpha,K}$. By induction applied to $L/M$, each $\rho$ has the same number
+$[L : M]_s$ of extensions to $L$. Hence $N(\sigma, \Omega) = r\,[L : M]_s$, which is independent of
+$\sigma$ and $\Omega$.
+
+**Part 2.** Take $\Omega = \overline{K}$ and $\sigma$ the inclusion, and sort the $K$-embeddings
+$\tau \colon L \to \overline{K}$ by their restriction to $M$. There are $[M : K]_s$ possible
+restrictions $\rho$. By part 1, applied to $L/M$ and the homomorphism
+$\rho \colon M \to \overline{K}$, each $\rho$ has exactly $[L : M]_s$ extensions to $L$. So
+$[L : K]_s = [L : M]_s\,[M : K]_s$.
+
+**Part 3.** We use the same induction as in part 1. For $L = K$ all three numbers are $1$. Otherwise let
+$M = K(\alpha)$ and $r = [M : K]_s$ be as there. The lemma on one generator gives $r \le [M : K]$, and
+$r \ge 1$ because $\sigma m_{\alpha,K}$ is nonconstant and so has a root in the algebraically closed
+field $\Omega$. By induction $1 \le [L : M]_s \le [L : M]$. Multiplying and using the tower law,
+$1 \le [L : K]_s \le [L : M][M : K] = [L : K]$.
+
+**Part 4, separable implies equality.** Suppose $L/K$ is separable. We show $[L : K]_s = [L : K]$ by
+induction on $[L : K]$, and for $L = K$ both numbers are $1$. With $\alpha$ and $M = K(\alpha)$ as
+before, $\alpha$ is separable over $K$, so $[M : K]_s = [M : K]$ by the lemma on one generator.
+
+Next, $L/M$ is separable. For $\beta \in L$, the polynomial $m_{\beta,K}$ lies in $M[x]$ and vanishes at
+$\beta$, so $m_{\beta,M}$ divides it. Since $m_{\beta,K}$ has no multiple root in $\overline{M}$, by the
+derivative criterion, neither has its divisor $m_{\beta,M}$. So we may use the induction hypothesis,
+and $[L : M]_s = [L : M]$. Part 2 and the tower law give $[L : K]_s = [L : K]$.
+
+**Part 4, equality implies separable.** Suppose $[L : K]_s = [L : K]$, and let $\beta \in L$. By
+parts 2 and 3,
+$$
+[L : K] = [L : K]_s = [L : K(\beta)]_s\,[K(\beta) : K]_s \le [L : K(\beta)]\,[K(\beta) : K]_s .
+$$
+Dividing by $[L : K(\beta)]$ and using the tower law gives $[K(\beta) : K] \le [K(\beta) : K]_s$. By
+part 3 the two are equal, and $\beta$ is separable by the lemma on one generator.
+</Proof>
+
+Part 4 is the form in which separability is used from now on. The definition speaks about the minimal
+polynomial of every element of $L$, of which there may be infinitely many. The theorem replaces this by
+one equation between two numbers.
+
+Let us check the right half of the figure. Let $p$ be odd, $K = \mathbb{F}_p(t)$, and in $\overline{K}$
+let $\alpha$ be a root of $x^p - t$ and $\beta$ a root of $x^2 - t$. We compute the degree of
+$L = K(\alpha, \beta)$ and count its embeddings.
+
+- *The degree.* The polynomial $x^2 - t$ has no root in $K$, since a square root $g/h$ of $t$ would give
+  $g^2 = t h^2$ and $2\deg g = 1 + 2\deg h$. So it is irreducible, and $[K(\beta) : K] = 2$. We already
+  know $[K(\alpha) : K] = p$. By the tower law $[L : K]$ is divisible by $2$ and by $p$, hence by $2p$,
+  as $p$ is odd. Also $[L : K(\beta)] \le p$, because $\alpha$ is a root of $x^p - t \in K(\beta)[x]$. So
+  $[L : K] = 2p$ and $[L : K(\beta)] = p$.
+- *The embeddings.* The derivative $2x$ of $x^2 - t$ is nonzero, so $\beta$ is separable over $K$ and
+  $[K(\beta) : K]_s = 2$. The minimal polynomial of $\alpha$ over $K(\beta)$ divides
+  $x^p - t = (x - \alpha)^p$, so it has the single root $\alpha$, and $[L : K(\beta)]_s = 1$.
+
+By part 2 of the theorem, $[L : K]_s = 1 \cdot 2 = 2$, while $[L : K] = 2p$. So $L/K$ is not separable,
+as we knew from $\alpha$, but part of it is.
+
+## The separable closure
+
+Let $\alpha$ and $\beta$ be separable over $K$. Is $\alpha + \beta$ separable? The definition is no help
+here, since there is no convenient formula for the minimal polynomial of $\alpha + \beta$. The same
+difficulty arose for algebraic elements in <Ref id="00O0" />, and there the degree resolved it. Here
+the count of embeddings does. To see that $\alpha + \beta$ is separable, we show that the whole field
+$K(\alpha, \beta)$ is.
+
+<Definition id="01UQ" name="Separable closure">
+Let $L/K$ be an algebraic extension. The *separable closure of $K$ in $L$* is the set
+$$
+L_s = \lbrace \alpha \in L : \alpha \text{ is separable over } K \rbrace .
+$$
+The separable closure of $K$ in $\overline{K}$ is written $K^{\mathrm{sep}}$.
+</Definition>
+
+<Theorem id="01UY" name="Separable elements form a field">
+Let $L/K$ be an algebraic extension.
+
+1. If $\alpha_1, \dots, \alpha_r \in L$ are separable over $K$, then $K(\alpha_1, \dots, \alpha_r)/K$
+   is a finite separable extension.
+2. If $K \subseteq M \subseteq L$ with $M/K$ and $L/M$ separable, then $L/K$ is separable.
+3. The separable closure $L_s$ is a subfield of $L$ containing $K$, and $L_s/K$ is separable.
+4. Every separable polynomial in $K[x]$ splits over $K^{\mathrm{sep}}$, and $K^{\mathrm{sep}} = \overline{K}$
+   if and only if $K$ is perfect.
+</Theorem>
+
+<Proof>
+**Part 1.** Put $K_0 = K$ and $K_j = K(\alpha_1, \dots, \alpha_j)$. Each $K_j/K_{j-1}$ is finite because
+$\alpha_j$ is algebraic (<Ref id="01TY" number />), so $K_r = K(\alpha_1, \dots, \alpha_r)$ is finite
+over $K$ by the tower law. The polynomial $m_{\alpha_j,K}$ lies in $K_{j-1}[x]$ and vanishes at
+$\alpha_j$, so $m_{\alpha_j,K_{j-1}}$ divides it. As $m_{\alpha_j,K}$ has no multiple root, neither has
+its divisor, and $\alpha_j$ is separable over $K_{j-1}$. The lemma on one generator gives
+$[K_j : K_{j-1}]_s = [K_j : K_{j-1}]$. We multiply these equations for $j = 1, \dots, r$, using part 2
+of <Ref id="01UX" number /> on the left and the tower law on the right, and get
+$[K_r : K]_s = [K_r : K]$. So $K_r/K$ is separable by part 4 of <Ref id="01UX" number />.
+
+**Part 2.** Let $\beta \in L$. The idea is to replace $M$, which may be infinite over $K$, by a finite
+extension of $K$ inside it that contains all we need. Let $c_0, \dots, c_n \in M$ be the coefficients of
+$m_{\beta,M}$ and put $M' = K(c_0, \dots, c_n)$. The $c_i$ are separable over $K$, so $M'/K$ is finite
+and separable by part 1.
+
+The polynomial $m_{\beta,M}$ lies in $M'[x]$, and it is irreducible there, since a factorisation over
+$M'$ would be one over $M$. So it equals $m_{\beta,M'}$. It has no multiple root, because $\beta$ is
+separable over $M$. So $\beta$ is separable over $M'$, and by part 1 the extension $M'(\beta)/M'$ is
+finite and separable. Now we count embeddings in the tower $K \subseteq M' \subseteq M'(\beta)$:
+$$
+[M'(\beta) : K]_s = [M'(\beta) : M']_s\,[M' : K]_s = [M'(\beta) : M']\,[M' : K] = [M'(\beta) : K] .
+$$
+So $M'(\beta)/K$ is separable, and in particular $\beta$ is separable over $K$.
+
+**Part 3.** Every $a \in K$ is separable, with minimal polynomial $x - a$. If $\alpha, \beta \in L_s$,
+then $K(\alpha, \beta)/K$ is separable by part 1. The elements $\alpha \pm \beta$, $\alpha\beta$ and (for
+$\beta \ne 0$) $\beta^{-1}$ lie in $K(\alpha, \beta)$, so they are separable over $K$. Hence $L_s$ is a
+subfield, and it is separable over $K$ by its definition.
+
+**Part 4.** Let $f \in K[x]$ be separable. It splits over $\overline{K}$, say
+$f = c\prod_i (x - \beta_i)$. For each $i$ the polynomial $m_{\beta_i,K}$ divides $f$, so it has no
+multiple root, and $\beta_i \in K^{\mathrm{sep}}$. So $f$ splits over $K^{\mathrm{sep}}$.
+
+If $K$ is perfect, every element of $\overline{K}$ is separable over $K$ by <Ref id="01UW" number />, so
+$K^{\mathrm{sep}} = \overline{K}$. If $K$ is not perfect, choose $a \in K$ that is not a $p$-th power.
+By the lemma on $p$-th roots, a root of $x^p - a$ in $\overline{K}$ is not separable over $K$, so
+$K^{\mathrm{sep}} \ne \overline{K}$.
+</Proof>
+
+Part 1 gives a practical test. To show that $L = K(\alpha_1, \dots, \alpha_r)$ is separable, it is
+enough to test the generators, one derivative for each. The field $K^{\mathrm{sep}}$ is the largest
+separable extension of $K$ inside $\overline{K}$, and it is the field on which the absolute Galois group
+of $K$ will act.
+
+<Exercise id="1UVE" kind="check">
+Let $L = K(\alpha, \beta)$ be the extension of $K = \mathbb{F}_p(t)$ above, with $p$ odd, $\alpha^p = t$
+and $\beta^2 = t$. What is $L_s$?
+
+<Solution>
+
+It is $K(\beta)$. The element $\beta$ is separable, so $K(\beta) \subseteq L_s$, and
+$2 = [K(\beta) : K]$ divides $[L_s : K]$. On the other hand $[L_s : K] = [L_s : K]_s$ divides
+$[L : K]_s = 2$ by parts 4 and 2 of <Ref id="01UX" number />. So $[L_s : K] = 2$ and $L_s = K(\beta)$.
+
+</Solution>
+</Exercise>
+
+## Examples
+
+**The opening example under another name.** Let $K = \mathbb{F}_p(t)$ and $\alpha^p = t$, as in the
+opening. The field $K(\alpha)$ contains $t = \alpha^p$, so $K(\alpha) = \mathbb{F}_p(\alpha)$. The
+element $\alpha$ is transcendental over $\mathbb{F}_p$: otherwise $\mathbb{F}_p(\alpha)$ would be finite
+over $\mathbb{F}_p$, and it could not contain $t$. So $K(\alpha)$ is again a field of rational
+functions, in the variable $\alpha$, and $K$ is its subfield $\mathbb{F}_p(\alpha^p)$. If we rename
+$\alpha$ as $t$, the extension $K(\alpha)/K$ becomes
+$$
+\mathbb{F}_p(t)/\mathbb{F}_p(t^p) .
+$$
+This is the form in which it appears in geometry. It has degree $p$ and exactly one embedding over the
+base.
+
+**Artin-Schreier polynomials.** Let $\operatorname{char} K = p$ and $a \in K$. The polynomial
+$f = x^p - x - a$ differs from $x^p - a$ only by the term $-x$, but its derivative is
+$p x^{p-1} - 1 = -1$, so $\gcd(f, f') = 1$ and $f$ is separable, whatever $a$ is. It has $p$ different
+roots in $\overline{K}$. In fact, if $\alpha$ is one of them and $c \in \mathbb{F}_p$, then
+$$
+(\alpha + c)^p - (\alpha + c) - a = (\alpha^p - \alpha - a) + (c^p - c) = 0
+$$
+by the Frobenius lemma and Fermat's little theorem (<Ref id="0056" />), so the roots are
+$\alpha, \alpha + 1, \dots, \alpha + p - 1$. For $K = \mathbb{F}_p$ and $a = 1$ none of them lies in
+$\mathbb{F}_p$, because $c^p - c - 1 = -1 \ne 0$ for every $c \in \mathbb{F}_p$. Separability is about
+having distinct roots, not about having roots in $K$.
+
+**Perfect and imperfect fields.** The fields $\mathbb{Q}$, $\mathbb{R}$, $\mathbb{C}$ and every finite
+extension of $\mathbb{Q}$ have characteristic $0$, so they are perfect. The fields $\mathbb{F}_p$ and
+$\overline{\mathbb{F}}_p$ are perfect, being finite and algebraically closed respectively. The field
+$\mathbb{F}_p(t)$ is not. What counts is whether $p$-th roots can be taken inside the field: in the
+algebraic closure of $\mathbb{F}_p(t)$ they can, and that field is perfect again.
+
+## Exercises
+
+<Exercise id="032H" difficulty="1">
+Let $n \ge 1$ and $a \in K$. Show that $x^n - a$ is separable if $a \ne 0$ and $n$ is not divisible by
+the characteristic of $K$. Then show that each of the two conditions is needed.
+
+<Solution>
+Let $f = x^n - a$, so $f' = n x^{n-1}$, and $n$ is nonzero in $K$ by hypothesis. Then
+$$
+f - \frac{x}{n} f' = x^n - a - x^n = -a ,
+$$
+a nonzero constant. Any common divisor of $f$ and $f'$ divides $-a$, so it is a constant, and
+$\gcd(f, f') = 1$. By the derivative criterion $f$ is separable.
+
+If $a = 0$ and $n \ge 2$, then $f = x^n$ has the multiple root $0$. If $\operatorname{char} K = p$
+divides $n$, say $n = pk$, then by the Frobenius lemma $x^{pk} - 1 = (x^k - 1)^p$, so for $a = 1$ every
+root of $f$ (for instance $1$) is a multiple root.
+</Solution>
+</Exercise>
+
+<Exercise id="032I" difficulty="2">
+Let $p$ be an odd prime, $K = \mathbb{F}_p(t)$, and let $\alpha \in \overline{K}$ be a root of
+$f = x^{2p} - t$. Show that $f$ is irreducible over $K$, and find $e$ and $g$ with $f(x) = g(x^{p^e})$
+as in the theorem on irreducible polynomials. How many $K$-embeddings $K(\alpha) \to \overline{K}$
+are there?
+
+<Solution>
+The element $\gamma = \alpha^2$ satisfies $\gamma^p = t$, and $x^p - t$ is irreducible over $K$
+because $t \notin K^p$ (shown in the opening). So $[K(\gamma) : K] = p$. The element $\beta = \alpha^p$
+satisfies $\beta^2 = t$, and $x^2 - t$ is irreducible over $K$ (shown after the
+theorem on counting embeddings), so
+$[K(\beta) : K] = 2$. Both fields lie in $K(\alpha)$, so by the tower law $p$ and $2$ divide
+$[K(\alpha) : K]$, and since they are coprime, $2p$ divides it. On the other hand
+$[K(\alpha) : K] = \deg m_{\alpha,K} \le \deg f = 2p$. Hence $m_{\alpha,K}$ has degree $2p$ and divides
+$f$, so $m_{\alpha,K} = f$ and $f$ is irreducible.
+
+We have $f(x) = g(x^p)$ with $g = x^2 - t$, which is irreducible and separable (its derivative $2x$
+is nonzero as $p$ is odd). So $e = 1$ and $g = x^2 - t$. By part 4 of the theorem, $f$ has exactly
+$\deg g = 2$ different roots in $\overline{K}$, namely $\pm\alpha$ (indeed $f = (x - \alpha)^p (x + \alpha)^p$),
+each of multiplicity $p$. By the lemma on one generator there are exactly $2$ embeddings, so
+$[K(\alpha) : K]_s = 2$ while $[K(\alpha) : K] = 2p$.
+</Solution>
+</Exercise>
+
+<Exercise id="032J" difficulty="2">
+Let $L/K$ be a finite extension whose degree $[L : K]$ is not divisible by the characteristic of $K$
+(this is automatic in characteristic $0$). Show that $L/K$ is separable.
+
+<Solution>
+In characteristic $0$ this is part 3 of the theorem on perfect fields, since such fields are perfect.
+Let $\operatorname{char} K = p$ and $\alpha \in L$. By the tower law $[K(\alpha) : K]$ divides
+$[L : K]$, so $\deg m_{\alpha,K}$ is not divisible by $p$. Write $m_{\alpha,K}(x) = g(x^{p^e})$ as in the
+theorem on irreducible polynomials; then $\deg m_{\alpha,K} = p^e \deg g$, so $e = 0$ and
+$m_{\alpha,K} = g$ is separable. Hence every element of $L$ is separable over $K$.
+</Solution>
+</Exercise>
+
+<Exercise id="032K" difficulty="2">
+Let $K$ be a perfect field of characteristic $p$ and $L/K$ an algebraic extension. Show that $L$ is
+perfect.
+
+<Hint>
+
+For $\beta \in L$, compare the minimal polynomial of $\beta$ over $K(\beta^p)$ with
+$x^p - \beta^p$ and with $m_{\beta,K}$.
+
+</Hint>
+
+<Solution>
+Let $\beta \in L$ and put $F = K(\beta^p)$, a subfield of $K(\beta)$. In $K(\beta)[x]$ we have
+$x^p - \beta^p = (x - \beta)^p$ by the Frobenius lemma, and this polynomial has coefficients in $F$ and
+vanishes at $\beta$, so $m_{\beta,F}$ divides it. By unique factorisation in $K(\beta)[x]$,
+$m_{\beta,F} = (x - \beta)^k$ for some $k \ge 1$. Also $m_{\beta,K} \in F[x]$ vanishes at $\beta$, so
+$m_{\beta,F}$ divides $m_{\beta,K}$. Since $K$ is perfect, $m_{\beta,K}$ is separable, so it has no
+multiple root, and neither has its divisor $(x - \beta)^k$. Hence $k = 1$ and $\beta \in F$.
+
+Now $F$ is the image under the Frobenius of the field $K(\beta)$. Indeed, $\beta$ is algebraic over
+$K$, so every element of $K(\beta) = K[\beta]$ is $\sum_i a_i\beta^i$ with $a_i \in K$, and its
+$p$-th power is $\sum_i a_i^p (\beta^p)^i$ by the Frobenius lemma. As $a_i$ runs through $K = K^p$,
+so does $a_i^p$, so these $p$-th powers are exactly the elements of $K[\beta^p] = K(\beta^p) = F$
+(<Ref id="01TY" number />, as $\beta^p$ is algebraic over $K$). So every element of $F$ is a
+$p$-th power of an element of $K(\beta) \subseteq L$. Therefore $\beta \in L^p$. As $\beta$ was arbitrary, $L^p = L$.
+</Solution>
+</Exercise>
+
+<Exercise id="1UVF" difficulty="1">
+Let $K$ be a field. For which values of $\operatorname{char} K$ is $f = x^3 - 3x + 1 \in K[x]$ separable?
+
+<Solution>
+We have $f' = 3x^2 - 3 = 3(x^2 - 1)$ and
+$$
+3f - xf' = (3x^3 - 9x + 3) - (3x^3 - 3x) = -6x + 3 = -3(2x - 1) .
+$$
+Suppose $\operatorname{char} K \ne 3$, so that $3$ is invertible in $K$. A common divisor of $f$ and
+$f'$ then divides $x^2 - 1$ and $2x - 1$, and hence also
+$$
+4(x^2 - 1) - (2x + 1)(2x - 1) = (4x^2 - 4) - (4x^2 - 1) = -3,
+$$
+a nonzero constant. So $\gcd(f, f') = 1$, and $f$ is separable by the derivative criterion. This
+includes characteristic $2$.
+
+If $\operatorname{char} K = 3$, then $f = x^3 + 1 = (x + 1)^3$ by the Frobenius lemma, so $f$ has the
+root $-1$ with multiplicity $3$ and is inseparable. (Here $f' = 0$.) So $f$ is separable exactly when
+$\operatorname{char} K \ne 3$.
+</Solution>
+</Exercise>
+
+## Where this leads
+
+What we have gained is a number, $[L : K]_s$, that counts embeddings, is multiplicative in towers, and
+equals the degree exactly for separable extensions. The rest of the course uses this count
+constantly.
+
+The inseparable part that the count misses is studied on its own in <Ref id="00O4" />, where we show
+that the degree $[L : K]$ is $[L : K]_s$ times a power of $p$. The primitive element theorem
+(<Ref id="00O5" />) uses distinct embeddings to find a single generator of a finite separable
+extension. In <Ref id="00O7" /> the count of embeddings bounds the number of automorphisms of an
+extension. Galois extensions (<Ref id="00O9" />) are the normal separable ones, and the absolute Galois
+group of a field acts on $K^{\mathrm{sep}}$.
+
+In characteristic $p$, the same distinction appears for maps between elliptic curves. Such a map
+induces an extension of function fields, and it is called separable when that extension is. The
+$p$-power Frobenius map of a curve is the basic inseparable one, and the extension that belongs to it
+is $\mathbb{F}_p(t)/\mathbb{F}_p(t^p)$ in the simplest case.

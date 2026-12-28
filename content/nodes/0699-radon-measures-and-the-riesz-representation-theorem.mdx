@@ -1,0 +1,979 @@
+---
+id: "0699"
+title: "Radon measures and the Riesz representation theorem"
+summary: "Urysohn's lemma on locally compact Hausdorff spaces, Radon measures, the Riesz representation theorem for positive functionals on $C_c(X)$, and Fubini for $C_c$ functions."
+kind: theorem
+area: analysis
+level: grad
+unit: measure-theory
+requires: ["0698", "0697", "00NM"]
+recommended: ["0696"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 90
+sources:
+  - "folland-real-analysis Ch. 7 (§7.1-7.2, §7.4 for the C_c Fubini lemma), Ch. 4 (§4.5 for Urysohn)"
+  - "rudin-rca Ch. 2"
+lean: []
+tags: []
+---
+
+Here are three ways of attaching a number to a continuous function $f \colon \mathbb{R} \to \mathbb{R}$
+that vanishes outside a bounded interval:
+$$
+f \longmapsto \int f(x)\,dx, \qquad f \longmapsto f(0), \qquad f \longmapsto \sum_{n \in \mathbb{Z}} f(n).
+$$
+The sum on the right has only finitely many nonzero terms, because $f$ vanishes outside a bounded
+interval. Each rule is linear in $f$, and each gives a number $\ge 0$ when $f \ge 0$. Each also comes
+from a measure. The first is the integral against Lebesgue measure $\lambda$, the second the integral
+against the Dirac measure $\delta_0$, and the third the integral against the measure that gives every
+integer mass $1$.
+
+The question of this chapter is whether that is always so. Let $X$ be a space on which "continuous
+function vanishing outside a compact set" makes sense, and let $I$ be a rule that is linear and
+gives nonnegative values to nonnegative functions. Is there a measure $\mu$ on $X$ with
+$I(f) = \int f\,d\mu$ for every such $f$? And is there only one?
+
+The answer, the *Riesz representation theorem*, is yes to both, as long as $X$ is locally compact
+Hausdorff and we ask $\mu$ to be *Radon*: finite on compact sets, with the measure of every Borel set
+computable from open sets around it, and the measure of every open set computable from compact sets
+inside it. The theorem matters to us because of
+the order in which things are easy. On a group such as the $p$-adic numbers there is no notion of an
+interval or a box to start from. It turns out to be much easier to build a translation-invariant
+*integral* on continuous functions than a translation-invariant *measure* on sets, and the Riesz
+theorem then turns the integral into the measure. This is how Haar measure, the measure on a
+locally compact group that is unchanged by translation, is built in <Ref id="069A" />.
+
+On $\mathbb{R}^n$ we never needed this, because boxes were available and Lebesgue measure was built
+from their volumes (<Ref id="0692" />). On a general locally compact space the continuous functions
+take the place of the boxes. Our first task is to make sure there are enough of them.
+
+## Continuous functions on locally compact spaces
+
+Throughout this chapter $X$ is a locally compact Hausdorff space: a Hausdorff space in which every
+point has a compact neighbourhood (<Ref id="01PZ" />). We use two facts about compact sets in a
+Hausdorff space from <Ref id="01PU" />: a compact subset is closed, and two disjoint compact subsets
+have disjoint open neighbourhoods (part 3); and a closed subset of a compact set is compact (part 2).
+
+Local compactness is what guarantees that there are continuous functions vanishing outside a compact
+set other than $0$. Without it there may be none at all: on the rationals $\mathbb{Q}$, with the
+topology they inherit from $\mathbb{R}$, every continuous function vanishing outside a compact set is
+identically zero (<Ref id="06SL" />), and a theorem about such functions then says nothing.
+
+<Definition id="06S0" name="Compactly supported functions on a locally compact space" notation="$C_c(X)$ $K \prec f$ $f \prec U$">
+Let $X$ be a locally compact Hausdorff space. The *support* $\operatorname{supp} f$ of a function
+$f \colon X \to \mathbb{C}$ is the closure of $\lbrace x \in X : f(x) \ne 0\rbrace$. We write $C_c(X)$
+for the set of continuous $f \colon X \to \mathbb{C}$ with compact support. We write $f \ge 0$ when
+$f$ takes only real values $\ge 0$.
+
+For $K \subseteq X$ compact, $U \subseteq X$ open and $f \in C_c(X)$ we write
+
+- $K \prec f$ if $0 \le f \le 1$ everywhere and $f = 1$ on $K$;
+- $f \prec U$ if $0 \le f \le 1$ everywhere and $\operatorname{supp} f \subseteq U$.
+
+We write $K \prec f \prec U$ when both hold.
+</Definition>
+
+The set $C_c(X)$ is a complex vector space: $\operatorname{supp}(af + bg)$ is a closed subset of the
+compact set $\operatorname{supp} f \cup \operatorname{supp} g$, hence compact. It is also closed under
+taking real and imaginary parts, and if $f$ is real valued then $f^+ = \max(f, 0)$ and
+$f^- = \max(-f, 0)$ lie in $C_c(X)$, with supports inside $\operatorname{supp} f$. For an open set
+$V \subseteq \mathbb{R}^n$ the real-valued elements of $C_c(V)$ are exactly the functions of
+<Ref id="01QK" />.
+
+A function $f \in C_c(X)$ is bounded: $f(\operatorname{supp} f)$ is a compact subset of $\mathbb{C}$ by
+part 4 of <Ref id="01PU" />, so it is bounded (<Ref id="01OZ" />), and $f = 0$ off its support.
+
+In a metric space we could write down functions with $K \prec f \prec U$ at once, using the distance
+to $K$, as in the lemma on partitions of unity in <Ref id="01QR" />. A general locally compact space has
+no distance, and the functions have to be built from open sets. The first step is to find open sets
+that fit between $K$ and $U$ with room to spare.
+
+<Theorem id="06S1" name="Neighbourhoods with compact closure" label="Lemma">
+Let $X$ be locally compact Hausdorff, $K \subseteq X$ compact and $U \subseteq X$ open with
+$K \subseteq U$. There is an open set $V$ with compact closure such that
+$K \subseteq V \subseteq \overline{V} \subseteq U$.
+</Theorem>
+
+<Proof>
+First we find an open $W \supseteq K$ with compact closure, ignoring $U$. Let $x \in X$. By
+hypothesis $x$ has a compact neighbourhood $C$, that is, a compact $C$ containing an open set
+$W_x \ni x$. Since $C$ is closed, $\overline{W_x} \subseteq C$, and $\overline{W_x}$ is compact as a
+closed subset of $C$. The sets $W_x$ with $x \in K$ cover $K$, so finitely many of them,
+$W_{x_1}, \dots, W_{x_m}$, cover $K$. Their union $W$ is open, contains $K$, and has closure
+$\overline{W_{x_1}} \cup \dots \cup \overline{W_{x_m}}$, a finite union of compact sets, so compact.
+
+Now bring in $U$. The set $L = \overline{W} \setminus U$ is closed and lies in the compact set
+$\overline{W}$, so it is compact, and it is disjoint from $K$ because $K \subseteq U$. By part 3 of
+<Ref id="01PU" /> there are disjoint open sets $A \supseteq K$ and $B \supseteq L$. Put
+$V = W \cap A$. It is open and contains $K$. Since $A$ lies in the closed set $X \setminus B$, so does
+$\overline{A}$, and therefore
+$$
+\overline{V} \subseteq \overline{W} \cap \overline{A} \subseteq \overline{W} \setminus B \subseteq \overline{W} \setminus L \subseteq U .
+$$
+Finally $\overline{V}$ is closed in the compact set $\overline{W}$, so it is compact.
+</Proof>
+
+With this lemma we can build continuous functions. The idea is to stack open sets between $K$ and
+$U$, one for each dyadic rational $r \in [0, 1]$, decreasing as $r$ increases, and to let $f(x)$ be the
+largest $r$ whose set contains $x$. Figure 1 shows the picture.
+
+<Diagram name="0699-urysohn-nested-sets" alt="Nested open sets U, U_0, U_{1/4}, U_{1/2}, U_{3/4}, U_1 around a shaded compact set K, and below them the graph of the Urysohn function along a horizontal line, rising from 0 at the edge of U_0 to 1 on U_1.">
+The open sets $U_r$ shrink as $r$ grows, with $K \subseteq U_1$ and $\overline{U_0} \subseteq U$. Along the
+horizontal line, the function $f(x) = \sup\lbrace r : x \in U_r\rbrace$ takes the value $r$ on the edge of
+$U_r$, so it climbs from $0$ to $1$ as $x$ moves inwards.
+</Diagram>
+
+<Theorem id="06S2" name="Urysohn's lemma for locally compact spaces">
+Let $X$ be locally compact Hausdorff, $K \subseteq X$ compact and $U \subseteq X$ open with
+$K \subseteq U$. There is $f \in C_c(X)$ with $K \prec f \prec U$.
+</Theorem>
+
+<Proof>
+Let $D$ be the set of dyadic rationals $k/2^n$ in $[0, 1]$, and $D_n$ those with denominator $2^n$.
+
+**Step 1: the open sets.** We construct open sets $U_r$, $r \in D$, with compact closures, such that
+$$
+K \subseteq U_1, \qquad \overline{U_0} \subseteq U, \qquad \overline{U_r} \subseteq U_s \text{ whenever } s \lt r. \tag{1}
+$$
+By <Ref id="06S1" /> choose $U_0$ open with compact closure and $K \subseteq U_0 \subseteq \overline{U_0} \subseteq U$,
+and then, applying the lemma to $K \subseteq U_0$, an open $U_1$ with
+$K \subseteq U_1 \subseteq \overline{U_1} \subseteq U_0$. This defines $U_r$ for $r \in D_0$.
+Suppose $U_r$ is defined for $r \in D_n$ and satisfies (1) there. Each new $r \in D_{n+1} \setminus D_n$
+has the form $r = (2k + 1)/2^{n+1}$ and lies between the neighbours $s = k/2^n \lt r \lt t = (k + 1)/2^n$ of $D_n$.
+The set $\overline{U_t}$ is compact and lies in the open set $U_s$, so the lemma gives $U_r$ open with
+$\overline{U_t} \subseteq U_r \subseteq \overline{U_r} \subseteq U_s$. Its closure is compact, being a
+closed subset of $\overline{U_0}$. Condition (1) holds for consecutive elements of $D_{n+1}$ by
+construction, and for any $s \lt r$ in $D_{n+1}$ we follow the chain of consecutive elements
+$s = r_0 \lt r_1 \lt \dots \lt r_m = r$, which gives
+$\overline{U_r} \subseteq U_{r_{m-1}} \subseteq \overline{U_{r_{m-1}}} \subseteq \dots \subseteq U_s$.
+
+**Step 2: the function.** For $x \in X$ put $f(x) = \sup\bigl(\lbrace 0\rbrace \cup \lbrace r \in D : x \in U_r\rbrace\bigr)$.
+Then $0 \le f \le 1$, $f = 1$ on $K \subseteq U_1$, and $f = 0$ off $U_0$ (since $U_r \subseteq U_0$ for
+all $r$). So $\operatorname{supp} f \subseteq \overline{U_0}$, which is compact and contained in $U$.
+Two observations about a single $r \in D$ do the rest. If $x \in \overline{U_r}$ and $r \gt 0$, then
+$x \in U_s$ for every $s \in D$ with $s \lt r$, by (1), so $f(x) \ge r$ because $D$ is dense in $[0, r]$.
+If $x \notin U_r$, then $x \notin U_s$ for every $s \gt r$, since $U_s \subseteq U_r$, so $f(x) \le r$.
+
+**Step 3: continuity.** It suffices to show that $\lbrace f \gt \alpha\rbrace$ and $\lbrace f \lt \alpha\rbrace$
+are open for every real $\alpha$, since the open rays generate the topology of $\mathbb{R}$. If
+$\alpha \lt 0$ the first set is $X$; if $\alpha \ge 0$ we claim
+$\lbrace f \gt \alpha\rbrace = \bigcup_{r \in D,\, r \gt \alpha} U_r$. A point with $f(x) \gt \alpha \ge 0$ lies
+in some $U_r$ with $r \gt \alpha$, by the definition of the supremum, and a point of such a $U_r$ has
+$f(x) \ge r \gt \alpha$. If $\alpha \gt 1$ the second set is $X$; if $\alpha \le 1$ we claim
+$\lbrace f \lt \alpha\rbrace = \bigcup_{s \in D,\, s \lt \alpha} (X \setminus \overline{U_s})$. If $f(x) \lt \alpha$,
+pick $s \in D$ with $f(x) \lt s \lt \alpha$; then $s \gt 0$, and $x \notin \overline{U_s}$ by the first
+observation. Conversely, $x \notin \overline{U_s}$ gives $x \notin U_s$ and so $f(x) \le s \lt \alpha$ by
+the second. Both unions are open, so $f$ is continuous, and $f \in C_c(X)$ with $K \prec f \prec U$.
+</Proof>
+
+The function $f$ is continuous only because the sets $U_r$ are nested with closures: condition (1) is
+what makes the two observations in Step 2 work. A first attempt with merely nested open sets
+$U_s \supseteq U_r$ would give a function that can jump at the boundary of a $U_r$.
+
+We will often cut a function into pieces with small supports. The tool is a partition of unity, as in
+<Ref id="01QR" /> for $\mathbb{R}^n$.
+
+<Theorem id="06S3" name="Partitions of unity on locally compact spaces">
+Let $X$ be locally compact Hausdorff, $K \subseteq X$ compact and $U_1, \dots, U_n$ open with
+$K \subseteq U_1 \cup \dots \cup U_n$. There are $h_1, \dots, h_n \in C_c(X)$ with $h_i \prec U_i$ for
+each $i$, $\sum_i h_i \le 1$ on $X$, and $\sum_i h_i = 1$ on $K$.
+</Theorem>
+
+<Proof>
+For each $x \in K$ choose an index $i(x)$ with $x \in U_{i(x)}$, and by <Ref id="06S1" /> (applied to
+the compact set $\lbrace x\rbrace$) an open $W_x \ni x$ with compact closure
+$\overline{W_x} \subseteq U_{i(x)}$. Finitely many of these sets, $W_{x_1}, \dots, W_{x_m}$, cover $K$.
+Let $F_i$ be the union of the $\overline{W_{x_j}}$ with $i(x_j) = i$ (empty if there are none). Then
+$F_i$ is compact, $F_i \subseteq U_i$, and $K \subseteq F_1 \cup \dots \cup F_n$. Urysohn's lemma
+(<Ref id="06S2" />) gives $g_i \in C_c(X)$ with $F_i \prec g_i \prec U_i$. Put
+$$
+h_1 = g_1, \qquad h_i = (1 - g_1)(1 - g_2)\cdots(1 - g_{i-1})\,g_i \quad (2 \le i \le n).
+$$
+Each $h_i$ is continuous, $0 \le h_i \le g_i \le 1$, and $h_i = 0$ wherever $g_i = 0$, so
+$\operatorname{supp} h_i \subseteq \operatorname{supp} g_i$, a compact subset of $U_i$. So $h_i \prec U_i$.
+By induction on $n$,
+$$
+h_1 + \dots + h_n = 1 - (1 - g_1)(1 - g_2)\cdots(1 - g_n),
+$$
+because adding $h_n$ to $1 - \prod_{i \lt n}(1 - g_i)$ gives $1 - \prod_{i \lt n}(1 - g_i)\,(1 - g_n)$.
+The product lies in $[0, 1]$, so $0 \le \sum_i h_i \le 1$. A point of $K$ lies in some $F_i$, where
+$g_i = 1$, so the product vanishes there and $\sum_i h_i = 1$ on $K$.
+</Proof>
+
+## Radon measures
+
+A *Borel measure* on $X$ is a measure on the Borel $\sigma$-algebra $\mathcal{B}(X)$
+(<Ref id="06AB" />, <Ref id="06A3" />).
+Every $f \in C_c(X)$ is Borel measurable, being continuous (<Ref id="06G2" />).
+If $\mu$ is a Borel measure that is finite on compact sets, then $\lvert f\rvert \le M\mathbf{1}_{\operatorname{supp} f}$
+with $M = \sup\lvert f\rvert$, so $f$ is $\mu$-integrable and
+$$
+I_\mu(f) = \int f\,d\mu
+$$
+is defined for all $f \in C_c(X)$. This rule is linear, by linearity of the integral
+(<Ref id="06IC" />), and
+$I_\mu(f) \ge 0$ whenever $f \ge 0$. Rules with these two properties are the subject of this section.
+
+<Definition id="06S4" name="Positive linear functional">
+Let $X$ be locally compact Hausdorff. A *positive linear functional* on $C_c(X)$ is a $\mathbb{C}$-linear
+map $I \colon C_c(X) \to \mathbb{C}$ such that $I(f)$ is real and $\ge 0$ whenever $f \ge 0$.
+</Definition>
+
+Such an $I$ takes real values on real-valued functions, because a real $f$ is $f^+ - f^-$ with
+$f^\pm \ge 0$, and it is monotone: if $f \le g$ are real valued then $I(g) - I(f) = I(g - f) \ge 0$.
+Conversely, a linear map $I_0$ on the real-valued functions in $C_c(X)$ that is $\ge 0$ on functions
+$\ge 0$ extends to exactly one positive linear functional on $C_c(X)$, namely
+$I(u + iv) = I_0(u) + iI_0(v)$. So it makes no difference whether we work with real or complex
+functions.
+
+Different measures can give the same functional, so to get uniqueness we must restrict the measures
+allowed. On the spaces we meet most often, such as $\mathbb{R}^n$, this cannot happen among measures
+finite on compact sets (<Ref id="06SC" /> below), so any example has to live on a large space;
+<Ref id="06SM" /> builds one on a product of the real line with an uncountable discrete set. The
+restriction asks that the measure of a set be approximable from outside by open sets and, for open
+sets, from inside by compact sets.
+
+<Definition id="06S5" name="Radon measure">
+Let $X$ be locally compact Hausdorff. A *Radon measure* on $X$ is a Borel measure $\mu$ such that
+
+1. $\mu(K) \lt \infty$ for every compact $K \subseteq X$;
+2. ($\mu$ is *outer regular*) $\mu(E) = \inf\lbrace \mu(U) : U \supseteq E,\ U \text{ open}\rbrace$ for every Borel set $E$;
+3. ($\mu$ is *inner regular on open sets*) $\mu(U) = \sup\lbrace \mu(K) : K \subseteq U,\ K \text{ compact}\rbrace$ for every open set $U$.
+</Definition>
+
+Compact sets are closed, hence Borel, so condition 1 makes sense. Inner regularity is demanded only on
+open sets, because asking for it on every Borel set would be too much: in the example of
+<Ref id="06SM" /> the measure that the Riesz theorem produces has a Borel set of infinite measure all of
+whose compact subsets have measure $0$. Inner regularity does hold automatically on many more sets than
+the open ones, and we will need it on sets of finite measure when we compute with Haar measures.
+
+<Theorem id="06S6" name="Inner regularity on sets of finite measure" label="Proposition">
+Let $\mu$ be a Radon measure on $X$ and $E$ a Borel set that is $\sigma$-finite for $\mu$ (a countable
+union of Borel sets of finite measure). Then $\mu(E) = \sup\lbrace \mu(K) : K \subseteq E,\ K \text{ compact}\rbrace$.
+In particular this holds when $\mu(E) \lt \infty$, and for every Borel set $E$ when $X$ is a countable
+union of compact sets.
+</Theorem>
+
+<Proof>
+Monotonicity gives $\mu(K) \le \mu(E)$ for $K \subseteq E$, so we need compact subsets of measure close
+to $\mu(E)$.
+
+Suppose first $\mu(E) \lt \infty$ and let $\varepsilon \gt 0$. By outer regularity there is an open
+$U \supseteq E$ with $\mu(U) \lt \mu(E) + \varepsilon$; in particular $\mu(U \setminus E) \lt \varepsilon$.
+By inner regularity on $U$ there is a compact $F \subseteq U$ with $\mu(F) \gt \mu(U) - \varepsilon$. By
+outer regularity again there is an open $V \supseteq U \setminus E$ with $\mu(V) \lt \varepsilon$. Let
+$K = F \setminus V$. It is closed in the compact set $F$, so compact. It lies in $U$ and misses
+$U \setminus E$, so $K \subseteq E$. Finally
+$$
+\mu(K) \ge \mu(F) - \mu(V) \gt \mu(U) - 2\varepsilon \ge \mu(E) - 2\varepsilon .
+$$
+
+In general write $E = \bigcup_n E_n$ with $\mu(E_n) \lt \infty$. Replacing $E_n$ by
+$E_1 \cup \dots \cup E_n$ we may assume $E_1 \subseteq E_2 \subseteq \cdots$, and then
+$\mu(E_n) \to \mu(E)$ by continuity from below (<Ref id="06AD" />). Each $E_n$ has compact subsets of measure as close to
+$\mu(E_n)$ as we like, by the first case, so $E$ has compact subsets of measure as close to $\mu(E)$,
+or as large, as we like.
+
+If $X = \bigcup_n C_n$ with $C_n$ compact, every Borel $E$ is the union of the sets $E \cap C_n$, which
+have finite measure because $\mu(C_n) \lt \infty$.
+</Proof>
+
+### The Riesz representation theorem
+
+<Theorem id="06S7" name="Riesz representation theorem" long="Riesz representation theorem for positive functionals on C_c(X)">
+Let $X$ be locally compact Hausdorff and $I$ a positive linear functional on $C_c(X)$. There is a
+unique Radon measure $\mu$ on $X$ with
+$$
+I(f) = \int f\,d\mu \qquad \text{for every } f \in C_c(X).
+$$
+It is given on open sets $U$ and compact sets $K$ by
+$$
+\mu(U) = \sup\lbrace I(f) : f \prec U\rbrace, \qquad \mu(K) = \inf\lbrace I(f) : K \prec f\rbrace ,
+$$
+and on other Borel sets by outer regularity.
+</Theorem>
+
+We prove the theorem in four steps, each a lemma: the formulas and uniqueness, an outer measure built
+from $I$, the measure and its regularity, and finally the identity $I(f) = \int f\,d\mu$. The plan for
+existence is to *define* $\mu$ on open sets by the first formula, extend to all sets by the outer
+regularity we want, and use Carathéodory's theorem (<Ref id="06C6" />) to get a measure. Uniqueness
+comes first, because its argument shows why these formulas are forced.
+
+<Theorem id="06S8" name="A Radon measure is determined by its integrals" label="Lemma">
+Let $\mu$ be a Radon measure on $X$. For every open $U$ and every compact $K$,
+$$
+\mu(U) = \sup\Bigl\lbrace \int f\,d\mu : f \prec U\Bigr\rbrace, \qquad \mu(K) = \inf\Bigl\lbrace \int f\,d\mu : K \prec f\Bigr\rbrace .
+$$
+Consequently two Radon measures $\mu$, $\mu'$ with $\int f\,d\mu = \int f\,d\mu'$ for all $f \in C_c(X)$
+are equal.
+</Theorem>
+
+<Proof>
+If $f \prec U$ then $f \le \mathbf{1}_U$, so $\int f\,d\mu \le \mu(U)$. Conversely, let $K \subseteq U$
+be compact. Urysohn's lemma (<Ref id="06S2" />) gives $f$ with $K \prec f \prec U$, and then
+$\int f\,d\mu \ge \mu(K)$ because $f \ge \mathbf{1}_K$. Taking the supremum over $K$ and using inner
+regularity on $U$ proves the first formula.
+
+If $K \prec f$ then $f \ge \mathbf{1}_K$, so $\int f\,d\mu \ge \mu(K)$. Conversely, given an open
+$U \supseteq K$, Urysohn's lemma gives $f$ with $K \prec f \prec U$, and $\int f\,d\mu \le \mu(U)$. By
+outer regularity the infimum of $\mu(U)$ over such $U$ is $\mu(K)$. This proves the second formula.
+
+If $\mu$ and $\mu'$ have the same integrals, the first formula shows that they agree on open sets,
+and outer regularity, which both satisfy, shows that they agree on every Borel set.
+</Proof>
+
+For the rest of the proof fix a positive linear functional $I$ on $C_c(X)$. The lemma tells us what
+the measure of an open set must be, so we take that formula as a definition. For an open set $U$ put
+$$
+\mu_0(U) = \sup\lbrace I(f) : f \prec U\rbrace \in [0, \infty],
+$$
+and for an arbitrary set $E \subseteq X$ put
+$$
+\mu^*(E) = \inf\lbrace \mu_0(U) : U \supseteq E,\ U \text{ open}\rbrace .
+$$
+If $U \subseteq V$ are open, every $f \prec U$ also satisfies $f \prec V$, so $\mu_0(U) \le \mu_0(V)$. In
+particular $\mu^*(U) = \mu_0(U)$ for every open $U$.
+
+<Theorem id="06S9" name="The outer measure of a positive functional" label="Lemma">
+The function $\mu^*$ is an outer measure on $X$.
+</Theorem>
+
+<Proof>
+We check the three conditions of an outer measure (<Ref id="06C1" />).
+If $f \prec \varnothing$ then $\operatorname{supp} f = \varnothing$, so $f = 0$ and $I(f) = 0$; hence
+$\mu^*(\varnothing) = \mu_0(\varnothing) = 0$. Monotonicity is immediate: an open set containing a
+larger set contains the smaller one.
+
+For countable subadditivity, take open sets $U_1, U_2, \dots$ first, with union $U$, and let
+$f \prec U$. The compact set $\operatorname{supp} f$ is covered by the $U_j$, hence by
+$U_1, \dots, U_n$ for some $n$. Take a partition of unity $h_1, \dots, h_n$ on $\operatorname{supp} f$
+with $h_j \prec U_j$ (<Ref id="06S3" />). Then $f = \sum_{j \le n} f h_j$, because
+$\sum_j h_j = 1$ on $\operatorname{supp} f$ and $f = 0$ off it. Each $f h_j$ satisfies
+$0 \le f h_j \le 1$ and has support in the compact set $\operatorname{supp} h_j \subseteq U_j$, so
+$f h_j \prec U_j$. By linearity,
+$$
+I(f) = \sum_{j=1}^n I(f h_j) \le \sum_{j=1}^n \mu_0(U_j) \le \sum_{j=1}^\infty \mu_0(U_j).
+$$
+Taking the supremum over $f \prec U$ gives $\mu_0(U) \le \sum_j \mu_0(U_j)$.
+
+Now let $E_1, E_2, \dots$ be arbitrary sets. If some $\mu^*(E_j)$ is infinite there is nothing to
+prove. Otherwise, given $\varepsilon \gt 0$, choose open $U_j \supseteq E_j$ with
+$\mu_0(U_j) \le \mu^*(E_j) + \varepsilon 2^{-j}$. Then $\bigcup_j E_j \subseteq \bigcup_j U_j$, and by
+the case of open sets
+$$
+\mu^*\Bigl(\bigcup_j E_j\Bigr) \le \mu_0\Bigl(\bigcup_j U_j\Bigr) \le \sum_j \mu_0(U_j) \le \sum_j \mu^*(E_j) + \varepsilon .
+$$
+As $\varepsilon$ is arbitrary, $\mu^*$ is countably subadditive.
+</Proof>
+
+<Theorem id="06SA" name="The measure of a positive functional is Radon" label="Lemma">
+Every Borel set is $\mu^*$-measurable in the sense of Carathéodory, so the restriction $\mu$ of
+$\mu^*$ to $\mathcal{B}(X)$ is a Borel measure. It is a Radon measure, $\mu(U) = \mu_0(U)$ for every
+open $U$, and $\mu(K) = \inf\lbrace I(f) : K \prec f\rbrace$ for every compact $K$.
+</Theorem>
+
+<Proof>
+**Open sets are measurable.** Let $U$ be open. We must show
+$\mu^*(A) \ge \mu^*(A \cap U) + \mu^*(A \setminus U)$ for every $A \subseteq X$; the reverse inequality
+holds for any outer measure by subadditivity, and there is nothing to show when $\mu^*(A) = \infty$.
+Suppose first that $A = V$ is open with $\mu_0(V) \lt \infty$, and let $\varepsilon \gt 0$. The idea is
+to find a function $f \prec V \cap U$ with $I(f)$ close to $\mu_0(V \cap U)$, and a function $g$ that does
+the same for the part of $V$ outside the support of $f$. Then $f + g \prec V$, so $\mu_0(V)$ is at least
+$I(f) + I(g)$. Choose
+$f \prec V \cap U$ with $I(f) \gt \mu_0(V \cap U) - \varepsilon$, and let $K = \operatorname{supp} f$.
+The set $V \setminus K$ is open; choose $g \prec V \setminus K$ with
+$I(g) \gt \mu_0(V \setminus K) - \varepsilon$. Since $g = 0$ on $K$ and $f = 0$ off $K$, at each point at
+most one of $f$, $g$ is nonzero, so $0 \le f + g \le 1$; and $\operatorname{supp}(f + g)$ lies in the
+compact set $K \cup \operatorname{supp} g \subseteq V$. So $f + g \prec V$, and
+$$
+\mu_0(V) \ge I(f) + I(g) \gt \mu_0(V \cap U) + \mu_0(V \setminus K) - 2\varepsilon \ge \mu^*(V \cap U) + \mu^*(V \setminus U) - 2\varepsilon ,
+$$
+using $V \setminus U \subseteq V \setminus K$ in the last step. Now let $A$ be any set with
+$\mu^*(A) \lt \infty$, and choose an open $V \supseteq A$ with $\mu_0(V) \lt \mu^*(A) + \varepsilon$. By
+the open case and monotonicity,
+$\mu^*(A) + \varepsilon \gt \mu^*(V \cap U) + \mu^*(V \setminus U) \ge \mu^*(A \cap U) + \mu^*(A \setminus U)$.
+
+By Carathéodory's theorem (<Ref id="06C6" />)
+the $\mu^*$-measurable sets form a $\sigma$-algebra on which $\mu^*$ is a measure. It contains the open
+sets, hence $\mathcal{B}(X)$, and $\mu = \mu^*|_{\mathcal{B}(X)}$ is a Borel measure. We have
+$\mu(U) = \mu_0(U)$ for open $U$, and $\mu$ is outer regular by the definition of $\mu^*$.
+
+**Compact sets.** Let $K$ be compact and $K \prec f$. For $0 \lt \alpha \lt 1$ the set
+$U_\alpha = \lbrace f \gt \alpha\rbrace$ is open and contains $K$. If $g \prec U_\alpha$ then
+$g \le f/\alpha$ everywhere ($g = 0$ off $U_\alpha$, and $g \le 1 \lt f/\alpha$ on $U_\alpha$), so
+$I(g) \le I(f)/\alpha$. Hence $\mu(K) \le \mu_0(U_\alpha) \le I(f)/\alpha$, and letting $\alpha \to 1$
+gives $\mu(K) \le I(f)$. Conversely, for open $U \supseteq K$ Urysohn's lemma gives $f$ with
+$K \prec f \prec U$, and $I(f) \le \mu_0(U)$. Taking the infimum over $U$ shows
+$\inf\lbrace I(f) : K \prec f\rbrace \le \mu(K)$. This proves the formula for $\mu(K)$, and it shows
+$\mu(K) \lt \infty$, since some $f$ with $K \prec f$ exists (Urysohn's lemma with $U = X$).
+
+**Inner regularity on open sets.** Let $U$ be open and $\alpha \lt \mu(U)$. Choose $f \prec U$ with
+$I(f) \gt \alpha$, and let $K = \operatorname{supp} f$, a compact subset of $U$. Every open $V \supseteq K$
+has $f \prec V$, so $\mu(V) \ge I(f)$; by outer regularity $\mu(K) \ge I(f) \gt \alpha$. So the compact
+subsets of $U$ have measures arbitrarily close to $\mu(U)$.
+</Proof>
+
+The last step is to show that $\mu$ integrates correctly. We cut a function $0 \le f \le 1$ into $N$
+horizontal layers. Each layer is squeezed between indicator functions of two compact sets, and the
+formula for $\mu(K)$ controls $I$ of the layer from both sides. Figure 2 shows the layers.
+
+<Diagram name="0699-layers-of-a-function" alt="A bump function f with 0 at most f at most 1 cut by horizontal lines at heights 1/4, 1/2, 3/4 into four shaded layers f_1 to f_4, with the compact sets K_0, K_1, K_2, K_3 marked as nested intervals below the axis.">
+A function $0 \le f \le 1$ cut into $N = 4$ layers. The layer $f_j$ is the part of the region under the
+graph between heights $(j-1)/N$ and $j/N$. It equals $1/N$ on $K_j = \lbrace f \ge j/N\rbrace$ and vanishes
+off $K_{j-1}$, so both $I(f_j)$ and $\int f_j\,d\mu$ lie between $\mu(K_j)/N$ and $\mu(K_{j-1})/N$.
+</Diagram>
+
+<Proof of="06S7">
+Uniqueness is <Ref id="06S8" />, and the formulas for $\mu(U)$ and $\mu(K)$ follow from
+<Ref id="06S8" /> once $\mu$ represents $I$. Let $\mu$ be the Radon measure of <Ref id="06SA" />. It
+remains to prove $I(f) = \int f\,d\mu$ for $f \in C_c(X)$.
+
+Both sides are linear in $f$, and every $f \in C_c(X)$ is a combination
+$u^+ - u^- + i(v^+ - v^-)$ of nonnegative functions in $C_c(X)$, where $u$ and $v$ are its real and
+imaginary parts. Each nonnegative function is a positive multiple of one with values in $[0, 1]$. So
+we may assume $0 \le f \le 1$.
+
+Fix an integer $N \ge 1$. Let $K_0 = \operatorname{supp} f$ and $K_j = \lbrace f \ge j/N\rbrace$ for
+$1 \le j \le N$; for $j \ge 1$ these are closed sets inside $K_0$, so all are compact, and
+$K_0 \supseteq K_1 \supseteq \dots \supseteq K_N$. Define
+$$
+f_j = \min\Bigl(\max\bigl(f - \tfrac{j-1}{N},\, 0\bigr),\, \tfrac{1}{N}\Bigr), \qquad 1 \le j \le N .
+$$
+Each $f_j$ is continuous. If $(m-1)/N \le f(x) \le m/N$ then $f_j(x) = 1/N$ for $j \lt m$,
+$f_m(x) = f(x) - (m-1)/N$ and $f_j(x) = 0$ for $j \gt m$, so $f = f_1 + \dots + f_N$. Moreover $f_j = 1/N$
+on $K_j$, and $f_j = 0$ off $K_{j-1}$ (for $j \ge 2$ because $f \lt (j-1)/N$ there, for $j = 1$ because
+$f = 0$ off $\operatorname{supp} f$). Hence
+$$
+\tfrac{1}{N}\mathbf{1}_{K_j} \le f_j \le \tfrac{1}{N}\mathbf{1}_{K_{j-1}}, \qquad \text{so} \qquad \tfrac{1}{N}\mu(K_j) \le \int f_j\,d\mu \le \tfrac{1}{N}\mu(K_{j-1}).
+$$
+The same bounds hold for $I(f_j)$. The function $Nf_j$ is in $C_c(X)$ with values in $[0, 1]$, it
+equals $1$ on $K_j$, and its support lies in the closed set $K_{j-1}$. So $K_j \prec Nf_j$, which gives
+$\mu(K_j) \le I(Nf_j)$ by <Ref id="06SA" />; and $Nf_j \prec U$ for every open $U \supseteq K_{j-1}$, which
+gives $I(Nf_j) \le \mu(U)$ and so, by outer regularity, $I(Nf_j) \le \mu(K_{j-1})$.
+
+Summing over $j$, both $I(f)$ and $\int f\,d\mu$ lie in the interval
+$$
+\Bigl[\tfrac{1}{N}\sum_{j=1}^{N}\mu(K_j),\ \tfrac{1}{N}\sum_{j=0}^{N-1}\mu(K_j)\Bigr],
+$$
+whose length is $(\mu(K_0) - \mu(K_N))/N \le \mu(\operatorname{supp} f)/N$. This is finite, and it tends to
+$0$ as $N \to \infty$. So $I(f) = \int f\,d\mu$.
+</Proof>
+
+### When every finite measure on compacts is Radon
+
+Checking outer and inner regularity directly can be tedious. On the spaces that occur most often
+it is automatic. The proof compares a given measure $\mu$ with the Radon measure that represents
+its integrals. The two agree on open sets by monotone convergence, and to pass from open sets to all
+Borel sets we first squeeze each Borel set between a closed set and an open set. A space is *second countable* if its topology has a countable base; $\mathbb{R}^n$ is,
+with the open balls of rational radius about points with rational coordinates.
+
+<Theorem id="06SB" name="Approximation by closed and open sets" label="Lemma">
+Let $\mu$ be a Radon measure on $X$, and suppose $X = \bigcup_j V_j$ for countably many open sets with
+$\mu(V_j) \lt \infty$. For every Borel set $E$ and every $\varepsilon \gt 0$ there are a closed set $F$
+and an open set $U$ with $F \subseteq E \subseteq U$ and $\mu(U \setminus F) \lt \varepsilon$.
+</Theorem>
+
+<Proof>
+Let $E_j = E \cap V_j$, of finite measure. By outer regularity choose open $U_j \supseteq E_j$ with
+$\mu(U_j) \lt \mu(E_j) + \varepsilon 2^{-j-1}$, so $\mu(U_j \setminus E_j) \lt \varepsilon 2^{-j-1}$. The
+open set $U = \bigcup_j U_j$ contains $E$, and $U \setminus E \subseteq \bigcup_j (U_j \setminus E_j)$, so
+$\mu(U \setminus E) \lt \varepsilon/2$. The same argument applied to $X \setminus E$ gives an open
+$W \supseteq X \setminus E$ with $\mu(W \setminus (X \setminus E)) \lt \varepsilon/2$. The set
+$F = X \setminus W$ is closed, $F \subseteq E$, and $E \setminus F = E \cap W = W \setminus (X \setminus E)$.
+Hence $\mu(U \setminus F) \le \mu(U \setminus E) + \mu(E \setminus F) \lt \varepsilon$.
+</Proof>
+
+<Theorem id="06SC" name="Borel measures on spaces whose open sets are sigma-compact">
+Let $X$ be locally compact Hausdorff, and suppose every open subset of $X$ is a countable union of
+compact sets; this holds in particular when $X$ is second countable, for instance when $X$ is an open
+subset of $\mathbb{R}^n$ or a compact metric space. Then every Borel measure $\mu$ on
+$X$ that is finite on compact sets is a Radon measure, and it is inner regular on every Borel set:
+$\mu(E) = \sup\lbrace \mu(K) : K \subseteq E \text{ compact}\rbrace$.
+</Theorem>
+
+<Proof>
+**Second countable spaces.** Let $\mathcal{B}$ be a countable base and $U$ open. For $x \in U$,
+<Ref id="06S1" /> gives an open $W \ni x$ with compact closure $\overline{W} \subseteq U$, and some
+$B \in \mathcal{B}$ has $x \in B \subseteq W$. Then $\overline{B} \subseteq \overline{W}$ is compact and
+lies in $U$. So $U$ is the union of the countably many $\overline{B}$, $B \in \mathcal{B}$, that are
+compact and contained in $U$.
+
+**The two examples.** An open set $X \subseteq \mathbb{R}^n$ is locally compact Hausdorff: a point $x \in X$
+has a closed ball about it inside $X$, which is compact by the Heine-Borel theorem (<Ref id="01P0" />). It
+is second countable: the open balls of rational radius about points with rational coordinates form a
+countable base of $\mathbb{R}^n$, and their intersections with $X$ form one of $X$. A compact metric space
+$X$ is Hausdorff and compact, so locally compact. It is second countable: for each $m \ge 1$ finitely many
+open balls of radius $1/m$ cover $X$, and all these balls together form a countable base, because if $x$
+lies in an open $U$ containing the ball of radius $2/m$ about $x$, then a ball of radius $1/m$ from the
+$m$-th family contains $x$ and, by the triangle inequality, lies inside $U$.
+
+**Open sets.** As noted at the start of the section on Radon measures, $I(f) = \int f\,d\mu$ is a positive linear
+functional on $C_c(X)$. Let $\nu$ be the Radon measure that represents it (<Ref id="06S7" />). Let
+$U = \bigcup_n C_n$ be open, with $C_n$ compact. By Urysohn's lemma choose $g_1$ with
+$C_1 \prec g_1 \prec U$ and then, inductively, $g_n$ with
+$$
+C_1 \cup \dots \cup C_n \cup \operatorname{supp} g_1 \cup \dots \cup \operatorname{supp} g_{n-1} \prec g_n \prec U .
+$$
+Then $g_n = 1$ where $g_{n-1} \ne 0$, so $g_1 \le g_2 \le \cdots$; and $g_n \to \mathbf{1}_U$ pointwise,
+since a point of $U$ lies in some $C_m$, where $g_n = 1$ for $n \ge m$, and all $g_n$ vanish off $U$. By
+monotone convergence (<Ref id="06I4" />) for $\mu$ and for $\nu$,
+$$
+\mu(U) = \lim_n \int g_n\,d\mu = \lim_n I(g_n) = \lim_n \int g_n\,d\nu = \nu(U).
+$$
+
+**Borel sets.** Each point has an open neighbourhood with compact closure (<Ref id="06S1" />), and $X$,
+being open, is a countable union of compact sets, each covered by finitely many such
+neighbourhoods. So $X = \bigcup_j V_j$ with $V_j$ open and $\nu(V_j) \lt \infty$. Let $E$ be Borel and
+$\varepsilon \gt 0$. By <Ref id="06SB" /> there are $F \subseteq E \subseteq U$, $F$ closed and $U$ open,
+with $\nu(U \setminus F) \lt \varepsilon$. As $U \setminus F$ is open, $\mu(U \setminus F) = \nu(U \setminus F) \lt \varepsilon$
+too. Using $\mu(U) = \nu(U)$,
+$$
+\mu(E) \le \mu(U) = \nu(U) \le \nu(E) + \nu(U \setminus F) \lt \nu(E) + \varepsilon,
+\qquad
+\nu(E) \le \nu(U) = \mu(U) \le \mu(E) + \mu(U \setminus F) \lt \mu(E) + \varepsilon .
+$$
+So $\mu(E) = \nu(E)$ for every Borel $E$: $\mu = \nu$ is Radon. Finally $X$ is a countable union of
+compact sets, so <Ref id="06S6" /> gives inner regularity on every Borel set.
+</Proof>
+
+The hypothesis cannot simply be dropped. <Ref id="06SM" /> gives a locally compact space, not second
+countable, carrying a Borel measure that is finite on compact sets but not Radon.
+
+### Continuous functions are dense in Lp
+
+For Lebesgue measure the density of $C_c(\mathbb{R}^n)$ in $L^p$ was proved in <Ref id="06QE" /> with
+explicit cut-off functions built from the distance to a compact set. For a Radon measure the same
+argument runs with Urysohn functions in place of the cut-offs.
+
+<Theorem id="06SD" name="Density of compactly supported functions">
+Let $\mu$ be a Radon measure on a locally compact Hausdorff space $X$ and $1 \le p \lt \infty$. Then
+$C_c(X)$ is dense in $L^p(\mu)$.
+</Theorem>
+
+<Proof>
+Each $f \in C_c(X)$ lies in $L^p(\mu)$, since $\lvert f\rvert^p \le M^p\mathbf{1}_{\operatorname{supp} f}$ with
+$M = \sup\lvert f\rvert$. The simple functions $\sum_i c_i\mathbf{1}_{E_i}$ with $\mu(E_i) \lt \infty$ are
+dense in $L^p(\mu)$ (<Ref id="06QD" />),
+so by Minkowski's inequality it suffices to approximate $\mathbf{1}_E$ for a Borel set $E$ with
+$\mu(E) \lt \infty$. Let $\varepsilon \gt 0$. By outer regularity and <Ref id="06S6" /> there are a
+compact $K$ and an open $U$ with $K \subseteq E \subseteq U$, $\mu(U \setminus E) \lt \varepsilon/2$ and
+$\mu(E \setminus K) \lt \varepsilon/2$. Take $f$ with $K \prec f \prec U$ (<Ref id="06S2" />). Then
+$\lvert\mathbf{1}_E - f\rvert$ is at most $1$, and it vanishes on $K$ and off $U$, so
+$$
+\lVert \mathbf{1}_E - f\rVert_p^p = \int \lvert \mathbf{1}_E - f\rvert^p\,d\mu \le \mu(U \setminus K) \lt \varepsilon .
+$$
+</Proof>
+
+## Fubini for compactly supported functions
+
+Let $X$ and $Y$ be locally compact Hausdorff spaces. Their product $X \times Y$ is again locally
+compact Hausdorff: a product of Hausdorff spaces is Hausdorff, and if $C$, $D$ are compact
+neighbourhoods of $x$ and $y$, then $C \times D$ is a compact neighbourhood of $(x, y)$ by Tychonoff's
+theorem (<Ref id="01PY" />).
+
+The theorems of Tonelli and Fubini (<Ref id="06O7" />, <Ref id="06O8" />) need $\sigma$-finite measures, and they work
+with the product $\sigma$-algebra, which can be smaller than the Borel $\sigma$-algebra of
+$X \times Y$. Neither restriction suits Haar measures on large groups. For instance, the Haar measure
+of an uncountable group with the discrete topology is counting measure, which is not
+$\sigma$-finite (see the examples at the end of this chapter). For continuous functions of
+compact support there is a direct argument with neither restriction. Its core is that such a function
+is a uniform limit of sums of products $g(x)h(y)$.
+
+<Theorem id="06SE" name="Approximation by sums of products" label="Lemma">
+Let $X$, $Y$ be locally compact Hausdorff and $f \in C_c(X \times Y)$. There are compact sets
+$K \subseteq X$ and $L' \subseteq Y$ with the following property. For every $\varepsilon \gt 0$ there
+are $g_1, \dots, g_m \in C_c(X)$ supported in $K$ and $h_1, \dots, h_m \in C_c(Y)$ supported in $L'$
+with
+$$
+\Bigl\lvert f(x, y) - \sum_{j=1}^m g_j(x)h_j(y)\Bigr\rvert \le \varepsilon \qquad \text{for all } (x, y) \in X \times Y .
+$$
+One may take $K$ to be the projection of $\operatorname{supp} f$ to $X$.
+</Theorem>
+
+<Proof>
+Let $K$ and $L$ be the projections of $\operatorname{supp} f$ to $X$ and to $Y$. They are compact, as
+continuous images of a compact set (part 4 of <Ref id="01PU" />), and $\operatorname{supp} f \subseteq K \times L$.
+By <Ref id="06S1" /> choose an open $W \supseteq L$ with compact closure, and put $L' = \overline{W}$.
+These sets do not depend on $\varepsilon$. Fix $\varepsilon \gt 0$.
+
+**Step 1: neighbourhoods on which $f$ hardly varies in $y$.** Let $y_0 \in L$. We find an open
+$N \ni y_0$ with $\lvert f(x, y) - f(x, y_0)\rvert \lt \varepsilon$ for all $x \in X$ and $y \in N$. For
+each $x \in K$, continuity of $f$ at $(x, y_0)$ gives open sets $A_x \ni x$ and $B_x \ni y_0$ with
+$\lvert f(x', y) - f(x, y_0)\rvert \lt \varepsilon/2$ for $(x', y) \in A_x \times B_x$. Then for such
+$(x', y)$, comparing both $f(x', y)$ and $f(x', y_0)$ with $f(x, y_0)$,
+$\lvert f(x', y) - f(x', y_0)\rvert \lt \varepsilon$. Finitely many $A_{x_1}, \dots, A_{x_k}$ cover $K$; let
+$N = B_{x_1} \cap \dots \cap B_{x_k}$. For $x \in K$ and $y \in N$ the estimate holds because $x$ lies
+in some $A_{x_i}$. For $x \notin K$, both $f(x, y)$ and $f(x, y_0)$ vanish.
+
+**Step 2: a partition of unity in $y$.** The sets $N$ of Step 1, intersected with $W$, are open and
+cover $L$, so finitely many of them do: $N_1, \dots, N_m$, belonging to points $y_1, \dots, y_m \in L$.
+By <Ref id="06S3" /> there are $h_j \prec N_j$ with $\sum_j h_j \le 1$ and $\sum_j h_j = 1$ on $L$. Their
+supports lie in $W \subseteq L'$. Let $g_j(x) = f(x, y_j)$. It is continuous, and it vanishes off $K$,
+a closed set, so $\operatorname{supp} g_j \subseteq K$.
+
+**Step 3: the estimate.** For all $(x, y)$,
+$$
+f(x, y) - \sum_j g_j(x)h_j(y) = \Bigl(1 - \sum_j h_j(y)\Bigr) f(x, y) + \sum_j h_j(y)\bigl(f(x, y) - f(x, y_j)\bigr).
+$$
+The first term vanishes: if $y \in L$ the bracket is $0$, and if $y \notin L$ then $f(x, y) = 0$. In the
+second sum, $h_j(y) \ne 0$ forces $y \in N_j$, so $\lvert f(x, y) - f(x, y_j)\rvert \lt \varepsilon$ by Step 1.
+So the sum has absolute value at most $\varepsilon\sum_j h_j(y) \le \varepsilon$.
+</Proof>
+
+<Theorem id="06SF" name="Fubini's theorem for compactly supported functions">
+Let $X$, $Y$ be locally compact Hausdorff, $\mu$ a Borel measure on $X$ and $\nu$ a Borel measure on
+$Y$, both finite on compact sets (for instance Radon measures). Let $f \in C_c(X \times Y)$. Then
+
+1. for each $x \in X$ the function $y \mapsto f(x, y)$ lies in $C_c(Y)$, and for each $y \in Y$ the
+   function $x \mapsto f(x, y)$ lies in $C_c(X)$;
+2. the functions $F(x) = \int_Y f(x, y)\,d\nu(y)$ and $G(y) = \int_X f(x, y)\,d\mu(x)$ lie in $C_c(X)$
+   and $C_c(Y)$ respectively;
+3. $\displaystyle \int_X \Bigl(\int_Y f(x, y)\,d\nu(y)\Bigr)d\mu(x) = \int_Y \Bigl(\int_X f(x, y)\,d\mu(x)\Bigr)d\nu(y)$.
+</Theorem>
+
+<Proof>
+The idea is that both sides of 3 are easy to compute for a product $g(x)h(y)$, and that the lemma
+approximates $f$ uniformly by sums of products supported in a fixed compact set, where uniform
+approximation controls integrals.
+
+(1) The map $y \mapsto (x, y)$ is continuous, so $y \mapsto f(x, y)$ is continuous. With $K$, $L$ the
+projections of $\operatorname{supp} f$ as in the proof of <Ref id="06SE" />, it vanishes off the closed
+set $L$, so its support lies in the compact set $L$. The same argument applies in $x$, with $K$.
+
+(2) Let $K$ and $L'$ be as in <Ref id="06SE" />, so that $L \subseteq L'$. For $\varepsilon \gt 0$ let
+$f_\varepsilon(x, y) = \sum_j g_j(x)h_j(y)$ be the approximation the lemma provides. Then
+$F_\varepsilon(x) = \int f_\varepsilon(x, y)\,d\nu(y) = \sum_j g_j(x)\int h_j\,d\nu$ is continuous. For each
+$x$ the functions $f(x, \cdot)$ and $f_\varepsilon(x, \cdot)$ vanish off $L'$, so
+$$
+\lvert F(x) - F_\varepsilon(x)\rvert \le \int_{L'} \lvert f(x, y) - f_\varepsilon(x, y)\rvert\,d\nu(y) \le \varepsilon\,\nu(L') .
+$$
+So $F$ is a uniform limit of continuous functions, and it is continuous: given $x_0$ and $\eta \gt 0$,
+choose $\varepsilon$ with $\varepsilon\,\nu(L') \lt \eta/3$ and a neighbourhood $O$ of $x_0$ on which
+$\lvert F_\varepsilon(x) - F_\varepsilon(x_0)\rvert \lt \eta/3$; on $O$, $\lvert F(x) - F(x_0)\rvert \lt \eta$.
+If $x \notin K$ then $f(x, \cdot) = 0$ and $F(x) = 0$, so $\operatorname{supp} F \subseteq K$ and
+$F \in C_c(X)$. The same argument, with the roles of $X$ and $Y$ exchanged and the estimate
+$\lvert G(y) - G_\varepsilon(y)\rvert \le \varepsilon\,\mu(K)$, where $G_\varepsilon(y) = \sum_j h_j(y)\int g_j\,d\mu$,
+shows $G \in C_c(Y)$.
+
+(3) For the products,
+$$
+\int_X F_\varepsilon\,d\mu = \sum_j \int g_j\,d\mu \int h_j\,d\nu = \int_Y G_\varepsilon\,d\nu .
+$$
+Since $F - F_\varepsilon$ vanishes off $K$ and $G - G_\varepsilon$ vanishes off $L'$, the bounds in (2) give
+$$
+\Bigl\lvert \int F\,d\mu - \int F_\varepsilon\,d\mu\Bigr\rvert \le \varepsilon\,\nu(L')\mu(K), \qquad
+\Bigl\lvert \int G\,d\nu - \int G_\varepsilon\,d\nu\Bigr\rvert \le \varepsilon\,\mu(K)\nu(L') .
+$$
+Hence $\bigl\lvert \int F\,d\mu - \int G\,d\nu\bigr\rvert \le 2\varepsilon\,\mu(K)\nu(L')$ for every
+$\varepsilon \gt 0$. The numbers $\mu(K)$ and $\nu(L')$ are finite because $K$ and $L'$ are compact, so
+$\int F\,d\mu = \int G\,d\nu$.
+</Proof>
+
+Notice what was used: finiteness of $\mu$ and $\nu$ on compact sets, and nothing else. No regularity,
+no $\sigma$-finiteness, and no comparison of $\mathcal{B}(X \times Y)$ with
+$\mathcal{B}(X) \otimes \mathcal{B}(Y)$ was needed. The function $(x, y) \mapsto f(x)g(yx)$ on a locally
+compact group, with $f, g \in C_c(G)$, is a typical integrand, and the theorem lets us integrate it in
+either order without knowing anything about the group beyond local compactness.
+
+## Examples
+
+**Dirac measures.** Let $a \in X$ and $I(f) = f(a)$. This is a positive linear functional. The Dirac
+measure $\delta_a$ ($\delta_a(E) = 1$ if $a \in E$ and $0$ otherwise) represents it, since
+$\int f\,d\delta_a = f(a)$. It is Radon. It is finite, so certainly finite on compact sets. It is
+outer regular: if $a \in E$, every open
+$U \supseteq E$ has $\delta_a(U) = 1 = \delta_a(E)$; if $a \notin E$, the set $X \setminus \lbrace a\rbrace$ is
+open (points are closed in a Hausdorff space), contains $E$ and has measure $0$. It is inner regular on
+open sets, because if $a \in U$ the compact set $\lbrace a\rbrace \subseteq U$ has measure $1$. By
+uniqueness, $\delta_a$ is *the* Riesz measure of evaluation at $a$, and the formula for compact sets
+reads $\delta_a(K) = \inf\lbrace f(a) : K \prec f\rbrace$, which is $1$ if $a \in K$ and $0$ otherwise.
+
+**Counting measures.** On $\mathbb{R}$ let $I(f) = \sum_{n \in \mathbb{Z}} f(n)$, a finite sum for each
+$f \in C_c(\mathbb{R})$. The measure $\mu(E) = \#(E \cap \mathbb{Z})$ is a Borel measure, and it is finite
+on compact sets, which are bounded and so contain finitely many integers. Since $\mathbb{R}$ is second
+countable, <Ref id="06SC" /> shows $\mu$ is Radon without any further checking. Since $\mu(\mathbb{R} \setminus \mathbb{Z}) = 0$, a function
+$f \in C_c(\mathbb{R})$ agrees $\mu$-almost everywhere with the simple function
+$\sum_{n} f(n)\mathbf{1}_{\lbrace n\rbrace}$, the sum running over the finitely many integers in
+$\operatorname{supp} f$. So $\int f\,d\mu = \sum_n f(n)$, and $\mu$ is the Riesz measure of $I$.
+
+More generally, on any set $X$ with the discrete topology (which is locally compact Hausdorff, each
+$\lbrace x\rbrace$ being a compact open neighbourhood of $x$), the compact sets are the finite sets and
+$C_c(X)$ consists of the finitely supported functions. Counting measure $\#$ on all subsets is Radon:
+it is finite on finite sets, every set is open, so outer regularity is trivial, and every set is the
+union of its finite subsets, so $\#(U) = \sup\lbrace\#(K) : K \subseteq U \text{ finite}\rbrace$. It
+represents $I(f) = \sum_{x \in X} f(x)$. If $X$ is uncountable, $\#$ is not $\sigma$-finite, so the
+theorems of Tonelli and Fubini (<Ref id="06O7" />, <Ref id="06O8" />) do not apply to it, while the theorem on compactly
+supported functions above does. This is the Haar measure of an uncountable discrete group.
+
+**Lebesgue measure and the Riemann integral.** On $\mathbb{R}^n$ let $I(f) = \int f$ be the integral of
+<Ref id="01QK" />, defined from Riemann sums over a box containing the support, and extended to
+complex-valued $f$ by $I(u + iv) = I(u) + iI(v)$ as above. It is linear and positive by part 2 of
+<Ref id="01QQ" />, so it has a Riesz measure $\mu$. We claim that
+$\mu = \lambda_n$ on Borel sets. Lebesgue measure restricted to $\mathcal{B}(\mathbb{R}^n)$ is finite on
+compact sets, which lie in boxes. Since $\mathbb{R}^n$ is second countable, <Ref id="06SC" /> shows that
+it is Radon; this also follows from the regularity of $\lambda_n$ proved in <Ref id="06E9" />.
+For $f \in C_c(\mathbb{R}^n)$ the Lebesgue integral $\int f\,d\lambda_n$ equals the Riemann integral
+$\int f$, by part 1 of <Ref id="06M3" /> with $V = \mathbb{R}^n$ applied to its real and imaginary parts.
+So $\lambda_n$ represents $I$, and by uniqueness it is the Riesz measure. In particular, a Radon measure
+on $\mathbb{R}^n$ is pinned down by its integrals of continuous functions, which is the form in which
+translation invariance will be checked for Haar measure.
+
+The formulas of the theorem can be watched at work for $n = 1$. For the compact interval $K = [0, 1]$,
+the trapezoid $f_\delta$ equal to $1$ on $[0, 1]$, to $0$ off $(-\delta, 1 + \delta)$ and linear in
+between has $K \prec f_\delta$ and $\int f_\delta = 1 + \delta$. Every $f$ with $K \prec f$ has
+$\int f \ge 1$. So $\mu([0, 1]) = \inf_\delta(1 + \delta) = 1$, as it should be.
+
+## Exercises
+
+<Exercise id="06SG" difficulty="1" about="06S7">
+On $\mathbb{R}$ let $I(f) = 2f(0) + \int_{[0, 1]} f\,d\lambda$ for $f \in C_c(\mathbb{R})$, and let $\mu$ be
+its Riesz measure. Compute $\mu(\lbrace 0\rbrace)$, $\mu(\lbrace 1\rbrace)$, $\mu([0, 1])$ and
+$\mu((0, 1))$ from the formulas of the Riesz representation theorem, and identify $\mu$.
+
+<Hint>
+
+For a single point $a$, use the functions $\tau_{a,\delta}(x) = \max(0, 1 - \lvert x - a\rvert/\delta)$.
+
+</Hint>
+
+<Solution>
+$I$ is linear and positive, so $\mu$ exists. Let $\tau_{a,\delta}$ be as in the hint: it is continuous,
+$0 \le \tau_{a,\delta} \le 1$, $\tau_{a,\delta}(a) = 1$, and it vanishes off $[a - \delta, a + \delta]$.
+
+*$\lbrace 0\rbrace$.* If $\lbrace 0\rbrace \prec f$ then $I(f) \ge 2f(0) = 2$, since the integral of $f \ge 0$
+is $\ge 0$. And $I(\tau_{0,\delta}) = 2 + \int_{[0,1]}\tau_{0,\delta}\,d\lambda \le 2 + \lambda([0, \delta]) = 2 + \delta$.
+So $\mu(\lbrace 0\rbrace) = \inf\lbrace I(f) : \lbrace 0\rbrace \prec f\rbrace = 2$.
+
+*$\lbrace 1\rbrace$.* For $0 \lt \delta \lt 1$, $\tau_{1,\delta}(0) = 0$ and
+$I(\tau_{1,\delta}) \le \lambda([1 - \delta, 1]) = \delta$. So $\mu(\lbrace 1\rbrace) = 0$.
+
+*$[0, 1]$.* If $[0, 1] \prec f$ then $I(f) \ge 2 \cdot 1 + \lambda([0, 1]) = 3$. The trapezoid $f_\delta$ of
+the Examples has $[0, 1] \prec f_\delta$ and $I(f_\delta) = 2 + \lambda([0, 1]) = 3$. So $\mu([0, 1]) = 3$.
+
+*$(0, 1)$.* By additivity, $\mu((0, 1)) = \mu([0, 1]) - \mu(\lbrace 0\rbrace) - \mu(\lbrace 1\rbrace) = 3 - 2 - 0 = 1$.
+
+To identify $\mu$, let $\nu(E) = 2\delta_0(E) + \lambda(E \cap [0, 1])$ for Borel $E$. This is a Borel
+measure, finite on compact sets. For a Borel $E$, $\int \mathbf{1}_E\,d\nu = 2\mathbf{1}_E(0) + \int_{[0,1]}\mathbf{1}_E\,d\lambda$
+by definition. By linearity the same identity holds for simple functions, by monotone convergence for
+nonnegative Borel functions, and then for $f \in C_c(\mathbb{R})$ by splitting $f$ into $f^+ - f^-$ (and
+real and imaginary parts). So $\nu$ represents $I$. Since $\mathbb{R}$ is second countable, $\nu$ is Radon
+by <Ref id="06SC" />, and $\mu = \nu = 2\delta_0 + \lambda|_{[0, 1]}$ by uniqueness. The values found above
+agree: $\nu(\lbrace 0\rbrace) = 2$, $\nu(\lbrace 1\rbrace) = 0$, $\nu([0, 1]) = 3$, $\nu((0, 1)) = 1$.
+</Solution>
+</Exercise>
+
+<Exercise id="06SH" difficulty="1" about="06SD">
+Show that $C_c(\mathbb{R})$ is not dense in $L^\infty(\lambda)$: the constant function $1$ has distance
+at least $1$ from every $g \in C_c(\mathbb{R})$. Which step of the proof of density fails for $p = \infty$?
+
+<Solution>
+Let $g \in C_c(\mathbb{R})$ with $\operatorname{supp} g \subseteq [-M, M]$. On the interval $(M, M + 1)$,
+which has measure $1 \gt 0$, we have $\lvert 1 - g\rvert = 1$. So $\lvert 1 - g\rvert \ge 1$ on a set of positive
+measure, and $\lVert 1 - g\rVert_\infty \ge 1$.
+
+The proof reduces to indicators $\mathbf{1}_E$ with $\mu(E) \lt \infty$, which needs the simple functions with
+finite-measure support to be dense; in $L^\infty(\lambda)$ they are not, since the same argument shows that
+$1$ has distance at least $1$ from each of them. The estimate
+$\lVert \mathbf{1}_E - f\rVert_p^p \le \mu(U \setminus K)$ also has no analogue: for $p = \infty$ the
+norm of $\mathbf{1}_E - f$ is not made small by making the set where it is nonzero small in measure.
+</Solution>
+</Exercise>
+
+<Exercise id="06SI" difficulty="2" about="06S4">
+Let $I$ be a positive linear functional on $C_c(X)$ and $K \subseteq X$ compact. Show that there is a
+constant $C_K$ such that $\lvert I(f)\rvert \le C_K\sup_X\lvert f\rvert$ for every $f \in C_c(X)$ with
+$\operatorname{supp} f \subseteq K$. Deduce that if $f_n \to f$ uniformly and all supports lie in $K$,
+then $I(f_n) \to I(f)$.
+
+<Solution>
+By Urysohn's lemma (<Ref id="06S2" />, with $U = X$) choose $\varphi$ with $K \prec \varphi$, and put
+$C_K = I(\varphi) \ge 0$. Let $\operatorname{supp} f \subseteq K$ and $M = \sup\lvert f\rvert$.
+
+If $f$ is real valued, then $-M\varphi \le f \le M\varphi$, since $\lvert f\rvert \le M$ on $K$, where
+$\varphi = 1$, and $f = 0$ off $K$. By monotonicity $-MI(\varphi) \le I(f) \le MI(\varphi)$.
+
+If $f$ is complex valued, choose $\alpha \in \mathbb{C}$ with $\lvert\alpha\rvert = 1$ and
+$\alpha I(f) = \lvert I(f)\rvert$. Write $\alpha f = u + iv$ with $u$, $v$ real. Then
+$\lvert I(f)\rvert = I(\alpha f) = I(u) + iI(v)$ with $I(u)$, $I(v)$ real, so $I(v) = 0$ and
+$\lvert I(f)\rvert = I(u)$. Since $\lvert u\rvert \le \lvert f\rvert \le M$ and $\operatorname{supp} u \subseteq K$,
+the real case gives $\lvert I(f)\rvert \le C_K M$.
+
+For the consequence, $f_n - f$ is supported in $K$, so
+$\lvert I(f_n) - I(f)\rvert \le C_K\sup\lvert f_n - f\rvert \to 0$.
+</Solution>
+</Exercise>
+
+<Exercise id="06SJ" difficulty="2" about="06S5">
+Let $\mu$ be a Radon measure on $X$. Its *support* $\operatorname{supp}\mu$ is the complement of the
+union of all open sets $U$ with $\mu(U) = 0$.
+
+(a) Show that $\mu(X \setminus \operatorname{supp}\mu) = 0$.
+
+(b) Let $f \in C_c(X)$ with $f \ge 0$. Show that $\int f\,d\mu = 0$ if and only if $f = 0$ on
+$\operatorname{supp}\mu$.
+
+<Solution>
+(a) Let $U_0 = X \setminus \operatorname{supp}\mu$, the union of all open null sets. It is open. Let
+$K \subseteq U_0$ be compact. The open null sets cover $K$, so finitely many of them do, and
+$\mu(K)$ is at most the sum of their measures, which is $0$. By inner regularity on the open set $U_0$,
+$\mu(U_0) = \sup_K \mu(K) = 0$. (Without inner regularity this could fail, since $U_0$ may be a union of
+uncountably many null sets.)
+
+(b) If $f = 0$ on $\operatorname{supp}\mu$, then $f \le M\mathbf{1}_{U_0}$ with $M = \sup f$, so
+$\int f\,d\mu \le M\mu(U_0) = 0$ by (a). Conversely, suppose $f(x) = c \gt 0$ for some
+$x \in \operatorname{supp}\mu$. The set $V = \lbrace f \gt c/2\rbrace$ is open and contains $x$. It is not
+null, since otherwise $V \subseteq U_0$ and $x \notin \operatorname{supp}\mu$. Since $f \ge (c/2)\mathbf{1}_V$,
+$\int f\,d\mu \ge (c/2)\mu(V) \gt 0$.
+
+For a Haar measure, whose support is the whole group (because it is translation invariant and not
+zero), (b) says that $\int f\,d\mu \gt 0$ for every nonzero $f \ge 0$ in $C_c(G)$. This is used in
+<Ref id="069A" />.
+</Solution>
+</Exercise>
+
+<Exercise id="06SK" difficulty="2" about="06SE">
+Let $X$, $Y$ be locally compact Hausdorff and $f \in C_c(X \times Y)$. Show that $f$ is measurable for
+the product $\sigma$-algebra $\mathcal{B}(X) \otimes \mathcal{B}(Y)$ (<Ref id="06O0" />).
+
+<Solution>
+By <Ref id="06SE" /> with $\varepsilon = 1/k$ there are functions $f_k(x, y) = \sum_j g_{k,j}(x)h_{k,j}(y)$,
+finite sums, with $\lvert f - f_k\rvert \le 1/k$ everywhere. So $f_k \to f$ pointwise. Each map
+$(x, y) \mapsto g(x)$ with $g$ continuous on $X$ is measurable for $\mathcal{B}(X) \otimes \mathcal{B}(Y)$:
+the preimage of a Borel set $B \subseteq \mathbb{C}$ is $g^{-1}(B) \times Y$, a measurable rectangle,
+because $g$ is Borel measurable. Likewise for $(x, y) \mapsto h(y)$. Sums and products of measurable
+complex functions are measurable, so each $f_k$ is measurable, and so is the pointwise limit $f$
+(<Ref id="06G7" />, <Ref id="06G8" />).
+
+So when $\mu$ and $\nu$ are $\sigma$-finite Radon measures, the theorem of Fubini for compactly supported
+functions is also a special case of the theorem of Fubini, <Ref id="06O8" />, applied to the integrable
+function $f$ on $(X \times Y, \mathcal{B}(X) \otimes \mathcal{B}(Y), \mu \otimes \nu)$. Its point is that it
+needs no $\sigma$-finiteness.
+</Solution>
+</Exercise>
+
+<Exercise id="06SL" difficulty="2" about="06S2">
+Show that every $f \in C_c(\mathbb{Q})$ is zero, where $\mathbb{Q}$ has its usual topology, so that the
+only positive linear functional on $C_c(\mathbb{Q})$ is $0$. Which hypothesis of the Riesz
+representation theorem fails, and which step of the theory breaks first?
+
+<Hint>
+
+A compact subset of $\mathbb{Q}$ is compact in $\mathbb{R}$, hence closed in $\mathbb{R}$. Can it
+contain a set $(a, b) \cap \mathbb{Q}$ with $a \lt b$?
+
+</Hint>
+
+<Solution>
+Let $C \subseteq \mathbb{Q}$ be compact. A cover of $C$ by open subsets of $\mathbb{R}$ gives a cover by
+open subsets of $\mathbb{Q}$, so $C$ is compact in $\mathbb{R}$ and therefore closed in $\mathbb{R}$
+(<Ref id="01PU" />, part 3). Suppose $C$ contained $(a, b) \cap \mathbb{Q}$ with $a \lt b$. Then $C$
+would contain its closure in $\mathbb{R}$, which is $[a, b]$, including irrational numbers: a
+contradiction. So no compact subset of $\mathbb{Q}$ contains a nonempty open subset of $\mathbb{Q}$, since
+the open sets of $\mathbb{Q}$ are unions of sets $(a, b) \cap \mathbb{Q}$.
+
+Now let $f \in C_c(\mathbb{Q})$. The set $\lbrace f \ne 0\rbrace$ is open in $\mathbb{Q}$ and contained in
+the compact set $\operatorname{supp} f$, so it is empty: $f = 0$. A positive linear functional on the zero
+space is $0$, and its Riesz measure would be the zero measure, although $\mathbb{Q}$ carries many
+interesting Borel measures, such as $\delta_0$, that are finite on compact sets.
+
+The hypothesis that fails is local compactness: $\mathbb{Q}$ is Hausdorff, but by the argument above no
+point has a compact neighbourhood. The first step to break is <Ref id="06S1" />, and with it Urysohn's
+lemma: for $K = \lbrace 0\rbrace$ and $U = \mathbb{Q}$ there is no $f \in C_c(\mathbb{Q})$ with
+$K \prec f \prec U$, since such an $f$ would be nonzero.
+</Solution>
+</Exercise>
+
+<Exercise id="06SM" difficulty="3" about="06S5">
+Let $\mathbb{R}_d$ be the real numbers with the discrete topology, and $X = \mathbb{R} \times \mathbb{R}_d$,
+where the first factor has its usual topology. For $f \in C_c(X)$ put
+$I(f) = \sum_{y \in \mathbb{R}} \int f(x, y)\,d\lambda(x)$.
+
+(a) Show that $X$ is locally compact Hausdorff, that only finitely many terms of the sum are nonzero,
+and that $I$ is a positive linear functional.
+
+(b) Let $\mu$ be the Riesz measure of $I$ and $E = \lbrace 0\rbrace \times \mathbb{R}_d$. Show that
+$\mu(E) = \infty$ but $\mu(C) = 0$ for every compact $C \subseteq E$. So a Radon measure need not be
+inner regular on Borel sets of infinite measure.
+
+(c) For a Borel set $B \subseteq X$ put $\nu(B) = \sum_{y \in \mathbb{R}} \lambda(B^y)$, where
+$B^y = \lbrace x : (x, y) \in B\rbrace$. Show that $\nu$ is a Borel measure, finite on compact sets,
+with $\int f\,d\nu = I(f)$ for all $f \in C_c(X)$, but $\nu \ne \mu$. Conclude that uniqueness in the
+Riesz theorem fails without outer regularity.
+
+<Hint>
+
+For (b), an open set containing $E$ contains a segment $(-\delta_y, \delta_y) \times \lbrace y\rbrace$
+for every $y$. For uncountably many positive numbers $\delta_y$ it cannot be that, for every $n$, only
+finitely many of them exceed $1/n$.
+
+</Hint>
+
+<Solution>
+Write $\iota_y(x) = (x, y)$; it is continuous from $\mathbb{R}$ to $X$, since the preimage of a basic open
+set $A \times S$ is $A$ or $\varnothing$.
+
+(a) $X$ is Hausdorff as a product of Hausdorff spaces, and $[x - 1, x + 1] \times \lbrace y\rbrace$ is a
+compact neighbourhood of $(x, y)$ (the image of a compact interval under $\iota_y$, and it contains the
+open set $(x - 1, x + 1) \times \lbrace y\rbrace$). For $f \in C_c(X)$ the projection of
+$\operatorname{supp} f$ to $\mathbb{R}_d$ is compact in a discrete space, hence finite, say
+$\lbrace y_1, \dots, y_m\rbrace$, and $f(\cdot, y) = f \circ \iota_y = 0$ for every other $y$. Each
+$f \circ \iota_y$ is continuous with compact support, so integrable. So $I(f)$ is a finite sum, linear in
+$f$, and $\ge 0$ when $f \ge 0$.
+
+(b) For $y \in \mathbb{R}$ and $0 \lt \delta$, let $\varphi_{y,\delta}(x, y') = \max(0, 1 - 2\lvert x\rvert/\delta)$
+if $y' = y$ and $0$ otherwise. It is continuous (on each open line $\mathbb{R} \times \lbrace y'\rbrace$ it is
+continuous), its support is $[-\delta/2, \delta/2] \times \lbrace y\rbrace$, compact, and
+$I(\varphi_{y,\delta}) = \delta/2$.
+
+Let $U \supseteq E$ be open. For each $y$, $\iota_y^{-1}(U)$ is open and contains $0$, so there is
+$\delta_y \in (0, 1]$ with $(-\delta_y, \delta_y) \times \lbrace y\rbrace \subseteq U$. If for each $n$ only
+finitely many $y$ had $\delta_y \gt 1/n$, the set of all $y$ would be a countable union of finite sets,
+hence countable; it is not. So for some $n$ there are infinitely many such $y$. For any $m$ of them,
+$y_1, \dots, y_m$, the function $f = \sum_k \varphi_{y_k, 1/n}$ has $f \prec U$ (the summands have disjoint
+supports, each inside $U$), so $\mu(U) \ge I(f) = m/(2n)$. As $m$ is arbitrary, $\mu(U) = \infty$, and by
+outer regularity $\mu(E) = \infty$.
+
+The subspace $E$ is discrete: $E \cap (\mathbb{R} \times \lbrace y\rbrace) = \lbrace (0, y)\rbrace$ is open in
+$E$. So a compact $C \subseteq E$ is finite. For a point, $\lbrace (0, y)\rbrace \prec \varphi_{y,\delta}$, so
+$\mu(\lbrace(0, y)\rbrace) \le \delta/2$ for every $\delta \gt 0$, and $\mu(\lbrace(0,y)\rbrace) = 0$. Hence
+$\mu(C) = 0$.
+
+(c) Each $B^y = \iota_y^{-1}(B)$ is Borel, $\iota_y$ being continuous. A sum of nonnegative terms over any
+index set is the supremum of its finite partial sums; with this, $\nu(\varnothing) = 0$, and for disjoint
+Borel $B_1, B_2, \dots$,
+$$
+\nu\Bigl(\bigcup_k B_k\Bigr) = \sum_y \sum_k \lambda(B_k^y) = \sum_k \sum_y \lambda(B_k^y) = \sum_k \nu(B_k),
+$$
+the interchange being allowed for nonnegative terms because both sides are the supremum of the sums of
+$\lambda(B_k^y)$ over finite sets of pairs $(k, y)$. A compact $C$ meets only finitely many lines
+$\mathbb{R} \times \lbrace y_1\rbrace, \dots, \mathbb{R} \times \lbrace y_m\rbrace$, and each $C^{y_k}$ is compact
+(it is $\iota_{y_k}^{-1}$ of the closed subset $C \cap (\mathbb{R} \times \lbrace y_k\rbrace)$ of $C$, and
+the projection to the first factor maps that subset onto it continuously), hence bounded; so
+$\nu(C) = \sum_k \lambda(C^{y_k}) \lt \infty$.
+
+For $f \in C_c(X)$ supported in $\mathbb{R} \times \lbrace y_1, \dots, y_m\rbrace$ we have
+$\nu(B) = \sum_k \lambda(\iota_{y_k}^{-1}(B)) = \sum_k (\iota_{y_k})_*\lambda(B)$ for Borel $B$ inside that set,
+so, integrating against the image measures (<Ref id="06IE" />) and using that the integral against a finite sum of measures is the sum of the integrals (indicators, simple functions, monotone convergence, as in the solution of <Ref id="06SG" />),
+$\int f\,d\nu = \sum_k \int f \circ \iota_{y_k}\,d\lambda = I(f)$. But $E^y = \lbrace 0\rbrace$ for every $y$, so
+$\nu(E) = 0 \ne \infty = \mu(E)$. Both measures represent $I$, so the uniqueness in the Riesz theorem
+needs the regularity conditions; by the theorem, $\nu$ cannot be Radon, and indeed it is not outer
+regular at $E$, because every open $U \supseteq E$ has $\nu(U) = \infty$ by the argument of (b)
+(the open set $U$ is a disjoint union of the open sets $U \cap (\mathbb{R} \times \lbrace y\rbrace)$, and
+$\nu(U) \ge \sum_y 2\delta_y = \infty$).
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The Haar measure of a locally compact group is built in <Ref id="069A" /> in exactly the order this
+chapter suggests. First a translation-invariant positive linear functional on $C_c(G)$ is constructed by
+covering one bump function with translates of another; the Riesz representation theorem
+(<Ref id="06S7" />) then turns it into a Radon measure, and the uniqueness in that theorem converts
+invariance of the functional into invariance of the measure. The uniqueness of Haar measure up to a
+constant is proved there with Fubini's theorem for compactly supported functions (<Ref id="06SF" />).
+
+Radon measures, Urysohn functions and the density of $C_c$ in $L^p$ return in the modular function and the
+Haar measures of local fields (<Ref id="069B" />), in the construction of measures on quotients
+$G/H$ by integrating over cosets (<Ref id="069C" />), and in the Haar measures of restricted products such
+as the adeles and ideles (<Ref id="069D" />).

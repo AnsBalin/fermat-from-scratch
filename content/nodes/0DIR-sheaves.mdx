@@ -1,0 +1,562 @@
+---
+id: "0DIR"
+title: "Sheaves"
+summary: "Presheaves and sheaves on a topological space, their stalks, morphisms tested on stalks, sheaves given on a basis of open sets, and the sheafification of a presheaf."
+kind: definition
+area: algebraic-geometry
+level: grad
+unit: schemes
+requires: ["0DIP", "0BV0"]
+depth: full
+status: reviewed
+written_by: claude-fable-5-2
+est_minutes: 65
+sources:
+  - "hartshorne II.1"
+  - "vakil Ch. 2"
+lean:
+  - "TopCat.Presheaf.IsSheaf"
+tags: []
+---
+
+An integer can be read as a function on the set of primes. The value of $n$ at the prime $p$ is the
+residue class $n \bmod p$ in $\mathbb{F}_p$, and $n$ vanishes at $p$ exactly when $p$ divides $n$. So
+$6$ vanishes at $2$ and at $3$ and nowhere else. A fraction such as $5/6$ can be read in the same
+way, but only away from $2$ and $3$: for a prime $p \ne 2, 3$ the denominator is invertible modulo
+$p$, and $5/6$ has a value in $\mathbb{F}_p$. On the space $\operatorname{Spec}\mathbb{Z}$ of
+<Ref id="0DIP" /> this says that $5/6$ is a function on the open set $D(6)$, the complement of the two
+closed points $(2)$ and $(3)$. The fractions that make sense at every point of $D(6)$ are those whose
+denominator is a product of powers of $2$ and $3$. They form the ring $\mathbb{Z}[1/6]$.
+
+So the space $\operatorname{Spec}\mathbb{Z}$ comes with more than its topology. Each open set $D(n)$
+with $n \ne 0$ carries a ring $\mathbb{Z}[1/n]$ of functions. When $D(m) \subseteq D(n)$, every prime
+factor of $n$ divides $m$, so $\mathbb{Z}[1/n] \subseteq \mathbb{Z}[1/m]$: a function on the larger open
+set restricts to the smaller one. Functions can also be glued. The open sets $D(2)$ and $D(3)$ cover
+$\operatorname{Spec}\mathbb{Z}$, because no prime ideal contains both $2$ and $3$. A fraction that lies
+in $\mathbb{Z}[1/2]$ and in $\mathbb{Z}[1/3]$ has, in lowest terms, a denominator that is a power of $2$
+and also a power of $3$, so it is an integer. A function on $D(2)$ and a function on $D(3)$ that agree
+on the overlap $D(6)$ therefore come from one function on the whole space.
+
+A rule that attaches a ring to every open set of a space, with restriction maps, such that sections
+on the pieces of an open cover glue in exactly one way when they agree on overlaps, is called a sheaf
+of rings. Rings are not essential here: sets or groups can be attached to the open sets in the same way,
+and the space can be any topological space. This page develops the language of sheaves in that
+generality. A sheaf can be studied near one point at a time, and it can be described by giving its
+sections over the members of a basis only, as we have just done for $\operatorname{Spec}\mathbb{Z}$.
+
+<Diagram name="00R1-sheaf-on-spec-z" alt="A row of points labelled (2), (3), (5), (7), (11), (13) and a last, hollow point labelled (0). Below it three horizontal bars. The first is unbroken and is labelled Spec Z on the left and Z on the right. The second has gaps under the points (2) and (3) and is labelled D(6) and Z[1/6]. The third has gaps under (2), (3) and (5) and is labelled D(30) and Z[1/30]. At the bottom, under each point, its stalk: the localisations of Z at 2, 3, 5, 7, 11, 13, and Q under the point (0).">
+The sheaf of the rings $\mathbb{Z}[1/n]$ on $\operatorname{Spec}\mathbb{Z}$, called its structure sheaf. A smaller open set carries a larger ring, and
+restriction is the inclusion $\mathbb{Z} \subseteq \mathbb{Z}[1/6] \subseteq \mathbb{Z}[1/30]$. The stalk
+at a point collects the functions defined near that point: at $(p)$ it is $\mathbb{Z}_{(p)}$, and at
+the generic point $(0)$, which lies in every nonempty open set, it is $\mathbb{Q}$.
+</Diagram>
+
+## Presheaves and sheaves
+
+Throughout, $X$ is a topological space, and rings are commutative with $1$. A cover of an open set $U$
+always means a family of open sets $(U_i)_{i \in I}$ with union $U$. The index set may be infinite,
+and it may be empty, in which case $U = \varnothing$.
+
+We begin with the part of the structure that involves no gluing.
+
+<Definition id="0CG0" name="Presheaf" notation="$s\vert_V$ $\Gamma(U, \mathcal{F})$">
+A *presheaf of sets* $\mathcal{F}$ on $X$ consists of a set $\mathcal{F}(U)$ for every open set
+$U \subseteq X$ and a map $\rho_{U,V} \colon \mathcal{F}(U) \to \mathcal{F}(V)$ for every pair of open
+sets $V \subseteq U$, such that $\rho_{U,U}$ is the identity and
+$\rho_{V,W} \circ \rho_{U,V} = \rho_{U,W}$ whenever $W \subseteq V \subseteq U$. The elements of
+$\mathcal{F}(U)$ are the *sections* of $\mathcal{F}$ over $U$, the maps $\rho_{U,V}$ are the
+*restriction maps*, and we write $s\vert_V = \rho_{U,V}(s)$ and
+$\Gamma(U, \mathcal{F}) = \mathcal{F}(U)$.
+
+A *presheaf of abelian groups* (respectively *of rings*) is a presheaf of sets in which every
+$\mathcal{F}(U)$ is an abelian group (respectively a ring) and every restriction map is a
+homomorphism of groups (respectively of rings).
+</Definition>
+
+Sections over $X$ itself are called *global sections*. The continuous real functions on the open
+subsets of $X$ form a presheaf of rings, with the usual restriction of functions, and this is the
+example to keep in mind. In general the sections of a presheaf need not be functions of any kind,
+and "restriction" is just the name of the given maps.
+
+<Definition id="0CG1" name="Sheaf">
+A presheaf $\mathcal{F}$ of sets on $X$ is a *sheaf* if for every open set $U \subseteq X$ and every
+cover $(U_i)_{i \in I}$ of $U$ the following two conditions hold.
+
+1. (Locality) If $s, t \in \mathcal{F}(U)$ satisfy $s\vert_{U_i} = t\vert_{U_i}$ for every $i \in I$,
+   then $s = t$.
+2. (Gluing) If $s_i \in \mathcal{F}(U_i)$ are given for every $i \in I$ with
+   $s_i\vert_{U_i \cap U_j} = s_j\vert_{U_i \cap U_j}$ for all $i, j \in I$, then there is
+   $s \in \mathcal{F}(U)$ with $s\vert_{U_i} = s_i$ for every $i \in I$.
+
+A *sheaf of abelian groups* (respectively *of rings*) is a presheaf of abelian groups (respectively of
+rings) that is a sheaf.
+</Definition>
+
+By locality the section $s$ in the gluing condition is unique. We call a family $(s_i)$ as in the
+gluing condition *compatible*, and $s$ the section *glued* from it.
+
+The two conditions also apply to the empty cover of the empty set. A compatible family indexed by the
+empty set is no data at all, so gluing gives an element of $\mathcal{F}(\varnothing)$, and locality
+says that any two elements of $\mathcal{F}(\varnothing)$ are equal. So $\mathcal{F}(\varnothing)$ has
+exactly one element. For a sheaf of abelian groups $\mathcal{F}(\varnothing) = 0$, and for a sheaf of
+rings $\mathcal{F}(\varnothing)$ is the zero ring.
+
+Continuous real functions form a sheaf: two functions that agree on every set of a cover are equal,
+and functions that agree on overlaps define one function on the union, which is continuous because
+continuity is a local condition. The rings $\mathbb{Z}[1/n]$ on the open sets of
+$\operatorname{Spec}\mathbb{Z}$ form a sheaf as well. Here all the rings lie in $\mathbb{Q}$ and all
+restriction maps are inclusions, so locality is automatic, and gluing says that
+$\mathbb{Z}[1/n] = \bigcap_i \mathbb{Z}[1/n_i]$ whenever $D(n) = \bigcup_i D(n_i)$. The same is
+true for every ring $A$, with the rings $A_f$ on the sets $D(f)$, as <Ref id="0DIT" /> shows. The proof there needs more care because the restriction maps $A_f \to A_g$ are not
+injective in general.
+
+A presheaf that is not a sheaf is the presheaf of constant functions. Let $X = \lbrace a, b\rbrace$
+with the discrete topology and let $\mathcal{F}(U) = \mathbb{Z}$ for every nonempty open $U$, with
+identity restriction maps, and $\mathcal{F}(\varnothing) = 0$. The sections $0$ over $\lbrace a\rbrace$
+and $1$ over $\lbrace b\rbrace$ are compatible, because the overlap is empty, but no integer restricts
+to both. Gluing fails. What is missing are the functions that are constant on each piece but not
+globally, and the sheafification below adds them.
+
+<Definition id="0CG2" name="Morphism of presheaves and of sheaves">
+Let $\mathcal{F}$ and $\mathcal{G}$ be presheaves of sets on $X$. A *morphism of presheaves*
+$\varphi \colon \mathcal{F} \to \mathcal{G}$ consists of a map
+$\varphi_U \colon \mathcal{F}(U) \to \mathcal{G}(U)$ for every open set $U$, such that
+$\varphi_V(s\vert_V) = \varphi_U(s)\vert_V$ for all open sets $V \subseteq U$ and all
+$s \in \mathcal{F}(U)$. For presheaves of abelian groups (respectively of rings) every $\varphi_U$ is
+required to be a homomorphism of groups (respectively of rings). A *morphism of sheaves* is a
+morphism of presheaves between sheaves.
+</Definition>
+
+Morphisms compose open set by open set, and the identity maps form a morphism, so the presheaves on
+$X$ form a category (<Ref id="0BX0" />) and the sheaves form a full subcategory of it
+(<Ref id="0BX2" />). An isomorphism is a morphism with a two-sided inverse
+(<Ref id="0BX1" />); this holds exactly when every $\varphi_U$ is bijective, because the inverse maps
+$\varphi_U^{-1}$ then commute with restriction too. We usually write $\varphi(s)$ for $\varphi_U(s)$.
+
+## Stalks
+
+The ring $\mathbb{Z}_{(p)}$ consists of the fractions that make sense at the point $(p)$ of
+$\operatorname{Spec}\mathbb{Z}$, and each of them is a section over some open set $D(n)$ containing
+$(p)$, that is, with $p \nmid n$. No single open set carries all of them. The stalk of a sheaf at a
+point is the general form of this construction: it collects the sections defined near the point, and
+it identifies two of them when they agree near the point.
+
+<Definition id="0CG3" name="Stalk and germ" notation="$\mathcal{F}_x$ $s_x$">
+Let $\mathcal{F}$ be a presheaf of sets on $X$ and $x \in X$. Consider the pairs $(U, s)$ with $U$ an
+open neighbourhood of $x$ and $s \in \mathcal{F}(U)$, and call $(U, s)$ and $(V, t)$ equivalent if there
+is an open neighbourhood $W \subseteq U \cap V$ of $x$ with $s\vert_W = t\vert_W$. The *stalk*
+$\mathcal{F}_x$ of $\mathcal{F}$ at $x$ is the set of equivalence classes. The class of $(U, s)$ is
+the *germ* of $s$ at $x$, written $s_x$.
+</Definition>
+
+The relation is an equivalence relation. For transitivity, if $s$ and $t$ agree on $W$ and $t$ and
+$u$ agree on $W'$, then $s$ and $u$ agree on $W \cap W'$. Shrinking the open set does not change a
+germ: $(s\vert_V)_x = s_x$ for every open neighbourhood $V \subseteq U$ of $x$. So any two germs at
+$x$, and any finite number of them, are germs of sections over one common neighbourhood.
+
+If $\mathcal{F}$ is a presheaf of abelian groups, the stalk is an abelian group. For germs $s_x$ and
+$t_x$ of sections over a common neighbourhood $U$ we put $s_x + t_x = (s + t)_x$. This does not
+depend on the choices, because restriction maps are homomorphisms: if $s$ agrees with $s'$ and $t$
+with $t'$ on $W$, then $s + t$ agrees with $s' + t'$ on $W$. In the same way the stalk of a presheaf
+of rings is a ring, and for every open neighbourhood $U$ of $x$ the map
+$\mathcal{F}(U) \to \mathcal{F}_x$, $s \mapsto s_x$, is a homomorphism.
+
+A morphism of presheaves $\varphi \colon \mathcal{F} \to \mathcal{G}$ gives a map on stalks
+$$
+\varphi_x \colon \mathcal{F}_x \to \mathcal{G}_x, \qquad \varphi_x(s_x) = \varphi(s)_x ,
+$$
+which is well defined because $\varphi$ commutes with restriction, and which is a homomorphism for
+presheaves of groups or rings. We have $(\psi \circ \varphi)_x = \psi_x \circ \varphi_x$ and
+$(\mathrm{id})_x = \mathrm{id}$.
+
+For the sheaf of continuous real functions, a germ at $x$ is a function defined near $x$, up to
+agreement near $x$. It has a value at $x$, but it carries more than its value: the functions $t$ and
+$t^2$ on $\mathbb{R}$ have the same value at $0$ and different germs there.
+
+The first use of stalks is that a section of a sheaf is known when its germs are known.
+
+<Theorem id="0CG4" name="Sections are determined by their germs" label="Lemma">
+Let $\mathcal{F}$ be a sheaf of sets on $X$, let $U \subseteq X$ be open and $s, t \in \mathcal{F}(U)$.
+If $s_x = t_x$ for every $x \in U$, then $s = t$.
+</Theorem>
+
+<Proof>
+For each $x \in U$ the equality $s_x = t_x$ gives an open neighbourhood $W_x \subseteq U$ of $x$ with
+$s\vert_{W_x} = t\vert_{W_x}$. The sets $W_x$ cover $U$, so $s = t$ by locality.
+</Proof>
+
+For a presheaf this fails. Take any presheaf $\mathcal{F}$ with $\mathcal{F}(X)$ nonempty and replace it by $\mathcal{F}'$ with
+$\mathcal{F}'(X) = \mathcal{F}(X) \times \lbrace 0, 1\rbrace$, with $\mathcal{F}'(U) = \mathcal{F}(U)$ for
+$U \ne X$, and with restriction from $X$ forgetting the second entry. If $X$ is covered by open sets
+different from $X$, the sections $(s, 0)$ and $(s, 1)$ have the same germs everywhere.
+
+Whether a morphism of sheaves is injective or bijective can be read off from the stalks.
+
+<Theorem id="0CG5" name="Injectivity and bijectivity on stalks" label="Proposition">
+Let $\varphi \colon \mathcal{F} \to \mathcal{G}$ be a morphism of sheaves of sets on $X$.
+
+1. The map $\varphi_U$ is injective for every open set $U$ if and only if $\varphi_x$ is injective for
+   every $x \in X$.
+2. The map $\varphi_U$ is bijective for every open set $U$, that is, $\varphi$ is an isomorphism, if
+   and only if $\varphi_x$ is bijective for every $x \in X$.
+</Theorem>
+
+<Proof>
+**Part 1.** Suppose every $\varphi_U$ is injective, and let $s_x, t_x \in \mathcal{F}_x$ be germs of
+sections $s, t$ over a common neighbourhood $U$ with $\varphi_x(s_x) = \varphi_x(t_x)$. Then
+$\varphi(s)$ and $\varphi(t)$ have the same germ at $x$, so they agree on some open neighbourhood
+$W \subseteq U$ of $x$, that is, $\varphi_W(s\vert_W) = \varphi_W(t\vert_W)$. As $\varphi_W$ is
+injective, $s\vert_W = t\vert_W$, and so $s_x = t_x$.
+
+Conversely suppose every $\varphi_x$ is injective, and let $s, t \in \mathcal{F}(U)$ with
+$\varphi(s) = \varphi(t)$. For every $x \in U$ we get
+$\varphi_x(s_x) = \varphi(s)_x = \varphi(t)_x = \varphi_x(t_x)$, so $s_x = t_x$. By the lemma on germs (<Ref id="0CG4" />),
+$s = t$.
+
+**Part 2.** Suppose every $\varphi_U$ is bijective. Then every $\varphi_x$ is injective by part 1. It
+is surjective, because a germ $t_x \in \mathcal{G}_x$ of $t \in \mathcal{G}(U)$ is the image of the germ
+of $\varphi_U^{-1}(t)$.
+
+Conversely suppose every $\varphi_x$ is bijective. By part 1 every $\varphi_U$ is injective, and we
+must show that it is surjective. Let $t \in \mathcal{G}(U)$. For each $x \in U$ there is a germ in
+$\mathcal{F}_x$ with image $t_x$. Choose a section representing it. After shrinking its domain we
+obtain an open neighbourhood $V_x \subseteq U$ of $x$ and $s^x \in \mathcal{F}(V_x)$ with
+$\varphi(s^x) = t\vert_{V_x}$. For two points $x, y \in U$ the sections $s^x$ and $s^y$, restricted to
+$V_x \cap V_y$, both map to $t\vert_{V_x \cap V_y}$. Since $\varphi_{V_x \cap V_y}$ is injective, they
+agree there. So the family $(s^x)_{x \in U}$ is compatible for the cover $(V_x)_{x \in U}$ of $U$ and
+glues to a section $s \in \mathcal{F}(U)$. The sections $\varphi(s)$ and $t$ agree on every $V_x$, so
+$\varphi(s) = t$ by locality in $\mathcal{G}$.
+</Proof>
+
+A bijective homomorphism of groups or rings has a homomorphism as inverse, so part 2 holds equally
+for sheaves of abelian groups and of rings. The proof used injectivity to make the local preimages
+agree on overlaps. Without it they need not agree, and surjectivity on stalks does not imply
+surjectivity of the maps $\varphi_U$.
+
+The standard example lives on the unit circle $S^1 \subseteq \mathbb{C}$. Let $\mathcal{C}$ be the
+sheaf of continuous complex functions on $S^1$, a sheaf of groups under addition, and let
+$\mathcal{C}^*$ be the sheaf of continuous functions with values in $\mathbb{C}^\times$, a sheaf of
+groups under multiplication. The exponential $h \mapsto e^h$ is a morphism
+$\exp \colon \mathcal{C} \to \mathcal{C}^*$. It is surjective on stalks. Indeed, if $g$ is continuous
+and nowhere zero near $x$, then on a small neighbourhood of $x$ its values lie in the open disc with
+centre $g(x)$ and radius $\lvert g(x)\rvert$, on which a holomorphic branch $L$ of the logarithm
+exists, and $g = e^{L \circ g}$ there. But the inclusion $z \colon S^1 \to \mathbb{C}^\times$, a global
+section of $\mathcal{C}^*$, is not $e^h$ for any continuous $h$ on $S^1$. If it were, then
+$t \mapsto h(e^{it}) - it$ would be a continuous function on $[0, 2\pi]$ with values in
+$2\pi i\mathbb{Z}$, hence constant, and comparing $t = 0$ with $t = 2\pi$ would give $0 = -2\pi i$.
+
+For this reason surjectivity of a morphism of sheaves is defined on stalks.
+
+<Definition id="0CG6" name="Injective and surjective morphisms of sheaves">
+A morphism $\varphi \colon \mathcal{F} \to \mathcal{G}$ of sheaves on $X$ is *injective* if
+$\varphi_x \colon \mathcal{F}_x \to \mathcal{G}_x$ is injective for every $x \in X$, and *surjective*
+if $\varphi_x$ is surjective for every $x \in X$.
+</Definition>
+
+By the proposition on stalks (<Ref id="0CG5" />), $\varphi$ is injective exactly when every $\varphi_U$ is injective, and $\varphi$
+is an isomorphism exactly when it is injective and surjective. Surjectivity has the following
+meaning in terms of sections.
+
+<Theorem id="0CG7" name="Surjective means sections lift locally" label="Proposition">
+A morphism $\varphi \colon \mathcal{F} \to \mathcal{G}$ of sheaves of sets on $X$ is surjective if and
+only if for every open set $U$ and every $t \in \mathcal{G}(U)$ there are a cover $(U_i)_{i \in I}$ of
+$U$ and sections $s_i \in \mathcal{F}(U_i)$ with $\varphi(s_i) = t\vert_{U_i}$ for every $i \in I$.
+</Theorem>
+
+<Proof>
+Suppose $\varphi$ is surjective and $t \in \mathcal{G}(U)$. For $x \in U$ choose a germ in
+$\mathcal{F}_x$ with image $t_x$ and a section $s$ over an open neighbourhood $V \subseteq U$ of $x$
+representing it. Then $\varphi(s)$ and $t\vert_V$ have the same germ at $x$, so they agree on a
+smaller open neighbourhood $U_x$ of $x$. The sets $U_x$ cover $U$, and $s\vert_{U_x}$ maps to
+$t\vert_{U_x}$.
+
+Conversely, let $t_x \in \mathcal{G}_x$ be the germ of $t \in \mathcal{G}(U)$, and take a cover
+$(U_i)$ and sections $s_i$ as in the statement. The point $x$ lies in some $U_i$, and
+$\varphi_x((s_i)_x) = (t\vert_{U_i})_x = t_x$.
+</Proof>
+
+## Sheaves on a basis
+
+On $\operatorname{Spec} A$ we know which ring to attach to a basic open set $D(f)$, namely $A_f$, but
+there is no formula of this kind for an arbitrary open set. This is a common situation, and it causes
+no difficulty: a sheaf is determined by its sections over the open sets of a basis, and any
+assignment on a basis that satisfies the sheaf conditions there comes from a sheaf.
+
+Throughout this section $\mathcal{B}$ is a basis of the topology of $X$ such that $U \cap V \in
+\mathcal{B}$ for all $U, V \in \mathcal{B}$. We call the members of $\mathcal{B}$ *basic open sets*.
+
+<Definition id="0CG8" name="Sheaf on a basis">
+A *$\mathcal{B}$-presheaf* of sets $\mathcal{F}$ consists of a set $\mathcal{F}(U)$ for every
+$U \in \mathcal{B}$ and a map $\mathcal{F}(U) \to \mathcal{F}(V)$, $s \mapsto s\vert_V$, for all
+$V \subseteq U$ in $\mathcal{B}$, such that $s\vert_U = s$ and $(s\vert_V)\vert_W = s\vert_W$
+whenever $W \subseteq V \subseteq U$ in $\mathcal{B}$. It is a *$\mathcal{B}$-sheaf* if for every
+$U \in \mathcal{B}$ and every cover $(U_i)_{i \in I}$ of $U$ by sets $U_i \in \mathcal{B}$ the
+conditions of locality and gluing in the definition of a sheaf hold. A *morphism* of
+$\mathcal{B}$-presheaves $\varphi \colon \mathcal{F} \to \mathcal{G}$ consists of maps
+$\varphi_U \colon \mathcal{F}(U) \to \mathcal{G}(U)$ for $U \in \mathcal{B}$ that commute with the
+restriction maps. $\mathcal{B}$-presheaves, $\mathcal{B}$-sheaves and their morphisms *of abelian
+groups* and *of rings* are defined as for presheaves.
+</Definition>
+
+The gluing condition makes sense because the overlaps $U_i \cap U_j$ are again basic. Every sheaf
+$\mathcal{G}$ on $X$ gives a $\mathcal{B}$-sheaf by forgetting the sections over the open sets that
+are not basic. We write $\mathcal{G}\vert_{\mathcal{B}}$ for it.
+
+The stalk of a $\mathcal{B}$-presheaf at $x$ is defined as for a presheaf, with pairs $(U, s)$ where
+$U \in \mathcal{B}$ contains $x$, and with $W \in \mathcal{B}$ in the equivalence relation. For a
+presheaf $\mathcal{G}$ on $X$ the stalks of $\mathcal{G}$ and of $\mathcal{G}\vert_{\mathcal{B}}$
+agree: every germ $s_x$ of a section over $U$ is also the germ of $s\vert_V$ for a basic open
+neighbourhood $V \subseteq U$ of $x$, and two sections that agree on an open neighbourhood of $x$
+agree on a basic one.
+
+<Theorem id="0CG9" name="Sheaves on a basis" long="A sheaf on a basis extends uniquely to a sheaf">
+Let $\mathcal{B}$ be a basis of the topology of $X$ that is closed under finite intersections.
+
+1. For every $\mathcal{B}$-sheaf $\mathcal{F}$ of sets there are a sheaf $\mathcal{F}'$ on $X$ and
+   an isomorphism of $\mathcal{B}$-sheaves $\mathcal{F}'\vert_{\mathcal{B}} \cong \mathcal{F}$. In
+   particular $\mathcal{F}'_x \cong \mathcal{F}_x$ for every $x \in X$.
+2. Let $\mathcal{G}$ and $\mathcal{H}$ be sheaves of sets on $X$. Every morphism of
+   $\mathcal{B}$-sheaves $\mathcal{G}\vert_{\mathcal{B}} \to \mathcal{H}\vert_{\mathcal{B}}$ is the
+   restriction of exactly one morphism of sheaves $\mathcal{G} \to \mathcal{H}$.
+3. The pair consisting of $\mathcal{F}'$ and the isomorphism in part 1 is unique up to a unique
+   isomorphism: if $\mathcal{F}''$ with $\mathcal{F}''\vert_{\mathcal{B}} \cong \mathcal{F}$ is
+   another such pair, there is exactly one isomorphism $\mathcal{F}' \to \mathcal{F}''$ whose
+   restriction to $\mathcal{B}$ is compatible with the two isomorphisms to $\mathcal{F}$.
+
+The same statements hold for sheaves of abelian groups and for sheaves of rings.
+</Theorem>
+
+The idea for part 1 is that a section over an arbitrary open set $U$ should be the same as a
+compatible family of sections over all the basic open sets inside $U$, so we take these families as
+the definition.
+
+<Proof>
+**Part 1.** For an open set $U \subseteq X$ let $\mathcal{F}'(U)$ be the set of families
+$(s_V)_V$, indexed by the sets $V \in \mathcal{B}$ with $V \subseteq U$, such that
+$s_V \in \mathcal{F}(V)$ and $s_V\vert_W = s_W$ whenever $W \subseteq V$ are basic open sets
+contained in $U$. For $U' \subseteq U$ the restriction map $\mathcal{F}'(U) \to \mathcal{F}'(U')$
+keeps the entries $s_V$ with $V \subseteq U'$ and forgets the others. This is a presheaf. If
+$\mathcal{F}$ is a $\mathcal{B}$-sheaf of abelian groups or rings, the families are added and
+multiplied entry by entry, and $\mathcal{F}'$ is a presheaf of abelian groups or rings.
+
+Let $(U_i)_{i \in I}$ be a cover of an open set $U$. Call a basic open set *small* if it is contained
+in some $U_i$. Every basic $V \subseteq U$ is covered by the small basic sets contained in $V$,
+because each $V \cap U_i$ is a union of basic sets.
+
+*Locality.* Let $s, t \in \mathcal{F}'(U)$ have the same restriction to every $U_i$. Then
+$s_W = t_W$ for every small $W$. For an arbitrary basic $V \subseteq U$ and every small $W \subseteq V$
+we get $s_V\vert_W = s_W = t_W = t_V\vert_W$. The small sets inside $V$ cover $V$, so $s_V = t_V$ by
+locality for $\mathcal{F}$. Hence $s = t$.
+
+*Gluing.* Let $s^i \in \mathcal{F}'(U_i)$ be a compatible family. For a small basic set $W$ put
+$t_W = s^i_W$, where $W \subseteq U_i$. This does not depend on $i$: if also $W \subseteq U_j$, then
+$s^i$ and $s^j$ have the same restriction to $U_i \cap U_j \supseteq W$, so $s^i_W = s^j_W$. If
+$W' \subseteq W$ are small with $W \subseteq U_i$, then $t_W\vert_{W'} = s^i_W\vert_{W'} = s^i_{W'} =
+t_{W'}$. Now let $V \subseteq U$ be any basic set. The small sets $W \subseteq V$ cover $V$, and the
+sections $t_W$ are compatible, because for two of them
+$t_W\vert_{W \cap W'} = t_{W \cap W'} = t_{W'}\vert_{W \cap W'}$. By gluing for $\mathcal{F}$ there is
+$s_V \in \mathcal{F}(V)$ with $s_V\vert_W = t_W$ for every small $W \subseteq V$, and it is unique by
+locality. If $V$ is itself small, then $t_V$ has this property, so $s_V = t_V$. If $V' \subseteq V$
+are basic sets in $U$, then $s_V\vert_{V'}$ restricts to $t_W$ on every small $W \subseteq V'$, so
+$s_V\vert_{V'} = s_{V'}$ by uniqueness. Therefore $s = (s_V)_V$ is an element of $\mathcal{F}'(U)$.
+Its restriction to $U_i$ has the entries $s_V = t_V = s^i_V$ for basic $V \subseteq U_i$, so it is
+$s^i$. This proves that $\mathcal{F}'$ is a sheaf.
+
+*Comparison with $\mathcal{F}$.* For $U \in \mathcal{B}$ the map
+$\mathcal{F}'(U) \to \mathcal{F}(U)$, $(s_V)_V \mapsto s_U$, is bijective, with inverse
+$s \mapsto (s\vert_V)_V$: a family in $\mathcal{F}'(U)$ satisfies $s_V = s_U\vert_V$ for all $V$.
+These bijections commute with restriction and respect the group or ring structure. So they form an
+isomorphism $\mathcal{F}'\vert_{\mathcal{B}} \cong \mathcal{F}$. An isomorphism of
+$\mathcal{B}$-presheaves induces bijections on stalks, and the stalks of $\mathcal{F}'$ are those of
+$\mathcal{F}'\vert_{\mathcal{B}}$, as we saw before the theorem. So $\mathcal{F}'_x \cong \mathcal{F}_x$.
+
+**Part 2.** Let maps $\varphi_V \colon \mathcal{G}(V) \to \mathcal{H}(V)$ for $V \in \mathcal{B}$ be
+given that commute with restriction. Let $U$ be open and $s \in \mathcal{G}(U)$. The basic sets
+$V \subseteq U$ cover $U$, and the sections $\varphi_V(s\vert_V) \in \mathcal{H}(V)$ are compatible:
+on $V \cap V'$, which is basic, both $\varphi_V(s\vert_V)$ and $\varphi_{V'}(s\vert_{V'})$ restrict to
+$\varphi_{V \cap V'}(s\vert_{V \cap V'})$. Since $\mathcal{H}$ is a sheaf, there is exactly one
+section $\varphi_U(s) \in \mathcal{H}(U)$ with
+$$
+\varphi_U(s)\vert_V = \varphi_V(s\vert_V) \qquad \text{for every basic } V \subseteq U . \tag{1}
+$$
+For basic $U$ this is the given map. For open sets $U' \subseteq U$ the section
+$\varphi_U(s)\vert_{U'}$ satisfies (1) for $s\vert_{U'}$, so it equals $\varphi_{U'}(s\vert_{U'})$.
+Thus the maps $\varphi_U$ form a morphism of sheaves extending the given one. Any morphism of sheaves
+that extends the given one satisfies (1), because it commutes with restriction, so it is this one. In
+the case of groups or rings, $\varphi_U$ is a homomorphism: for $s, s' \in \mathcal{G}(U)$ the
+section $\varphi_U(s) + \varphi_U(s')$ satisfies (1) for $s + s'$, since the $\varphi_V$ and the
+restriction maps are homomorphisms, and likewise for products and for $1$.
+
+**Part 3.** Let $\alpha \colon \mathcal{F}'\vert_{\mathcal{B}} \to \mathcal{F}$ and
+$\beta \colon \mathcal{F}''\vert_{\mathcal{B}} \to \mathcal{F}$ be the two isomorphisms. By part 2
+there are unique morphisms of sheaves $\gamma \colon \mathcal{F}' \to \mathcal{F}''$ and
+$\delta \colon \mathcal{F}'' \to \mathcal{F}'$ that restrict to $\beta^{-1}\alpha$ and
+$\alpha^{-1}\beta$ on $\mathcal{B}$. The composite $\delta\gamma$ restricts to the identity on
+$\mathcal{B}$, so it is the identity of $\mathcal{F}'$ by the uniqueness in part 2, and likewise
+$\gamma\delta$ is the identity of $\mathcal{F}''$. So $\gamma$ is an isomorphism, and it is the only
+morphism compatible with $\alpha$ and $\beta$.
+</Proof>
+
+From now on we use part 1 in the following form: to define a sheaf it is enough to give a
+$\mathcal{B}$-sheaf $\mathcal{F}$, and we then write $\mathcal{F}$ also for the sheaf
+$\mathcal{F}'$, identifying $\mathcal{F}'(U)$ with $\mathcal{F}(U)$ for basic $U$. By part 2,
+morphisms into or out of this sheaf may be given on basic open sets.
+
+In a spectrum the basic open sets $D(f)$ are quasi-compact (<Ref id="0CE8" />), and then the sheaf conditions on a basis need
+only be tested on finite covers.
+
+<Theorem id="0CGA" name="Finite covers suffice on a quasi-compact basis" label="Lemma">
+Let $\mathcal{B}$ be a basis of the topology of $X$ that is closed under finite intersections, and
+suppose that every member of $\mathcal{B}$ is quasi-compact. Let $\mathcal{F}$ be a
+$\mathcal{B}$-presheaf such that locality and gluing hold for every finite cover of a basic open
+set by basic open sets. Then $\mathcal{F}$ is a $\mathcal{B}$-sheaf.
+</Theorem>
+
+<Proof>
+Let $(U_i)_{i \in I}$ be a cover of $U \in \mathcal{B}$ by basic sets. Since $U$ is quasi-compact,
+there is a finite subset $J \subseteq I$ with $U = \bigcup_{j \in J} U_j$.
+
+Locality: two sections over $U$ that agree on every $U_i$ agree on the $U_j$ with $j \in J$, so they
+are equal by locality for the finite cover.
+
+Gluing: let $(s_i)_{i \in I}$ be compatible. Gluing for the finite cover gives $s \in \mathcal{F}(U)$
+with $s\vert_{U_j} = s_j$ for $j \in J$. Let $i \in I$ be arbitrary. The sets $U_i \cap U_j$ with
+$j \in J$ form a finite cover of $U_i$ by basic sets, and
+$s\vert_{U_i \cap U_j} = s_j\vert_{U_i \cap U_j} = s_i\vert_{U_i \cap U_j}$ for each $j \in J$. By
+locality for this finite cover, $s\vert_{U_i} = s_i$.
+</Proof>
+
+## Sheafification
+
+The presheaf of constant functions on a two-point space failed to be a sheaf because it lacked the
+functions that are only locally constant. Every presheaf can be repaired in this way: we add all the
+sections that are locally given by sections of the presheaf, and we identify sections that are
+locally equal. The stalks provide a place where both can be done at once.
+
+<Definition id="0CGB" name="Sheafification" notation="$\mathcal{F}^+$">
+Let $\mathcal{F}$ be a presheaf of sets on $X$. For an open set $U$ let $\mathcal{F}^+(U)$ be the set
+of all families $\sigma = (\sigma(x))_{x \in U}$ with $\sigma(x) \in \mathcal{F}_x$ that satisfy the
+following condition: every point of $U$ has an open neighbourhood $V \subseteq U$ with a section
+$t \in \mathcal{F}(V)$ such that $\sigma(y) = t_y$ for all $y \in V$. For $U' \subseteq U$ the
+restriction $\mathcal{F}^+(U) \to \mathcal{F}^+(U')$ sends $(\sigma(x))_{x \in U}$ to
+$(\sigma(x))_{x \in U'}$. The presheaf $\mathcal{F}^+$ is the *sheafification* of $\mathcal{F}$. The
+morphism of presheaves $\theta \colon \mathcal{F} \to \mathcal{F}^+$ sends $s \in \mathcal{F}(U)$ to
+the family $(s_x)_{x \in U}$.
+</Definition>
+
+If $\mathcal{F}$ is a presheaf of abelian groups or of rings, the families are added and multiplied
+pointwise. The condition is preserved: if $\sigma$ is given by $t$ on $V$ and $\sigma'$ by $t'$ on
+$V'$, then $\sigma + \sigma'$ is given by $t\vert_{V \cap V'} + t'\vert_{V \cap V'}$ on $V \cap V'$.
+So $\mathcal{F}^+$ is then a presheaf of abelian groups or rings and $\theta$ is a morphism of such.
+
+<Theorem id="0CGC" name="Universal property of sheafification">
+Let $\mathcal{F}$ be a presheaf of sets on $X$.
+
+1. The presheaf $\mathcal{F}^+$ is a sheaf.
+2. For every $x \in X$ the map $\theta_x \colon \mathcal{F}_x \to \mathcal{F}^+_x$ is bijective.
+3. For every sheaf $\mathcal{G}$ on $X$ and every morphism of presheaves
+   $\varphi \colon \mathcal{F} \to \mathcal{G}$ there is exactly one morphism of sheaves
+   $\varphi^+ \colon \mathcal{F}^+ \to \mathcal{G}$ with $\varphi^+ \circ \theta = \varphi$.
+4. If $\mathcal{F}$ is a sheaf, then $\theta$ is an isomorphism.
+
+The same holds for presheaves and sheaves of abelian groups and of rings.
+</Theorem>
+
+<Proof>
+**Part 1.** Let $(U_i)$ be a cover of $U$. Two families over $U$ that agree over every $U_i$ are
+equal, since every point of $U$ lies in some $U_i$. Given a compatible family
+$\sigma^i \in \mathcal{F}^+(U_i)$, define $\sigma(x) = \sigma^i(x)$ for $x \in U_i$; this does not
+depend on $i$ by compatibility. The condition in the definition holds for $\sigma$ near
+$x \in U_i$, because it holds for $\sigma^i$ and concerns only a neighbourhood of $x$ inside $U_i$.
+So $\sigma \in \mathcal{F}^+(U)$, and it restricts to $\sigma^i$ on $U_i$.
+
+**Part 2.** For a section $\sigma \in \mathcal{F}^+(U)$ and $x \in U$, the germ $\sigma_x \in
+\mathcal{F}^+_x$ and the entry $\sigma(x) \in \mathcal{F}_x$ are related by
+$$
+\sigma_x = \theta_x(\sigma(x)) . \tag{2}
+$$
+Indeed, near $x$ the family $\sigma$ is given by a section $t \in \mathcal{F}(V)$, which means
+$\sigma\vert_V = \theta(t)$, so $\sigma_x = \theta(t)_x = \theta_x(t_x) = \theta_x(\sigma(x))$. By (2)
+every germ in $\mathcal{F}^+_x$ is in the image of $\theta_x$. For injectivity, let $s, t$ be sections
+of $\mathcal{F}$ over a neighbourhood $U$ of $x$ with $\theta_x(s_x) = \theta_x(t_x)$. Then $\theta(s)$
+and $\theta(t)$ agree on an open neighbourhood $W$ of $x$, and their entries at $x$ are $s_x$ and
+$t_x$. So $s_x = t_x$.
+
+**Part 3.** Let $\sigma \in \mathcal{F}^+(U)$. We claim that there is exactly one section
+$g \in \mathcal{G}(U)$ with
+$$
+g_x = \varphi_x(\sigma(x)) \qquad \text{for every } x \in U . \tag{3}
+$$
+Uniqueness holds because sections of the sheaf $\mathcal{G}$ are determined by their germs
+(<Ref id="0CG4" />). For
+existence, cover $U$ by open sets $V_i$ on which $\sigma$ is given by sections
+$t_i \in \mathcal{F}(V_i)$. Then $\varphi(t_i) \in \mathcal{G}(V_i)$ has germ
+$\varphi_x((t_i)_x) = \varphi_x(\sigma(x))$ at each $x \in V_i$. On $V_i \cap V_j$ the sections
+$\varphi(t_i)$ and $\varphi(t_j)$ have the same germs, so they agree. They glue to a section $g$
+over $U$, and $g$ satisfies (3).
+
+Put $\varphi^+_U(\sigma) = g$. Restricting $g$ to a smaller open set gives a section satisfying (3)
+there, so $\varphi^+$ commutes with restriction. For $s \in \mathcal{F}(U)$ the section $\varphi(s)$
+satisfies (3) for $\sigma = \theta(s)$, so $\varphi^+ \circ \theta = \varphi$. In the case of groups
+or rings, $\varphi^+_U$ is a homomorphism, because the germ maps and the $\varphi_x$ are
+homomorphisms and (3) characterises $g$.
+
+Let $\psi \colon \mathcal{F}^+ \to \mathcal{G}$ be any morphism of sheaves with
+$\psi \circ \theta = \varphi$. For $\sigma \in \mathcal{F}^+(U)$ and $x \in U$ we get from (2)
+$$
+\psi(\sigma)_x = \psi_x(\sigma_x) = \psi_x(\theta_x(\sigma(x))) = \varphi_x(\sigma(x)) ,
+$$
+so $\psi(\sigma)$ satisfies (3) and $\psi = \varphi^+$.
+
+**Part 4.** If $\mathcal{F}$ is a sheaf, then $\theta$ is a morphism of sheaves that is bijective on
+all stalks by part 2, so it is an isomorphism by the proposition on stalks (<Ref id="0CG5" />).
+</Proof>
+
+For the presheaf of constant functions with value $\mathbb{Z}$ on a space $X$, all stalks are
+$\mathbb{Z}$, and a section of the sheafification over $U$ is a function $U \to \mathbb{Z}$ that is
+constant near every point. So the sheafification is the sheaf of locally constant functions with
+values in $\mathbb{Z}$. It is called the *constant sheaf* $\underline{\mathbb{Z}}$, and the same
+construction gives a constant sheaf $\underline{G}$ for every abelian group $G$.
+
+## Exercises
+
+<Exercise id="0CH2" difficulty="1">
+Let $G$ be a nonzero abelian group and let $\mathcal{P}$ be the presheaf on a topological space $X$
+with $\mathcal{P}(U) = G$ for $U \ne \varnothing$, with $\mathcal{P}(\varnothing) = 0$, and with
+identity restriction maps between nonempty open sets.
+
+1. Show that $\Gamma(U, \underline{G}) \cong G$ for every nonempty connected open set $U$, where
+   $\underline{G} = \mathcal{P}^+$ is the constant sheaf.
+2. Show that on $X = \operatorname{Spec}\mathbb{Z}$ the presheaf $\mathcal{P}$ is a sheaf.
+3. Show that on a discrete space with two points $\mathcal{P}$ is not a sheaf, and compute
+   $\Gamma(X, \underline{G})$.
+
+<Solution>
+
+All stalks of $\mathcal{P}$ are $G$: the germ of $g \in \mathcal{P}(U) = G$ at $x \in U$ is determined
+by $g$, since restriction maps between neighbourhoods of $x$ are the identity. A section of
+$\mathcal{P}^+$ over $U$ is therefore a function $\sigma \colon U \to G$ such that every point has a
+neighbourhood on which $\sigma$ is constant, that is, a locally constant function.
+
+1. A locally constant function $\sigma$ on $U$ has open fibres $\sigma^{-1}(g)$, and they partition
+   $U$. If $U$ is connected and nonempty, exactly one fibre is nonempty, so $\sigma$ is constant.
+   Hence $\Gamma(U, \underline{G}) = G$.
+2. Any two nonempty open subsets of $\operatorname{Spec}\mathbb{Z}$ contain the point $(0)$, so every
+   nonempty open set is connected. By part 1 the morphism $\theta \colon \mathcal{P} \to \mathcal{P}^+$
+   is bijective on every nonempty open set, and on $\varnothing$ both sides are $0$. So $\theta$ is
+   an isomorphism of presheaves and $\mathcal{P}$ is a sheaf.
+3. Let $X = \lbrace a, b\rbrace$ be discrete and $g \ne 0$ in $G$. The sections $0$ over
+   $\lbrace a\rbrace$ and $g$ over $\lbrace b\rbrace$ are compatible, as the two sets are disjoint, but no
+   element of $\mathcal{P}(X) = G$ restricts to both. So gluing fails. Every function
+   $X \to G$ is locally constant, so $\Gamma(X, \underline{G}) = G \times G$.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+Sheaves of abelian groups can be studied like abelian groups, with kernels, images and quotients, and
+sheafification is what makes quotients possible. <Ref id="0DIS" /> does this, and shows how sheaves are
+moved along continuous maps and glued together. The theorem on sheaves on a basis
+(<Ref id="0CG9" />) is used in <Ref id="0DIT" />, where the rings $A_f$ on the sets $D(f)$ become a
+sheaf on the spectrum of an arbitrary ring $A$.

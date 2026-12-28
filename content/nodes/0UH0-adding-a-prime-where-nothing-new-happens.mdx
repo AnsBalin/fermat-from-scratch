@@ -1,0 +1,412 @@
+---
+id: "0UH0"
+title: "Adding a prime where nothing new happens"
+summary: "If $\\operatorname{tr}\\bar\\rho_{\\mathfrak m}(\\mathrm{Frob}_r)^2 \\ne (r+1)^2$, level $Nr$ carries two copies of level $N$ at $\\mathfrak m$, and $U_r$ separates them if its eigenvalues are distinct."
+kind: theorem
+area: hecke-algebras
+level: research
+unit: hecke-algebras
+requires: ["00SR", "00SK"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 70
+sources: ["ddt Ch. 4", "wiles1995 Ch. 2", "taylor-wiles1995", "lean-flt"]
+lean:
+  # Variants of result 0UO3: the FLT proof repo works at the auxiliary level
+  # Gamma_0(N) cap Gamma_1(r) and assumes p does not divide r - 1; our level is Gamma_0(Nr).
+  - "CuspForm.AuxLevel.exists_linearEquiv_baseML_prod_ML"
+  - "CuspForm.AuxLevel.finrank_ML_le_two_mul_finrank_baseML"
+tags: []
+---
+
+The space $S_2(\Gamma_0(22))$ has dimension $2$, and it is spanned by $f(\tau)$ and $f(2\tau)$, where $f$ is the newform of level $11$. No newform of level $22$ exists. We can see without computing this space that at least no newform $g$ of level $22$ is congruent to $f$ modulo $3$. Such a $g$ would have $a_2(g) = \pm1$, because $2$ divides its level exactly once, and it would have the same residual representation modulo $3$ as $f$. This representation is unramified at $2$, and the local structure of $g$ at $2$ would force its trace at $\operatorname{Frob}_2$ to be $a_2(g)(2 + 1) \equiv 0 \pmod 3$. But the trace is $a_2(f) = -2 \equiv 1 \pmod 3$.
+
+This page turns the observation into a statement about cohomology. Let $\mathfrak{m}$ be the maximal ideal of the Hecke algebra attached to an irreducible residual representation $\bar\rho_{\mathfrak{m}}$, and let $r$ be a prime at which $\bar\rho_{\mathfrak{m}}$ is unramified with trace $t$ at $\operatorname{Frob}_r$. If $t^2 \ne (r + 1)^2$, the localised cohomology at level $Nr$ consists of two copies of that at level $N$, and nothing else. When moreover $X^2 - tX + r$ has distinct roots, the operator $U_r$ separates the two copies, and each of its two eigenspaces is a copy of level $N$.
+
+In the proof of Fermat's Last Theorem this is used twice. At a Taylor-Wiles prime $q$ both conditions hold automatically, and the comparison of the Hecke modules at levels $N$ and $Nq$ on <Ref id="00SX" /> rests on them. For $p = 3$ the group $\Gamma_0(N)$ may contain elements of order $3$, and then the argument on <Ref id="00SX" /> by which certain Hecke modules are free over a group ring breaks down. The remedy is to add an auxiliary prime $r \equiv 2 \pmod 3$ to the level, which removes these elements. We show below that there is such a prime with $t^2 \ne (r + 1)^2$, provided that $\bar\rho_{\mathfrak{m}}$ remains absolutely irreducible over $\mathbb{Q}(\sqrt{-3})$. At level $Nr$ we then have two copies of level $N$, and for this application there is no need to separate them.
+
+## Setting
+
+Throughout, $p$ is an odd prime, $K$ is a finite extension of $\mathbb{Q}_p$ with ring of integers $\mathcal{O}$, uniformiser $\lambda$ and residue field $\mathbb{F}$, and $N \ge 1$. We write
+$$
+H_M = H^1_P(\Gamma_0(M), \mathcal{O})
+$$
+for the parabolic cohomology of level $M$, which is a free $\mathcal{O}$-module of finite rank (<Ref id="0UJ6" />). Its elements are homomorphisms $\varphi \colon \Gamma_0(M) \to \mathcal{O}$. For a prime $r \nmid N$ let $\delta_r = \operatorname{diag}(r, 1)$. The degeneracy maps $\delta_1^*, \delta_r^* \colon H_N \to H_{Nr}$ are given by
+$$
+(\delta_1^*\varphi)(\gamma) = \varphi(\gamma), \qquad (\delta_r^*\varphi)(\gamma) = \varphi(\delta_r\gamma\delta_r^{-1}) \qquad (\gamma \in \Gamma_0(Nr)),
+$$
+and $\delta_{1*} \colon H_{Nr} \to H_N$ is the transfer from $\Gamma_0(Nr)$ to $\Gamma_0(N)$. We use the following identities (<Ref id="0UN7" />, <Ref id="0UN9" />), in which $T_r$ acts at level $N$ and $U_r$ at level $Nr$:
+$$
+\delta_{1*}\delta_1^* = r + 1, \qquad \delta_{1*}\delta_r^* = T_r, \qquad U_r\delta_1^* = \delta_1^*T_r - \delta_r^*, \qquad U_r\delta_r^* = r\,\delta_1^* . \tag{1}
+$$
+The maps $\delta_1^*$ and $\delta_r^*$ commute with the involution $\varepsilon$, with $T_\ell$ for $\ell \nmid Nr$ and with $U_\ell$ for $\ell \mid N$ (<Ref id="0UN4" />). All Hecke operators at one level commute with each other and with $\varepsilon$ (<Ref id="0UK8" />).
+
+To compare several levels we use the polynomial ring $\mathcal{H}^S = \mathcal{O}[T_\ell : \ell \notin S]$ of <Ref id="0UI3" />, where $S$ is a finite set of primes containing $p$. It acts on $H_M$ whenever the prime factors of $M$ lie in $S$. A maximal ideal $\mathfrak{m}$ of $\mathcal{H}^S$ is *non-Eisenstein* if it comes from a non-Eisenstein maximal ideal of some $\mathbb{T}^S(M)$ (<Ref id="0UI7" />). Its residue field $\kappa(\mathfrak{m}) = \mathcal{H}^S/\mathfrak{m}$ is a finite field of characteristic $p$, and there is a continuous absolutely irreducible representation
+$$
+\bar\rho_{\mathfrak{m}} \colon G_{\mathbb{Q}} \to \operatorname{GL}_2(\kappa(\mathfrak{m})),
+$$
+unramified outside $S$, with $\operatorname{tr}\bar\rho_{\mathfrak{m}}(\operatorname{Frob}_\ell) = T_\ell \bmod \mathfrak{m}$ for all $\ell \notin S$ and $\det\bar\rho_{\mathfrak{m}} = \bar\chi_p$ (<Ref id="0UI6" />). Frobenius elements are arithmetic.
+
+**Localisation.** Let $E$ be an $\mathcal{H}^S$-module that is finitely generated over $\mathcal{O}$. Then $E_{\mathfrak{m}}$ is a direct summand of $E$, and the projection $e_{\mathfrak{m}} \colon E \to E_{\mathfrak{m}}$ is given by an element of the image of $\mathcal{H}^S$ in $\operatorname{End}_{\mathcal{O}}(E)$ (<Ref id="0UI4" />). So every endomorphism of $E$ that commutes with $\mathcal{H}^S$ preserves $E_{\mathfrak{m}}$. An $\mathcal{H}^S$-linear map $E \to E'$ carries $E_{\mathfrak{m}}$ into $E'_{\mathfrak{m}}$ and commutes with the projections.
+
+We also fix embeddings of $\overline{\mathbb{Q}}$ into $\mathbb{C}$ and into $\overline{\mathbb{Q}}_p$, so that the coefficients $a_n(f)$ of a newform $f$ become elements of $\overline{\mathbb{Q}}_p$. They are algebraic integers (<Ref id="0B10" />), so they lie in the ring of integers $\overline{\mathbb{Z}}_p$ of $\overline{\mathbb{Q}}_p$, whose residue field is $\overline{\mathbb{F}}_p$. A bar over an element of $\overline{\mathbb{Z}}_p$ denotes its image in $\overline{\mathbb{F}}_p$.
+
+## Topologically nilpotent parts
+
+Let $u$ be the endomorphism of $\mathbb{Z}_3^2$ given by the matrix $\operatorname{diag}(3, 2)$. On the first coordinate line the powers of $u$ tend to $0$, because $3^n \to 0$ in $\mathbb{Z}_3$. On the second line $u$ is invertible, because $2$ is a unit. Every endomorphism of a free $\mathcal{O}$-module of finite rank splits the module into two parts of this kind. We shall apply this to $u = U_r - \tilde a$, where $\tilde a$ lifts an eigenvalue $\bar a$ of $U_r$ modulo $\mathfrak{m}$. The first part is then the part of the module on which the eigenvalues of $U_r$ reduce to $\bar a$.
+
+We say that a sequence $x_n$ in a finitely generated $\mathcal{O}$-module $X$ *tends to $0$* if for every $k$ we have $x_n \in \lambda^kX$ for all large $n$.
+
+<Theorem id="0UO0" name="Topologically nilpotent part" label="Lemma">
+
+Let $X$ be a free $\mathcal{O}$-module of finite rank, $A \subseteq \operatorname{End}_{\mathcal{O}}(X)$ a commutative $\mathcal{O}$-subalgebra and $u \in A$. Put
+$$
+X_0(u) = \lbrace x \in X : u^nx \to 0 \rbrace .
+$$
+There is an idempotent $e_u \in A$ with $e_uX = X_0(u)$, and $u$ restricts to an automorphism of $X_1(u) = (1 - e_u)X$. In particular $X = X_0(u) \oplus X_1(u)$, and both summands are stable under every endomorphism of $X$ that commutes with $A$.
+
+</Theorem>
+
+<Proof>
+
+The algebra $A$ is a submodule of the finitely generated $\mathcal{O}$-module $\operatorname{End}_{\mathcal{O}}(X)$, so it is a finite $\mathcal{O}$-algebra, and $A = A_{\mathfrak{n}_1} \times \dots \times A_{\mathfrak{n}_s}$ over its maximal ideals (<Ref id="02EU" />). Let $e_u$ be the sum of the idempotents of the factors $A_{\mathfrak{n}_i}$ with $u \in \mathfrak{n}_i$.
+
+If $u \in \mathfrak{n}_i$, then the image of $u$ in $A_{\mathfrak{n}_i}$ lies in its maximal ideal. The ring $A_{\mathfrak{n}_i}/\lambda A_{\mathfrak{n}_i}$ is a local algebra of finite dimension over $\mathbb{F}$, so its maximal ideal is nilpotent, and $u^m \in \lambda A_{\mathfrak{n}_i}$ for some $m$. Hence $u^{mk}$ maps the summand of $X$ belonging to $\mathfrak{n}_i$ into $\lambda^k$ times itself. So $u^n x \to 0$ for every $x \in e_uX$. If $u \notin \mathfrak{n}_i$, the image of $u$ is a unit of the local ring $A_{\mathfrak{n}_i}$. So $u$ is an automorphism of $(1 - e_u)X$.
+
+It remains to show $X_0(u) \subseteq e_uX$. Write $x \in X_0(u)$ as $x = x_0 + x_1$ with $x_0 \in e_uX$ and $x_1 \in (1 - e_u)X$. Then $u^nx_1 = (1 - e_u)u^nx$ tends to $0$. For each $k$ choose $n$ with $u^nx_1 \in \lambda^kX$. Then $u^n x_1$ lies in $\lambda^kX \cap (1 - e_u)X = \lambda^k(1 - e_u)X$, and applying the inverse of $u^n$ on $(1 - e_u)X$ gives $x_1 \in \lambda^k(1 - e_u)X$. As $X$ is free of finite rank, $\bigcap_k\lambda^kX = 0$, so $x_1 = 0$. An endomorphism commuting with $A$ commutes with $e_u$, which gives the last statement.
+
+</Proof>
+
+## The eigenforms that occur at a maximal ideal
+
+Over $\overline{\mathbb{Q}}_p$ the localised cohomology splits into eigenspaces of newforms, and the newforms that occur are those whose residual representation is $\bar\rho_{\mathfrak{m}}$. For a newform $f$ of weight $2$, trivial character and level $M_f$ dividing $M$, let
+$$
+V_M[f] = \lbrace x \in H_M \otimes_{\mathcal{O}} \overline{\mathbb{Q}}_p : T_\ell x = a_\ell(f)x \text{ for all primes } \ell \notin S \rbrace .
+$$
+We have $H_M \otimes_{\mathcal{O}} \overline{\mathbb{Q}}_p = H^1_P(\Gamma_0(M), \overline{\mathbb{Q}}_p)$ by part 3 of <Ref id="0UJ6" />, and $V_M[f]$ is the sum of the two eigenspaces of $f$ for the signs of $\varepsilon$. So the theorem on eigenspaces of newforms (<Ref id="0UL8" />) says that $V_M[f]$ does not depend on $S$ and that
+$$
+H_M \otimes_{\mathcal{O}} \overline{\mathbb{Q}}_p = \bigoplus_f V_M[f], \qquad \dim V_M[f] = 2\sigma_0(M/M_f), \tag{2}
+$$
+where the sum runs over the newforms $f$ of level dividing $M$ and $\sigma_0(n)$ is the number of positive divisors of $n$.
+
+The decomposition (2) becomes a statement about $\mathfrak{m}$ when we sort the newforms by their residual systems of eigenvalues. Each $f$ defines an $\mathcal{O}$-algebra map $\theta_f \colon \mathcal{H}^S \to \overline{\mathbb{Z}}_p$, $T_\ell \mapsto a_\ell(f)$. The inverse image $\theta_f^{-1}(\mathfrak{m}_{\overline{\mathbb{Z}}_p})$ of the maximal ideal of $\overline{\mathbb{Z}}_p$ is a maximal ideal of $\mathcal{H}^S$. Indeed $\theta_f$ factors through the image of $\mathcal{H}^S$ in $\operatorname{End}_{\mathcal{O}}(H_M)$, so $\theta_f(\mathcal{H}^S)$ is a finite $\mathcal{O}$-algebra, and its image in $\overline{\mathbb{F}}_p$ is a finite field. Let
+$$
+\mathcal{F}_M(\mathfrak{m}) = \lbrace f \text{ a newform of level dividing } M : \theta_f^{-1}(\mathfrak{m}_{\overline{\mathbb{Z}}_p}) = \mathfrak{m} \rbrace .
+$$
+For $f \in \mathcal{F}_M(\mathfrak{m})$ the map $\theta_f$ induces an embedding $\iota_f \colon \kappa(\mathfrak{m}) \to \overline{\mathbb{F}}_p$ with $\iota_f(T_\ell \bmod \mathfrak{m}) = \bar a_\ell(f)$.
+
+<Theorem id="0UO1" name="Eigenforms at a maximal ideal" label="Lemma">
+
+Let $M \ge 1$, let $S$ be a finite set of primes containing the prime factors of $Mp$, and let $\mathfrak{m}$ be a non-Eisenstein maximal ideal of $\mathcal{H}^S$.
+
+1. $H_{M,\mathfrak{m}} \otimes_{\mathcal{O}} \overline{\mathbb{Q}}_p = \bigoplus_{f \in \mathcal{F}_M(\mathfrak{m})} V_M[f]$.
+2. For $f \in \mathcal{F}_M(\mathfrak{m})$ the representation $\bar\rho_{\mathfrak{m}} \otimes_{\kappa(\mathfrak{m}), \iota_f} \overline{\mathbb{F}}_p$ is isomorphic to the residual representation $\bar\rho_{f,\iota}$ of $f$ for the fixed embedding $\iota \colon \overline{\mathbb{Q}} \to \overline{\mathbb{Q}}_p$.
+
+</Theorem>
+
+<Proof>
+
+**Part 1.** Let $A$ be the image of $\mathcal{H}^S$ in $\operatorname{End}_{\mathcal{O}}(H_M)$ and $e_{\mathfrak{m}} \in A$ the idempotent of the localisation. On $V_M[f]$ the ring $A$ acts through a homomorphism $\bar\theta_f \colon A \to \overline{\mathbb{Z}}_p$ whose composite with $\mathcal{H}^S \to A$ is $\theta_f$. The scalar $\bar\theta_f(e_{\mathfrak{m}})$ is $0$ or $1$, because $e_{\mathfrak{m}}$ is idempotent. It is $1$ exactly when $e_{\mathfrak{m}}$ does not lie in the maximal ideal $\mathfrak{n}_f = \bar\theta_f^{-1}(\mathfrak{m}_{\overline{\mathbb{Z}}_p})$ of $A$. Now $e_{\mathfrak{m}}$ is the idempotent of the local factor of $A$ at the maximal ideal whose inverse image in $\mathcal{H}^S$ is $\mathfrak{m}$, and $e_{\mathfrak{m}} = 0$ if $A$ has no such ideal. So $e_{\mathfrak{m}} \notin \mathfrak{n}_f$ exactly when the inverse image of $\mathfrak{n}_f$ in $\mathcal{H}^S$ is $\mathfrak{m}$, that is, when $\theta_f^{-1}(\mathfrak{m}_{\overline{\mathbb{Z}}_p}) = \mathfrak{m}$. So $e_{\mathfrak{m}}$ acts on $V_M[f]$ as $1$ for $f \in \mathcal{F}_M(\mathfrak{m})$ and as $0$ otherwise, and part 1 follows from the decomposition (2), since $H_{M,\mathfrak{m}} \otimes \overline{\mathbb{Q}}_p = e_{\mathfrak{m}}(H_M \otimes \overline{\mathbb{Q}}_p)$.
+
+**Part 2.** The representation $\bar\rho = \bar\rho_{\mathfrak{m}} \otimes_{\iota_f} \overline{\mathbb{F}}_p$ is irreducible, since $\bar\rho_{\mathfrak{m}}$ is absolutely irreducible, and in particular semisimple. It is unramified outside $S$, and for $\ell \notin S$ its trace at $\operatorname{Frob}_\ell$ is $\iota_f(T_\ell \bmod \mathfrak{m}) = \bar a_\ell(f)$. The primes outside $S$ form a set of density $1$, and $p$ is odd. So $\bar\rho \cong \bar\rho_{f,\iota}$ by the characterisation of residual representations by their traces (<Ref id="0L3B" />, part 1).
+
+</Proof>
+
+## The Hecke operator at the new prime
+
+Now let $r$ be a prime with $r \nmid Mp$, and let $S$ contain $r$ and the prime factors of $Mp$. Then $r \in S$, so $T_r$ is not one of the variables of $\mathcal{H}^S$. It is a Hecke operator at level $M$, however, and we need to know how it acts on $H_{M,\mathfrak{m}}$. Let
+$$
+B_M \subseteq \operatorname{End}_{\mathcal{O}}(H_{M,\mathfrak{m}})
+$$
+be the image of $\mathcal{H}^S$. It is commutative, and finite over $\mathcal{O}$.
+
+<Theorem id="0UO2" name="Frobenius at the new prime" label="Lemma">
+
+Let $M \ge 1$, let $r$ be a prime with $r \nmid Mp$, let $S$ be a finite set of primes containing $r$ and the prime factors of $Mp$, and let $\mathfrak{m}$ be a non-Eisenstein maximal ideal of $\mathcal{H}^S$ with $H_{M,\mathfrak{m}} \ne 0$.
+
+1. $\bar\rho_{\mathfrak{m}}$ is unramified at $r$.
+2. $B_M$ is a complete local ring with residue field $\kappa(\mathfrak{m})$. An element of $B_M$ is a unit if and only if its image in $\kappa(\mathfrak{m})$ is not $0$.
+3. The operator $T_r$ on $H_{M,\mathfrak{m}}$ belongs to $B_M$, and its image in $\kappa(\mathfrak{m})$ is $\operatorname{tr}\bar\rho_{\mathfrak{m}}(\operatorname{Frob}_r)$.
+
+</Theorem>
+
+<Proof>
+
+The idea is that leaving out the operator $T_r$ does not make the Hecke algebra of level $M$ smaller, because the other $T_\ell$ already generate it. The set $S' = S \setminus \lbrace r\rbrace$ still contains the prime factors of $Mp$. By <Ref id="0UI2" /> we have $\mathbb{T}^S(M) = \mathbb{T}^{S'}(M)$, and this algebra, which we denote by $\mathbb{T}$, contains $T_r$. It is finite over $\mathcal{O}$, and it acts faithfully on $H_M$ (<Ref id="0UL6" />, part 2). The map $\mathcal{H}^S \to \mathbb{T}$ is surjective, again by <Ref id="0UI2" />, and its kernel is the annihilator of $H_M$. As $H_{M,\mathfrak{m}} \ne 0$, the ideal $\mathfrak{m}$ contains this annihilator (<Ref id="0UI4" />, part 1). So $\mathfrak{m}$ is the inverse image of a maximal ideal $\mathfrak{n}$ of $\mathbb{T}$ with residue field $\kappa(\mathfrak{m})$, and $H_{M,\mathfrak{m}}$ is the localisation of $H_M$ at $\mathfrak{n}$. The ring $\mathbb{T}$ is the product of its localisations at its maximal ideals (<Ref id="02EU" />). The factor $\mathbb{T}_{\mathfrak{n}}$ acts faithfully on the corresponding summand $H_{M,\mathfrak{m}}$ of $H_M$, and $\mathcal{H}^S \to \mathbb{T}_{\mathfrak{n}}$ is surjective. Hence $B_M = \mathbb{T}_{\mathfrak{n}}$. This is a complete local ring with residue field $\kappa(\mathfrak{m})$, which proves part 2, and it contains the image of $T_r$.
+
+By <Ref id="0UI6" />, applied to $\mathbb{T} = \mathbb{T}^{S'}(M)$ and $\mathfrak{n}$, there is a semisimple representation of $G_{\mathbb{Q}}$ over $\kappa(\mathfrak{m})$ that is unramified outside $S'$ and has the trace $T_\ell \bmod \mathfrak{n}$ at $\operatorname{Frob}_\ell$ for all $\ell \notin S'$. By part 2 of the same result it is isomorphic to $\bar\rho_{\mathfrak{m}}$. So $\bar\rho_{\mathfrak{m}}$ is unramified at $r \notin S'$, and its trace at $\operatorname{Frob}_r$ is $T_r \bmod \mathfrak{n}$. This proves parts 1 and 3.
+
+</Proof>
+
+## Two copies of level N
+
+We now compare levels $N$ and $Nr$. Let
+$$
+\Psi \colon H_N^2 \to H_{Nr}, \qquad \Psi(x, z) = \delta_1^*x + \delta_r^*z .
+$$
+It is $\mathcal{H}^S$-linear, so it maps $H_{N,\mathfrak{m}}^2$ into $H_{Nr,\mathfrak{m}}$.
+
+<Theorem id="0UO3" name="Two copies of level N" long="The localised cohomology at level Nr is two copies of level N">
+
+Let $p$ be an odd prime, $N \ge 1$, and $r$ a prime with $r \nmid Np$. Let $S$ be a finite set of primes containing the prime factors of $Npr$, and $\mathfrak{m}$ a non-Eisenstein maximal ideal of $\mathcal{H}^S$. Suppose that $\bar\rho_{\mathfrak{m}}$ is unramified at $r$ and that $t = \operatorname{tr}\bar\rho_{\mathfrak{m}}(\operatorname{Frob}_r)$ satisfies
+$$
+t^2 \ne (r + 1)^2 \quad\text{in } \kappa(\mathfrak{m}) .
+$$
+Then:
+
+1. $T_r^2 - (r + 1)^2$ is an automorphism of $H_{N,\mathfrak{m}}$.
+2. $\Psi \colon H_{N,\mathfrak{m}}^2 \to H_{Nr,\mathfrak{m}}$ is an isomorphism of $\mathcal{H}^S$-modules, and it commutes with $\varepsilon$.
+3. $U_r\Psi(x, z) = \Psi(T_rx + rz, -x)$ for $x, z \in H_{N,\mathfrak{m}}$. In particular $U_r$ is an automorphism of $H_{Nr,\mathfrak{m}}$, and the operator $\tau = \Psi(T_r \times T_r)\Psi^{-1}$ on $H_{Nr,\mathfrak{m}}$ equals $U_r + rU_r^{-1}$.
+
+</Theorem>
+
+The idea is that a left inverse of $\Psi$, built from the transfer and $U_r$, composes with $\Psi$ to a $2 \times 2$ matrix whose determinant is $r\bigl((r + 1)^2 - T_r^2\bigr)$. The hypothesis on $t$ makes this determinant invertible, so $\Psi$ is split injective. It is then surjective if the two sides have the same rank. We compare the ranks by counting newforms, and here the hypothesis on $t$ is used a second time, to exclude newforms whose level is divisible by $r$.
+
+<Proof>
+
+**Part 1.** If $H_{N,\mathfrak{m}} = 0$, there is nothing to prove. Otherwise $T_r^2 - (r + 1)^2 \in B_N$ has image $t^2 - (r + 1)^2 \ne 0$ in $\kappa(\mathfrak{m})$, so it is a unit of $B_N$ by the last lemma.
+
+**Step 1: $\Psi$ is split injective.** Let $\Lambda \colon H_{Nr} \to H_N^2$ be $\Lambda(y) = (\delta_{1*}y, \delta_{1*}U_ry)$. By the identities (1), for $x, z \in H_N$,
+$$
+U_r\Psi(x, z) = \delta_1^*T_rx - \delta_r^*x + r\,\delta_1^*z = \Psi(T_rx + rz, -x),
+$$
+which is also the formula in part 3. Applying $\delta_{1*}$ to $\Psi(x, z)$ and to $U_r\Psi(x, z)$ and using the identities (1) again gives
+$$
+\begin{aligned}
+\Lambda\Psi(x, z) &= \bigl((r + 1)x + T_rz,\ (r + 1)(T_rx + rz) - T_rx\bigr) \\
+&= \bigl((r + 1)x + T_rz,\ rT_rx + r(r + 1)z\bigr) .
+\end{aligned}
+$$
+So $\Lambda\Psi$ is given by the matrix
+$$
+\Theta = \begin{pmatrix} r + 1 & T_r \\ rT_r & r(r + 1) \end{pmatrix}, \qquad \det\Theta = r\bigl((r + 1)^2 - T_r^2\bigr),
+$$
+with entries in the commutative ring $\mathcal{O}[T_r] \subseteq \operatorname{End}(H_N)$. Let $e$ and $e'$ be the idempotents of the localisations at $\mathfrak{m}$ on $H_N$ and $H_{Nr}$. We let $e$ act on both components of $H_N^2$. Then $\Psi e = e'\Psi$, and $\Theta$ commutes with $e$. Let $\Lambda' \colon H_{Nr,\mathfrak{m}} \to H_{N,\mathfrak{m}}^2$ be the restriction of $e\Lambda$. For $w \in H_{N,\mathfrak{m}}^2$ we get $\Lambda'\Psi w = e\Theta w = \Theta w$. The prime $r$ is a unit in $\mathcal{O}$ because $r \ne p$, so by part 1 the determinant of $\Theta$ is an automorphism of $H_{N,\mathfrak{m}}$, and $\Theta$ is invertible on $H_{N,\mathfrak{m}}^2$ with inverse $(\det\Theta)^{-1}$ times the adjugate matrix. Hence $\Theta^{-1}\Lambda'$ is a left inverse of $\Psi$ on $H_{N,\mathfrak{m}}^2$. So $\Psi$ is injective there, and
+$$
+H_{Nr,\mathfrak{m}} = \Psi(H_{N,\mathfrak{m}}^2) \oplus \ker(\Theta^{-1}\Lambda') .
+$$
+The second summand is a direct summand of a free module of finite rank, hence free. It is zero as soon as its rank is zero, that is, as soon as $\operatorname{rank}H_{Nr,\mathfrak{m}} \le 2\operatorname{rank}H_{N,\mathfrak{m}}$.
+
+**Step 2: counting eigenforms.** By the lemma on eigenforms at a maximal ideal, the rank of $H_{M,\mathfrak{m}}$ is $\sum_{f \in \mathcal{F}_M(\mathfrak{m})}2\sigma_0(M/M_f)$ for $M = N$ and $M = Nr$. We claim that $\mathcal{F}_{Nr}(\mathfrak{m}) = \mathcal{F}_N(\mathfrak{m})$. The inclusion $\supseteq$ is clear. Let $f \in \mathcal{F}_{Nr}(\mathfrak{m})$ and suppose that $r$ divides its level $M_f$. As $r \nmid N$, we have $r \parallel M_f$. By the lemma on eigenforms, $\bar\rho_{f,\iota} \cong \bar\rho_{\mathfrak{m}} \otimes_{\iota_f} \overline{\mathbb{F}}_p$, which is unramified at $r$ by hypothesis. A newform with $r \parallel M_f$ has $a_r(f) \in \lbrace 1, -1\rbrace$, and when its residual representation is unramified at $r$, the trace of Frobenius at $r$ is $\bar a_r(f)(r + 1)$ (<Ref id="0LF4" />, part 4, with $\ell = p \ne r$). So $\iota_f(t) = \pm(r + 1)$ and $\iota_f(t^2) = (r + 1)^2$. As $\iota_f$ is injective, this contradicts $t^2 \ne (r + 1)^2$. Hence every $f \in \mathcal{F}_{Nr}(\mathfrak{m})$ has level dividing $N$, and lies in $\mathcal{F}_N(\mathfrak{m})$.
+
+For such $f$, the integer $N/M_f$ is prime to $r$, so $\sigma_0(Nr/M_f) = 2\sigma_0(N/M_f)$. Hence $\operatorname{rank}H_{Nr,\mathfrak{m}} = 2\operatorname{rank}H_{N,\mathfrak{m}}$, and by Step 1, $\Psi$ is an isomorphism. It is $\mathcal{H}^S$-linear and commutes with $\varepsilon$ because $\delta_1^*$ and $\delta_r^*$ do. This proves part 2.
+
+**Step 3: $U_r$.** The formula in part 3 was shown in Step 1. It says that $\Psi^{-1}U_r\Psi$ is given by the matrix
+$$
+\Upsilon = \begin{pmatrix} T_r & r \\ -1 & 0 \end{pmatrix} .
+$$
+Its determinant $r$ is a unit, so $U_r$ is invertible, and $\Upsilon + r\Upsilon^{-1} = \begin{pmatrix} T_r & r \\ -1 & 0 \end{pmatrix} + \begin{pmatrix} 0 & -r \\ 1 & T_r \end{pmatrix} = T_r \cdot 1$. Transporting this identity by $\Psi$ gives $U_r + rU_r^{-1} = \Psi(T_r \times T_r)\Psi^{-1} = \tau$, the last claim.
+
+</Proof>
+
+The hypothesis $t^2 \ne (r + 1)^2$ was used twice: to invert $T_r^2 - (r + 1)^2$, and to exclude newforms of level divisible by $r$. If $H_{N,\mathfrak{m}} \ne 0$, the assumption that $\bar\rho_{\mathfrak{m}}$ is unramified at $r$ is automatic, by the lemma on Frobenius at the new prime. It matters when $H_{N,\mathfrak{m}} = 0$: then the theorem says that $H_{Nr,\mathfrak{m}} = 0$ as well, so that no form of level $Nr$ produces $\bar\rho_{\mathfrak{m}}$ either.
+
+At level $Nr$ there is no operator $T_r$, since $r$ divides the level. The operator $\tau$ of part 3 takes its place on the localised cohomology. (It has nothing to do with the variable $\tau$ in $f(\tau)$.) Since $\Psi$ is an isomorphism of $\mathcal{H}^S$-modules, $\mathcal{H}^S$ acts on $H_{Nr,\mathfrak{m}}$ through its quotient $B_N$, by $b \cdot \Psi(x, z) = \Psi(bx, bz)$, and the element $T_r$ of $B_N$ acts as $\tau$. The action of $B_N$ commutes with $U_r$ and with $\varepsilon$, because that of $\mathcal{H}^S$ does.
+
+## The two eigenvalues of U_r
+
+On the span of $f(\tau)$ and $f(r\tau)$ the operator $U_r$ has the eigenvalues $\alpha, \beta$, the roots of $X^2 - a_r(f)X + r$. The analogue for the whole localised module needs these roots modulo $\mathfrak{m}$ to be distinct.
+
+<Theorem id="0UO4" name="The U_r-eigenspaces" long="Splitting the level Nr module by the eigenvalues of U_r">
+
+Keep the hypotheses of the last theorem, and suppose in addition that $H_{N,\mathfrak{m}} \ne 0$ and that $X^2 - tX + r$ has two distinct roots $\bar a, \bar b \in \kappa(\mathfrak{m})$.
+
+1. There are unique $\alpha, \beta \in B_N$ with images $\bar a, \bar b$ in $\kappa(\mathfrak{m})$ and $X^2 - T_rX + r = (X - \alpha)(X - \beta)$. The element $\alpha - \beta$ is a unit of $B_N$.
+2. Let $\tilde a \in \mathcal{H}^S$ have image $\bar a$ in $\kappa(\mathfrak{m})$, and define
+   $$
+   H_{Nr,\mathfrak{m}}^{\alpha} = \lbrace y \in H_{Nr,\mathfrak{m}} : (U_r - \tilde a)^ny \to 0 \rbrace ,
+   $$
+   and $H_{Nr,\mathfrak{m}}^{\beta}$ in the same way with a lift $\tilde b$ of $\bar b$. Then $H_{Nr,\mathfrak{m}} = H_{Nr,\mathfrak{m}}^{\alpha} \oplus H_{Nr,\mathfrak{m}}^{\beta}$, and on $H_{Nr,\mathfrak{m}}^{\alpha}$ the operator $U_r$ acts as $\alpha$ (through $\Psi$). Both summands are stable under $\mathcal{H}^S$, $U_r$ and $\varepsilon$, and do not depend on the choice of the lifts.
+3. The map
+   $$
+   i_\alpha \colon H_{N,\mathfrak{m}} \to H_{Nr,\mathfrak{m}}^{\alpha}, \qquad i_\alpha(x) = \delta_1^*(\alpha x) - \delta_r^*x ,
+   $$
+   is an isomorphism of $\mathcal{H}^S$-modules that commutes with $\varepsilon$, and $U_ri_\alpha = i_\alpha\alpha$. The same holds with $\alpha$ and $\beta$ exchanged.
+
+</Theorem>
+
+<Proof>
+
+**Part 1.** By the lemma on Frobenius at the new prime, $B_N$ is a complete local ring with residue field $\kappa(\mathfrak{m})$, and $T_r \in B_N$ has the image $t$. So the reduction of $X^2 - T_rX + r$ is $X^2 - tX + r = (X - \bar a)(X - \bar b)$. Its derivative at $\bar a$ is $2\bar a - t = \bar a - \bar b \ne 0$. So there is exactly one root $\alpha \in B_N$ lifting $\bar a$ (<Ref id="02EY" />). Put $\beta = T_r - \alpha$. Then $\alpha\beta = \alpha T_r - \alpha^2 = r$, so $X^2 - T_rX + r = (X - \alpha)(X - \beta)$, and $\beta$ lifts $t - \bar a = \bar b$. Any $\beta'$ with the stated properties is a root lifting $\bar b$, and $\bar b$ is a simple root as well, so $\beta' = \beta$. The image of $\alpha - \beta$ in $\kappa(\mathfrak{m})$ is $\bar a - \bar b \ne 0$, so $\alpha - \beta$ is a unit.
+
+**Part 2.** Let $B_N$ act on $H_{Nr,\mathfrak{m}}$ as explained after the last theorem. By Cayley-Hamilton for $\Upsilon$, we have $U_r^2 - \tau U_r + r = 0$, that is, $(U_r - \alpha)(U_r - \beta) = 0$. Put
+$$
+e_\alpha = (U_r - \beta)(\alpha - \beta)^{-1}, \qquad e_\beta = (\alpha - U_r)(\alpha - \beta)^{-1} .
+$$
+Then $e_\alpha + e_\beta = 1$ and $e_\alpha e_\beta = -(U_r - \alpha)(U_r - \beta)(\alpha - \beta)^{-2} = 0$, so these are complementary idempotents. As $(U_r - \alpha)e_\alpha = 0$, the operator $U_r$ acts as $\alpha$ on $e_\alpha H_{Nr,\mathfrak{m}}$, and similarly as $\beta$ on $e_\beta H_{Nr,\mathfrak{m}}$.
+
+It remains to identify these two summands with the ones in the theorem. On the first summand $U_r - \tilde a$ acts as $\alpha - \tilde a$, which lies in the maximal ideal of $B_N$ and is therefore topologically nilpotent, as in the proof of the lemma on topologically nilpotent parts. On the second it acts as $\beta - \tilde a$, which is a unit of $B_N$ since its image is $\bar b - \bar a \ne 0$. So $e_\alpha H_{Nr,\mathfrak{m}} \subseteq H_{Nr,\mathfrak{m}}^{\alpha}$. Conversely, let $y \in H_{Nr,\mathfrak{m}}^{\alpha}$. Then $(U_r - \tilde a)^ne_\beta y = e_\beta(U_r - \tilde a)^ny$ tends to $0$, and since $U_r - \tilde a$ is invertible on $e_\beta H_{Nr,\mathfrak{m}}$, it follows that $e_\beta y = 0$, by the argument at the end of the proof of that lemma. Hence $e_\alpha H_{Nr,\mathfrak{m}} = H_{Nr,\mathfrak{m}}^{\alpha}$, and likewise for $\beta$. The definition of $H_{Nr,\mathfrak{m}}^{\alpha}$ involves only $U_r$ and $\tilde a$, and the result does not depend on $\tilde a$, since it equals $e_\alpha H_{Nr,\mathfrak{m}}$. Everything that commutes with $U_r$ and $\mathcal{H}^S$, in particular $\varepsilon$, preserves the two summands by the same lemma, applied to the commutative algebra $A$ generated by $B_N$ and $U_r$ and to $u = U_r - \tilde a$.
+
+**Part 3.** Under $\Psi$, the kernel of $U_r - \alpha$ corresponds to the kernel of $\Upsilon - \alpha$. For $(x, z) \in H_{N,\mathfrak{m}}^2$,
+$$
+(\Upsilon - \alpha)(x, z) = \bigl((T_r - \alpha)x + rz,\ -x - \alpha z\bigr) = \bigl(\beta x + rz,\ -(x + \alpha z)\bigr) .
+$$
+If this vanishes, then $x = -\alpha z$, and conversely every pair $(-\alpha z, z)$ is in the kernel, because $\beta(-\alpha z) + rz = (r - \alpha\beta)z = 0$. Writing $z = -x'$ we find that the kernel of $U_r - \alpha$, which is $H_{Nr,\mathfrak{m}}^{\alpha}$, is the image of $x' \mapsto \Psi(\alpha x', -x') = i_\alpha(x')$. This map is injective because $\Psi$ is. Moreover $U_ri_\alpha(x) = \alpha \cdot \Psi(\alpha x, -x) = \Psi(\alpha^2 x, -\alpha x) = i_\alpha(\alpha x)$. The maps $\delta_1^*$, $\delta_r^*$ and the element $\alpha \in B_N$ commute with $\mathcal{H}^S$ and with $\varepsilon$. So $i_\alpha$ commutes with them too.
+
+</Proof>
+
+The formula for $i_\alpha$ corresponds to a familiar one for modular forms. In the normalisation used here $\delta_r^*$ sends a form $f(\tau)$ to $rf(r\tau)$. So $\alpha\,\delta_1^*f - \delta_r^*f$ is the form $\alpha f(\tau) - rf(r\tau)$. As $r = \alpha\beta$, this is $\alpha\bigl(f(\tau) - \beta f(r\tau)\bigr)$, a multiple of the oldform on which $U_r$ has the eigenvalue $\alpha$.
+
+If $X^2 - tX + r$ has a double root $\bar a$, there is nothing to separate. In this case $t = 2\bar a$ and $r = \bar a^2$ in $\kappa(\mathfrak{m})$, so the relation $U_r^2 - \tau U_r + r = 0$ shows that $(U_r - \tilde a)^2$ maps $H_{Nr,\mathfrak{m}}$ into $\mathfrak{m}H_{Nr,\mathfrak{m}}$. Hence $U_r - \tilde a$ is topologically nilpotent on the whole module.
+
+The eigenspaces for several primes are obtained one prime at a time. Let $r_1, \dots, r_k$ be distinct primes not dividing $Np$, put $R = r_1 \cdots r_k$, and let $S$ contain the prime factors of $NpR$. For $0 \le i \le k$ let $N_i = Nr_1 \cdots r_i$. By the lemma on Frobenius at the new prime, every $T_{r_i}$ acts on $H_{N,\mathfrak{m}}$ as an element of the complete local ring $B_N$, with image $\operatorname{tr}\bar\rho_{\mathfrak{m}}(\operatorname{Frob}_{r_i})$ in $\kappa(\mathfrak{m})$.
+
+<Theorem id="0UO5" name="Several new primes" long="The U_r-eigenspaces for several new primes" label="Corollary">
+
+Let $p$, $N$, $S$, $\mathfrak{m}$ and $r_1, \dots, r_k$ be as above, with $H_{N,\mathfrak{m}} \ne 0$. Suppose that for each $i$ the trace $t_i = \operatorname{tr}\bar\rho_{\mathfrak{m}}(\operatorname{Frob}_{r_i})$ satisfies $t_i^2 \ne (r_i + 1)^2$, and that $X^2 - t_iX + r_i$ has distinct roots $\bar a_i, \bar b_i \in \kappa(\mathfrak{m})$. Let $\alpha_i \in B_N$ be the root of $X^2 - T_{r_i}X + r_i$ lifting $\bar a_i$, let $\tilde a_i \in \mathcal{H}^S$ lift $\bar a_i$, and put
+$$
+H_{NR,\mathfrak{m}}^{\alpha} = \lbrace y \in H_{NR,\mathfrak{m}} : (U_{r_i} - \tilde a_i)^ny \to 0 \text{ for } i = 1, \dots, k \rbrace .
+$$
+For each $i$, let $i_{\alpha_i'} \colon H_{N_{i-1},\mathfrak{m}} \to H_{N_i,\mathfrak{m}}$ be the map of the last theorem for the prime $r_i$ at level $N_{i-1}$, formed with the root $\alpha_i' \in B_{N_{i-1}}$ of $X^2 - T_{r_i}X + r_i$ that lifts $\bar a_i$. Then the composite $j = i_{\alpha_k'} \circ \dots \circ i_{\alpha_1'}$ is an isomorphism of $\mathcal{H}^S$-modules $H_{N,\mathfrak{m}} \to H_{NR,\mathfrak{m}}^{\alpha}$. It commutes with $\varepsilon$ and satisfies $U_{r_i}j = j\alpha_i$ for every $i$. In particular $H_{NR,\mathfrak{m}}^{\alpha}$ is a direct summand of $H_{NR}$ that is free over $\mathcal{O}$ of the same rank as $H_{N,\mathfrak{m}}$.
+
+</Theorem>
+
+<Proof>
+
+We use induction on $k$. The case $k = 1$ is the last theorem. For the induction step we apply that theorem to $r_k$ at level $N_{k-1}$. We have to check that the root $\alpha_k'$ used there agrees with $\alpha_k$, and that $i_{\alpha_k'}$ respects the conditions at the earlier primes.
+
+Let $k \ge 2$, write $N' = N_{k-1}$, and let $j' \colon H_{N,\mathfrak{m}} \to H_{N',\mathfrak{m}}^{\alpha'}$ be the isomorphism for $r_1, \dots, r_{k-1}$, with $U_{r_i}j' = j'\alpha_i$ for $i \lt k$.
+
+The hypotheses of the last two theorems hold at level $N'$ for the prime $r_k$, since they concern only $\bar\rho_{\mathfrak{m}}$, and $H_{N',\mathfrak{m}} \ne 0$ because it contains $j'(H_{N,\mathfrak{m}})$. Let $\beta_k' = T_{r_k} - \alpha_k' \in B_{N'}$ be the second root at level $N'$. For $i \lt k$ the operator $T_{r_k}$ commutes with $\delta_1^*$ and $\delta_{r_i}^*$, and at level $N_{i-1}$ also with $\alpha_i' \in B_{N_{i-1}}$. So $T_{r_k}j' = j'T_{r_k}$. The image of $j'$ is stable under $\mathcal{H}^S$, and hence under $B_{N'}$. Restricting to it and transporting by $j'$ gives a homomorphism of $\mathcal{H}^S$-algebras $B_{N'} \to B_N$ that maps $T_{r_k}$ to $T_{r_k}$. It maps $\alpha_k'$ to a root of $X^2 - T_{r_k}X + r_k$ in $B_N$ that lifts $\bar a_k$, and by part 1 of the last theorem the only such root is $\alpha_k$. So $\alpha_k'j' = j'\alpha_k$.
+
+Now $H_{NR,\mathfrak{m}} = i_{\alpha_k'}(H_{N',\mathfrak{m}}) \oplus i_{\beta_k'}(H_{N',\mathfrak{m}})$, and $U_{r_k} - \tilde a_k$ is topologically nilpotent on the first summand and invertible on the second. For $i \lt k$ the operator $U_{r_i}$ commutes with $\delta_1^*$ and $\delta_{r_k}^*$, because $r_i$ divides $N'$, and with $\alpha_k'$ and $\beta_k'$, because it commutes with $\mathcal{H}^S$. So $i_{\alpha_k'}$ and $i_{\beta_k'}$ commute with $U_{r_i}$. They are injective with images that are direct summands, so a sequence $i_{\alpha_k'}(x_n) + i_{\beta_k'}(x_n')$ tends to $0$ if and only if both $x_n$ and $x_n'$ do. It follows that $y = i_{\alpha_k'}(x) + i_{\beta_k'}(x')$ lies in $H_{NR,\mathfrak{m}}^{\alpha}$ exactly when $x' = 0$, by the condition at $r_k$, and $x \in H_{N',\mathfrak{m}}^{\alpha'}$. Hence $j = i_{\alpha_k'} \circ j'$ is an isomorphism onto $H_{NR,\mathfrak{m}}^{\alpha}$. It satisfies $U_{r_k}j = i_{\alpha_k'}\alpha_k'j' = i_{\alpha_k'}j'\alpha_k = j\alpha_k$, and $U_{r_i}j = j\alpha_i$ for $i \lt k$ by induction. Finally, $H_{NR,\mathfrak{m}}^{\alpha}$ is a direct summand of $H_{NR,\mathfrak{m}}$ by the lemma on topologically nilpotent parts, and $H_{NR,\mathfrak{m}}$ is one of $H_{NR}$.
+
+</Proof>
+
+## Taylor-Wiles primes
+
+A Taylor-Wiles prime is a prime $q \equiv 1 \pmod p$ with $q \nmid Np$ such that $\bar\rho_{\mathfrak{m}}$ is unramified at $q$ and $\bar\rho_{\mathfrak{m}}(\operatorname{Frob}_q)$ has two distinct eigenvalues in $\kappa(\mathfrak{m})$. The hypotheses of this page hold at such primes without further conditions.
+
+For example, let $f$ be the newform of level $11$ and $p = 3$. The prime $q = 19$ is $\equiv 1 \pmod 3$, and $a_{19}(f) = 0$, so the characteristic polynomial of $\operatorname{Frob}_{19}$ is $X^2 + 19 \equiv X^2 + 1$ modulo $3$. It has two distinct roots $\pm\sqrt{-1}$ in $\mathbb{F}_9$. So $19$ is a Taylor-Wiles prime once $\mathcal{O}$ is chosen with residue field $\mathbb{F}_9$. Here $t^2 = 0$, while $(q + 1)^2 = 400 \equiv 1$.
+
+<Theorem id="0UO7" name="Taylor-Wiles primes add nothing" label="Corollary">
+
+Let $q$ be a prime with $q \equiv 1 \pmod p$ and $q \nmid Np$, let $S$ contain the prime factors of $Npq$, and let $\mathfrak{m}$ be a non-Eisenstein maximal ideal of $\mathcal{H}^S$ such that $\bar\rho_{\mathfrak{m}}$ is unramified at $q$ and $\bar\rho_{\mathfrak{m}}(\operatorname{Frob}_q)$ has distinct eigenvalues $\bar a, \bar b \in \kappa(\mathfrak{m})$. Then $t = \operatorname{tr}\bar\rho_{\mathfrak{m}}(\operatorname{Frob}_q)$ satisfies $t^2 \ne (q + 1)^2$, and $X^2 - tX + q$ has the distinct roots $\bar a, \bar b$. So the theorem on two copies of level $N$ applies to $r = q$. If $H_{N,\mathfrak{m}} \ne 0$, then the theorem on $U_r$-eigenspaces applies to $r = q$ as well, and the corollary on several new primes applies to any finite set of such primes contained in $S$.
+
+</Theorem>
+
+<Proof>
+
+The characteristic polynomial of $\bar\rho_{\mathfrak{m}}(\operatorname{Frob}_q)$ is $X^2 - tX + q$, because $\det\bar\rho_{\mathfrak{m}} = \bar\chi_p$ takes the value $q$ at $\operatorname{Frob}_q$. Its roots are $\bar a$ and $\bar b$. In $\kappa(\mathfrak{m})$ we have $q = 1$, so
+$$
+t^2 - (q + 1)^2 = (\bar a + \bar b)^2 - 4\bar a\bar b = (\bar a - \bar b)^2 \ne 0 .
+$$
+
+</Proof>
+
+## An auxiliary prime for p = 3
+
+Let $p = 3$. The group $\Gamma_0(M)$ has elements of order $3$ if and only if it has elliptic points of period $3$. This is the case unless $9 \mid M$ or some prime $\ell \equiv 2 \pmod 3$ divides $M$ (<Ref id="04ZX" />, part 2). So if the level $N$ is divisible only by primes $\equiv 1 \pmod 3$ and perhaps by $3$ once, we multiply the level by a prime $r \equiv 2 \pmod 3$, and then $\Gamma_0(Nr)$ has no elements of order $3$. By the theorem on two copies of level $N$, no new forms appear at $\mathfrak{m}$ if $t^2 \ne (r + 1)^2$. Since $r + 1 \equiv 0 \pmod 3$, this condition means $t \ne 0$. Whether such an $r$ exists depends on the image of $\bar\rho$ over $\mathbb{Q}(\sqrt{-3}) = \mathbb{Q}(\zeta_3)$.
+
+<Theorem id="0UO9" name="An auxiliary prime for p = 3" long="Existence of an auxiliary prime congruent to 2 mod 3 for p = 3">
+
+Let $\mathbb{F}$ be a finite field of characteristic $3$ and $\bar\rho \colon G_{\mathbb{Q}} \to \operatorname{GL}_2(\mathbb{F})$ a continuous representation with $\det\bar\rho = \bar\chi_3$, unramified outside a finite set $S$ of primes, whose restriction to $G_{\mathbb{Q}(\sqrt{-3})}$ is absolutely irreducible. There are infinitely many primes $r \notin S$ with $r \equiv 2 \pmod 3$ and $\operatorname{tr}\bar\rho(\operatorname{Frob}_r) \ne 0$. For each of them $\bigl(\operatorname{tr}\bar\rho(\operatorname{Frob}_r)\bigr)^2 \ne (r + 1)^2$ in $\mathbb{F}$.
+
+</Theorem>
+
+<Proof>
+
+We look for an element of the image of $\bar\rho$ that has determinant $-1$ and nonzero trace, and then apply Chebotarev's theorem. Let $G = \bar\rho(G_{\mathbb{Q}})$ and $H = \bar\rho(G_{\mathbb{Q}(\sqrt{-3})})$, and let $L$ be the fixed field of $\ker\bar\rho$. It is a finite Galois extension of $\mathbb{Q}$ with group $G$, unramified outside $S$. As $\det\bar\rho = \bar\chi_3$ is the character of $\mathbb{Q}(\zeta_3) = \mathbb{Q}(\sqrt{-3})$, the subgroup $H$ consists of the elements of $G$ of determinant $1$. For a prime $r \notin S \cup \lbrace 3\rbrace$ we have $\det\bar\rho(\operatorname{Frob}_r) = r \bmod 3$. So $r \equiv 2 \pmod 3$ if and only if $\bar\rho(\operatorname{Frob}_r)$ lies in $G \setminus H$.
+
+Let $c$ be a complex conjugation and $C = \bar\rho(c)$. Then $C^2 = 1$ and $\det C = \bar\chi_3(c) = -1$, so $G \setminus H = CH$. The map $X \mapsto \operatorname{tr}(CX)$ on the matrix algebra $M_2(\mathbb{F})$ is $\mathbb{F}$-linear. Since $H$ acts absolutely irreducibly, the set $H$ spans $M_2(\mathbb{F})$ over $\mathbb{F}$ (<Ref id="01YR" />). If $\operatorname{tr}(Ch)$ were $0$ for all $h \in H$, then $\operatorname{tr}(CX)$ would be $0$ for all $X \in M_2(\mathbb{F})$, but $\operatorname{tr}(C \cdot C) = \operatorname{tr}(1) = 2 \ne 0$. So some $g = Ch \in G \setminus H$ has nonzero trace. By Chebotarev's theorem (<Ref id="03XF" />) there are infinitely many primes $r \notin S \cup \lbrace 3\rbrace$ for which $\bar\rho(\operatorname{Frob}_r)$ is conjugate to $g$. They satisfy $r \equiv 2 \pmod 3$ and $\operatorname{tr}\bar\rho(\operatorname{Frob}_r) \ne 0$, while $(r + 1)^2 = 0$ in $\mathbb{F}$.
+
+</Proof>
+
+The hypothesis holds in the case of Fermat's Last Theorem: for a semistable elliptic curve $E$ with $\bar\rho_{E,3}$ irreducible, the restriction of $\bar\rho_{E,3}$ to $G_{\mathbb{Q}(\sqrt{-3})}$ is absolutely irreducible (<Ref id="0NG5" />). It cannot be omitted. If $\bar\rho$ is induced from a character of $G_{\mathbb{Q}(\sqrt{-3})}$, then, after an extension of $\mathbb{F}$, every element of $G \setminus H$ exchanges two lines, so it has trace $0$, and there is no prime $r$ as in the theorem. The method of Taylor and Wiles needs the same hypothesis for another reason, the choice of the Taylor-Wiles primes (<Ref id="003V" />).
+
+Now let $\mathfrak{m}$ be a non-Eisenstein maximal ideal of $\mathcal{H}^S$ with $H_{N,\mathfrak{m}} \ne 0$, where $S$ contains the prime factors of $3N$. Suppose that the restriction of $\bar\rho_{\mathfrak{m}}$ to $G_{\mathbb{Q}(\sqrt{-3})}$ is absolutely irreducible, and let $r \notin S$ be a prime as in the theorem for $\bar\rho_{\mathfrak{m}}$. We replace $S$ by $S \cup \lbrace r\rbrace$ and $\mathfrak{m}$ by its intersection with $\mathcal{H}^{S \cup \lbrace r\rbrace}$, which changes neither $H_{N,\mathfrak{m}}$ nor $\bar\rho_{\mathfrak{m}}$ (<Ref id="0UIA" />). Then we obtain $H_{Nr,\mathfrak{m}} \cong H_{N,\mathfrak{m}}^2$ by the theorem on two copies of level $N$, and $\Gamma_0(Nr)$ has no elements of order $3$. We leave the module in this form. The polynomial $X^2 - tX + r$ is here $X^2 - tX - 1$, with discriminant $t^2 + 4 = t^2 + 1$. It has a double root if $t^2 = -1$, which can happen when $\kappa(\mathfrak{m})$ contains $\mathbb{F}_9$. So the operator $U_r$ cannot always be used to separate the two copies.
+
+## Examples
+
+**Level 11 and the prime 2.** Let $f$ be the newform of level $11$ and $p = 3$, with $\mathcal{O} = \mathbb{Z}_3$. The characteristic polynomial of $\operatorname{Frob}_2$ in its residual representation is $X^2 + 2X + 2$, which has no root in $\mathbb{F}_3$. So this representation is irreducible, and $f$ gives a non-Eisenstein maximal ideal $\mathfrak{m}$ with residue field $\mathbb{F}_3$. As $f$ is the only newform of level $11$, we have $H_{11,\mathfrak{m}} = H_{11} \cong \mathbb{Z}_3^2$. For $r = 2$ we get $t = a_2(f) = -2 \equiv 1$ and $(r + 1)^2 = 9 \equiv 0$, so the theorem applies: $H_{22,\mathfrak{m}} \cong H_{11,\mathfrak{m}}^2$ has rank $4$. This agrees with the fact that $S_2(\Gamma_0(22))$ is spanned by $f(\tau)$ and $f(2\tau)$ (<Ref id="002P" />), so that all of $H_{22}$, of rank $4$, is old.
+
+The polynomial $X^2 - tX + r$ is $X^2 - X - 1$ modulo $3$, with discriminant $5 \equiv -1$, which is not a square in $\mathbb{F}_3$. Its roots are distinct but lie in $\mathbb{F}_9$. Over $\mathcal{O} = \mathbb{Z}_3[\sqrt{-1}]$ the theorem on $U_r$-eigenspaces applies with $\alpha, \beta = -1 \pm \sqrt{-1}$, the roots of $X^2 + 2X + 2$. Since $11 \equiv 2 \pmod 3$, the group $\Gamma_0(11)$ has no elements of order $3$ already, and level $11$ needs no auxiliary prime.
+
+**Level 37: an auxiliary prime.** The curve $E \colon y^2 + y = x^3 - x$ has conductor $37$, and its newform $g$ has
+$$
+(a_2, a_5, a_7, a_{11}, a_{13}, a_{17}, a_{19}, a_{23}) = (-2, -2, -1, -5, -2, 0, 0, 2),
+$$
+computed by counting points modulo these primes. The characteristic polynomial $X^2 + 2X + 2$ of Frobenius at $2$ has no root in $\mathbb{F}_3$, so $\bar\rho_{E,3}$ is irreducible, and as $E$ is semistable, its image is $\operatorname{GL}_2(\mathbb{F}_3)$ (<Ref id="0NG5" />). Since $37 \equiv 1 \pmod 3$, the group $\Gamma_0(37)$ has elements of order $3$, for example
+$$
+\gamma = \begin{pmatrix} 10 & -1 \\ 111 & -11 \end{pmatrix}, \qquad \det\gamma = -110 + 111 = 1, \quad \operatorname{tr}\gamma = -1 ,
+$$
+with $111 = 3 \cdot 37$.
+
+The primes $r \equiv 2 \pmod 3$ below $25$ are $2, 5, 11, 17, 23$, with $a_r \equiv 1, 1, 1, 0, -1 \pmod 3$. So $r = 2, 5, 11, 23$ are auxiliary primes as in the last theorem, and $r = 17$ is not: there $t = 0 = r + 1$ in $\mathbb{F}_3$, and the theorem on two copies of level $N$ does not apply.
+
+Let $\mathfrak{m}$ be the maximal ideal of $g$. The space $S_2(\Gamma_0(37))$ has dimension $2$, and its other newform has $a_5 = 0 \not\equiv a_5(g)$, so it does not occur at $\mathfrak{m}$, and $H_{37,\mathfrak{m}}$ has rank $2$. Taking $r = 2$, we find that $H_{74,\mathfrak{m}}$ consists of two copies of $H_{37,\mathfrak{m}}$, and $\Gamma_0(74)$ has no elements of order $3$.
+
+**The hypothesis cannot be dropped.** Return to level $11$ and take $r = 7$. Now $t = a_7(f) = -2 \equiv 1$ and $r + 1 = 8 \equiv -1$, so $t^2 = (r + 1)^2$. The second step of the proof of the theorem on two copies of level $N$ then allows a newform of level $77$ with $a_7 = \pm1$ and $\bar a_7(r + 1) = t$, that is, $a_7 \equiv -1 \pmod 3$. Such a form exists. The curve $E' \colon y^2 + xy = x^3 + x^2 + 4x + 11$ has discriminant $-7^3 \cdot 11^2$ and $c_4 = -167$, so it is semistable of conductor $77$, and it has $a_7(E') = -1$. Its coefficients $a_\ell(E')$ agree modulo $3$ with those of $f$ for all primes $\ell \lt 50$ other than $7$. By the modularity of semistable curves, the theorem this book proves, $E'$ corresponds to a newform of level $77$, and the congruence holds for all $\ell \ne 7$ (a finite computation using Sturm's bound checks this). In $H_{77,\mathfrak{m}}$ the form $f$ contributes rank $4$ and the new form contributes rank $2$. So the rank is at least $6$, which is larger than $2\operatorname{rank}H_{11,\mathfrak{m}} = 4$. This is an instance of Ribet's level raising, at the prime $r = 7$.
+
+## Exercises
+
+<Exercise id="0UOB" difficulty="1">
+
+Let $g$ be the newform of level $37$ from the examples, $p = 3$ and $\mathfrak{m}$ its maximal ideal. Using $a_{29}(g) = 6$ and $a_{31}(g) = -4$ together with the coefficients listed there, determine for which primes $r \le 31$, $r \ne 3, 37$, the theorem on two copies of level $N$ applies at level $37r$, and which of these primes are auxiliary primes for $p = 3$.
+
+<Solution>
+
+We need $t^2 \ne (r + 1)^2$ in $\mathbb{F}_3$, with $t = a_r(g) \bmod 3$. For $r \equiv 2 \pmod 3$ the right side is $0$, and the condition is $t \ne 0$. For $r \equiv 1 \pmod 3$ the right side is $4 = 1$, and the condition is $t = 0$. The values are:
+
+- $r = 2$: $t = 1$, applies; $r = 5$: $t = 1$, applies; $r = 11$: $t = -5 \equiv 1$, applies; $r = 23$: $t = 2 \equiv -1$, applies.
+- $r = 17$: $t = 0$, fails; $r = 29$: $t = 6 \equiv 0$, fails.
+- $r = 7$: $t = -1$, $t^2 = 1$, fails; $r = 13$: $t = -2 \equiv 1$, fails; $r = 31$: $t = -4 \equiv -1$, fails.
+- $r = 19$: $t = 0 \ne \pm1$, applies.
+
+The auxiliary primes are those with $r \equiv 2 \pmod 3$ among them, that is, $2, 5, 11, 23$. The prime $19$ satisfies the hypothesis of the theorem, but $\Gamma_0(37 \cdot 19)$ still has elements of order $3$, since $19 \equiv 1 \pmod 3$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0UOC" difficulty="1">
+
+Check that the matrix $\gamma$ of the examples has order $3$, and show directly, without the formula for elliptic points, that $\Gamma_0(74)$ has no element of order $3$.
+
+<Solution>
+
+The characteristic polynomial of $\gamma$ is $X^2 + X + 1$, since $\operatorname{tr}\gamma = -1$ and $\det\gamma = 1$. By Cayley-Hamilton $\gamma^2 + \gamma + 1 = 0$, and multiplying by $\gamma - 1$ gives $\gamma^3 = 1$. As $\gamma \ne 1$, it has order $3$. Its lower left entry $111 = 3 \cdot 37$ is divisible by $37$, so $\gamma \in \Gamma_0(37)$.
+
+Suppose $\delta = \begin{pmatrix} a & b \\ c & d \end{pmatrix} \in \Gamma_0(74)$ has order $3$. Its trace is $0$ or $\pm1$ (<Ref id="04ZU" />). If the trace is $0$, then $\delta^2 = -1$ by Cayley-Hamilton, and if it is $1$, then $\delta^2 - \delta + 1 = 0$ and $\delta^3 = -1$. So $\operatorname{tr}\delta = -1$ and $d = -1 - a$, and $ad - bc = 1$ with $c$ even gives $ad \equiv 1 \pmod 2$. But $ad = -a(a + 1)$ is even, since $a(a + 1)$ is a product of consecutive integers. This is a contradiction.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0UOD" difficulty="2">
+
+In the example at level $37$ with $r = 2$, take $\mathcal{O} = \mathbb{Z}_3[i]$ with $i^2 = -1$, so that $H_{37,\mathfrak{m}}$ is free of rank $2$ and $T_2$ acts on it as $a_2(g) = -2$.
+
+1. Find $\alpha$, $\beta$ and the residues $\bar a$, $\bar b \in \mathbb{F}_9$, and check $\bar a \ne \bar b$.
+2. Show that $i_\alpha(x) = \alpha\,\delta_1^*x - \delta_2^*x$ satisfies $U_2i_\alpha(x) = \alpha\,i_\alpha(x)$, using only the identities (1) at the start of the page.
+3. Explain why the theorem on $U_r$-eigenspaces cannot be applied with $\mathcal{O} = \mathbb{Z}_3$.
+
+<Solution>
+
+1. Here $B_{37}$ is $\mathcal{O}$ itself, acting by scalars, since $\mathcal{H}^S$ acts on $H_{37,\mathfrak{m}}$ through the eigenvalues of $g$ and $T_2 = -2$. So $\alpha$ and $\beta$ are the roots of $X^2 + 2X + 2$ in $\mathcal{O}$, namely $-1 + i$ and $-1 - i$, and we may take $\alpha = -1 + i$. Their residues $\bar a = -1 + i$ and $\bar b = -1 - i$ in $\mathbb{F}_9 = \mathbb{F}_3[i]$ differ by $2i \ne 0$. Indeed $X^2 - tX + r = X^2 - X - 1 \equiv X^2 + 2X + 2$ modulo $3$, consistent with $t = 1$ and $r = 2$.
+
+2. Since $\alpha$ is a scalar, $U_2i_\alpha(x) = \alpha U_2\delta_1^*x - U_2\delta_2^*x = \alpha(\delta_1^*T_2x - \delta_2^*x) - 2\delta_1^*x$. With $T_2x = -2x$ this is $(-2\alpha - 2)\delta_1^*x - \alpha\,\delta_2^*x$. From $\alpha^2 + 2\alpha + 2 = 0$ we get $-2\alpha - 2 = \alpha^2$, so the result is $\alpha(\alpha\,\delta_1^*x - \delta_2^*x) = \alpha\,i_\alpha(x)$.
+
+3. Over $\mathbb{Z}_3$ the residue field of $\mathfrak{m}$ is $\mathbb{F}_3$, and $X^2 - X - 1$ has discriminant $5 \equiv 2$, which is not a square in $\mathbb{F}_3$. So the roots $\bar a, \bar b$ do not lie in $\kappa(\mathfrak{m})$, as the theorem requires. The eigenvalues of $U_2$ on $H_{74,\mathfrak{m}} \otimes \mathbb{Q}_3$ are $-1 \pm i$, which are not in $\mathbb{Q}_3$, so $H_{74,\mathfrak{m}}$ has no $U_2$-eigenspace of rank $2$ over $\mathbb{Z}_3$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0UOF" difficulty="2">
+
+Let $f$ be the newform of level $11$, $p = 3$ and $\mathfrak{m}$ its maximal ideal, and let $S$ contain $3, 7, 11$. Suppose, as stated in the examples, that $S_2(\Gamma_0(77))$ contains a newform $h$ with $a_7(h) = -1$ and $a_\ell(h) \equiv a_\ell(f) \pmod 3$ for all primes $\ell \notin S$. Show that $h \in \mathcal{F}_{77}(\mathfrak{m})$, compute the rank of the part of $H_{77,\mathfrak{m}}$ coming from $f$ and $h$, and say which step of the proof of the theorem on two copies of level $N$ breaks down.
+
+<Solution>
+
+As $\mathfrak{m}$ comes from $f$, it is the kernel of $\mathcal{H}^S \to \mathbb{F}_3$, $T_\ell \mapsto a_\ell(f) \bmod 3$. The map $\theta_h$ sends $T_\ell$ to $a_\ell(h)$, which reduces to $a_\ell(f) \bmod 3$, so $\theta_h^{-1}(\mathfrak{m}_{\overline{\mathbb{Z}}_3})$ contains $\mathfrak{m}$, and is equal to it, both being maximal. Hence $h \in \mathcal{F}_{77}(\mathfrak{m})$, and of course $f \in \mathcal{F}_{77}(\mathfrak{m})$.
+
+By the lemma on eigenforms at a maximal ideal and the dimension formula, $f$ contributes $2\sigma_0(77/11) = 4$ and $h$ contributes $2\sigma_0(1) = 2$ to the rank of $H_{77,\mathfrak{m}}$, so the rank is at least $6$. On the other hand $H_{11,\mathfrak{m}} = H_{11}$ has rank $2$, so $\Psi \colon H_{11,\mathfrak{m}}^2 \to H_{77,\mathfrak{m}}$, whose source has rank $4$, is not surjective.
+
+The step that breaks down is the count of eigenforms: $h$ has level divisible by $7$, and it is not excluded, because $\iota_h(t) = \bar a_7(f) = 1$ and $\bar a_7(h)(7 + 1) = (-1)(-1) = 1$ agree, as they must by the theorem on primes exactly dividing the level. Also $T_7^2 - 64$ acts on $H_{11,\mathfrak{m}}$ as $4 - 64 = -60$, which is divisible by $3$, so the first step fails as well: the matrix $\Theta$ is not invertible and $\Psi$ is not split injective by that argument.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The corollary on several new primes, is applied to a finite set $Q$ of Taylor-Wiles primes. In the cohomology of level $N\prod_{q \in Q}q$, localised at $\mathfrak{m}$, we choose one of the two eigenvalues of $U_q$ for each $q \in Q$. The part belonging to these choices is isomorphic to $H_{N,\mathfrak{m}}$, compatibly with $\mathcal{H}^S$ and $\varepsilon$. This is the comparison of levels on <Ref id="00SX" />, which supplies the Hecke modules for the patching argument on <Ref id="003V" />. For $p = 3$, <Ref id="00SX" /> starts from level $Nr$ instead of level $N$ if this is necessary, with an auxiliary prime $r$ as in the last theorem. All groups that occur then have no elements of order $3$, which the freeness argument there needs. The module $H_{N,\mathfrak{m}}$ is a direct summand of $H_{Nr,\mathfrak{m}} \cong H_{N,\mathfrak{m}}^2$ over the Hecke algebra, and in this way the result returns to level $N$.

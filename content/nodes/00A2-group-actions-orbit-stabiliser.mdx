@@ -1,0 +1,604 @@
+---
+id: "00A2"
+title: "Group actions, orbits and stabilisers"
+summary: "Groups acting on sets: orbits, stabilisers and the orbit-stabiliser theorem, with $\\mathrm{SL}_2(\\mathbb{Z})$ on the upper half-plane, $\\mathrm{GL}_2(\\mathbb{F}_p)$ on vectors, and conjugation."
+kind: theorem
+area: group-theory
+level: undergrad
+unit: groups
+requires: ["00A7"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 65
+sources:
+  - "armstrong Ch. 17"
+  - "dummit-foote §§1.7, 4.1-4.3"
+  - "artin-algebra §§6.7-6.9"
+lean: 
+  - "MulAction"
+  - "MulAction.orbit"
+  - "MulAction.stabilizer"
+  - "MulAction.orbitEquivQuotientStabilizer"
+  - "MulAction.card_orbit_mul_card_stabilizer_eq_card_group"
+  - "MulAction.toPermHom"
+tags: ["groups", "group-actions", "orbit-stabiliser"]
+---
+
+A square has $8$ symmetries: $4$ rotations about its centre, including the identity, and $4$ flips
+in its mirror lines. So far we have studied groups like this one for their own sake, by multiplying
+their elements together. But a symmetry is also something that *does* something: it moves the points
+of the plane. Doing one symmetry after another moves each point exactly as the product of the two
+symmetries would. On this page we study groups through the way they move things.
+
+Pick a point of the square and apply all $8$ symmetries to it. How many different places does it
+reach? That depends on where it starts. A point in general position, on no mirror line, reaches $8$
+different places, and only the identity leaves it where it is. A corner reaches the $4$ corners, and
+it is left in place by $2$ symmetries: the identity and the flip in the diagonal through that corner.
+The midpoint of an edge also reaches $4$ places and is left in place by $2$ symmetries. The centre
+does not move at all, and all $8$ symmetries leave it in place.
+
+Now multiply the two numbers in each case: $8 \cdot 1$, $4 \cdot 2$, $4 \cdot 2$, $1 \cdot 8$. Every
+product is $8$, the number of symmetries. Does the same happen for other regular polygons and other
+points? The interactive figure below lets you test it.
+
+<Interactive
+  name="polygon-orbit"
+  question="Put $x$ on a mirror line, then tap one of the numbered places. Which symmetries send $x$ there, and how many are there?"
+  caption="Every place that $x$ reaches is reached by the same number of symmetries, namely the number that fix $x$. So the $2n$ symmetries split into equal groups, one for each place."
+/>
+
+*Text alternative.* The figure draws a regular polygon with $n$ sides ($3 \le n \le 6$, chosen
+with buttons), its $n$ dashed mirror lines, and a point $x$ that can be dragged or moved with the
+arrow keys; buttons place it at the centre, a vertex, an edge midpoint or a general point. The
+distinct images of $x$ are numbered, with $x$ itself as place $1$. Beside the polygon, all $2n$
+symmetries are drawn as small pictures, each showing which numbered place it sends $x$ to, and the
+ones fixing $x$ are highlighted. Below them a tally shows how many symmetries send $x$ to each
+place; choosing a place highlights those symmetries. A general point has $2n$ places, each reached
+by one symmetry. A point on a mirror line, away from the centre, has $n$ places, each reached by
+two symmetries. The centre has one place, reached by all $2n$. The tally is always level, so the
+number of places times the number of symmetries fixing $x$ is $2n$.
+
+The product is always the order of the group. This is not a fact about polygons. It holds whenever a
+finite group moves the elements of a set around in a way compatible with its multiplication, and the
+reason is Lagrange's theorem in disguise. To say this precisely we first need a name for "a group
+moving the elements of a set".
+
+## Group actions
+
+Throughout, $G$ is a group with identity $e$, and $X$ is a set.
+
+<Definition id="01AM" name="Group action">
+An *action* of $G$ on $X$ is a rule assigning to each $g \in G$ and $x \in X$ an element
+$g \cdot x \in X$, such that for all $g, h \in G$ and $x \in X$,
+$$
+e \cdot x = x, \qquad g \cdot (h \cdot x) = (gh) \cdot x .
+$$
+</Definition>
+
+The first axiom says that the identity moves nothing. The second says that moving $x$ by $h$ and
+then by $g$ has the same effect as moving it once by the product $gh$. As with symmetries and
+permutations (<Ref id="00A1" />), $gh$ means "first $h$, then $g$", and the second axiom is exactly
+what makes this convention consistent. We also say that $G$ *acts on* $X$.
+
+Here are the actions we will use most.
+
+- **Permutations.** The group $\operatorname{Sym}(X)$ of all bijections $X \to X$ acts on $X$ by
+  $\sigma \cdot x = \sigma(x)$. The axioms hold because the identity of $\operatorname{Sym}(X)$ is
+  the identity map, and because the product $\sigma\tau$ is the composite $\sigma \circ \tau$.
+  The same rule gives an action of every subgroup of $\operatorname{Sym}(X)$.
+- **The square.** The symmetries of the square act on the plane, and also on the set of its four
+  corners, because a symmetry sends corners to corners. Number the corners $0, 1, 2, 3$
+  anticlockwise, let $r$ be the quarter turn anticlockwise, so that $r$ sends corner $k$ to corner
+  $k + 1$ (counting modulo $4$), and let $s$ be the flip in the diagonal through corners $0$ and $2$,
+  which swaps corners $1$ and $3$. As in <Ref id="00AC" />, the eight symmetries are $r^k$ and
+  $r^ks$ for $k = 0, 1, 2, 3$, and $r^ks$ sends corner $j$ to corner $k - j$.
+- **Left multiplication.** A group acts on itself by $g \cdot x = gx$. The axioms are $ex = x$ and
+  $g(hx) = (gh)x$, which are the identity and associativity axioms of the group.
+- **Conjugation.** A group also acts on itself by $g \cdot x = gxg^{-1}$. The axioms hold because
+  $e \cdot x = exe^{-1} = x$ and
+  $$
+  g \cdot (h \cdot x) = g\,(hxh^{-1})\,g^{-1} = (gh)\,x\,(h^{-1}g^{-1}) = (gh)\,x\,(gh)^{-1} = (gh) \cdot x,
+  $$
+  using $(gh)^{-1} = h^{-1}g^{-1}$ (<Ref id="01AK" />, part 4).
+
+<Exercise id="04FK" kind="check">
+Does the rule $g \cdot x = xg$ define an action of a group $G$ on itself? What about
+$g \cdot x = xg^{-1}$?
+
+<Solution>
+
+The first fails the second axiom when $G$ is not abelian: $g \cdot (h \cdot x) = xhg$, while
+$(gh) \cdot x = xgh$. The second is an action: $e \cdot x = x$, and
+$g \cdot (h \cdot x) = xh^{-1}g^{-1} = x(gh)^{-1} = (gh) \cdot x$.
+
+</Solution>
+</Exercise>
+
+The opening counted two things for each point: the places it reaches, and the symmetries that leave
+it in place. Here are their names.
+
+<Definition id="01AN" name="Orbits, stabilisers, faithful and transitive actions">
+For $x \in X$, the *orbit* of $x$ is $G \cdot x = \{g \cdot x : g \in G\}$, and its *stabiliser* is
+$\operatorname{Stab}_G(x) = \{g \in G : g \cdot x = x\}$. The action is *transitive* if there is only
+one orbit, and *faithful* if $e$ is the only element with $g \cdot x = x$ for every $x \in X$.
+</Definition>
+
+For the square acting on its corners, the orbit of corner $0$ is the set of all four corners, so the
+action is transitive. The stabiliser of corner $0$ is $\{e, s\}$, since by the formula above $r^k$
+sends corner $0$ to corner $k$, and $r^ks$ sends it to corner $k$ too. The action is faithful: a
+symmetry that fixes every corner fixes corner $0$, so it is $e$ or $s$, and $s$ moves corner $1$.
+
+For the conjugation action, the orbit of $x$ is the set $\{gxg^{-1} : g \in G\}$ of its conjugates,
+called its *conjugacy class*. Its stabiliser is
+$$
+\{g : gxg^{-1} = x\} = \{g : gx = xg\},
+$$
+the *centraliser* $C_G(x)$ of $x$, made of the elements that commute with $x$. An element $g$ acts
+trivially on all of $G$ exactly when it commutes with everything, so the conjugation action is
+faithful exactly when the centre of $G$ is $\{e\}$ (<Ref id="00A7" />).
+
+## Actions as homomorphisms
+
+Fix $g \in G$. The rule $x \mapsto g \cdot x$ is a map from $X$ to itself. For the square acting on
+its corners, $r$ gives the map $0 \mapsto 1 \mapsto 2 \mapsto 3 \mapsto 0$, which is a permutation of
+the corners, and $s$ gives the permutation that swaps $1$ and $3$. In this way each symmetry becomes a
+permutation of four objects. The next theorem says that every action arises like this, and that an
+action is nothing more than a homomorphism into a permutation group.
+
+<Theorem id="01AO" name="Actions are homomorphisms to permutation groups">
+Given an action of $G$ on $X$, each map $\sigma_g \colon x \mapsto g \cdot x$ is a permutation of $X$,
+and $g \mapsto \sigma_g$ is a homomorphism $G \to \operatorname{Sym}(X)$ whose kernel is
+$\bigcap_{x \in X}\operatorname{Stab}_G(x)$. Conversely, every homomorphism
+$\sigma \colon G \to \operatorname{Sym}(X)$ defines an action by $g \cdot x = \sigma(g)(x)$.
+</Theorem>
+
+<Proof>
+The two axioms, rewritten in terms of the maps $\sigma_g$, say that $\sigma_e = \mathrm{id}_X$ and
+$\sigma_g \circ \sigma_h = \sigma_{gh}$ for all $g, h \in G$. Everything follows from these two
+equations.
+
+*Each $\sigma_g$ is a bijection.* Taking $h = g^{-1}$ in the second equation, and then the roles
+reversed,
+$$
+\sigma_g \circ \sigma_{g^{-1}} = \sigma_{gg^{-1}} = \sigma_e = \mathrm{id}_X, \qquad
+\sigma_{g^{-1}} \circ \sigma_g = \sigma_{g^{-1}g} = \sigma_e = \mathrm{id}_X .
+$$
+So $\sigma_{g^{-1}}$ is an inverse map of $\sigma_g$, and $\sigma_g$ is a bijection, that is, an
+element of $\operatorname{Sym}(X)$.
+
+*It is a homomorphism.* The product in $\operatorname{Sym}(X)$ is composition, so the equation
+$\sigma_{gh} = \sigma_g \circ \sigma_h$ says exactly that $g \mapsto \sigma_g$ is a homomorphism.
+
+*Its kernel.* An element $g$ lies in the kernel when $\sigma_g = \mathrm{id}_X$, that is, when
+$g \cdot x = x$ for every $x \in X$. This says $g \in \operatorname{Stab}_G(x)$ for every $x$, so the
+kernel is the intersection of all the stabilisers.
+
+*The converse.* Let $\sigma \colon G \to \operatorname{Sym}(X)$ be a homomorphism and put
+$g \cdot x = \sigma(g)(x)$. A homomorphism sends the identity to the identity
+(<Ref id="018U" />, part 1), so $\sigma(e) = \mathrm{id}_X$ and $e \cdot x = x$. And
+$$
+g \cdot (h \cdot x) = \sigma(g)\bigl(\sigma(h)(x)\bigr) = \bigl(\sigma(g) \circ \sigma(h)\bigr)(x)
+= \sigma(gh)(x) = (gh) \cdot x,
+$$
+because $\sigma$ turns products into composites.
+</Proof>
+
+A homomorphism is injective exactly when its kernel is trivial (<Ref id="018U" />, part 4). So an
+action is faithful exactly when the homomorphism $G \to \operatorname{Sym}(X)$ is injective. In that
+case $G$ is isomorphic to its image, a subgroup of $\operatorname{Sym}(X)$. For the square acting on
+its corners, which we saw is faithful, this realises the $8$ symmetries as $8$ of the $24$
+permutations of $\{0, 1, 2, 3\}$.
+
+When an action is not faithful, its kernel $K$ is a normal subgroup (<Ref id="018U" />, part 3), and
+the first isomorphism theorem (<Ref id="0190" />) identifies $G/K$ with the image in $\operatorname{Sym}(X)$, which acts
+faithfully. The action of $\operatorname{SL}_2(\mathbb{Z})$ in the examples below is of this kind.
+
+## Orbits and stabilisers
+
+<Theorem id="01AP" name="Orbits and stabilisers">
+Let $G$ act on $X$, and $x \in X$.
+
+1. The orbits partition $X$.
+2. The stabiliser $\operatorname{Stab}_G(x)$ is a subgroup of $G$, and
+   $\operatorname{Stab}_G(g \cdot x) = g\operatorname{Stab}_G(x)g^{-1}$ for every $g \in G$.
+3. (Orbit-stabiliser theorem) The rule $g\operatorname{Stab}_G(x) \mapsto g \cdot x$ is a
+   well-defined bijection from the left cosets of $\operatorname{Stab}_G(x)$ to the orbit $G \cdot x$.
+   So $\#(G \cdot x) = [G : \operatorname{Stab}_G(x)]$, and if $G$ is finite,
+   $$
+   \#G = \#(G \cdot x) \cdot \#\operatorname{Stab}_G(x).
+   $$
+</Theorem>
+
+Part 3 is the explanation of the opening. Two elements of $G$ send $x$ to the same place exactly when
+they lie in the same coset of the stabiliser. So the places $x$ reaches match the cosets, one for one,
+and Lagrange's theorem counts the cosets. Part 2 says that points in the same orbit have stabilisers
+that are conjugate, and in particular of the same size.
+
+<Proof>
+We prove the three parts in turn; part 3 uses part 2's first claim.
+
+**(1) The orbits partition $X$.** Write $x \sim y$ if $y = g \cdot x$ for some $g \in G$. This is an
+equivalence relation:
+
+- it is reflexive, since $x = e \cdot x$;
+- it is symmetric: if $y = g \cdot x$, then
+  $g^{-1} \cdot y = g^{-1} \cdot (g \cdot x) = (g^{-1}g) \cdot x = e \cdot x = x$;
+- it is transitive: if $y = g \cdot x$ and $z = h \cdot y$, then
+  $z = h \cdot (g \cdot x) = (hg) \cdot x$.
+
+The equivalence class of $x$ is $\{g \cdot x : g \in G\} = G \cdot x$. The classes of an equivalence
+relation partition the set, so the orbits partition $X$.
+
+**(2) The stabiliser.** Write $S = \operatorname{Stab}_G(x)$. It contains $e$, because
+$e \cdot x = x$. Let $g, h \in S$. Then
+$$
+h^{-1} \cdot x = h^{-1} \cdot (h \cdot x) = (h^{-1}h) \cdot x = x ,
+$$
+so $h^{-1} \in S$, and then $(gh^{-1}) \cdot x = g \cdot (h^{-1} \cdot x) = g \cdot x = x$. So
+$gh^{-1} \in S$, and $S$ is a subgroup by the subgroup test (<Ref id="018K" />, part 1).
+
+For the conjugation formula, let $g \in G$ and $h \in S$. Then
+$$
+(ghg^{-1}) \cdot (g \cdot x) = (ghg^{-1}g) \cdot x = (gh) \cdot x = g \cdot (h \cdot x) = g \cdot x ,
+$$
+so $ghg^{-1}$ fixes $g \cdot x$. This proves $gSg^{-1} \subseteq \operatorname{Stab}_G(g \cdot x)$,
+for every point $x$ and every $g$. Apply it to the point $g \cdot x$ and the element $g^{-1}$, noting
+$g^{-1} \cdot (g \cdot x) = x$:
+$$
+g^{-1}\operatorname{Stab}_G(g \cdot x)\,g \subseteq \operatorname{Stab}_G(x) = S .
+$$
+Conjugating both sides by $g$ gives $\operatorname{Stab}_G(g \cdot x) \subseteq gSg^{-1}$. So the two
+sets are equal.
+
+**(3) Orbit-stabiliser.** For $g, g' \in G$,
+$$
+\begin{aligned}
+g \cdot x = g' \cdot x &\iff g^{-1} \cdot (g \cdot x) = g^{-1} \cdot (g' \cdot x) \\
+&\iff x = (g^{-1}g') \cdot x \\
+&\iff g^{-1}g' \in S \\
+&\iff gS = g'S .
+\end{aligned}
+$$
+The first step applies $g^{-1}$ to both sides, and is reversible because $g$ undoes it. The second
+uses the axioms. The last is the criterion for two cosets to be equal (<Ref id="018O" />, part 2).
+
+Now read the chain from bottom to top: if $gS = g'S$ then $g \cdot x = g' \cdot x$. So the value
+$g \cdot x$ depends only on the coset $gS$, not on the representative $g$, and the rule
+$gS \mapsto g \cdot x$ is well defined. Read from top to bottom, the chain says that two cosets with
+the same value are equal, so the rule is injective. It is onto the orbit, because every element of
+$G \cdot x$ has the form $g \cdot x$, the value at $gS$. So it is a bijection, and the number of
+points in the orbit is the number of left cosets of $S$, which is $[G : S]$. When $G$ is finite,
+Lagrange's theorem (<Ref id="018P" />) gives $\#G = [G : S] \cdot \#S = \#(G \cdot x) \cdot \#S$.
+</Proof>
+
+Let us see the bijection for the corners of the square. The stabiliser of corner $0$ is
+$S = \{e, s\}$, and its left cosets are the pairs $r^kS = \{r^k, r^ks\}$. Both elements of the pair
+send corner $0$ to corner $k$. The figure sorts the eight symmetries in this way.
+
+<Diagram name="00A2-cosets-of-a-stabiliser" alt="A square drawn as a diamond with corners 0 (right), 1 (top), 2 (left) and 3 (bottom), and a dashed mirror line labelled s through corners 0 and 2. Beside each corner k is the pair of symmetries r to the k and r to the k times s. The pair beside corner 0, which is e and s, is highlighted.">
+The eight symmetries of the square, sorted by where they send corner $0$. The highlighted pair is the
+stabiliser $\{e, s\}$ of corner $0$; each other pair is one of its left cosets $\{r^k, r^ks\}$, and
+sends corner $0$ to corner $k$. Four corners, two symmetries each: $8 = 4 \cdot 2$.
+</Diagram>
+
+Two consequences are worth stating separately. First, when $G$ is finite the size of every orbit
+divides $\#G$, because $\#G / \#(G \cdot x) = \#\operatorname{Stab}_G(x)$ is an integer. So no
+action of a group of order $8$ has an orbit of size $3$, $5$, $6$ or $7$. Second, part 3 also holds
+for infinite groups: the orbit is then in bijection with the cosets of the stabiliser, even though
+neither side need be finite. We use this in the example of $\operatorname{SL}_2(\mathbb{Z})$ below.
+
+Applied to the conjugation action, part 3 says that for a finite group,
+$$
+\#\{\text{conjugates of } x\} = \frac{\#G}{\#C_G(x)} .
+$$
+The more elements commute with $x$, the fewer conjugates it has. An element of the centre commutes
+with everything and is its own only conjugate.
+
+## Examples
+
+**Conjugacy classes in $S_3$.** Conjugation is an automorphism of $S_3$, so it preserves the order of
+an element (<Ref id="018U" />, part 1, applied to the conjugation and to its inverse). So a class
+cannot mix the identity (order $1$), the three transpositions (order $2$) and the two $3$-cycles
+(order $3$). Let us count classes with the orbit-stabiliser theorem.
+
+The centraliser of $(1\,2)$ contains $e$ and $(1\,2)$. It contains no other element, because each
+of the other four fails to commute with $(1\,2)$, as we see by following the point $1$ through both
+products (right factor first):
+
+- $(1\,2)(1\,3)$ sends $1 \mapsto 3$, but $(1\,3)(1\,2)$ sends $1 \mapsto 2$;
+- $(1\,2)(2\,3)$ sends $1 \mapsto 2$, but $(2\,3)(1\,2)$ sends $1 \mapsto 3$;
+- $(1\,2)(1\,2\,3)$ sends $1 \mapsto 1$, but $(1\,2\,3)(1\,2)$ sends $1 \mapsto 3$;
+- $(1\,2)(1\,3\,2)$ sends $1 \mapsto 3$, but $(1\,3\,2)(1\,2)$ sends $1 \mapsto 1$.
+
+So $C_{S_3}((1\,2))$ has $2$ elements, and the class of $(1\,2)$ has $6/2 = 3$ elements: all three
+transpositions. Concretely,
+$$
+(1\,3)(1\,2)(1\,3)^{-1} = (3\,2), \qquad (2\,3)(1\,2)(2\,3)^{-1} = (1\,3) .
+$$
+The centraliser of $(1\,2\,3)$ contains the subgroup $\langle(1\,2\,3)\rangle$ of order $3$, so by
+Lagrange's theorem its order is a multiple of $3$ that divides $6$. It is not $6$, since $(1\,2)$ does
+not commute with $(1\,2\,3)$; indeed $(1\,2)(1\,2\,3)(1\,2)^{-1} = (1\,3\,2)$. So it has order $3$, and the class of
+$(1\,2\,3)$ has $6/3 = 2$ elements, $(1\,2\,3)$ and $(1\,3\,2)$. The class sizes are $1$, $3$ and $2$,
+each dividing $6$, and they add up to $6$ because the classes partition the group.
+
+**Counting $\operatorname{GL}_2(\mathbb{F}_p)$ again.** Let $p$ be prime. The group
+$\operatorname{GL}_2(\mathbb{F}_p)$ acts on the set of nonzero column vectors in $\mathbb{F}_p^2$ by
+matrix multiplication: an invertible matrix $A$ sends a nonzero vector $v$ to a nonzero vector, since
+$Av = 0$ would give $v = A^{-1}Av = 0$, and the axioms are $Iv = v$ and $A(Bv) = (AB)v$.
+
+The action is transitive. A nonzero vector $(a, c)$ is the image of $(1, 0)$ under any matrix with
+first column $(a, c)$, and an invertible such matrix exists: if $a \ne 0$ take
+$\begin{pmatrix} a & 0 \\ c & 1 \end{pmatrix}$, of determinant $a$, and if $a = 0$ then $c \ne 0$ and
+we take $\begin{pmatrix} 0 & 1 \\ c & 0 \end{pmatrix}$, of determinant $-c$. So the orbit of
+$(1, 0)$ has $p^2 - 1$ elements.
+
+The stabiliser of $(1, 0)$ consists of the invertible matrices with first column $(1, 0)$, that is,
+the matrices $\begin{pmatrix} 1 & b \\ 0 & d \end{pmatrix}$ with determinant $d \ne 0$. There are $p$
+choices of $b$ and $p - 1$ of $d$, so $p(p - 1)$ of them. By the orbit-stabiliser theorem,
+$$
+\#\operatorname{GL}_2(\mathbb{F}_p) = (p^2 - 1)\cdot p(p - 1),
+$$
+in agreement with the count of columns in <Ref id="00A1" />. For $p = 2, 3, 5$ this gives $6$, $48$
+and $480$.
+
+**$\operatorname{SL}_2(\mathbb{Z})$ on the upper half-plane.** This action is the starting point of
+the theory of modular forms. Let
+$\mathbb{H} = \{\tau \in \mathbb{C} : \operatorname{Im}\tau \gt 0\}$ and
+$\gamma = \begin{pmatrix} a & b \\ c & d \end{pmatrix} \in \operatorname{SL}_2(\mathbb{Z})$. First,
+$c\tau + d \ne 0$: if $c \ne 0$ its imaginary part is $c\operatorname{Im}\tau \ne 0$, and if $c = 0$
+then $d \ne 0$, since $ad - bc = ad = 1$. So we may put
+$$
+\gamma\tau = \frac{a\tau + b}{c\tau + d}.
+$$
+To see that $\gamma\tau$ lies in $\mathbb{H}$, multiply top and bottom by $c\bar\tau + d$. Here the
+bar means the complex conjugate, not a residue class. The denominator becomes the positive real
+number $\lvert c\tau + d\rvert^2$, and the numerator becomes
+$$
+(a\tau + b)(c\bar\tau + d) = ac\lvert\tau\rvert^2 + ad\tau + bc\bar\tau + bd .
+$$
+The terms $ac\lvert\tau\rvert^2$ and $bd$ are real, and $\operatorname{Im}\bar\tau = -\operatorname{Im}\tau$,
+so the numerator has imaginary part $(ad - bc)\operatorname{Im}\tau = \operatorname{Im}\tau$. Hence
+$$
+\operatorname{Im}(\gamma\tau) = \frac{\operatorname{Im}\tau}{\lvert c\tau + d\rvert^2} \gt 0,
+$$
+and $\gamma\tau \in \mathbb{H}$.
+
+To check the action axioms we could substitute one fraction into another and simplify, but there is
+a cleaner route through matrix multiplication, which we already know is associative. Attach to $\tau$ the column vector $v(\tau) = (\tau, 1)$. Matrix
+multiplication gives
+$$
+\gamma\,v(\tau) = (a\tau + b,\ c\tau + d) = (c\tau + d)\,v(\gamma\tau) .
+$$
+For two matrices $\gamma_1, \gamma_2$, with $\gamma_2$ having bottom row $(c_2, d_2)$, this gives
+$$
+(\gamma_1\gamma_2)\,v(\tau) = \gamma_1\bigl(\gamma_2\,v(\tau)\bigr) = (c_2\tau + d_2)\,\gamma_1 v(\gamma_2\tau),
+$$
+which by the same formula, applied to $\gamma_1$ and the point $\gamma_2\tau$, is a nonzero multiple of
+$v(\gamma_1(\gamma_2\tau))$. On the other hand, the formula applied to $\gamma_1\gamma_2$ says it is a
+nonzero multiple of $v((\gamma_1\gamma_2)\tau)$. A nonzero multiple of a vector $(w, 1)$ determines
+$w$, as the ratio of its two entries. So $(\gamma_1\gamma_2)\tau = \gamma_1(\gamma_2\tau)$. Together
+with $I\tau = \tau$, this shows that we have an action.
+
+Now we find the stabiliser of $i$. The condition $\frac{ai + b}{ci + d} = i$ means
+$ai + b = i(ci + d) = -c + di$. Comparing real and imaginary parts gives $b = -c$ and $a = d$. The
+determinant condition then reads $ad - bc = a^2 + c^2 = 1$, whose only integer solutions are
+$(a, c) = (\pm 1, 0)$ and $(0, \pm 1)$. So
+$$
+\operatorname{Stab}(i) = \{\pm I, \pm S\}, \qquad
+S = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}.
+$$
+Since $S^2 = -I$, the matrix $S$ has order $4$, and the stabiliser is the cyclic group
+$\langle S\rangle$ of order $4$. The point $\rho = e^{2\pi i/3}$ has a stabiliser of order $6$
+(<Ref id="02RC" />), and at a point such as $2i$ only $\pm I$ fix it. Indeed, the same computation
+with $2i$ in place of $i$ turns $\gamma(2i) = 2i$ into $2ai + b = -4c + 2di$, so $b = -4c$ and $a = d$,
+and the determinant condition becomes $a^2 + 4c^2 = 1$. Its only integer solutions have $c = 0$ and
+$a = \pm 1$, so $\gamma = \pm I$.
+
+The matrix $-I$ fixes every point, since $(-a\tau - b)/(-c\tau - d) = (a\tau + b)/(c\tau + d)$. So the
+action is not faithful. Its kernel is exactly $\{\pm I\}$. Indeed, an element of the kernel fixes $i$,
+so it is one of $\pm I, \pm S$, and it fixes $2i$; but $S(2i) = -1/(2i) = i/2 \ne 2i$, and $-S$ acts
+as $S$ does. By the remark after the theorem on actions as homomorphisms, the group
+$\operatorname{PSL}_2(\mathbb{Z}) = \operatorname{SL}_2(\mathbb{Z})/\{\pm I\}$ acts faithfully.
+
+The orbit of $i$ is infinite, since it contains $T^n i = i + n$ for every integer $n$, where
+$T = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$. By part 3 of the theorem, the stabiliser
+$\{\pm I, \pm S\}$ therefore has infinitely many cosets in $\operatorname{SL}_2(\mathbb{Z})$: an
+infinite orbit forces infinite index.
+
+## Exercises
+
+<Exercise id="02R9" difficulty="1">
+The $8$ symmetries of a square act on the set of its two diagonals. Find the orbit and the stabiliser
+of one diagonal, and the kernel of the action. Check the orbit-stabiliser theorem.
+
+<Solution>
+
+Call the diagonals $d_1$ and $d_2$. The quarter turn swaps them, so the orbit of $d_1$ is
+$\{d_1, d_2\}$, and the action is transitive.
+
+A symmetry maps $d_1$ to itself, as a set, in four cases: the identity; the half turn, which reverses
+$d_1$ but keeps it as a set; the flip in $d_1$; and the flip in $d_2$, which swaps the two ends of
+$d_1$. The other four symmetries, the quarter turns in either direction and the flips in the two lines
+through midpoints of opposite edges, swap the diagonals. So the stabiliser of $d_1$ has $4$ elements,
+and $8 = 2 \cdot 4$, as the theorem says.
+
+By part 2 of the theorem, the stabiliser of $d_2$ is a conjugate of the stabiliser of $d_1$. Here
+it is the same four elements, since each of them also maps $d_2$ to itself. So the kernel, the
+intersection of the two stabilisers, is this subgroup of order $4$, and the action is not faithful.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02RA" difficulty="2">
+Let $G$ be a finite group and $H \le G$ a subgroup of index $n$. Let $G$ act on the set $G/H$ of
+left cosets of $H$ by $g \cdot xH = gxH$.
+
+(a) Show that this is a well-defined, transitive action, and that
+$\operatorname{Stab}_G(xH) = xHx^{-1}$.
+
+(b) Show that the kernel of the action is $K = \bigcap_{x \in G} xHx^{-1}$, that $K$ is a normal
+subgroup of $G$ contained in $H$, and that $[G : K]$ divides $n!$.
+
+(c) Deduce once more that a subgroup of index $2$ is normal.
+
+<Solution>
+
+(a) *Well defined.* The rule is stated in terms of a representative $x$, so we check that two
+representatives of the same coset give the same answer. If $xH = x'H$, then $x^{-1}x' \in H$
+(<Ref id="018O" />, part 2), so $(gx)^{-1}(gx') = x^{-1}g^{-1}gx' = x^{-1}x' \in H$, and
+$gxH = gx'H$.
+
+*Axioms.* $e \cdot xH = xH$, and $g \cdot (h \cdot xH) = g(hx)H = (gh)xH = (gh) \cdot xH$.
+
+*Transitive.* Every coset is $xH = x \cdot (eH)$, so it lies in the orbit of $eH = H$.
+
+*Stabiliser.* By the coset criterion, $gxH = xH$ exactly when $x^{-1}gx \in H$, that is, when
+$g \in xHx^{-1}$.
+
+(b) An element acts as the identity exactly when it fixes every coset. So the kernel is the
+intersection of all the stabilisers, which is $K$ by (a). By the theorem on actions as homomorphisms,
+the action is a homomorphism $G \to \operatorname{Sym}(G/H)$, and a kernel is a normal subgroup
+(<Ref id="018U" />, part 3). Taking $x = e$ in the intersection shows $K \subseteq H$.
+
+By part 5 of <Ref id="018U" />, $\#G = \#K \cdot \#\operatorname{im}$, so $[G : K] = \#G/\#K$ is the
+order of the image. The image is a subgroup of $\operatorname{Sym}(G/H)$, which has $n!$ elements
+because $G/H$ has $n$ elements. By Lagrange's theorem (<Ref id="018P" />), $[G : K]$ divides $n!$.
+
+(c) Let $n = 2$. Then $[G : K]$ divides $2! = 2$. As $K \subseteq H$, we have
+$\#K \le \#H = \#G/2$, so $[G : K] = \#G/\#K \ge 2$. Hence $[G : K] = 2$, so $\#K = \#G/2 = \#H$, and
+since $K \subseteq H$, $K = H$. So $H$ is a kernel, and therefore normal.
+
+</Solution>
+</Exercise>
+
+<Exercise id="04FL" difficulty="2">
+Let $G$ be the group of rotations of a cube (the symmetries that can be carried out by turning the
+cube in space, without reflecting it). Use the action of $G$ on the $6$ faces to show that
+$\#G = 24$. Then check the answer using the action on the $8$ corners, and on the $12$ edges.
+
+<Hint>
+
+A rotation that keeps the top face in place also keeps the bottom face in place, so it turns the cube
+about the vertical axis.
+
+</Hint>
+
+<Solution>
+
+*Faces.* The action on faces is transitive. Any face can be brought to the top: a quarter turn about
+a horizontal axis brings a side face to the top, and a half turn about a horizontal axis brings the
+bottom face to the top. So the orbit of the top face has $6$ elements.
+
+A rotation that keeps the top face in place keeps its centre in place, and so the line joining the
+centre of the cube to the centre of the top face. So it is a rotation about the vertical axis. It must
+carry the top face, a square, onto itself, so it is a rotation of that square about its centre: one of
+the $4$ rotations by $0$, $90$, $180$ or $270$ degrees. Each of these does rotate the whole cube onto
+itself. So the stabiliser has $4$ elements, and $\#G = 6 \cdot 4 = 24$.
+
+*Corners.* The rotations act transitively on the $8$ corners: by the face argument any face can be
+brought to the top, and then a turn about the vertical axis brings any corner of the top face to any
+other. A rotation fixing a corner fixes the long diagonal through it, so it turns the cube about that
+diagonal. It must permute the three corners adjacent to the fixed one. These three corners form an
+equilateral triangle centred on the diagonal and perpendicular to it, so the angle of the turn is a
+multiple of $120$ degrees. The turns by $0$, $120$ and $240$ degrees do carry the cube onto itself. So the
+stabiliser has $3$ elements, and $8 \cdot 3 = 24$.
+
+*Edges.* Any edge can be brought to any other in the same way, so the orbit has $12$ elements. A
+rotation fixing an edge fixes its midpoint, so it turns about the line through the centre of the cube
+and that midpoint. It must send the edge to itself, so it is the identity or the half turn about that
+line, which swaps the two ends of the edge. So the stabiliser has $2$ elements, and $12 \cdot 2 = 24$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02RB" difficulty="2">
+(Burnside's lemma.) Let a finite group $G$ act on a finite set $X$, and for $g \in G$ let
+$\operatorname{Fix}(g) = \{x : g \cdot x = x\}$. Show that the number of orbits is
+$\frac{1}{\#G}\sum_{g \in G}\#\operatorname{Fix}(g)$. Use it to count necklaces of $4$ beads, each
+black or white, where necklaces that differ by a rotation count as the same.
+
+<Solution>
+
+The idea is to count the pairs $(g, x)$ with $g \cdot x = x$ in two ways.
+
+Counting by $g$, the number of pairs is $\sum_g \#\operatorname{Fix}(g)$. Counting by $x$, it is
+$\sum_x \#\operatorname{Stab}_G(x)$. By the orbit-stabiliser theorem,
+$\#\operatorname{Stab}_G(x) = \#G/\#(G \cdot x)$, so the second sum is
+$$
+\#G \sum_{x \in X} \frac{1}{\#(G \cdot x)} .
+$$
+Group the terms by orbits, which partition $X$. Within one orbit $O$ there are $\#O$ terms, each
+equal to $1/\#O$, so they add up to $1$. Hence $\sum_x 1/\#(G \cdot x)$ is the number of orbits.
+Equating the two counts and dividing by $\#G$ gives the formula.
+
+*Necklaces.* Number the bead positions $1, 2, 3, 4$ round the necklace. The group $\mathbb{Z}/4$
+acts on the $2^4 = 16$ colourings by rotating the positions. The identity fixes all $16$. A quarter
+turn, in either direction, sends the colour at each position to the next, so it fixes a colouring
+only if all four beads have the same colour: $2$ colourings. A half turn fixes the colourings in which
+beads $1$ and $3$ have the same colour and beads $2$ and $4$ have the same colour: $2 \cdot 2 = 4$
+colourings. So the number of necklaces is
+$$
+\frac{16 + 2 + 4 + 2}{4} = 6 .
+$$
+They are: all white; one black; two adjacent blacks; two opposite blacks; three blacks; all black.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02RC" difficulty="3">
+Let $\rho = e^{2\pi i/3}$, so $\rho^2 = -1 - \rho$. Find all
+$\gamma \in \operatorname{SL}_2(\mathbb{Z})$ with $\gamma\rho = \rho$, and show that they form a cyclic
+group of order $6$ generated by $ST = \begin{pmatrix} 0 & -1 \\ 1 & 1 \end{pmatrix}$, where $S$ is as
+above and $T = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$.
+
+<Solution>
+
+The condition $(a\rho + b)/(c\rho + d) = \rho$ means $a\rho + b = c\rho^2 + d\rho$. Using
+$\rho^2 = -1 - \rho$, the right side is $-c + (d - c)\rho$. Since $\rho$ is not real, $1$ and $\rho$
+are linearly independent over $\mathbb{R}$, so we may compare coefficients: $b = -c$ and $a = d - c$.
+
+The determinant condition becomes
+$$
+ad - bc = (d - c)d + c^2 = c^2 - cd + d^2 = 1 .
+$$
+Multiplying by $4$ and completing the square, $(2c - d)^2 + 3d^2 = 4$. So $3d^2 \le 4$, and
+$d \in \{0, \pm 1\}$. If $d = 0$ then $4c^2 = 4$, so $c = \pm 1$. If $d = \pm 1$ then
+$(2c - d)^2 = 1$, so $2c - d = \pm 1$, giving $c = 0$ or $c = d$. The six solutions $(c, d)$ are
+$(\pm 1, 0)$, $(0, \pm 1)$ and $\pm(1, 1)$, and the matrices
+$\begin{pmatrix} d - c & -c \\ c & d \end{pmatrix}$ are
+$$
+\pm I, \qquad \pm\begin{pmatrix} -1 & -1 \\ 1 & 0 \end{pmatrix}, \qquad
+\pm\begin{pmatrix} 0 & -1 \\ 1 & 1 \end{pmatrix}.
+$$
+These six matrices form the stabiliser of $\rho$, which is a subgroup by part 2 of the theorem.
+
+First, $ST = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}
+= \begin{pmatrix} 0 & -1 \\ 1 & 1 \end{pmatrix}$ is among them. Its powers are
+$$
+(ST)^2 = \begin{pmatrix} -1 & -1 \\ 1 & 0 \end{pmatrix}, \qquad
+(ST)^3 = \begin{pmatrix} -1 & 0 \\ 0 & -1 \end{pmatrix} = -I,
+$$
+so $(ST)^6 = (-I)^2 = I$, while $(ST)^k \ne I$ for $k = 1, 2, 3$. The order of $ST$ divides $6$ and
+is not $1$, $2$ or $3$, so it is $6$ (<Ref id="018L" />, part 2). So $\langle ST\rangle$ has $6$
+elements (<Ref id="018L" />, part 2), all in the stabiliser, which also has $6$ elements. Hence the
+stabiliser is the cyclic group $\langle ST\rangle$.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The orbit-stabiliser theorem turns questions about how a group moves things into counting cosets, and
+back again. It is used throughout the rest of the book.
+
+- <Ref id="00A3" /> uses it to prove Cauchy's theorem.
+- The action of a group on itself by conjugation is studied in <Ref id="00A9" />: adding up the sizes
+  of its orbits gives the class equation. Conjugacy classes and centralisers are also the bookkeeping
+  of character theory (<Ref id="001H" />).
+- <Ref id="002I" /> finds a fundamental domain for $\operatorname{SL}_2(\mathbb{Z})$ acting on
+  $\mathbb{H}$, where the special points $i$ and $\rho$ reappear, and the orbit space
+  $\Gamma_0(N)\backslash\mathbb{H}$ becomes the modular curve $Y_0(N)$ (<Ref id="002Q" />).
+- Galois groups act on roots of polynomials (<Ref id="0018" />), and on torsion points of elliptic
+  curves, giving Galois representations (<Ref id="0DIN" />).

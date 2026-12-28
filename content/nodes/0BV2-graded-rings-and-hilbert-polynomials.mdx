@@ -1,0 +1,936 @@
+---
+id: "0BV2"
+title: "Graded rings and Hilbert polynomials"
+summary: "Graded rings and modules, homogeneous primes and homogeneous localisation, the Hilbert polynomial of a finitely generated graded module, and associated graded rings."
+kind: theorem
+area: commutative-algebra
+level: grad
+unit: further-commutative-algebra
+requires: ["00P7"]
+recommended: ["00PF", "00PN", "00PY"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 80
+sources:
+  - "atiyah-macdonald Ch. 10 and 11"
+  - "eisenbud Ch. 1"
+  - "matsumura §13"
+lean:
+  - "GradedRing"
+  - "HomogeneousIdeal"
+  - "HomogeneousLocalization"
+tags: []
+---
+
+Take the elliptic curve with affine equation $y^2 = x^3 - x$ over a field $k$ of characteristic
+different from $2$. Its projective closure
+in the plane is cut out by the form $F = y^2z - x^3 + xz^2$. A polynomial in $x, y, z$ has no
+well-defined value at a point $(a : b : c)$ of the projective plane, because the coordinates can be
+rescaled. What makes sense is whether a form vanishes there, and the quotient of two forms of the same
+degree, where the denominator does not vanish. So the ring to study is $S = k[x, y, z]/(F)$ together
+with its decomposition into pieces $S_d$, the classes of forms of degree $d$.
+
+The pieces are finite-dimensional vector spaces, and we can count. The forms of degree $d$ in three
+variables have dimension $1, 3, 6, 10, 15$ for $d = 0, 1, 2, 3, 4$. Those divisible by $F$ have
+dimension $0, 0, 0, 1, 3$, since $F$ has degree $3$. So
+$$
+\dim_k S_d = 1,\ 3,\ 6,\ 9,\ 12 \qquad (d = 0, 1, 2, 3, 4),
+$$
+and from $d = 1$ on this is $3d$, a polynomial in $d$. Its degree is $1$, the dimension of the curve,
+and its leading coefficient is $3$, the degree of the curve. The constant term also has a meaning: for a
+smooth plane curve of genus $g$ it is $1 - g$, and here $g = 1$.
+
+Two things in this example deserve a general treatment. The affine equation can be recovered from
+$S$, because the affine coordinates are the fractions $x/z$ and $y/z$ of degree zero. And the
+dimensions of the pieces are given by a polynomial from some degree on, although nothing in the
+definition of $S$ makes this evident. We shall prove that this happens for every finitely generated graded
+module over a ring like $S$. For this we first need the language of rings and modules that are split into pieces by degree.
+
+## Graded rings and graded modules
+
+Rings are commutative with $1$.
+
+<Definition id="0BZ0" name="Graded ring" notation="$S_d$, $S_+$">
+A *$\mathbb{Z}$-graded ring* is a ring $S$ together with a decomposition $S = \bigoplus_{d \in \mathbb{Z}} S_d$
+of its additive group into subgroups such that $S_dS_e \subseteq S_{d+e}$ for all $d, e$. It is a
+*graded ring* if $S_d = 0$ for all $d \lt 0$; then $S = \bigoplus_{d \ge 0} S_d$. The elements of $S_d$
+are called *homogeneous of degree $d$*. If $s = \sum_d s_d$ with $s_d \in S_d$, the $s_d$ are the
+*homogeneous components* of $s$. For a graded ring $S$ we put $S_+ = \bigoplus_{d \gt 0} S_d$, the
+*irrelevant ideal* of $S$.
+</Definition>
+
+The element $0$ is homogeneous of every degree, and a nonzero homogeneous element has exactly one
+degree. The identity has degree $0$. To see this, write $1 = \sum_d e_d$ with $e_d \in S_d$. If $s$ is
+homogeneous of degree $n$, then $s = \sum_d se_d$ with $se_d \in S_{n+d}$, and comparing components of
+degree $n$ gives $s = se_0$. By additivity $s = se_0$ for all $s \in S$, and $s = 1$ gives $1 = e_0$.
+Hence $S_0$ is a subring of $S$, and every $S_d$ is an $S_0$-module. For a graded ring, the
+projection $S \to S_0$ onto the component of degree $0$ is a ring homomorphism with kernel $S_+$, so
+$S_+$ is indeed an ideal and $S/S_+ \cong S_0$.
+
+The main example is the polynomial ring $S = A[x_0, \dots, x_n]$ over a ring $A$, with $S_d$ the set of
+forms of degree $d$, that is, the $A$-linear combinations of the monomials
+$x_0^{a_0} \cdots x_n^{a_n}$ with $a_0 + \dots + a_n = d$. Here $S_0 = A$ and $S_+ = (x_0, \dots, x_n)$.
+Other gradings are possible: we may give $x_i$ any degree $w_i \ge 0$.
+
+<Definition id="0BZ1" name="Graded module" notation="$M(n)$">
+Let $S$ be a $\mathbb{Z}$-graded ring. A *graded $S$-module* is an $S$-module $M$ together with a
+decomposition $M = \bigoplus_{d \in \mathbb{Z}} M_d$ of its additive group such that
+$S_dM_e \subseteq M_{d+e}$ for all $d, e$. *Homogeneous* elements and components are defined as for
+rings. A *graded homomorphism* $u \colon M \to N$ is an $S$-linear map with $u(M_d) \subseteq N_d$ for
+all $d$. For $n \in \mathbb{Z}$, the *shift* $M(n)$ is the module $M$ with the grading
+$M(n)_d = M_{n+d}$.
+</Definition>
+
+Modules are graded by all integers even when $S$ has no elements of negative degree. The reason is the
+shift: $S(1)$ has the component $S_0$ in degree $-1$. If $s \in S_e$, multiplication by $s$ raises degrees by $e$, so it is not a graded
+homomorphism $M \to M$ in general; it is a graded homomorphism $M(-e) \to M$, because
+$M(-e)_d = M_{d-e}$ is mapped into $M_d$. This is the main use of the shift.
+Each $M_d$ is an $S_0$-module. A sequence of graded homomorphisms $M' \to M \to M''$ is exact if and
+only if $M'_d \to M_d \to M''_d$ is exact for every $d$, because kernels and images can be computed
+one degree at a time.
+
+<Definition id="0BZ2" name="Homogeneous submodule and homogeneous ideal">
+A submodule of a graded module $M$ is *homogeneous* if it is generated by homogeneous elements of $M$. An
+ideal of a $\mathbb{Z}$-graded ring $S$ is *homogeneous* if it is a homogeneous submodule of $S$.
+</Definition>
+
+<Theorem id="0BZ3" name="Homogeneous submodules" label="Lemma">
+Let $M$ be a graded module over a $\mathbb{Z}$-graded ring $S$ and $N \subseteq M$ a submodule. The
+following are equivalent:
+
+1. $N$ is homogeneous;
+2. every homogeneous component of every element of $N$ lies in $N$;
+3. $N = \bigoplus_d (N \cap M_d)$.
+
+In that case $M/N$ is a graded module, with $(M/N)_d = M_d/(N \cap M_d)$. The kernel and the image of a
+graded homomorphism are homogeneous, and so are sums and intersections of homogeneous submodules. Sums,
+products and intersections of homogeneous ideals are homogeneous.
+</Theorem>
+
+<Proof>
+Suppose 1, and let $u = \sum_i s_iu_i$ with $s_i \in S$ and $u_i \in N$ homogeneous of degree $e_i$. The
+component of $u$ of degree $d$ is $\sum_i (s_i)_{d - e_i}u_i$, which lies in $N$. This is 2. If 2 holds,
+every element of $N$ is the sum of its components, which lie in $N \cap M_d$; this is 3, since the sum of the $M_d$ is direct. If 3 holds, $N$ is
+generated by the homogeneous elements in the sets $N \cap M_d$, which is 1.
+
+By 3 the group $M/N$ is the direct sum of the groups $M_d/(N \cap M_d)$, and $S_dM_e \subseteq M_{d+e}$
+passes to the quotient. If $u$ is a graded homomorphism and $u(m) = 0$, then $\sum_d u(m_d) = 0$ with
+$u(m_d)$ of degree $d$, so every $u(m_d)$ is $0$; hence the kernel satisfies 2. The image is generated by the $u(m)$
+with $m$ homogeneous. A sum of homogeneous submodules is generated by homogeneous elements, and an
+intersection satisfies 2 because each member does. A product $IJ$ of homogeneous ideals is generated by the products $ab$ with $a \in I$,
+$b \in J$ homogeneous.
+</Proof>
+
+For instance $(y^2z - x^3 + xz^2)$ is a homogeneous ideal of $k[x, y, z]$, so the ring $S$ of the
+opening is graded. The ideal $(x - 1)$ of $k[x]$ is not homogeneous: it contains $x - 1$ but neither
+$x$ nor $1$.
+
+## Homogeneous prime ideals
+
+To check that a homogeneous ideal is prime, it is enough to look at homogeneous elements.
+A prime ideal that is not homogeneous contains a largest homogeneous ideal, and this is again prime. For
+example, let $P = (x - 1, y - 2)$ in $\mathbb{C}[x, y]$, the ideal of polynomials vanishing at the point $(1, 2)$.
+A form that vanishes at $(1, 2)$ also vanishes at $(\lambda, 2\lambda)$ for every $\lambda \in \mathbb{C}$, so it is divisible by
+$2x - y$. The largest homogeneous ideal in $P$ is therefore $(2x - y)$, the prime ideal of the line through the point and the origin.
+
+<Definition id="0BZ4" name="Homogeneous part of a prime" notation="$P^{\mathrm{h}}$">
+Let $P$ be a prime ideal of a $\mathbb{Z}$-graded ring $S$. We write $P^{\mathrm{h}}$ for the ideal of $S$
+generated by the homogeneous elements of $P$.
+</Definition>
+
+<Theorem id="0BZ5" name="Homogeneous primes" label="Proposition">
+Let $S$ be a $\mathbb{Z}$-graded ring and $I$ a homogeneous ideal of $S$.
+
+1. If $I \ne S$, then $I$ is prime if and only if, for all homogeneous $a, b \in S$, $ab \in I$ implies
+   $a \in I$ or $b \in I$.
+2. If $P$ is a prime ideal of $S$, then $P^{\mathrm{h}}$ is a homogeneous prime ideal contained in $P$, and it
+   contains every homogeneous ideal contained in $P$.
+3. Every minimal prime over $I$ is homogeneous. In particular the minimal primes of $S$ are homogeneous.
+4. The radical $\sqrt I$ is homogeneous, and it is the intersection of the homogeneous prime ideals
+   containing $I$.
+</Theorem>
+
+<Proof>
+1. A prime ideal has the property. Conversely, assume the property and let $a, b \in S$ with $a \notin I$
+and $b \notin I$. We show $ab \notin I$. Remove from $a$ and from $b$ all the homogeneous components that lie in $I$. This changes $a$, $b$ and $ab$
+by elements of $I$, and leaves both $a$ and $b$ nonzero. So we may assume that no nonzero component of $a$ or of $b$ lies in
+$I$. Let $a_m$ and $b_n$ be the nonzero components of highest degree. The component
+of $ab$ of degree $m + n$ is $a_mb_n$, and it is not in $I$ by the property. Since $I$ is homogeneous,
+$ab \notin I$ (<Ref id="0BZ3" />).
+
+2. The ideal $P^{\mathrm{h}}$ is homogeneous by construction, it is contained in $P$, and so it is not $S$. A
+homogeneous ideal contained in $P$ is generated by homogeneous elements of $P$, so it lies in $P^{\mathrm{h}}$. If
+$a, b$ are homogeneous and $ab \in P^{\mathrm{h}} \subseteq P$, then $a \in P$ or $b \in P$, and a homogeneous element
+of $P$ lies in $P^{\mathrm{h}}$. By part 1, $P^{\mathrm{h}}$ is prime.
+
+3. If $P$ is minimal over $I$, then $I \subseteq P^{\mathrm{h}} \subseteq P$ by part 2, and $P^{\mathrm{h}}$ is prime, so
+$P = P^{\mathrm{h}}$. For the minimal primes of $S$ take $I = 0$.
+
+4. By <Ref id="026T" />, applied to $S/I$, the radical $\sqrt I$ is the intersection of all primes $P$
+containing $I$. For each of them $I \subseteq P^{\mathrm{h}} \subseteq P$, so the intersection does not change if we
+use only the homogeneous primes containing $I$. An intersection of homogeneous ideals is homogeneous.
+</Proof>
+
+## Noetherian graded rings
+
+The ring $k[x, y, z]/(F)$ of the opening is generated over its component $k$ of degree $0$ by three elements of degree
+$1$. Finite generation of this kind is what the counting of graded pieces will rest on, and for graded
+rings it is the same as being Noetherian, once $S_0$ is Noetherian.
+
+<Definition id="0BZ6" name="Generated in degree one">
+A graded ring $S$ is *generated in degree $1$* if it is generated as an $S_0$-algebra by $S_1$.
+</Definition>
+
+Equivalently, for each $d \ge 1$ every element of $S_d$ is a sum of products of $d$ elements of $S_1$. The rings
+$A[x_0, \dots, x_n]/I$ with $I$ a homogeneous ideal and all $x_i$ of degree $1$ have this property.
+
+<Theorem id="0BZ7" name="Noetherian graded rings" label="Proposition">
+For a graded ring $S = \bigoplus_{d \ge 0} S_d$ the following are equivalent:
+
+1. $S$ is Noetherian;
+2. $S_0$ is Noetherian and $S_+$ is a finitely generated ideal;
+3. $S_0$ is Noetherian and $S$ is a finitely generated $S_0$-algebra.
+
+Moreover, homogeneous elements $x_1, \dots, x_r$ of positive degree generate the ideal $S_+$ if and only if they
+generate $S$ as an $S_0$-algebra.
+</Theorem>
+
+<Proof>
+We begin with the last statement. Suppose that $x_1, \dots, x_r$ generate the ideal $S_+$, and let $S'$ be the
+$S_0$-subalgebra they generate. We show $S_d \subseteq S'$ by induction on $d$. This holds for $d = 0$.
+Let $d \gt 0$ and $s \in S_d$. Then $s = \sum_i t_ix_i$ with $t_i \in S$. Taking components of degree
+$d$, we may replace $t_i$ by its component of degree $d - \deg x_i \lt d$, or by $0$ if this number is
+negative. By induction $t_i \in S'$, so $s \in S'$. Conversely, suppose the $x_i$ generate $S$ as an algebra. Then every
+$s \in S_d$ with $d \gt 0$ is an $S_0$-linear combination of monomials in the $x_i$. Monomials that are
+homogeneous of degree other than $d$ can be dropped, so only nonconstant ones remain, and each of these lies in
+$(x_1, \dots, x_r)$.
+
+If $S$ is Noetherian, then so is $S_0 \cong S/S_+$, by <Ref id="0283" />, and $S_+$ is a finitely generated ideal. So 1 implies
+2. If $S_+$ is finitely generated, the homogeneous components of the members of a finite generating set lie
+in $S_+$ and generate it, so $S_+$ is generated by finitely many homogeneous elements of positive degree. By
+the first paragraph 2 implies 3. Finally 3 implies 1 by <Ref id="0286" />.
+</Proof>
+
+<Theorem id="0BZ8" name="Graded pieces of a finitely generated module" label="Lemma">
+Let $S$ be a graded ring that is finitely generated as an $S_0$-algebra, and let $M$ be a finitely
+generated graded $S$-module. Then each $M_d$ is a finitely generated $S_0$-module, and there is $d_0$ with $M_d = 0$ for
+all $d \lt d_0$.
+</Theorem>
+
+<Proof>
+Taking components, we may choose homogeneous generators $x_1, \dots, x_r$ of the algebra $S$, of
+degrees $a_i \gt 0$ (generators of degree $0$ are not needed), and homogeneous generators
+$m_1, \dots, m_s$ of $M$, of degrees $e_j$. Then $M$ is spanned over $S_0$ by the elements
+$x_1^{n_1} \cdots x_r^{n_r}m_j$, each homogeneous of degree $\sum_i a_in_i + e_j$. So $M_d$ is spanned
+over $S_0$ by those with $\sum_i a_in_i = d - e_j$. For given $d$ there are finitely many of them, since
+$a_i \ge 1$, and none if $d$ is smaller than every $e_j$.
+</Proof>
+
+## Homogeneous localisation
+
+A quotient of two forms of the same degree is a function on the part of projective space where the denominator
+does not vanish. In the opening example $x/z$ and $y/z$ are such quotients, and dividing $F = 0$ by $z^3$ gives
+$(y/z)^2 = (x/z)^3 - x/z$, the affine equation of the curve. The ring of all such quotients is obtained by inverting homogeneous elements and then keeping only what has degree zero.
+Inverting a homogeneous element of positive degree creates elements of negative degree, and this is why we allowed
+$\mathbb{Z}$-gradings.
+
+<Theorem id="0BZ9" name="Grading on fractions" label="Lemma">
+Let $S$ be a $\mathbb{Z}$-graded ring, $T \subseteq S$ a multiplicative set of homogeneous elements and
+$M$ a graded $S$-module. For $n \in \mathbb{Z}$ let $(T^{-1}M)_n$ be the set of fractions $m/t$ with
+$t \in T$ and $m$ homogeneous of degree $n + \deg t$. If $0 \notin T$, this makes $T^{-1}S$ a
+$\mathbb{Z}$-graded ring and $T^{-1}M$ a graded $T^{-1}S$-module.
+</Theorem>
+
+<Proof>
+The set $(T^{-1}M)_n$ is a subgroup, because $m/t - m'/t' = (t'm - tm')/tt'$, and $t'm - tm'$ has degree
+$n + \deg t + \deg t'$. Every element of $T^{-1}M$ is a sum of elements of these subgroups, since $m/t$ is the sum of the $m_d/t$. The product of a fraction of degree $n$ in $T^{-1}S$ and one
+of degree $n'$ in $T^{-1}M$ has degree $n + n'$. It remains to see that the sum is direct. Suppose that a finite sum
+$\sum_n y_n$ with $y_n \in (T^{-1}M)_n$ is $0$. Bringing the $y_n$ to a common denominator $t \in T$, we
+have $y_n = m_n/t$ with $m_n$ homogeneous of degree $n + \deg t$. Then $\sum_n m_n/t = 0$, so
+$u\sum_n m_n = 0$ for some $u \in T$ (<Ref id="026F" />). The elements $um_n$ are homogeneous of different degrees, so each of
+them is $0$, and $y_n = 0$ for each $n$.
+</Proof>
+
+When $0 \in T$ all modules $T^{-1}M$ are zero, and we give them the zero grading.
+
+<Definition id="0BZA" name="Homogeneous localisation" notation="$S_{(f)}$, $M_{(f)}$, $S_{(P)}$, $M_{(P)}$">
+Let $S$ be a graded ring and $M$ a graded $S$-module.
+
+1. For $f \in S$ homogeneous of positive degree, $S_{(f)}$ and $M_{(f)}$ are the subgroups of elements of degree $0$ in
+   $S_f$ and $M_f$.
+2. For a homogeneous prime ideal $P$ of $S$, let $T$ be the set of homogeneous elements of $S \setminus P$.
+   Then $S_{(P)}$ and $M_{(P)}$ are the subgroups of elements of degree $0$ in $T^{-1}S$ and $T^{-1}M$.
+</Definition>
+
+Written out,
+$$
+\begin{gathered}
+M_{(f)} = \lbrace m/f^n : n \ge 0,\ m \in M_{n\deg f} \rbrace, \\
+M_{(P)} = \lbrace m/t : t \notin P \text{ homogeneous},\ m \in M_{\deg t} \rbrace .
+\end{gathered}
+$$
+The set $S_{(f)}$ is a subring of $S_f$ and $M_{(f)}$ is a module over it, and similarly for $S_{(P)}$. The brackets distinguish $S_{(f)}$, which is
+small, from the full localisation $S_f$. If $M' \to M \to M''$ is an exact sequence of graded
+homomorphisms, then $M'_{(f)} \to M_{(f)} \to M''_{(f)}$ and $M'_{(P)} \to M_{(P)} \to M''_{(P)}$ are
+exact: localisation is exact (<Ref id="026K" />), and the localised sequence is exact in each degree, in
+particular in degree $0$.
+
+The basic case is the passage from a form $F(x_0, \dots, x_n)$ to the polynomial
+$F(1, t_1, \dots, t_n)$.
+
+<Theorem id="0BZB" name="Homogeneous localisation of a polynomial ring" label="Proposition">
+Let $A$ be a ring, $S = A[x_0, \dots, x_n]$ with all $x_i$ of degree $1$, and $I$ a homogeneous ideal of
+$S$. There is an isomorphism of $A$-algebras
+$$
+A[t_1, \dots, t_n] \to S_{(x_0)}, \qquad t_j \mapsto x_j/x_0 ,
+$$
+under which a fraction $F/x_0^d$ with $F \in S_d$ corresponds to $F(1, t_1, \dots, t_n)$. It induces an
+isomorphism
+$$
+\begin{gathered}
+A[t_1, \dots, t_n]/I_* \cong (S/I)_{(x_0)}, \\
+I_* = \lbrace F(1, t_1, \dots, t_n) : F \in I \text{ homogeneous} \rbrace .
+\end{gathered}
+$$
+The same holds for each $x_i$ in place of $x_0$.
+</Theorem>
+
+<Proof>
+The ring $S_{x_0}$ is a free $A$-module on the monomials $x_0^{a_0}x_1^{a_1} \cdots x_n^{a_n}$ with
+$a_0 \in \mathbb{Z}$ and $a_1, \dots, a_n \ge 0$. Those of degree $0$ have
+$a_0 = -(a_1 + \dots + a_n)$, so they are exactly the images of the monomials $t_1^{a_1} \cdots t_n^{a_n}$, and
+distinct monomials have distinct images. So the map carries an $A$-basis bijectively to an $A$-basis of $S_{(x_0)}$. For $F \in S_d$ we have
+$F/x_0^d = F(1, x_1/x_0, \dots, x_n/x_0)$, which is the image of $F(1, t_1, \dots, t_n)$.
+
+The exact sequence $0 \to I \to S \to S/I \to 0$ gives
+$(S/I)_{(x_0)} = S_{(x_0)}/I_{(x_0)}$, and $I_{(x_0)}$ consists of the fractions $F/x_0^d$ with $F \in I \cap S_d$. These correspond to the elements of $I_*$.
+</Proof>
+
+In the opening example, $S_{(z)} \cong k[x, y]/(y^2 - x^3 + x)$, where $x$ and $y$ on the right stand for the fractions $x/z$ and $y/z$: every homogeneous
+element of the ideal $(F)$ is a form times $F$, and setting $z = 1$ gives a multiple of
+$y^2 - x^3 + x$. The other two charts are $S_{(x)}$ and $S_{(y)}$, in which $x$ or $y$ is set equal to $1$.
+
+If $f$ has degree $1$, then nothing is lost in passing from $S_f$ to $S_{(f)}$.
+
+<Theorem id="0BZC" name="Inverting an element of degree one" label="Proposition">
+Let $S$ be a graded ring, $f \in S_1$ and $M$ a graded $S$-module.
+
+1. $S_f$ is the ring of Laurent polynomials $S_{(f)}[f, f^{-1}]$: every element of $S_f$ is
+   $\sum_n c_nf^n$ for a unique family $(c_n)_{n \in \mathbb{Z}}$ in $S_{(f)}$ with almost all $c_n = 0$.
+2. For every $n \in \mathbb{Z}$, multiplication by $f^n$ is an isomorphism of $S_{(f)}$-modules
+   $M_{(f)} \to M(n)_{(f)}$.
+</Theorem>
+
+<Proof>
+In $S_f$ the element $f$ is a unit of degree $1$. So multiplication by $f^n$ maps the elements of $M_f$ of
+degree $0$ bijectively to those of degree $n$, with inverse multiplication by $f^{-n}$. The elements of
+degree $n$ in $M_f$ are those of degree $0$ in $M(n)_f$, which proves 2. For $M = S$ it says that the component of $S_f$ of degree $n$ is $S_{(f)}f^n$,
+with $c \mapsto cf^n$ injective on $S_{(f)}$, and 1 is the decomposition of an element into its components.
+</Proof>
+
+The degree really must be $1$. If $S = k[y]$ with $y$ of degree $2$, then $S(1)$ has no nonzero
+elements of even degree, so $S(1)_{(y)} = 0$, while $S_{(y)} = k$.
+
+Next we describe the primes of $S_{(f)}$ and compare these rings for different $f$. Take $S = k[x, y]$ and
+$f = y$, so that $S_{(y)} = k[u]$ with $u = x/y$. For $c \in k$ the prime $(u - c)$ of $k[u]$ corresponds to the
+homogeneous prime $(x - cy)$ of $S$, since $u - c = (x - cy)/y$. The homogeneous prime $(y)$ has no
+counterpart in $S_{(y)}$, because $y$ becomes a unit in $S_y$. It is found in $S_{(x)}$ instead. In general the
+primes of $S_{(f)}$ correspond to the homogeneous primes of $S$ that do not contain $f$. In the theory of
+schemes this is what allows us to glue the rings $S_{(f)}$ into one geometric object, whose points are the
+homogeneous primes of $S$ that do not contain $S_+$.
+
+<Theorem id="0BZD" name="Primes and further localisations of a homogeneous localisation">
+Let $S$ be a graded ring, $M$ a graded $S$-module and $f \in S$ homogeneous of degree $e \gt 0$.
+
+1. The maps
+   $$
+   P \mapsto PS_f \cap S_{(f)}, \qquad
+   \mathfrak q \mapsto \bigoplus_{d \ge 0} \lbrace a \in S_d : a^e/f^d \in \mathfrak q \rbrace
+   $$
+   are mutually inverse, inclusion-preserving bijections between the homogeneous prime ideals $P$ of $S$
+   with $f \notin P$ and the prime ideals $\mathfrak q$ of $S_{(f)}$.
+2. Let $g \in S$ be homogeneous of degree $d \gt 0$, and put $u = g^e/f^d \in S_{(f)}$. The natural maps
+   $S_f \to S_{fg}$ and $M_f \to M_{fg}$ induce isomorphisms
+   $$
+   (S_{(f)})_u \cong S_{(fg)}, \qquad (M_{(f)})_u \cong M_{(fg)} .
+   $$
+   If $P$ and $\mathfrak q$ correspond as in part 1, then $g \in P$ if and only if $u \in \mathfrak q$.
+3. For every homogeneous prime ideal $P$ of $S$, the ring $S_{(P)}$ is local, with maximal ideal
+   $\lbrace a/t : a \in P,\ t \notin P \text{ homogeneous of the same degree} \rbrace$. If $f \notin P$ and $\mathfrak q$
+   corresponds to $P$ as in part 1, then the natural maps induce isomorphisms
+   $(S_{(f)})_{\mathfrak q} \cong S_{(P)}$ and $(M_{(f)})_{\mathfrak q} \cong M_{(P)}$.
+</Theorem>
+
+The exponent $e$ in these formulas serves to make degrees match. For $a \in S_d$ the fraction $a/f$ need not have degree $0$, but
+$a^e/f^d$ always does. The proof of part 1 rests on the resulting test: a homogeneous element $a$ of degree $d$
+lies in $P$ if and only if $a^e/f^d$ lies in $\mathfrak q$.
+
+<Proof>
+**Part 1.** Let $P$ be a homogeneous prime with $f \notin P$. By <Ref id="026M" />, $PS_f$ is a prime of
+$S_f$ whose preimage in $S$ is $P$, so $\mathfrak q = PS_f \cap S_{(f)}$ is a prime of $S_{(f)}$, and for
+$a \in S$ and $n \ge 0$ we have $a/f^n \in PS_f$ if and only if $a \in P$. Hence for $a \in S_d$,
+$$
+a^e/f^d \in \mathfrak q \iff a^e \in P \iff a \in P .
+$$
+So the second map takes $\mathfrak q$ to $\bigoplus_d (P \cap S_d)$, which is $P$ because $P$ is homogeneous.
+
+Now let $\mathfrak q$ be a prime of $S_{(f)}$, let $P_d = \lbrace a \in S_d : a^e/f^d \in \mathfrak q \rbrace$
+and $P = \bigoplus_d P_d$. We check that $P$ is a homogeneous prime ideal with $f \notin P$.
+
+First we show that $P_d$ is closed under addition. Let $a, b \in P_d$. Expand $(a + b)^{2e}/f^{2d}$ by the binomial theorem. Each term is an integer multiple of
+$a^ib^{2e - i}/f^{2d}$ with $0 \le i \le 2e$. If $i \ge e$, this is the product of $a^e/f^d \in \mathfrak q$ and
+$a^{i - e}b^{2e - i}/f^d$, which lies in $S_{(f)}$ because its numerator has degree $ed$. If $i \lt e$, then
+$2e - i \gt e$ and the same argument applies with $b^e/f^d$. So the square of $(a + b)^e/f^d$ lies in
+$\mathfrak q$, hence so does $(a + b)^e/f^d$, and $a + b \in P_d$.
+
+If $a \in P_d$ and $s \in S_c$, then
+$$
+(sa)^e/f^{c + d} = (s^e/f^c)(a^e/f^d) \in \mathfrak q ,
+$$
+so $sa \in P_{c+d}$. Taking $s = -1$ shows that $P_d$ is a group. Therefore $P$ is an ideal, and it is homogeneous.
+
+The same formula shows that if $s \in S_c$, $a \in S_d$ and $sa \in P_{c + d}$, then $s \in P_c$ or $a \in P_d$, because $\mathfrak q$ is prime. Also
+$1 \notin P_0$, because $1 \notin \mathfrak q$. So $P$ is prime by <Ref id="0BZ5" />. Finally
+$f^e/f^e = 1 \notin \mathfrak q$, so $f \notin P$.
+
+It remains to compute $PS_f \cap S_{(f)}$ for this $P$. An element of $S_{(f)}$ has the form $a/f^n$ with $a \in S_{ne}$. It lies in $PS_f$ if and only if
+$a \in P$, that is, if and only if $a^e/f^{ne} = (a/f^n)^e$ lies in $\mathfrak q$, that is, if and only
+if $a/f^n \in \mathfrak q$. So $PS_f \cap S_{(f)} = \mathfrak q$, and the two maps are mutually inverse.
+Both preserve inclusions, by their definitions.
+
+**Part 2.** The last statement is the definition of the second map in part 1. The map $M_f \to M_{fg}$,
+$m/f^n \mapsto g^nm/(fg)^n$, preserves degrees, so it maps $M_{(f)}$ to $M_{(fg)}$. For $M = S$ it maps
+$u$ to $g^e/f^d$, which is a unit of $S_{(fg)}$ with inverse $f^d/g^e = f^{d + e}/(fg)^e$. By <Ref id="026H" /> and
+<Ref id="026I" /> we get a ring homomorphism $(S_{(f)})_u \to S_{(fg)}$ and a compatible linear map
+$(M_{(f)})_u \to M_{(fg)}$. It suffices to show that the latter is bijective, since $M = S$ is a special case.
+
+*Injective.* Since $u$ acts on both sides as a unit, it is enough to consider an element $m/f^n$ of
+$M_{(f)}$ whose image in $M_{fg}$ is $0$. Then $(fg)^Nm = 0$ for some $N \ge 1$, and so $(fg)^{eN}m = 0$. Now
+$u^N \cdot m/f^n = g^{eN}m/f^{dN + n}$, and this is $0$ in $M_f$, because $f^{eN}g^{eN}m = 0$.
+So $m/f^n$ becomes $0$ in $(M_{(f)})_u$.
+
+*Surjective.* Let $m/(fg)^n \in M_{(fg)}$, with $m$ of degree $n(d + e)$. Then
+$$
+\frac{m}{(fg)^n} = \frac{g^{(e-1)n}m}{f^ng^{en}} = \frac{g^{(e-1)n}m}{f^{n + dn}} \cdot \Bigl(\frac{f^d}{g^e}\Bigr)^n .
+$$
+The numerator $g^{(e-1)n}m$ has degree $d(e - 1)n + n(d + e) = e(n + dn)$, so the first factor comes from $M_{(f)}$. The
+second is the image of $u^{-n}$.
+
+**Part 3.** Let $T$ be the set of homogeneous elements outside $P$. The set $\mathfrak n$ of fractions
+$a/t$ with $a \in P$ and $t \in T$ of the same degree is an ideal of $S_{(P)}$, namely the intersection of $S_{(P)}$ with the
+ideal $P\,T^{-1}S$. This ideal is prime by <Ref id="026M" />, so $\mathfrak n \ne S_{(P)}$. An element of $S_{(P)}$ outside $\mathfrak n$ is a
+fraction $a/t$ with $a \in T$, and then $t/a \in S_{(P)}$ is an inverse. So the non-units form the
+ideal $\mathfrak n$, and $S_{(P)}$ is local by <Ref id="024E" />.
+
+Suppose $f \notin P$. Then $f^n \in T$ for all $n$, and there is a natural map $M_{(f)} \to M_{(P)}$. An element of
+$S_{(f)} \setminus \mathfrak q$ is $a/f^n$ with $a \notin P$, so it becomes a unit of $S_{(P)}$, and we
+get a map $(M_{(f)})_{\mathfrak q} \to M_{(P)}$. If $m/f^n \in M_{(f)}$ maps to $0$, then
+$tm = 0$ for some $t \in T$, of degree $c$ say. The element $t^e/f^c$ of $S_{(f)}$ is not in $\mathfrak q$, and
+its product with $m/f^n$ is $0$, because $t^em = 0$. So $m/f^n$ is already $0$ in $(M_{(f)})_{\mathfrak q}$, and the map is injective. It is surjective because, for $m/t \in M_{(P)}$ with
+$\deg m = \deg t = c$,
+$$
+\frac mt = \frac{t^{e-1}m/f^c}{t^e/f^c},
+$$
+where $t^{e-1}m$ and $t^e$ have degree $ec$, and $t^e/f^c \notin \mathfrak q$. For $M = S$ these maps are
+ring homomorphisms.
+</Proof>
+
+If $S$ is generated in degree $1$, then a homogeneous prime $P$ that does not contain $S_+$ fails to contain some
+$f \in S_1$. So in this case the rings $S_{(f)}$ with $f$ of degree $1$ already account for all these primes.
+For $S = k[x_0, \dots, x_n]$ the $n + 1$ polynomial rings $S_{(x_i)}$ suffice.
+
+## Polynomials with integer values
+
+The function $d \mapsto \binom{d + 2}{2}$ takes integer values, although its coefficients are not
+integers. Before counting graded pieces we need to know what polynomials with this property look like. For
+$i \ge 0$ let
+$$
+\binom ti = \frac{t(t - 1) \cdots (t - i + 1)}{i!} \in \mathbb{Q}[t], \qquad \binom t0 = 1 ,
+$$
+a polynomial of degree $i$. For a function $h$ defined on the integers $d \ge d_0$, or for a polynomial $h$, put $\Delta h(d) = h(d + 1) - h(d)$.
+Pascal's rule says $\Delta\binom ti = \binom t{i-1}$ for $i \ge 1$; it holds for all integers $t \ge i$, and so as an identity of polynomials.
+We use the convention that the zero polynomial has degree $-1$, and we say that a property holds *for large $d$* if it holds for
+all integers $d \ge d_0$, for some $d_0$.
+
+<Theorem id="0BZE" name="Integer-valued polynomials" label="Lemma">
+1. Let $P \in \mathbb{Q}[t]$ be a polynomial of degree $m \ge 0$ such that $P(d) \in \mathbb{Z}$ for large
+   $d$. Then $P = \sum_{i=0}^m c_i\binom ti$ for unique integers $c_0, \dots, c_m$. In particular
+   $P(d) \in \mathbb{Z}$ for all $d \in \mathbb{Z}$, and $m!$ times the leading coefficient of $P$ is the integer $c_m$.
+2. Let $h$ be a function from the integers $d \ge d_0$ to $\mathbb{Z}$, and suppose that $\Delta h$ agrees for large $d$ with
+   a polynomial of degree at most $m - 1$, where $m \ge 0$. Then $h$ agrees for large $d$ with a
+   polynomial in $\mathbb{Q}[t]$ of degree at most $m$.
+</Theorem>
+
+<Proof>
+1. Since $\binom ti$ has degree $i$, the polynomials $\binom t0, \dots, \binom tm$ form a basis of the space of
+polynomials of degree at most $m$. So $P = \sum_i c_i\binom ti$ with unique $c_i \in \mathbb{Q}$, and
+the leading coefficient of $P$ is $c_m/m!$. We show by induction on $m$ that the $c_i$ are integers. For $m = 0$, $P = c_0$ is
+an integer. For $m \ge 1$, the polynomial $\Delta P = \sum_{i=1}^m c_i\binom t{i-1}$ has degree $m - 1$ and
+integer values for large $d$, so $c_1, \dots, c_m \in \mathbb{Z}$ by induction. For a large integer $d$, the
+numbers $P(d)$ and $\binom di$ are integers, so $c_0 = P(d) - \sum_{i \ge 1} c_i\binom di$ is one
+too. Finally $\binom di$ is an integer for every $d \in \mathbb{Z}$: this is the usual fact for $d \ge 0$, and for $d \lt 0$ we have
+$\binom di = (-1)^i\binom{-d + i - 1}i$. So $P(d) \in \mathbb{Z}$ for all $d \in \mathbb{Z}$.
+
+2. Let $\Delta h(d) = Q(d)$ for large $d$. By part 1, $Q = \sum_{i=0}^{m-1} c_i\binom ti$ (an empty sum if
+$Q = 0$). Put $R = \sum_{i=0}^{m-1} c_i\binom t{i+1}$. Then $\Delta R = Q$ and $\deg R \le m$. So
+$\Delta(h - R)(d) = 0$ for large $d$, which means that $h - R$ is constant for large $d$, equal to $c$ say. Hence $h$ agrees
+with $R + c$ for large $d$, and this has degree at most $m$, also when $m = 0$ and $R = 0$.
+</Proof>
+
+## The Hilbert polynomial
+
+Over a field we count dimensions. In families over a base such as $\mathbb{Z}/p^n$ or the ring of dual
+numbers, the pieces $M_d$ are modules over an Artinian ring $S_0$, and length replaces dimension
+(<Ref id="0291" />). We write $\ell_{S_0}(M_d)$ for the length of $M_d$ as an $S_0$-module.
+
+<Theorem id="0BZF" name="Hilbert polynomials" long="Existence of the Hilbert polynomial">
+Let $S$ be a graded ring such that $S_0$ is Artinian and $S$ is generated as an $S_0$-algebra by $r \ge 0$
+elements of $S_1$, and let $M$ be a finitely generated graded $S$-module. Then $\ell_{S_0}(M_d)$ is finite
+for every $d$, and there is a unique polynomial $P_M \in \mathbb{Q}[t]$ with
+$$
+\ell_{S_0}(M_d) = P_M(d) \qquad \text{for large } d .
+$$
+Its degree is at most $r - 1$, where the zero polynomial has degree $-1$.
+</Theorem>
+
+The proof is by induction on the number of generators. Multiplication by one of them, $x$, compares $M_d$
+with $M_{d+1}$, and the difference is measured by modules on which $x$ acts as zero.
+
+<Proof>
+By <Ref id="0BZ8" /> each $M_d$ is a finitely generated $S_0$-module, so it has finite length by
+<Ref id="029B" />. Two polynomials that agree at infinitely many integers are equal, so $P_M$ is
+unique if it exists. We show existence and the bound on the degree by induction on $r$.
+
+If $r = 0$, then $S = S_0$ and $M$ is generated by finitely many homogeneous elements over $S_0$. So
+$M_d = 0$ for large $d$, and $P_M = 0$ has degree $-1$.
+
+Let $r \ge 1$, let $x_1, \dots, x_r \in S_1$ generate $S$ over $S_0$, and put $x = x_r$. Multiplication by
+$x$ is a graded homomorphism $M(-1) \to M$. Its image is $xM$. Let $C = M/xM$, and let
+$K = \lbrace m \in M : xm = 0 \rbrace$, a homogeneous submodule of $M$. In degree $d + 1$ we obtain the exact sequence of $S_0$-modules
+$$
+0 \to K_d \to M_d \xrightarrow{\ x\ } M_{d+1} \to C_{d+1} \to 0 .
+$$
+The ring $S_0$ is Noetherian (<Ref id="029A" />), so $S$ is Noetherian (<Ref id="0286" />), and
+the submodule $K$ of $M$ is finitely generated over $S$ (<Ref id="0283" />). So is the quotient $C$. Let $S' \subseteq S$ be the
+subalgebra generated over $S_0$ by $x_1, \dots, x_{r-1}$. It is a graded ring with $S'_0 = S_0$. Every element of $S$ is the
+sum of an element of $S'$ and a multiple of $x$, and $x$ acts as $0$ on $K$ and on $C$. So a finite set that
+generates $K$ or $C$ over $S$ also generates it over $S'$. By induction there are polynomials $P_K$ and
+$P_C$ of degree at most $r - 2$ that give the lengths of $K_d$ and $C_d$ for large $d$. Length is
+additive in exact sequences (<Ref id="0294" />), so
+$$
+\ell_{S_0}(M_{d+1}) - \ell_{S_0}(M_d) = \ell_{S_0}(C_{d+1}) - \ell_{S_0}(K_d) = P_C(d + 1) - P_K(d)
+$$
+for large $d$. The right side is a polynomial in $d$ of degree at most $r - 2$. By
+<Ref id="0BZE" />, part 2 with $m = r - 1$, the function $d \mapsto \ell_{S_0}(M_d)$ agrees for
+large $d$ with a polynomial of degree at most $r - 1$.
+</Proof>
+
+<Definition id="0BZG" name="Hilbert function and Hilbert polynomial" notation="$P_M$">
+Let $S$ and $M$ be as in <Ref id="0BZF" />. The function $d \mapsto \ell_{S_0}(M_d)$ is the
+*Hilbert function* of $M$, and $P_M$ is its *Hilbert polynomial*.
+</Definition>
+
+All the hypotheses are used. If $S_0$ is not Artinian, the lengths may be infinite, as for
+$S = \mathbb{Z}[x]$. If the generators do not have degree $1$, the lengths are finite but need not follow a polynomial. For
+$S = k[y]$ with $y$ of degree $2$ the dimensions are $1, 0, 1, 0, \dots$, and no polynomial takes the
+values $0$ and $1$ infinitely often each. Finally, if $M$ is not finitely generated, nothing can be said: any
+family of finite-dimensional vector spaces $M_d$ over $k$ becomes a graded module over $k[x]$ if we let $x$ act as $0$.
+
+<Theorem id="0BZH" name="Properties of Hilbert polynomials" label="Proposition">
+Let $S$ be as in <Ref id="0BZF" />, and let $M$ be a finitely generated graded $S$-module.
+
+1. If $0 \to M' \to M \to M'' \to 0$ is an exact sequence of finitely generated graded modules and graded homomorphisms, then
+   $P_M = P_{M'} + P_{M''}$.
+2. $P_{M(n)}(t) = P_M(t + n)$ for every $n \in \mathbb{Z}$.
+3. $P_M = 0$ if and only if $M_d = 0$ for large $d$. If $P_M \ne 0$ has degree $m$, then $m!$ times its leading
+   coefficient is a positive integer.
+4. Let $x \in S_e$ with $e \ge 1$ be a nonzerodivisor on $M$, that is, $xm \ne 0$ for $m \ne 0$ in $M$. Then
+   $P_{M/xM}(t) = P_M(t) - P_M(t - e)$. If $P_M \ne 0$, then $\deg P_{M/xM} = \deg P_M - 1$.
+</Theorem>
+
+<Proof>
+1. The sequence $0 \to M'_d \to M_d \to M''_d \to 0$ is exact for every $d$, and length is additive
+(<Ref id="0294" />).
+
+2. $\ell_{S_0}(M(n)_d) = \ell_{S_0}(M_{n+d}) = P_M(d + n)$ for large $d$.
+
+3. A module of length $0$ is $0$, which gives the first statement. If $P_M \ne 0$, then
+$m!$ times its leading coefficient is an integer by <Ref id="0BZE" />. The leading
+coefficient is not negative, since $P_M(d) \ge 0$ for large $d$, and it is not $0$.
+
+4. The sequence $0 \to M(-e) \xrightarrow{x} M \to M/xM \to 0$ is exact, so the formula follows from 1 and
+2. Let $P_M$ have degree $m \ge 0$ and leading coefficient $c$. In $P_M(t) - P_M(t - e)$ the terms in $t^m$ cancel,
+and if $m \ge 1$ the coefficient of $t^{m-1}$ is $cme \ne 0$. If $m = 0$ the difference is $0$, of degree $-1$.
+</Proof>
+
+In part 4 it matters that $x$ is a nonzerodivisor on $M$. For $S = k[x, y]$ and $M = S/(x)$ we have $M/xM = M$ and
+$P_M = 1$, whereas $P_M(t) - P_M(t - 1) = 0$.
+
+<Theorem id="0BZI" name="Hilbert polynomial of a polynomial ring" label="Proposition">
+Let $A$ be an Artinian ring and $S = A[x_0, \dots, x_n]$ with all $x_i$ of degree $1$. Then
+$$
+\ell_A(S_d) = \ell_A(A)\binom{d + n}n \quad \text{for all } d \ge -n, \qquad
+P_S(t) = \ell_A(A)\binom{t + n}n .
+$$
+In particular $P_S(t) = \binom{t + n}n$ if $A$ is a field.
+</Theorem>
+
+<Proof>
+For $d \ge 0$ the monomials of degree $d$ form a basis of the free $A$-module $S_d$. They correspond to the
+arrangements of $d$ stars and $n$ bars in a row, where the number of stars before the first bar is the exponent of $x_0$, the
+number between the first and the second bar that of $x_1$, and so on. There are $\binom{d + n}n$ arrangements, and length is
+additive, so $\ell_A(S_d) = \ell_A(A)\binom{d+n}n$. If $-n \le d \le -1$, then $S_d = 0$, and $\binom{d + n}n = 0$
+because $0 \le d + n \lt n$.
+</Proof>
+
+## The associated graded ring of an ideal
+
+Graded rings also arise from rings without a grading. Let $I$ be an ideal of a ring $A$. The powers of $I$ measure how close to
+$0$ an element is, as the powers of $p$ do in $\mathbb{Z}$. For $I = (3)$ in $\mathbb{Z}$, the number $18 = 2 \cdot 3^2$ lies in $I^2$ but
+not in $I^3$. Its class in $I^2/I^3$ is that of $2 \cdot 3^2$, and the same is true of $18 + 27c$ for every integer $c$. So this class
+records the first nonzero digit of the number in base $3$ and its position, much as one keeps the lowest term of a power series. Collecting the
+quotients $I^n/I^{n+1}$ for all $n$ gives a graded ring.
+
+<Definition id="0BZJ" name="Associated graded ring and module" notation="$\operatorname{gr}_I(A)$, $\operatorname{gr}_I(M)$">
+Let $I$ be an ideal of a ring $A$ and $M$ an $A$-module. The *associated graded ring* of $A$ and the
+*associated graded module* of $M$ with respect to $I$ are
+$$
+\operatorname{gr}_I(A) = \bigoplus_{n \ge 0} I^n/I^{n+1}, \qquad
+\operatorname{gr}_I(M) = \bigoplus_{n \ge 0} I^nM/I^{n+1}M ,
+$$
+where $I^0 = A$. The product of the class of $a \in I^m$ in $I^m/I^{m+1}$ and the class of $u \in I^nM$ in $I^nM/I^{n+1}M$ is the
+class of $au$ in $I^{m+n}M/I^{m+n+1}M$, and this is extended by additivity.
+</Definition>
+
+The product is well defined: if $a' \in I^{m+1}$ and $u' \in I^{n+1}M$, then
+$(a + a')(u + u') - au = au' + a'u + a'u'$ lies in $I^{m+n+1}M$. For $M = A$ it makes $\operatorname{gr}_I(A)$ a
+graded ring whose component of degree $0$ is $A/I$. The ring axioms follow from those of $A$. In the
+same way $\operatorname{gr}_I(M)$ is a graded $\operatorname{gr}_I(A)$-module.
+
+For $A = \mathbb{Z}$ and $I = (p)$, let $X$ be the class of $p$ in $I/I^2$. Then $I^n/I^{n+1}$ is a
+one-dimensional vector space over $\mathbb{F}_p$, spanned by the class $X^n$ of $p^n$. So
+$\operatorname{gr}_{(p)}(\mathbb{Z}) = \mathbb{F}_p[X]$, a polynomial ring in which the prime $p$ has turned into a
+variable.
+
+<Theorem id="0BZK" name="Structure of the associated graded ring" label="Proposition">
+Let $I$ be an ideal of a ring $A$ and $M$ an $A$-module.
+
+1. $\operatorname{gr}_I(A)$ is generated in degree $1$. If $x_1, \dots, x_r$ generate the ideal $I$, their classes
+   in $I/I^2$ generate $\operatorname{gr}_I(A)$ as an $A/I$-algebra, so that
+   $$
+   (A/I)[X_1, \dots, X_r] \to \operatorname{gr}_I(A), \qquad X_i \mapsto x_i + I^2 ,
+   $$
+   is a surjective homomorphism of graded rings.
+2. If $m_1, \dots, m_s$ generate $M$, their classes in $M/IM$ generate $\operatorname{gr}_I(M)$ over
+   $\operatorname{gr}_I(A)$.
+3. If $A$ is Noetherian, then $\operatorname{gr}_I(A)$ is Noetherian. If moreover $M$ is
+   finitely generated, then $\operatorname{gr}_I(M)$ is a finitely generated module over it.
+4. For every $n \ge 0$,
+   $$
+   \ell_A(M/I^nM) = \sum_{i=0}^{n-1} \ell_{A/I}(I^iM/I^{i+1}M) ,
+   $$
+   where both sides may be $\infty$.
+</Theorem>
+
+<Proof>
+1. For $n \ge 1$ the ideal $I^n$ is generated by products of $n$ elements of $I$, so $I^n/I^{n+1}$ is spanned over $A/I$ by products
+of $n$ elements of $I/I^2$. If the $x_i$ generate $I$, then $I^n$ is generated by the monomials of degree
+$n$ in the $x_i$, and their classes span $I^n/I^{n+1}$ over $A/I$.
+
+2. The module $I^nM$ is spanned over $A$ by the elements $am_j$ with $a \in I^n$, and the class of $am_j$ in $I^nM/I^{n+1}M$ is
+the product of the class of $a$ in $I^n/I^{n+1}$ and the class of $m_j$ in $M/IM$.
+
+3. If $A$ is Noetherian, then $I$ is finitely generated and $A/I$ is Noetherian. By 1,
+$\operatorname{gr}_I(A)$ is a finitely generated algebra over $A/I$, hence Noetherian (<Ref id="0286" />). The rest is 2.
+
+4. The module $M/I^nM$ has the chain of submodules $I^iM/I^nM$, $0 \le i \le n$, with successive quotients
+$I^iM/I^{i+1}M$. Repeated use of <Ref id="0294" /> gives the formula with $\ell_A$ on the right. Since $I$ kills
+$I^iM/I^{i+1}M$, its $A$-submodules and its $A/I$-submodules are the same, so its lengths over $A$ and over $A/I$ agree.
+</Proof>
+
+A close relative is the subring $A^\ast = \bigoplus_{n \ge 0} I^nt^n$ of $A[t]$, the Rees algebra, which
+appears in the proof of the Artin-Rees lemma (<Ref id="02EC" />). It is graded by the powers of $t$.
+Since $I A^\ast = \bigoplus_n I^{n+1}t^n$, we have
+$A^\ast/IA^\ast \cong \operatorname{gr}_I(A)$ as graded rings.
+
+For a point on a plane curve, the associated graded ring is easy to compute and has a geometric meaning.
+
+<Theorem id="0BZL" name="Associated graded ring of a plane curve at a point" label="Proposition">
+Let $k$ be a field and $f \in k[x, y]$ a nonzero polynomial with $f(0, 0) = 0$. Write
+$f = f_m + f_{m+1} + \cdots$ with $f_i$ a form of degree $i$ and $f_m \ne 0$. Let $A = k[x, y]/(f)$, and let
+$I \subset A$ be the ideal generated by the classes of $x$ and $y$. Then
+$$
+\operatorname{gr}_I(A) \cong k[X, Y]/(f_m(X, Y)) ,
+$$
+where $X$ and $Y$ correspond to the classes of $x$ and $y$ in $I/I^2$.
+</Theorem>
+
+<Proof>
+Since $f(0, 0) = 0$, we have $A/I = k$. Let $\mathfrak n = (x, y) \subset k[x, y]$, so that $\mathfrak n^n$ consists of the polynomials without
+terms of degree less than $n$. The map of <Ref id="0BZK" />, part 1, sends a form
+$G(X, Y)$ of degree $n$ to the class of $G(x, y)$ in $I^n/I^{n+1}$. It is surjective, and we must show that $G$ goes to $0$ exactly
+when $f_m$ divides $G$. By definition $G$ goes to $0$ if and only if $G = h + cf$ with
+$h \in \mathfrak n^{n+1}$ and $c \in k[x, y]$.
+
+If $G = c_0f_m$, then $c_0$ is a form of degree $n - m$ (or $0$), and $G - c_0f = -c_0(f_{m+1} + \cdots)$ lies in $\mathfrak n^{n+1}$, so $G$ goes to $0$.
+Conversely, let $G = h + cf$. If $c = 0$, then $G \in \mathfrak n^{n+1}$, so $G = 0$. Otherwise let $c_l$ be the
+nonzero form of lowest degree $l$ in $c$. The form of lowest degree in $cf$ is $c_lf_m \ne 0$, of degree
+$l + m$. As $cf = G - h$ lies in $\mathfrak n^n$, we have $l + m \ge n$. Comparing the parts of degree $n$ gives $G = c_lf_m$ if
+$l + m = n$, and $G = 0$ if $l + m \gt n$. In both cases $f_m$ divides $G$.
+</Proof>
+
+The form $f_m$ consists of the terms of $f$ that dominate near the origin, and its zero set is the *tangent cone*
+of the curve there. If the origin is a nonsingular point, then $m = 1$ and
+$\operatorname{gr}_I(A) \cong k[X, Y]/(aX + bY)$ is a polynomial ring in one variable. For the node
+$y^2 = x^2 + x^3$ it is $k[X, Y]/(Y^2 - X^2)$, which records the two tangent lines $y = \pm x$ (when
+$2 \ne 0$ in $k$). For the cusp
+$y^2 = x^3$ it is $k[X, Y]/(Y^2)$, where $Y$ is nilpotent: the tangent line $y = 0$ counts twice.
+
+<Diagram name="0BV2-tangent-cones" alt="Left: the nodal cubic y squared equals x squared plus x cubed, crossing itself at the origin, with its two dashed tangent lines y = x and y = -x. Right: the cuspidal cubic y squared equals x cubed, with a sharp point at the origin and the single tangent line y = 0 drawn double.">
+Near the singular point the node looks like its two tangent lines, and the cusp like one line counted twice. These
+are the zero sets of the lowest forms $y^2 - x^2$ and $y^2$.
+</Diagram>
+
+## Examples
+
+**Plane curves.** Let $k$ be a field, $S = k[x, y, z]$ and $F \in S$ a form of degree $e \ge 1$. Since $S$ is a domain, $F$
+is a nonzerodivisor, and <Ref id="0BZH" />, part 4, with <Ref id="0BZI" /> gives
+$$
+P_{S/(F)}(d) = \binom{d + 2}2 - \binom{d - e + 2}2 = ed + 1 - \frac{(e - 1)(e - 2)}2 .
+$$
+To check the last step, expand:
+$\tfrac12\bigl((d + 2)(d + 1) - (d - e + 2)(d - e + 1)\bigr) = \tfrac12\bigl(2de + 3e - e^2\bigr)$, and
+$3e - e^2 = 2 - (e - 1)(e - 2)$. The dimension of $S_d$ is $\binom{d+2}2$ for $d \ge -2$, so the Hilbert function agrees with
+the polynomial as soon as $d - e \ge -2$, that is, for $d \ge e - 2$. The bound is sharp for $e \ge 3$: in degree
+$d = e - 3$ no multiple of $F$ occurs, and $P_{S/(F)}(e - 3)$ is too small by $\binom{-1}2 = 1$.
+
+<Diagram name="0BV2-quartic-hilbert" alt="Plot of the Hilbert function of a plane quartic, with values 1, 3, 6, 10, 14, 18 at d = 0 to 5, against the line 4d - 2. The values at 0 and 1 lie above the line; from d = 2 on they lie on it.">
+The Hilbert function of a plane quartic (dots) and its Hilbert polynomial $4d - 2$ (line). They differ at $d = 0$ and $d = 1$
+and agree from $d = e - 2 = 2$ on.
+</Diagram>
+
+The leading coefficient is the degree $e$ of the curve. The number $(e - 1)(e - 2)/2$ is the genus of the
+curve when it is smooth and $k$ is algebraically closed (<Ref id="047F" />), so in that case the Hilbert polynomial is $ed + 1 - g$. This has the shape of the
+Riemann-Roch formula for the divisor cut out on the curve by a form of degree $d$, whose degree is $ed$. For the
+cubic of the opening we find $P(d) = 3d$ and $g = 1$. Nothing in the computation needed smoothness, or even
+that $F$ is irreducible. So $1 - P(0)$ is a number that is available for singular curves as well.
+
+**Points.** Let $S = k[x, y]$. A form $F$ of degree $e$ that is a product of $e$ linear forms, no two proportional, defines $e$ points on the
+projective line, and $P_{S/(F)}(d) = (d + 1) - (d - e + 1) = e$. So the Hilbert polynomial is
+the number of points. The computation did not use that the linear factors are different, so $S/(x^2)$ has Hilbert polynomial $2$, although $x^2$ vanishes at a
+single point of the line. The Hilbert polynomial counts that point twice, as the tangent line of the cusp was counted twice.
+
+**A family of conics.** Let $S = k[t][x, y, z]/(xy - tz^2)$ with $t$ of degree $0$ and $x, y, z$ of degree $1$. For $c \in k$, setting $t = c$ gives the
+ring $k[x, y, z]/(xy - cz^2)$, whose Hilbert polynomial is $2d + 1$ by the formula above. For $c \ne 0$ the equation $xy = cz^2$ defines a smooth conic, and for
+$c = 0$ a pair of lines. The members of the family have different shapes, but the same Hilbert polynomial. There is a reason. In each degree $d$ the $k[t]$-module $S_d$ is free, with basis the monomials that are not
+divisible by $xy$, namely
+$$
+x^iz^{d-i}\ (0 \le i \le d), \qquad y^jz^{d-j}\ (1 \le j \le d) .
+$$
+They span, because $xy$ can be replaced by $tz^2$ until it no longer occurs. They are independent: the
+$k[t]$-linear map on $k[t][x, y, z]$ sending $x^iy^jz^l$ to $t^nx^{i-n}y^{j-n}z^{l+2n}$ with
+$n = \min(i, j)$ is $0$ on every multiple of $xy - tz^2$ and the identity on the span of these monomials. A free module of rank $2d + 1$ stays of dimension
+$2d + 1$ when $t$ is specialised.
+
+Compare $S = k[t][x, y]/(tx)$. For $c \ne 0$ the ring at $t = c$ is $k[y]$, with Hilbert polynomial $1$. At
+$c = 0$ it is $k[x, y]$, with Hilbert polynomial $d + 1$. Here the class of $x^d$ in $S_d$ is nonzero but is killed by $t$, so $S_d$ is not free for $d \ge 1$. The
+property that separates the two families is flatness (<Ref id="0266" />), which is studied in <Ref id="0BV3" />.
+
+## Exercises
+
+<Exercise id="0BZM" difficulty="1">
+Let $k$ be a field and $S = k[x, y]$.
+
+1. With $x, y$ of degree $1$, show that $S_{(xy)} = k[u, u^{-1}]$ with $u = x/y$.
+2. Now give $x$ degree $1$ and $y$ degree $2$. Compute $S_{(x)}$ and $S_{(y)}$, and show that $S_y$ is not generated by
+   $y$ and $y^{-1}$ over $S_{(y)}$.
+
+<Solution>
+
+1. The ring $S_{xy}$ has the $k$-basis $x^ay^b$ with $a, b \in \mathbb{Z}$. The degree is $a + b$, so the elements of
+degree $0$ have basis $x^ay^{-a} = u^a$, $a \in \mathbb{Z}$. This is also what <Ref id="0BZD" />, part 2, gives: with $f = y$ and
+$g = x$ we have $S_{(y)} = k[u]$, and $S_{(xy)}$ is obtained by inverting $g/f = u$.
+
+2. The ring $S_x$ has basis $x^ay^b$ with $a \in \mathbb{Z}$, $b \ge 0$, and the degree is $a + 2b$. Degree $0$ means
+$a = -2b$, so $S_{(x)} = k[y/x^2]$. The ring $S_y$ has basis $x^ay^b$ with $a \ge 0$ and $b \in \mathbb{Z}$.
+Degree $0$ means $a = -2b$, so $a$ is even and $S_{(y)} = k[x^2/y]$. All elements of $S_{(y)}$, $y$ and $y^{-1}$ have even degree,
+so the ring they generate contains only sums of elements of even degree. It does not contain $x \in S_y$, which has degree $1$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0BZN" difficulty="2" about="0BZ5">
+Let $k$ be a field, $S = k[x, y]$ with the usual grading, $(a, b) \in k^2$ and $P = (x - a, y - b)$. Compute
+$P^{\mathrm{h}}$. Then find all homogeneous primes of $S$ when $k$ is algebraically closed.
+
+<Hint>
+
+A form $F$ of degree $d$ that vanishes at $(a, b)$ also vanishes at $(\lambda a, \lambda b)$ for all $\lambda$. To avoid
+dividing by zero, change coordinates so that $(a, b)$ becomes $(1, 0)$.
+
+</Hint>
+
+<Solution>
+
+The ideal $P$ is the kernel of evaluation at $(a, b)$. If $(a, b) = (0, 0)$, then $P = (x, y)$ is homogeneous and
+$P^{\mathrm{h}} = P$. Let $(a, b) \ne (0, 0)$. A linear change of variables preserves degrees, so we may assume $(a, b) = (1, 0)$. A form
+$F = \sum_i c_ix^{d-i}y^i$ vanishes at $(1, 0)$ if and only if $c_0 = 0$, that is, if and only if $y \mid F$. So $P^{\mathrm{h}} = (y)$. In the original
+coordinates $P^{\mathrm{h}} = (bx - ay)$, since up to a scalar $bx - ay$ is the only linear form vanishing at $(a, b)$.
+
+Now let $k$ be algebraically closed and let $Q$ be a homogeneous prime with $Q \ne 0$. It contains a nonzero form, which is
+a product of linear forms: a form of degree $d$ is $y^d$ times a polynomial of degree at most $d$ in $x/y$, and this splits into linear
+factors. So $Q$ contains a nonzero linear form $\ell$, and in coordinates with $\ell = y$, either $Q = (y)$ or $Q$ contains a form $G$ not divisible by $y$. In the second case $G = cx^d + yG_1$ with $c \ne 0$ and $d \ge 1$, so $x^d \in Q$, hence $x \in Q$, and $Q = (x, y)$. So the homogeneous primes are $0$, the ideals $(\ell)$ with $\ell \ne 0$ a linear form,
+and $(x, y)$. The last is the only homogeneous maximal ideal. It is $S_+$. The ideals $(\ell)$ correspond to the points of the projective line, and
+$0$ to the line as a whole.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0BZO" difficulty="2" about="0BZF">
+Let $k$ be a field and let $X$ be a set of $m \ge 1$ distinct points $(a_0 : \dots : a_n)$ with coordinates in $k$. Let $I \subset S = k[x_0, \dots, x_n]$ be
+the ideal generated by the forms that vanish at all points of $X$.
+
+1. Show that $\dim_k (S/I)_d = m$ for all $d \ge m - 1$, so that $P_{S/I} = m$.
+2. Compute the Hilbert functions of three non-collinear points in the plane and of three collinear points in the plane.
+
+<Hint>
+
+Choose a vector in $k^{n+1}$ for each point, and evaluate forms of degree $d$ at these $m$ vectors.
+
+</Hint>
+
+<Solution>
+
+1. Choose vectors $v_1, \dots, v_m$ representing the points. A form of degree $d$ lies in $I$ exactly when it vanishes at all the $v_i$: multiples of
+forms vanishing on $X$ vanish on $X$. So $(S/I)_d$ is isomorphic to the image of the evaluation map
+$S_d \to k^m$, $F \mapsto (F(v_1), \dots, F(v_m))$. We show that this map is surjective for $d \ge m - 1$. Fix $i$. For each
+$j \ne i$ the vectors $v_i$ and $v_j$ are linearly independent, so there is a linear form $\ell_j$ with $\ell_j(v_j) = 0$ and
+$\ell_j(v_i) = 1$. Let $\ell$ be a linear form with $\ell(v_i) = 1$. The form
+$\ell^{d - m + 1}\prod_{j \ne i} \ell_j$ has degree $d$, and its value is $1$ at $v_i$ and $0$ at the other $v_j$. So all standard basis vectors of $k^m$ are in the
+image.
+
+2. By part 1 the dimension is $3$ for $d \ge 2$, and it is $1$ for $d = 0$. For $d = 1$ it is the rank of
+the evaluation map $k^3 \cong S_1 \to k^3$, which is the rank of the matrix with rows $v_1, v_2, v_3$. For non-collinear points the rank is $3$, and
+for collinear ones it is $2$. So the Hilbert functions are $1, 3, 3, 3, \dots$ and $1, 2, 3, 3, \dots$. The Hilbert polynomial is $3$ in both cases. The Hilbert function depends on
+whether the points lie on a line, but the polynomial does not.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0BZP" difficulty="2" about="0BZH">
+Let $k$ be a field and let $F, G \in S = k[x, y, z]$ be forms of degrees $a, b \ge 1$ without a common factor of
+positive degree. Show that $S/(F, G)$ has the constant Hilbert polynomial $ab$. For which $d$ does this argument show
+$\dim_k (S/(F, G))_d = ab$?
+
+<Solution>
+
+The ring $S$ is a unique factorisation domain. If $GH \in (F)$, then $F \mid GH$, and since $F$ and $G$ have no common factor, $F \mid H$. So $G$ is
+a nonzerodivisor on $M = S/(F)$. We have $P_M(t) = at + c$ with $c = 1 - (a-1)(a-2)/2$, so by <Ref id="0BZH" />, part 4,
+$$
+P_{S/(F, G)}(t) = (at + c) - (a(t - b) + c) = ab .
+$$
+For the range, $\dim_k (S/(F,G))_d = \dim_k M_d - \dim_k M_{d-b}$ for every $d$. The Hilbert function of $M$ agrees with
+$P_M$ in degrees at least $a - 2$. So the dimension is $ab$ if $d - b \ge a - 2$, that is, for $d \ge a + b - 2$.
+
+This is Bézout's theorem in algebraic form: two plane curves of degrees $a$ and $b$ without a common component meet in $ab$ points, when these are counted in the way the
+Hilbert polynomial counts.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0BZQ" difficulty="2">
+Let $k$ be a field and $S = k[u, v]$ with $u$ of degree $4$ and $v$ of degree $6$.
+
+1. Show that $d \mapsto \dim_k S_d$ does not agree with a polynomial for large $d$.
+2. Show that $S^{(12)} = \bigoplus_{n \ge 0} S_{12n}$, graded with $S_{12n}$ in degree $n$, is a polynomial ring in two variables of degree $1$, and
+   compute $\dim_k S_{12n}$.
+3. Compute $S_{(u^3)}$.
+
+<Solution>
+
+1. All monomials $u^iv^j$ have even degree $4i + 6j$, so $\dim_k S_d = 0$ for all odd $d$. A polynomial with infinitely many zeros is $0$. But
+$S_{4i} \ne 0$ for all $i \ge 0$.
+
+2. The space $S_{12n}$ has as basis the monomials $u^iv^j$ with $4i + 6j = 12n$, that is, $2i + 3j = 6n$. Then $j$ is even and $i$ is divisible by $3$. Writing
+$i = 3a$ and $j = 2b$ we get $a + b = n$. So the basis consists of the monomials
+$(u^3)^a(v^2)^b$ with $a + b = n$, and $S^{(12)} = k[u^3, v^2]$ is a polynomial ring in two variables of degree $1$, with
+$\dim_k S_{12n} = n + 1$.
+
+3. The elements of degree $0$ in $S_{u^3} = S_u$ have as basis the $u^iv^j$ with $i \in \mathbb{Z}$, $j \ge 0$ and $2i + 3j = 0$, so
+$j = 2b$ and $i = -3b$. Hence $S_{(u^3)} = k[v^2/u^3]$, a polynomial ring in one variable.
+
+Later in the book this ring appears with $u$ and $v$ the Eisenstein series $E_4$ and $E_6$, of weights $4$ and $6$: over $k = \mathbb{C}$ it is the ring of modular forms of level $1$, and quotients of modular forms of the same
+weight are functions on the modular curve.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0BZR" difficulty="2" about="0BZJ">
+Let $I$ be an ideal of a ring $A$ with $\bigcap_{n \ge 0} I^n = 0$. Show that if $\operatorname{gr}_I(A)$ is a domain, then $A$ is a
+domain. Show by an example that the converse fails, and that the condition on $\bigcap_n I^n$ cannot be left out.
+
+<Hint>
+
+For $a \ne 0$ there is a largest $n$ with $a \in I^n$.
+
+</Hint>
+
+<Solution>
+
+Since $\operatorname{gr}_I(A) \ne 0$, also $A \ne 0$. Let $a, b \in A$ be nonzero. Because $\bigcap_n I^n = 0$ there are $m, n$ with
+$a \in I^m \setminus I^{m+1}$ and $b \in I^n \setminus I^{n+1}$. The classes of $a$ in $I^m/I^{m+1}$ and of $b$ in $I^n/I^{n+1}$ are nonzero elements
+of $\operatorname{gr}_I(A)$, so their product, the class of $ab$ in $I^{m+n}/I^{m+n+1}$, is nonzero. Hence $ab \ne 0$.
+
+The converse fails for the cusp: $A = k[x, y]/(y^2 - x^3)$ is a domain, being isomorphic to the subring $k[s^2, s^3]$ of $k[s]$ by $x \mapsto s^2$,
+$y \mapsto s^3$. (The kernel of $k[x, y] \to k[s]$ is $(y^2 - x^3)$, since modulo $y^2 - x^3$ every polynomial is $p(x) + q(x)y$, with image $p(s^2) + q(s^2)s^3$, and
+the two terms have only even and only odd exponents.) But $\operatorname{gr}_{(x, y)}(A) \cong k[X, Y]/(Y^2)$ is not a domain.
+
+For the condition, take $A = k \times k$ and $I = k \times 0$. Then $I^n = I$ for all $n \ge 1$, so $\operatorname{gr}_I(A) = A/I = k$ is a domain, but $A$ is not.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0BZS" difficulty="3" about="0BZK 0BZF">
+Let $A$ be a Noetherian ring, $I$ an ideal of $A$ generated by $r$ elements such that $A/I$ is Artinian, and $M$ a finitely generated $A$-module.
+
+1. Show that $\ell_A(M/I^nM)$ is finite for all $n \ge 0$ and agrees for large $n$ with a polynomial in $n$ of degree at most $r$.
+2. Let $k$ be a field. Compute $\ell_A(A/I^n)$ for $A = k[x, y]/(y^2 - x^3)$ and $I = (x, y)$, and compare with $A = k[x, y]/(y - x^2)$ and $I = (x, y)$.
+
+<Hint>
+
+Apply <Ref id="0BZF" /> to $\operatorname{gr}_I(M)$, and sum.
+
+</Hint>
+
+<Solution>
+
+1. Let $h(n) = \ell_A(M/I^nM)$. The ring $\operatorname{gr}_I(A)$ is generated over the Artinian ring $A/I$ by $r$ elements of degree $1$, and
+$\operatorname{gr}_I(M)$ is a finitely generated graded module over it. So the lengths $\ell_{A/I}(I^iM/I^{i+1}M)$ are finite, and agree for large $i$ with a
+polynomial of degree at most $r - 1$. By <Ref id="0BZK" />, part 4, $h(n)$ is the sum of these lengths for $0 \le i \lt n$. So it is finite, and
+$$
+\Delta h(n) = h(n + 1) - h(n) = \ell_{A/I}(I^nM/I^{n+1}M) .
+$$
+Hence $\Delta h$ agrees for large $n$ with a polynomial of degree at most $r - 1$, and by <Ref id="0BZE" />, part 2, $h$ agrees for large
+$n$ with a polynomial of degree at most $r$.
+
+2. For the cusp, $\operatorname{gr}_I(A) \cong k[X, Y]/(Y^2)$ has dimension $1$ in degree $0$ and $2$ in each degree $i \ge 1$, with basis $X^i, X^{i-1}Y$. So
+$\ell_A(A/I^n) = 1 + 2(n - 1) = 2n - 1$ for $n \ge 1$. For the parabola the lowest form of $y - x^2$ is $y$, so
+$\operatorname{gr}_I(A) \cong k[X, Y]/(Y) \cong k[X]$ and $\ell_A(A/I^n) = n$. In both cases the polynomial has degree $1$, the dimension of a curve. Its leading coefficient is $2$ at the
+cusp and $1$ at the nonsingular point of the parabola.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+Homogeneous localisation is the algebra behind projective schemes. In <Ref id="0DIV" /> the rings $S_{(f)}$ are glued along the isomorphisms
+$(S_{(f)})_u \cong S_{(fg)}$ to a scheme $\operatorname{Proj}(S)$, whose points are the homogeneous primes not containing
+$S_+$. The modules $M_{(f)}$ and the shifts $S(n)$ give the sheaves used in <Ref id="0DJG" />, and Hilbert polynomials return in <Ref id="0DJL" />
+as Euler characteristics. That Hilbert polynomials are constant in flat families, as in the example of the conics, is used again and again
+for families of curves and abelian varieties.
+
+Within commutative algebra, the associated graded ring is used in <Ref id="0BV6" />. There $\operatorname{gr}_{\mathfrak m}(A)$ is computed for a regular
+local ring $A$ with maximal ideal $\mathfrak m$ (<Ref id="0C3B" />): it is a polynomial ring in $\dim A$ variables over $A/\mathfrak m$. Since
+$\bigcap_n \mathfrak m^n = 0$ by the Krull intersection theorem (<Ref id="02EH" />, part 2), the criterion of <Ref id="0BZR" /> shows once more
+that a regular local ring is a domain. This is not an independent proof, because the computation of the graded ring uses that fact, which is proved directly in <Ref id="0C33" />.

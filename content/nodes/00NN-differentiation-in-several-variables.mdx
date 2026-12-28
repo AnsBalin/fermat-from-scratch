@@ -1,0 +1,859 @@
+---
+id: "00NN"
+title: "Differentiation in several variables"
+summary: "The derivative of a map between open subsets of Euclidean spaces as a linear map, partial derivatives, the chain rule, and the inverse and implicit function theorems."
+kind: theorem
+area: analysis
+level: undergrad
+unit: analysis
+requires: ["00NE", "00NJ", "00N3"]
+recommended: ["00NK"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 85
+sources:
+  - "spivak-manifolds Ch. 2"
+  - "rudin-pma Ch. 9"
+lean:
+  - "HasFDerivAt"
+  - "HasFDerivAt.comp"
+  - "ImplicitFunctionData"
+tags: []
+---
+
+A rectangle has sides of length $1$ and $2$, so its area is $2$. How does the area change if we lengthen the
+first side by a small amount $h$ and the second by a small amount $k$? The area is the function
+$f(x, y) = xy$ of the two sides, and
+$$
+f(1 + h, 2 + k) = (1 + h)(2 + k) = 2 + (2h + k) + hk .
+$$
+The increase has two parts. The part $2h + k$ comes from the two strips along the sides of the old
+rectangle. The part $hk$ comes from the small rectangle in the corner.
+
+<Diagram name="00NN-rectangle" alt="A rectangle of width 1 and height 2, enlarged to width 1 plus h and height 2 plus k. A strip of width h and height 2 is added on the right, with area 2h. A strip of width 1 and height k is added on top, with area k. In the top right corner is a small rectangle of width h and height k, with area hk.">
+Two strips and a corner. When $h$ and $k$ are both divided by $10$, the strips shrink by a factor $10$, but the
+corner shrinks by a factor $100$.
+</Diagram>
+
+When $h$ and $k$ are small, the corner is negligible compared with the strips. If $\lvert h\rvert$ and
+$\lvert k\rvert$ are at most $0.01$, for example, then $\lvert hk\rvert$ is at most $0.0001$. So near the point
+$(1, 2)$ the change in $f$ is given, up to a much smaller error, by $2h + k$. This expression is *linear* in the
+displacement $(h, k)$. The linear map $(h, k) \mapsto 2h + k$ is the derivative of $f$ at $(1, 2)$.
+
+In one variable we are used to thinking of the derivative $f'(a)$ as a number. But the same idea is behind it.
+The number $f'(a)$ stands for the linear map $h \mapsto f'(a)h$, which approximates the change
+$f(a + h) - f(a)$. In several variables the displacement $h$ is a vector, and we cannot divide by it to form a
+difference quotient. So we keep the linear map instead. For a map from an open subset of $\mathbb{R}^n$ to
+$\mathbb{R}^m$, the derivative at a point is a linear map $\mathbb{R}^n \to \mathbb{R}^m$.
+
+This is useful because we understand linear maps well, and some of what is true of the approximation is true of the
+function itself, near the point. The most important instance is the *inverse function theorem*. Suppose we
+want to solve $n$ equations in $n$ unknowns. If the equations are linear, a determinant tells us whether there
+is exactly one solution. The theorem says that for other equations the determinant of the derivative
+answers the same question near a given solution. Its proof turns the linear approximation into a method of
+successive improvement, and the contraction mapping theorem of <Ref id="00NH" /> shows that the method converges.
+
+## The operator norm
+
+Throughout, $m$, $n$ and $p$ are positive integers, and $\mathbb{R}^n$ has the Euclidean norm
+$\lVert x\rVert = (x_1^2 + \cdots + x_n^2)^{1/2}$
+and the inner product $\langle x, y\rangle = \sum_i x_i y_i$, so that the Cauchy-Schwarz inequality
+$\lvert\langle x, y\rangle\rvert \le \lVert x\rVert\,\lVert y\rVert$ holds (<Ref id="01NX" number />, part 1). We
+write $B(a, r) = \lbrace x : \lVert x - a\rVert \lt r\rbrace$ for the open ball and $e_1, \dots, e_n$
+for the standard basis. Linear maps $\mathbb{R}^n \to \mathbb{R}^m$ are identified with their
+$m \times n$ matrices in the standard bases (<Ref id="01IV" number />, part 3), and the set of them is
+$\operatorname{Hom}(\mathbb{R}^n, \mathbb{R}^m)$. A point of $\mathbb{R}^n$ is a column vector, but we
+write it as a row $(x_1, \dots, x_n)$ in running text.
+
+We shall have to say that an error term is small, and that two linear maps are close to each other. For this we
+need to measure the size of a linear map. The natural measure is the largest factor by which it
+stretches a vector.
+
+<Definition id="01Q4" name="Operator norm">
+For a linear map $T \colon \mathbb{R}^n \to \mathbb{R}^m$, put
+$$
+\lVert T\rVert = \sup \lbrace \lVert Tx\rVert : \lVert x\rVert \le 1 \rbrace .
+$$
+</Definition>
+
+For the map $T(h, k) = 2h + k$ of the opening, Cauchy-Schwarz gives
+$\lvert 2h + k\rvert \le \sqrt{2^2 + 1^2}\,\lVert (h, k)\rVert$, with equality for $(h, k) = (2, 1)$. So
+$\lVert T\rVert = \sqrt 5$. The identity map has norm $1$, and so does every rotation of the plane. For a general
+matrix the exact value of the norm is not easy to compute, but we shall need only the following estimates.
+
+<Theorem id="01Q7" name="The operator norm" label="Lemma">
+Let $T, T' \colon \mathbb{R}^n \to \mathbb{R}^m$ and $S \colon \mathbb{R}^m \to \mathbb{R}^p$ be
+linear, and let $T$ have matrix $(t_{ij})$.
+
+1. $\lVert Tx\rVert \le \bigl(\sum_{i,j} t_{ij}^2\bigr)^{1/2} \lVert x\rVert$ for every $x$. Hence
+   $\lVert T\rVert$ is finite and $\lVert Tx\rVert \le \lVert T\rVert\,\lVert x\rVert$.
+2. $\lvert t_{ij}\rvert \le \lVert T\rVert \le \bigl(\sum_{i,j} t_{ij}^2\bigr)^{1/2}$.
+3. $\lVert\cdot\rVert$ is a norm on $\operatorname{Hom}(\mathbb{R}^n, \mathbb{R}^m)$, and
+   $\lVert ST\rVert \le \lVert S\rVert\,\lVert T\rVert$.
+4. A map $x \mapsto T(x)$ from a metric space to $\operatorname{Hom}(\mathbb{R}^n, \mathbb{R}^m)$ is
+   continuous for the operator norm if and only if each matrix entry $x \mapsto t_{ij}(x)$ is
+   continuous.
+</Theorem>
+
+<Proof>
+**Part 1.** The $i$-th entry of $Tx$ is $\sum_j t_{ij} x_j$, so by Cauchy-Schwarz
+$\bigl\lvert \sum_j t_{ij} x_j\bigr\rvert^2 \le \bigl(\sum_j t_{ij}^2\bigr) \lVert x\rVert^2$. Summing
+over $i$ gives the inequality. So $\lVert T\rVert \le (\sum t_{ij}^2)^{1/2}$ is finite. For $x \ne 0$,
+the vector $x/\lVert x\rVert$ has norm $1$, so
+$\lVert Tx\rVert = \lVert x\rVert\,\lVert T(x/\lVert x\rVert)\rVert \le \lVert T\rVert\,\lVert x\rVert$. For
+$x = 0$ both sides are $0$.
+
+**Part 2.** The upper bound was just shown. For the lower bound, $t_{ij}$ is the $i$-th entry of $Te_j$, so
+$\lvert t_{ij}\rvert \le \lVert Te_j\rVert \le \lVert T\rVert$.
+
+**Part 3.** If $\lVert T\rVert = 0$ then every entry is $0$ by part 2, so $T = 0$. Since
+$\lVert cTx\rVert = \lvert c\rvert\,\lVert Tx\rVert$ for every $x$, taking suprema gives
+$\lVert cT\rVert = \lvert c\rvert\,\lVert T\rVert$. For $\lVert x\rVert \le 1$,
+$\lVert (T + T')x\rVert \le \lVert Tx\rVert + \lVert T'x\rVert \le \lVert T\rVert + \lVert T'\rVert$,
+which gives the triangle inequality. Finally
+$\lVert STx\rVert \le \lVert S\rVert\,\lVert Tx\rVert \le \lVert S\rVert\,\lVert T\rVert$ for
+$\lVert x\rVert \le 1$.
+
+**Part 4.** Apply part 2 to $T(x) - T(x')$. Each entry of this difference is at most
+$\lVert T(x) - T(x')\rVert$ in absolute value, and $\lVert T(x) - T(x')\rVert$ is at most the square root of the
+sum of the squares of the entries. So $T(x') \to T(x)$ in operator norm exactly when every entry converges.
+</Proof>
+
+## The derivative
+
+We can now say precisely what it means that a linear map approximates $f(a + h) - f(a)$. It is not enough that
+the error tends to $0$ as $h \to 0$. That holds for *every* linear map $T$, as soon as $f$ is continuous at $a$, and
+so it cannot single out the right one. In the opening the error $hk$ was small even when compared with the
+displacement: $\lvert hk\rvert \le \lVert (h, k)\rVert^2$, which is a small multiple of $\lVert (h, k)\rVert$. This
+is the condition to ask for.
+
+<Definition id="01Q5" name="Derivative">
+Let $U \subseteq \mathbb{R}^n$ be open, $f \colon U \to \mathbb{R}^m$ and $a \in U$. We say $f$ is
+*differentiable at $a$* if there is a linear map $T \colon \mathbb{R}^n \to \mathbb{R}^m$ with the
+following property: for every $\varepsilon > 0$ there is $\delta > 0$ such that
+$B(a, \delta) \subseteq U$ and
+$$
+\lVert f(a + h) - f(a) - Th\rVert \le \varepsilon \lVert h\rVert \quad \text{whenever } \lVert h\rVert \lt \delta .
+$$
+The map $T$ is the *derivative* $Df(a)$. The map $f$ is *differentiable on
+$U$* if it is differentiable at every point of $U$.
+</Definition>
+
+There is only one such $T$, by part 1 of <Ref id="01Q8" number /> below, so $Df(a)$ is well defined. Dividing by
+$\lVert h\rVert$, we can restate the condition: the quotient
+$\lVert f(a + h) - f(a) - Df(a)h\rVert/\lVert h\rVert$ tends to $0$ as $h \to 0$.
+
+For $n = m = 1$ this is the derivative of <Ref id="01MQ" number />. There the condition says that the difference
+quotient $(f(a + h) - f(a))/h$ is within $\varepsilon$ of the number $T1$, so $Df(a)h = f'(a)h$.
+
+The use of the Euclidean norm is a matter of convenience. Any other norms on $\mathbb{R}^n$ and $\mathbb{R}^m$
+would give the same notion and the same derivative. All norms on these spaces are equivalent
+(<Ref id="01P2" number />), so the inequality changes only by constant factors.
+
+How do we find $Df(a)$? A linear map is determined by its values on the standard basis vectors. If we move from
+$a$ in the direction of $e_j$ only, we are left with a function of one variable, and we can differentiate it as
+before.
+
+<Definition id="01Q6" name="Partial derivatives, Jacobian matrix, C^k">
+Let $U \subseteq \mathbb{R}^n$ be open, $f = (f_1, \dots, f_m) \colon U \to \mathbb{R}^m$ and $a \in U$.
+
+1. The *$j$-th partial derivative* of $f$ at $a$ is
+   $$
+   \partial_j f(a) = \lim_{t \to 0} \frac{f(a + t e_j) - f(a)}{t} \in \mathbb{R}^m ,
+   $$
+   when the limit exists (componentwise). We also write $\partial f_i/\partial x_j$ for $\partial_j f_i$.
+2. If all $\partial_j f_i(a)$ exist, the *Jacobian matrix* of $f$ at $a$ is the $m \times n$ matrix
+   $J_f(a) = (\partial_j f_i(a))$, with row $i$ and column $j$.
+3. $f$ is $C^1$ on $U$ if all partial derivatives $\partial_j f_i$ exist at every point of $U$ and
+   are continuous on $U$. Inductively, $f$ is $C^k$ for $k \ge 2$ if it is $C^1$ and every
+   $\partial_j f$ is $C^{k-1}$; it is $C^\infty$ if it is $C^k$ for every $k$. We write
+   $\partial_j \partial_i f = \partial_j(\partial_i f)$ for second partial derivatives.
+</Definition>
+
+So $\partial_j f_i(a)$ is the ordinary derivative at $0$ of the function $t \mapsto f_i(a + t e_j)$. In practice we
+compute it by treating all variables except $x_j$ as constants. For $f(x, y) = xy$ we get $\partial_1 f = y$ and
+$\partial_2 f = x$, so $J_f(1, 2) = (2 \ \ 1)$. This is the matrix of the linear map $(h, k) \mapsto 2h + k$ from the
+opening.
+
+A polynomial function of $x_1, \dots, x_n$ is $C^\infty$. Its partial derivatives are again polynomials, and
+polynomials are continuous: if $x^{(k)} \to x$ in $\mathbb{R}^n$, then each coordinate converges
+(<Ref id="01O3" number />), so $p(x^{(k)}) \to p(x)$ by the limit laws (<Ref id="01M8" number />).
+
+<Theorem id="01Q8" name="Basic properties of the derivative">
+Let $U \subseteq \mathbb{R}^n$ be open, $f \colon U \to \mathbb{R}^m$, and $a \in U$.
+
+1. If $f$ is differentiable at $a$, then $Df(a)$ is unique, $f$ is continuous at $a$, all partial
+   derivatives $\partial_j f(a)$ exist, and the matrix of $Df(a)$ is $J_f(a)$: its $j$-th column is
+   $\partial_j f(a)$.
+2. $f$ is differentiable at $a$ if and only if each component $f_i$ is, and then the $i$-th row of
+   $Df(a)$ is $Df_i(a)$.
+3. A linear map $T$ is differentiable everywhere with $DT(a) = T$; a constant map has derivative
+   $0$; and if $f$ and $g$ are differentiable at $a$, so is $f + cg$ for real $c$, with
+   $D(f + cg)(a) = Df(a) + c\,Dg(a)$.
+</Theorem>
+
+<Proof>
+**Part 1, uniqueness.** Suppose $T$ and $T'$ both satisfy the definition. Given
+$\varepsilon > 0$, take $\delta$ that works for both. For $\lVert h\rVert \lt \delta$ the triangle
+inequality gives $\lVert (T - T')h\rVert \le 2\varepsilon\lVert h\rVert$. Any $v \ne 0$ can be scaled
+to $h = sv$ with $s > 0$ and $\lVert h\rVert \lt \delta$, and dividing by $s$ gives
+$\lVert (T - T')v\rVert \le 2\varepsilon \lVert v\rVert$. So $\lVert T - T'\rVert \le 2\varepsilon$
+for every $\varepsilon > 0$, and $T = T'$.
+
+**Part 1, continuity.** Take $\varepsilon = 1$. For $\lVert h\rVert \lt \delta$ we get
+$\lVert f(a + h) - f(a)\rVert \le \lVert Th\rVert + \lVert h\rVert \le (\lVert T\rVert + 1)\lVert h\rVert$,
+which tends to $0$ with $h$.
+
+**Part 1, partial derivatives.** Take $h = t e_j$ with $0 \lt \lvert t\rvert \lt \delta$ and divide by
+$\lvert t\rvert$. Since $T(te_j) = t\,Te_j$, this gives
+$$
+\Bigl\lVert \frac{f(a + te_j) - f(a)}{t} - Te_j\Bigr\rVert \le \varepsilon .
+$$
+So the limit defining $\partial_j f(a)$ exists and equals $Te_j$, the $j$-th column of $T$.
+
+**Part 2.** The error vector $f(a + h) - f(a) - Th$ has components
+$f_i(a + h) - f_i(a) - (\text{row } i \text{ of } T)h$. Each component of a vector is at most its norm in absolute
+value. So if $f$ satisfies the inequality with some $\varepsilon$, every $f_i$ satisfies it with the same
+$\varepsilon$. Conversely, the norm of a vector is at most the sum of the absolute values of its $m$ components. So
+if every $f_i$ satisfies the inequality with $\varepsilon/m$, then $f$ satisfies it with $\varepsilon$, for the
+smallest of the $m$ values of $\delta$.
+
+**Part 3.** For linear $T$ the error $T(a + h) - Ta - Th$ is $0$. For a constant map the error is $0$ with $T = 0$.
+For $f + cg$, add the two error estimates, using a $\delta$ that serves both.
+</Proof>
+
+The derivative thus contains all partial derivatives. It contains more: for any vector $v$, the same argument with
+$h = tv$ shows that $t \mapsto f(a + tv)$ has derivative $Df(a)v$ at $t = 0$. The partial derivatives describe
+movement along the coordinate axes, and $Df(a)$ describes movement in every direction.
+
+The converse of part 1 is false. All partial derivatives can exist at a point where $f$ is not even
+continuous. Let
+$$
+f(x, y) = \frac{xy}{x^2 + y^2} \ \text{ for } (x, y) \ne (0, 0), \qquad f(0, 0) = 0 .
+$$
+On both axes $f$ is $0$, so $\partial_1 f(0, 0) = \partial_2 f(0, 0) = 0$. But $f(t, t) = \tfrac12$ for every
+$t \ne 0$, so $f$ is not continuous at the origin. The partial derivatives look only along the two axes, and miss what
+happens on the line $y = x$. If the partial derivatives exist in a whole ball and are continuous at $a$, this cannot
+happen.
+
+<Theorem id="01Q9" name="Continuous partial derivatives">
+Let $U \subseteq \mathbb{R}^n$ be open, $f \colon U \to \mathbb{R}^m$ and $a \in U$. Suppose all
+partial derivatives $\partial_j f$ exist on some ball $B(a, r) \subseteq U$ and are continuous at
+$a$. Then $f$ is differentiable at $a$. In particular a $C^1$ map is differentiable on $U$, and
+$x \mapsto Df(x)$ is continuous from $U$ to $\operatorname{Hom}(\mathbb{R}^n, \mathbb{R}^m)$.
+</Theorem>
+
+The idea is to move from $a$ to $a + h$ one coordinate at a time. Along each step only one variable changes, so the
+mean value theorem in one variable applies.
+
+<Proof>
+By part 2 of <Ref id="01Q8" number /> we may assume $m = 1$.
+
+**The steps.** Let $h \in \mathbb{R}^n$ with $\lVert h\rVert \lt r$, and put $v_0 = a$ and
+$v_k = a + h_1 e_1 + \cdots + h_k e_k$ for $1 \le k \le n$, so $v_n = a + h$. Each $v_k$ satisfies
+$\lVert v_k - a\rVert \le \lVert h\rVert$. Every point between $v_{k-1}$ and $v_k$ is also within
+$\lVert h\rVert$ of $a$, since it has the form $v_{k-1} + se_k$ with $s$ between $0$ and $h_k$. So all these points
+lie in $B(a, r)$. The function $s \mapsto f(v_{k-1} + s e_k)$ is
+differentiable on the closed interval between $0$ and $h_k$, with derivative $\partial_k f(v_{k-1} + s e_k)$.
+By the mean value theorem (<Ref id="01N1" number />) there is a point $w_k$ between $v_{k-1}$ and $v_k$
+with
+$$
+f(v_k) - f(v_{k-1}) = h_k\, \partial_k f(w_k) .
+$$
+(If $h_k = 0$ both sides are $0$, with $w_k = v_{k-1}$.)
+
+**The estimate.** Summing over $k$, and subtracting $\sum_k h_k\,\partial_k f(a)$, we get
+$$
+f(a + h) - f(a) - \sum_{k} h_k\, \partial_k f(a) = \sum_k h_k \bigl(\partial_k f(w_k) - \partial_k f(a)\bigr).
+$$
+Given $\varepsilon > 0$, continuity of the $\partial_k f$ at $a$ gives a positive $\delta \le r$ with
+$\lvert \partial_k f(w) - \partial_k f(a)\rvert \lt \varepsilon/n$ for all $k$ whenever
+$\lVert w - a\rVert \lt \delta$. For $\lVert h\rVert \lt \delta$, every $w_k$ is within
+$\lVert h\rVert$ of $a$, and $\lvert h_k\rvert \le \lVert h\rVert$. So the right-hand side is at most
+$\varepsilon \lVert h\rVert$ in absolute value. This is differentiability at $a$, with $Df(a)$ the linear map
+$h \mapsto \sum_k \partial_k f(a) h_k$.
+
+**$C^1$ maps.** For a $C^1$ map, this applies at every point. The entries of $J_f(x)$ are the continuous functions
+$\partial_j f_i$, so $x \mapsto Df(x)$ is continuous by part 4 of <Ref id="01Q7" number />.
+</Proof>
+
+This is how differentiability is verified in practice. We compute the partial derivatives by the rules of one
+variable, note that they are continuous, and never return to the definition.
+
+As a second example, which will accompany us for the rest of the chapter, take
+$$
+f(x, y) = (x + y^2,\ y + x^2), \qquad J_f(x, y) = \begin{pmatrix} 1 & 2y \\ 2x & 1 \end{pmatrix} .
+$$
+The components are polynomials, so $f$ is $C^\infty$. At the origin the derivative is the identity map. At other
+points it is a different linear map for each point, and the picture shows what this means.
+
+<Diagram name="00NN-grid" alt="On the left, a square grid of side one fifth over the square with x from 0 to 1 and y from minus 1 to 0, with one small square shaded, whose lower left corner is the point a. On the right, the images of the grid lines under f, which are curves. The image of the shaded square is a slightly curved four-sided region with corner f(a), and a dashed parallelogram with the same corner f(a) almost coincides with it.">
+The map $f(x, y) = (x + y^2, y + x^2)$ bends the grid, but a small square with corner $a$ goes to a region
+that is almost the parallelogram of the points $f(a) + Df(a)h$ (dashed). Here $a = (\tfrac35, -\tfrac25)$ and the
+square has side $\tfrac15$.
+</Diagram>
+
+## The chain rule
+
+Suppose we apply first $f$ and then $g$. Near $a$, the map $f$ is approximated by a linear map $A$, and near $f(a)$
+the map $g$ is approximated by a linear map $B$. Then the composite should be approximated by the composite of the
+two linear maps. This is the chain rule. In one variable, composing the linear maps $h \mapsto \alpha h$ and
+$k \mapsto \beta k$ multiplies the two numbers, and the rule takes its familiar form.
+
+<Theorem id="01QA" name="Chain rule">
+Let $U \subseteq \mathbb{R}^n$ and $V \subseteq \mathbb{R}^m$ be open, and let $f \colon U \to \mathbb{R}^m$
+with $f(U) \subseteq V$ and $g \colon V \to \mathbb{R}^p$. If $f$ is differentiable at $a$ and $g$ is
+differentiable at $f(a)$, then $g \circ f$ is differentiable at $a$ and
+$$
+D(g \circ f)(a) = Dg(f(a)) \, Df(a) .
+$$
+In matrices, $J_{g \circ f}(a) = J_g(f(a)) J_f(a)$, that is,
+$\partial_j (g \circ f)_i(a) = \sum_k \partial_k g_i(f(a))\, \partial_j f_k(a)$. If $f$ and $g$ are
+$C^1$, so is $g \circ f$.
+</Theorem>
+
+The proof keeps track of the two errors. The error of $f$ is passed on by $B$, which stretches it by a factor of at
+most $\lVert B\rVert$. The error of $g$ is small compared with $\lVert f(a + h) - f(a)\rVert$, which is itself at most a
+constant times $\lVert h\rVert$.
+
+<Proof>
+**The error.** Put $b = f(a)$, $A = Df(a)$ and $B = Dg(b)$. Define the error terms
+$$
+r(h) = f(a + h) - b - Ah, \qquad s(k) = g(b + k) - g(b) - Bk .
+$$
+With $k = f(a + h) - b = Ah + r(h)$ we get
+$$
+g(f(a + h)) - g(b) - BAh = Bk + s(k) - BAh = B\,r(h) + s(k) .
+$$
+We must show that the right-hand side is small compared with $\lVert h\rVert$.
+
+**The estimate.** Let $0 \lt \varepsilon \le 1$.
+Since $g$ is differentiable at $b$, there is $\eta > 0$ with
+$\lVert s(k)\rVert \le \varepsilon\lVert k\rVert$ for $\lVert k\rVert \lt \eta$. Since $f$ is
+differentiable at $a$, there is $\delta > 0$ with $B(a, \delta) \subseteq U$ and
+$\lVert r(h)\rVert \le \varepsilon \lVert h\rVert$ for $\lVert h\rVert \lt \delta$. Making $\delta$ smaller, we may
+also assume $(\lVert A\rVert + 1)\delta \lt \eta$. For $\lVert h\rVert \lt \delta$ we then have
+$$
+\lVert k\rVert \le \lVert A\rVert\,\lVert h\rVert + \varepsilon\lVert h\rVert \le (\lVert A\rVert + 1)\lVert h\rVert \lt \eta ,
+$$
+and so
+$$
+\lVert B\,r(h) + s(k)\rVert \le \lVert B\rVert\,\varepsilon\lVert h\rVert + \varepsilon(\lVert A\rVert + 1)\lVert h\rVert
+= \varepsilon\,(\lVert B\rVert + \lVert A\rVert + 1)\,\lVert h\rVert .
+$$
+The factor in brackets is a constant and $\varepsilon$ is arbitrary, so $g \circ f$ is differentiable at $a$ with
+derivative $BA$.
+
+**Matrices and $C^1$ maps.** The matrix of the composite $BA$ is the product of the matrices
+(<Ref id="01IV" number />, part 2). If $f$ and $g$ are $C^1$, the entry
+$\sum_k \partial_k g_i(f(x))\,\partial_j f_k(x)$ is a sum of products of continuous functions of $x$,
+the first factor being a composite of continuous maps. So the partial derivatives of $g \circ f$
+are continuous.
+</Proof>
+
+Let us test the rule on the rectangle. Suppose that the sides vary with time $t$ as $t^2$ and $2t$, so that at $t = 1$
+they are $1$ and $2$. The path $\gamma(t) = (t^2, 2t)$ has derivative $(2t, 2)$, which is $(2, 2)$ at $t = 1$. The
+chain rule predicts that the area changes at the rate $2 \cdot 2 + 1 \cdot 2 = 6$. Indeed the area is $2t^3$, with
+derivative $6t^2$.
+
+The product rule is a consequence, obtained by regarding multiplication as a map $\mathbb{R}^2 \to \mathbb{R}$.
+
+<Theorem id="01QB" name="Products" label="Corollary">
+If $f, g \colon U \to \mathbb{R}$ are differentiable at $a$, so is $fg$, with
+$D(fg)(a) = f(a)\,Dg(a) + g(a)\,Df(a)$.
+</Theorem>
+
+<Proof>
+As in the opening, the map $\mu(u, v) = uv$ on $\mathbb{R}^2$ is differentiable at every $(u, v)$ with
+$D\mu(u, v)(h, k) = vh + uk$, because the error is $(u + h)(v + k) - uv - vh - uk = hk$ and
+$\lvert hk\rvert \le \lVert (h, k)\rVert^2$. The map $x \mapsto (f(x), g(x))$ is differentiable at
+$a$, by part 2 of <Ref id="01Q8" number />, with rows $Df(a)$ and $Dg(a)$. Now apply the chain rule to
+$fg = \mu \circ (f, g)$.
+</Proof>
+
+## The mean value inequality
+
+In one variable the mean value theorem says that $f(y) - f(x) = f'(z)(y - x)$ for some $z$ between $x$ and $y$. For
+maps into $\mathbb{R}^m$ with $m \ge 2$ this fails. Let $f(t) = (t^2, t^3)$ on $\mathbb{R}$. Then
+$f(1) - f(0) = (1, 1)$ and $f'(\tau) = (2\tau, 3\tau^2)$. The first coordinates agree only for $\tau = \tfrac12$, but
+then the second coordinate is $\tfrac34$ and not $1$. Each coordinate has its own intermediate point, and there need
+not be a common one.
+
+What survives is the inequality that we use the mean value theorem for: a bound on the derivative gives a bound on
+the change in value. For $x, y \in \mathbb{R}^n$ the *segment* between them is
+$[x, y] = \lbrace x + t(y - x) : 0 \le t \le 1\rbrace$. A set is *convex* if it contains the segment
+between any two of its points. Balls are convex. If $x$ and $y$ lie in a ball with centre $a$, then
+$x + t(y - x) - a = (1 - t)(x - a) + t(y - a)$, and by the triangle inequality this is no longer than the longer of
+$x - a$ and $y - a$.
+
+<Theorem id="01QC" name="Mean value inequality">
+Let $U \subseteq \mathbb{R}^n$ be open and $f \colon U \to \mathbb{R}^m$. Let $x, y \in U$ with
+$[x, y] \subseteq U$, and suppose $f$ is differentiable at every point of $[x, y]$ with
+$\lVert Df(z)\rVert \le M$ for all $z \in [x, y]$. Then
+$$
+\lVert f(y) - f(x)\rVert \le M \lVert y - x\rVert .
+$$
+Consequently, if $U$ is convex and $f$ is differentiable on $U$ with $\lVert Df\rVert \le M$
+everywhere, then $f$ is Lipschitz with constant $M$; and if $Df = 0$ on $U$, then $f$ is constant.
+</Theorem>
+
+The trick is to look at $f$ in one direction only, namely the direction of the vector $f(y) - f(x)$ whose length we
+want to bound. This gives a real function of one real variable, to which the mean value theorem applies.
+
+<Proof>
+If $f(y) = f(x)$ there is nothing to prove. Otherwise let
+$u = (f(y) - f(x))/\lVert f(y) - f(x)\rVert$, a unit vector, and put
+$$
+\varphi(t) = \langle f(x + t(y - x)), u\rangle .
+$$
+The set of $t$ with $x + t(y - x) \in U$ is open in $\mathbb{R}$ and contains $[0, 1]$, so $\varphi$ is
+defined near $[0, 1]$. The map $t \mapsto x + t(y - x)$ has derivative $y - x$ (as a column), and the map
+$v \mapsto \langle v, u\rangle$ is linear. So by the chain rule $\varphi$ is differentiable at each $t \in [0, 1]$ with
+$$
+\varphi'(t) = \langle Df(x + t(y - x))(y - x), u\rangle .
+$$
+By the mean value theorem there is $\tau \in (0, 1)$ with $\varphi(1) - \varphi(0) = \varphi'(\tau)$.
+The left side is $\langle f(y) - f(x), u\rangle = \lVert f(y) - f(x)\rVert$. Put
+$z = x + \tau(y - x) \in [x, y]$. By Cauchy-Schwarz and <Ref id="01Q7" number />, the right side is at most
+$\lVert Df(z)(y - x)\rVert \le M \lVert y - x\rVert$.
+
+For convex $U$, every segment between points of $U$ lies in $U$, which gives the Lipschitz bound.
+With $M = 0$ it says that $f(y) = f(x)$ for all $x, y \in U$.
+</Proof>
+
+For the map $t \mapsto (t^2, t^3)$ the inequality holds comfortably: $\lVert f(1) - f(0)\rVert = \sqrt 2$, while the
+largest value of $\lVert f'(t)\rVert$ on $[0, 1]$ is $\lVert f'(1)\rVert = \sqrt{13}$. The last statement of the
+theorem needs some hypothesis on $U$; Exercise 3 shows what can go wrong if $U$ falls into two pieces.
+
+## Symmetry of second derivatives
+
+A function of several variables has second partial derivatives $\partial_j \partial_i f$, and
+the order of differentiation might seem to matter. For $f(x, y) = x^3y^2$ it does not: differentiating first in
+$x$ we get $3x^2y^2$ and then $6x^2y$, and differentiating first in $y$ we get $2x^3y$ and then $6x^2y$ again. This
+is true whenever the second partial derivatives are continuous. Exercise 2 gives a function for which the two orders
+disagree at one point.
+
+To see the reason, consider the values of $f$ at the four corners of a small square with sides parallel to two
+coordinate axes. Take the difference along the upper side minus the difference along the lower side. This is the
+same number as the difference along the right side minus the difference along the left side, since both are
+the alternating sum of the four values. Divided by $h^2$, where $h$ is the length of the side, the first
+expression approximates one second derivative and the second expression approximates the other.
+
+<Theorem id="01QD" name="Symmetry of second derivatives">
+Let $U \subseteq \mathbb{R}^n$ be open, $f \colon U \to \mathbb{R}$, $a \in U$ and $i \ne j$. Suppose
+$\partial_i f$, $\partial_j f$, $\partial_j \partial_i f$ and $\partial_i \partial_j f$ exist on $U$,
+and that $\partial_j \partial_i f$ and $\partial_i \partial_j f$ are continuous at $a$. Then
+$\partial_j \partial_i f(a) = \partial_i \partial_j f(a)$. In particular this holds at every point
+for a $C^2$ function.
+</Theorem>
+
+<Proof>
+Choose $r > 0$ with $B(a, 2r) \subseteq U$. For $0 \lt h \le r$, all points
+$a + \sigma e_i + \tau e_j$ with $0 \le \sigma, \tau \le h$ are at distance at most $\sqrt 2\,h \lt 2r$ from $a$, so
+they lie in $U$. Put
+$$
+\Delta(h) = f(a + h e_i + h e_j) - f(a + h e_i) - f(a + h e_j) + f(a) .
+$$
+
+**First way.** Let $G(\sigma) = f(a + \sigma e_i + h e_j) - f(a + \sigma e_i)$ for $0 \le \sigma \le h$, so that
+$\Delta(h) = G(h) - G(0)$. This function is differentiable, with
+$$
+G'(\sigma) = \partial_i f(a + \sigma e_i + h e_j) - \partial_i f(a + \sigma e_i) .
+$$
+By the mean value theorem, $\Delta(h) = h\,G'(\sigma_1)$ for some
+$\sigma_1 \in (0, h)$. Now $\tau \mapsto \partial_i f(a + \sigma_1 e_i + \tau e_j)$ is differentiable
+with derivative $\partial_j \partial_i f(a + \sigma_1 e_i + \tau e_j)$, and $G'(\sigma_1)$ is the difference of its
+values at $h$ and at $0$. So a second use of the mean value theorem gives $\tau_1 \in (0, h)$ with
+$$
+\Delta(h) = h^2\, \partial_j \partial_i f(a + \sigma_1 e_i + \tau_1 e_j) .
+$$
+
+**Second way.** The same argument with $H(\tau) = f(a + h e_i + \tau e_j) - f(a + \tau e_j)$, which
+also has $\Delta(h) = H(h) - H(0)$, gives $\sigma_2, \tau_2 \in (0, h)$ with
+$\Delta(h) = h^2\, \partial_i \partial_j f(a + \sigma_2 e_i + \tau_2 e_j)$.
+
+**Conclusion.** So $\Delta(h)/h^2$ is a value of $\partial_j\partial_i f$ and also a value of
+$\partial_i\partial_j f$, at two points within distance $2h$ of $a$. As $h \to 0$, both points tend to $a$. By
+continuity at $a$, the number $\Delta(h)/h^2$ tends both to $\partial_j \partial_i f(a)$ and to
+$\partial_i \partial_j f(a)$, so these are equal.
+</Proof>
+
+## The inverse function theorem
+
+We come to the main theorem. Let $f$ be a map from an open subset of $\mathbb{R}^n$ to $\mathbb{R}^n$, and
+suppose $f(a) = b$. If we change $b$ slightly to $y$, does the equation $f(x) = y$ still have a solution $x$ near
+$a$, and only one? For a linear map $f$ the answer is yes, for every $y$, exactly when its determinant is not $0$.
+
+Take our example $f(x, y) = (x + y^2, y + x^2)$, with $f(0, 0) = (0, 0)$. Let us try to solve
+$$
+x + y^2 = 0.1, \qquad y + x^2 = 0.2 .
+$$
+Near the origin $f$ is approximately the identity map, so a first guess is $(0.1, 0.2)$. To improve it, write the
+equations as $x = 0.1 - y^2$ and $y = 0.2 - x^2$ and put the guess into the right-hand sides. This gives
+$(0.06, 0.19)$. Doing the same again gives $(0.0639, 0.1964)$, then $(0.0614\ldots, 0.1959\ldots)$, and then
+$(0.0616\ldots, 0.1962\ldots)$. The values settle quickly.
+
+For a general $f$ the improvement step looks like this. Starting from a guess $x$, replace $f$ by
+its linear approximation. That is, use the derivative at $a$ to predict how $f$ changes, namely
+$f(x') \approx f(x) + Df(a)(x' - x)$, and choose the $x'$ for which the right-hand side equals $y$. This gives
+$$
+x' = x + Df(a)^{-1}\bigl(y - f(x)\bigr) .
+$$
+In the example $Df(0, 0)$ is the identity, and this is exactly the step that we carried out.
+A point $x$ is unchanged by this step exactly when $f(x) = y$. So solving the equation means finding a fixed point.
+The derivative of the step $x \mapsto x'$ is $I - Df(a)^{-1}Df(x)$. It is $0$ at $x = a$, and small for $x$ close to
+$a$ if $Df$ is continuous. By the mean value inequality, the step then brings any two points near $a$ closer
+together. It is a contraction, and the contraction mapping theorem gives exactly one fixed point.
+
+<Theorem id="01QE" name="Inverse function theorem">
+Let $U \subseteq \mathbb{R}^n$ be open, $f \colon U \to \mathbb{R}^n$ a $C^1$ map, and $a \in U$ with
+$Df(a)$ invertible, that is, $\det J_f(a) \ne 0$ (<Ref id="00N3" />). Then there are open sets $U'$
+and $V'$ with $a \in U' \subseteq U$ and $f(a) \in V'$ such that:
+
+1. $f$ maps $U'$ bijectively onto $V'$;
+2. $Df(x)$ is invertible for every $x \in U'$;
+3. the inverse $g \colon V' \to U'$ is $C^1$, and $Dg(f(x)) = Df(x)^{-1}$ for every $x \in U'$.
+</Theorem>
+
+The two forms of the hypothesis are equivalent because a square matrix over a field is invertible exactly when its
+determinant is nonzero (<Ref id="01JI" number />).
+
+<Proof>
+Write $A = Df(a)$ and $\lambda = \lVert A^{-1}\rVert > 0$.
+
+**Step 1: a ball where $Df$ stays close to $A$.** Since $f$ is $C^1$, the map $x \mapsto Df(x)$ is continuous
+(<Ref id="01Q9" number />). So there is $r > 0$ such that the closed ball
+$\bar B = \lbrace x : \lVert x - a\rVert \le r\rbrace$ lies in $U$ and
+$$
+\lVert Df(x) - A\rVert \le \frac{1}{2\lambda} \quad \text{for all } x \in \bar B . \tag{1}
+$$
+For such $x$ we claim that $Df(x)$ is invertible. Write $Df(x) = A(I - E)$ with
+$E = A^{-1}(A - Df(x))$, so $\lVert E\rVert \le \lambda/(2\lambda) = \tfrac12$. Then
+$\lVert (I - E)v\rVert \ge \lVert v\rVert - \lVert Ev\rVert \ge \tfrac12\lVert v\rVert$. So $I - E$ is
+injective, hence invertible, since it is a linear map from $\mathbb{R}^n$ to itself
+(<Ref id="01IZ" number />). Thus $Df(x)$ is a product of invertible maps.
+
+**Step 2: the contraction.** For $y \in \mathbb{R}^n$ and $x \in \bar B$ put
+$$
+\varphi_y(x) = x + A^{-1}(y - f(x)) .
+$$
+Then $\varphi_y(x) = x$ exactly when $f(x) = y$. Its derivative at a point $x \in \bar B$ is
+$I - A^{-1}Df(x) = A^{-1}(A - Df(x))$, of norm at most $\tfrac12$ by (1). The
+ball $\bar B$ is convex, so the mean value inequality gives
+$$
+\lVert \varphi_y(x) - \varphi_y(x')\rVert \le \tfrac12 \lVert x - x'\rVert \quad \text{for } x, x' \in \bar B . \tag{2}
+$$
+This has a consequence for $f$ itself. Since
+$x - x' = \bigl(\varphi_y(x) - \varphi_y(x')\bigr) + A^{-1}(f(x) - f(x'))$, the triangle inequality and (2)
+give $\lVert x - x'\rVert \le \frac12\lVert x - x'\rVert + \lambda\lVert f(x) - f(x')\rVert$, and therefore
+$$
+\lVert x - x'\rVert \le 2\lambda\, \lVert f(x) - f(x')\rVert \quad \text{for } x, x' \in \bar B . \tag{3}
+$$
+In particular $f$ is injective on $\bar B$.
+
+**Step 3: solving $f(x) = y$.** To apply the contraction mapping theorem on $\bar B$, we need $\varphi_y$ to map
+$\bar B$ into itself. This holds if $y$ is close enough to $b = f(a)$. Put $s = r/(2\lambda)$ and $V' = B(b, s)$,
+and let $y \in V'$. For $x \in \bar B$, using (2) and $\varphi_y(a) - a = A^{-1}(y - b)$,
+$$
+\lVert \varphi_y(x) - a\rVert \le \lVert \varphi_y(x) - \varphi_y(a)\rVert + \lVert \varphi_y(a) - a\rVert
+\le \tfrac12 r + \lambda \lVert y - b\rVert \lt \tfrac12 r + \tfrac12 r = r .
+$$
+So $\varphi_y$ maps $\bar B$ into the open ball $B(a, r)$. The closed ball $\bar B$ is a closed subset
+of the complete space $\mathbb{R}^n$, hence complete (<Ref id="01O6" number />), and $\varphi_y$ is a
+contraction of it by (2). The contraction mapping theorem (<Ref id="01O7" number />) gives exactly one
+$x \in \bar B$ with $\varphi_y(x) = x$, that is, with $f(x) = y$. Moreover $x = \varphi_y(x)$ lies in
+$B(a, r)$.
+
+**Step 4: the sets $U'$ and $V'$.** Let $U' = B(a, r) \cap f^{-1}(V')$. It is open, because $f$ is continuous, and it
+contains $a$. By construction $f$ maps $U'$ into $V'$. It maps onto $V'$: for $y \in V'$ the point $x$ just found lies
+in $B(a, r)$ and has $f(x) = y \in V'$, so $x \in U'$. It is injective on $U'$ by Step 2. This proves
+part 1 of the theorem, and part 2 follows from Step 1 since $U' \subseteq \bar B$.
+
+**Step 5: the inverse is continuous.** Let $g \colon V' \to U'$ be the inverse. Applying (3) to
+$x = g(y)$ and $x' = g(y')$ gives $\lVert g(y) - g(y')\rVert \le 2\lambda \lVert y - y'\rVert$.
+
+**Step 6: the inverse is differentiable.** Let $y \in V'$, $x = g(y)$ and $T = Df(x)$, which is
+invertible by Step 1. For $k$ with $y + k \in V'$ put $h = g(y + k) - g(y)$, so that
+$f(x + h) = y + k$ and $\lVert h\rVert \le 2\lambda \lVert k\rVert$ by Step 5. Then
+$$
+g(y + k) - g(y) - T^{-1}k = h - T^{-1}\bigl(f(x + h) - f(x)\bigr) = -T^{-1}\bigl(f(x + h) - f(x) - Th\bigr).
+$$
+Given $\varepsilon > 0$, differentiability of $f$ at $x$ gives $\delta > 0$ with
+$\lVert f(x + h) - f(x) - Th\rVert \le \varepsilon \lVert h\rVert$ for $\lVert h\rVert \lt \delta$.
+If $\lVert k\rVert \lt \delta/(2\lambda)$ and $y + k \in V'$, then $\lVert h\rVert \lt \delta$, and so
+$$
+\lVert g(y + k) - g(y) - T^{-1}k\rVert \le \lVert T^{-1}\rVert\, \varepsilon\, 2\lambda\, \lVert k\rVert .
+$$
+The factor $2\lambda\lVert T^{-1}\rVert$ does not depend on $k$ or $\varepsilon$. So $g$ is differentiable at $y$
+with $Dg(y) = T^{-1} = Df(g(y))^{-1}$.
+
+**Step 7: the inverse is $C^1$.** The inverse of an invertible matrix $M$ is
+$(\det M)^{-1}\operatorname{adj}(M)$ (<Ref id="01JH" number />), so each entry of $M^{-1}$ is a polynomial in the
+entries of $M$ divided by $\det M$. Apply this to $M = J_f(g(y))$. Its entries $\partial_j f_i(g(y))$ are continuous
+in $y$, as composites of the continuous maps $g$ and $\partial_j f_i$, and $\det M \ne 0$. So the
+entries of $J_g(y) = M^{-1}$ are continuous in $y$, and $g$ is $C^1$.
+</Proof>
+
+What the theorem gives is *local*. For our example $\det J_f(x, y) = 1 - 4xy$, so $f$ is invertible near every point
+with $xy \ne \tfrac14$. But it is not injective on the whole plane, since
+$f(-1, -1) = (0, 0) = f(0, 0)$.
+
+Both hypotheses are needed, already in one variable.
+
+- *The derivative at $a$ is invertible.* The function $x^2$ has derivative $0$ at $0$, and it is not injective near
+  $0$. The function $x^3$ also has derivative $0$ at $0$. It is a bijection of $\mathbb{R}$, but its inverse is not
+  differentiable at $0$. If it were, the chain rule would give $1 = g'(0) \cdot 0$.
+- *The derivative is continuous.* Let $f(x) = x + 2x^2\sin(1/x)$ for $x \ne 0$ and $f(0) = 0$. Since
+  $\lvert f(x) - x\rvert \le 2x^2$, we have $f'(0) = 1$. For $x \ne 0$,
+  $f'(x) = 1 + 4x\sin(1/x) - 2\cos(1/x)$. At $x_k = 1/(2k\pi)$ this is $-1$, and at the slightly smaller point
+  $y_k = 1/((2k + 1)\pi)$ it is $3$. So on $[y_k, x_k]$ the function increases at first and is decreasing at the end,
+  and its largest value is attained at an interior point $c$. By the intermediate value theorem every value slightly below
+  $f(c)$ is taken on both sides of $c$. As $x_k \to 0$, the function $f$ is not injective on any interval around $0$.
+
+If the derivative is invertible at every point, and we know by other means that $f$ is injective, the local
+inverses fit together.
+
+<Theorem id="01QF" name="Global inverse" label="Corollary">
+Let $U \subseteq \mathbb{R}^n$ be open and $f \colon U \to \mathbb{R}^n$ a $C^1$ map with $Df(x)$
+invertible for every $x \in U$. Then $f(W)$ is open for every open $W \subseteq U$. If moreover $f$ is
+injective, then $V = f(U)$ is open, and the inverse $f^{-1} \colon V \to U$ is $C^1$ with
+$D(f^{-1})(f(x)) = Df(x)^{-1}$.
+</Theorem>
+
+<Proof>
+Let $W \subseteq U$ be open and $y_0 = f(x_0)$ with $x_0 \in W$. The inverse
+function theorem applied to the restriction $f|_W$ at $x_0$ gives open $U' \subseteq W$ and $V'$
+with $y_0 \in V' = f(U') \subseteq f(W)$. So $f(W)$ contains a ball around each of its points, and
+is open.
+
+Now let $f$ be injective, and let $F \colon V \to U$ be its inverse. Let $y_0 = f(x_0) \in V$, and let
+$U'$, $V'$ and $g \colon V' \to U'$ be as in the inverse function theorem at $x_0$. For $y \in V'$,
+both $F(y)$ and $g(y)$ are points of $U$ that $f$ maps to $y$, so $F(y) = g(y)$ by injectivity. Thus
+$F$ agrees with the $C^1$ map $g$ on the open set $V'$ around $y_0$, so $F$ is $C^1$ near $y_0$ with
+$DF(y_0) = Df(x_0)^{-1}$.
+</Proof>
+
+A $C^1$ bijection between open sets whose inverse is also $C^1$ is called a *$C^1$ diffeomorphism*.
+The corollary says that an injective $C^1$ map with everywhere invertible derivative is a $C^1$
+diffeomorphism onto its image. These are the changes of variables of <Ref id="00NO" />.
+
+## The implicit function theorem
+
+The unit circle is the set of solutions of $x^2 + y^2 - 1 = 0$. Can we solve this equation for $y$, as a function
+of $x$? For the whole circle we cannot, because most values of $x$ have two values of $y$. But near
+the point $(0, 1)$ we can: the solutions near this point are given by $y = \sqrt{1 - x^2}$. Near $(1, 0)$ it is
+impossible, however small a part of the circle we look at. For $x$ slightly less than $1$ there are two solutions
+$\pm\sqrt{1 - x^2}$ close to $0$, and for $x > 1$ there are none.
+
+<Diagram name="00NN-circle" alt="The unit circle with two shaded boxes. The box around the point (0, 1) contains an arc of the circle that meets every vertical line through the box exactly once. The box around the point (1, 0) contains an arc that meets a vertical line to the left of the point twice, and a vertical line to the right of the point not at all.">
+In the box around $(0, 1)$, each vertical line meets the circle once, so the arc is a graph over the $x$-axis. In the
+box around $(1, 0)$, some vertical lines meet the circle twice and others not at all.
+</Diagram>
+
+The derivative of $x^2 + y^2 - 1$ with respect to $y$ is $2y$. It is nonzero at $(0, 1)$ and zero at $(1, 0)$, where
+the tangent is vertical. The implicit function theorem says that this is what matters, and it applies to several
+equations at once.
+
+We write points of $\mathbb{R}^{n+m} = \mathbb{R}^n \times \mathbb{R}^m$
+as $(x, y)$ with $x \in \mathbb{R}^n$ and $y \in \mathbb{R}^m$, and we want to solve $m$ equations for the $m$ unknowns
+$y$. For a $C^1$ map $F \colon U \to \mathbb{R}^m$ on an open $U \subseteq \mathbb{R}^{n+m}$, the Jacobian matrix splits
+into the $m \times n$ block $D_x F = (\partial F_i / \partial x_j)$ and the $m \times m$ block
+$D_y F = (\partial F_i / \partial y_k)$.
+
+<Theorem id="01QG" name="Implicit function theorem">
+Let $U \subseteq \mathbb{R}^{n+m}$ be open, $F \colon U \to \mathbb{R}^m$ a $C^1$ map, and $(a, b) \in U$
+with $F(a, b) = 0$ and $D_y F(a, b)$ invertible. Then there are an open set $\Omega \subseteq U$
+containing $(a, b)$, an open set $W \subseteq \mathbb{R}^n$ containing $a$, and a $C^1$ map
+$g \colon W \to \mathbb{R}^m$ with $g(a) = b$, such that:
+
+1. for $x \in W$, the point $(x, g(x))$ lies in $\Omega$ and $F(x, g(x)) = 0$;
+2. if $(x, y) \in \Omega$ and $F(x, y) = 0$, then $x \in W$ and $y = g(x)$.
+
+Moreover $D_y F(x, g(x))$ is invertible for $x \in W$, and
+$$
+Dg(x) = -D_y F(x, g(x))^{-1}\, D_x F(x, g(x)) .
+$$
+</Theorem>
+
+We cannot apply the inverse function theorem to $F$ directly, since $F$ goes from a larger space to a smaller one and
+is not injective. The remedy is to keep $x$ as additional information: the map $(x, y) \mapsto (x, F(x, y))$ goes
+between spaces of the same dimension. Solving $F(x, y) = 0$ for given $x$ means finding the point that this map sends
+to $(x, 0)$.
+
+<Proof>
+**Step 1: an invertible map.** Define $\Phi \colon U \to \mathbb{R}^{n+m}$ by $\Phi(x, y) = (x, F(x, y))$. Its
+components are coordinate functions and the components of $F$, so it is $C^1$, with Jacobian matrix
+in block form
+$$
+J_\Phi = \begin{pmatrix} I_n & 0 \\ D_x F & D_y F \end{pmatrix} .
+$$
+By the formula for block triangular matrices (<Ref id="01JG" number />, part 5), $\det J_\Phi = \det D_y F$, which is
+nonzero at $(a, b)$. The inverse function theorem gives an open $\Omega \subseteq U$ containing $(a, b)$ and an
+open $V'$ containing $\Phi(a, b) = (a, 0)$, such that $\Phi \colon \Omega \to V'$ is bijective, $D\Phi$ is
+invertible on $\Omega$, and the inverse $\Psi \colon V' \to \Omega$ is $C^1$. Since $\Phi$ does not change
+the first $n$ coordinates, neither does $\Psi$. So $\Psi(x, z) = (x, h(x, z))$, where $h$ consists of
+the last $m$ components of $\Psi$ and is $C^1$.
+
+**Step 2: the function $g$.** Let $W = \lbrace x \in \mathbb{R}^n : (x, 0) \in V'\rbrace$. It is open, being the
+preimage of $V'$ under the continuous map $x \mapsto (x, 0)$, and it contains $a$. Define $g(x) = h(x, 0)$ on $W$. It
+is $C^1$ by the chain rule, and $g(a) = b$ because $\Psi(a, 0) = (a, b)$.
+
+**Step 3: parts 1 and 2.** If $x \in W$, then $(x, g(x)) = \Psi(x, 0) \in \Omega$ and $\Phi(x, g(x)) = (x, 0)$, that
+is, $F(x, g(x)) = 0$. Conversely, if $(x, y) \in \Omega$ and $F(x, y) = 0$, then
+$(x, 0) = \Phi(x, y) \in V'$, so $x \in W$, and $(x, y) = \Psi(x, 0) = (x, g(x))$.
+
+**Step 4: the derivative.** On $\Omega$ the matrix $J_\Phi$ is invertible, so $\det D_y F \ne 0$ there, in particular
+at $(x, g(x))$. The map $x \mapsto (x, g(x))$ has the Jacobian matrix with blocks $I_n$ above $J_g(x)$.
+Differentiating the identity $F(x, g(x)) = 0$ with the chain rule gives
+$D_x F + D_y F \cdot Dg = 0$ at $(x, g(x))$, which is the formula for $Dg$.
+</Proof>
+
+So near $(a, b)$, the solution set of the $m$ equations $F(x, y) = 0$ in $n + m$ unknowns is the
+graph of a $C^1$ function of the first $n$ unknowns. The theorem gives the derivative of this function even when we
+have no formula for the function itself.
+
+## Examples
+
+**The circle as a graph.** Let $F(x, y) = x^2 + y^2 - 1$ on $\mathbb{R}^2$, with $n = m = 1$. At a
+point $(a, b)$ of the unit circle with $b \ne 0$ we have $D_y F(a, b) = 2b \ne 0$. So near $(a, b)$
+the circle is the graph of a $C^1$ function $g$, with $g'(x) = -2x/(2g(x)) = -x/g(x)$. For $b > 0$
+this is $g(x) = \sqrt{1 - x^2}$, and the formula agrees with the derivative that we compute from it. At $(1, 0)$ the
+hypothesis fails. There $D_xF(1, 0) = 2 \ne 0$, however, so we may exchange the roles of the variables and
+solve for $x$ instead: near $(1, 0)$ the circle is the graph $x = \sqrt{1 - y^2}$ over the $y$-axis.
+
+**The derivative of squaring a matrix.** The definition of the derivative can be easier to use than coordinates.
+Identify the space $M_n(\mathbb{R})$ of $n \times n$ matrices with $\mathbb{R}^{n^2}$, and let $s(A) = A^2$. Then
+$$
+s(A + H) = A^2 + (AH + HA) + H^2 .
+$$
+The middle term is linear in $H$, and by part 3 of <Ref id="01Q7" number /> the operator norm of the last term is at
+most $\lVert H\rVert^2$. We may use the operator norm here, since the choice of the norm does not matter. So $Ds(A)$
+is the linear map $H \mapsto AH + HA$. If $A$ and $H$ commute, this is $2AH$, as for numbers. In general it is not. At
+$A = I_n$ the derivative is $H \mapsto 2H$, which is invertible. By the inverse function theorem, every matrix
+sufficiently close to $I_n$ has exactly one square root close to $I_n$.
+
+**One equation in three unknowns.** Near $(1, 1, 1)$, let us solve $xyz + z^3 = 2$ for $z$ in terms of $x$ and $y$. Put
+$F(x, y, z) = xyz + z^3 - 2$, with $n = 2$ and $m = 1$. Then $F(1, 1, 1) = 0$, and
+$\partial F/\partial z = xy + 3z^2$ is $4$ at this point. So near $(1, 1, 1)$ the solutions are $z = g(x, y)$ for a
+$C^1$ function $g$ with $g(1, 1) = 1$. Since $D_{(x, y)}F = (yz \ \ xz)$ is $(1 \ \ 1)$ at the point, the derivative
+is $Dg(1, 1) = -\tfrac14(1 \ \ 1)$. If $x$ and $y$ both increase by $0.01$, then $z$ decreases by about $0.005$.
+
+## Exercises
+
+<Exercise id="0303" difficulty="1">
+Let $f(x, y) = (x^2 - y^2, 2xy)$ on $\mathbb{R}^2$. Compute $\det J_f$, and show that $f$ is locally
+invertible near every point of $\mathbb{R}^2 \setminus \lbrace 0\rbrace$ but not injective on
+$\mathbb{R}^2 \setminus \lbrace 0\rbrace$. Is $f$ locally invertible near $0$?
+
+<Solution>
+The Jacobian matrix is
+$$
+J_f(x, y) = \begin{pmatrix} 2x & -2y \\ 2y & 2x \end{pmatrix}, \qquad \det J_f(x, y) = 4(x^2 + y^2).
+$$
+This is nonzero away from the origin, and $f$ is $C^1$ (its components are
+polynomials), so the inverse function theorem gives local invertibility near each such point. But
+$f(-x, -y) = f(x, y)$, and $(-x, -y) \ne (x, y)$ for $(x, y) \ne 0$, so $f$ is not injective on
+$\mathbb{R}^2 \setminus \lbrace 0\rbrace$. Near $0$, $f$ is not injective on any ball $B(0, \rho)$:
+the points $(\rho/2, 0)$ and $(-\rho/2, 0)$ have the same image. So it is not locally invertible
+there. The theorem does not apply, as $\det J_f(0, 0) = 0$. (In complex notation $f$ is
+$z \mapsto z^2$.)
+</Solution>
+</Exercise>
+
+<Exercise id="0304" difficulty="2">
+Let $f(x, y) = xy(x^2 - y^2)/(x^2 + y^2)$ for $(x, y) \ne (0, 0)$ and $f(0, 0) = 0$. Show that
+$\partial_1 f(0, y) = -y$ and $\partial_2 f(x, 0) = x$ for all $x, y$, and deduce that
+$\partial_2 \partial_1 f(0, 0) = -1$ while $\partial_1 \partial_2 f(0, 0) = 1$. Which hypothesis of
+the symmetry theorem fails?
+
+<Solution>
+For $y \ne 0$ and $t \ne 0$,
+$$
+\frac{f(t, y) - f(0, y)}{t} = \frac{y(t^2 - y^2)}{t^2 + y^2} \to \frac{y \cdot (-y^2)}{y^2} = -y
+\quad (t \to 0),
+$$
+since $f(0, y) = 0$. For $y = 0$, $f(t, 0) = 0$ for all $t$, so $\partial_1 f(0, 0) = 0 = -0$. Hence
+$\partial_1 f(0, y) = -y$ for all $y$, and differentiating in $y$ at $0$ gives
+$\partial_2 \partial_1 f(0, 0) = -1$. Since $f(y, x) = -f(x, y)$, the same computation with the roles
+of the variables exchanged gives $\partial_2 f(x, 0) = x$ and $\partial_1 \partial_2 f(0, 0) = 1$.
+
+The second partial derivatives exist everywhere (away from the origin $f$ is a quotient of
+polynomials), so the failing hypothesis is continuity of $\partial_2 \partial_1 f$ and
+$\partial_1 \partial_2 f$ at the origin. Indeed, if both were continuous there, the theorem would
+force them to agree at the origin.
+</Solution>
+</Exercise>
+
+<Exercise id="0305" difficulty="1">
+Let $U$ be the union of the two disjoint open balls $B((0, 0), 1)$ and $B((3, 0), 1)$ in
+$\mathbb{R}^2$. Give a differentiable $f \colon U \to \mathbb{R}$ with $Df = 0$ on $U$ that is not
+constant. Which hypothesis of the last statement of <Ref id="01QC" number /> fails?
+
+<Solution>
+Let $f = 0$ on the first ball and $f = 1$ on the second. Every point of $U$ has a small ball around it
+inside one of the two balls, on which $f$ is constant, so $f$ is differentiable with $Df = 0$. It is
+not constant. The statement needs $U$ convex, and $U$ is not: the segment from $(0, 0)$ to $(3, 0)$
+passes through $(3/2, 0) \notin U$. (The right hypothesis is that $U$ is connected; connected
+spaces are studied in <Ref id="00NK" />.)
+</Solution>
+</Exercise>
+
+<Exercise id="0306" difficulty="2">
+Identify $M_n(\mathbb{R})$ with $\mathbb{R}^{n^2}$ through the entries. Show that
+$\det \colon M_n(\mathbb{R}) \to \mathbb{R}$ is $C^1$ and that
+$$
+D\det(I_n)(H) = \operatorname{tr} H = \sum_i h_{ii} ,
+$$
+and deduce $D\det(A)(H) = \det(A)\operatorname{tr}(A^{-1}H)$ for invertible $A$.
+
+<Solution>
+By the Leibniz formula (<Ref id="00N3" />), $\det A$ is a polynomial in the entries of $A$, so it is
+$C^\infty$. For $n = 1$, $\det(a) = a$ and both claims are immediate. Let $n \ge 2$. Expanding along
+row $i$,
+$$
+\det A = \sum_{j'} (-1)^{i+j'} a_{ij'} \det A_{ij'} ,
+$$
+and the minors $A_{ij'}$ do not involve row $i$. So the partial derivative of $\det$ with respect to
+the entry $a_{ij}$ is $(-1)^{i+j}\det A_{ij}$. At $A = I_n$: if $i = j$, then $(I_n)_{ii} = I_{n-1}$
+has determinant $1$; if $i \ne j$, then row $j$ of $I_n$ survives in $(I_n)_{ij}$ but has lost its
+only nonzero entry (in column $j$), so $(I_n)_{ij}$ has a zero row and determinant $0$. By part 1 of
+<Ref id="01Q8" number />, $D\det(I_n)(H) = \sum_{i,j} \delta_{ij} h_{ij} = \operatorname{tr} H$.
+
+For invertible $A$, multiplicativity gives $\det(A + H) = \det(A)\det(I_n + A^{-1}H)$. The map
+$H \mapsto I_n + A^{-1}H$ is affine with derivative $H \mapsto A^{-1}H$, so the chain rule gives
+$D\det(A)(H) = \det(A)\, D\det(I_n)(A^{-1}H) = \det(A)\operatorname{tr}(A^{-1}H)$.
+</Solution>
+</Exercise>
+
+<Exercise id="0307" difficulty="1">
+Let $F(x, y) = x^3 + y^3 - 2xy$. Show that near $(1, 1)$ the curve $F = 0$ is the graph of a $C^1$
+function $y = g(x)$, and compute $g'(1)$. Does the implicit function theorem apply at $(0, 0)$?
+
+<Solution>
+$F(1, 1) = 1 + 1 - 2 = 0$, and $\partial F/\partial y = 3y^2 - 2x$ equals $1$ at $(1, 1)$, so the
+theorem applies. With $\partial F/\partial x = 3x^2 - 2y$, which is $1$ at $(1, 1)$, the formula
+gives $g'(1) = -1/1 = -1$. At $(0, 0)$ we have $F = 0$ but
+$\partial F/\partial y = 0$, so the theorem does not apply there.
+
+In fact the conclusion fails as well. Fix a small $x > 0$ and look at the values of $F(x, y)$ for
+$0 \le y \le 2\sqrt x$. We have $F(x, 0) = x^3 > 0$, then $F(x, x) = 2x^3 - 2x^2 \lt 0$ for $x \lt 1$, and
+$F(x, 2\sqrt x) = x^3 + 8x\sqrt x - 4x\sqrt x > 0$. As $0 \lt x \lt 2\sqrt x$, the intermediate value theorem gives
+two solutions $y$ between $0$ and $2\sqrt x$, and both are close to $0$ when $x$ is. So near $(0, 0)$ the curve is not
+the graph of a function of $x$.
+</Solution>
+</Exercise>
+
+## Where this leads
+
+We have met the derivative as a linear map, together with the rules for computing it, and two theorems that pass from the
+linear map back to the function. In the next chapter, <Ref id="00NO" />, they are used to prove the change of variables
+formula for multiple integrals: an injective $C^1$ map with invertible derivative scales small volumes by
+$\lvert\det J\rvert$, because it takes a small square almost to a parallelogram, as in the second figure above.
+
+In complex analysis, <Ref id="00NP" /> shows that complex differentiability of $f = u + iv$ means real
+differentiability plus the condition that $Df$ be multiplication by a complex number (the
+Cauchy-Riemann equations), so that the real Jacobian determinant is $\lvert f'\rvert^2$. The inverse
+function theorem then gives the holomorphic inverse function theorem in
+<Ref id="00NT" />, and the implicit function theorem shows in <Ref id="00NZ" /> that smooth plane
+curves over $\mathbb{C}$ are Riemann surfaces.

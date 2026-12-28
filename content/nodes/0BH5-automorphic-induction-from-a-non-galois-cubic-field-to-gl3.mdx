@@ -1,0 +1,643 @@
+---
+id: "0BH5"
+title: "Automorphic induction from a non-Galois cubic field to $\\mathrm{GL}_3$"
+summary: "Automorphic induction from a non-Galois cubic field to $\\mathrm{GL}_3$: the theorem, the candidate Whittaker function built place by place, and its zeta integral as a Hecke L-function times local factors."
+kind: construction
+area: automorphic-forms
+level: research
+unit: gl3-tools
+requires: ["0QF5", "0QF0", "0QF4", "0QFB"]
+recommended: ["0QF8"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 75
+sources:
+  - "jpss1979"
+  - "jpss1981"
+  - "lean-flt"
+lean:
+  - "LanglandsTunnell.CubicInduction.CubicInductionForm"
+  - "LanglandsTunnell.CubicInduction.IsBadPlace"
+  - "LanglandsTunnell.CubicInduction.HasSphericalTorusValuesAt"
+  - "LanglandsTunnell.RankinSelberg.inducedEulerPoly"
+---
+
+Let $K = \mathbb{Q}(\alpha)$ with $\alpha^3 = \alpha + 1$. This is a cubic field with one real and one complex place, it is
+not Galois over $\mathbb{Q}$, and its discriminant is $-23$. The prime $2$ stays prime in $K$, with residue field of
+order $8$. The prime $5$ splits into two primes, with residue fields of orders $5$ and $25$. The prime $59$ splits into
+three primes, each with residue field of order $59$.
+
+Now take a unitary Hecke character $\nu$ of $K$, unramified above
+these primes. The Euler factor of $L(s, \nu)$ at the primes of $K$ above $5$ is
+$$
+\bigl(1 - a\,5^{-s}\bigr)^{-1}\bigl(1 - b\,25^{-s}\bigr)^{-1}
+= \bigl(1 - a\,5^{-s}\bigr)^{-1}\bigl(1 - \beta\,5^{-s}\bigr)^{-1}\bigl(1 + \beta\,5^{-s}\bigr)^{-1},
+$$
+where $a$ and $b$ are the values of $\nu$ at the two primes and $\beta^2 = b$. The right-hand side has the shape of the
+Euler factor at $5$ of an automorphic representation of $\operatorname{GL}_3(\mathbb{A}_\mathbb{Q})$ that is unramified
+at $5$, with Satake parameters $a$, $\beta$ and $-\beta$. In the same way the factor above $2$ is
+$(1 - c\,8^{-s})^{-1}$, a product of three factors $(1 - \gamma\,2^{-s})^{-1}$ over the cube roots $\gamma$ of $c$.
+
+So the Hecke $L$-function of $\nu$, an object of the cubic field, looks like the standard $L$-function of something on
+$\operatorname{GL}_3$ over $\mathbb{Q}$. Galois theory suggests the same. If $\nu$ has finite order, class field theory
+turns it into a one-dimensional representation of $\operatorname{Gal}(\bar{\mathbb{Q}}/K)$, and inducing this
+representation to $\operatorname{Gal}(\bar{\mathbb{Q}}/\mathbb{Q})$ gives a representation of dimension $3$ with the same
+$L$-function. This is why the passage from $\nu$ to $\operatorname{GL}_3$ is called *automorphic induction*.
+
+The theorem of this page says that the $\operatorname{GL}_3$ object exists, as a
+cuspidal automorphic representation, whenever $\nu$ does not come from $\mathbb{Q}$. The tool for proving it is the
+converse theorem for $\operatorname{GL}_3$ of Jacquet, Piatetski-Shapiro and Shalika <Cite key="jpss1979" />, and the
+same authors used such representations to get at base change for $\operatorname{GL}_2$ along a cubic extension that is
+not Galois <Cite key="jpss1981" />. The cyclic base change of the previous unit does not apply here, since $K/\mathbb{Q}$ is not
+Galois. Instead, a cusp form on $\operatorname{GL}_2(\mathbb{A}_\mathbb{Q})$ is paired with the $\operatorname{GL}_3$
+form of $\nu$ by a Rankin-Selberg integral. The integral represents the $L$-function of the base change we are looking for,
+twisted by $\nu$, and so gives access to these twisted $L$-functions before the base change is known to exist. This is the cubic step in Tunnell's proof of the theorem of Langlands and Tunnell, which shows that the
+mod $3$ representation of an elliptic curve over $\mathbb{Q}$ is modular.
+
+The theorem is proved by a converse theorem: we write down a function on $\operatorname{GL}_3(\mathbb{A}_\mathbb{Q})$
+that ought to be the Whittaker function of the form, and show that its zeta integrals have the analytic properties of
+$L$-functions of $\nu$ and its twists. This page states the theorem, builds that function place by place, and computes
+its zeta integral. The proof proper occupies <Ref id="0QFC" />, <Ref id="0QFD" /> and <Ref id="0QFE" />.
+
+## The setting
+
+Throughout, $K$ is a cubic field that is not Galois over $\mathbb{Q}$, with one real place and one complex place. For a
+place $w$ of $K$ above a prime $p$ we write $K_w$ for the completion, $\varpi_w$ for a uniformiser, $e_w$ and $f_w$ for
+the ramification index and residue degree, and $N_{K/\mathbb{Q}}$ for the idele norm of <Ref id="04R0" />. By
+<Ref id="04R1" />, $\eta \circ N_{K/\mathbb{Q}}$ is a Hecke character of $K$ for every Hecke character $\eta$ of
+$\mathbb{Q}$. Its component at $w \mid p$ is $\eta_p \circ N_{K_w/\mathbb{Q}_p}$. We write $\eta_K$ for the quadratic
+Hecke character of $\mathbb{Q}$ attached to $\mathbb{Q}(\sqrt{d_K})$, the resolvent character of <Ref id="0QY1" />.
+
+Let $\nu$ be a unitary Hecke character of $K$, with conductor exponents $a(\nu_w)$ as in <Ref id="04T3" />. Its
+archimedean component is a pair $\nu_\infty = (\nu_\mathbb{R}, \nu_\mathbb{C})$ of characters of $\mathbb{R}^\times$ and
+$\mathbb{C}^\times$. The representation $J(\nu_\infty)$ of $\operatorname{GL}_3(\mathbb{R})$, induced from the
+$(2, 1)$ parabolic subgroup, is defined in <Ref id="0QS6" />.
+
+Recall from <Ref id="0QY9" /> that a prime $p$ is *good* for $\nu$ if $p$ is unramified in $K$ and $\nu_w$ is unramified at
+every place $w$ of $K$ above $p$, and that it is *bad* otherwise. We write $B_\nu$ for the set of bad primes of $\nu$. It is
+finite, since only finitely many primes ramify in $K$ (<Ref id="03HA" />) and $\nu_w$ is unramified for
+almost all $w$ (<Ref id="04T2" />, part 1). It is never empty, since some prime ramifies in $K$ (<Ref id="03K0" />).
+
+At a good prime $p$ we have $\sum_{w \mid p}f_w = 3$, and we choose $\varpi_w = p$ at every $w \mid p$. The value
+$\nu_w(p)$ does not depend on this choice, since $\nu_w$ is unramified. The induced Euler polynomial at $p$ of <Ref id="0QY9" /> is then
+$$
+P_p(X) = \prod_{w \mid p}\bigl(1 - \nu_w(p)\,X^{f_w}\bigr) = 1 - e_1X + e_2X^2 - e_3X^3 ,
+\tag{1}
+$$
+which defines the numbers $e_1, e_2, e_3$, and the Satake parameters of $\nu$ at $p$ are the three complex numbers
+$\alpha_1, \alpha_2, \alpha_3$, counted with multiplicity, with
+$$
+P_p(X) = (1 - \alpha_1X)(1 - \alpha_2X)(1 - \alpha_3X) .
+$$
+So $e_i$ is the $i$-th elementary symmetric polynomial in the $\alpha_j$. Each $\alpha_j$ is an $f_w$-th root of some
+$\nu_w(p)$, and $\lvert\nu_w(p)\rvert = 1$ because $\nu$ is unitary, so $\lvert\alpha_j\rvert = 1$. By
+<Ref id="0QYA" />, part 1, the
+Galois-side $L$-factor $L_p(s, \nu) = \prod_{w \mid p}L(s, \nu_w)$ is $P_p(p^{-s})^{-1}$. By part 2 of the same result the three splitting types give
+the following parameters, where $c$, $a$, $b$, $a_1, a_2, a_3$ are the values $\nu_w(p)$:
+
+| type of $p$ | $P_p(X)$ | Satake parameters |
+| --- | --- | --- |
+| inert, $f = 3$ | $1 - cX^3$ | the three cube roots of $c$ |
+| $1 + 2$ | $(1 - aX)(1 - bX^2)$ | $a$ and the two square roots of $b$ |
+| split, $1 + 1 + 1$ | $(1 - a_1X)(1 - a_2X)(1 - a_3X)$ | $a_1$, $a_2$, $a_3$ |
+
+The central character attached to $\nu$ is the Hecke character
+$$
+\omega_\nu = \nu\vert_{\mathbb{A}_\mathbb{Q}^\times}\cdot\eta_K
+$$
+of $\mathbb{Q}$, where $\mathbb{A}_\mathbb{Q}^\times$ sits in $\mathbb{A}_K^\times$ diagonally. By <Ref id="0QYC" /> it is unramified at every good prime
+$p$, and $\omega_{\nu, p}(p) = e_3 = \alpha_1\alpha_2\alpha_3$.
+
+For twists we use a unitary Hecke character $\chi$ of $\mathbb{Q}$ and the Hecke character $\nu\cdot\chi\circ
+N_{K/\mathbb{Q}}$ of $K$. Its completed $L$-function $\Lambda(s, \nu\cdot\chi\circ N_{K/\mathbb{Q}})$ is the product of
+the local factors over all places of $K$ (<Ref id="0039" />). Grouping the places of $K$ by the place of $\mathbb{Q}$
+below them, we write $L_v(s, \nu\cdot\chi\circ N_{K/\mathbb{Q}})$ for the product of the factors at the places above $v$.
+At the archimedean place this is $L(s, \nu_\mathbb{R}\chi_\infty)\,L(s, \nu_\mathbb{C}\cdot\chi_\infty\circ
+N_{\mathbb{C}/\mathbb{R}})$, a product of a $\Gamma_\mathbb{R}$ and a $\Gamma_\mathbb{C}$.
+
+The Whittaker functions on this page are taken with respect to the character $\psi = \prod_v\psi_v$ of
+$\mathbb{A}_\mathbb{Q}/\mathbb{Q}$ with $\psi_\infty(x) = e^{2\pi ix}$ whose components $\psi_p$ are trivial on
+$\mathbb{Z}_p$ but not on $p^{-1}\mathbb{Z}_p$. This is the inverse of the standard character of <Ref id="04TC" />,
+so it is trivial on $\mathbb{Q}$. Write $G_3 = \operatorname{GL}_3$, $N_3$ for its upper unipotent subgroup, and
+$\psi_N(n) = \psi(n_{12} + n_{23})$ for $n \in N_3$, over $\mathbb{A}_\mathbb{Q}$ or over a completion.
+
+## The theorem of automorphic induction
+
+A Hecke character of $K$ of the form $\eta \circ N_{K/\mathbb{Q}}$, with $\eta$ a Hecke character of $\mathbb{Q}$, is called
+a *norm*. The theorem excludes norms. It makes no difference whether we ask for the equality
+$\nu = \eta \circ N_{K/\mathbb{Q}}$ at every place or only at almost all places, because Hecke characters of $K$ with the same
+components at almost all places are equal (<Ref id="0QYF" />).
+
+We use the congruence subgroups $K_p = \operatorname{GL}_3(\mathbb{Z}_p)$ and
+$K(p^D) = \lbrace k \in K_p : k \equiv 1 \bmod p^D\rbrace$, and the Hecke operators $T_1$, $T_2$, $T_3$ of
+<Ref id="0QG8" />. Cuspidal
+automorphic representations of $\operatorname{GL}_3(\mathbb{A}_\mathbb{Q})$ and their local components $\sigma_v$ are as
+on <Ref id="0QFB" />. Part 3 of the theorem mentions the normalised spherical function $W^\circ_p$ at a good prime. The next
+section constructs it: it is the right $K_p$-invariant Whittaker function that takes the value $1$ at $1$ and has the Hecke
+eigenvalues of part 2.
+
+<Theorem id="0RE2" name="Automorphic induction from a non-Galois cubic field" source="adapted from jpss1981">
+Let $K$ be a cubic field that is not Galois over $\mathbb{Q}$, with one real place and one complex place. For every prime
+$p$ and every integer $c \ge 0$ there is an integer $D(p, c) \ge 0$, depending only on $K$, $p$ and $c$, with the
+following property. Let $\nu$ be a unitary Hecke character of $K$ that is not of the form $\eta \circ N_{K/\mathbb{Q}}$
+for any Hecke character $\eta$ of $\mathbb{Q}$. Then there is an irreducible cuspidal automorphic representation
+$\sigma = \bigotimes_v\sigma_v$ of $\operatorname{GL}_3(\mathbb{A}_\mathbb{Q})$ such that:
+
+1. the central character of $\sigma$ is $\omega_\nu = \nu\vert_{\mathbb{A}_\mathbb{Q}^\times}\cdot\eta_K$;
+2. for every prime $p$ that is good for $\nu$, $\sigma_p$ has a nonzero $K_p$-fixed vector, on which $T_1$, $T_2$ and
+   $T_3$ act by $p\,e_1$, $p\,e_2$ and $e_3$, where $e_1, e_2, e_3$ are the coefficients (1) of the induced Euler
+   polynomial $P_p$;
+3. the space of $\sigma$ contains a nonzero cusp form $\Phi$ whose Whittaker function is
+   $W_\Phi(g) = W_\infty(g_\infty)\prod_{p \in B_\nu}W_{\Phi,p}(g_p)\prod_{p \notin B_\nu}W^\circ_p(g_p)$ for all $g \in \operatorname{GL}_3(\mathbb{A}_\mathbb{Q})$, with
+   locally constant functions $W_{\Phi,p}$ on $\operatorname{GL}_3(\mathbb{Q}_p)$ for $p \in B_\nu$, where $W_\infty$ is the archimedean test vector of <Ref id="0QW1" /> for $\nu_\infty$, $W^\circ_p$ is the normalised spherical function of <Ref id="0RE3" />, and,
+   for every bad prime $p$, the right translates of $W_{\Phi,p}$ span an irreducible admissible representation of $\operatorname{GL}_3(\mathbb{Q}_p)$ isomorphic
+   to $\sigma_p$;
+4. for every prime $p$ and every integer $c \ge 0$ such that $a(\nu_w) \le c$ for all places $w \mid p$, the space of
+   $\sigma_p$ has a nonzero vector fixed by $K(p^{D(p, c)})$.
+</Theorem>
+
+By the Satake classification (<Ref id="0QGF" />), part 2 says that $\sigma_p$ is the unramified representation with
+Satake parameters $\alpha_1, \alpha_2, \alpha_3$, a constituent of the principal series induced from unramified
+characters $\nu_1, \nu_2, \nu_3$ of $\mathbb{Q}_p^\times$ with $\nu_i(p) = \alpha_i$. Its standard $L$-factor is
+$\prod_i(1 - \alpha_ip^{-s})^{-1} = L_p(s, \nu)$. We write $I(\nu)$ for a representation $\sigma$ as in the theorem.
+Strong multiplicity one for $\operatorname{GL}_3$ would make it unique, but we never need this: later pages work with a
+fixed choice.
+
+Part 3 replaces a description of $\sigma_\infty$, which we do not need. The later pages compute every integral with the factorised
+vectors of part 3 and their translates: at the real place with $W_\infty$ and $\rho(D)W_\infty$, $D \in U(\mathfrak{g}_\infty)$, and at a bad prime with
+the space spanned by the translates of $W_{\Phi,p}$, which is a concrete copy of $\sigma_p$.
+
+We next explain the hypotheses. The character $\nu$ must not be a norm. If $\nu = \eta \circ N_{K/\mathbb{Q}}$, then $\eta_p(p)$ is a Satake parameter of $\nu$ at
+every good prime where $\eta$ is unramified (<Ref id="0QYK" />), so the $L$-function of $\nu$ contains the Euler factors of
+the $\operatorname{GL}_1$ character $\eta$. On the Galois side this corresponds to a familiar fact: if we restrict a character
+to a subgroup of finite index and induce it back, the result contains the character we started from. A cuspidal $\sigma$ cannot
+exist in this case. Indeed, twisting such a $\sigma$ by
+$\eta^{-1}$ would give a cuspidal representation with the Euler factors of $\zeta_K(s)$ at almost all primes. But
+$\zeta_K(s)$ has a pole at $s = 1$, and the zeta integrals of a cusp form are entire (<Ref id="0R6C" />). This remark only explains the hypothesis, and no proof depends on it.
+
+The field $K$ has one real and one complex place because this is the case needed for Langlands and Tunnell. Such a cubic field is
+never Galois over $\mathbb{Q}$, since the archimedean places of a Galois extension of $\mathbb{Q}$ are all real or all complex. We
+nevertheless keep "not Galois" in the statement, because it is what makes the resolvent character $\eta_K$ in $\omega_\nu$
+nontrivial. A totally real cubic field that is not Galois leads to the
+same statement with a principal series of $\operatorname{GL}_3(\mathbb{R})$ at infinity, which we do not need.
+
+Part 4
+says that the level of $\sigma_p$ is bounded in terms of the conductors of the $\nu_w$ at $p$ alone, so it stays bounded
+in a family of characters whose restrictions to the units at $p$ are fixed while their unramified parts vary.
+<Ref id="0BH8" /> needs exactly this uniformity.
+
+The proof runs as follows. The converse theorem for $\operatorname{GL}_3$ (<Ref id="0QFA" />) produces an automorphic
+form from a function $W$ on $\operatorname{GL}_3(\mathbb{A}_\mathbb{Q})$ with the transformation law of a Whittaker
+function, provided the zeta integrals of $W$ and its translates, twisted by Hecke characters $\chi$ of $\mathbb{Q}$, are
+entire and satisfy the right functional equations. The rest of this page builds the function $W$, the *candidate*, and
+shows that its zeta integral twisted by $\chi$ is $\Lambda(s, \nu\cdot\chi\circ N_{K/\mathbb{Q}})$ times finitely many
+local factors. Hecke's functional equation for $\nu\cdot\chi\circ N_{K/\mathbb{Q}}$ then becomes the functional
+equation the converse theorem needs (<Ref id="0QFD" />). The proof is completed on <Ref id="0QFE" />, which shows that the form
+produced by the converse theorem is a cusp form and extracts the representation $\sigma$ from it. Parts 1 and 2 of the theorem
+are then <Ref id="0RK6" />, part 3 is <Ref id="0GW3" />, and part 4 is <Ref id="0RK7" />.
+
+## The spherical factor at a good prime
+
+At a good prime the local factor of the candidate is the normalised spherical Whittaker function. Shintani's formula
+(<Ref id="0QK7" />) tells us what it is, and shows that the Satake parameters of $\nu$ pin it down.
+
+<Theorem id="0RE3" name="The normalised spherical Whittaker function" label="Proposition" notation="$W^\circ_p$">
+Let $p$ be good for $\nu$, and let $e_1, e_2, e_3$ be the coefficients (1) of $P_p$. There is exactly one function
+$W^\circ_p \colon G_3(\mathbb{Q}_p) \to \mathbb{C}$ such that
+
+1. $W^\circ_p(ngk) = \psi_N(n)W^\circ_p(g)$ for all $n \in N_3(\mathbb{Q}_p)$, $g \in G_3(\mathbb{Q}_p)$ and $k \in K_p$;
+2. $W^\circ_p(pg) = e_3\,W^\circ_p(g)$ for all $g$;
+3. $T_1W^\circ_p = p\,e_1W^\circ_p$ and $T_2W^\circ_p = p\,e_2W^\circ_p$;
+4. $W^\circ_p(1) = 1$.
+
+It lies in the Whittaker model of the unramified principal series of $G_3(\mathbb{Q}_p)$ with Satake parameters
+$\alpha_1, \alpha_2, \alpha_3$.
+</Theorem>
+
+<Proof>
+The numbers $\alpha_i$ are not zero, and property 2 says $W(pg) = e_3(\alpha)W(g)$. So properties 1 to 3 are the three properties in
+Shintani's formula <Ref id="0QK7" /> for $\alpha = (\alpha_1, \alpha_2, \alpha_3)$, and part 2 of that theorem says that exactly one function with
+these properties takes the value $1$ at $1$. This is existence and uniqueness, with $W^\circ_p = W^\circ_\alpha$.
+
+Let $\nu_i$ be the unramified character of $\mathbb{Q}_p^\times$ with $\nu_i(p) = \alpha_i$. The Whittaker model of the
+principal series $I(\nu_1, \nu_2, \nu_3)$ is formed with the Jacquet functional, which is not zero (<Ref id="0QIC" />, part 1).
+Since $\lvert\alpha_i\rvert = 1$ for all $i$, <Ref id="0QK8" />, part 3, says that the Whittaker function of the spherical vector
+is a nonzero multiple of $W^\circ_\alpha$. So $W^\circ_p$ lies in the Whittaker model of $I(\nu_1, \nu_2, \nu_3)$.
+</Proof>
+
+The values of $W^\circ_p$ that enter the zeta integral are those on the matrices $\operatorname{diag}(a, 1, 1)$. Write
+$h_m$ for the complete homogeneous symmetric polynomial of degree $m$ in three variables, the sum of all monomials of
+degree $m$, and put $h_m = 0$ for $m \lt 0$. Recall that
+$$
+\sum_{m \ge 0}h_m(\alpha_1, \alpha_2, \alpha_3)\,Y^m = \prod_{i = 1}^{3}\frac{1}{1 - \alpha_iY} ,
+\tag{2}
+$$
+with absolute convergence for $\lvert Y\rvert \lt 1$, since $\lvert\alpha_i\rvert = 1$ (<Ref id="0QK6" />).
+
+For a character $\chi_p$ of $\mathbb{Q}_p^\times$ and a function $W$ on $G_3(\mathbb{Q}_p)$ we use the zeta integral
+$$
+Z(s, W, \chi_p) = \int_{\mathbb{Q}_p^\times}W\bigl(\operatorname{diag}(a, 1, 1)\bigr)\,\chi_p(a)\,\lvert a\rvert^{s - 1}\,d^\times a ,
+$$
+where $d^\times a$ gives $\mathbb{Z}_p^\times$ volume $1$; the same formula with $d^\times a = da/\lvert a\rvert$ defines it
+over $\mathbb{R}$. These are the $\operatorname{GL}_3 \times \operatorname{GL}_1$ zeta integrals of Jacquet,
+Piatetski-Shapiro and Shalika.
+
+<Theorem id="0RE4" name="Torus values and zeta integral of the spherical factor" label="Proposition">
+Let $p$ be good for $\nu$, with Satake parameters $\alpha_1, \alpha_2, \alpha_3$.
+
+1. For $m \in \mathbb{Z}$ and $u \in \mathbb{Z}_p^\times$,
+   $$
+   W^\circ_p\bigl(\operatorname{diag}(p^mu, 1, 1)\bigr) = p^{-m}\,h_m(\alpha_1, \alpha_2, \alpha_3) .
+   $$
+2. Let $\chi_p$ be a unitary character of $\mathbb{Q}_p^\times$ and $\operatorname{Re}s = \sigma \gt 0$. The integral
+   $Z(s, W^\circ_p, \chi_p)$ converges absolutely, and
+   $$
+   \int_{\mathbb{Q}_p^\times}\bigl\lvert W^\circ_p\bigl(\operatorname{diag}(a, 1, 1)\bigr)\bigr\rvert\,\lvert a\rvert^{\sigma - 1}\,d^\times a
+   \le \bigl(1 - p^{-\sigma}\bigr)^{-3} .
+   $$
+3. If $\chi_p$ is ramified, $Z(s, W^\circ_p, \chi_p) = 0$. If $\chi_p$ is unramified,
+   $$
+   Z(s, W^\circ_p, \chi_p) = \prod_{i = 1}^{3}\bigl(1 - \alpha_i\chi_p(p)p^{-s}\bigr)^{-1}
+   = L_p(s, \nu\cdot\chi\circ N_{K/\mathbb{Q}}) ,
+   $$
+   where on the right $\chi$ is any Hecke character of $\mathbb{Q}$ with component $\chi_p$ at $p$.
+</Theorem>
+
+<Proof>
+**Part 1.** The matrix $\operatorname{diag}(u, 1, 1)$ lies in $K_p$, so by property 1 the value is that at
+$\operatorname{diag}(p^m, 1, 1)$. Shintani's formula (<Ref id="0QK7" />)
+says that this value is $0$ unless $m \ge 0 \ge 0$, that is, unless $m \ge 0$, and is
+$\delta^{1/2}(\operatorname{diag}(p^m, 1, 1))\,s_{(m, 0, 0)}(\alpha)$ when $m \ge 0$, since $W^\circ_p(1) = 1$. Here
+$\delta^{1/2}(t) = \lvert t_1\rvert\lvert t_3\rvert^{-1}$ gives $p^{-m}$, and the Schur polynomial of the one-row partition
+$(m, 0, 0)$ is $h_m$ (<Ref id="0QK6" />).
+
+**Part 2.** Split $\mathbb{Q}_p^\times$ into the shells $p^m\mathbb{Z}_p^\times$, each of volume $1$. By part 1 the
+integrand is constant on each shell, equal to $p^{-m}\lvert h_m(\alpha)\rvert\,p^{-m(\sigma - 1)} = \lvert h_m(\alpha)\rvert\,p^{-m\sigma}$,
+and it vanishes for $m \lt 0$. The polynomial $h_m$ is a sum of $\binom{m + 2}{2}$ monomials, each of absolute value $1$
+at $\alpha$. So the integral is at most $\sum_{m \ge 0}\binom{m + 2}{2}p^{-m\sigma} = (1 - p^{-\sigma})^{-3}$, by (2) with all
+$\alpha_i = 1$ and $Y = p^{-\sigma}$.
+
+**Part 3.** The integral converges absolutely by part 2. By <Ref id="0QK9" /> it is $0$ if $\chi_p$ is ramified, and
+$\prod_i(1 - \alpha_iY)^{-1}$ with $Y = \chi_p(p)p^{-s}$ if $\chi_p$ is unramified, because then
+$\lvert\alpha_iY\rvert = p^{-\sigma} \lt 1$. This product is $P_p(Y)^{-1}$. By (1),
+$$
+P_p(Y)^{-1} = \prod_{w \mid p}\bigl(1 - \nu_w(p)\,\chi_p(p)^{f_w}\,p^{-f_ws}\bigr)^{-1} .
+$$
+Since $p$ is unramified in $K$, $N_{K_w/\mathbb{Q}_p}(p) = p^{f_w}$, and $N_{K_w/\mathbb{Q}_p}$ maps the units of $K_w$
+into $\mathbb{Z}_p^\times$. So $\nu_w\cdot\chi_p\circ N_{K_w/\mathbb{Q}_p}$ is unramified, with value
+$\nu_w(p)\chi_p(p)^{f_w}$ at the uniformiser $p$, and the residue field of $K_w$ has $p^{f_w}$ elements. The factor at $w$ is
+therefore the $L$-factor of $\nu_w\cdot\chi_p\circ N_{K_w/\mathbb{Q}_p}$ (<Ref id="0039" />), and the product over
+$w \mid p$ is $L_p(s, \nu\cdot\chi\circ N_{K/\mathbb{Q}})$.
+</Proof>
+
+The bound of part 2 is what makes the Euler product below converge.
+
+## The candidate
+
+The candidate is a product of local functions over all places of $\mathbb{Q}$. At the good primes outside a finite set
+the factor is $W^\circ_p$; at the remaining places we allow any function with the right transformation law, because
+different stages of the proof put different functions there.
+
+<Definition id="0RE5" name="Product function and candidate attached to a character of the cubic field">
+Let $\nu$ be a unitary Hecke character of $K$ and $\Sigma$ a finite set of primes containing $B_\nu$. Let
+$W_\infty \colon G_3(\mathbb{R}) \to \mathbb{C}$ be continuous, and for $p \in \Sigma$ let
+$W_p \colon G_3(\mathbb{Q}_p) \to \mathbb{C}$ be locally constant, such that for every place $v \in \Sigma \cup \lbrace\infty\rbrace$
+$$
+W_v(ng) = \psi_N(n)W_v(g), \qquad W_v(zg) = \omega_{\nu, v}(z)W_v(g)
+$$
+for $n \in N_3(\mathbb{Q}_v)$, scalar matrices $z \in \mathbb{Q}_v^\times$ and $g \in G_3(\mathbb{Q}_v)$. The
+*product function* with these data is
+$$
+W(g) = W_\infty(g_\infty)\prod_{p \in \Sigma}W_p(g_p)\prod_{p \notin \Sigma}W^\circ_p(g_p), \qquad g \in G_3(\mathbb{A}_\mathbb{Q}) .
+$$
+A *candidate* for $\nu$ is a product function with $\Sigma = B_\nu$ and $W_\infty = W_{\nu_\infty}$ the archimedean test vector of
+<Ref id="0QW1" />.
+</Definition>
+
+We have to check that the archimedean test vector satisfies the two conditions of the definition at $v = \infty$. It is a
+multiple of a function $W_{\Phi, W'}$ of <Ref id="0QU1" /> and lies in $\mathcal{W}(J(\nu_\infty), \psi_\infty)$
+(<Ref id="0SA3" />). So it is smooth, and it transforms by $\psi_N$ under $N_3(\mathbb{R})$ (<Ref id="0QU3" />, part 3).
+
+The central character takes a little more work. Let $\tau$ be the representation of $\operatorname{GL}_2(\mathbb{R})$ attached to
+$\nu_\mathbb{C}$, from which $J(\nu_\infty)$ is induced together with $\nu_\mathbb{R}$, and let $\omega_\tau$ be its central
+character. A scalar $z \in \mathbb{R}^\times$ acts on the test vector by $\nu_\mathbb{R}(z)\omega_\tau(z)$
+(<Ref id="0QU3" />, part 4). Write
+$\nu_\mathbb{C}(z) = (z/\lvert z\rvert)^k(z\bar z)^u$. Then
+$\omega_\tau = \operatorname{sgn}^{\lvert k\rvert + 1}\lvert\cdot\rvert^{2u}$ (<Ref id="0QU0" />, part 1), which is
+$\nu_\mathbb{C}\vert_{\mathbb{R}^\times}\cdot\operatorname{sgn}$. The component of $\omega_\nu$ at infinity is
+$\nu_\mathbb{R}\cdot\nu_\mathbb{C}\vert_{\mathbb{R}^\times}\cdot\eta_{K, \infty}$ (<Ref id="0QYC" />), so it remains to see that
+$\eta_{K, \infty} = \operatorname{sgn}$.
+
+Let $\theta_1, \theta_2, \theta_3$ be the three conjugates of a generator of $K$, and
+$\delta = (\theta_1 - \theta_2)(\theta_1 - \theta_3)(\theta_2 - \theta_3)$, as in <Ref id="0QY0" />.
+Since $K$ has one real and one complex place, complex conjugation fixes one of the $\theta_i$
+and exchanges the other two. It is a transposition, so it maps $\delta$ to $-\delta$ by part 2 there. Hence the
+resolvent field $\mathbb{Q}(\delta)$ is imaginary, and by the reciprocity law at the real place (<Ref id="04RI" />)
+$\eta_{K, \infty}(-1)$ is the value of $\rho_K$ at complex conjugation, which is $-1$. The character $\eta_{K, \infty}$ has order at
+most $2$, so it is trivial on $\mathbb{R}_{\gt 0}$ and equals $\operatorname{sgn}$. Hence
+$\nu_\mathbb{R}\omega_\tau = \omega_{\nu, \infty}$, as the definition requires.
+
+The functions $W_p$ at the bad primes are not fixed on this page. The true local component of $I(\nu)$ at a bad prime is
+not known in advance, and may well be supercuspidal. Fortunately the converse theorem does not ask for it. It tests the
+candidate only against characters $\chi$ that are unramified at the bad primes, and at a bad prime $p$ any function $W_p$ will do
+that has a few invariance and growth properties and the right functional equation for these $\chi$. We call such a
+function a *stand-in*. On <Ref id="0QFC" /> the stand-ins are taken from principal series of three ramified characters. For this,
+$\nu$ is first multiplied by a character $\xi \circ N_{K/\mathbb{Q}}$ that is deeply ramified at the bad primes. The twist is
+harmless, because it multiplies the spherical functions by the character $\xi_p\circ\det$ (<Ref id="0RG5" />), and so it can be
+undone once the automorphic form has been found.
+
+<Theorem id="0RE6" name="Transformation law of a product function" label="Lemma">
+Let $W$ be a product function for $\nu$ with set $\Sigma$.
+
+1. For each $g \in G_3(\mathbb{A}_\mathbb{Q})$ all but finitely many factors in the product are $1$, so $W(g)$ is
+   well defined.
+2. $W(ng) = \psi_N(n)W(g)$ for $n \in N_3(\mathbb{A}_\mathbb{Q})$, and $W(zg) = \omega_\nu(z)W(g)$ for scalar
+   $z \in \mathbb{A}_\mathbb{Q}^\times$.
+3. Let $h \in G_3(\mathbb{A}_\mathbb{Q})$ with $h_p \in K_p$ for every prime $p \notin \Sigma$. Then $g \mapsto W(gh)$ is the
+   product function with set $\Sigma$ and data $\rho(h_\infty)W_\infty$ and $\rho(h_p)W_p$ for $p \in \Sigma$, where
+   $\rho$ is right translation.
+</Theorem>
+
+<Proof>
+**Part 1.** An element $g$ of $G_3(\mathbb{A}_\mathbb{Q})$ has $g_p \in K_p$ for all but finitely many $p$, since the
+entries of $g$ and of $g^{-1}$ lie in $\mathbb{Z}_p$ for almost all $p$. For such $p \notin \Sigma$, properties 1 and 4 of
+$W^\circ_p$ give $W^\circ_p(g_p) = W^\circ_p(1) = 1$.
+
+**Part 2.** For $n \in N_3(\mathbb{A}_\mathbb{Q})$, the factor at each place transforms by
+$\psi_{N}(n_v) = \psi_v(n_{v, 12} + n_{v, 23})$, and the product of these over all $v$ is $\psi(n_{12} + n_{23}) = \psi_N(n)$.
+For the centre, the places in $\Sigma \cup \lbrace\infty\rbrace$ contribute $\omega_{\nu, v}(z_v)$ by assumption. At
+$p \notin \Sigma$ write $z_p = p^ku$ with $u \in \mathbb{Z}_p^\times$. The scalar matrix $u$ lies in $K_p$ and commutes
+with $g_p$, so property 1 gives $W^\circ_p(ug_p) = W^\circ_p(g_pu) = W^\circ_p(g_p)$, and property 2 gives the factor
+$e_3^k$. As $\omega_{\nu, p}$ is unramified with $\omega_{\nu, p}(p) = e_3$, this is $\omega_{\nu, p}(z_p)$. The product
+over all places is $\omega_\nu(z)$ by <Ref id="04T2" />, part 2.
+
+**Part 3.** For $p \notin \Sigma$, $W^\circ_p(g_ph_p) = W^\circ_p(g_p)$ because $h_p \in K_p$. The translated functions
+$\rho(h_v)W_v$ keep the transformation laws, since $N_3$ and the centre act on the left.
+</Proof>
+
+Part 3 matters for the converse theorem, which needs zeta integrals of translates $\rho(h)W$. Translates at the places of
+$\Sigma$ and at infinity stay inside the class of product functions; translates at the other primes are treated on
+<Ref id="0QFD" />.
+
+## The zeta integral of the candidate
+
+On $\mathbb{A}_\mathbb{Q}^\times$ we use the product $d^\times a$ of the local measures above, as on <Ref id="0039" />,
+and $\lVert a\rVert = \prod_v\lvert a_v\rvert_v$. For a function $W$ on $G_3(\mathbb{A}_\mathbb{Q})$ and a unitary Hecke
+character $\chi$ of $\mathbb{Q}$ put
+$$
+Z(s, W, \chi) = \int_{\mathbb{A}_\mathbb{Q}^\times}W\bigl(\operatorname{diag}(a, 1, 1)\bigr)\,\chi(a)\,\lVert a\rVert^{s - 1}\,d^\times a ,
+$$
+whenever the integral converges absolutely. For the Whittaker function of a cusp form this is what the global zeta integral
+of <Ref id="0QF8" /> unfolds to. The next result computes it for a product function. It shows why the candidate is the right
+function to try: apart from finitely many places, its zeta integral is the $L$-function of a Hecke character of $K$.
+
+<Theorem id="0RE7" name="Euler product for the zeta integral of a product function" label="Proposition">
+Let $W$ be a product function for $\nu$ with set $\Sigma$ and data $W_\infty$, $(W_p)_{p \in \Sigma}$, let $\chi$ be a
+unitary Hecke character of $\mathbb{Q}$, and let $\sigma_0 \ge 1$ be such that $Z(s, W_v, \chi_v)$ converges absolutely
+for $\operatorname{Re}s \gt \sigma_0$ and every $v \in \Sigma \cup \lbrace\infty\rbrace$. Let $\operatorname{Re}s \gt \sigma_0$.
+Then $Z(s, W, \chi)$ converges absolutely, and $Z(s, W, \chi) = \prod_vZ(s, W_v, \chi_v)$ as a limit of products over
+finite sets of places. Moreover:
+
+1. if $\chi_p$ is ramified at some prime $p \notin \Sigma$, then $Z(s, W, \chi) = 0$;
+2. if $\chi_p$ is unramified at every prime $p \notin \Sigma$, then
+   $$
+   Z(s, W, \chi) = \Lambda(s, \nu\cdot\chi\circ N_{K/\mathbb{Q}})\prod_{v \in \Sigma \cup \lbrace\infty\rbrace}
+   \frac{Z(s, W_v, \chi_v)}{L_v(s, \nu\cdot\chi\circ N_{K/\mathbb{Q}})} ,
+   $$
+   where each $L_v(s, \nu\cdot\chi\circ N_{K/\mathbb{Q}})$ is finite and nonzero.
+</Theorem>
+
+<Proof>
+We apply the theorem on integrals of factorisable functions over a restricted product, <Ref id="070A" />, to
+$\mathbb{A}_\mathbb{Q}^\times$ with the compact subgroups $\mathbb{Z}_p^\times$ and the measure $d^\times a$. Put
+$$
+f_v(a) = W_v\bigl(\operatorname{diag}(a, 1, 1)\bigr)\,\chi_v(a)\,\lvert a\rvert_v^{s - 1}, \qquad a \in \mathbb{Q}_v^\times ,
+$$
+with $W_p = W^\circ_p$ for $p \notin \Sigma$. Then $W(\operatorname{diag}(a, 1, 1))\chi(a)\lVert a\rVert^{s - 1} = \prod_vf_v(a_v)$,
+by <Ref id="0RE6" />, part 1, and <Ref id="04T2" />, part 2. Let $S_f$ be the union of $\Sigma \cup \lbrace\infty\rbrace$
+and the finitely many primes where $\chi$ is ramified (<Ref id="04T2" />, part 1). For $p \notin S_f$ and
+$u \in \mathbb{Z}_p^\times$ we have $f_p(u) = W^\circ_p(1)\chi_p(u) = 1$, by <Ref id="0RE4" />, part 1. So the
+hypothesis of <Ref id="070A" /> holds with this $S_f$.
+
+Next we bound $\prod_v\int\lvert f_v\rvert\,d^\times a_v$. Write $\sigma = \operatorname{Re}s \gt \sigma_0 \ge 1$. For
+$v \in \Sigma \cup \lbrace\infty\rbrace$ the integral is finite by hypothesis. For every other prime it is at most
+$(1 - p^{-\sigma})^{-3}$, by <Ref id="0RE4" />, part 2. Hence for every finite set $S \supseteq S_f$,
+$$
+\prod_{v \in S}\int\lvert f_v\rvert\,d^\times a_v \le \prod_{v \in \Sigma \cup \lbrace\infty\rbrace}\int\lvert f_v\rvert\,d^\times a_v
+\cdot\prod_p\bigl(1 - p^{-\sigma}\bigr)^{-3} ,
+$$
+and the last product is $\zeta(\sigma)^3 \lt \infty$ since $\sigma \gt 1$. By <Ref id="070A" />, part 2, the function
+$\prod_vf_v$ is integrable, and $Z(s, W, \chi)$ is the limit of $\prod_{v \in S}\int f_v\,d^\times a_v$ over finite sets
+$S \supseteq S_f$. Each $\int f_v\,d^\times a_v$ is $Z(s, W_v, \chi_v)$.
+
+If $\chi_p$ is ramified at some $p \notin \Sigma$, then $p \in S_f$ and $Z(s, W^\circ_p, \chi_p) = 0$ by part 3 of
+<Ref id="0RE4" />. Every product over a set $S \supseteq S_f$ contains this factor, so the limit is $0$. This is
+part 1.
+
+Otherwise $S_f = \Sigma \cup \lbrace\infty\rbrace$, and for $p \notin \Sigma$ part 3 of <Ref id="0RE4" /> gives
+$Z(s, W^\circ_p, \chi_p) = L_p(s, \nu\cdot\chi\circ N_{K/\mathbb{Q}})$. The Euler product of the unitary Hecke character
+$\nu\cdot\chi\circ N_{K/\mathbb{Q}}$ converges absolutely for $\operatorname{Re}s \gt 1$ (<Ref id="04TA" />), so its factors
+may be grouped by the prime below, and $\prod_{p \notin \Sigma}L_p(s, \nu\cdot\chi\circ N_{K/\mathbb{Q}})$ is the limit of
+the partial products. It equals $\Lambda(s, \nu\cdot\chi\circ N_{K/\mathbb{Q}})$ divided by the factors at
+$\Sigma \cup \lbrace\infty\rbrace$, provided these are finite and nonzero. A finite factor
+$\prod_w(1 - c_wq_w^{-s})^{-1}$ with $\lvert c_w\rvert \le 1$ is finite and nonzero for $\operatorname{Re}s \gt 0$. An
+archimedean factor is $\Gamma_\mathbb{R}(s + s_1 + m)$ or $\Gamma_\mathbb{C}(s + s_2 + \lvert k\rvert/2)$ with
+$\operatorname{Re}s_1 = \operatorname{Re}s_2 = 0$ for a unitary character, and the Gamma function is finite and nonzero
+at points of positive real part. This proves part 2.
+</Proof>
+
+For a candidate, $\Sigma$ is the set of bad primes, and the factors in part 2 are understood in two steps. At infinity,
+the integral $Z(s, W_\infty, \chi_\infty)$ converges absolutely for $\operatorname{Re}s \gt 0$ (<Ref id="0QU4" />), and its
+quotient by $L_\infty(s, \nu\cdot\chi\circ N_{K/\mathbb{Q}})$ extends to an entire function (<Ref id="0QU9" />). The same holds
+for the translates of $W_\infty$. At a bad prime, after the
+deep twist of <Ref id="0QFC" />, every $\nu_w$ above $p$ is ramified, and so is $\nu_w\cdot\chi_p\circ N_{K_w/\mathbb{Q}_p}$
+when $\chi_p$ is unramified. So $L_p = 1$ there, and the factor is the zeta integral of the stand-in, which
+<Ref id="0QFC" /> computes.
+
+The function $\Lambda(s, \nu\cdot\chi\circ N_{K/\mathbb{Q}})$ is where the arithmetic of $K$ enters. If $\nu$ is not a
+norm, then $\nu\cdot\chi\circ N_{K/\mathbb{Q}}$ is not a norm either, and <Ref id="0QYG" />
+shows that its completed $L$-function is entire. It also satisfies Hecke's functional equation (<Ref id="04TB" />), which
+<Ref id="0QYE" /> writes in terms of local factors over the places of $\mathbb{Q}$. The converse theorem asks for an equality between the zeta
+integral of the candidate at $s$ and a dual integral at $1 - s$, which is formed with the function $g \mapsto W(w_3\,{}^tg^{-1})$,
+where $w_3$ is the antidiagonal permutation matrix. On <Ref id="0QFD" /> this equality is deduced from Hecke's functional equation.
+
+## Examples
+
+**The field of discriminant $-23$.** Let $K = \mathbb{Q}(\alpha)$ with $\alpha^3 - \alpha - 1 = 0$. The polynomial
+$f = x^3 - x - 1$ has discriminant $-4(-1)^3 - 27(-1)^2 = -23$. This is negative, so $f$ has one real root and $K$ has
+signature $(1, 1)$. It is not a square, so $K$ is not Galois over $\mathbb{Q}$ (a cubic Galois field has square
+discriminant). It is squarefree, so $\mathbb{Z}[\alpha] = \mathcal{O}_K$, $d_K = -23$, and the factorisation of $f$ modulo
+$p$ describes how $p$ splits (<Ref id="03H9" />):
+
+| $p$ | $f \bmod p$ | type | $\eta_K(p)$ |
+| --- | --- | --- | --- |
+| $2$ | $x^3 + x + 1$, irreducible | inert | $1$ |
+| $3$ | $x^3 - x - 1$, irreducible | inert | $1$ |
+| $5$ | $(x - 2)(x^2 + 2x + 3)$ | $1 + 2$ | $-1$ |
+| $23$ | $(x - 3)(x - 10)^2$ | ramified | $0$ |
+| $59$ | $(x - 4)(x - 13)(x + 17)$ | split | $1$ |
+
+The last column is the Kronecker symbol $\left(\frac{-23}{p}\right)$, and it is $-1$ exactly at the prime of type
+$1 + 2$, as <Ref id="0QY5" /> predicts. The prime $23$ is bad for every $\nu$. It has two places above it, one with
+$e = f = 1$ and one with $e = 2$, $f = 1$; there the candidate carries a stand-in.
+
+**A split prime.** Let $\nu$ be unramified above $59$ and $a_i = \nu_{w_i}(59)$ for the three places $w_i \mid 59$. The
+Satake parameters are $a_1, a_2, a_3$, and
+$$
+W^\circ_{59}\bigl(\operatorname{diag}(59^m, 1, 1)\bigr) = 59^{-m}\,h_m(a_1, a_2, a_3) = 59^{-m}\sum_{i + j + k = m}a_1^ia_2^ja_3^k
+$$
+for $m \ge 0$. Each $K_{w_i}$ is $\mathbb{Q}_{59}$, and $\nu_{w_i}$ is an unramified character of it, so the local
+component predicted by the theorem is the unramified principal series induced from the three characters $\nu_{w_i}$:
+at a split prime, automorphic induction is literally induction from the diagonal torus. The value of the central character $\omega_{\nu, 59}$ at the uniformiser $59$ is $e_3 = a_1a_2a_3$. This agrees with the
+definition of $\omega_\nu$: the restriction of $\nu$ contributes $\nu_{w_1}(59)\nu_{w_2}(59)\nu_{w_3}(59) = a_1a_2a_3$, and
+$\eta_K(59) = 1$.
+
+**The trivial character.** The character $\nu = 1$ is a norm, and the theorem says nothing about it. Its induced Euler
+polynomials are
+$$
+\begin{gathered}
+P_2(X) = 1 - X^3 = (1 - X)(1 + X + X^2), \\
+P_5(X) = (1 - X)(1 - X^2), \\
+P_{59}(X) = (1 - X)^3 .
+\end{gathered}
+$$
+Each has the factor $1 - X$: the Satake parameters always contain $1$, and $L(s, 1_K) = \zeta_K(s)$ contains the Euler
+factors of $\zeta(s)$. In representation-theoretic terms, the representation of $\operatorname{Gal}(\bar{\mathbb{Q}}/\mathbb{Q})$
+induced from the trivial character of $\operatorname{Gal}(\bar{\mathbb{Q}}/K)$ contains the trivial representation, and
+on the automorphic side the $\operatorname{GL}_3$ object splits off a $\operatorname{GL}_1$ piece. As we saw after the
+theorem, nothing cuspidal can have these parameters. The same happens for every norm (<Ref id="0QYK" />).
+
+## Exercises
+
+<Exercise id="0RE8" difficulty="1" about="0RE4">
+Let $K$ be the field of discriminant $-23$ of the examples, and let $\nu$ be unramified at the place $w$ above $2$, with
+$c = \nu_w(2)$. Show that $W^\circ_2(\operatorname{diag}(2^m, 1, 1))$ is $2^{-m}c^{m/3}$ when $3 \mid m$ and $m \ge 0$, and
+$0$ otherwise, and compute $Z(s, W^\circ_2, \chi_2)$ for an unramified unitary $\chi_2$. Check that $e_3 = \omega_{\nu, 2}(2)$.
+
+<Solution>
+
+The prime $2$ is inert, so $f_w = 3$ and $P_2(X) = 1 - cX^3$. Thus $e_1 = e_2 = 0$ and $e_3 = c$. If $\gamma^3 = c$ and
+$\zeta$ is a primitive cube root of $1$, the Satake parameters are $\gamma, \gamma\zeta, \gamma\zeta^2$, because
+$(1 - \gamma X)(1 - \gamma\zeta X)(1 - \gamma\zeta^2X) = 1 - \gamma^3X^3$. By (2),
+$$
+\sum_{m \ge 0}h_m(\gamma, \gamma\zeta, \gamma\zeta^2)\,Y^m = \frac{1}{1 - cY^3} = \sum_{j \ge 0}c^jY^{3j} ,
+$$
+so $h_m$ is $c^{m/3}$ if $3 \mid m$ and $0$ otherwise. <Ref id="0RE4" />, part 1, gives the values. For
+unramified $\chi_2$, part 3 gives
+$$
+Z(s, W^\circ_2, \chi_2) = \frac{1}{1 - c\,\chi_2(2)^3\,8^{-s}} ,
+$$
+the $L$-factor of the character $\nu_w\cdot\chi_2\circ N_{K_w/\mathbb{Q}_2}$ of a field with residue field of order $8$.
+Finally, the component of $\nu\vert_{\mathbb{A}_\mathbb{Q}^\times}$ at $2$ is $\nu_w$ restricted to $\mathbb{Q}_2^\times$,
+with value $c$ at $2$, and $\eta_K(2) = \left(\frac{-23}{2}\right) = 1$ since $-23 \equiv 1 \pmod 8$. So
+$\omega_{\nu, 2}(2) = c = e_3$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0RE9" difficulty="2" about="0RE4">
+In the same field, let $\nu$ be unramified above $5$, with $a = \nu_{w_1}(5)$ and $b = \nu_{w_2}(5)$ for the places of
+residue degree $1$ and $2$. Compute $e_1$, $e_2$, $e_3$, show that
+$$
+W^\circ_5\bigl(\operatorname{diag}(5^m, 1, 1)\bigr) = 5^{-m}\sum_{0 \le j \le m/2}a^{m - 2j}b^j \qquad (m \ge 0),
+$$
+and check that $e_3 = \omega_{\nu, 5}(5)$.
+
+<Solution>
+
+Expanding $P_5(X) = (1 - aX)(1 - bX^2) = 1 - aX - bX^2 + abX^3$ and comparing with (1) gives $e_1 = a$, $e_2 = -b$,
+$e_3 = -ab$. The Satake parameters are $a$, $\beta$, $-\beta$ with $\beta^2 = b$. By (2),
+$$
+\sum_{m \ge 0}h_m(a, \beta, -\beta)\,Y^m = \frac{1}{(1 - aY)(1 - bY^2)} = \sum_{i \ge 0}a^iY^i\sum_{j \ge 0}b^jY^{2j} ,
+$$
+and the coefficient of $Y^m$ is $\sum_{2j \le m}a^{m - 2j}b^j$. Part 1 of <Ref id="0RE4" /> gives the formula.
+
+The prime $5$ is a uniformiser at both places, as $5$ is unramified in $K$. The component at $5$ of
+$\nu\vert_{\mathbb{A}_\mathbb{Q}^\times}$ is $x \mapsto \nu_{w_1}(x)\nu_{w_2}(x)$, which takes the value $ab$ at $5$. Since
+$-23 \equiv 2 \pmod 5$ and $2$ is not a square modulo $5$, $\eta_K(5) = -1$. So $\omega_{\nu, 5}(5) = -ab = e_3$. The
+sign of $e_3$ comes from $\eta_K$; without the quadratic character in $\omega_\nu$ the central characters at the primes of
+type $1 + 2$ would come out wrong.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0TQ0" difficulty="2" about="0RE3">
+Let $K$ be the field of discriminant $-23$, and suppose that $\nu$ is unramified at both places above $23$. Show that no spherical
+function can serve as the factor at $23$: for every $\alpha \in (\mathbb{C}^\times)^3$, the function $W^\circ_\alpha$ of
+<Ref id="0QK7" /> for $\mathbb{Q}_{23}$ satisfies $Z(s, W^\circ_\alpha, 1) \ne L_{23}(s, \nu)$. Which property of a good prime is
+missing here?
+
+<Solution>
+
+The two places $w_1, w_2$ above $23$ both have residue degree $1$. Put $a = \nu_{w_1}(\varpi_{w_1})$,
+$b = \nu_{w_2}(\varpi_{w_2})$ and $Y = 23^{-s}$. Then
+$$
+L_{23}(s, \nu)^{-1} = (1 - aY)(1 - bY) ,
+$$
+a polynomial of degree $2$ in $Y$. On the other side, <Ref id="0QK9" /> gives
+$$
+Z(s, W^\circ_\alpha, 1)^{-1} = (1 - \alpha_1Y)(1 - \alpha_2Y)(1 - \alpha_3Y)
+$$
+for $\operatorname{Re}s$ large, a polynomial of degree $3$, because $\alpha_1\alpha_2\alpha_3 \ne 0$. If the two functions of $s$
+agreed for $\operatorname{Re}s$ large, these two polynomials would take the same value at infinitely many $Y$, and they would be equal. They
+are not, since their degrees differ.
+
+At a good prime the residue degrees add up to $3$, and this is what provides three Satake parameters. Here $e = 2$ at one place,
+so the residue degrees add up to $2$ and one parameter is missing. We cannot take it to be $0$, because $\alpha_1\alpha_2\alpha_3$
+is the scalar by which the invertible matrix $23 \cdot 1$ acts. This is why a prime that ramifies in $K$ counts as bad
+even when $\nu$ is unramified above it.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0REC" difficulty="3" about="0RE4">
+Let $p$ be good for $\nu$, let $\chi_p$ be a unitary character of $\mathbb{Q}_p^\times$, and let $t = \operatorname{diag}(1, p, 1)$.
+Compute $Z(s, \rho(t)W^\circ_p, \chi_p)$ for $\operatorname{Re}s \gt 0$. You may use Shintani's formula for all dominant
+exponents (<Ref id="0QK7" />) and the identity $s_{(m, 1, 0)} = e_1h_m - h_{m + 1}$ for $m \ge 1$, which is the case $a = m$, $b = 1$ of
+<Ref id="0QK6" />. Show that
+for unramified $\chi_p$ the result is a polynomial in $Y = \chi_p(p)p^{-s}$ times $L_p(s, \nu\cdot\chi\circ N_{K/\mathbb{Q}})$.
+
+<Hint>
+
+Multiply the generating function of the $s_{(m, 1, 0)}$ by $P_p(Y)$.
+
+</Hint>
+
+<Solution>
+
+We have $\rho(t)W^\circ_p(\operatorname{diag}(p^mu, 1, 1)) = W^\circ_p(\operatorname{diag}(p^m, p, 1))$ for
+$u \in \mathbb{Z}_p^\times$, since $\operatorname{diag}(u, 1, 1) \in K_p$ commutes with $t$. Shintani's formula
+(<Ref id="0QK7" />) makes this $0$ unless $m \ge 1 \ge 0$, and for $m \ge 1$ it is
+$\delta^{1/2}(\operatorname{diag}(p^m, p, 1))\,s_{(m, 1, 0)}(\alpha) = p^{-m}s_{(m, 1, 0)}(\alpha)$. The shell
+$p^m\mathbb{Z}_p^\times$ therefore contributes $s_{(m, 1, 0)}(\alpha)\,(\chi_p(p)p^{-s})^m\int_{\mathbb{Z}_p^\times}\chi_p$.
+The series converges absolutely for $\operatorname{Re}s \gt 0$, since $\lvert s_{(m, 1, 0)}(\alpha)\rvert \le 3h_m(1, 1, 1) + h_{m + 1}(1, 1, 1)$
+grows polynomially in $m$. If $\chi_p$ is ramified the integral over the units vanishes and so does the zeta integral.
+
+Let $\chi_p$ be unramified and $H(Y) = \sum_{m \ge 0}h_mY^m = P_p(Y)^{-1}$, by (2). Then
+$$
+\sum_{m \ge 1}s_{(m, 1, 0)}Y^m = e_1\bigl(H - 1\bigr) - \frac{H - 1 - e_1Y}{Y} = \frac{1 - (1 - e_1Y)H}{Y} .
+$$
+Since $H\cdot(1 - e_1Y + e_2Y^2 - e_3Y^3) = 1$, the numerator is $H\cdot(e_2Y^2 - e_3Y^3)$. Therefore
+$$
+Z(s, \rho(t)W^\circ_p, \chi_p) = \bigl(e_2Y - e_3Y^2\bigr)\,L_p(s, \nu\cdot\chi\circ N_{K/\mathbb{Q}}), \qquad Y = \chi_p(p)p^{-s} ,
+$$
+using <Ref id="0RE4" />, part 3, for the identification of $H(Y)$. So a translate of the spherical vector has
+the same $L$-factor times a polynomial, which here vanishes at $Y = 0$. Zeta integrals of translates at good primes, which
+the converse theorem needs, are of this kind; <Ref id="0QFD" /> handles them in general.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The theorem of this page is proved on the next three pages. <Ref id="0QFC" /> chooses the stand-in functions at the bad primes,
+after a deep twist, so that their zeta integrals have the local constants of the Galois side. <Ref id="0QFD" /> checks
+that the candidate satisfies every hypothesis of the converse theorem <Ref id="0QFA" />. For this it extends the computation of
+the zeta integral on this page to translates of $W$ and to the dual integrals, and combines the result with Hecke's functional equation and the archimedean constant of <Ref id="0QF6" />.
+The converse theorem then gives an automorphic form.
+<Ref id="0QFE" /> shows that this form is cuspidal when $\nu$ is not a norm, extracts the irreducible constituent $I(\nu)$
+and proves the uniform bound on its level, and <Ref id="0QFF" /> determines its local factors at the bad primes up to
+constants. Finally <Ref id="0BH8" /> pairs $I(\nu)$ with a cusp form on $\operatorname{GL}_2$ by a Rankin-Selberg
+integral. The twisted $L$-functions so obtained are what Tunnell's argument (<Ref id="00UW" />) feeds
+into the converse theorem for $\operatorname{GL}_2$ over $K$.

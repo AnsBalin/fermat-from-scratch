@@ -1,0 +1,59 @@
+---
+// The bookmark buttons of a page: one for the page itself, with the badges under its title, and one
+// beside each section heading, theorem and definition, which the script adds.
+interface Props {
+  page: string;
+}
+---
+
+<button class="badge bookmark bookmark--page" type="button" aria-pressed="false" data-page={Astro.props.page}>
+  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 2h8v12l-4-3.2L4 14z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+  <span>Bookmark<span class="bookmark__ed">ed</span></span>
+</button>
+
+<script>
+  import { bookmarkButton, mark, onChange, readBookmarks, refused, toggleBookmark } from '../lib/bookmark-store';
+  import { keyOf, type Bookmark } from '../lib/bookmarks';
+
+  const pageButton = document.querySelector<HTMLButtonElement>('.bookmark--page');
+  if (pageButton) {
+    const page = pageButton.dataset.page!;
+    const places = new Map<HTMLButtonElement, Omit<Bookmark, 'at'>>([[pageButton, { page }]]);
+    const update = () => {
+      const saved = new Set(readBookmarks().map(keyOf));
+      for (const [button, place] of places) mark(button, saved.has(keyOf(place)));
+    };
+
+    /** The words of a heading as plain text. KaTeX prints a formula twice, so go back to its source. */
+    const wordsOf = async (heading: Element) => {
+      const clone = heading.cloneNode(true) as Element;
+      clone.querySelector('.bookmark')?.remove();
+      const formulas = clone.querySelectorAll('.katex');
+      if (formulas.length) {
+        const { mathToPlain } = await import('../lib/tex');
+        for (const f of formulas) f.replaceWith(mathToPlain(f.querySelector('annotation')?.textContent ?? ''));
+      }
+      return clone.textContent!.replace(/\s+/g, ' ').trim();
+    };
+
+    const spots = document.querySelectorAll<HTMLElement>('.prose > :is(h2, h3)[id], .prose .env[id]');
+    spots.forEach((el) => {
+      const heading = !el.classList.contains('env');
+      const kind = heading ? 'section' : el.classList.contains('env--definition') ? 'definition' : 'result';
+      const button = bookmarkButton(`this ${kind}`);
+      places.set(button, { page, spot: el.id });
+      (heading ? el : (el.querySelector('.env__head') ?? el)).append(button);
+    });
+    update();
+
+    document.addEventListener('click', async (e) => {
+      const button = (e.target as Element).closest<HTMLButtonElement>('button.bookmark');
+      const place = button && places.get(button);
+      if (!place) return;
+      const heading = button.parentElement?.closest('h2, h3');
+      const text = heading ? await wordsOf(heading).catch(() => heading.id.replaceAll('-', ' ')) : undefined;
+      if (!toggleBookmark(text ? { ...place, text } : place)) refused();
+    });
+    onChange(update);
+  }
+</script>

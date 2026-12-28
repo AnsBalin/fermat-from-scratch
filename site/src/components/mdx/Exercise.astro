@@ -1,0 +1,46 @@
+---
+import { getResults, resultAnchor } from '../../lib/results';
+// <Exercise id="02M4" difficulty="1|2|3" about="0190"> statement <Hint>...</Hint> <Solution>...</Solution></Exercise>
+// <Exercise id="02M5" kind="check"> ... </Exercise>: a short in-text check question (not numbered).
+// `id` is permanent (npm run tag-results). `about`, `uses` and `name` are read by the tools only.
+interface Props {
+  id?: string;
+  difficulty?: '1' | '2' | '3' | 1 | 2 | 3;
+  kind?: 'exercise' | 'check';
+  about?: string;
+  uses?: string;
+  name?: string;
+}
+
+const { id } = Astro.props;
+const isCheck = Astro.props.kind === 'check';
+const level = Math.min(3, Math.max(1, Number(Astro.props.difficulty ?? 1) || 1));
+const words = ['', 'routine', 'moderate', 'challenging'];
+const r = id ? (await getResults(Astro.locals.rewrites)).get(id) : undefined;
+const anchor = id ? resultAnchor(id) : undefined;
+---
+
+{isCheck ? (
+  <aside class="exercise exercise--check" id={anchor} aria-label="Quick check">
+    <header class="exercise__head">Quick check</header>
+    <div class="exercise__body">
+      <slot />
+    </div>
+  </aside>
+) : (
+  <section class:list={['exercise', { 'exercise--numbered': r?.pos }]} id={anchor} aria-label={r?.pos ? `Exercise ${r.pos}` : 'Exercise'}>
+    <header class="exercise__head">
+      {r?.pos && (
+        <a class="exercise__label" href={`#${anchor}`} title={r.number && r.number.includes(' ') ? `Exercise ${r.number}` : undefined}>
+          Exercise {r.pos}
+        </a>
+      )}
+      <span class="difficulty" title={`Difficulty ${level} of 3: ${words[level]}`} aria-label={`Difficulty ${level} of 3`}>
+        {[1, 2, 3].map((i) => <i class={i <= level ? 'on' : undefined} />)}
+      </span>
+    </header>
+    <div class="exercise__body">
+      <slot />
+    </div>
+  </section>
+)}

@@ -1,0 +1,720 @@
+---
+id: "00NH"
+title: "Completeness and completion"
+summary: "Complete metric spaces, the contraction mapping theorem, and the completion of a metric space with its universal property, which builds the p-adic numbers."
+kind: theorem
+area: analysis
+level: undergrad
+unit: analysis
+requires: ["00NG"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 80
+sources:
+  - "rudin-pma Ch. 3 and exercises of Ch. 3"
+  - "sutherland Ch. 17"
+tags: ["metric-spaces", "completeness", "p-adic"]
+---
+
+Start with $x_0 = 1$ and repeat the rule $x \mapsto x/2 + 1/x$. The first few values are
+$$
+1, \quad \tfrac32, \quad \tfrac{17}{12}, \quad \tfrac{577}{408}, \quad \tfrac{665857}{470832}, \quad \dots
+$$
+They are all rational, and they settle down quickly: the last two differ by less than $10^{-5}$,
+and their squares come ever closer to $2$. In $\mathbb{R}$ the sequence converges to $\sqrt 2$. Inside
+$\mathbb{Q}$ it converges to nothing, because no rational number squares to $2$. The terms crowd
+together as if they had a limit, and the limit is missing from the space.
+
+The same thing happens with the $5$-adic distance of <Ref id="00NG" />, where two rationals are
+close when their difference is divisible by a high power of $5$. Consider the integers
+$$
+2, \quad 7, \quad 57, \quad 182, \quad 2057, \quad \dots
+$$
+The differences between neighbours are $5$, $50 = 2 \cdot 5^2$, $125 = 5^3$ and
+$1875 = 3 \cdot 5^4$, so consecutive terms are $5$-adically ever closer. Now square the terms and add
+$1$. The results are $5$, $50$, $3250 = 26 \cdot 5^3$, $33125 = 53 \cdot 5^4$ and so on: the $n$-th one is
+divisible by $5^n$. So the squares approach $-1$. But no rational number squares to $-1$, and again the
+limit is missing.
+
+A metric space is called *complete* when this never happens: every sequence whose terms crowd together
+has a limit in the space. The real numbers are complete; that is the content of the Cauchy criterion
+(<Ref id="01MB" number />). The rationals, with either distance, are not.
+
+This chapter does two things with completeness. The first is to use it, as a way of producing limits.
+The rule $x \mapsto x/2 + 1/x$ brings any two points of $[1, 2]$ closer together, by at least a factor of
+$2$. In a complete space, repeating such a rule always converges, and it converges to the one point that
+the rule leaves fixed. Many existence proofs later in the book, for solutions of equations both real and
+$5$-adic, are of this shape.
+
+The second is to repair an incomplete space. Every metric space can be enlarged to a complete
+one by adding exactly the missing limits, and in essentially only one way. For $\mathbb{Q}$ with
+the usual distance this gives back $\mathbb{R}$. For $\mathbb{Q}$ with the $p$-adic distance it
+gives the $p$-adic numbers, which the proof of Fermat's Last Theorem uses throughout.
+
+## Complete spaces
+
+Throughout, $(X, d)$ is a metric space, and $F$ is $\mathbb{R}$ or $\mathbb{C}$, as in
+<Ref id="00NG" />. We first say what it means for the terms of a sequence to crowd together. It is not
+enough that consecutive terms get close: the real numbers $1$, $1 + \tfrac12$,
+$1 + \tfrac12 + \tfrac13$, and so on, have consecutive differences tending to $0$, and yet they are
+unbounded, because the harmonic series diverges (<Ref id="01MG" number />). We must ask that *all* terms from
+some point on are close to one another.
+
+<Definition id="01O4" name="Cauchy sequence, complete space, Banach space">
+A sequence $(x_n)$ in $X$ is a *Cauchy sequence* if for every $\varepsilon > 0$ there is $N$ such
+that $d(x_m, x_n) \lt \varepsilon$ for all $m, n \ge N$. The space $X$ is *complete* if every
+Cauchy sequence in $X$ converges to a point of $X$. A *Banach space* is a normed space over $F$
+that is complete for its associated metric.
+</Definition>
+
+The definition of a Cauchy sequence mentions only the terms of the sequence, never a limit. That is
+what makes it usable when we do not yet know whether a limit exists.
+
+<Exercise id="02Z8" kind="check">
+Is $\mathbb{Z}$, with the usual metric, complete? Is $\mathbb{Q}$?
+<Solution>$\mathbb{Z}$ is complete: for a Cauchy sequence of integers there is $N$ with
+$\lvert x_m - x_n\rvert \lt 1$, hence $x_m = x_n$, for $m, n \ge N$, so the sequence is eventually
+constant. $\mathbb{Q}$ is not: the opening sequence is Cauchy, since it converges in $\mathbb{R}$, but it
+has no limit in $\mathbb{Q}$.</Solution>
+</Exercise>
+
+<Theorem id="01O5" name="Cauchy sequences" label="Lemma">
+1. Every convergent sequence is a Cauchy sequence.
+2. Every Cauchy sequence is bounded.
+3. A Cauchy sequence that has a convergent subsequence converges, to the same limit.
+4. If $f \colon X \to Y$ is uniformly continuous and $(x_n)$ is a Cauchy sequence in $X$, then
+   $(f(x_n))$ is a Cauchy sequence in $Y$.
+</Theorem>
+
+<Proof>
+**Part 1.** If $x_n \to x$ and $\varepsilon > 0$, take $N$ with
+$d(x_n, x) \lt \varepsilon/2$ for $n \ge N$. For $m, n \ge N$,
+$d(x_m, x_n) \le d(x_m, x) + d(x, x_n) \lt \varepsilon$.
+
+**Part 2.** Take $N$ for $\varepsilon = 1$. Every $x_n$ with $n \ge N$ lies in $B(x_N, 1)$. Only the
+finitely many terms $x_1, \dots, x_{N-1}$ remain, so every term lies in the ball about $x_N$ of radius
+$1 + \max(0, d(x_1, x_N), \dots, d(x_{N-1}, x_N))$.
+
+**Part 3.** The subsequence reaches the limit, and the Cauchy condition keeps all later terms near the
+subsequence. Let $x_{n_k} \to x$ and $\varepsilon > 0$. Take $N$ with
+$d(x_m, x_n) \lt \varepsilon/2$ for $m, n \ge N$, and then $k$ with $n_k \ge N$ and
+$d(x_{n_k}, x) \lt \varepsilon/2$. For $n \ge N$,
+$d(x_n, x) \le d(x_n, x_{n_k}) + d(x_{n_k}, x) \lt \varepsilon$.
+
+**Part 4.** Given $\varepsilon > 0$, choose $\delta$ for $f$ and $\varepsilon$, and then $N$ with
+$d(x_m, x_n) \lt \delta$ for $m, n \ge N$. Then $d(f(x_m), f(x_n)) \lt \varepsilon$ for
+$m, n \ge N$.
+</Proof>
+
+Part 4 fails for maps that are only continuous. The map $x \mapsto 1/x$ on $(0, 1]$ is continuous,
+and it sends the Cauchy sequence $1/n$ to the sequence $n$, which is not Cauchy. The point where this
+sequence was heading, $0$, is missing from the space, and near it $1/x$ varies without control.
+
+We can now settle the second sequence of the opening. The method by which it was built will return,
+in a general form, under the name of Hensel's lemma.
+
+**A missing $5$-adic limit.** We construct integers $x_1, x_2, \dots$ with
+$x_n^2 \equiv -1 \pmod{5^n}$ and $x_{n+1} \equiv x_n \pmod{5^n}$. Start with $x_1 = 2$. Suppose that
+$x_n$ is found, say $x_n^2 + 1 = 5^n k$. We look for a better number close to it,
+$x_{n+1} = x_n + 5^n t$ with an integer $t$. Then
+$$
+x_{n+1}^2 + 1 = 5^n(k + 2x_n t) + 5^{2n}t^2 .
+$$
+Since $2n \ge n + 1$, this is divisible by $5^{n+1}$ as soon as $5 \mid k + 2x_n t$. Now
+$x_n \equiv x_1 = 2 \pmod 5$, so $2x_n \equiv 4$ is invertible modulo $5$, and a suitable $t$
+exists (<Ref id="0186" number />). For example $2^2 + 1 = 5 \cdot 1$, so we need $5 \mid 1 + 4t$. This
+holds for $t = 1$ and gives $x_2 = 2 + 5 = 7$. Next $7^2 + 1 = 5^2 \cdot 2$, so we need
+$5 \mid 2 + 14t$. This holds for $t = 2$ and gives $x_3 = 7 + 50 = 57$. Always taking $t$ between $0$ and
+$4$, we get $2, 7, 57, 182, 2057, 14557, \dots$
+
+Since $5^n \mid x_m - x_n$ for $m \ge n$, we have $d_5(x_m, x_n) \le 5^{-n}$, and the sequence is
+Cauchy in $(\mathbb{Q}, d_5)$. Suppose it converged to a rational $x$. Then
+$$
+x_n^2 - x^2 = (x_n - x)(x_n + x), \qquad
+\lvert x_n + x\rvert_5 = \lvert (x_n - x) + 2x\rvert_5 \le \max(\lvert x_n - x\rvert_5, \lvert 2x\rvert_5) .
+$$
+The last quantity is bounded and $\lvert x_n - x\rvert_5 \to 0$, so $\lvert x_n^2 - x^2\rvert_5 \to 0$,
+because $\lvert\cdot\rvert_5$ is multiplicative (<Ref id="01NY" number />). Also
+$\lvert x_n^2 + 1\rvert_5 \le 5^{-n} \to 0$. By the ultrametric inequality
+$$
+\lvert x^2 + 1\rvert_5 \le \max(\lvert x^2 - x_n^2\rvert_5, \lvert x_n^2 + 1\rvert_5) \to 0 .
+$$
+The left side does not depend on $n$, so it is $0$ and $x^2 + 1 = 0$, which no rational satisfies. Hence
+$(\mathbb{Q}, d_5)$ is not complete.
+
+Now we turn to spaces that are complete. The next theorem lists the ones that matter most, and shows how
+completeness passes to subsets.
+
+<Theorem id="01O6" name="Complete spaces">
+1. $F^n$ is complete for each of the norms $\lVert\cdot\rVert_1$, $\lVert\cdot\rVert_2$,
+   $\lVert\cdot\rVert_\infty$. In particular $\mathbb{R}$ and $\mathbb{C}$ are complete.
+2. A closed subset of a complete metric space is complete.
+3. A subset $A$ of any metric space $X$ that is complete (with the subspace metric) is closed in
+   $X$.
+4. For a nonempty set $S$, the space $\ell^\infty(S)$ of bounded functions $S \to F$ with the sup
+   norm is a Banach space.
+</Theorem>
+
+Parts 2 and 3 together say that inside a complete space the complete subsets are exactly the closed
+ones. So $[0, 1]$ is complete, being closed in $\mathbb{R}$, while $(0, 1]$ is not.
+
+Part 4 is the one that needs an idea. A Cauchy sequence of functions gives, at each point $s$, a Cauchy
+sequence of numbers, and so a limit $f(s)$. This produces a candidate for the limit function. But it only
+tells us that $f_n(s) \to f(s)$ for each $s$ separately, and we need the largest gap between $f_n$ and
+$f$ to tend to $0$. The Cauchy condition holds for all $s$ at once, and we shall let one of its two
+indices tend to infinity.
+
+<Proof>
+**Part 1.** By inequality (1) of <Ref id="01NX" number />, the three norms on $F^n$ are equivalent: any two of
+them satisfy inequalities $a\lVert x\rVert \le \lVert x\rVert' \le b\lVert x\rVert$ with $a, b > 0$. So they
+have the same Cauchy sequences, since $\lVert x_m - x_n\rVert' \le b\lVert x_m - x_n\rVert$, and similarly in
+the other direction. They also have the same convergent sequences (<Ref id="01O3" number />). It is therefore enough to treat
+$\lVert\cdot\rVert_\infty$.
+
+For $n = 0$ the space is one point. For $n = 1$, a Cauchy sequence in $F$ converges by
+<Ref id="01MB" number />, which covers both $\mathbb{R}$ and $\mathbb{C}$. For general $n$, if
+$(x^{(k)})$ is Cauchy for $\lVert\cdot\rVert_\infty$ then each coordinate sequence is Cauchy in $F$,
+because $\lvert x^{(k)}_i - x^{(l)}_i\rvert \le \lVert x^{(k)} - x^{(l)}\rVert_\infty$. So each coordinate
+converges, and then $(x^{(k)})$ converges, again by <Ref id="01O3" number />.
+
+**Part 2.** Let $C \subseteq X$ be closed, $X$ complete, and $(x_n)$ a Cauchy sequence in $C$. It is
+Cauchy in $X$, so it converges to some $x \in X$. A closed set contains the limits of its convergent
+sequences (<Ref id="01O1" number />), so $x \in C$.
+
+**Part 3.** Let $A \subseteq X$ be complete and let $x \in \overline{A}$. There is a sequence
+$a_n \in A$ with $a_n \to x$. It is Cauchy by <Ref id="01O5" number />, so it converges to some
+$a \in A$. Limits in $X$ are unique, so $x = a \in A$. Hence $\overline{A} = A$ and $A$ is closed.
+
+**Part 4, the candidate.** We know from <Ref id="01NX" number /> that $\ell^\infty(S)$ is a normed space.
+Let $(f_n)$ be Cauchy for the sup norm. For each $s \in S$,
+$\lvert f_m(s) - f_n(s)\rvert \le \lVert f_m - f_n\rVert_\infty$, so $(f_n(s))$ is Cauchy in $F$ and
+converges by part 1. Call its limit $f(s)$.
+
+**Part 4, convergence.** Let $\varepsilon > 0$ and take $N$ with
+$\lVert f_m - f_n\rVert_\infty \lt \varepsilon$ for $m, n \ge N$. Fix $s$ and $n \ge N$. For every
+$m \ge N$ we have $\lvert f_m(s) - f_n(s)\rvert \lt \varepsilon$. Now let $m \to \infty$. The distance to a
+fixed point is continuous (<Ref id="01NW" number />), so
+$\lvert f(s) - f_n(s)\rvert \le \varepsilon$. This holds for every $s$, with the same $N$. So $f - f_n$ is
+bounded, hence so is $f = f_n + (f - f_n)$, and $\lVert f - f_n\rVert_\infty \le \varepsilon$ for all
+$n \ge N$. So $f_n \to f$ in $\ell^\infty(S)$.
+</Proof>
+
+The pattern of part 4 recurs constantly in analysis: first find a candidate limit pointwise,
+then use the Cauchy condition, with one index sent to infinity, to show that the convergence is uniform.
+
+## The contraction mapping theorem
+
+Return to the rule $f(x) = x/2 + 1/x$. If its iterates converge to some $x^* \ne 0$, then letting
+$n \to \infty$ in $x_{n+1} = f(x_n)$ gives $x^* = f(x^*)$, that is, $x^* = x^*/2 + 1/x^*$, which is the
+equation $(x^*)^2 = 2$. So solving $x^2 = 2$ has become the search for a *fixed point* of $f$, a point
+that $f$ does not move. The next theorem says when a fixed point must exist and when repeating the rule
+finds it.
+
+<Theorem id="01O7" name="Contraction mapping theorem">
+Let $X$ be a nonempty complete metric space, and let $f \colon X \to X$ be a map for which there is
+a constant $c$ with $0 \le c \lt 1$ and
+$$
+d(f(x), f(y)) \le c\,d(x, y) \qquad \text{for all } x, y \in X .
+$$
+Then $f$ has exactly one fixed point $x^*$, that is, one point with $f(x^*) = x^*$. For any
+$x_0 \in X$, the sequence defined by $x_{n+1} = f(x_n)$ converges to $x^*$, and
+$$
+d(x_n, x^*) \le \frac{c^n}{1 - c}\, d(x_0, x_1) \qquad \text{for all } n \ge 0. \tag{1}
+$$
+</Theorem>
+
+A map as in the theorem is called a *contraction*. The idea of the proof is that each step shrinks the
+gap between consecutive terms by the factor $c$. So the gaps are bounded by a convergent geometric
+series, and this makes the sequence Cauchy. Completeness then supplies the limit.
+
+<Proof>
+**Uniqueness.** If $f(x) = x$ and $f(y) = y$, then $d(x, y) = d(f(x), f(y)) \le c\,d(x, y)$, so
+$(1 - c)d(x, y) \le 0$. As $1 - c > 0$, $d(x, y) = 0$ and $x = y$.
+
+**The iterates form a Cauchy sequence.** Let $x_0 \in X$ (this is where $X \ne \varnothing$ is used) and
+$x_{n+1} = f(x_n)$. By induction, $d(x_n, x_{n+1}) \le c^n d(x_0, x_1)$: the case $n = 0$ is equality, and
+$d(x_{n+1}, x_{n+2}) = d(f(x_n), f(x_{n+1})) \le c\,d(x_n, x_{n+1})$. For $m > n$, the triangle
+inequality and the sum of a geometric series give
+$$
+d(x_n, x_m) \le \sum_{k=n}^{m-1} d(x_k, x_{k+1}) \le d(x_0, x_1)\sum_{k=n}^{m-1} c^k
+\le \frac{c^n}{1 - c}\, d(x_0, x_1). \tag{2}
+$$
+Since $0 \le c \lt 1$, $c^n \to 0$, so the right side is less than any given $\varepsilon > 0$ once $n$
+is large. Hence $(x_n)$ is Cauchy.
+
+**The limit is a fixed point.** Because $X$ is complete, $x_n \to x^*$ for some $x^* \in X$. The map
+$f$ is Lipschitz, hence continuous (<Ref id="01O2" number />), so $x_{n+1} = f(x_n) \to f(x^*)$. But
+$(x_{n+1})$ is a subsequence of $(x_n)$ and converges to $x^*$, so by uniqueness of limits
+$f(x^*) = x^*$.
+
+**The bound.** In (2) let $m \to \infty$ with $n$ fixed. The left side tends to $d(x_n, x^*)$ by the
+reverse triangle inequality, and limits preserve the non-strict inequality. This gives (1).
+</Proof>
+
+Bound (1) is what makes the theorem useful in practice. It says in advance how many steps give a required
+accuracy, and it uses only the first step $d(x_0, x_1)$, not the unknown limit.
+
+**The square root of $2$ by contraction.** Let us check that the theorem applies to
+$f(x) = x/2 + 1/x$ on $X = [1, 2]$, which is closed in $\mathbb{R}$ and hence complete. First, $f$ maps
+$X$ into itself:
+$$
+f(x) - \tfrac32 = \frac{x^2 - 3x + 2}{2x} = \frac{(x - 1)(x - 2)}{2x} \le 0
+\quad\text{and}\quad
+f(x) - 1 = \frac{(x - 1)^2 + 1}{2x} > 0
+$$
+for $x \in [1, 2]$, so $f(x)$ lies between $1$ and $\tfrac32$. Next, for $x, y \in X$,
+$$
+f(x) - f(y) = \frac{x - y}{2} + \frac{y - x}{xy} = (x - y)\Bigl(\frac12 - \frac{1}{xy}\Bigr),
+$$
+and $1 \le xy \le 4$ gives $-\tfrac12 \le \tfrac12 - \tfrac1{xy} \le \tfrac14$. So $f$ is a
+contraction with $c = \tfrac12$. Its unique fixed point satisfies $x = x/2 + 1/x$, that is, $x^2 = 2$.
+So the contraction mapping theorem proves that $2$ has a square root in $[1, 2]$, and that the iteration
+from $x_0 = 1$, whose values are those of the opening, converges to it.
+
+Here $d(x_0, x_1) = \tfrac12$ and $1 - c = \tfrac12$, so bound (1) promises an error of at most $2^{-n}$
+after $n$ steps. In fact the error shrinks much faster:
+$\tfrac{17}{12} - \sqrt 2 \approx 2.5 \cdot 10^{-3}$ and
+$\tfrac{577}{408} - \sqrt 2 \approx 2.1 \cdot 10^{-6}$. The reason is the identity
+$$
+f(x) - \sqrt 2 = \frac{x^2 - 2\sqrt 2\,x + 2}{2x} = \frac{(x - \sqrt 2)^2}{2x} ,
+$$
+which shows that each error is at most half the square of the one before. The theorem knows only the
+constant $c$ for the whole interval, and near the fixed point this map contracts far more strongly.
+
+**What the hypotheses do.** Three things are needed, and each can fail separately.
+
+- *Completeness.* On $\mathbb{Q} \cap [1, 2]$ the same $f$ is still a contraction that maps the set
+  to itself, but it has no fixed point, because no rational number squares to $2$.
+- *One constant $c \lt 1$ for all pairs.* It is not enough that $f$ brings any two points closer
+  together. On the complete space $[1, \infty)$ let $g(x) = x + 1/x$. For $x \ne y$,
+  $$
+  \lvert g(x) - g(y)\rvert = \lvert x - y\rvert\Bigl(1 - \frac1{xy}\Bigr) \lt \lvert x - y\rvert ,
+  $$
+  since $xy > 1$. But $g(x) = x$ would need $1/x = 0$, so $g$ has no fixed point. The factor
+  $1 - 1/(xy)$ comes as close to $1$ as we like when $x$ and $y$ are large, so no single $c \lt 1$ works.
+- *The map must stay inside the space.* On $[0, 1]$ the map $x \mapsto x/2 + 1$ halves all distances, but
+  its values lie in $[1, \tfrac32]$, and its only fixed point as a map on $\mathbb{R}$ is $2$, outside
+  $[0, 1]$.
+
+<Diagram name="00NH-two-iterations" alt="Two graphs side by side, each with the dashed diagonal line where the output equals the input. On the left, the graph of x/2 + 1/x for x from 1 to 2 crosses the diagonal at the square root of 2; a staircase path starting at 1 goes up to 3/2, across, and arrives at the crossing point almost at once. On the right, the graph of x + 1/x for x from 1 to 5 stays above the diagonal and approaches it without meeting it; the staircase starting at 1 climbs through 2, 2.5, 2.9 and further without end.">
+To iterate, go vertically to the graph and horizontally to the dashed line $y = x$, and repeat. Left:
+$x/2 + 1/x$ on $[1, 2]$, where the path runs into the fixed point $\sqrt 2$. Right: $x + 1/x$ on
+$[1, \infty)$, where the graph approaches the line without meeting it and the path climbs for ever.
+</Diagram>
+
+## Completion
+
+Now we fill in missing limits. The enlarged space should contain $X$ with its distances unchanged, it
+should be complete, and it should contain nothing superfluous: every new point should be a limit of
+points of $X$. Recall that a subset $D \subseteq Y$ is dense if its closure is $Y$, that is, if every
+point of $Y$ is the limit of a sequence of points of $D$ (<Ref id="01O1" number />).
+
+<Definition id="01O8" name="Completion">
+A *completion* of a metric space $X$ is a pair $(Y, \iota)$ of a complete metric space $Y$ and an
+isometry $\iota \colon X \to Y$ whose image $\iota(X)$ is dense in $Y$.
+</Definition>
+
+For example, $\mathbb{R}$ with the inclusion is a completion of $\mathbb{Q}$ for the usual metric. It is
+complete, it contains $\mathbb{Q}$ with the same distances, and $\mathbb{Q}$ is dense in it
+(<Ref id="01LT" number />). In the same way $[0, 1]$ is a completion of $(0, 1]$: it is complete as a
+closed subset of $\mathbb{R}$, and the one added point $0$ is the limit of $1/n$. The density condition
+rules out spaces that are too large. The complete space $[0, 2]$ also contains $(0, 1]$, but the points
+beyond $1$ have nothing to do with it.
+
+We shall prove that every metric space has a completion, and that any two completions of the same space
+are the same up to a unique isometry. The main tool for uniqueness is a theorem that extends maps from a
+dense subset to the whole space.
+
+<Theorem id="01O9" name="Extension of uniformly continuous maps">
+Let $Y$ be a metric space, $D \subseteq Y$ a dense subset, $Z$ a complete metric space, and
+$f \colon D \to Z$ a uniformly continuous map. Then there is exactly one continuous map
+$g \colon Y \to Z$ with $g(x) = f(x)$ for all $x \in D$. This $g$ is uniformly continuous, and if
+$f$ is an isometry, so is $g$.
+</Theorem>
+
+There is only one possible value for $g(y)$. If $a_n \to y$ with $a_n \in D$, then continuity forces
+$g(y) = \lim f(a_n)$. So we take this as the definition. Uniform continuity makes the sequence
+$(f(a_n))$ Cauchy, and completeness of $Z$ supplies the limit. What remains is to see that the choice of
+the sequence does not matter.
+
+<Proof>
+**Definition of $g$.** Let $y \in Y$. Since $D$ is dense, there is a sequence $(a_n)$ in $D$ with
+$a_n \to y$. It is Cauchy, so $(f(a_n))$ is Cauchy in $Z$ (<Ref id="01O5" number />, parts 1 and 4), and it
+converges, as $Z$ is complete.
+
+The limit does not depend on the sequence. If also $b_n \to y$ with $b_n \in D$, the
+interleaved sequence $a_1, b_1, a_2, b_2, \dots$ tends to $y$, so its image under $f$ converges, by what
+we have just said. Its two subsequences $(f(a_n))$ and $(f(b_n))$ then have the same limit. Define $g(y)$
+to be this common limit. If $y \in D$, the constant sequence $a_n = y$ shows $g(y) = f(y)$.
+
+**Uniform continuity.** Let $\varepsilon > 0$ and choose $\delta > 0$ such that
+$d(f(a), f(b)) \lt \varepsilon/2$ whenever $a, b \in D$ and $d(a, b) \lt \delta$. Let $y, y' \in Y$ with
+$d(y, y') \lt \delta$, and take $a_n \to y$, $b_n \to y'$ in $D$. By the reverse triangle inequality
+(<Ref id="01NW" number />),
+$$
+\lvert d(a_n, b_n) - d(y, y')\rvert \le d(a_n, y) + d(b_n, y') \to 0 ,
+$$
+so $d(a_n, b_n) \to d(y, y') \lt \delta$, and $d(a_n, b_n) \lt \delta$ for large $n$. For those $n$,
+$d(f(a_n), f(b_n)) \lt \varepsilon/2$. By the same inequality in $Z$,
+$d(f(a_n), f(b_n)) \to d(g(y), g(y'))$, so $d(g(y), g(y')) \le \varepsilon/2 \lt \varepsilon$. Hence $g$ is
+uniformly continuous, and in particular continuous.
+
+**Isometry.** If $f$ is an isometry, the same limits give
+$d(g(y), g(y')) = \lim d(f(a_n), f(b_n)) = \lim d(a_n, b_n) = d(y, y')$.
+
+**Uniqueness.** Let $h \colon Y \to Z$ be continuous with $h = f$ on $D$. For $y \in Y$ and
+$a_n \to y$ in $D$, continuity gives $h(y) = \lim h(a_n) = \lim f(a_n) = g(y)$.
+</Proof>
+
+Uniform continuity is needed, not just continuity: Exercise 3 gives a continuous map on $\mathbb{Q}$
+that has no continuous extension to $\mathbb{R}$.
+
+For existence we must build the missing limits out of something we already have. The only available
+material is the Cauchy sequences themselves. So we let a Cauchy sequence *stand for* the limit it ought to
+have, and we identify two Cauchy sequences that ought to have the same limit. The real numbers were built
+from Cauchy sequences of rationals in this way in <Ref id="00NC" />.
+
+One more lemma saves work. To check that a space is complete, it suffices to check Cauchy sequences from a
+dense subset.
+
+<Theorem id="01OC" name="Completeness from a dense subset" label="Lemma">
+Let $D$ be dense in a metric space $Y$, and suppose every Cauchy sequence of points of $D$ converges
+in $Y$. Then $Y$ is complete.
+</Theorem>
+
+<Proof>
+Let $(y_n)$ be Cauchy in $Y$. For each $n$ choose $a_n \in D$ with $d(a_n, y_n) \lt 1/n$, possible
+because $y_n \in \overline{D}$. Then
+$d(a_m, a_n) \le 1/m + d(y_m, y_n) + 1/n$, which is less than any given $\varepsilon > 0$ once $m$ and $n$
+are large. So $(a_n)$ is Cauchy and converges to some $y \in Y$. Finally
+$d(y_n, y) \le 1/n + d(a_n, y) \to 0$, so $y_n \to y$.
+</Proof>
+
+<Theorem id="01OA" name="Existence and uniqueness of the completion">
+1. Every metric space $X$ has a completion.
+2. If $(Y, \iota)$ and $(Y', \iota')$ are completions of $X$, there is exactly one map
+   $\varphi \colon Y \to Y'$ with $\varphi \circ \iota = \iota'$ that is continuous, and it is a
+   bijective isometry.
+3. (Universal property.) Let $(Y, \iota)$ be a completion of $X$, let $Z$ be complete and let
+   $f \colon X \to Z$ be uniformly continuous. Then there is exactly one continuous map
+   $\hat f \colon Y \to Z$ with $\hat f \circ \iota = f$.
+</Theorem>
+
+<Diagram name="00NH-universal-property" alt="A commutative triangle. The map iota goes from X to its completion Y. The map f goes from X to a complete space Z. A dashed arrow f-hat goes from Y down to Z.">
+The universal property. Every uniformly continuous map $f$ from $X$ to a complete space passes through the
+completion, by exactly one continuous map $\hat f$ (dashed).
+</Diagram>
+
+<Proof>
+**Part 1.** Let $\mathcal{C}$ be the set of Cauchy sequences in $X$.
+
+*Step 1: a distance between Cauchy sequences.* For $x = (x_n)$ and $y = (y_n)$ in $\mathcal{C}$, the
+reverse triangle inequality gives
+$\lvert d(x_m, y_m) - d(x_n, y_n)\rvert \le d(x_m, x_n) + d(y_m, y_n)$. So the real
+sequence $d(x_n, y_n)$ is Cauchy and converges (<Ref id="01MB" number />). Put
+$$
+\rho(x, y) = \lim_{n \to \infty} d(x_n, y_n) .
+$$
+Passing to the limit in the properties of $d$ shows
+$\rho(x, y) \ge 0$, $\rho(x, x) = 0$, $\rho(x, y) = \rho(y, x)$ and
+$\rho(x, z) \le \rho(x, y) + \rho(y, z)$. But $\rho(x, y) = 0$ can happen for different sequences, for
+instance when they differ in one term only.
+
+*Step 2: identify sequences at distance $0$.* Write $x \sim y$ if $\rho(x, y) = 0$. This is an
+equivalence relation: it is reflexive and symmetric by the properties above, and transitive since
+$\rho(x, z) \le \rho(x, y) + \rho(y, z)$. Let $\widehat X$ be the set of equivalence classes $[x]$. The
+proof of the reverse triangle inequality used only symmetry and the triangle inequality, so it holds for
+$\rho$. If $x \sim x'$ and $y \sim y'$, it gives
+$\lvert\rho(x, y) - \rho(x', y')\rvert \le \rho(x, x') + \rho(y, y') = 0$. So
+$\hat d([x], [y]) = \rho(x, y)$ is well defined. It is a metric on $\widehat X$: now
+$\hat d([x], [y]) = 0$ means $x \sim y$, that is, $[x] = [y]$.
+
+*Step 3: the embedding.* For $a \in X$ let $\iota(a)$ be the class of the constant sequence
+$(a, a, \dots)$. Then $\hat d(\iota(a), \iota(b)) = d(a, b)$, so $\iota$ is an isometry.
+
+*Step 4: density.* A Cauchy sequence $(x_n)$ now has the limit it was missing, namely its own class. Let
+$\xi = [(x_n)] \in \widehat X$ and $\varepsilon > 0$. Take $N$ with
+$d(x_m, x_n) \lt \varepsilon$ for $m, n \ge N$. For $m \ge N$,
+$\hat d(\iota(x_m), \xi) = \lim_n d(x_m, x_n) \le \varepsilon$. So $\iota(x_m) \to \xi$ as
+$m \to \infty$, and $\iota(X)$ is dense.
+
+*Step 5: completeness.* By <Ref id="01OC" number /> it suffices to show that a Cauchy sequence
+$(\iota(a_k))_k$ in $\iota(X)$ converges. Because $\iota$ is an isometry, $(a_k)$ is Cauchy in
+$X$, so $\xi = [(a_k)]$ is a point of $\widehat X$, and by Step 4 (with $x_m = a_m$),
+$\iota(a_m) \to \xi$.
+
+**Part 2.** The map $\iota' \circ \iota^{-1} \colon \iota(X) \to Y'$ is an isometry, since
+$d(\iota'(a), \iota'(b)) = d(a, b) = d(\iota(a), \iota(b))$. Its domain is dense in $Y$ and $Y'$ is
+complete, so by <Ref id="01O9" number /> it extends to an isometry $\varphi \colon Y \to Y'$ with
+$\varphi \circ \iota = \iota'$. In the same way we get an isometry $\psi \colon Y' \to Y$ with
+$\psi \circ \iota' = \iota$.
+
+Then $\psi \circ \varphi \colon Y \to Y$ is continuous and equals the identity on the dense set
+$\iota(X)$. The identity of $Y$ is another such map, so by the uniqueness part of the extension theorem
+$\psi \circ \varphi$ is the identity. Likewise $\varphi \circ \psi$ is the identity of $Y'$, so $\varphi$
+is bijective. Any continuous $\varphi'$ with $\varphi' \circ \iota = \iota'$ agrees with $\varphi$ on
+$\iota(X)$, so $\varphi' = \varphi$ by the same uniqueness.
+
+**Part 3.** Apply the extension theorem to $f \circ \iota^{-1} \colon \iota(X) \to Z$, which is uniformly
+continuous because $\iota^{-1}$ is an isometry on $\iota(X)$ (<Ref id="01O2" number />, parts 3 and 4).
+Continuous maps $\hat f$ with $\hat f \circ \iota = f$ are exactly the continuous extensions of
+$f \circ \iota^{-1}$.
+</Proof>
+
+By part 2 we may speak of *the* completion of $X$, and we write it $\widehat X$. We usually identify
+$X$ with its image $\iota(X)$, and then the completion is a complete space containing $X$ as a dense
+subspace. So $\mathbb{R}$ is the completion of $\mathbb{Q}$ for the usual metric. In the completion of
+$(\mathbb{Q}, d_5)$, the sequence $2, 7, 57, 182, \dots$ has a limit. This completion is the space
+$\mathbb{Q}_5$ of $5$-adic numbers, and the limit is a square root of $-1$ in it, once we know how to
+multiply there.
+
+## Completion of a normed space
+
+If the space we complete is a vector space, we expect to be able to add limits: the sum of the limits of
+$(v_n)$ and $(w_n)$ should be the limit of $(v_n + w_n)$. The next theorem says that this works.
+
+<Theorem id="01OB" name="Completion of a normed space">
+Let $V$ be a normed space over $F$. Its completion $\widehat V$ carries a unique structure of a
+vector space over $F$ and a unique norm such that $\iota \colon V \to \widehat V$ is linear, the
+metric of $\widehat V$ is the metric associated with the norm, and addition and scalar
+multiplication are continuous. With it, $\widehat V$ is a Banach space.
+</Theorem>
+
+<Proof>
+We use the construction of $\widehat V$ by classes of Cauchy sequences. This is enough, because any other
+completion is identified with it by a bijective isometry that is compatible with the maps from $V$
+(<Ref id="01OA" number />), and the structure can be carried across.
+
+**The operations.** For Cauchy sequences $(v_n)$, $(w_n)$ in $V$ and $a \in F$, the sequences
+$(v_n + w_n)$ and $(av_n)$ are Cauchy, since
+$\lVert (v_m + w_m) - (v_n + w_n)\rVert \le \lVert v_m - v_n\rVert + \lVert w_m - w_n\rVert$ and
+$\lVert av_m - av_n\rVert = \lvert a\rvert\,\lVert v_m - v_n\rVert$. Define
+$$
+[(v_n)] + [(w_n)] = [(v_n + w_n)], \qquad a[(v_n)] = [(av_n)], \qquad
+\lVert [(v_n)]\rVert = \lim_n \lVert v_n\rVert .
+$$
+The limit exists because $(\lVert v_n\rVert)$ is a real Cauchy sequence, by the reverse triangle
+inequality. The definitions do not depend on the representatives: replacing $(v_n)$ by $(v'_n)$ with
+$\lVert v_n - v'_n\rVert \to 0$ changes $v_n + w_n$ and $av_n$ by terms tending to $0$, and changes
+$\lVert v_n\rVert$ by at most $\lVert v_n - v'_n\rVert$. The same holds for $(w_n)$.
+
+**The axioms.** The vector space axioms hold in $\widehat V$ because they hold term by term in $V$; for
+example $a([(v_n)] + [(w_n)]) = [(a v_n + a w_n)] = a[(v_n)] + a[(w_n)]$. The zero is the class of the
+zero sequence, and $-[(v_n)] = [(-v_n)]$. The metric associated with the norm is the metric of
+$\widehat V$:
+$$
+\lVert [(v_n)] - [(w_n)]\rVert = \lim_n\lVert v_n - w_n\rVert = \hat d([(v_n)], [(w_n)]) .
+$$
+The norm axioms follow by taking limits of the axioms in $V$, except for one point: $\lVert\xi\rVert = 0$
+must imply $\xi = 0$. This holds because $\lVert\xi\rVert = \hat d(\xi, 0)$ and $\hat d$ is a metric. The
+map $\iota$ is linear, since constant sequences add and scale termwise. So $\widehat V$ is a normed space
+whose metric is complete, that is, a Banach space.
+
+**Continuity.** Addition and scalar multiplication are continuous because
+$$
+\begin{aligned}
+\lVert (\xi + \eta) - (\xi' + \eta')\rVert &\le \lVert\xi - \xi'\rVert + \lVert\eta - \eta'\rVert, \\
+\lVert a\xi - a'\xi'\rVert &\le \lvert a\rvert\,\lVert\xi - \xi'\rVert + \lvert a - a'\rvert\,\lVert\xi'\rVert .
+\end{aligned}
+$$
+
+**Uniqueness.** Suppose $\widehat V$ carries any vector space structure and norm with the stated
+properties. For $\xi, \eta \in \widehat V$ choose $v_n, w_n \in V$ with $\iota(v_n) \to \xi$ and
+$\iota(w_n) \to \eta$. Continuity of addition and linearity of $\iota$ force
+$\xi + \eta = \lim \iota(v_n + w_n)$, and similarly $a\xi = \lim \iota(av_n)$, so both operations are
+determined. The zero vector is $\iota(0)$, and $\lVert\xi\rVert = \hat d(\xi, \iota(0))$ is determined by
+the metric.
+</Proof>
+
+The same method puts a field structure on the completion of $(\mathbb{Q}, d_p)$. Multiplication is
+not uniformly continuous on all of $\mathbb{Q} \times \mathbb{Q}$, so this needs one more estimate,
+and it is carried out with algebraic number theory, later in the book.
+
+## Examples
+
+**Intervals.** The space $(0, 1]$ is not complete: the sequence $1/n$ is Cauchy, because it
+converges in $\mathbb{R}$, but its only possible limit $0$ is not in the space. We saw that its completion
+is $[0, 1]$. Completeness depends on the metric and not only on the open sets: Exercise 4 gives a metric
+on $\mathbb{R}$ with the same open sets as the usual one, for which $\mathbb{R}$ is not complete.
+
+**A Banach space of sequences.** By part 4 of <Ref id="01O6" number />, $\ell^\infty$ is a
+Banach space. Its subspace $c_0$ of sequences tending to $0$ is closed. Indeed, let $f$ be in the
+closure of $c_0$ and $\varepsilon > 0$. Choose $g \in c_0$ with $\lVert g - f\rVert_\infty \lt \varepsilon/2$,
+and then $S_0$ with $\lvert g(s)\rvert \lt \varepsilon/2$ for $s \ge S_0$. For those $s$,
+$\lvert f(s)\rvert \le \lvert f(s) - g(s)\rvert + \lvert g(s)\rvert \lt \varepsilon$, so $f \in c_0$.
+Being closed in a complete space, $c_0$ is a Banach space too.
+
+**Finitely supported sequences.** Let $V \subseteq \ell^\infty$ be the subspace of
+sequences with only finitely many nonzero terms. It is not closed in $\ell^\infty$: the sequences
+$(1, \tfrac12, \dots, \tfrac1n, 0, 0, \dots)$ converge in sup norm to $(1/s)_{s \ge 1}$, at distance
+$\tfrac1{n+1}$, and this limit has infinitely many nonzero terms. So $V$ is not complete. What is its
+completion? Truncating a sequence $f \in c_0$ after $n$ terms changes it by at most
+$\sup_{s > n}\lvert f(s)\rvert$, which tends to $0$. So $V$ is dense in the complete space $c_0$, and
+$c_0$ (with the inclusion) is the completion of $V$. The larger space $\ell^\infty$ is complete and
+contains $V$, but it is not a completion of it: the constant sequence $1$ is at distance at least $1$ from
+every element of $V$.
+
+## Exercises
+
+<Exercise id="02Z9" difficulty="1">
+Let $f(x) = 1/(4 + x)$ on $[0, 1]$.
+
+1. Show that $f$ maps $[0, 1]$ into itself and is a contraction with $c = 1/16$.
+2. Show that its fixed point is the positive root of $x^2 + 4x - 1 = 0$.
+3. Starting from $x_0 = 0$, how many steps does bound (1) require to guarantee an error below
+   $10^{-6}$? Compute that iterate.
+
+<Solution>
+1. For $x \in [0, 1]$, $4 \le 4 + x \le 5$, so $f(x) \in [1/5, 1/4] \subseteq [0, 1]$. For
+   $x, y \in [0, 1]$,
+   $$
+   \lvert f(x) - f(y)\rvert = \frac{\lvert y - x\rvert}{(4 + x)(4 + y)} \le \frac{\lvert x - y\rvert}{16}.
+   $$
+2. $x = 1/(4 + x)$ with $x \ge 0$ means $x^2 + 4x - 1 = 0$, whose roots are $-2 \pm \sqrt 5$;
+   the fixed point in $[0, 1]$ is $\sqrt 5 - 2 \approx 0.2360680$.
+3. Here $d(x_0, x_1) = 1/4$, so (1) gives an error at most $16^{-n} \cdot \tfrac{16}{15} \cdot \tfrac14$.
+   For $n = 4$ this is about $4.1 \cdot 10^{-6}$; for $n = 5$ it is about $2.5 \cdot 10^{-7}$. So five
+   steps suffice. The iterates are $\tfrac14, \tfrac4{17}, \tfrac{17}{72}, \tfrac{72}{305}, \tfrac{305}{1292}$,
+   and $\tfrac{305}{1292} \approx 0.2360681$, which differs from $\sqrt 5 - 2$ by about
+   $1.3 \cdot 10^{-7}$.
+</Solution>
+</Exercise>
+
+<Exercise id="02ZA" difficulty="1">
+Show that a metric space in which every bounded sequence has a convergent subsequence is complete.
+
+<Solution>
+Let $(x_n)$ be Cauchy. By part 2 of <Ref id="01O5" number /> it is bounded, so by hypothesis it
+has a convergent subsequence. By part 3 of the same lemma, $(x_n)$ converges. By Bolzano-Weierstrass
+(<Ref id="01MA" number />) this gives another proof that $\mathbb{R}$ is complete, and the same argument,
+applied one coordinate at a time, works for $\mathbb{R}^n$. The space $\ell^\infty$ is complete
+without having this property, as the sequence $e_n$ of <Ref id="00NG" /> shows; so the converse is
+false.
+</Solution>
+</Exercise>
+
+<Exercise id="02ZB" difficulty="2">
+Define $f \colon \mathbb{Q} \to \mathbb{R}$ by $f(x) = 0$ if $x^2 \lt 2$ and $f(x) = 1$ if
+$x^2 > 2$. Show that $f$ is continuous on $\mathbb{Q}$ but has no continuous extension to
+$\mathbb{R}$. Which hypothesis of the extension theorem fails?
+
+<Solution>
+Every rational $x$ has $x^2 \ne 2$. Say $x^2 \lt 2$, so $\lvert x\rvert \lt \sqrt 2$, and put
+$\delta = \sqrt 2 - \lvert x\rvert > 0$. If $y \in \mathbb{Q}$ and $\lvert y - x\rvert \lt \delta$, then
+$\lvert y\rvert \lt \sqrt 2$, so $f(y) = 0 = f(x)$. The case $x^2 > 2$ is the same with
+$\delta = \lvert x\rvert - \sqrt 2$. So $f$ is locally constant, hence continuous.
+
+Suppose $g \colon \mathbb{R} \to \mathbb{R}$ were continuous with $g = f$ on $\mathbb{Q}$. Choose
+rationals $a_n \to \sqrt 2$ with $a_n \lt \sqrt 2$ and $b_n \to \sqrt 2$ with $b_n > \sqrt 2$
+(possible by density of $\mathbb{Q}$, <Ref id="01LT" number />). Then $a_n^2 \lt 2 \lt b_n^2$, so
+$g(\sqrt 2) = \lim g(a_n) = 0$ and $g(\sqrt 2) = \lim g(b_n) = 1$, a contradiction. The map $f$ is
+not uniformly continuous: $a_n$ and $b_n$ are arbitrarily close but $\lvert f(a_n) - f(b_n)\rvert = 1$.
+</Solution>
+</Exercise>
+
+<Exercise id="02ZC" difficulty="2">
+Let $\phi(x) = x/(1 + \lvert x\rvert)$, a bijection from $\mathbb{R}$ onto $(-1, 1)$ with inverse
+$\psi(u) = u/(1 - \lvert u\rvert)$, and put $d'(x, y) = \lvert\phi(x) - \phi(y)\rvert$.
+
+1. Show that $d'$ is a metric on $\mathbb{R}$ and that $d'(x, y) \le \lvert x - y\rvert$.
+2. Show that for $\lvert u\rvert, \lvert v\rvert \le r \lt 1$,
+   $\lvert\psi(u) - \psi(v)\rvert \le \lvert u - v\rvert/(1 - r)^2$. Deduce that $d'$ and the usual
+   metric have the same open sets.
+3. Show that $(\mathbb{R}, d')$ is not complete.
+
+<Solution>
+1. $d'$ is the metric of $(-1, 1)$ transported by the injective map $\phi$, so it is a metric:
+   $d'(x, y) = 0$ forces $\phi(x) = \phi(y)$ and so $x = y$, and symmetry and the triangle
+   inequality come from those of $\lvert\cdot\rvert$. If $x, y \ge 0$,
+   $\phi(x) - \phi(y) = \frac{x - y}{(1 + x)(1 + y)}$, of absolute value at most $\lvert x - y\rvert$;
+   the case $x, y \le 0$ is the same, as $\phi(-x) = -\phi(x)$. If $x \ge 0 \ge y$, then
+   $\lvert\phi(x) - \phi(y)\rvert = \lvert\phi(x)\rvert + \lvert\phi(y)\rvert \le \lvert x\rvert + \lvert y\rvert = \lvert x - y\rvert$.
+2. If $u, v \ge 0$, $\psi(u) - \psi(v) = \frac{u - v}{(1 - u)(1 - v)}$, and the denominator is at
+   least $(1 - r)^2$; the case $u, v \le 0$ follows by symmetry. If $u \ge 0 \ge v$, then
+   $\lvert\psi(u) - \psi(v)\rvert = \lvert\psi(u)\rvert + \lvert\psi(v)\rvert \le (\lvert u\rvert + \lvert v\rvert)/(1 - r) = \lvert u - v\rvert/(1 - r)$,
+   which is at most $\lvert u - v\rvert/(1 - r)^2$.
+   Write $B'$ for balls of $d'$. Part 1 gives $B(x, s) \subseteq B'(x, s)$, so every $d'$-open set
+   is open for the usual metric. Conversely, fix $x$, let
+   $u = \phi(x)$ and $r = (1 + \lvert u\rvert)/2 \lt 1$. If $d'(x, y) \lt \min(r - \lvert u\rvert, s(1 - r)^2)$
+   then $v = \phi(y)$ has $\lvert v\rvert \lt r$, and by the estimate
+   $\lvert x - y\rvert = \lvert\psi(u) - \psi(v)\rvert \lt s$. So every usual ball $B(x, s)$ contains a
+   $d'$-ball about $x$, and usual open sets are $d'$-open.
+3. The sequence $x_n = n$ has $\phi(n) = n/(n + 1) \to 1$, so $(\phi(n))$ is Cauchy in $\mathbb{R}$
+   and $(n)$ is Cauchy for $d'$. If $n \to y$ for $d'$, then $\phi(n) \to \phi(y)$, so
+   $\phi(y) = 1$, which is impossible as $\phi$ takes values in $(-1, 1)$. So completeness is not
+   determined by the open sets, and the theorem on comparing metrics (<Ref id="01O3" number />) needs its
+   constants.
+</Solution>
+</Exercise>
+
+<Exercise id="02ZD" difficulty="3">
+In a normed space $V$, a series $\sum_{k \ge 1} v_k$ *converges* if its partial sums converge, and it
+*converges absolutely* if $\sum_k \lVert v_k\rVert$ converges in $\mathbb{R}$. Show that $V$ is a
+Banach space if and only if every absolutely convergent series in $V$ converges.
+
+<Hint>
+
+For the converse, given a Cauchy sequence choose a subsequence with
+$\lVert v_{n_{k+1}} - v_{n_k}\rVert \lt 2^{-k}$.
+
+</Hint>
+
+<Solution>
+Suppose $V$ is complete and $\sum\lVert v_k\rVert$ converges. Let $s_n = v_1 + \dots + v_n$ and
+$t_n = \lVert v_1\rVert + \dots + \lVert v_n\rVert$. For $m > n$,
+$\lVert s_m - s_n\rVert \le \sum_{k=n+1}^m \lVert v_k\rVert = t_m - t_n$. The sequence $(t_n)$ converges,
+so it is Cauchy, and hence so is $(s_n)$; by completeness it converges.
+
+Conversely, suppose absolutely convergent series converge, and let $(v_n)$ be Cauchy. Choose
+$n_1 \lt n_2 \lt \cdots$ with $\lVert v_m - v_n\rVert \lt 2^{-k}$ for all $m, n \ge n_k$; in particular
+$\lVert v_{n_{k+1}} - v_{n_k}\rVert \lt 2^{-k}$. The series
+$\sum_k (v_{n_{k+1}} - v_{n_k})$ converges absolutely, by comparison with $\sum 2^{-k}$
+(<Ref id="01MD" number />(4) and (7)), so it converges. Its partial sums are $v_{n_{K+1}} - v_{n_1}$, so the
+subsequence $(v_{n_k})$ converges. By part 3 of the lemma on Cauchy sequences, $(v_n)$ converges.
+
+This criterion is how one usually checks that a space of functions is complete, and it underlies the
+Weierstrass M-test of <Ref id="00NI" />.
+</Solution>
+</Exercise>
+
+<Exercise id="1UTY" difficulty="2">
+Let $X$ be a complete metric space, and let $C_1 \supseteq C_2 \supseteq \cdots$ be nonempty closed subsets
+of $X$. Suppose there are real numbers $r_n \to 0$ with $d(x, y) \le r_n$ for all $x, y \in C_n$.
+
+1. Show that $\bigcap_n C_n$ consists of exactly one point.
+2. Show by an example that this can fail in $X = \mathbb{Q}$ with the usual metric.
+3. Show by an example that this can fail in $X = \mathbb{R}$ without the condition on distances.
+
+<Solution>
+1. Choose $x_n \in C_n$. For $m, n \ge N$ both $x_m$ and $x_n$ lie in $C_N$, so $d(x_m, x_n) \le r_N$. As
+   $r_N \to 0$, the sequence is Cauchy, and it converges to some $x \in X$. For each $N$ the terms $x_n$ with
+   $n \ge N$ lie in the closed set $C_N$, so $x \in C_N$ (<Ref id="01O1" number />). Hence
+   $x \in \bigcap_n C_n$. If $y$ is another point of the intersection, then $d(x, y) \le r_n$ for every $n$,
+   so $d(x, y) = 0$ and $y = x$.
+2. Let $C_n = \lbrace x \in \mathbb{Q} : \lvert x - \sqrt 2\rvert \le 1/n\rbrace$. It is closed in
+   $\mathbb{Q}$, as the preimage of the closed set $[0, 1/n]$ under the continuous map
+   $x \mapsto \lvert x - \sqrt 2\rvert$; it is nonempty because $\mathbb{Q}$ is dense in $\mathbb{R}$; and any two of
+   its points are at distance at most $2/n$. A point of the intersection would be equal to $\sqrt 2$, which is
+   not rational. So the intersection is empty.
+3. The sets $C_n = [n, \infty)$ are closed, nonempty and decreasing, and their intersection is empty.
+
+For nested closed intervals in $\mathbb{R}$, part 1 contains a case of <Ref id="01LW" number />. What
+completeness adds is that no order on the space is needed.
+</Solution>
+</Exercise>
+
+## Where this leads
+
+- <Ref id="00NJ" /> shows that a metric space is compact exactly when it is complete and *totally
+  bounded*, and uses completeness of $F^n$ to prove that all norms on a finite-dimensional space are
+  equivalent.
+- <Ref id="00NI" /> applies the completeness of $\ell^\infty(S)$ to uniform limits of continuous
+  functions, and the criterion of Exercise 5 to the Weierstrass M-test.
+- <Ref id="00NN" /> proves the inverse function theorem with the contraction mapping theorem, applied
+  on a small closed ball, which is complete because it is closed in $\mathbb{R}^n$.
+- <Ref id="00Q7" /> begins the study of absolute values on fields. Completing $\mathbb{Q}$ for
+  $\lvert\cdot\rvert_p$ gives the field $\mathbb{Q}_p$ of $p$-adic numbers, built from the completion
+  of this chapter together with the extension theorem; the $5$-adic square root of $-1$ above becomes
+  an element of $\mathbb{Q}_5$, and the step-by-step construction of it becomes Hensel's lemma.

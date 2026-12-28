@@ -1,0 +1,751 @@
+---
+id: "00QL"
+title: "Restriction, inflation, corestriction and Shapiro's lemma"
+summary: "Restriction, inflation, conjugation and corestriction: Shapiro's lemma, cor after res is multiplication by the index, and the inflation-restriction and five-term exact sequences."
+kind: theorem
+area: group-cohomology
+level: grad
+unit: class-field-theory
+requires: ["00QK"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 75
+sources:
+  - "serre-local-fields Ch. VII"
+  - "cassels-frohlich Ch. IV"
+lean: []
+tags: []
+---
+
+How would we compute $H^1(G, V)$ for $G = \mathrm{GL}_2(\mathbb{F}_3)$, a group of order $48$, acting on
+$V = \mathbb{F}_3^2$? By the definition in <Ref id="00QK" />, a crossed homomorphism is a function
+$c \colon G \to V$ with $c(gh) = c(g) + gc(h)$. There are $9^{48}$ functions $G \to V$, and the
+cocycle condition is $48^2$ vector equations. That is a finite linear algebra problem, but not one we
+want to solve by hand, and it gives no insight into $\mathrm{GL}_2(\mathbb{F}_p)$ for other primes.
+
+A better approach looks inside $G$. The scalar matrix $-1$ lies in the centre of $G$, and it acts on
+$V$ without fixed vectors other than $0$. A group of order $2$ has no cohomology with coefficients
+in an $\mathbb{F}_3$-vector space in positive degrees, because $2$ is invertible in $\mathbb{F}_3$.
+From these two facts about the small subgroup $\lbrace\pm 1\rbrace$ we shall deduce that
+$H^n(\mathrm{GL}_2(\mathbb{F}_p), \mathbb{F}_p^2) = 0$ for every $n$ and every prime $p \ge 3$.
+To do so we need to move cohomology classes between a group, its subgroups and its quotients. This
+chapter constructs the four basic maps for this, restriction, inflation, conjugation and
+corestriction, and proves the facts that make them useful: Shapiro's lemma, the formula
+$\operatorname{cor} \circ \operatorname{res} = [G : H]$ with its consequences for finite groups, and the
+inflation-restriction sequence.
+
+## Maps induced by a change of group
+
+Throughout, cohomology is computed by the inhomogeneous cochains $C^n(G, A)$ of
+<Ref id="04H1" />. All four maps of this chapter come from one construction.
+
+<Definition id="04HJ" name="Compatible pair">
+Let $G$ and $G'$ be groups, $A$ a $G$-module and $A'$ a $G'$-module. A *compatible pair*
+$(\varphi, f) \colon (G, A) \to (G', A')$ consists of a group homomorphism $\varphi \colon G' \to G$
+and an additive map $f \colon A \to A'$ such that
+$$
+f\bigl(\varphi(g')a\bigr) = g'f(a) \qquad \text{for all } g' \in G', \ a \in A .
+$$
+It induces $(\varphi, f)^* \colon C^n(G, A) \to C^n(G', A')$,
+$c \mapsto f \circ c \circ \varphi^n$, that is,
+$\bigl((\varphi, f)^*c\bigr)(g'_1, \dots, g'_n) = f\bigl(c(\varphi(g'_1), \dots, \varphi(g'_n))\bigr)$.
+</Definition>
+
+Note the directions: the homomorphism of groups goes from $G'$ to $G$, while the map of modules and
+the map on cohomology go from $A$ to $A'$. A $G$-map $u \colon A \to B$ is the compatible pair
+$(\mathrm{id}_G, u)$, and induces $u_*$.
+
+<Theorem id="04HK" name="Maps induced by compatible pairs" label="Proposition">
+Let $(\varphi, f) \colon (G, A) \to (G', A')$ be a compatible pair.
+
+1. $(\varphi, f)^*$ commutes with the coboundaries, and so induces homomorphisms
+   $(\varphi, f)^* \colon H^n(G, A) \to H^n(G', A')$ for all $n \ge 0$. In degree $0$ this is
+   $A^G \to A'^{G'}$, $a \mapsto f(a)$.
+2. If $(\varphi', f') \colon (G', A') \to (G'', A'')$ is a second compatible pair, then
+   $(\varphi\varphi', f'f)$ is a compatible pair and
+   $(\varphi\varphi', f'f)^* = (\varphi', f')^* \circ (\varphi, f)^*$.
+3. Let $0 \to A_1 \to A_2 \to A_3 \to 0$ be an exact sequence of $G$-modules,
+   $0 \to A'_1 \to A'_2 \to A'_3 \to 0$ one of $G'$-modules, and $f_k \colon A_k \to A'_k$ maps forming
+   a commutative diagram, with each $(\varphi, f_k)$ compatible. Then
+   $\delta \circ (\varphi, f_3)^* = (\varphi, f_1)^* \circ \delta$ on $H^n(G, A_3)$.
+4. Let $P_\bullet(G)$ be the standard resolution of <Ref id="04H2" />, and let
+   $\varphi_* \colon P_n(G') \to P_n(G)$ apply $\varphi$ to every entry of a tuple. Under the
+   isomorphisms $\Phi$ of <Ref id="04H3" />, $(\varphi, f)^*$ corresponds to
+   $\psi \mapsto f \circ \psi \circ \varphi_*$ from $\operatorname{Hom}_G(P_n(G), A)$ to
+   $\operatorname{Hom}_{G'}(P_n(G'), A')$.
+</Theorem>
+
+<Proof>
+(1) Let $c \in C^n(G, A)$ and write $\bar g_i = \varphi(g'_i)$. The first term of
+$d\bigl((\varphi, f)^*c\bigr)(g'_1, \dots, g'_{n+1})$ is
+$g'_1 f(c(\bar g_2, \dots, \bar g_{n+1})) = f(\bar g_1 c(\bar g_2, \dots, \bar g_{n+1}))$ by
+compatibility. The middle terms involve $\varphi(g'_ig'_{i+1}) = \bar g_i\bar g_{i+1}$, and $f$ is
+additive. So the whole expression is $f\bigl((dc)(\bar g_1, \dots, \bar g_{n+1})\bigr)$, which is
+$\bigl((\varphi, f)^*dc\bigr)(g'_1, \dots, g'_{n+1})$. In degree $0$ the formula is $a \mapsto f(a)$.
+
+(2) For $a \in A$ and $g'' \in G''$,
+$f'f(\varphi\varphi'(g'')a) = f'(\varphi'(g'')f(a)) = g''f'f(a)$, and on cochains both sides send $c$
+to $f'fc(\varphi\varphi'(g''_1), \dots)$.
+
+(3) The maps $(\varphi, f_k)^*$ form a morphism between the short exact sequences of cochain complexes
+used in <Ref id="04H5" />, by (1) and the commutativity of the diagram. The connecting maps commute
+with it by <Ref id="02IC" />.
+
+(4) The map $\varphi_*$ is additive and satisfies $\varphi_*(g'x) = \varphi(g')\varphi_*(x)$, so
+$f \circ \psi \circ \varphi_*$ is $G'$-linear by compatibility. It sends the bar element
+$[g'_1 | \cdots | g'_n] = (1, g'_1, g'_1g'_2, \dots)$ to
+$(1, \bar g_1, \bar g_1\bar g_2, \dots) = [\bar g_1 | \cdots | \bar g_n]$, because $\varphi$ is a
+homomorphism. Evaluating on bar elements, $\Phi(f\psi\varphi_*) = (\varphi, f)^*\Phi(\psi)$.
+</Proof>
+
+<Definition id="04HL" name="Restriction, inflation and conjugation" notation="$\operatorname{res}$ $\operatorname{inf}$ $c_g$">
+Let $A$ be a $G$-module.
+
+1. For a subgroup $H \le G$, *restriction* $\operatorname{res} = \operatorname{res}^G_H \colon H^n(G, A) \to H^n(H, A)$
+   is induced by the compatible pair (inclusion $H \to G$, $\mathrm{id}_A$).
+2. For a normal subgroup $N \trianglelefteq G$, the invariants $A^N$ are a $G/N$-module by
+   $(gN)a = ga$. *Inflation* $\operatorname{inf} \colon H^n(G/N, A^N) \to H^n(G, A)$ is
+   induced by the compatible pair (projection $G \to G/N$, inclusion $A^N \to A$).
+3. For a subgroup $H \le G$ and $g \in G$, *conjugation*
+   $c_g \colon H^n(H, A) \to H^n(gHg^{-1}, A)$ is induced by the compatible pair
+   ($gHg^{-1} \to H$, $x \mapsto g^{-1}xg$; $A \to A$, $a \mapsto ga$).
+</Definition>
+
+In part 2 the action of $G/N$ on $A^N$ is well defined since $N$ fixes $a \in A^N$, and $ga$ lies in $A^N$ since
+$n(ga) = g(g^{-1}ng)a = ga$ for $n \in N$. On cochains, $\operatorname{res}$ sends a function on $G^n$ to its restriction to $H^n$, and $\operatorname{inf}$ regards a function
+of cosets as a function of elements. On a $1$-cochain $c$, conjugation is given by $(c_gc)(x) = g\,c(g^{-1}xg)$.
+
+The compatibility conditions are immediate in the first two cases. For conjugation,
+$g\bigl((g^{-1}xg)a\bigr) = x(ga)$, which is the compatibility condition. By part 2 of the
+proposition, $c_g \circ c_h = c_{gh}$ wherever both sides are defined, since the composite pair is
+($x \mapsto h^{-1}g^{-1}xgh$, $a \mapsto gha$). By part 3, all three maps commute with connecting
+maps of short exact sequences of $G$-modules.
+
+The next result is the first that needs an idea. It says that conjugating by an element of the group
+itself does nothing to cohomology. In degree $1$ this is a short computation: for $g \in H$ and a
+crossed homomorphism $c$ of $H$, using $g\,c(g^{-1}) = -c(g)$ (<Ref id="04H6" />, part 2),
+$$
+(c_gc)(x) = g\,c(g^{-1}xg) = g\,c(g^{-1}) + c(xg) = -c(g) + c(x) + x\,c(g) = c(x) + (xc(g) - c(g)),
+$$
+which differs from $c(x)$ by the coboundary of $c(g)$. In higher degrees we argue with the standard
+resolution instead of formulas.
+
+<Theorem id="04HM" name="Inner conjugation acts trivially" label="Proposition">
+Let $H$ be a group, $A$ an $H$-module and $g \in H$. Then $c_g \colon H^n(H, A) \to H^n(H, A)$ is the
+identity for every $n \ge 0$.
+</Theorem>
+
+<Proof>
+By part 4 of the proposition on compatible pairs, on homogeneous cochains
+$\psi \in \operatorname{Hom}_H(P_n(H), A)$ the map $c_g$ is
+$$
+(c_g\psi)(x_0, \dots, x_n) = g\,\psi(g^{-1}x_0g, \dots, g^{-1}x_ng) = g\,g^{-1}\psi(x_0g, \dots, x_ng) = \psi(\rho_g(x_0, \dots, x_n)),
+$$
+where we used that $\psi$ is $H$-linear and $g^{-1} \in H$, and where
+$\rho_g(x_0, \dots, x_n) = (x_0g, \dots, x_ng)$ is right translation. Right translation commutes with
+the diagonal left action and with deleting entries, so $\rho_g$ is an $H$-linear chain map
+$P_\bullet(H) \to P_\bullet(H)$, and $\varepsilon\rho_g = \varepsilon$, so it lies over
+$\mathrm{id}_{\mathbb{Z}}$. By the comparison theorem (<Ref id="02K2" />, part 2) $\rho_g$ is
+homotopic to the identity, so $\psi \mapsto \psi \circ \rho_g$ is homotopic to the identity
+(<Ref id="02K8" />) and induces the identity on cohomology (<Ref id="02I5" />).
+</Proof>
+
+<Theorem id="04HN" name="The quotient acts on the cohomology of a normal subgroup" label="Corollary">
+Let $N \trianglelefteq G$ and $A$ a $G$-module. Then $gN \mapsto c_g$ is a well-defined action of $G/N$
+on $H^n(N, A)$ by group automorphisms, which on $H^0(N, A) = A^N$ is the action of part 2 of the
+definition. The image of $\operatorname{res} \colon H^n(G, A) \to H^n(N, A)$ lies in the invariants
+$H^n(N, A)^{G/N}$.
+</Theorem>
+
+<Proof>
+Since $gNg^{-1} = N$, each $c_g$ maps $H^n(N, A)$ to itself, and $c_gc_h = c_{gh}$, $c_1 = \mathrm{id}$.
+For $m \in N$, $c_m$ is the identity by the proposition applied to $H = N$; so $c_g$ depends only on
+$gN$, and each $c_g$ is an automorphism with inverse $c_{g^{-1}}$. In degree $0$, $c_g$ is
+$a \mapsto ga$. Finally, $c_g \circ \operatorname{res}^G_N$ and $\operatorname{res}^G_N \circ c_g$ (with the
+second $c_g$ acting on $H^n(G, A)$) are induced by the same compatible pair
+($n \mapsto g^{-1}ng$ from $N$ to $G$, $a \mapsto ga$), and $c_g$ on $H^n(G, A)$ is the identity by the
+proposition with $H = G$. So $c_g(\operatorname{res} x) = \operatorname{res} x$.
+</Proof>
+
+The same argument, for a subgroup that need not be normal, says that conjugation moves restriction
+to one subgroup into restriction to the conjugate subgroup.
+
+<Theorem id="05N0" name="Conjugation and restriction" label="Corollary">
+Let $H \le G$, let $A$ be a $G$-module and $t \in G$. Then
+$c_t \circ \operatorname{res}^G_H = \operatorname{res}^G_{tHt^{-1}}$ as maps
+$H^n(G, A) \to H^n(tHt^{-1}, A)$, for every $n \ge 0$.
+</Theorem>
+
+<Proof>
+By part 2 of the proposition on compatible pairs, $c_t \circ \operatorname{res}^G_H$ is induced by the
+composite of the pairs (inclusion $H \to G$, $\mathrm{id}_A$) and ($tHt^{-1} \to H$,
+$x \mapsto t^{-1}xt$; $a \mapsto ta$), which is ($tHt^{-1} \to G$, $x \mapsto t^{-1}xt$;
+$a \mapsto ta$). The composite $\operatorname{res}^G_{tHt^{-1}} \circ c_t$, with $c_t$ acting on
+$H^n(G, A)$, is induced by the same pair. Since $c_t$ is the identity of $H^n(G, A)$ by
+<Ref id="04HM" />, the two maps in the statement agree.
+</Proof>
+
+## Shapiro's lemma
+
+Shapiro's lemma rewrites the cohomology of a subgroup $H$ as the cohomology of the whole group $G$,
+at the price of a larger module of coefficients. This puts statements about subgroups and statements
+about $G$ on the same footing, and it is how corestriction is defined in the next section. We first
+need a description of restriction that uses only resolutions over $G$.
+
+Restriction can be computed with the standard resolution of the bigger group. If $H \le G$, then
+$H$ acts on $G^{n+1}$ by left multiplication of every entry, and this action is free (already on the
+first entry). The free abelian group on a set with a free $H$-action is a free $\mathbb{Z}[H]$-module,
+with basis a set of representatives of the orbits. So $P_\bullet(G)$ is a free resolution of
+$\mathbb{Z}$ over $\mathbb{Z}[H]$ as well as over $\mathbb{Z}[G]$.
+
+<Theorem id="04HO" name="Restriction through the resolution of the bigger group" label="Lemma">
+Let $H \le G$ and let $A$ be a $G$-module. Identify $H^n(G, A)$ with
+$H^n(\operatorname{Hom}_G(P_\bullet(G), A))$ and $H^n(H, A)$ with
+$H^n(\operatorname{Hom}_H(P_\bullet(G), A))$ by composing with the inclusion
+$P_\bullet(H) \subseteq P_\bullet(G)$ (an isomorphism, by the proof). Then $\operatorname{res}$ is induced by the inclusion
+$\operatorname{Hom}_G(P_\bullet(G), A) \subseteq \operatorname{Hom}_H(P_\bullet(G), A)$.
+</Theorem>
+
+<Proof>
+The inclusion $\iota \colon P_\bullet(H) \to P_\bullet(G)$ is an $H$-linear chain map over
+$\mathrm{id}_{\mathbb{Z}}$ between free resolutions of $\mathbb{Z}$ over $\mathbb{Z}[H]$. By the
+comparison theorem (<Ref id="02K2" />, part 1) there is an $H$-linear chain map
+$r \colon P_\bullet(G) \to P_\bullet(H)$ over $\mathrm{id}_{\mathbb{Z}}$, and by part 2 of the same
+theorem $r\iota$ and $\iota r$ are homotopic to the identities. Applying the contravariant additive
+functor $\operatorname{Hom}_H(-, A)$ (<Ref id="02K8" />), composition with $\iota$ and composition
+with $r$ are mutually inverse on cohomology. So composing with $\iota$ induces an isomorphism
+$H^n(\operatorname{Hom}_H(P_\bullet(G), A)) \cong H^n(\operatorname{Hom}_H(P_\bullet(H), A)) = H^n(H, A)$,
+which is the identification of the statement.
+The composite $\operatorname{Hom}_G(P_n(G), A) \to \operatorname{Hom}_H(P_n(H), A)$,
+$\psi \mapsto \psi \circ \iota$, is the map of part 4 of the proposition on compatible pairs for the
+pair (inclusion, $\mathrm{id}$), which induces $\operatorname{res}$.
+</Proof>
+
+We now generalise the coinduced modules $\operatorname{Map}(G, B)$ of <Ref id="04HC" />, which are
+the case $H = 1$ of the following.
+
+<Definition id="04HP" name="Coinduced module" notation="$\operatorname{CoInd}_H^G B$">
+Let $H \le G$ and let $B$ be an $H$-module. The *coinduced module* is
+$$
+\operatorname{CoInd}_H^G B = \lbrace f \colon G \to B : f(hx) = hf(x) \text{ for all } h \in H, x \in G\rbrace,
+\qquad (gf)(x) = f(xg) .
+$$
+</Definition>
+
+It is a $G$-module: $gf$ again satisfies $(gf)(hx) = f(hxg) = hf(xg)$, and the action rules are
+checked as for $\operatorname{Map}(G, B)$ in <Ref id="00QK" />. The map
+$\pi_B \colon \operatorname{CoInd}_H^G B \to B$, $f \mapsto f(1)$, is $H$-linear, since
+$(hf)(1) = f(h) = hf(1)$. Choosing a set $S$ of representatives of the right cosets $Hx$, a function
+$f \in \operatorname{CoInd}_H^G B$ is determined by its values on $S$, and these can be prescribed
+freely: $f(hs) = hf(s)$. So $f \mapsto (f(s))_{s \in S}$ is an isomorphism of abelian groups
+$\operatorname{CoInd}_H^G B \cong \prod_{s \in S} B$, and in particular $\operatorname{CoInd}_H^G$
+carries exact sequences of $H$-modules to exact sequences of $G$-modules.
+
+<Theorem id="04HQ" name="Frobenius reciprocity for coinduction" label="Lemma">
+Let $H \le G$, $B$ an $H$-module and $M$ a $G$-module. The map
+$$
+\operatorname{Hom}_G(M, \operatorname{CoInd}_H^G B) \to \operatorname{Hom}_H(M, B), \qquad \Psi \mapsto \pi_B \circ \Psi,
+$$
+is an isomorphism of abelian groups, natural in $M$. Its inverse sends $\psi$ to
+$m \mapsto (x \mapsto \psi(xm))$.
+</Theorem>
+
+<Proof>
+Given an $H$-map $\psi$, put $\Psi(m)(x) = \psi(xm)$. Then $\Psi(m) \in \operatorname{CoInd}_H^G B$,
+because $\psi(hxm) = h\psi(xm)$, and $\Psi$ is $G$-linear, because
+$\Psi(gm)(x) = \psi(xgm) = \Psi(m)(xg) = (g\Psi(m))(x)$. Also $\pi_B\Psi(m) = \psi(m)$. Conversely, for
+a $G$-map $\Psi$ we have $\Psi(m)(x) = (x\Psi(m))(1) = \Psi(xm)(1) = (\pi_B\Psi)(xm)$, so $\Psi$ is
+recovered from $\pi_B\Psi$ by the formula. The map is additive and commutes with composition by
+$G$-maps $M' \to M$, which is naturality.
+</Proof>
+
+<Theorem id="04HR" name="Shapiro's lemma">
+Let $H \le G$ and let $B$ be an $H$-module. For every $n \ge 0$ the composite
+$$
+\operatorname{sh} \colon H^n(G, \operatorname{CoInd}_H^G B) \xrightarrow{\;\operatorname{res}\;} H^n(H, \operatorname{CoInd}_H^G B) \xrightarrow{\;(\pi_B)_*\;} H^n(H, B)
+$$
+is an isomorphism, natural in $B$ and compatible with connecting maps of short exact sequences of
+$H$-modules.
+</Theorem>
+
+<Proof>
+Apply Frobenius reciprocity with $M = P_n(G)$ for each $n$. Since it is natural in $M$, it gives an
+isomorphism of cochain complexes
+$\operatorname{Hom}_G(P_\bullet(G), \operatorname{CoInd}_H^G B) \cong \operatorname{Hom}_H(P_\bullet(G), B)$,
+$\Psi \mapsto \pi_B \circ \Psi$. The left side computes $H^n(G, \operatorname{CoInd}_H^G B)$. The
+right side computes $H^n(H, B)$, because $P_\bullet(G)$ is a free resolution of $\mathbb{Z}$ over
+$\mathbb{Z}[H]$. The map $\Psi \mapsto \pi_B\Psi$ is the inclusion into
+$\operatorname{Hom}_H(P_\bullet(G), \operatorname{CoInd}_H^G B)$ followed by composition with $\pi_B$,
+so on cohomology it is $(\pi_B)_* \circ \operatorname{res}$ by the lemma on restriction. Naturality in
+$B$ is clear from the formula. For a short exact sequence of $H$-modules, $\operatorname{CoInd}_H^G$
+gives a short exact sequence of $G$-modules, and both $\operatorname{res}$ and $(\pi_B)_*$ commute
+with connecting maps (part 3 of the proposition on compatible pairs, and <Ref id="04H5" />).
+</Proof>
+
+For $H = 1$ the lemma says $H^n(G, \operatorname{Map}(G, B)) \cong H^n(1, B)$, and the trivial group
+has no cohomology in positive degrees (the resolution $0 \to \mathbb{Z} \to \mathbb{Z} \to 0$ shows
+it), which recovers <Ref id="04HC" />.
+
+### Subgroups of finite index
+
+When $[G : H]$ is finite, coinduced modules have a second description, as direct sums.
+
+<Theorem id="04HS" name="Induced modules of finite index" label="Lemma">
+Let $H \le G$ with $[G : H]$ finite, and let $T$ be a set of representatives of the left cosets
+$tH$, with $1 \in T$. Let $M$ be a $G$-module and $B \subseteq M$ an $H$-submodule such that
+$M = \bigoplus_{t \in T} tB$ (an internal direct sum of the subgroups $tB$). Let $p \colon M \to B$ be
+the projection to the summand $B = 1B$. Then
+$$
+\Psi \colon M \to \operatorname{CoInd}_H^G B, \qquad \Psi(m)(x) = p(xm),
+$$
+is an isomorphism of $G$-modules.
+</Theorem>
+
+<Proof>
+For $h \in H$ and $t \in T$, $h(tB) = (ht)B$ is the summand indexed by the coset $htH$, which is $H$
+exactly when $t \in H$, that is, $t = 1$. So $h$ maps $B$ to $B$ and the other summands among
+themselves, and $p(hm) = hp(m)$. Hence $\Psi(m)(hx) = p(hxm) = hp(xm)$, so $\Psi(m)$ lies in
+$\operatorname{CoInd}_H^G B$, and $\Psi(gm)(x) = p(xgm) = (g\Psi(m))(x)$, so $\Psi$ is $G$-linear.
+Write $m = \sum_t tb_t$ with $b_t \in B$. Then $t^{-1}m$ has $B$-component $b_t$, since $t^{-1}t'B = B$
+only for $t' = t$; so $\Psi(m)(t^{-1}) = b_t$. The elements $t^{-1}$ ($t \in T$) represent the right
+cosets $Ht^{-1}$, and an element of $\operatorname{CoInd}_H^G B$ is determined by, and can take
+arbitrary values at, these points. So $\Psi$ is injective, and it is surjective: a given $f$ is
+$\Psi\bigl(\sum_t tf(t^{-1})\bigr)$, a finite sum because $T$ is finite.
+</Proof>
+
+Such an $M$ is called *induced* from $B$. The main example: for a $G$-module $A$, let $A[G/H]$ be the
+group of finite formal sums $\sum a_y[yH]$ over the cosets $yH \in G/H$, with
+$g\bigl(a[yH]\bigr) = (ga)[gyH]$. The elements $a[H]$ form an $H$-submodule $B \cong A$, and
+$t\bigl(a[H]\bigr) = (ta)[tH]$ shows that $tB$ is the summand $A[tH]$, so $A[G/H] = \bigoplus_t tB$.
+
+<Theorem id="04HT" name="Shapiro's lemma for permutation modules" label="Corollary">
+Let $H \le G$ with $[G : H]$ finite and let $A$ be a $G$-module. Then
+$H^n(H, A) \cong H^n(G, A[G/H])$ for all $n \ge 0$. In particular
+$H^n(H, \mathbb{Z}) \cong H^n(G, \mathbb{Z}[G/H])$.
+</Theorem>
+
+<Proof>
+By the lemma, $A[G/H] \cong \operatorname{CoInd}_H^G B$ with $B \cong A$ as $H$-modules, and Shapiro's
+lemma applies.
+</Proof>
+
+## Corestriction
+
+For $[G : H]$ finite there is a map in the direction opposite to restriction. Its value lies in one
+formula: corestriction after restriction is multiplication by the index $[G : H]$. With it, a fact
+about the cohomology of $H$, such as vanishing, gives a fact about the cohomology of $G$ up to
+multiplication by $[G : H]$; the next section draws the consequences for finite groups. Let $A$ be a $G$-module
+and $T$ a set of representatives of the left cosets of $H$. Define
+$$
+\nu \colon \operatorname{CoInd}_H^G A \to A, \qquad \nu(f) = \sum_{t \in T} t\,f(t^{-1}) ,
+$$
+where on the left $A$ is regarded as an $H$-module. It does not depend on $T$: replacing $t$ by $th$
+with $h \in H$ changes the term to $th\,f(h^{-1}t^{-1}) = th\,h^{-1}f(t^{-1}) = tf(t^{-1})$. It is a
+$G$-map: $\nu(gf) = \sum_t t\,f(t^{-1}g)$, and as $t$ runs through $T$, $t' = g^{-1}t$ runs through
+another set of representatives, so this is $\sum_{t'} gt'f(t'^{-1}) = g\nu(f)$.
+
+<Definition id="04HU" name="Corestriction" notation="$\operatorname{cor}$">
+Let $H \le G$ with $[G : H]$ finite and let $A$ be a $G$-module. *Corestriction*
+$\operatorname{cor} = \operatorname{cor}_H^G \colon H^n(H, A) \to H^n(G, A)$ is the composite
+$$
+H^n(H, A) \xrightarrow{\;\operatorname{sh}^{-1}\;} H^n(G, \operatorname{CoInd}_H^G A) \xrightarrow{\;\nu_*\;} H^n(G, A) .
+$$
+</Definition>
+
+<Theorem id="04HV" name="Corestriction after restriction">
+Let $H \le G$ with $[G : H]$ finite and let $A$ be a $G$-module.
+
+1. In degree $0$, $\operatorname{cor} \colon A^H \to A^G$ is the norm $a \mapsto \sum_{t \in T} ta$.
+2. $\operatorname{cor} \circ \operatorname{res} \colon H^n(G, A) \to H^n(G, A)$ is multiplication by
+   $[G : H]$, for every $n \ge 0$.
+3. $\operatorname{cor}$ commutes with the connecting maps of short exact sequences of $G$-modules.
+</Theorem>
+
+<Proof>
+Let $\iota \colon A \to \operatorname{CoInd}_H^G A$, $\iota(a)(x) = xa$. It lands in the coinduced
+module since $\iota(a)(hx) = h\iota(a)(x)$, it is a $G$-map by the computation for
+$\operatorname{Map}(G, A)$ in <Ref id="00QK" />, and $\pi_A\iota = \mathrm{id}_A$.
+
+(2) Since $\iota$ is also an $H$-map, $\operatorname{res} \circ \iota_* = \iota_* \circ \operatorname{res}$:
+both are induced by the pair (inclusion, $\iota$). Hence
+$\operatorname{sh} \circ \iota_* = (\pi_A)_*\iota_*\operatorname{res} = (\pi_A\iota)_*\operatorname{res} = \operatorname{res}$,
+so $\operatorname{sh}^{-1} \circ \operatorname{res} = \iota_*$, and
+$\operatorname{cor} \circ \operatorname{res} = \nu_*\iota_* = (\nu\iota)_*$. Now
+$\nu\iota(a) = \sum_t t\,t^{-1}a = [G : H]\,a$, and multiplication by an integer $k$ on $A$ induces
+multiplication by $k$ on $H^n(G, A)$, since $H^n(G, -)$ is additive.
+
+(1) In degree $0$, $\operatorname{sh}$ maps $(\operatorname{CoInd}_H^G A)^G$ to $A^H$ by $f \mapsto f(1)$.
+A $G$-invariant $f$ satisfies $f(xg) = f(x)$ for all $x, g$, so it is constant, with value in $A^H$.
+So $\operatorname{sh}^{-1}(a)$ is the constant function $a$, and $\nu$ of it is $\sum_t ta$.
+
+(3) Shapiro's lemma commutes with connecting maps, hence so does its inverse, and $\nu$ is natural
+in $A$, so $\nu_*$ commutes with them by <Ref id="04H5" />.
+</Proof>
+
+## Finite groups
+
+For a finite group $G$, take $H = 1$. The trivial group has $H^n(1, A) = 0$ for $n \ge 1$, so
+$\operatorname{cor} \circ \operatorname{res} = \# G$ factors through zero. This simple observation has
+strong consequences. For an abelian group $X$ and a prime $p$, write $X(p)$ for its *$p$-primary
+part*, the elements killed by some power of $p$.
+
+<Theorem id="04HW" name="Cohomology of finite groups">
+Let $G$ be a finite group, $A$ a $G$-module and $n \ge 1$.
+
+1. $\#G$ kills $H^n(G, A)$.
+2. Let $p$ be a prime and $H \le G$ a subgroup with $p \nmid [G : H]$, for instance a Sylow
+   $p$-subgroup (<Ref id="01CH" />). Then $\operatorname{res} \colon H^n(G, A) \to H^n(H, A)$ is
+   injective on $H^n(G, A)(p)$.
+3. If multiplication by $\#G$ is bijective on $A$, then $H^n(G, A) = 0$. This holds when $A$ is a
+   vector space over $\mathbb{Q}$, or over $\mathbb{F}_\ell$ with $\ell \nmid \#G$.
+4. If $A$ is finitely generated as an abelian group, then $H^n(G, A)$ is finite.
+</Theorem>
+
+<Proof>
+(1) By the theorem on corestriction with $H = 1$, multiplication by $\#G$ on $H^n(G, A)$ factors
+through $H^n(1, A) = 0$.
+
+(2) Let $x \in H^n(G, A)(p)$ with $\operatorname{res}x = 0$. Then $[G : H]x = \operatorname{cor}\operatorname{res}x = 0$.
+Also $p^kx = 0$ for some $k$. Since $[G : H]$ and $p^k$ are coprime, there are integers $u, v$ with
+$u[G : H] + vp^k = 1$, and $x = u[G : H]x + vp^kx = 0$.
+
+(3) Multiplication by $\#G$ is a $G$-isomorphism $A \to A$, so it induces an isomorphism of
+$H^n(G, A)$, and that induced map is multiplication by $\#G$, which is $0$ by (1). An abelian group
+on which $0$ is an isomorphism is $0$.
+
+(4) The group $C^n(G, A) = \operatorname{Map}(G^n, A)$ is a product of $(\#G)^n$ copies of $A$, hence
+finitely generated. Its subgroup $Z^n(G, A)$ is finitely generated because $\mathbb{Z}$ is
+Noetherian (<Ref id="0283" />), so its quotient $H^n(G, A)$ is finitely generated, and it is killed by
+$\#G$ by (1). A finitely generated abelian group killed by $m \ge 1$ is a quotient of
+$(\mathbb{Z}/m)^r$ for some $r$, so it is finite.
+</Proof>
+
+Part 1 implies that $H^n(G, A)$, $n \ge 1$, is the direct sum of its $p$-primary parts for the primes
+$p$ dividing $\#G$, and part 2 lets us study each one on a Sylow subgroup. The vanishing in part 3
+fails without its hypothesis: $H^2(\mathbb{Z}/m, \mathbb{Z}) = \mathbb{Z}/m$ by the cyclic
+computation in <Ref id="00QK" />.
+
+## Inflation and restriction
+
+Let $N \trianglelefteq G$. A class of $G/N$ inflates to $G$, and a class of $G$ restricts to $N$. In
+degree $1$ the composite is zero: an inflated crossed homomorphism takes on $n \in N$ the value of the
+original one at the identity coset, which is $0$. The first theorem says that in degree $1$ these maps
+fit into an exact sequence.
+
+<Theorem id="04HX" name="Inflation-restriction in degree one">
+Let $N \trianglelefteq G$ and let $A$ be a $G$-module. The sequence
+$$
+0 \to H^1(G/N, A^N) \xrightarrow{\;\operatorname{inf}\;} H^1(G, A) \xrightarrow{\;\operatorname{res}\;} H^1(N, A)^{G/N}
+$$
+is exact.
+</Theorem>
+
+<Proof>
+By the corollary on the action of $G/N$, restriction lands in the invariants.
+
+**Inflation is injective.** Let $c$ be a crossed homomorphism of $G/N$ with values in $A^N$ whose
+inflation is principal: $c(gN) = ga - a$ for some $a \in A$ and all $g \in G$. For $g = n \in N$ we
+get $na - a = c(N) = 0$, since crossed homomorphisms vanish at the identity. So $a \in A^N$, and $c$ is
+principal already as a cochain of $G/N$ with values in $A^N$.
+
+**The composite is zero.** The restriction of the inflated cocycle to $N$ is $n \mapsto c(nN) = c(N) = 0$.
+
+**The kernel of restriction consists of inflated classes.** Let $c$ be a crossed homomorphism of $G$
+whose restriction to $N$ is principal, $c(n) = na - a$. Replacing $c$ by $c - da$, we may assume
+$c(n) = 0$ for all $n \in N$. Then $c(gn) = c(g) + gc(n) = c(g)$, so $c$ is constant on left cosets
+$gN$. Also $c(ng) = c(n) + nc(g) = nc(g)$; since $ng = g(g^{-1}ng)$ lies in $gN$, the left side is
+$c(g)$. So $c(g) \in A^N$ for every $g$, and $c$ is the inflation of the function $gN \mapsto c(g)$,
+which is a crossed homomorphism of $G/N$ with values in $A^N$.
+</Proof>
+
+To go to higher degrees we use dimension shifting (<Ref id="04HD" />) with the coinduced module
+$M = \operatorname{Map}(G, A)$, which is acyclic not only for $G$ but also for $N$ and, after taking
+$N$-invariants, for $G/N$.
+
+<Theorem id="04HY" name="Coinduced modules restricted to a normal subgroup" label="Lemma">
+Let $N \trianglelefteq G$, let $A$ be an abelian group and $M = \operatorname{Map}(G, A)$ with
+$(gf)(x) = f(xg)$. Then $H^i(N, M) = 0$ for $i \ge 1$, and $M^N$ is isomorphic as a $G/N$-module to
+$\operatorname{Map}(G/N, A)$ with $(\gamma F)(\xi) = F(\xi\gamma)$; in particular
+$H^i(G/N, M^N) = 0$ for $i \ge 1$.
+</Theorem>
+
+<Proof>
+Let $T$ be a set of representatives of the left cosets $tN$. Every $x \in G$ is uniquely $tn$, so
+$f \mapsto (n \mapsto f(tn))_{t \in T}$ is a bijection $M \to \prod_{t \in T}\operatorname{Map}(N, A)$.
+It is $N$-linear: $(n'f)(tn) = f(tnn')$, which is the action of $n'$ on the factor
+$\operatorname{Map}(N, A)$. Cochains with values in a product are products of cochains, compatibly
+with $d$, and kernels and images of a product of maps are computed factor by factor; so
+$H^i(N, \prod_t M_t) = \prod_t H^i(N, M_t)$, which is $0$ for $i \ge 1$ by <Ref id="04HC" /> applied to
+$N$. Next, $f \in M^N$ means $f(xn) = f(x)$ for all $n$, that is, $f$ is a function of the coset $xN$.
+The action is $(gf)(xN) = f(xgN)$, which is the action of $gN$ on $\operatorname{Map}(G/N, A)$. The
+vanishing is <Ref id="04HC" /> for the group $G/N$.
+</Proof>
+
+<Theorem id="04HZ" name="Inflation-restriction in higher degrees">
+Let $N \trianglelefteq G$, let $A$ be a $G$-module and $q \ge 1$, and suppose $H^i(N, A) = 0$ for
+$0 \lt i \lt q$. Then
+$$
+0 \to H^q(G/N, A^N) \xrightarrow{\;\operatorname{inf}\;} H^q(G, A) \xrightarrow{\;\operatorname{res}\;} H^q(N, A)^{G/N}
+$$
+is exact.
+</Theorem>
+
+<Proof>
+We argue by induction on $q$; the case $q = 1$ is the previous theorem, where the hypothesis is
+empty. Let $q \ge 2$, assume the result for $q - 1$ and all $G$-modules, and let $M = \operatorname{Map}(G, A)$,
+$C = M/A$, with $A$ embedded by $a \mapsto (x \mapsto xa)$ as in <Ref id="00QK" />.
+
+**The hypothesis passes to $C$.** As $1 \lt q$, $H^1(N, A) = 0$, so the long exact sequence for $N$
+gives an exact sequence of $G/N$-modules $0 \to A^N \to M^N \to C^N \to 0$. For $1 \le i \le q - 2$,
+$H^i(N, C) \cong H^{i+1}(N, A) = 0$ by dimension shifting for $N$, which applies by the lemma.
+
+**Comparison.** By induction, the row
+$0 \to H^{q-1}(G/N, C^N) \to H^{q-1}(G, C) \to H^{q-1}(N, C)^{G/N}$ is exact. Map it to the row for
+$A$ in degree $q$ by the three connecting maps of the sequences
+$0 \to A^N \to M^N \to C^N \to 0$ (for $G/N$), $0 \to A \to M \to C \to 0$ (for $G$) and the same
+(for $N$). Each is an isomorphism by dimension shifting (<Ref id="04HD" />), using that $M^N$, $M$ and
+$M$ are acyclic for $G/N$, $G$ and $N$ (the lemma and <Ref id="04HC" />) and $q - 1 \ge 1$. The squares
+commute: inflation is induced by compatible pairs between the first two short exact sequences,
+restriction between the last two, and each $c_g$ by the pair ($n \mapsto g^{-1}ng$, $a \mapsto ga$)
+from the third sequence to itself, so part 3 of the proposition on compatible pairs applies; in
+particular the third connecting map is $G/N$-equivariant and maps invariants isomorphically onto
+invariants. A row isomorphic to an exact row is exact.
+</Proof>
+
+The hypothesis cannot be dropped. In degree $2$ inflation need not be injective: the exercise on
+$G = \mathbb{Z}/4$ below gives a nonzero class of $H^2(G/N, A^N)$ that inflates to $0$. The failure
+is controlled by one more term.
+
+<Theorem id="04I0" name="The five-term exact sequence">
+Let $N \trianglelefteq G$ and let $A$ be a $G$-module. There is a homomorphism
+$\operatorname{tg} \colon H^1(N, A)^{G/N} \to H^2(G/N, A^N)$, the *transgression*, such that
+$$
+0 \to H^1(G/N, A^N) \xrightarrow{\operatorname{inf}} H^1(G, A) \xrightarrow{\operatorname{res}} H^1(N, A)^{G/N} \xrightarrow{\operatorname{tg}} H^2(G/N, A^N) \xrightarrow{\operatorname{inf}} H^2(G, A)
+$$
+is exact.
+</Theorem>
+
+We construct $\operatorname{tg}$ by dimension shifting, and the proof is a chase through three short
+exact sequences.
+
+<Proof>
+Let $M = \operatorname{Map}(G, A)$ and $C = M/A$ as before, and let $\partial \colon C^N \to H^1(N, A)$
+be the connecting map of $0 \to A \to M \to C \to 0$ for $N$. It is surjective, since
+$H^1(N, M) = 0$ by the lemma, and it is $G/N$-equivariant, by part 3 of the proposition on compatible
+pairs applied to the pairs defining $c_g$. Let $I \subseteq C^N$ be the image of $M^N$. We have
+short exact sequences of $G/N$-modules
+$$
+\text{(i)}\ \ 0 \to A^N \to M^N \to I \to 0, \qquad \text{(ii)}\ \ 0 \to I \xrightarrow{\;j\;} C^N \xrightarrow{\;\partial\;} H^1(N, A) \to 0 ,
+$$
+the second exact at $C^N$ by the long exact sequence for $N$. Let $\delta_{\mathrm{ii}} \colon H^1(N, A)^{G/N} \to H^1(G/N, I)$
+and $\delta_{\mathrm{i}} \colon H^1(G/N, I) \to H^2(G/N, A^N)$ be their connecting maps. Since
+$M^N$ is acyclic for $G/N$, $\delta_{\mathrm{i}}$ is an isomorphism (<Ref id="04HD" />). Define
+$\operatorname{tg} = \delta_{\mathrm{i}} \circ \delta_{\mathrm{ii}}$.
+
+**Exactness at $H^1(G, A)$ and before** is the theorem in degree one.
+
+**Exactness at $H^1(N, A)^{G/N}$.** By the long exact sequence of (ii), $\ker\delta_{\mathrm{ii}}$ is
+the image under $\partial$ of $(C^N)^{G/N} = C^G$; as $\delta_{\mathrm{i}}$ is injective, this is
+$\ker\operatorname{tg}$. On the other hand, the connecting map $\delta_G \colon C^G \to H^1(G, A)$ of
+$0 \to A \to M \to C \to 0$ is surjective because $H^1(G, M) = 0$. Restriction commutes with connecting
+maps, and in degree $0$ it is the inclusion $C^G \subseteq C^N$, so
+$\operatorname{res}(\delta_Gc) = \partial c$ for $c \in C^G$. Hence the image of restriction is
+$\partial(C^G) = \ker\operatorname{tg}$.
+
+**Exactness at $H^2(G/N, A^N)$.** The inclusions $A^N \subseteq A$, $M^N \subseteq M$ and
+$I \subseteq C^N \subseteq C$ map the sequence (i) to $0 \to A \to M \to C \to 0$, compatibly with the
+projection $G \to G/N$. By part 3 of the proposition on compatible pairs,
+$\operatorname{inf} \circ \delta_{\mathrm{i}} = \delta_G \circ \operatorname{inf}'$, where
+$\operatorname{inf}' \colon H^1(G/N, I) \to H^1(G, C)$ is induced by the pair
+($G \to G/N$, $I \subseteq C$), and $\delta_G \colon H^1(G, C) \to H^2(G, A)$ is an isomorphism since
+$M$ is acyclic for $G$. So $\ker(\operatorname{inf} \colon H^2(G/N, A^N) \to H^2(G, A)) = \delta_{\mathrm{i}}(\ker\operatorname{inf}')$.
+Now $\operatorname{inf}'$ is the composite of $j_* \colon H^1(G/N, I) \to H^1(G/N, C^N)$ and the
+inflation $H^1(G/N, C^N) \to H^1(G, C)$, which is injective by the theorem in degree one applied to
+$C$. So $\ker\operatorname{inf}' = \ker j_*$, which is the image of $\delta_{\mathrm{ii}}$ by the long
+exact sequence of (ii). Therefore $\ker\operatorname{inf} = \delta_{\mathrm{i}}(\operatorname{im}\delta_{\mathrm{ii}}) = \operatorname{im}\operatorname{tg}$.
+</Proof>
+
+Transgression can also be written with cochains; we shall not need a formula, only the exactness.
+
+## Examples
+
+**$\mathrm{GL}_2(\mathbb{F}_p)$ acting on $\mathbb{F}_\ell^2$.** Let $G = \mathrm{GL}_2(\mathbb{F}_p)$,
+of order $(p^2 - 1)(p^2 - p) = p(p - 1)^2(p + 1)$, acting on column vectors.
+
+- If $\ell$ is a prime not dividing $\#G$ and $G$ acts on $V = \mathbb{F}_\ell^2$ through any
+  homomorphism $G \to \mathrm{GL}_2(\mathbb{F}_\ell)$, then $H^n(G, V) = 0$ for $n \ge 1$, by part 3
+  of the theorem on finite groups.
+- Let $\ell = p \ge 3$ and $V = \mathbb{F}_p^2$ with the standard action. The centre $Z$ of $G$
+  contains the scalar matrices $\lambda$, $\lambda \in \mathbb{F}_p^\times$, a group of order
+  $p - 1$, prime to $p$; take $Z$ to be this group of scalars, which is normal (the subgroup
+  $\lbrace \pm 1\rbrace$ of the introduction would do equally well). Since $p \ge 3$
+  there is $\lambda \ne 1$, and $\lambda v = v$ forces $v = 0$, so $V^Z = 0$. By part 3 of the theorem
+  on finite groups, $H^i(Z, V) = 0$ for all $i \ge 1$. So the hypothesis of inflation-restriction in
+  higher degrees holds for every $q$, and
+  $0 \to H^q(G/Z, V^Z) \to H^q(G, V) \to H^q(Z, V)^{G/Z}$ is exact with both outer terms $0$ for every $q \ge 1$. Also $H^0(G, V) = V^G \subseteq V^Z = 0$. Hence
+  $H^q(\mathrm{GL}_2(\mathbb{F}_p), \mathbb{F}_p^2) = 0$ for all $q \ge 0$, which answers the question
+  of the introduction.
+- For contrast, restriction to a Sylow $p$-subgroup gives less. The Sylow $p$-subgroup
+  $U = \lbrace \begin{pmatrix} 1 & x \\ 0 & 1\end{pmatrix}\rbrace$ is cyclic of order $p$, generated by
+  $\sigma = \begin{pmatrix} 1 & 1 \\ 0 & 1\end{pmatrix}$, and the cyclic formula of
+  <Ref id="00QK" /> applies. Here $\sigma^k = \begin{pmatrix} 1 & k \\ 0 & 1\end{pmatrix}$, so the norm
+  $N_U = \sum_{k=0}^{p-1}\sigma^k = \begin{pmatrix} p & p(p-1)/2 \\ 0 & p\end{pmatrix}$, which is $0$ on
+  $\mathbb{F}_p^2$ for $p$ odd. With $e_1, e_2$ the standard basis, $V^U = \ker(\sigma - 1) = \mathbb{F}_pe_1$ and
+  $(\sigma - 1)V = \mathbb{F}_pe_1$, so $H^{\text{odd}}(U, V) = V/\mathbb{F}_pe_1 \cong \mathbb{F}_p$ and
+  $H^{\text{even}}(U, V) = \mathbb{F}_pe_1 \cong \mathbb{F}_p$ in positive degrees. Part 2 of the
+  theorem on finite groups only embeds $H^n(G, V)$, which is killed by $p$, into $\mathbb{F}_p$; it is
+  the centre that shows it is $0$.
+- For $p = 2$ the centre is trivial, and now the Sylow subgroup suffices. Here
+  $N_U = 1 + \sigma = \begin{pmatrix} 0 & 1 \\ 0 & 0\end{pmatrix}$ over $\mathbb{F}_2$, so
+  $\ker N_U = \mathbb{F}_2e_1 = (\sigma - 1)V$ and $V^U = \mathbb{F}_2e_1 = N_UV$: all $H^n(U, V)$ with
+  $n \ge 1$ vanish. As $H^n(G, V)$ is killed by $2$ (because $2$ kills $V$, and multiplication by $2$ on
+  $V$ induces multiplication by $2$ on cohomology), it equals its $2$-primary part, which embeds in
+  $H^n(U, V) = 0$. So $H^n(\mathrm{GL}_2(\mathbb{F}_2), \mathbb{F}_2^2) = 0$ for $n \ge 1$ as well.
+
+**Permutation modules.** For $H \le G$ of finite index, Shapiro's lemma for permutation modules gives
+$H^1(G, \mathbb{Z}[G/H]) \cong H^1(H, \mathbb{Z}) = \operatorname{Hom}(H, \mathbb{Z})$, which is $0$ when
+$H$ is finite and $\mathbb{Z}^r$ when $H$ is free abelian of rank $r$. In degree $0$ it says
+$\mathbb{Z}[G/H]^G \cong \mathbb{Z}$, generated by the sum of all cosets.
+
+## Exercises
+
+<Exercise id="04I1" difficulty="1" about="04HV">
+Let $H \le G$ have finite index and $A$ be a $G$-module. Check from the formula in degree $0$ that
+$\operatorname{cor}\circ\operatorname{res} = [G : H]$ on $A^G$. Now let $H$ be normal, and show that
+$\operatorname{res} \circ \operatorname{cor}$ on $A^H$ is $a \mapsto \sum_{t \in T} ta$. For
+$G = \lbrace 1, \sigma\rbrace$ acting on $\mathbb{Z}$ by $\sigma a = -a$ and $H = 1$, compare
+$\operatorname{res}\circ\operatorname{cor}$ with $[G : H]$.
+
+<Solution>
+
+For $a \in A^G$, $\operatorname{res}(a) = a \in A^H$ and $\operatorname{cor}(a) = \sum_t ta = \sum_t a = [G : H]a$.
+For $H$ normal and $a \in A^H$, $\operatorname{cor}(a) = \sum_t ta$ lies in $A^G$, and restriction in
+degree $0$ is the inclusion $A^G \subseteq A^H$, so $\operatorname{res}\operatorname{cor}(a) = \sum_t ta$.
+In the example $T = \lbrace 1, \sigma\rbrace$ and $\operatorname{res}\operatorname{cor}(a) = a + \sigma a = 0$ for
+all $a \in \mathbb{Z} = A^H$, whereas $[G : H] = 2$. So $\operatorname{res} \circ \operatorname{cor}$
+is not multiplication by the index in general; only $\operatorname{cor} \circ \operatorname{res}$ is.
+
+</Solution>
+</Exercise>
+
+<Exercise id="04I2" difficulty="2" about="04HW">
+Let $G$ be a finite group. Show that $H^n(G, \mathbb{Q}) = 0$ for $n \ge 1$ and deduce that
+$H^2(G, \mathbb{Z}) \cong \operatorname{Hom}(G, \mathbb{Q}/\mathbb{Z})$ (trivial actions). What does
+this give for $G$ cyclic of order $m$?
+
+<Solution>
+
+Multiplication by $\#G$ is bijective on $\mathbb{Q}$, so $H^n(G, \mathbb{Q}) = 0$ for $n \ge 1$ by
+part 3 of the theorem on finite groups. The long exact sequence of
+$0 \to \mathbb{Z} \to \mathbb{Q} \to \mathbb{Q}/\mathbb{Z} \to 0$ contains
+$$
+0 = H^1(G, \mathbb{Q}) \to H^1(G, \mathbb{Q}/\mathbb{Z}) \xrightarrow{\;\delta\;} H^2(G, \mathbb{Z}) \to H^2(G, \mathbb{Q}) = 0 ,
+$$
+so $\delta$ is an isomorphism, and $H^1(G, \mathbb{Q}/\mathbb{Z}) = \operatorname{Hom}(G, \mathbb{Q}/\mathbb{Z})$
+for the trivial action (<Ref id="04H6" />). For $G = \mathbb{Z}/m$, a homomorphism to
+$\mathbb{Q}/\mathbb{Z}$ is determined by the image of $1$, which can be any element of order dividing
+$m$, that is, any of $0, \tfrac1m, \dots, \tfrac{m-1}{m}$. So $H^2(\mathbb{Z}/m, \mathbb{Z}) \cong \mathbb{Z}/m$,
+as found with the periodic resolution in <Ref id="00QK" />.
+
+</Solution>
+</Exercise>
+
+<Exercise id="04I3" difficulty="2" about="04I0">
+Let $G = \mathbb{Z}/4$, $N = \lbrace 0, 2\rbrace$ and $A = \mathbb{Z}/2$ with trivial action. Compute
+the first three terms of the five-term sequence and deduce that
+$\operatorname{inf} \colon H^2(G/N, A) \to H^2(G, A)$ is zero. Check this directly: the class of the
+extension $0 \to \mathbb{Z}/2 \to \mathbb{Z}/4 \to \mathbb{Z}/2 \to 0$ inflates to the cocycle
+$f'(a, b) = 1$ if $a$ and $b$ are both odd and $0$ otherwise; find $c$ with $f' = dc$.
+
+<Solution>
+
+With trivial action, $H^1 = \operatorname{Hom}$ (<Ref id="04H6" />). So
+$H^1(G/N, A) = \operatorname{Hom}(\mathbb{Z}/2, \mathbb{Z}/2)$, $H^1(G, A) = \operatorname{Hom}(\mathbb{Z}/4, \mathbb{Z}/2)$
+and $H^1(N, A) = \operatorname{Hom}(N, \mathbb{Z}/2)$ all have order $2$. The action of $G/N$ on
+$H^1(N, A)$ is $(c_gc)(x) = c(-g + x + g) = c(x)$, trivial, since $G$ is abelian and $A$ trivial. Every
+homomorphism $\mathbb{Z}/4 \to \mathbb{Z}/2$ kills $2 = 1 + 1$, so restriction to $N$ is zero. By
+exactness, $\operatorname{inf}$ on $H^1$ is an isomorphism (injective between groups of order $2$),
+$\ker\operatorname{tg} = \operatorname{im}\operatorname{res} = 0$, so $\operatorname{tg}$ is injective
+from a group of order $2$ into $H^2(G/N, A)$, which has order $2$ by the cyclic formula. So
+$\operatorname{tg}$ is surjective, and $\ker\operatorname{inf} = \operatorname{im}\operatorname{tg}$ is
+all of $H^2(G/N, A)$.
+
+Directly: with trivial action $(dc)(a, b) = c(b) - c(a + b) + c(a)$. Take $c(0) = c(1) = 0$ and
+$c(2) = c(3) = 1$ in $\mathbb{Z}/2$. Then $(dc)(1, 1) = 0 - 1 + 0 = 1$, $(dc)(1, 3) = 1 - 0 + 0 = 1$,
+$(dc)(3, 3) = 1 - 1 + 1 = 1$, while $(dc)(1, 2) = 1 - 1 + 0 = 0$, $(dc)(2, 2) = 1 - 0 + 1 = 0$,
+$(dc)(2, 3) = 1 - 0 + 1 = 0$, and $(dc)(0, b) = (dc)(a, 0) = 0$; the remaining values follow by
+symmetry of the formula in $a$ and $b$. So $dc = f'$. In words: the extension $\mathbb{Z}/4$ of
+$\mathbb{Z}/2$ becomes split when pulled back along $\mathbb{Z}/4 \to \mathbb{Z}/2$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="04I4" difficulty="2" about="04HZ">
+Let $p$ be an odd prime. Show that $H^n(\mathrm{SL}_2(\mathbb{F}_p), \mathbb{F}_p^2) = 0$ for all
+$n \ge 0$. Where does the argument fail for $p = 2$?
+
+<Solution>
+
+The subgroup $Z = \lbrace \pm 1\rbrace$ is central, hence normal, in $\mathrm{SL}_2(\mathbb{F}_p)$, and
+$-1 \ne 1$ since $p$ is odd. On $V = \mathbb{F}_p^2$ the element $-1$ acts by $v \mapsto -v$, so
+$V^Z = 0$. As $\#Z = 2$ is invertible in $\mathbb{F}_p$, $H^i(Z, V) = 0$ for $i \ge 1$ by part 3 of
+the theorem on finite groups. Inflation-restriction in higher degrees applies for every $q \ge 1$ and
+gives $0 \to H^q(G/Z, 0) \to H^q(G, V) \to H^q(Z, V)^{G/Z} = 0$, so $H^q(G, V) = 0$; and
+$H^0(G, V) = V^G \subseteq V^Z = 0$. For $p = 2$, $-1 = 1$, so $Z$ is trivial and the argument gives
+nothing. (In fact $\mathrm{SL}_2(\mathbb{F}_2) = \mathrm{GL}_2(\mathbb{F}_2)$, and the example above
+shows that the cohomology still vanishes, by a different argument.)
+
+</Solution>
+</Exercise>
+
+<Exercise id="04I5" difficulty="3" about="04HW">
+Let $E$ be a finite group and $A \trianglelefteq E$ an abelian normal subgroup with
+$\gcd(\#A, [E : A]) = 1$. Show that $E$ has a subgroup $K$ with $K \cap A = 1$ and $AK = E$, and that
+any two such subgroups are conjugate by an element of $A$.
+
+<Hint>
+
+$A$ is a module over $Q = E/A$ by conjugation, and $E$ is an extension of $Q$ by $A$. Show that
+$H^1(Q, A)$ and $H^2(Q, A)$ are killed both by $\#A$ and by $\#Q$.
+
+</Hint>
+
+<Solution>
+
+Let $Q = E/A$ and $\pi \colon E \to Q$. As in <Ref id="00QK" />, conjugation makes $A$ a $Q$-module and
+$E$ an extension of $Q$ by $A$. For $n \ge 1$, $H^n(Q, A)$ is killed by $\#Q$ (part 1 of the theorem on
+finite groups). It is also killed by $\#A$: multiplication by $\#A$ is the zero map on $A$ (Lagrange),
+and it induces multiplication by $\#A$ on $H^n(Q, A)$, which is therefore $0$. As $\#A$ and $\#Q$ are
+coprime, $H^1(Q, A) = H^2(Q, A) = 0$.
+
+*Existence.* Since $H^2(Q, A) = 0$, the extension splits (<Ref id="04HB" />): there is a homomorphism
+$s \colon Q \to E$ with $\pi s = \mathrm{id}$. Let $K = s(Q)$. If $x \in K \cap A$, then
+$x = s(q)$ with $q = \pi(x) = 1$, so $x = 1$. For $y \in E$, $y\,s(\pi(y))^{-1} \in \ker\pi = A$, so
+$E = AK$.
+
+*Conjugacy.* A subgroup $K'$ with $K' \cap A = 1$ and $AK' = E$ maps isomorphically onto $Q$ under
+$\pi$ (injective since $K' \cap A = 1$, surjective since $AK' = E$), so $s' = (\pi|_{K'})^{-1}$ is a
+homomorphic section with image $K'$. Write $s'(q) = c(q)s(q)$ with $c(q) \in A$. By the computation in
+part 2 of <Ref id="04HA" />, the cocycle of $s'$ is that of $s$ plus $dc$ (written additively); both
+cocycles are $0$ since $s$ and $s'$ are homomorphisms, so $c$ is a crossed homomorphism. As
+$H^1(Q, A) = 0$, $c(q) = q\cdot b - b$ for some $b \in A$, which in $E$ reads
+$c(q) = s(q)bs(q)^{-1}b^{-1}$. Since $A$ is abelian,
+$s'(q) = c(q)s(q) = b^{-1}\,s(q)b s(q)^{-1}\,s(q) = b^{-1}s(q)b$. So $K' = b^{-1}Kb$.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+For a finite group, homology and cohomology are spliced into Tate cohomology in <Ref id="0DI3" />;
+restriction and corestriction pass to it, and $\operatorname{cor}\circ\operatorname{res} = [G : H]$
+continues to drive the arguments there, together with the vanishing of Tate cohomology for induced
+modules. In <Ref id="00QN" /> every map of this chapter is extended to profinite groups, where
+inflation-restriction becomes the main tool for passing between the Galois group of a field and that
+of an extension. Shapiro's lemma for permutation modules is the form used at Taylor-Wiles level
+structures (<Ref id="00SX" />), where the cohomology of a congruence subgroup of finite index is
+rewritten as cohomology of a larger group with coefficients in a group ring. The vanishing of
+$H^n(\mathrm{GL}_2(\mathbb{F}_p), \mathbb{F}_p^2)$ through the centre is a first example of the
+arguments that control the cohomology of the image of a residual Galois representation.

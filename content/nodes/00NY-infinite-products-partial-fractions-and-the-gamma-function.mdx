@@ -1,0 +1,1263 @@
+---
+id: "00NY"
+title: "Infinite products, partial fractions and the Gamma function"
+summary: "Infinite products of holomorphic functions, the sine product and cotangent partial fractions, the Lipschitz formula, and the Gamma function with its continuation and reflection formula."
+kind: theorem
+area: complex-analysis
+level: undergrad
+unit: complex-analysis
+requires: ["00NX"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "ahlfors Ch. 5 §§2-4"
+  - "stein-shakarchi Ch. 5-6"
+lean:
+  - "Complex.tendsto_euler_sin_prod"
+  - "Complex.Gamma"
+  - "Complex.Gamma_mul_Gamma_one_sub"
+  - "Complex.Gamma_add_one"
+tags: []
+---
+
+A polynomial is determined by its roots, up to a constant factor. If $p$ has degree $2$ and vanishes
+at $1$ and at $-1$, then $p(z) = c(1 - z^2)$ for some constant $c$. The function $\sin\pi z$ is not a
+polynomial, but it too has roots: it vanishes at $0, \pm1, \pm2, \dots$ and, as we shall see, nowhere
+else. In the 1730s Euler guessed that it can be factored in the same way. The roots $n$ and $-n$
+together contribute the factor $1 - z^2/n^2$, the root $0$ contributes a factor $z$, and a constant
+factor $\pi$ makes the two sides agree to first order near $0$:
+$$
+\sin \pi z = \pi z \Bigl(1 - \frac{z^2}{1}\Bigr)\Bigl(1 - \frac{z^2}{4}\Bigr)\Bigl(1 - \frac{z^2}{9}\Bigr)\cdots . \tag{E}
+$$
+
+We can test the guess at $z = \tfrac12$, where the left side is $\sin\tfrac\pi2 = 1$. On the right we
+take $\pi z = \tfrac\pi2$ together with the first ten brackets and get $1.024\ldots$. With the first hundred brackets
+we get $1.0024\ldots$, so the guess looks reasonable. Euler then drew a remarkable conclusion from it. On the left, the coefficient of $z^3$ is
+$-\pi^3/6$. On the right, we multiply out: to get $z^3$ we take $z^2$ from exactly one of the brackets
+and $1$ from all the others, and the coefficient is $-\pi(1 + \tfrac14 + \tfrac19 + \cdots)$. So
+$$
+1 + \frac14 + \frac19 + \frac1{16} + \cdots = \frac{\pi^2}{6} .
+$$
+
+Two things stand between this argument and a proof. First, we have to say what an infinite product
+means, when it converges, and what may be done with it. Second, the roots alone cannot decide the
+matter. The function $e^z\sin\pi z$ has exactly the same zeros as $\sin\pi z$, since $e^z$ is never $0$,
+and it is a different function. For polynomials this difficulty does not arise, but for entire functions
+something beyond the zeros has to be compared.
+
+The extra information will come from the *logarithmic derivative* $f'/f$. For a finite product
+$p(z) = (z - c_1)\cdots(z - c_m)$ the product rule gives
+$$
+\frac{p'(z)}{p(z)} = \frac{1}{z - c_1} + \dots + \frac{1}{z - c_m} ,
+$$
+so the logarithmic derivative turns a product over the roots into a sum over the roots. For $\sin\pi z$
+the logarithmic derivative is $\pi\cos\pi z/\sin\pi z = \pi\cot\pi z$. If (E) is right, then
+differentiating logarithmically should give
+$$
+\pi \cot \pi z = \frac1z + \sum_{n \ge 1} \Bigl( \frac{1}{z - n} + \frac{1}{z + n} \Bigr) .
+$$
+This is a statement about a series of simple fractions, and complex analysis is well equipped to prove
+it: both sides have the same poles, and Liouville's theorem will show that they do not differ by
+anything else. Euler's product then follows.
+
+The chapter has three parts. In the first we make sense of infinite products and prove (E). In the
+second we collect what the expansion of the cotangent gives: the sums $1 + 2^{-k} + 3^{-k} + \cdots$ for
+even $k$, and a formula of Lipschitz that is used later in the book to compute with modular forms. The
+third part is about the *Gamma function*, which extends the factorials
+$1, 1, 2, 6, 24, \dots$ to a function of a complex variable. At first sight it has nothing to do with
+the sine. The two turn out to be linked by Euler's product.
+
+## Infinite products
+
+Throughout, $U$ denotes an open subset of $\mathbb{C}$. Orders of zeros are as in <Ref id="00NT" />, and
+meromorphic functions as in <Ref id="00NW" />. An infinite series is defined through its partial sums,
+and we define an infinite product in the same way through its *partial products*. It is convenient to
+write the factors as $1 + a_n$. In a product that settles down to a nonzero limit the factors
+must tend to $1$, so the numbers $a_n$ measure how far they still are from it.
+
+<Definition id="01T3" name="Infinite products">
+Let $(a_n)_{n \ge 1}$ be a sequence of complex numbers, and let $P_N = \prod_{n=1}^N (1 + a_n)$ be its
+*partial products*. The infinite product $\prod_{n \ge 1}(1 + a_n)$ *converges* if the $P_N$ converge
+to a limit $P \in \mathbb{C}$ as $N \to \infty$, and then we write $\prod_{n \ge 1}(1 + a_n) = P$.
+
+For functions $f_n \colon U \to \mathbb{C}$ the product $\prod_{n \ge 1}(1 + f_n)$ *converges
+uniformly on compact subsets of $U$* if the partial products
+$P_N(z) = \prod_{n=1}^N (1 + f_n(z))$ do.
+</Definition>
+
+For example, in the product $\prod_{n \ge 1}\bigl(1 - \frac1{(n+1)^2}\bigr)$ each factor is
+$\frac{n(n+2)}{(n+1)^2}$, and neighbouring factors cancel:
+$$
+P_N = \frac{1 \cdot 3}{2 \cdot 2}\cdot\frac{2 \cdot 4}{3 \cdot 3}\cdots\frac{N(N+2)}{(N+1)(N+1)} = \frac{N + 2}{2(N + 1)} \to \frac12 .
+$$
+
+One feature of the definition needs care. A finite product is $0$ only when one of its factors
+is $0$. For an infinite product this can fail. The product
+$\prod_{n \ge 1}\bigl(1 - \frac{1}{n+1}\bigr)$ has the factors $\frac12, \frac23, \frac34, \dots$, none of
+which is $0$, but its partial products are $1/(N+1)$, and they tend to $0$. For our purpose this would
+be a disaster, since we want to read off the zeros of a function from the zeros of the factors. The
+theorem below shows that it cannot happen when $\sum \lvert a_n\rvert$ converges. In the bad example
+$\lvert a_n\rvert = \frac1{n+1}$, and the sum of these numbers is infinite.
+
+The estimates for infinite products rest on one inequality for finite products.
+
+<Theorem id="01TC" name="A product inequality" label="Lemma">
+For complex numbers $a_1, \dots, a_m$,
+$$
+\Bigl\lvert \prod_{j=1}^m (1 + a_j) - 1 \Bigr\rvert \le \prod_{j=1}^m (1 + \lvert a_j\rvert) - 1
+\le \exp\Bigl( \sum_{j=1}^m \lvert a_j\rvert \Bigr) - 1 .
+$$
+In particular $\lvert \prod_{j}(1 + a_j)\rvert \le \exp(\sum_j \lvert a_j\rvert)$.
+</Theorem>
+
+The lemma says that if the numbers $\lvert a_j\rvert$ have a small sum, then the product is close to
+$1$, however many factors there are.
+
+<Proof>
+We prove the first inequality by induction on $m$. For $m = 1$ both sides equal $\lvert a_1\rvert$.
+For the step, put $p = \prod_{j \lt m}(1 + a_j)$ and $p^* = \prod_{j \lt m}(1 + \lvert a_j\rvert)$, and
+assume $\lvert p - 1\rvert \le p^* - 1$. Since
+$$
+p\,(1 + a_m) - 1 = (p - 1)(1 + a_m) + a_m ,
+$$
+the triangle inequality gives
+$$
+\lvert p(1 + a_m) - 1\rvert \le (p^* - 1)(1 + \lvert a_m\rvert) + \lvert a_m\rvert = p^*(1 + \lvert a_m\rvert) - 1 ,
+$$
+which is the claim for $m$.
+
+For the second inequality, $1 + x \le e^x$ for real $x \ge 0$, because the series
+$e^x = 1 + x + x^2/2! + \cdots$ has nonnegative terms. We multiply these inequalities for
+$x = \lvert a_1\rvert, \dots, \lvert a_m\rvert$ and use $e^x e^y = e^{x+y}$. This gives
+$\prod_j(1 + \lvert a_j\rvert) \le \exp(\sum_j \lvert a_j\rvert)$. The last assertion follows, because
+$\lvert \prod_j(1 + a_j)\rvert \le 1 + \lvert \prod_j (1 + a_j) - 1\rvert$.
+</Proof>
+
+<Theorem id="01T4" name="Products of complex numbers">
+Let $(a_n)_{n \ge 1}$ be complex numbers with $\sum_n \lvert a_n\rvert \lt \infty$. Then
+$\prod_{n \ge 1}(1 + a_n)$ converges, and its value is $0$ if and only if $1 + a_n = 0$ for some $n$.
+</Theorem>
+
+The idea is to split the product after finitely many factors. The factors that remain have a small sum
+$\sum\lvert a_n\rvert$, so by the lemma their product is close to $1$. In particular it is not $0$, and
+only the finitely many factors at the beginning can produce a zero.
+
+<Proof>
+**Convergence.** Put $A = \sum_n \lvert a_n\rvert$ and $T_N = \sum_{n \gt N} \lvert a_n\rvert$, so that
+$T_N \to 0$. For $M \gt N$,
+$$
+P_M - P_N = P_N \Bigl( \prod_{N \lt n \le M}(1 + a_n) - 1 \Bigr) .
+$$
+The lemma gives $\lvert P_N\rvert \le e^A$ for the first factor and $e^{T_N} - 1$ as a bound for the
+second. So
+$$
+\lvert P_M - P_N\rvert \le e^A (e^{T_N} - 1) \qquad (M \gt N) . \tag{1}
+$$
+Since $\exp$ is continuous with $e^0 = 1$, the right side tends to $0$ as $N \to \infty$. So $(P_N)$ is
+a Cauchy sequence, and it converges because $\mathbb{C}$ is complete (<Ref id="01MB" number />).
+
+**Zeros.** If some factor $1 + a_n$ is $0$, then $P_M = 0$ for all $M \ge n$, so the limit is $0$.
+
+Conversely, suppose that no factor is $0$. Choose $N_0$ with $T_{N_0} \le \tfrac12$, and for
+$M \gt N_0$ let $Q_M = \prod_{N_0 \lt n \le M}(1 + a_n)$ be the product of the factors after the
+first $N_0$. By the lemma $\lvert Q_M - 1\rvert \le e^{1/2} - 1$, and hence
+$$
+\lvert Q_M\rvert \ge 1 - (e^{1/2} - 1) = 2 - e^{1/2} .
+$$
+This is a positive number that does not depend on $M$. Indeed
+$e = \sum_n 1/n! \lt 1 + 1 + \tfrac12 + \tfrac14 + \cdots = 3 \lt 4$, so $e^{1/2} \lt 2$. By the first
+part of the proof, applied to the sequence $a_{N_0+1}, a_{N_0+2}, \dots$, the products $Q_M$ converge to
+some $Q$, and $\lvert Q\rvert \ge 2 - e^{1/2} \gt 0$. Therefore
+$$
+\prod_{n \ge 1}(1 + a_n) = \lim_{M \to \infty} P_{N_0} Q_M = P_{N_0} Q ,
+$$
+a product of two nonzero numbers.
+</Proof>
+
+For Euler's product at a fixed $z$ we have $a_n = -z^2/n^2$, and
+$\sum\lvert a_n\rvert = \lvert z\rvert^2\sum 1/n^2$ is finite. So the product converges for every
+complex $z$, and it is $0$ only when one of its factors is, that is, when $z$ is a nonzero integer.
+
+This also shows that the pairing of $n$ with $-n$ was not only a convenience. If we give the positive
+root $n$ the factor $1 - z/n$, then $\sum\lvert z\rvert/n$ is infinite for $z \ne 0$, and the theorem
+says nothing about $\prod_{n \ge 1}(1 - z/n)$. In fact at $z = -1$ its partial products are
+$\prod_{n \le N}\frac{n+1}{n} = N + 1$, which do not converge at all.
+
+### Products of functions
+
+To compare a product with $\sin\pi z$ we need more than its values at single points. We need to know
+that it is a holomorphic function, what the orders of its zeros are, and that its logarithmic
+derivative can be computed factor by factor. All of this holds if the convergence of
+$\sum\lvert f_n\rvert$ is uniform on compact sets.
+
+<Theorem id="01T5" name="Products of holomorphic functions">
+Let $f_n \colon U \to \mathbb{C}$ $(n \ge 1)$ be holomorphic, and suppose that for every compact
+$K \subseteq U$ the series $\sum_n \lvert f_n(z)\rvert$ converges uniformly on $K$.
+
+1. The product $\prod_{n \ge 1}(1 + f_n)$ converges uniformly on compact subsets of $U$ to a
+   holomorphic function $f$ on $U$.
+2. For $c \in U$, $f(c) = 0$ if and only if $1 + f_n(c) = 0$ for some $n$. If moreover $U$ is
+   connected and no $1 + f_n$ is identically zero, then $f$ is not identically zero, only finitely
+   many $1 + f_n$ vanish at $c$, and
+   $$
+   \operatorname{ord}_c f = \sum_{n \ge 1} \operatorname{ord}_c (1 + f_n) .
+   $$
+3. Let $Z$ be the set of zeros of $f$. On the open set $U \setminus Z$,
+   $$
+   \frac{f'}{f} = \sum_{n \ge 1} \frac{f_n'}{1 + f_n} ,
+   $$
+   the series converging uniformly on compact subsets of $U \setminus Z$.
+</Theorem>
+
+The hypothesis is usually checked with the Weierstrass M-test (<Ref id="01OH" number />): it is enough to
+find, for every compact $K \subseteq U$, numbers $M_n$ with $\lvert f_n\rvert \le M_n$ on $K$ and
+$\sum M_n \lt \infty$. This is how we check it in every example below.
+
+The extra hypotheses in part 2 are needed for the order to make sense. If $U$ were the union of two
+disjoint discs and a factor $1 + f_n$ vanished identically on one of them, then so would $f$, and
+$f$ would have no finite order at points of that disc.
+
+<Proof>
+Let $K \subseteq U$ be compact and nonempty. The function $S(z) = \sum_n \lvert f_n(z)\rvert$ is a
+uniform limit on $K$ of continuous functions. So it is continuous on $K$ (<Ref id="01OE" number />), and
+since $K$ is compact it is bounded there by some number $A_K$ (<Ref id="01P1" number />). Put
+$$
+\tau_N = \sup_{z \in K} \sum_{n \gt N} \lvert f_n(z)\rvert .
+$$
+Uniform convergence of $\sum \lvert f_n\rvert$ on $K$ says exactly that $\tau_N \to 0$.
+
+**Part 1.** We apply the estimate (1) from the previous proof at each point $z \in K$. It gives
+$$
+\lvert P_M(z) - P_N(z)\rvert \le e^{A_K}(e^{\tau_N} - 1) \qquad (M \gt N,\ z \in K).
+$$
+The right side does not depend on $z$ and tends to $0$. So by the uniform Cauchy criterion
+(<Ref id="01OF" number />) the $P_N$ converge uniformly on $K$. Each $P_N$ is a finite product of
+holomorphic functions, hence holomorphic (<Ref id="01R0" number />(2)). By the Weierstrass convergence
+theorem (<Ref id="01S4" number />) the limit $f$ is holomorphic on $U$, and moreover $P_N' \to f'$
+uniformly on compact subsets. We shall use the last fact in part 3.
+
+**Part 2.** The first sentence is <Ref id="01T4" number /> applied at the point $c$, with $a_n = f_n(c)$.
+
+For the second sentence we split off finitely many factors, as before, but now on a whole disc. Let
+$\overline{D}$ be a closed disc about $c$ contained in $U$, and $D$ the open disc. Choose $N_0$ with
+$\sup_{\overline D}\sum_{n \gt N_0}\lvert f_n\rvert \le \tfrac12$. For $n \gt N_0$ we then have
+$\lvert f_n\rvert \le \tfrac12$ on $\overline D$, so $1 + f_n$ has no zero there. By part 1, applied to the
+functions $f_n$ with $n \gt N_0$, the products $Q_M = \prod_{N_0 \lt n \le M}(1 + f_n)$ converge to a
+holomorphic function $g$ on $U$. As in the proof of <Ref id="01T4" number />,
+$\lvert g\rvert \ge 2 - e^{1/2} \gt 0$ on $\overline D$. So on $D$
+$$
+f = P_{N_0}\, g = \Bigl( \prod_{n \le N_0} (1 + f_n) \Bigr)\, g ,
+$$
+where $g$ has no zeros.
+
+Since $U$ is connected and $1 + f_n$ is not identically zero, its order at $c$ is finite
+(<Ref id="01RY" number />(1)). The order of a product is the sum of the orders (<Ref id="01SQ" number />(1)), and
+$\operatorname{ord}_c g = 0$ because $g(c) \ne 0$. This gives
+$\operatorname{ord}_c f = \sum_{n \le N_0}\operatorname{ord}_c(1 + f_n)$, and the terms with
+$n \gt N_0$, which the theorem includes in the sum, are all $0$. In particular
+$\operatorname{ord}_c f$ is finite, so $f$ is not identically zero.
+
+**Part 3.** The set $Z = f^{-1}(0)$ is closed in $U$, as $f$ is continuous, so $U \setminus Z$ is open. By
+part 2 no $1 + f_n$ vanishes on $U \setminus Z$, and the product rule gives
+$$
+\frac{P_N'}{P_N} = \sum_{n \le N} \frac{f_n'}{1 + f_n}
+$$
+there. So we have to show that $P_N'/P_N \to f'/f$ uniformly on every compact
+$K \subseteq U \setminus Z$; we may assume that $K$ is not empty. The continuous function $\lvert f\rvert$
+has a positive minimum $\mu$ on $K$ (<Ref id="01P1" number />). As $P_N \to f$ uniformly on $K$, we have
+$\lvert P_N\rvert \ge \mu/2$ on $K$ for all large $N$. For these $N$
+$$
+\begin{aligned}
+\Bigl\lvert \frac{P_N'}{P_N} - \frac{f'}{f} \Bigr\rvert
+&= \frac{\lvert P_N' f - f' P_N\rvert}{\lvert P_N\rvert\,\lvert f\rvert} \\
+&\le \frac{2}{\mu^2}\bigl( \lvert P_N' - f'\rvert\,\lvert f\rvert + \lvert f'\rvert\,\lvert f - P_N\rvert \bigr) ,
+\end{aligned}
+$$
+where we used $P_N'f - f'P_N = (P_N' - f')f + f'(f - P_N)$. The functions $f$ and $f'$ are bounded on
+$K$, and $P_N' \to f'$ and $P_N \to f$ uniformly on $K$. So the right side tends to $0$ uniformly on $K$.
+</Proof>
+
+Let us apply the theorem to Euler's product. Take $U = \mathbb{C}$ and $f_n(z) = -z^2/n^2$. A compact
+set lies in some disc $\lvert z\rvert \le R$, and there $\lvert f_n\rvert \le R^2/n^2$, with
+$\sum R^2/n^2 \lt \infty$. So
+$$
+F(z) = \prod_{n \ge 1}\Bigl(1 - \frac{z^2}{n^2}\Bigr)
+$$
+is an entire function. The factor $1 - z^2/n^2 = (1 - z/n)(1 + z/n)$ has simple zeros at $n$ and $-n$, and no
+others. By part 2, $F$ has a simple zero at every nonzero integer and no other zero. Finally part 3
+gives, away from the integers,
+$$
+\frac{F'(z)}{F(z)} = \sum_{n \ge 1}\frac{-2z/n^2}{1 - z^2/n^2} = \sum_{n \ge 1}\frac{2z}{z^2 - n^2}
+= \sum_{n \ge 1}\Bigl(\frac1{z - n} + \frac1{z + n}\Bigr) . \tag{2}
+$$
+So $\pi z\,F(z)$ is an entire function with the same zeros as $\sin\pi z$. That the two are equal still has to
+be proved, and for this we turn to the cotangent.
+
+<Exercise id="1UUW" kind="check">
+Show that $\prod_{n \ge 1}(1 + z/n^2)$ is an entire function of $z$. What are its zeros, and what are
+their orders?
+
+<Solution>
+
+For $\lvert z\rvert \le R$ we have $\lvert z/n^2\rvert \le R/n^2$, and $\sum R/n^2$ converges. So the
+product is entire by <Ref id="01T5" number />(1). The factor $1 + z/n^2$ has one zero, at $z = -n^2$, and it is
+simple. So the zeros of the product are $-1, -4, -9, \dots$, all simple.
+
+</Solution>
+</Exercise>
+
+## The sine product and the cotangent
+
+We collect what we need about the complex sine and cosine (<Ref id="01R8" number />). We use them mostly in the
+exponential form (<Ref id="01R9" number />(3))
+$$
+\cos w = \frac{e^{iw} + e^{-iw}}2, \qquad \sin w = \frac{e^{iw} - e^{-iw}}{2i} ,
+$$
+and we write $\cot w = \cos w/\sin w$.
+
+<Theorem id="01TD" name="The complex sine" label="Lemma">
+1. $\sin(w + \pi) = -\sin w$, $\cos(w + \pi) = -\cos w$, $\sin(-w) = -\sin w$,
+   $\cos(-w) = \cos w$, $\sin' = \cos$, $\cos' = -\sin$ and $\cos^2 w + \sin^2 w = 1$ for all
+   $w \in \mathbb{C}$.
+2. $\sin \pi z = 0$ exactly when $z \in \mathbb{Z}$, and these zeros are simple.
+3. For $z = x + iy$ with $x, y$ real, $\lvert \sin\pi z\rvert \ge \tfrac12 (e^{\pi\lvert y\rvert} - e^{-\pi\lvert y\rvert})$.
+4. $\pi\cot\pi z$ is holomorphic on $\mathbb{C} \setminus \mathbb{Z}$, odd, and its derivative is
+   $-\pi^2/\sin^2 \pi z$.
+5. $\sin \pi z = \pi z\, h(z)$ with $h$ entire, even and $h(0) = 1$, and the function
+   $\pi^2/\sin^2\pi z - 1/z^2$ on $0 \lt \lvert z\rvert \lt 1$ extends to a holomorphic function on
+   $\lvert z\rvert \lt 1$.
+</Theorem>
+
+Part 2 says that passing from real to complex $z$ produces no new zeros of the sine. Part 3 says that the
+complex sine is large far away from the real axis. This is quite unlike the real sine, which is
+bounded, and it is what will allow us to use Liouville's theorem.
+
+<Proof>
+(1) For real numbers, $\cos\pi = -\sin(\pi/2) = -1$ and $\sin\pi = \cos(\pi/2) = 0$
+(<Ref id="01OT" number />(4), (5)). So $e^{i\pi} = \cos\pi + i\sin\pi = -1$. Hence
+$e^{i(w + \pi)} = -e^{iw}$ and $e^{-i(w + \pi)} = -e^{-iw}$, which gives the first two identities. The next
+two follow by exchanging $e^{iw}$ and $e^{-iw}$ in the exponential form. The derivatives are
+<Ref id="01R9" number />(1). Finally
+$$
+\cos^2 w + \sin^2 w = \tfrac14\bigl( (e^{iw} + e^{-iw})^2 - (e^{iw} - e^{-iw})^2 \bigr) = \tfrac14 \cdot 4\, e^{iw}e^{-iw} = 1 .
+$$
+
+(2) We have $\sin w = 0$ exactly when $e^{iw} = e^{-iw}$, that is, when $e^{2iw} = 1$. The kernel of $\exp$ is
+$2\pi i\mathbb{Z}$ (<Ref id="01R9" number />(5)), so this happens exactly when $w \in \pi\mathbb{Z}$. For
+$w = \pi z$ this says $z \in \mathbb{Z}$. The derivative of $\sin\pi z$ at $z = n$ is
+$\pi\cos\pi n = \pi(-1)^n \ne 0$, by (1) and $\cos 0 = 1$, so each zero is simple.
+
+(3) We have $\lvert e^{i\pi z}\rvert = e^{-\pi y}$ and $\lvert e^{-i\pi z}\rvert = e^{\pi y}$
+(<Ref id="01R9" number />(4)). By the reverse triangle inequality
+$$
+2\lvert \sin\pi z\rvert = \lvert e^{-i\pi z} - e^{i\pi z}\rvert \ge \lvert e^{\pi y} - e^{-\pi y}\rvert
+= e^{\pi\lvert y\rvert} - e^{-\pi\lvert y\rvert} .
+$$
+
+(4) The quotient $\pi\cos\pi z/\sin\pi z$ is holomorphic where the denominator does not vanish, that
+is, off $\mathbb{Z}$ by (2). It is odd, since $\cos$ is even and $\sin$ is odd. By the quotient rule and
+(1), its derivative is
+$$
+\pi^2\,\frac{-\sin^2\pi z - \cos^2\pi z}{\sin^2\pi z} = -\frac{\pi^2}{\sin^2\pi z} .
+$$
+
+(5) The sine is defined by the series $\sin w = \sum_{k \ge 0}(-1)^k w^{2k+1}/(2k+1)!$. Hence
+$\sin\pi z = \pi z\,h(z)$ with
+$$
+h(z) = \sum_{k \ge 0} (-1)^k \frac{(\pi z)^{2k}}{(2k+1)!} ,
+$$
+a power series that converges for every $z$. So $h$ is entire (<Ref id="01R7" number />(2)), even, and $h(0) = 1$.
+
+By (2), $h$ has no zero in the disc $\lvert z\rvert \lt 1$: at $z \ne 0$ a zero of $h$ would be a zero of
+$\sin\pi z$. So $1/h^2$ is holomorphic on this disc, and it is the sum there of its power series
+$\sum a_nz^n$ (<Ref id="01RS" number />(2)). Replacing $z$ by $-z$ does not change $1/h(z)^2$, but it changes the
+coefficients $a_n$ into $(-1)^na_n$. The coefficients of a power series are unique
+(<Ref id="01R7" number />(5)), so $a_n = 0$ for odd $n$. Also $a_0 = 1/h(0)^2 = 1$. Therefore
+$1/h(z)^2 = 1 + z^2\kappa(z)$ with $\kappa$ holomorphic on $\lvert z\rvert \lt 1$, and
+$$
+\frac{\pi^2}{\sin^2\pi z} = \frac{1}{z^2 h(z)^2} = \frac1{z^2} + \kappa(z) \qquad (0 \lt \lvert z\rvert \lt 1) .
+$$
+</Proof>
+
+We can now state the expansions announced in the opening. We do not begin with the cotangent but with
+its derivative. By part 4 of the lemma this is $-\pi^2/\sin^2\pi z$, and differentiating the simple
+fractions $1/(z - n)$ gives $-1/(z - n)^2$. The series of squares is easier to handle for two reasons:
+it converges absolutely without any pairing of terms, and it visibly has period $1$.
+
+<Theorem id="01T6" name="Partial fractions and the sine product">
+1. For every $z \in \mathbb{C} \setminus \mathbb{Z}$,
+   $$
+   \frac{\pi^2}{\sin^2 \pi z} = \sum_{n \in \mathbb{Z}} \frac{1}{(z - n)^2} .
+   $$
+2. For every $z \in \mathbb{C} \setminus \mathbb{Z}$,
+   $$
+   \pi \cot \pi z = \frac1z + \sum_{n \ge 1} \frac{2z}{z^2 - n^2}
+   = \frac1z + \sum_{n \ge 1} \Bigl( \frac{1}{z - n} + \frac{1}{z + n} \Bigr) .
+   $$
+3. For every $z \in \mathbb{C}$,
+   $$
+   \sin \pi z = \pi z \prod_{n \ge 1} \Bigl( 1 - \frac{z^2}{n^2} \Bigr) .
+   $$
+
+All three series and the product converge uniformly on compact subsets of the sets where they are
+asserted (the series in 1 and 2 converge absolutely).
+</Theorem>
+
+In part 2 the two fractions for $n$ and $-n$ have to stay together. The series
+$\sum_{n \ge 1}\frac1{z + n}$ alone diverges, like $\sum\frac1n$. The sum of the pair,
+$\frac{2z}{z^2 - n^2}$, has the size of $\frac1{n^2}$.
+
+The proof has three steps, one for each part. We prove part 1 with Liouville's theorem, get part 2 from it by
+integrating, and get part 3 by comparing logarithmic derivatives. Two of the steps end with a function
+on $\mathbb{C} \setminus \mathbb{Z}$ whose derivative is $0$, and to conclude that it is constant we need to
+know that $\mathbb{C} \setminus \mathbb{Z}$ is connected. We check this first. A point $z$ with
+$\operatorname{Im} z \gt 0$ is joined to $i$ by the segment $[z, i]$, which stays in the upper
+half-plane. A real point $x \notin \mathbb{Z}$ is joined to $x + i$ by a vertical segment that meets
+$\mathbb{R}$ only at $x$, and then to $i$. In the same way every point of the lower half-plane is joined to $-i$.
+Finally $i$ is joined to $-i$ through $\tfrac12 + i$ and $\tfrac12 - i$, along segments that meet
+$\mathbb{R}$ only at $\tfrac12$. So $\mathbb{C} \setminus \mathbb{Z}$ is path-connected, hence connected
+(<Ref id="01PI" number />(1)).
+
+<Proof part="part 1">
+**Step 1: convergence.** Let $K \subseteq \mathbb{C}$ be compact, contained in the disc
+$\lvert z\rvert \le R$. For $\lvert n\rvert \ge 2R + 1$ and $z \in K$ we have
+$\lvert z - n\rvert \ge \lvert n\rvert - R \ge \lvert n\rvert/2$ and
+$\lvert z^2 - n^2\rvert \ge n^2 - R^2 \ge \tfrac34 n^2$. So
+$$
+\Bigl\lvert \frac{1}{(z - n)^2} \Bigr\rvert \le \frac{4}{n^2}, \qquad
+\Bigl\lvert \frac{2z}{z^2 - n^2} \Bigr\rvert \le \frac{8R}{3n^2} .
+$$
+Since $\sum 1/n^2$ converges (<Ref id="01MG" number />), the M-test shows that the terms with
+$\lvert n\rvert \ge 2R + 1$, none of which has a pole in $K$, form series that converge absolutely and uniformly on $K$.
+By the theorem on series of meromorphic functions (<Ref id="01SR" number />), the sums
+$$
+S(z) = \sum_{n \in \mathbb{Z}} \frac{1}{(z - n)^2}, \qquad G(z) = \frac1z + \sum_{n \ge 1} \frac{2z}{z^2 - n^2}
+$$
+are meromorphic on $\mathbb{C}$, holomorphic on $\mathbb{C} \setminus \mathbb{Z}$, and may be
+differentiated term by term. The terms of $S$ form an absolutely summable family, so the value of
+$S(z)$ does not depend on their order (<Ref id="01MH" number />(2)).
+
+**Step 2: the difference is entire.** Put $D(z) = \pi^2/\sin^2\pi z - S(z)$, a holomorphic function on
+$\mathbb{C} \setminus \mathbb{Z}$. Both terms have period $1$. For the first this follows from
+$\sin(w + \pi) = -\sin w$. For the second, replacing $z$ by $z + 1$ only shifts the summation index.
+
+Near $z = 0$ we have $\pi^2/\sin^2\pi z = 1/z^2 + \kappa(z)$ with $\kappa$ holomorphic, by part 5 of the
+lemma. The function $S(z) - 1/z^2 = \sum_{n \ne 0}(z - n)^{-2}$ is holomorphic on $\lvert z\rvert \lt 1$
+too, by <Ref id="01SR" number /> again, since none of its terms has a pole there. The two terms $1/z^2$
+cancel, so $D$ is bounded near $0$. By periodicity it is bounded near every integer, and by Riemann's
+theorem (<Ref id="01SM" number />) its singularities at the integers are removable. So $D$ extends to
+an entire function of period $1$.
+
+**Step 3: the difference tends to $0$ far from the real axis.** We show that $D(x + iy) \to 0$ as
+$\lvert y\rvert \to \infty$, uniformly for $x \in [0, 1]$. By part 3 of the lemma,
+$$
+\Bigl\lvert \frac{\pi^2}{\sin^2\pi z} \Bigr\rvert \le \frac{4\pi^2}{(e^{\pi\lvert y\rvert} - e^{-\pi\lvert y\rvert})^2} ,
+$$
+which tends to $0$. For the series, $\lvert z - n\rvert^2 = (x - n)^2 + y^2$. As $x \in [0, 1]$, we have
+$(x - n)^2 \ge (n - 1)^2$ for $n \ge 1$ and $(x - n)^2 \ge n^2$ for $n \le 0$. Therefore
+$$
+\lvert S(z)\rvert \le \sum_{n \in \mathbb{Z}} \frac{1}{(x - n)^2 + y^2} \le \frac{2}{y^2} + 2\sum_{m \ge 1} \frac{1}{m^2 + y^2} .
+$$
+Given $\varepsilon \gt 0$, choose $M$ with $\sum_{m \gt M} 1/m^2 \lt \varepsilon$. Then
+$\sum_{m \ge 1} 1/(m^2 + y^2) \le M/y^2 + \varepsilon$, which is less than $2\varepsilon$ once
+$y^2 \gt M/\varepsilon$. So $S(z) \to 0$ as well.
+
+**Step 4: Liouville.** By Step 3 there is $Y$ with $\lvert D(x + iy)\rvert \le 1$ for $x \in [0, 1]$ and
+$\lvert y\rvert \ge Y$. On the compact rectangle $[0, 1] \times [-Y, Y]$ the continuous function $D$ is
+bounded. So $D$ is bounded on the strip $0 \le \operatorname{Re} z \le 1$. Every complex number is an
+integer translate of a point of this strip, so by periodicity $D$ is bounded on $\mathbb{C}$. By Liouville's
+theorem (<Ref id="01RU" number />(1)) $D$ is a constant. Letting $y \to \infty$ shows that the constant
+is $0$.
+</Proof>
+
+The pattern of this proof is worth remembering: subtract the poles, check that what is left is bounded, and apply
+Liouville's theorem. It will be used again for functions with two periods.
+
+<Proof of="01T6" part="part 2">
+Since $\frac{2z}{z^2 - n^2} = \frac1{z - n} + \frac1{z + n}$, differentiating $G$ term by term gives
+$$
+G'(z) = -\frac{1}{z^2} - \sum_{n \ge 1}\Bigl( \frac{1}{(z - n)^2} + \frac{1}{(z + n)^2} \Bigr) = -S(z) ,
+$$
+where we have grouped the absolutely summable family $\bigl((z - n)^{-2}\bigr)_{n \in \mathbb{Z}}$ in pairs
+(<Ref id="01MH" number />(3)). On the other hand, part 4 of the lemma and part 1 of the theorem give
+$(\pi\cot\pi z)' = -\pi^2/\sin^2\pi z = -S(z)$. So the function $H(z) = \pi\cot\pi z - G(z)$ has
+derivative $0$ on the connected open set $\mathbb{C} \setminus \mathbb{Z}$, and it is a constant $c$
+(<Ref id="01R4" number />).
+
+To find $c$ we use symmetry. Both $\pi\cot\pi z$ and $G$ are odd functions, so $H$ is odd. Hence
+$c = H(-z) = -H(z) = -c$, and $c = 0$.
+</Proof>
+
+<Proof of="01T6" part="part 3">
+Let $F(z) = \prod_{n \ge 1}(1 - z^2/n^2)$ and $P(z) = \pi z\,F(z)$. We saw after
+<Ref id="01T5" number /> that $F$ is entire, that the product converges uniformly on compact sets, and that
+the zeros of $P$ are exactly the integers. By (2) and part 2 of the theorem, on $\mathbb{C} \setminus \mathbb{Z}$
+$$
+\frac{P'(z)}{P(z)} = \frac1z + \frac{F'(z)}{F(z)} = \frac1z + \sum_{n \ge 1} \frac{2z}{z^2 - n^2}
+= \pi\cot\pi z = \frac{(\sin\pi z)'}{\sin\pi z} .
+$$
+Let $Q(z) = P(z)/\sin\pi z$ on $\mathbb{C} \setminus \mathbb{Z}$. By the quotient rule
+$$
+Q' = Q\,\Bigl( \frac{P'}{P} - \frac{(\sin\pi z)'}{\sin\pi z} \Bigr) = 0 ,
+$$
+so $Q$ is a constant. With $h$ as in part 5 of the lemma, $Q(z) = F(z)/h(z)$, and letting $z \to 0$ we see
+that the constant is $F(0)/h(0) = 1$. So $P(z) = \sin\pi z$ off $\mathbb{Z}$, and both sides vanish on
+$\mathbb{Z}$.
+</Proof>
+
+This proves Euler's guess (E). Notice where the function $e^z\sin\pi z$ from the opening is excluded. Its
+logarithmic derivative is $1 + \pi\cot\pi z$, which has the same poles as $\pi\cot\pi z$ but is not equal to the
+sum of the fractions.
+
+<Diagram name="00NY-sine-partial-products" alt="Graphs over the interval from 0 to 3.5. The solid thin curve is sin of pi x. A dotted curve for N = 1 leaves the picture downwards soon after x = 1. A dashed curve for N = 3 follows the sine closely up to 1 and then swings much further out, but passes through 2 and 3. A thick curve for N = 10 is close to the sine up to about 1.2, and between 2 and 3 its peak is nearly twice as high.">
+The partial products $\pi x\prod_{n \le N}(1 - x^2/n^2)$ for $N = 1$, $3$ and $10$, with $\sin\pi x$. On a
+fixed interval they approach the sine, and more slowly the longer the interval is. No partial
+product stays close to the sine for all $x$, since a polynomial of positive degree is unbounded. This is what
+"uniformly on compact subsets" allows.
+</Diagram>
+
+### Euler's sum
+
+We can also justify the second half of Euler's argument, the comparison of coefficients. The partial products
+$\pi z\prod_{n \le N}(1 - z^2/n^2)$ are polynomials, and in a polynomial we may multiply out. The
+coefficient of $z^3$ is $-\pi\sum_{n \le N}1/n^2$. The partial products converge to $\sin\pi z$ uniformly
+on compact sets, so their derivatives of every order converge as well (<Ref id="01S4" number />). The
+coefficient of $z^3$ in the power series of a function $f$ at $0$ is $f'''(0)/3!$, so these coefficients
+converge to the coefficient of $\sin\pi z$, which is $-\pi^3/3!$. Hence
+$$
+-\pi\sum_{n \ge 1}\frac1{n^2} = -\frac{\pi^3}6, \qquad\text{that is,}\qquad \sum_{n \ge 1}\frac1{n^2} = \frac{\pi^2}6 .
+$$
+
+## Bernoulli numbers and zeta values
+
+For real $s \gt 1$ let $\zeta(s) = \sum_{n \ge 1} n^{-s}$. We have just computed $\zeta(2) = \pi^2/6$. The higher
+coefficients of the sine product contain $\zeta(4)$, $\zeta(6)$ and so on, but in a tangled
+way. The cotangent is much better suited to the purpose. Expand each term of its partial fraction series in powers of $z$ and
+collect the coefficient of $z^{2k-1}$. Up to a factor this is exactly the sum $\zeta(2k)$. So the
+numbers $\zeta(2k)$ are, up to a factor, the Taylor coefficients of $\pi\cot\pi z - 1/z$ at $0$.
+
+The same coefficients can be computed in a second way, from the expression of the cotangent by
+exponentials. The function that appears there is $t/(e^t - 1)$, and its Taylor coefficients have a
+name.
+
+<Definition id="01T7" name="Bernoulli numbers">
+The *Bernoulli numbers* $B_n \in \mathbb{C}$ are the numbers defined by the power series at $0$ of the
+function $t/(e^t - 1)$, given the value $1$ at $t = 0$:
+$$
+\frac{t}{e^t - 1} = \sum_{n \ge 0} \frac{B_n}{n!}\, t^n \qquad (\lvert t\rvert \lt 2\pi) .
+$$
+</Definition>
+
+We have to check that this function is holomorphic on the disc $\lvert t\rvert \lt 2\pi$. The equation
+$e^t = 1$ holds exactly for $t \in 2\pi i\mathbb{Z}$, so in this disc $e^t - 1$ vanishes only at $t = 0$. Write
+$$
+e^t - 1 = t\,u(t), \qquad u(t) = \sum_{n \ge 0} \frac{t^n}{(n+1)!} = 1 + \frac t2 + \frac{t^2}6 + \cdots .
+$$
+The function $u$ is entire, $u(0) = 1$, and it has no zeros in the disc. So $t/(e^t - 1) = 1/u(t)$ is holomorphic there,
+with value $1$ at $0$, and its power series converges on the whole disc (<Ref id="01RS" number />(2)). The
+beginning of the series can be found by dividing:
+$$
+\frac{t}{e^t - 1} = 1 - \frac t2 + \frac{t^2}{12} + \cdots ,
+$$
+so $B_0 = 1$, $B_1 = -\tfrac12$ and $B_2 = 2! \cdot \tfrac1{12} = \tfrac16$.
+
+<Theorem id="01T8" name="Bernoulli numbers and the values of zeta at even integers">
+1. $B_0 = 1$, and $\sum_{j=0}^{n} \binom{n+1}{j} B_j = 0$ for every $n \ge 1$. In particular every
+   $B_n$ is rational, and $B_1 = -\tfrac12$, $B_2 = \tfrac16$, $B_4 = -\tfrac1{30}$,
+   $B_6 = \tfrac1{42}$.
+2. $B_n = 0$ for every odd $n \ge 3$.
+3. For every integer $k \ge 1$, with $\zeta(2k) = \sum_{n \ge 1} n^{-2k}$,
+   $$
+   \zeta(2k) = \frac{(-1)^{k+1} (2\pi)^{2k} B_{2k}}{2\,(2k)!} .
+   $$
+</Theorem>
+
+Part 1 is a recipe: each equation determines one more Bernoulli number from the earlier ones. Parts 2 and
+3 both come from comparing the two expansions of the cotangent.
+
+<Proof>
+**Part 1.** With $u$ as above, $u(t) \cdot \sum_n B_nt^n/n! = 1$ for $\lvert t\rvert \lt 2\pi$. Both power
+series converge absolutely there, so we may multiply them as a Cauchy product (<Ref id="01MK" number />).
+By uniqueness of coefficients $B_0 = 1$, and for $n \ge 1$ the coefficient of $t^n$ vanishes:
+$$
+\sum_{j=0}^{n} \frac{B_j}{j!\,(n - j + 1)!} = 0 .
+$$
+Multiplying by $(n + 1)!$ gives $\sum_{j=0}^n \binom{n+1}{j} B_j = 0$. In this equation $B_n$ has the
+coefficient $\binom{n+1}n = n + 1$, so $B_n$ is a rational combination of $B_0, \dots, B_{n-1}$, and by
+induction every $B_n$ is rational. The first equations are
+$$
+\begin{aligned}
+n = 1:&\quad 1 + 2B_1 = 0, & B_1 &= -\tfrac12, \\
+n = 2:&\quad 1 + 3B_1 + 3B_2 = 0, & B_2 &= \tfrac16, \\
+n = 3:&\quad 1 + 4B_1 + 6B_2 + 4B_3 = 0, & B_3 &= 0, \\
+n = 4:&\quad 1 + 5B_1 + 10B_2 + 10B_3 + 5B_4 = 0, & B_4 &= -\tfrac1{30}, \\
+n = 5:&\quad 1 + 6B_1 + 15B_2 + 20B_3 + 15B_4 + 6B_5 = 0, & B_5 &= 0, \\
+n = 6:&\quad 1 + 7B_1 + 21B_2 + 35B_3 + 35B_4 + 21B_5 + 7B_6 = 0, & B_6 &= \tfrac1{42} .
+\end{aligned}
+$$
+
+**First expansion of the cotangent.** Let $0 \lt \lvert z\rvert \lt 1$. For $n \ge 1$ we have
+$\lvert z^2/n^2\rvert \lt 1$, so the geometric series gives
+$$
+\frac{2z}{z^2 - n^2} = -\frac{2z}{n^2}\cdot\frac{1}{1 - z^2/n^2} = -2\sum_{k \ge 1} \frac{z^{2k-1}}{n^{2k}} .
+$$
+We want to sum this over $n$ and exchange the two summations. This is allowed because the double series
+converges absolutely:
+$$
+\sum_{n \ge 1}\sum_{k \ge 1} \frac{\lvert z\rvert^{2k-1}}{n^{2k}}
+= \sum_{n \ge 1} \frac{\lvert z\rvert/n^2}{1 - \lvert z\rvert^2/n^2}
+\le \frac{\lvert z\rvert}{1 - \lvert z\rvert^2}\sum_{n \ge 1} \frac1{n^2} .
+$$
+So by <Ref id="01MI" number /> we may sum over $n$ first, and <Ref id="01T6" number />(2) gives
+$$
+\pi\cot\pi z - \frac1z = -2\sum_{k \ge 1} \zeta(2k)\, z^{2k-1} . \tag{3}
+$$
+
+**Second expansion.** From the exponential form of $\sin$ and $\cos$,
+$$
+\cot w = i\,\frac{e^{iw} + e^{-iw}}{e^{iw} - e^{-iw}} = i\,\frac{e^{2iw} + 1}{e^{2iw} - 1} .
+$$
+Put $w = \pi z$ and $t = 2\pi i z$, so that $0 \lt \lvert t\rvert \lt 2\pi$. Then
+$$
+\pi\cot\pi z = \pi i\,\frac{e^t + 1}{e^t - 1} = \pi i + \frac{2\pi i}{e^t - 1}
+= \pi i + \frac1z\cdot\frac{t}{e^t - 1} = \pi i + \frac1z\sum_{n \ge 0} \frac{B_n (2\pi i)^n}{n!} z^n . \tag{4}
+$$
+The term with $n = 0$ is $1/z$. The term with $n = 1$ is $2\pi i\,B_1 = -\pi i$, which cancels the
+constant $\pi i$. So
+$$
+\pi\cot\pi z - \frac1z = \sum_{n \ge 2} \frac{B_n (2\pi i)^n}{n!}\, z^{n-1} . \tag{5}
+$$
+
+**Parts 2 and 3.** The power series (3) and (5) have the same sum for $0 \lt \lvert z\rvert \lt 1$, so
+their coefficients agree (<Ref id="01R7" number />(5)). For odd $n \ge 3$ the power $z^{n-1}$ has an even
+exponent and does not occur in (3), so $B_n = 0$. This is part 2. For $n = 2k$, comparing the
+coefficients of $z^{2k-1}$ gives
+$$
+-2\zeta(2k) = \frac{B_{2k} (2\pi i)^{2k}}{(2k)!} = \frac{(-1)^k (2\pi)^{2k} B_{2k}}{(2k)!} ,
+$$
+which is part 3.
+</Proof>
+
+With the Bernoulli numbers in the theorem we obtain
+$$
+\begin{aligned}
+\zeta(2) &= \frac{(2\pi)^2}{2 \cdot 2!}\cdot\frac16 = \frac{\pi^2}{6}, \\
+\zeta(4) &= -\frac{(2\pi)^4}{2 \cdot 4!}\cdot\Bigl( -\frac1{30} \Bigr) = \frac{\pi^4}{90}, \\
+\zeta(6) &= \frac{(2\pi)^6}{2 \cdot 6!}\cdot\frac1{42} = \frac{\pi^6}{945} .
+\end{aligned}
+$$
+In general $\zeta(2k)$ is a rational number times $\pi^{2k}$. The method says nothing about $\zeta(3)$,
+$\zeta(5)$ and the other odd arguments, because the cotangent is an odd function and its expansion has no
+place for them. No comparable formula for these numbers is known.
+
+<Exercise id="1UUX" kind="check">
+Use the recipe of part 1 with $n = 8$ to find $B_8$, and then compute $\zeta(8)$.
+
+<Solution>
+
+Since $B_3 = B_5 = B_7 = 0$, the equation is $1 + 9B_1 + 36B_2 + 126B_4 + 84B_6 + 9B_8 = 0$, that is,
+$1 - \tfrac92 + 6 - \tfrac{21}5 + 2 + 9B_8 = 0$. The numbers add up to $\tfrac3{10}$, so $B_8 = -\tfrac1{30}$. Then
+$\zeta(8) = -\frac{(2\pi)^8}{2 \cdot 8!}\cdot\bigl(-\frac1{30}\bigr) = \frac{\pi^8}{9450}$.
+
+</Solution>
+</Exercise>
+
+<Aside kind="note">
+Some books define Bernoulli numbers by $t e^t/(e^t - 1)$, which changes only $B_1$, to $+\tfrac12$.
+We use $t/(e^t - 1)$, so $B_1 = -\tfrac12$. The two conventions agree for every $n \ne 1$, and
+in particular in the formula for $\zeta(2k)$.
+</Aside>
+
+## The Lipschitz formula
+
+The expansion of the cotangent has another use. Differentiating it $k - 1$ times produces the sums
+$\sum_{n \in \mathbb{Z}} (\tau + n)^{-k}$. Here we write $\tau$ for the variable, because we are now
+interested in its values in the upper half-plane
+$\mathbb{H} = \lbrace \tau \in \mathbb{C} : \operatorname{Im}\tau \gt 0\rbrace$. Such a sum does not change when
+$\tau$ is replaced by $\tau + 1$. A holomorphic function on $\mathbb{H}$ with period $1$ has an expansion in powers of
+$q = e^{2\pi i\tau}$ (<Ref id="01SU" number />), so it is natural to ask for the coefficients. The formula of
+Lipschitz gives them.
+
+Note that $\lvert q\rvert = e^{-2\pi\operatorname{Im}\tau} \lt 1$ for $\tau \in \mathbb{H}$. This is what makes power
+series in $q$ converge.
+
+<Theorem id="01T9" name="The Lipschitz formula">
+For every integer $k \ge 2$ and every $\tau \in \mathbb{H}$,
+$$
+\sum_{n \in \mathbb{Z}} \frac{1}{(\tau + n)^k} = \frac{(-2\pi i)^k}{(k - 1)!} \sum_{m \ge 1} m^{k-1} q^m ,
+\qquad q = e^{2\pi i\tau},
+$$
+both series converging absolutely. Moreover $\pi\cot\pi\tau = -\pi i - 2\pi i\sum_{m \ge 1} q^m$ on $\mathbb{H}$.
+</Theorem>
+
+For $k = 1$ the series $\sum_n\frac1{\tau + n}$ does not converge absolutely, since its terms have the size of
+$\frac1{\lvert n\rvert}$. If we pair $n$ with $-n$, its sum is $\pi\cot\pi\tau$ by
+<Ref id="01T6" number />(2), and the last statement of the theorem is then what remains of the formula: compared
+with the case $k \ge 2$ there is an extra constant $-\pi i$. Differentiation removes this constant.
+
+The proof uses exactly this. We write the cotangent as a power series in $q$, and then differentiate both this
+series and the partial fraction series $k - 1$ times.
+
+<Proof>
+**The cotangent in terms of $q$.** For $\tau \in \mathbb{H}$ we have $\sin\pi\tau \ne 0$, and the exponential
+form of $\sin$ and $\cos$ gives, as in the proof of <Ref id="01T8" number />,
+$$
+\pi\cot\pi\tau = \pi i\,\frac{q + 1}{q - 1} = \pi i - \frac{2\pi i}{1 - q} .
+$$
+Since $\lvert q\rvert \lt 1$, we may expand $1/(1 - q)$ in a geometric series:
+$$
+\pi\cot\pi\tau = \pi i - 2\pi i\sum_{m \ge 0} q^m = -\pi i - 2\pi i \sum_{m \ge 1} e^{2\pi i m\tau} .
+$$
+This is the last assertion.
+
+**Differentiating the series in $q$.** On a compact set $K \subseteq \mathbb{H}$ the function
+$\operatorname{Im}\tau$ has a positive minimum $y_0$, and
+$\lvert e^{2\pi i m\tau}\rvert \le e^{-2\pi m y_0}$ on $K$. The numbers on the right form a convergent geometric series.
+So $\sum_m e^{2\pi i m\tau}$ may be differentiated term by term on $\mathbb{H}$, any number of times
+(<Ref id="01S5" number />). Each differentiation multiplies $e^{2\pi i m\tau}$ by $2\pi i m$. Hence
+$$
+\frac{d^{k-1}}{d\tau^{k-1}}\,\pi\cot\pi\tau = -2\pi i\sum_{m \ge 1} (2\pi i m)^{k-1}q^m = -(2\pi i)^k \sum_{m \ge 1} m^{k-1} q^m .
+$$
+
+**Differentiating the partial fractions.** The partial fraction series in <Ref id="01T6" number />(2) converges
+uniformly on compact subsets of $\mathbb{H}$, so by <Ref id="01S5" number /> it may also be differentiated term by
+term. The $(k-1)$-st derivative of $(\tau + n)^{-1}$ is $(-1)^{k-1}(k - 1)!\,(\tau + n)^{-k}$. So
+$$
+\begin{aligned}
+\frac{d^{k-1}}{d\tau^{k-1}}\,\pi\cot\pi\tau
+&= (-1)^{k-1}(k - 1)!\,\Bigl( \tau^{-k} + \sum_{n \ge 1}\bigl( (\tau - n)^{-k} + (\tau + n)^{-k} \bigr) \Bigr) \\
+&= (-1)^{k-1}(k - 1)! \sum_{n \in \mathbb{Z}} (\tau + n)^{-k} .
+\end{aligned}
+$$
+In the last line we have dissolved the pairs. This is allowed for $k \ge 2$, because the family
+$\bigl((\tau + n)^{-k}\bigr)_{n \in \mathbb{Z}}$ is absolutely summable: for
+$\lvert n\rvert \ge 2\lvert\tau\rvert$ we have $\lvert \tau + n\rvert \ge \lvert n\rvert/2$.
+
+**Comparison.** We equate the two expressions and divide by $(-1)^{k-1}(k - 1)!$:
+$$
+\sum_{n \in \mathbb{Z}} (\tau + n)^{-k} = \frac{-(2\pi i)^k}{(-1)^{k-1}(k - 1)!}\sum_{m \ge 1} m^{k-1}q^m
+= \frac{(-2\pi i)^k}{(k - 1)!}\sum_{m \ge 1} m^{k-1}q^m .
+$$
+The series on the right converges absolutely by the root test (<Ref id="01ME" number />(1)), since
+$(m^{k-1})^{1/m} \to 1$ and $\lvert q\rvert \lt 1$.
+</Proof>
+
+The formula turns a slowly converging sum into a very fast one. For $\tau = i$ and $k = 2$ the left side is
+$\sum_n (n + i)^{-2}$, whose terms decrease like $1/n^2$. On the right $q = e^{-2\pi} \approx 0.0019$, and the first
+term $-4\pi^2e^{-2\pi}$ already gives the sum to within half a per cent.
+
+## The Gamma function
+
+The factorial $n!$ is defined by $n! = n \cdot (n - 1)!$ and $0! = 1$. Is there a natural function of a real or
+complex variable that takes these values at the integers? The clue is an integral. For an integer $n \ge 1$,
+integration by parts gives
+$$
+\int_0^\infty e^{-t}t^n\,dt = \bigl[-e^{-t}t^n\bigr]_0^\infty + n\int_0^\infty e^{-t}t^{n-1}\,dt = n\int_0^\infty e^{-t}t^{n-1}\,dt ,
+$$
+and $\int_0^\infty e^{-t}\,dt = 1$. So the integral $\int_0^\infty e^{-t}t^n\,dt$ satisfies the same recursion as $n!$ and has the same
+value at $n = 0$, and it is equal to $n!$. In the integral nothing forces the exponent to be an integer.
+
+For a complex exponent we first say what the power means. For $t \gt 0$ and $s \in \mathbb{C}$ we put
+$t^{s} = e^{s \log t}$, with the real logarithm of $t$. For real $s$ this is the real power of
+<Ref id="01OR" number />, and in general
+$$
+\lvert t^s\rvert = e^{\operatorname{Re}(s)\log t} = t^{\operatorname{Re} s} \tag{6}
+$$
+because $\lvert e^w\rvert = e^{\operatorname{Re} w}$ (<Ref id="01R9" number />(4)). By tradition the exponent in the
+definition is $s - 1$, not $s$, so that the values are shifted by one: $\Gamma(n) = (n - 1)!$.
+
+<Definition id="01TA" name="The Gamma function">
+For $s \in \mathbb{C}$ with $\operatorname{Re} s \gt 0$,
+$$
+\Gamma(s) = \int_0^\infty e^{-t}\, t^{s-1}\,dt ,
+$$
+an improper integral at both ends in the sense of <Ref id="01NC" number />.
+</Definition>
+
+The condition $\operatorname{Re} s \gt 0$ is needed at the lower end. Near $t = 0$ the factor $e^{-t}$ is close to
+$1$, so the integrand behaves like $t^{s-1}$. For $s = 0$ this is $1/t$, and
+$\int_\varepsilon^1 dt/t = -\log\varepsilon$ grows without bound as $\varepsilon \to 0$. At the upper end there is no
+condition, because $e^{-t}$ decreases faster than any power of $t$ can grow. The next lemma makes this precise and
+collects two other inequalities that we shall need.
+
+<Theorem id="01TE" name="Three inequalities for the exponential" label="Lemma">
+1. $1 + x \le e^x$ for every real $x$.
+2. $e^{-x} \le 1 - x + \tfrac12 x^2$ for every real $x \ge 0$.
+3. $t^N \le N!\,e^t$ for every real $t \gt 0$ and integer $N \ge 0$. Consequently, for every real
+   $c$, $t^c e^{-t} \to 0$ as $t \to \infty$, and $\int_0^\infty e^{-t} t^{c-1}\,dt$ converges for
+   every real $c \gt 0$.
+</Theorem>
+
+<Proof>
+(1) Let $g(x) = e^x - 1 - x$. Then $g(0) = 0$ and $g'(x) = e^x - 1$, which is negative for $x \lt 0$
+and positive for $x \gt 0$, since $\exp$ is strictly increasing with $e^0 = 1$ (<Ref id="01OQ" number />(2), (3)). So
+$g$ decreases on $(-\infty, 0]$ and increases on $[0, \infty)$ (<Ref id="01N2" number />), and $g \ge g(0) = 0$.
+
+(2) Let $h(x) = 1 - x + \tfrac12 x^2 - e^{-x}$. Then $h(0) = 0$ and $h'(x) = -1 + x + e^{-x} \ge 0$ by (1)
+applied to $-x$. So $h$ is increasing in the weak sense, and $h(x) \ge 0$ for $x \ge 0$.
+
+(3) The number $t^N/N!$ is one of the nonnegative terms of the series for $e^t$, so it is at most $e^t$.
+
+Given $c$, take an integer $N \ge 0$ with $N \gt c$. For $t \ge 1$ we have
+$t^c e^{-t} = t^N e^{-t}\, t^{c - N} \le N!\, t^{c - N}$, and this tends to $0$.
+
+Now let $c \gt 0$. On $(0, 1]$ we have $0 \le e^{-t}t^{c-1} \le t^{c-1}$, and
+$\int_\varepsilon^1 t^{c-1}\,dt = (1 - \varepsilon^c)/c \le 1/c$. So the integral converges at this end by comparison
+(<Ref id="01NJ" number />(2)). On $[1, \infty)$ take an integer $N \ge c$. By the first assertion with $t/2$ in place of
+$t$,
+$$
+e^{-t}t^{c-1} \le e^{-t}t^{N} = 2^N e^{-t/2}\cdot e^{-t/2}(t/2)^N \le 2^N N!\, e^{-t/2} ,
+$$
+and $\int_1^\infty e^{-t/2}\,dt = 2e^{-1/2}$ converges.
+</Proof>
+
+The following theorem contains everything we need about the Gamma function. Its five parts are proved in turn, with a few words between them.
+
+<Theorem id="01TB" name="The Gamma function">
+1. For $\operatorname{Re} s \gt 0$ the integral converges absolutely, and $\Gamma$ is holomorphic on
+   $\lbrace \operatorname{Re} s \gt 0\rbrace$. It satisfies $\Gamma(1) = 1$ and
+   $\Gamma(s + 1) = s\,\Gamma(s)$, so $\Gamma(n) = (n - 1)!$ for every integer $n \ge 1$. For real
+   $s \gt 0$, $\Gamma(s)$ is real and positive.
+2. $\Gamma$ extends to a meromorphic function on $\mathbb{C}$, again written $\Gamma$, which is
+   holomorphic on $\mathbb{C} \setminus \lbrace 0, -1, -2, \dots\rbrace$ and satisfies
+   $\Gamma(s + 1) = s\Gamma(s)$ there. At each $s = -n$ $(n = 0, 1, 2, \dots)$ it has a simple pole
+   with
+   $$
+   \operatorname{Res}_{s = -n} \Gamma = \frac{(-1)^n}{n!} .
+   $$
+3. (Gauss's formula.) For every real $s \gt 0$,
+   $$
+   \Gamma(s) = \lim_{n \to \infty} \frac{n!\; n^s}{s(s + 1)\cdots(s + n)} .
+   $$
+4. (Reflection formula.) For every $s \in \mathbb{C} \setminus \mathbb{Z}$,
+   $$
+   \Gamma(s)\,\Gamma(1 - s) = \frac{\pi}{\sin \pi s} .
+   $$
+5. $\Gamma$ has no zeros. Consequently $1/\Gamma$ extends to an entire function whose zeros are
+   exactly $0, -1, -2, \dots$, all simple.
+</Theorem>
+
+<Proof part="part 1">
+**The integral is holomorphic in $s$.** Let $K$ be a compact subset of the half-plane
+$\operatorname{Re} s \gt 0$, and choose real numbers with
+$0 \lt \sigma_0 \le \operatorname{Re} s \le \sigma_1$ for all $s \in K$. By (6)
+$$
+\lvert e^{-t}t^{s-1}\rvert = e^{-t}t^{\operatorname{Re} s - 1} \le
+\begin{cases} t^{\sigma_0 - 1} & \text{for } 0 \lt t \le 1, \\ e^{-t}t^{\sigma_1 - 1} & \text{for } t \ge 1 , \end{cases}
+$$
+for all $s \in K$. The two bounds do not depend on $s$, and by the proof of part 3 of the lemma their integrals over
+$(0, 1]$ and $[1, \infty)$ converge. So the theorem on holomorphic improper integrals (<Ref id="01S7" number />)
+applies to $\int_1^\infty e^{-t}t^{s-1}\,dt$. It also applies to $\int_0^1 e^{-t}t^{s-1}\,dt$ after the substitution
+$t = 1 - u$, which moves the bad end from $0$ to $1$. Both integrals converge absolutely and are
+holomorphic functions of $s$ on the half-plane, and $\Gamma$ is their sum.
+
+**The functional equation.** Let first $s \gt 0$ be real, and $0 \lt \varepsilon \lt R$. Integration by parts
+(<Ref id="01NH" number />(1)) with $F(t) = -e^{-t}$ and $G(t) = t^s$, whose derivative is $s t^{s-1}$, gives
+$$
+\int_\varepsilon^R e^{-t} t^s\,dt = \bigl[ -e^{-t} t^s \bigr]_\varepsilon^R + s\int_\varepsilon^R e^{-t} t^{s-1}\,dt .
+$$
+As $\varepsilon \to 0$, $e^{-\varepsilon}\varepsilon^s \to 0$ because $s \gt 0$. As $R \to \infty$,
+$e^{-R}R^s \to 0$ by part 3 of the lemma. So $\Gamma(s + 1) = s\Gamma(s)$ for real $s \gt 0$. Both sides are holomorphic
+functions on the connected set $\operatorname{Re} s \gt 0$, and they agree on the half-line $(0, \infty)$. So they agree
+on the whole half-plane, by the identity theorem (<Ref id="01RZ" number />).
+
+**Special values.** We have $\Gamma(1) = \int_0^\infty e^{-t}\,dt = \lim_{R \to \infty} (1 - e^{-R}) = 1$. The functional equation gives
+$\Gamma(n + 1) = n\,\Gamma(n)$ for $n \ge 1$, and by induction $\Gamma(n + 1) = n!$. Finally, for real $s \gt 0$ the integrand
+is real, positive and continuous, so $\Gamma(s) \ge \int_1^2 e^{-t}t^{s-1}\,dt \gt 0$.
+</Proof>
+
+The integral does not converge when $\operatorname{Re} s \le 0$ (we saw this for $s = 0$), so it cannot define $\Gamma$ there. The functional equation can.
+Written as
+$$
+\Gamma(s) = \frac{\Gamma(s + 1)}{s} ,
+$$
+it expresses the value at $s$ by the value one step to the right. If $-1 \lt \operatorname{Re} s \le 0$, then
+$s + 1$ lies in the half-plane where $\Gamma$ is already defined. So the right side makes sense, except at $s = 0$, and
+we may take it as the definition of $\Gamma(s)$. For instance $\Gamma(-\tfrac12)$ has to be
+$\Gamma(\tfrac12)/(-\tfrac12) = -2\,\Gamma(\tfrac12)$. Then we can go on to
+$-2 \lt \operatorname{Re} s \le -1$, and so on. The proof does all these steps at once.
+
+<Proof of="01TB" part="part 2">
+**The extension.** For an integer $N \ge 0$ let
+$U_N = \lbrace \operatorname{Re} s \gt -N - 1\rbrace \setminus \lbrace 0, -1, \dots, -N\rbrace$ and
+$$
+\Gamma_N(s) = \frac{\Gamma(s + N + 1)}{s(s + 1)\cdots(s + N)} \qquad (s \in U_N) .
+$$
+Here $\operatorname{Re}(s + N + 1) \gt 0$ and the denominator does not vanish, so $\Gamma_N$ is holomorphic on $U_N$.
+By part 1, $\Gamma(s + N + 2) = (s + N + 1)\Gamma(s + N + 1)$, and cancelling the factor $s + N + 1$ shows
+$\Gamma_{N+1} = \Gamma_N$ on $U_N$. For $\operatorname{Re} s \gt 0$, applying part 1 $N + 1$ times shows $\Gamma_N(s) = \Gamma(s)$. So the
+functions $\Gamma_N$ fit together to a single holomorphic function on
+$\bigcup_N U_N = \mathbb{C} \setminus \lbrace 0, -1, -2, \dots\rbrace$ that extends $\Gamma$. We call it $\Gamma$ again.
+
+**The functional equation.** Let $s \notin \lbrace 0, -1, -2, \dots\rbrace$, and choose $N$ so large that
+$\operatorname{Re} s \gt -N$. Then $s$ and $s + 1$ both lie in $U_N$. Using part 1 at the point $s + N + 1$, which has positive
+real part, we get
+$$
+\begin{aligned}
+\Gamma(s + 1) = \frac{\Gamma(s + N + 2)}{(s + 1)\cdots(s + N + 1)} &= \frac{(s + N + 1)\,\Gamma(s + N + 1)}{(s + 1)\cdots(s + N + 1)} \\
+&= \frac{\Gamma(s + N + 1)}{(s + 1)\cdots(s + N)} = s\,\Gamma(s) .
+\end{aligned}
+$$
+
+**The poles.** Fix $n \ge 0$. For $s$ near $-n$ and $s \ne -n$ we have $\Gamma = \Gamma_n$, so
+$$
+(s + n)\,\Gamma(s) = \frac{\Gamma(s + n + 1)}{s(s + 1)\cdots(s + n - 1)} ,
+$$
+where for $n = 0$ the denominator is the empty product $1$. The right side is holomorphic near $-n$, and its value at
+$s = -n$ is
+$$
+\frac{\Gamma(1)}{(-n)(-n + 1)\cdots(-1)} = \frac{1}{(-1)^n\, n!} = \frac{(-1)^n}{n!} \ne 0 .
+$$
+So $\Gamma$ has a simple pole at $-n$, and this value is the residue (<Ref id="01SW" number />(1)). The points
+$0, -1, -2, \dots$ have no accumulation point, so $\Gamma$ is meromorphic on $\mathbb{C}$.
+</Proof>
+
+<Diagram name="00NY-gamma-real-graph" alt="The graph of Gamma on the real line from minus 4 to about 4. On the right a convex curve comes down from infinity at 0, passes through (1, 1) and (2, 1) with a minimum between them, and rises through (3, 2) and (4, 6). On the left there are dashed vertical lines at minus 1, minus 2, minus 3 and minus 4. Between them the curve has one branch in each interval, below the axis between minus 1 and 0, above between minus 2 and minus 1, and so on alternately. It never meets the axis.">
+The function $\Gamma$ on the real line. On the right it passes through the factorials. On the left there is a pole at each of
+$0, -1, -2, \dots$, and the sign of $\Gamma$ changes from one interval to the next, as the sign
+$(-1)^n$ of the residues requires. The graph never meets the axis: this is part 5 of the theorem.
+</Diagram>
+
+The next aim is the reflection formula. It is not surprising that such a formula exists. The function
+$\Gamma(s)$ has simple poles at $0, -1, -2, \dots$, and $\Gamma(1 - s)$ has simple poles at $1, 2, 3, \dots$. So
+the product $\Gamma(s)\Gamma(1 - s)$ has simple poles at all integers, exactly like $1/\sin\pi s$. As with Euler's
+product, equal poles alone do not prove anything. We need to write $\Gamma$ itself as a product, and this is what
+Gauss's formula does: the fraction in part 3 has one linear factor for each of the poles $0, -1, \dots, -n$.
+
+To prove it we use that $(1 - \frac tn)^n$ tends to $e^{-t}$ as $n \to \infty$. If we replace $e^{-t}$ in the Gamma integral by this
+polynomial, and integrate from $0$ to $n$, we get an integral that can be computed exactly.
+
+<Proof of="01TB" part="part 3">
+Fix a real number $s \gt 0$.
+
+**Step 1: an exact integral.** For an integer $n \ge 0$ put $J_n(s) = \int_0^1 (1 - u)^n u^{s-1}\,du$. This
+converges because $0 \le (1 - u)^n u^{s-1} \le u^{s-1}$. We claim that
+$$
+J_n(s) = \frac{n!}{s(s + 1)\cdots(s + n)} \qquad \text{for all real } s \gt 0 .
+$$
+For $n = 0$ we have $J_0(s) = \lim_{\varepsilon \to 0}(1 - \varepsilon^s)/s = 1/s$. For $n \ge 1$ we integrate by
+parts on $[\varepsilon, 1]$, using that $u^{s-1}$ is the derivative of $u^s/s$:
+$$
+\int_\varepsilon^1 (1 - u)^n u^{s-1}\,du = \Bigl[ \frac{u^s}{s}(1 - u)^n \Bigr]_\varepsilon^1 + \frac ns\int_\varepsilon^1 (1 - u)^{n-1}u^s\,du .
+$$
+The bracket is $-\varepsilon^s(1 - \varepsilon)^n/s$, which tends to $0$. So $J_n(s) = \frac ns J_{n-1}(s + 1)$, and the
+claim follows by induction on $n$, for all $s$ at once.
+
+**Step 2: substitution.** For $0 \lt \varepsilon \lt 1$ the substitution $t = nu$ (<Ref id="01NH" number />(2)) gives
+$$
+\int_{n\varepsilon}^n \Bigl(1 - \frac tn\Bigr)^n t^{s-1}\,dt = n^s\int_\varepsilon^1 (1 - u)^n u^{s-1}\,du ,
+$$
+because $(nu)^{s-1}\,n = n^su^{s-1}$. Letting $\varepsilon \to 0$ we obtain
+$$
+\int_0^n \Bigl( 1 - \frac tn \Bigr)^n t^{s-1}\,dt = n^s J_n(s) = \frac{n!\, n^s}{s(s + 1)\cdots(s + n)} .
+$$
+
+**Step 3: comparison with $e^{-t}$.** For $0 \le t \le n$ put $a = e^{-t/n}$ and $b = 1 - t/n$. By part 1 of the lemma
+$0 \le b \le a \le 1$, so $(1 - t/n)^n = b^n \le a^n = e^{-t}$. For the difference we factor
+$$
+a^n - b^n = (a - b)\sum_{j=0}^{n-1} a^j b^{n-1-j} \le n\,a^{n-1}(a - b) .
+$$
+Part 2 of the lemma gives $a - b = e^{-t/n} - 1 + t/n \le t^2/(2n^2)$. Also
+$a^{n-1} = e^{-t}e^{t/n} \le e\cdot e^{-t}$, since $t/n \le 1$. Hence
+$$
+0 \le e^{-t} - \Bigl( 1 - \frac tn \Bigr)^n \le \frac{e\, t^2 e^{-t}}{2n} \qquad (0 \le t \le n) .
+$$
+
+**Step 4: the limit.** We multiply the last estimate by $t^{s-1}$, integrate from $0$ to $n$ and use Step 2:
+$$
+\begin{aligned}
+0 \le \Gamma(s) - \frac{n!\, n^s}{s(s + 1)\cdots(s + n)}
+&= \int_0^n \Bigl( e^{-t} - \Bigl( 1 - \frac tn \Bigr)^n \Bigr) t^{s-1}\,dt + \int_n^\infty e^{-t}t^{s-1}\,dt \\
+&\le \frac{e\,\Gamma(s + 2)}{2n} + \int_n^\infty e^{-t}t^{s-1}\,dt .
+\end{aligned}
+$$
+Both terms tend to $0$ as $n \to \infty$, the second because the improper integral defining $\Gamma(s)$ converges.
+</Proof>
+
+Now we multiply the formulas for $\Gamma(s)$ and $\Gamma(1 - s)$. The factors $k + s$ from the first and $k - s$ from the
+second combine to $k^2 - s^2$, and Euler's product appears.
+
+<Proof of="01TB" part="parts 4 and 5">
+**Part 4 for $0 \lt s \lt 1$.** Now $s$ and $1 - s$ are both positive, and Gauss's
+formula for $s$ and for $1 - s$ gives $\Gamma(s)\Gamma(1 - s) = \lim_{n \to \infty} R_n$, where
+$$
+R_n = \frac{n!\, n^s}{s(s + 1)\cdots(s + n)}\cdot\frac{n!\, n^{1-s}}{(1 - s)(2 - s)\cdots(n + 1 - s)} .
+$$
+The numerator is $(n!)^2\,n$. The denominator is
+$$
+s\,\prod_{k=1}^n (k + s)(k - s)\cdot(n + 1 - s) = s\,(n!)^2 \prod_{k=1}^n \Bigl(1 - \frac{s^2}{k^2}\Bigr)\cdot(n + 1 - s) .
+$$
+So
+$$
+R_n = \frac{n}{n + 1 - s}\cdot\frac{1}{s\prod_{k=1}^n (1 - s^2/k^2)} .
+$$
+As $n \to \infty$, the first factor tends to $1$. By <Ref id="01T6" number />(3) the product
+$\pi s\prod_{k \le n}(1 - s^2/k^2)$ tends to $\sin\pi s$, which is not $0$. So
+$\Gamma(s)\Gamma(1 - s) = \pi/\sin\pi s$.
+
+**Part 4 in general.** The function $\Gamma(s)$ is holomorphic off $\lbrace 0, -1, -2, \dots\rbrace$ by part 2, and
+$\Gamma(1 - s)$ is holomorphic off $\lbrace 1, 2, 3, \dots\rbrace$. So both sides of the reflection formula are holomorphic on
+$\mathbb{C} \setminus \mathbb{Z}$. This set is connected, as we showed before the proof of <Ref id="01T6" number />, and the
+two sides agree on the interval $(0, 1)$. By the identity theorem they agree on $\mathbb{C} \setminus \mathbb{Z}$.
+
+**Part 5.** If $s \notin \mathbb{Z}$, then $\Gamma(s)\Gamma(1 - s) = \pi/\sin\pi s \ne 0$, so $\Gamma(s) \ne 0$.
+If $s = n \ge 1$ is an integer, then $\Gamma(n) = (n - 1)! \ne 0$. The remaining integers are poles. So $\Gamma$ has no zeros, and $1/\Gamma$ is
+holomorphic on $\mathbb{C} \setminus \lbrace 0, -1, -2, \dots\rbrace$. Near $-n$, part 2 gives
+$\Gamma(s) = g(s)/(s + n)$ with $g$ holomorphic and $g(-n) \ne 0$. So $1/\Gamma(s) = (s + n)/g(s)$
+extends holomorphically across $-n$, with a simple zero there.
+</Proof>
+
+At $s = \tfrac12$ the reflection formula reads $\Gamma(\tfrac12)^2 = \pi/\sin\tfrac\pi2 = \pi$. As $\Gamma(\tfrac12)$ is positive,
+$$
+\Gamma(\tfrac12) = \sqrt\pi .
+$$
+So the function whose values at $1, 2, 3, 4$ are the factorials $1, 1, 2, 6$ has the value $\sqrt\pi$ at $\tfrac12$.
+
+<Aside kind="note">
+The letter $\Gamma$ also names congruence subgroups such as $\Gamma_0(N)$ later in the book. The two
+uses never meet in one formula without a word of warning: the Gamma function always carries an
+argument, $\Gamma(s)$.
+</Aside>
+
+## Examples
+
+**The Gaussian integral.** For $0 \lt \varepsilon \lt R$, the substitution $t = x^2$ (<Ref id="01NH" number />(2)) gives
+$$
+\int_\varepsilon^R e^{-t}t^{-1/2}\,dt = \int_{\sqrt\varepsilon}^{\sqrt R} e^{-x^2}\, x^{-1}\cdot 2x\,dx = 2\int_{\sqrt\varepsilon}^{\sqrt R} e^{-x^2}\,dx ,
+$$
+using $(x^2)^{-1/2} = x^{-1}$ for $x \gt 0$. Letting $\varepsilon \to 0$ and $R \to \infty$, we get
+$\Gamma(\tfrac12) = 2\int_0^\infty e^{-x^2}\,dx$. Since $e^{-x^2}$ is even, this is
+$\int_{-\infty}^\infty e^{-x^2}\,dx$. The value $\Gamma(\tfrac12) = \sqrt\pi$ found above therefore says
+$$
+\int_{-\infty}^\infty e^{-x^2}\,dx = \sqrt\pi .
+$$
+The same integral was computed in the examples of <Ref id="00NO" /> in a completely different way, by
+squaring it and passing to polar coordinates in the plane. That computation can also be read as a second proof of
+$\Gamma(\tfrac12) = \sqrt\pi$, one that uses neither Euler's product nor the reflection formula. With the functional equation we find
+further values, for example $\Gamma(\tfrac32) = \tfrac12\sqrt\pi$ and
+$\Gamma(\tfrac52) = \tfrac32 \cdot \tfrac12\sqrt\pi = \tfrac34\sqrt\pi$.
+
+**The Gamma factor of the zeta function.** This example shows how the Gamma function enters the theory of $\zeta$ and
+its relatives. Let $\operatorname{Re} s \gt 0$ and $n \ge 1$. In the integral for $\Gamma(s/2)$ we substitute
+$t = \pi n^2 u$, applied to the real and imaginary parts on an interval $[\varepsilon, R]$ and followed by the limits. This gives
+$$
+\Gamma(s/2) = \int_0^\infty e^{-t}\,t^{s/2 - 1}\,dt = (\pi n^2)^{s/2}\int_0^\infty e^{-\pi n^2 u}\, u^{s/2 - 1}\,du ,
+$$
+using $(ab)^w = a^w b^w$ for positive real $a, b$, which holds because $\log(ab) = \log a + \log b$. Dividing by $(\pi n^2)^{s/2} = \pi^{s/2}n^s$,
+$$
+\pi^{-s/2}\,\Gamma(s/2)\, n^{-s} = \int_0^\infty e^{-\pi n^2 u}\, u^{s/2 - 1}\,du .
+$$
+Now let $\operatorname{Re} s \gt 1$ and sum over $n$. The left side becomes the *completed zeta function*
+$\pi^{-s/2}\Gamma(s/2)\zeta(s)$, where $\zeta(s) = \sum_n n^{-s}$. The right side becomes the integral of the theta series $\sum_{n \ge 1}e^{-\pi n^2 u}$ against
+$u^{s/2-1}$, once the exchange of sum and integral has been justified. Riemann used this to extend $\zeta$ to $\mathbb{C}$ and to
+prove that the completed function is unchanged under $s \mapsto 1 - s$. We do not prove that here. But we can already see one
+reason for the factor $\Gamma(s/2)$: it is what the substitution leaves behind when a power $n^{-s}$ is written as an integral of an
+exponential.
+
+**A preview of Eisenstein series.** The series
+$$
+G(\tau) = \sum_{(c, d) \ne (0, 0)} \frac{1}{(c\tau + d)^4} \qquad (\tau \in \mathbb{H}),
+$$
+summed over all pairs of integers except $(0, 0)$, is one of the first examples of a modular form. In
+<Ref id="002L" /> it is shown to converge absolutely. If we grant this, we may group the terms by $c$ and use the results of this chapter
+to find its expansion in powers of $q = e^{2\pi i\tau}$.
+
+The terms with $c = 0$ give $2\zeta(4) = \pi^4/45$. For $c \ge 1$, the terms with $c$ and with $-c$ give the same sum, because the exponent is
+even. This sum is $\sum_{n \in \mathbb{Z}} (c\tau + n)^{-4}$, and we apply the Lipschitz formula for $k = 4$ at the point
+$c\tau$ instead of $\tau$, so that $q$ is replaced by $q^c$. Since $(-2\pi i)^4/3! = 8\pi^4/3$, we get
+$$
+G(\tau) = \frac{\pi^4}{45} + 2\sum_{c \ge 1}\,\frac{8\pi^4}{3}\sum_{m \ge 1} m^3 q^{cm} .
+$$
+Collect the terms with $cm = N$. The coefficient of $q^N$ is $\frac{16\pi^4}{3}$ times the sum of $m^3$ over the divisors $m$ of $N$. Hence
+$$
+G(\tau) = \frac{\pi^4}{45}\Bigl( 1 + 240\sum_{N \ge 1}\sigma_3(N)\, q^N \Bigr),
+\qquad \sigma_3(N) = \sum_{m \mid N} m^3 ,
+$$
+because $\frac{16}{3} \cdot 45 = 240$. The factor $\pi^4$ has separated from the rest, and what is left is a power series with integer coefficients. The integer
+$240 = -8/B_4$ comes from $\zeta(4)$ and the Lipschitz formula together.
+
+## Exercises
+
+<Exercise id="031R" difficulty="1" about="01T9">
+Check the Lipschitz formula for $k = 2$ directly: show that for $\tau \in \mathbb{H}$,
+$\pi^2/\sin^2\pi\tau = -4\pi^2\sum_{m \ge 1} m\,q^m$ with $q = e^{2\pi i\tau}$, and compare with
+<Ref id="01T6" number />(1).
+
+<Solution>
+
+With $q = e^{2\pi i\tau}$ we have $e^{i\pi\tau}e^{-i\pi\tau} = 1$ and $(e^{i\pi\tau})^2 = q$, so
+$$
+\begin{aligned}
+(e^{i\pi\tau} - e^{-i\pi\tau})^2 &= q - 2 + q^{-1} = \frac{(1 - q)^2}{q} , \\
+\sin^2\pi\tau &= \frac{(e^{i\pi\tau} - e^{-i\pi\tau})^2}{(2i)^2} = -\frac{(1 - q)^2}{4q} .
+\end{aligned}
+$$
+Hence $\pi^2/\sin^2\pi\tau = -4\pi^2 q/(1 - q)^2$. For $\lvert q\rvert \lt 1$, differentiating the
+geometric series term by term (<Ref id="01R7" number />(2)) gives $1/(1 - q)^2 = \sum_{m \ge 1} m q^{m-1}$. So
+$q/(1 - q)^2 = \sum_{m \ge 1} m q^m$ and
+$$
+\frac{\pi^2}{\sin^2\pi\tau} = -4\pi^2\sum_{m \ge 1} m q^m .
+$$
+By <Ref id="01T6" number />(1) the left side is $\sum_{n \in \mathbb{Z}}(\tau - n)^{-2} = \sum_{n \in \mathbb{Z}}(\tau + n)^{-2}$.
+The Lipschitz formula for $k = 2$ says that this equals $\frac{(-2\pi i)^2}{1!}\sum_m m q^m = -4\pi^2\sum_m m q^m$.
+The two agree.
+
+</Solution>
+</Exercise>
+
+<Exercise id="031S" difficulty="2" about="01T5">
+Let $\varphi(q) = \prod_{n \ge 1}(1 - q^n)$.
+
+1. Show that the product converges uniformly on compact subsets of the disc $\lvert q\rvert \lt 1$ to a
+   holomorphic function with no zeros.
+2. Show that $q\varphi'(q)/\varphi(q) = -\sum_{m \ge 1}\sigma_1(m)\,q^m$, where
+   $\sigma_1(m) = \sum_{d \mid m} d$.
+3. Deduce that $\Delta = q\varphi(q)^{24}$ satisfies $q\Delta'/\Delta = 1 - 24\sum_{m \ge 1}\sigma_1(m)q^m$ for $q \ne 0$.
+
+<Solution>
+
+(1) A nonempty compact set $K$ in the open disc lies in some closed disc $\lvert q\rvert \le r$ with $r \lt 1$, since
+$\lvert q\rvert$ attains a maximum on $K$. There $\lvert -q^n\rvert \le r^n$ and $\sum r^n \lt \infty$, so
+by the M-test $\sum_n \lvert q^n\rvert$ converges uniformly on $K$. By <Ref id="01T5" number /> the product
+converges uniformly on compact subsets to a holomorphic function $\varphi$, and $\varphi(q) = 0$ only if
+some $1 - q^n$ is $0$. That is impossible, as $\lvert q^n\rvert \lt 1$. So $\varphi$ has no zeros.
+
+(2) By <Ref id="01T5" number />(3), on the whole disc,
+$$
+\frac{q\varphi'(q)}{\varphi(q)} = q\sum_{n \ge 1}\frac{-nq^{n-1}}{1 - q^n} = -\sum_{n \ge 1}\frac{nq^n}{1 - q^n}
+= -\sum_{n \ge 1}\sum_{j \ge 1} n\,q^{nj} .
+$$
+The double family $(n q^{nj})_{n, j \ge 1}$ is absolutely summable:
+$$
+\sum_{n \ge 1}\sum_{j \ge 1} n\lvert q\rvert^{nj}
+= \sum_{n \ge 1} \frac{n\lvert q\rvert^n}{1 - \lvert q\rvert^n} \le \frac1{1 - \lvert q\rvert}\sum_{n \ge 1} n\lvert q\rvert^n \lt \infty .
+$$
+So we may group the terms according to $m = nj$ (<Ref id="01MH" number />). For fixed $m$ the
+pairs $(n, j)$ with $nj = m$ correspond to the divisors $n$ of $m$, and the coefficient of
+$q^m$ is $-\sum_{n \mid m} n = -\sigma_1(m)$.
+
+(3) The logarithmic derivative of a product is the sum of the logarithmic
+derivatives, by the product rule. So for $q \ne 0$ we have $\Delta'/\Delta = 1/q + 24\varphi'/\varphi$, and
+$q\Delta'/\Delta = 1 + 24\,q\varphi'/\varphi = 1 - 24\sum_m \sigma_1(m)q^m$. The series on the right is the Eisenstein
+series $E_2$ that appears in <Ref id="00S2" />, where the product formula for $\Delta$ is proved.
+
+</Solution>
+</Exercise>
+
+<Exercise id="031T" difficulty="1" about="01TB">
+Compute $\Gamma(\tfrac52)$, $\Gamma(-\tfrac12)$ and $\Gamma(-\tfrac32)$ in terms of $\sqrt\pi$, and the
+residue of $\Gamma$ at $s = -2$.
+
+<Solution>
+
+We use $\Gamma(\tfrac12) = \sqrt\pi$ and the functional equation
+$\Gamma(s + 1) = s\Gamma(s)$, valid off the poles by <Ref id="01TB" number />(2). Going up,
+$\Gamma(\tfrac32) = \tfrac12\Gamma(\tfrac12) = \tfrac12\sqrt\pi$ and
+$\Gamma(\tfrac52) = \tfrac32\Gamma(\tfrac32) = \tfrac34\sqrt\pi$. Going down, we use $\Gamma(s) = \Gamma(s + 1)/s$:
+$$
+\Gamma(-\tfrac12) = \frac{\Gamma(\tfrac12)}{-\tfrac12} = -2\sqrt\pi , \qquad
+\Gamma(-\tfrac32) = \frac{\Gamma(-\tfrac12)}{-\tfrac32} = \tfrac43\sqrt\pi .
+$$
+By <Ref id="01TB" number />(2) the residue at $-2$ is $(-1)^2/2! = \tfrac12$. We can also find it directly:
+$(s + 2)\Gamma(s) = \Gamma(s + 3)/(s(s + 1))$, and at $s = -2$ this is $\Gamma(1)/((-2)(-1)) = \tfrac12$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="031U" difficulty="2" about="01T4">
+This exercise shows what the hypothesis $\sum\lvert a_n\rvert \lt \infty$ in <Ref id="01T4" number /> is doing.
+
+1. Show that the partial products of $\prod_{n \ge 1}(1 + \tfrac1n)$ tend to $\infty$.
+2. Show that $\prod_{n \ge 1}(1 - \tfrac1{n+1})$ converges to $0$, although none of its factors is $0$.
+3. In both cases the factors tend to $1$. Which hypothesis of <Ref id="01T4" number /> fails?
+
+<Solution>
+
+(1) Neighbouring factors cancel: $\prod_{n=1}^N \frac{n+1}{n} = N + 1 \to \infty$.
+
+(2) Again they cancel: $\prod_{n=1}^N \frac{n}{n+1} = \frac{1}{N+1} \to 0$. No factor is $0$, but the
+limit is.
+
+(3) In (1), $a_n = 1/n$, and in (2), $a_n = -1/(n+1)$. In both cases $\sum\lvert a_n\rvert$ is, up to the first term, the
+harmonic series, which diverges (<Ref id="01MG" number />). So <Ref id="01T4" number /> does not apply, and the
+examples show that both of its conclusions can fail without the hypothesis: the product need not
+converge, and a limit $0$ need not come from a zero factor. That the factors tend to $1$ is not
+enough, just as $a_n \to 0$ does not make $\sum a_n$ converge.
+
+</Solution>
+</Exercise>
+
+<Exercise id="031V" difficulty="2" about="01T6">
+Put $z = \tfrac12$ in the sine product to prove Wallis's product
+$$
+\frac\pi2 = \prod_{n \ge 1}\frac{(2n)^2}{(2n - 1)(2n + 1)} = \frac21\cdot\frac23\cdot\frac43\cdot\frac45\cdot\frac65\cdot\frac67\cdots .
+$$
+
+<Solution>
+
+At $z = \tfrac12$, <Ref id="01T6" number />(3) gives $1 = \sin\frac\pi2 = \frac\pi2\prod_{n \ge 1}\bigl(1 - \frac1{4n^2}\bigr)$, and
+$1 - \frac{1}{4n^2} = \frac{(2n - 1)(2n + 1)}{(2n)^2}$. So the partial products
+$p_N = \prod_{n \le N}\frac{(2n-1)(2n+1)}{(2n)^2}$ converge to $2/\pi \ne 0$. Since $x \mapsto 1/x$ is
+continuous at $2/\pi$, the reciprocals $1/p_N = \prod_{n \le N}\frac{(2n)^2}{(2n-1)(2n+1)}$ converge to
+$\pi/2$.
+
+In the second form of the product each factor $\frac{(2n)^2}{(2n-1)(2n+1)}$ is split as
+$\frac{2n}{2n-1}\cdot\frac{2n}{2n+1}$. After an even number $2N$ of the new factors the partial product is $1/p_N$. After
+$2N + 1$ of them it is $\frac1{p_N}\cdot\frac{2N+2}{2N+1}$, which has the same limit.
+
+</Solution>
+</Exercise>
+
+<Exercise id="031W" difficulty="2" about="01TB">
+Show that $\Gamma(\bar s) = \overline{\Gamma(s)}$ for $\operatorname{Re} s \gt 0$, and deduce that for
+every real $t$
+$$
+\lvert \Gamma(\tfrac12 + it)\rvert^2 = \frac{2\pi}{e^{\pi t} + e^{-\pi t}} .
+$$
+So $\Gamma$ decays exponentially along the vertical line $\operatorname{Re} s = \tfrac12$.
+
+<Hint>
+
+For $s = \tfrac12 + it$, how is $\bar s$ related to $1 - s$?
+
+</Hint>
+
+<Solution>
+
+For real $u$ and complex $w$ we have $\overline{e^{uw}} = e^{u\bar w}$ (<Ref id="01R9" number />(2)). So
+$\overline{t^{s-1}} = t^{\bar s - 1}$ for $t \gt 0$. The
+integral of a complex function is defined through its real and imaginary parts, so conjugation
+commutes with it, and
+$\overline{\Gamma(s)} = \int_0^\infty e^{-t}\,\overline{t^{s-1}}\,dt = \Gamma(\bar s)$.
+
+Now let $s = \tfrac12 + it$. Then $\bar s = \tfrac12 - it = 1 - s$, so by the reflection formula (note that $s \notin \mathbb{Z}$)
+$$
+\lvert\Gamma(s)\rvert^2 = \Gamma(s)\overline{\Gamma(s)} = \Gamma(s)\Gamma(1 - s) = \frac\pi{\sin\pi s} .
+$$
+From $e^{i\pi/2} = i$ we get
+$$
+\sin\bigl(\tfrac\pi2 + w\bigr) = \frac{i e^{iw} - (-i)e^{-iw}}{2i} = \frac{e^{iw} + e^{-iw}}{2} = \cos w ,
+$$
+and $\cos(i\pi t) = (e^{-\pi t} + e^{\pi t})/2$. Hence
+$\lvert\Gamma(\tfrac12 + it)\rvert^2 = 2\pi/(e^{\pi t} + e^{-\pi t})$.
+This is at most $2\pi e^{-\pi\lvert t\rvert}$.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The Lipschitz formula and the values of $\zeta(2k)$ are exactly what <Ref id="002L" /> needs to
+compute the expansions of Eisenstein series in powers of $q$,
+$E_k = 1 - \frac{2k}{B_k}\sum_{n \ge 1}\sigma_{k-1}(n)q^n$,
+as in the preview above. An infinite product of the kind in Exercise 2 gives the discriminant
+$\Delta = q\prod_{n \ge 1}(1 - q^n)^{24}$ in <Ref id="00S2" />, where <Ref id="01T5" number /> is what makes the product
+a nowhere-vanishing holomorphic function on $\mathbb{H}$.
+
+The Gamma function supplies the extra factors in the functional equations of $L$-functions. In <Ref id="0025" /> the
+completed Dirichlet $L$-functions carry the factor $\Gamma((s + a)/2)$ with $a = 0$ or $1$, and their functional equations
+use the reflection formula and the poles computed here. In <Ref id="0NO2" /> the same Gamma factors
+reappear as local factors attached to representations of $\operatorname{GL}_2(\mathbb{R})$.

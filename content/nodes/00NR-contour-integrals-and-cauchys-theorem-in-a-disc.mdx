@@ -1,0 +1,904 @@
+---
+id: "00NR"
+title: "Contour integrals and Cauchy's theorem in a disc"
+summary: "Integrals along piecewise smooth paths, the length estimate, primitives, Goursat's theorem for triangles, Cauchy's theorem on star-shaped open sets, and winding numbers."
+kind: theorem
+area: complex-analysis
+level: undergrad
+unit: complex-analysis
+requires: ["00NQ"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "ahlfors Ch. 4 §§1-2"
+  - "stein-shakarchi Ch. 2 §§1-2"
+lean:
+  # Mathlib proves Cauchy's theorem for rectangles rather than triangles.
+  - "circleIntegral"
+  - "circleIntegral.integral_sub_inv_of_mem_ball"
+  - "Complex.integral_boundary_rect_eq_zero_of_differentiableOn"
+tags: []
+---
+
+Walk round the unit circle in $12$ equal steps, through the points
+$z_k = e^{2\pi ik/12}$, starting and ending at $z_0 = z_{12} = 1$. At each point take the value of a function
+$f$, multiply it by the step $z_{k+1} - z_k$ that comes next, and add up the results:
+$$
+\sum_{k=0}^{11} f(z_k)(z_{k+1} - z_k) .
+$$
+For $f(z) = z^2$ the sum is $0$. Indeed, with $\zeta = e^{2\pi i/12}$ the $k$-th term is
+$\zeta^{2k}(\zeta^{k+1} - \zeta^k) = (\zeta - 1)\zeta^{3k}$, and the powers $\zeta^{3k} = i^k$ run three times
+through $1, i, -1, -i$, whose sum is $0$. For $f(z) = 1/z$ every term is $(z_{k+1} - z_k)/z_k = \zeta - 1$, and
+the sum is
+$$
+12(\zeta - 1) = 12\Bigl(\cos\frac{\pi}{6} - 1\Bigr) + 12i\sin\frac{\pi}{6} \approx -1.61 + 6i .
+$$
+With $100$ steps in place of $12$, the first sum is still $0$ and the second is about $-0.20 + 6.279i$. With
+$1000$ steps the second is about $-0.02 + 6.2831i$. The numbers approach $2\pi i$.
+
+As the steps shrink, such sums tend to an integral of $f$ along the circle. We have come back to our
+starting point, and yet the integral of $1/z$ is not $0$, while the integral of $z^2$ is. For $z^2$ there is a
+familiar reason. It is the derivative of $z^3/3$, and the integral of a derivative is the change of the
+function between the end points, which is nothing if the end points coincide. For $1/z$ such a function would
+be a logarithm, and <Ref id="00NQ" /> showed that no logarithm can be defined continuously all the way
+round $0$.
+
+The question of this chapter is when the integral of a holomorphic function round a closed path must
+vanish. The answer, Cauchy's theorem, is that it vanishes as long as the path stays in a region without holes
+on which the function is holomorphic. Here we prove this for discs and for a slightly larger class of
+regions. The function $1/z$ escapes only because the circle goes round the point $0$, where $1/z$ is not
+defined.
+
+The plan is as follows. We first say what the integral along a path is, and show that a function with an
+antiderivative has integral $0$ round every closed path. It then remains to construct antiderivatives, and
+for this we need to know the integral round one very simple kind of closed path, the boundary of a triangle.
+That integral is shown to vanish by cutting the triangle into smaller and smaller ones. At the end we
+return to $1/z$. Its integral round a closed path need not be $0$, but it is always a whole number times
+$2\pi i$, and the whole number counts how often the path goes round $0$.
+
+## Paths and contour integrals
+
+Throughout, $U$ is an open subset of $\mathbb{C}$, and $B(c, r)$ is the open disc of <Ref id="00NP" />.
+
+A walk in the plane is a function $\gamma(t)$ of time. During a short time $dt$ the position changes by
+about $\gamma'(t)\,dt$, so the sums of the opening suggest the definition
+$\int f(\gamma(t))\,\gamma'(t)\,dt$. The integrand is a complex-valued function on a real interval. We recall
+what is needed about such functions.
+
+- A function $g \colon [\alpha, \beta] \to \mathbb{C}$ is integrable when $\operatorname{Re} g$ and
+  $\operatorname{Im} g$ are, and
+  $\int_\alpha^\beta g = \int_\alpha^\beta \operatorname{Re} g + i\int_\alpha^\beta \operatorname{Im} g$
+  (<Ref id="00NF" />).
+- A function $\sigma \colon I \to \mathbb{C}$ on a real interval $I$ is *differentiable* at $t_0 \in I$ if
+  $\operatorname{Re}\sigma$ and $\operatorname{Im}\sigma$ are, and then
+  $\sigma'(t_0) = (\operatorname{Re}\sigma)'(t_0) + i(\operatorname{Im}\sigma)'(t_0)$. Equivalently
+  (<Ref id="01M8" number />), the difference quotient $(\sigma(t) - \sigma(t_0))/(t - t_0)$ tends to $\sigma'(t_0)$ in
+  $\mathbb{C}$ as $t \to t_0$ in $I$. At an end point of $I$ the derivative is one-sided.
+- Sums and products of such functions obey the usual rules, since these hold for the real and imaginary parts
+  (<Ref id="01MZ" number />).
+
+We want to allow paths with corners, such as the boundary of a triangle. At a corner the velocity
+$\gamma'(t)$ jumps, so we ask for a continuous derivative only on each of finitely many pieces.
+
+<Definition id="01RE" name="Paths">
+1. A *path* is a continuous map $\gamma \colon [\alpha, \beta] \to \mathbb{C}$, with $\alpha \lt \beta$, for
+   which there is a partition $\alpha = t_0 \lt t_1 \lt \dots \lt t_m = \beta$ such that on each
+   $[t_{k-1}, t_k]$ the restriction of $\gamma$ is differentiable, with continuous derivative. Such a
+   partition is called *admissible*. The path is *closed* if $\gamma(\alpha) = \gamma(\beta)$. Its *image*
+   is $\operatorname{im}\gamma = \gamma([\alpha, \beta])$; the path *lies in* $U$ if
+   $\operatorname{im}\gamma \subseteq U$.
+2. For a path $\gamma$ and a continuous $f \colon \operatorname{im}\gamma \to \mathbb{C}$, the *integral of
+   $f$ along $\gamma$* is
+   $$
+   \int_\gamma f(z)\,dz = \sum_{k=1}^{m} \int_{t_{k-1}}^{t_k} f(\gamma(t))\,\gamma'(t)\,dt ,
+   $$
+   for an admissible partition, where $\gamma'$ on $[t_{k-1}, t_k]$ is the derivative of the restriction.
+   We also write $\int_\gamma f$.
+3. The *length* of $\gamma$ is
+   $\operatorname{length}(\gamma) = \sum_{k} \int_{t_{k-1}}^{t_k} \lvert\gamma'(t)\rvert\,dt$.
+</Definition>
+
+Each integrand $t \mapsto f(\gamma(t))\gamma'(t)$ is continuous on $[t_{k-1}, t_k]$, so it is integrable
+(<Ref id="01NE" number />). The value does not depend on the admissible partition. Indeed, adding one point to an
+admissible partition gives an admissible partition and does not change the sum, by additivity of the
+integral over intervals (<Ref id="01NF" number />, applied to real and imaginary parts). Any two admissible
+partitions have a common refinement, their union, so they give the same value. The image
+$\operatorname{im}\gamma$ is compact, as the continuous image of $[\alpha, \beta]$ (<Ref id="01P1" number />), so a continuous $f$
+is bounded on it.
+
+Note that a path is a map, not a set of points. The path $t \mapsto e^{2it}$ on $[0, 2\pi]$ has the same image as
+$t \mapsto e^{it}$, but it runs round the circle twice, and its integrals will be twice as large.
+
+The paths we use most are the following.
+
+- The *segment* from $z$ to $w$ is $[z, w] \colon [0, 1] \to \mathbb{C}$, $t \mapsto z + t(w - z)$. It has
+  derivative $w - z$ and length $\lvert w - z\rvert$. We write $[z, w]$ for its image as well.
+- The *reverse* of $\gamma$ is $\gamma^- \colon [\alpha, \beta] \to \mathbb{C}$,
+  $\gamma^-(t) = \gamma(\alpha + \beta - t)$, which runs through the same points backwards.
+- If $\gamma_1 \colon [\alpha_1, \beta_1] \to \mathbb{C}$ and $\gamma_2 \colon [\alpha_2, \beta_2] \to \mathbb{C}$
+  are paths with $\gamma_1(\beta_1) = \gamma_2(\alpha_2)$, the *joined path* $\gamma_1 + \gamma_2$ is
+  $\gamma_1$ on $[\alpha_1, \beta_1]$ followed by $t \mapsto \gamma_2(t - \beta_1 + \alpha_2)$ on
+  $[\beta_1, \beta_1 + \beta_2 - \alpha_2]$. It is continuous, since the two formulas agree at $\beta_1$, and
+  admissible partitions of the two pieces together give an admissible partition.
+- The *polygonal path* $[z_0, z_1, \dots, z_n]$ is $[z_0, z_1] + [z_1, z_2] + \dots + [z_{n-1}, z_n]$.
+- The *positively oriented circle* of centre $c$ and radius $r \gt 0$ is
+  $t \mapsto c + re^{it}$ on $[0, 2\pi]$. It is closed, and by the chain rule below its derivative is
+  $ire^{it}$, of modulus $r$, so its length is $2\pi r$. We write $\int_{\lvert z - c\rvert = r} f(z)\,dz$
+  for the integral along it.
+
+For example, along the segment $[0, 1 + i]$ we have $z = t(1 + i)$ and $dz = (1 + i)\,dt$, so
+$$
+\int_{[0, 1 + i]} z\,dz = \int_0^1 t(1 + i)(1 + i)\,dt = \frac{(1 + i)^2}{2} = i .
+$$
+
+To differentiate a holomorphic function along a path we need one more form of the chain rule, in which a
+function of a real variable is followed by one of a complex variable.
+
+<Theorem id="01RI" name="Chain rule along a path" label="Lemma">
+Let $I$ be an interval, $\sigma \colon I \to U$ differentiable at $t_0 \in I$, and $F \colon U \to \mathbb{C}$
+complex differentiable at $\sigma(t_0)$. Then $F \circ \sigma$ is differentiable at $t_0$ and
+$(F \circ \sigma)'(t_0) = F'(\sigma(t_0))\,\sigma'(t_0)$.
+</Theorem>
+
+<Proof>
+Write $w_0 = \sigma(t_0)$. By <Ref id="01R0" number />(1), there is $\chi \colon U \to \mathbb{C}$,
+continuous at $w_0$ with $\chi(w_0) = F'(w_0)$, such that $F(w) - F(w_0) = \chi(w)(w - w_0)$. For $t \ne t_0$,
+$$
+\frac{F(\sigma(t)) - F(\sigma(t_0))}{t - t_0} = \chi(\sigma(t))\,\frac{\sigma(t) - \sigma(t_0)}{t - t_0} .
+$$
+As $t \to t_0$, $\sigma(t) \to w_0$ (a differentiable function is continuous, <Ref id="01MZ" number />, applied to
+$\operatorname{Re}\sigma$ and $\operatorname{Im}\sigma$), so $\chi(\sigma(t)) \to F'(w_0)$, and the second
+factor tends to $\sigma'(t_0)$.
+</Proof>
+
+For example $t \mapsto e^{ikt}$, for real $k$, has derivative $ike^{ikt}$, since $\exp' = \exp$ (<Ref id="01R9" number />).
+
+The next theorem lists the rules for computing with contour integrals. The integral is linear in $f$. It
+depends on the route and on its direction, but not on the speed at which we travel. The fifth is the main
+tool for showing that an integral is small.
+
+<Theorem id="01RJ" name="Properties of contour integrals">
+Let $\gamma \colon [\alpha, \beta] \to \mathbb{C}$ be a path and $f, g$ continuous on $\operatorname{im}\gamma$.
+
+1. (Linearity) $\int_\gamma (f + \lambda g) = \int_\gamma f + \lambda\int_\gamma g$ for $\lambda \in \mathbb{C}$.
+2. (Reparametrisation) Let $\varphi \colon [\alpha', \beta'] \to [\alpha, \beta]$ be an increasing bijection
+   that is differentiable with continuous derivative. Then $\gamma \circ \varphi$ is a path with the same
+   image, and $\int_{\gamma \circ \varphi} f = \int_\gamma f$.
+3. (Reversal) $\int_{\gamma^-} f = -\int_\gamma f$.
+4. (Joining) $\int_{\gamma_1 + \gamma_2} f = \int_{\gamma_1} f + \int_{\gamma_2} f$, for $f$ continuous on
+   both images. For a point $u$ of the segment $[z, w]$,
+   $\int_{[z, w]} f = \int_{[z, u]} f + \int_{[u, w]} f$.
+5. (Length estimate) If $\lvert f\rvert \le M$ on $\operatorname{im}\gamma$, then
+   $$
+   \Bigl\lvert \int_\gamma f(z)\,dz \Bigr\rvert \le M\operatorname{length}(\gamma) .
+   $$
+6. (Uniform limits) If $f_n \to f$ uniformly on $\operatorname{im}\gamma$, with each $f_n$ continuous there,
+   then $\int_\gamma f_n \to \int_\gamma f$.
+</Theorem>
+
+<Proof>
+Fix an admissible partition $(t_k)$ of $\gamma$.
+
+**Part 1.** This is linearity of the integral over each $[t_{k-1}, t_k]$ (complex-valued
+integrands, <Ref id="01NI" number />).
+
+**Part 2.** The points $s_k = \varphi^{-1}(t_k)$ form a partition of $[\alpha', \beta']$, since $\varphi$ is an increasing
+bijection. On $[s_{k-1}, s_k]$, $\varphi$ maps into $[t_{k-1}, t_k]$, so by the one-variable chain rule
+(<Ref id="00NE" />, applied to real and imaginary parts) $\gamma \circ \varphi$ is differentiable there with
+continuous derivative $\gamma'(\varphi(s))\varphi'(s)$. So $(s_k)$ is admissible for $\gamma \circ \varphi$, which
+has the same image as $\gamma$ because $\varphi$ is onto. The function $h(t) = f(\gamma(t))\gamma'(t)$ is continuous
+on $[t_{k-1}, t_k]$, and the substitution rule (<Ref id="01NH" number />, applied to $\operatorname{Re} h$ and
+$\operatorname{Im} h$) gives
+$$
+\int_{s_{k-1}}^{s_k} f(\gamma(\varphi(s)))\,\gamma'(\varphi(s))\,\varphi'(s)\,ds = \int_{t_{k-1}}^{t_k} h(t)\,dt .
+$$
+Summing over $k$ gives the claim.
+
+**Part 3.** The points $\alpha + \beta - t_k$, in increasing order, form an admissible partition for $\gamma^-$, whose
+derivative is $-\gamma'(\alpha + \beta - s)$. The substitution $\varphi(s) = \alpha + \beta - s$ on the
+interval from $\alpha + \beta - t_k$ to $\alpha + \beta - t_{k-1}$ gives
+$$
+\int_{\alpha + \beta - t_k}^{\alpha + \beta - t_{k-1}} f(\gamma(\alpha + \beta - s))\bigl(-\gamma'(\alpha + \beta - s)\bigr)\,ds
+= \int_{t_k}^{t_{k-1}} h(t)\,dt = -\int_{t_{k-1}}^{t_k} h(t)\,dt ,
+$$
+using oriented integrals (<Ref id="00NF" />). Summing over $k$ gives $\int_{\gamma^-} f = -\int_\gamma f$.
+
+**Part 4.** On the second piece of $\gamma_1 + \gamma_2$ the path is $\gamma_2$ shifted in time by a constant; the
+translation $t \mapsto t - \beta_1 + \alpha_2$ has derivative $1$, and the substitution rule shows that the
+integrals over that piece equal those for $\gamma_2$. Summing over the union of the two admissible
+partitions gives $\int_{\gamma_1} f + \int_{\gamma_2} f$.
+
+For the segment, write $u = z + s(w - z)$ with $s \in [0, 1]$, and $g(t) = f(z + t(w - z))(w - z)$. Then
+$\int_{[z, w]} f = \int_0^s g + \int_s^1 g$. If $s \gt 0$, the substitution $t = s\tau$ turns the first
+integral into
+$$
+\int_0^1 f(z + \tau s(w - z))\,s(w - z)\,d\tau = \int_0^1 f(z + \tau(u - z))(u - z)\,d\tau = \int_{[z, u]} f ,
+$$
+because $s(w - z) = u - z$; if $s = 0$, both sides are $0$. In the same way the substitution
+$t = s + (1 - s)\tau$ turns $\int_s^1 g$ into $\int_{[u, w]} f$, using $(1 - s)(w - z) = w - u$.
+
+**Part 5.** On each $[t_{k-1}, t_k]$, by <Ref id="01NI" number /> (the modulus of an integral is at most the integral of the
+modulus) and monotonicity of the real integral,
+$$
+\Bigl\lvert \int_{t_{k-1}}^{t_k} f(\gamma(t))\gamma'(t)\,dt \Bigr\rvert
+\le \int_{t_{k-1}}^{t_k} \lvert f(\gamma(t))\rvert\,\lvert\gamma'(t)\rvert\,dt
+\le M\int_{t_{k-1}}^{t_k} \lvert\gamma'(t)\rvert\,dt .
+$$
+Sum over $k$ and use the triangle inequality.
+
+**Part 6.** By parts 1 and 5, $\lvert\int_\gamma f_n - \int_\gamma f\rvert \le \operatorname{length}(\gamma)\sup_{\operatorname{im}\gamma}\lvert f_n - f\rvert$,
+which tends to $0$. (The limit $f$ is continuous on $\operatorname{im}\gamma$ as a uniform limit of continuous
+functions, <Ref id="00NI" />.)
+</Proof>
+
+In part 2 the word *increasing* matters. Running along the path backwards changes the sign, as part 3
+says. For an example of part 5, let $R \gt 1$ and let $\lvert z\rvert = R$. Then
+$\lvert z^2 + 1\rvert \ge \lvert z\rvert^2 - 1 = R^2 - 1$, so
+$$
+\Bigl\lvert \int_{\lvert z\rvert = R} \frac{dz}{z^2 + 1} \Bigr\rvert \le \frac{2\pi R}{R^2 - 1} ,
+$$
+which tends to $0$ as $R \to \infty$. The circle becomes longer, but the function decreases faster. We did not
+have to compute the integral to learn this.
+
+## Primitives
+
+The most convenient way to compute an integral in one-variable calculus is to find an antiderivative. We give
+the corresponding definition for complex functions. The second definition here is about the shape of a
+region. It will be used when we construct antiderivatives by integrating along straight lines from a
+fixed point: the segment from that point to any other point of the region must stay inside the region.
+
+<Definition id="01RG" name="Primitives and star-shaped sets">
+1. A *primitive* of $f \colon U \to \mathbb{C}$ is a holomorphic $F \colon U \to \mathbb{C}$ with $F' = f$.
+2. $U$ is *star-shaped* with respect to $z_* \in U$ if $[z_*, z] \subseteq U$ for every $z \in U$.
+</Definition>
+
+For example $z^3/3$ is a primitive of $z^2$ on $\mathbb{C}$, and a branch of the logarithm on $U$ is a primitive
+of $1/z$ on $U$ (<Ref id="01RC" number />, part 1). Convex sets, such as discs, half-planes and $\mathbb{C}$, are star-shaped
+with respect to each of their points.
+
+<Theorem id="01RK" name="Integrals of derivatives">
+Let $F$ be holomorphic on $U$ with $F'$ continuous on $U$, and let $\gamma \colon [\alpha, \beta] \to U$ be
+a path in $U$. Then
+$$
+\int_\gamma F'(z)\,dz = F(\gamma(\beta)) - F(\gamma(\alpha)) .
+$$
+In particular, if a continuous $f$ has a primitive on $U$, then $\int_\gamma f = 0$ for every closed path
+$\gamma$ in $U$.
+</Theorem>
+
+<Proof>
+On each $[t_{k-1}, t_k]$ of an admissible partition, $F \circ \gamma$ is continuous, and by
+<Ref id="01RI" number /> it is differentiable with derivative $F'(\gamma(t))\gamma'(t)$, which is continuous. The fundamental
+theorem of calculus for complex-valued functions (<Ref id="01NI" number />) gives
+$$
+\int_{t_{k-1}}^{t_k} F'(\gamma(t))\gamma'(t)\,dt = F(\gamma(t_k)) - F(\gamma(t_{k-1})) .
+$$
+The sum over $k$ telescopes to $F(\gamma(\beta)) - F(\gamma(\alpha))$. If $f = F'$ is continuous and $\gamma$ is
+closed, this is $0$.
+</Proof>
+
+This settles the integral of $z^2$ from the opening: it is $0$ round the circle, and round any other closed
+path. It also shows that $\int_{[0, 1 + i]} z\,dz = (1 + i)^2/2$ along every path from $0$ to $1 + i$, and not
+only along the segment.
+
+<Theorem id="01RL" name="Powers round a circle" label="Corollary">
+For $c \in \mathbb{C}$, $r \gt 0$ and $n \in \mathbb{Z}$,
+$$
+\int_{\lvert z - c\rvert = r} (z - c)^n\,dz =
+\begin{cases} 2\pi i & \text{if } n = -1, \\ 0 & \text{otherwise.} \end{cases}
+$$
+Consequently $1/(z - c)$ has no primitive on any open set containing the circle $\lvert z - c\rvert = r$.
+</Theorem>
+
+<Proof>
+For $n \ne -1$, the function $F(z) = (z - c)^{n+1}/(n + 1)$ is holomorphic on
+$\mathbb{C} \setminus \lbrace c\rbrace$ (on all of $\mathbb{C}$ if $n \ge 0$) with continuous derivative
+$(z - c)^n$ (<Ref id="01R0" number />, and the chain rule). The circle is a closed path avoiding $c$, so
+the integral is $0$ by <Ref id="01RK" number />.
+
+For $n = -1$, parametrise: $\gamma(t) = c + re^{it}$ and $\gamma'(t) = ire^{it}$, so
+$$
+\int_{\lvert z - c\rvert = r} \frac{dz}{z - c} = \int_0^{2\pi} \frac{ire^{it}}{re^{it}}\,dt = \int_0^{2\pi} i\,dt = 2\pi i .
+$$
+If $1/(z - c)$ had a primitive on an open set containing the circle, <Ref id="01RK" number /> would make this integral $0$.
+</Proof>
+
+So among all the integer powers of $z - c$ exactly one has a nonzero integral round the circle. The value
+$2\pi i$ does not depend on the radius. The computation shows where it comes from. As $z$ moves along the circle, the step $dz$ is at right angles
+to $z - c$, so the quotient $dz/(z - c)$ is $i$ times the small angle $dt$ through which we turn. The integral
+adds up all these angles.
+
+**A logarithm as a primitive.** On the slit plane $\mathbb{C}^- = \mathbb{C} \setminus (-\infty, 0]$ the function
+$1/z$ does have a primitive, the principal logarithm. So along the quarter circle
+$t \mapsto e^{it}$, $t \in [0, \pi/2]$, which lies in $\mathbb{C}^-$,
+$$
+\int \frac{dz}{z} = \operatorname{Log} i - \operatorname{Log} 1 = \frac{i\pi}{2} .
+$$
+Along any other path in $\mathbb{C}^-$ from $1$ to $i$ the integral is the same. The full circle does not lie in
+$\mathbb{C}^-$, and there the argument fails.
+
+<Exercise id="1UUH" kind="check">
+What is $\int_\gamma e^z\,dz$ for a path $\gamma$ from $0$ to $2\pi i$?
+
+<Solution>
+The function $e^z$ is its own primitive on $\mathbb{C}$, so the integral is $e^{2\pi i} - e^0 = 0$, although the
+path is not closed.
+</Solution>
+</Exercise>
+
+## Triangles and Goursat's theorem
+
+We now know that a function with a primitive has integral $0$ round every closed path. But does a given
+holomorphic function have a primitive? On the real line the fundamental theorem of calculus constructs one, by
+integrating from a fixed point to a variable point $x$. In the plane we can integrate from a fixed point to $z$
+along a segment. To differentiate the result we shall have to compare the integrals to two nearby points $z$ and $z + h$, and
+the two segments, together with the short segment from $z$ to $z + h$, form a triangle. So everything depends
+on the integral round a triangle.
+
+<Definition id="01RF" name="Triangles">
+For $a, b, c \in \mathbb{C}$, the *closed solid triangle* with these vertices is
+$$
+\Delta = \lbrace \lambda a + \mu b + \nu c : \lambda, \mu, \nu \ge 0, \ \lambda + \mu + \nu = 1 \rbrace ,
+$$
+and its *boundary path* is the closed polygonal path $\partial\Delta = [a, b, c, a]$. The *perimeter* of
+$\Delta$ is $\operatorname{per}(\Delta) = \lvert b - a\rvert + \lvert c - b\rvert + \lvert a - c\rvert$, the
+length of $\partial\Delta$. The triangle is *degenerate* if $a, b, c$ lie on one real line.
+</Definition>
+
+The boundary path depends on the order of the vertices, not only on the set $\Delta$, so we name the
+vertices in order when it matters. Degenerate triangles are allowed. They are segments or points, and they
+appear in the proofs whenever a point happens to lie on an edge.
+
+The proof below uses three simple facts about triangles.
+
+<Theorem id="01RP" name="Triangles" label="Lemma">
+Let $\Delta$ be the closed solid triangle with vertices $a, b, c$.
+
+1. $\Delta$ is compact and convex, and contains $a$, $b$, $c$ and the image of $\partial\Delta$.
+2. For all $z, w \in \Delta$, $\lvert z - w\rvert \le \max(\lvert a - b\rvert, \lvert b - c\rvert, \lvert c - a\rvert) \le \operatorname{per}(\Delta)$.
+3. If $\Delta$ is nondegenerate, every $z \in \Delta$ can be written uniquely as $z = a + s(b - a) + u(c - a)$
+   with $s, u \ge 0$ and $s + u \le 1$.
+</Theorem>
+
+<Proof>
+**Part 1.** $\Delta$ is the image of the closed bounded, hence compact (<Ref id="00NJ" />), set
+$\lbrace (s, u) \in \mathbb{R}^2 : s, u \ge 0, \ s + u \le 1\rbrace$ under the continuous map
+$(s, u) \mapsto a + s(b - a) + u(c - a)$; indeed $\lambda a + \mu b + \nu c = a + \mu(b - a) + \nu(c - a)$
+when $\lambda = 1 - \mu - \nu$. So it is compact. A convex combination of two convex combinations of
+$a, b, c$ is again one, so $\Delta$ is convex; it contains the vertices, hence the three segments joining
+them.
+
+**Part 2.** Write $z = \sum_j \lambda_j v_j$ and $w = \sum_k \mu_k v_k$ with $(v_1, v_2, v_3) = (a, b, c)$ and weights
+summing to $1$. Then $z - w = \sum_{j,k}\lambda_j\mu_k(v_j - v_k)$, since $\sum_k \mu_k = \sum_j \lambda_j = 1$.
+By the triangle inequality,
+$\lvert z - w\rvert \le \sum_{j,k}\lambda_j\mu_k\lvert v_j - v_k\rvert \le \max_{j,k}\lvert v_j - v_k\rvert$.
+
+**Part 3.** Nondegenerate means that $b - a$ and $c - a$ are linearly independent over $\mathbb{R}$: if
+$x(b - a) + y(c - a) = 0$ with $(x, y) \ne (0, 0)$, all three points would lie on a line through $a$. So the
+coefficients $s, u$ are unique, and the conditions on them come from part 1.
+</Proof>
+
+The heart of the chapter is the next theorem. It allows one exceptional point, at which $f$ is only assumed
+continuous. This extra generality looks odd now, but Cauchy's integral formula in <Ref id="00NS" /> needs
+exactly this.
+
+<Theorem id="01RM" name="Goursat's theorem">
+Let $f \colon U \to \mathbb{C}$ be continuous, and let $p \in \mathbb{C}$ be a point such that $f$ is
+holomorphic on $U \setminus \lbrace p\rbrace$. Then for every closed solid triangle $\Delta \subseteq U$,
+with any order of its vertices,
+$$
+\int_{\partial\Delta} f(z)\,dz = 0 .
+$$
+</Theorem>
+
+If $p \notin U$, the hypothesis just says that $f$ is holomorphic on $U$, and this is the main case.
+
+The difficulty is that we know very little about $f$. We may not assume that $f'$ is continuous, let alone
+that $f$ has a primitive. All we have is the derivative at each single point, which describes $f$ only very close to that
+point. So we must arrange that the whole integral can be examined close to one point. This is
+done by cutting the triangle into four with half the size, joining the midpoints of its sides.
+
+<Diagram name="00NR-four-triangles" alt="A large triangle with vertices a, b and c. The midpoints a prime, b prime and c prime of the sides opposite to a, b and c are joined, which cuts it into four triangles of half the size. Inside each of the four a smaller triangle with arrowheads shows the direction in which its boundary is traversed, anticlockwise in all four. Along each of the three inner segments the arrows on the two sides point in opposite directions.">
+The boundary integral round the large triangle is the sum of those round the four small ones. Along each
+inner segment the two directions are opposite, so the contributions cancel.
+</Diagram>
+
+If the integral $I$ round the large triangle is not $0$, then one of the four small triangles must carry at
+least a quarter of it. Cut that one again, and so on. After $n$ steps we have a triangle whose sides
+are $2^n$ times shorter, and the integral round it is still at least $\lvert I\rvert/4^n$ in modulus.
+
+Now compare with what differentiability allows. The small triangles close in on a point $z_0$, and near
+$z_0$ the function is a linear function plus an error. A linear function has a primitive, so it contributes nothing. The error is much
+smaller than $\lvert z - z_0\rvert$, which is at most a constant times $2^{-n}$ on the $n$-th triangle, and
+the length of the boundary is also a constant times $2^{-n}$. So the integral round the $n$-th triangle is much
+smaller than a constant times $4^{-n}$. The two estimates contradict each other unless $I = 0$.
+
+<Proof>
+We first prove the theorem when $f$ is holomorphic at every point of $\Delta$, by the argument just
+described. Then we deal with the exceptional point, by cutting off a tiny triangle round it.
+
+Throughout, $\Delta \subseteq U$ has vertices $a, b, c$. A cyclic relabelling $(a, b, c) \to (b, c, a)$ does not
+change $\int_{\partial\Delta} f$, because the boundary path is made of the same three segments (<Ref id="01RJ" number />(4)).
+Swapping two vertices replaces each segment $[x, y]$ by its reverse $[y, x]$, which only changes the sign
+(<Ref id="01RJ" number />(3)). So the order of the vertices does not matter for the conclusion.
+
+**Step 0: degenerate triangles.** Suppose $a, b, c$ lie on a line. Then one of them lies on the segment
+joining the other two. After a cyclic relabelling, it is $b \in [a, c]$. By <Ref id="01RJ" number />(4) and (3),
+$$
+\int_{\partial\Delta} f = \int_{[a, b]} f + \int_{[b, c]} f + \int_{[c, a]} f = \int_{[a, c]} f - \int_{[a, c]} f = 0 .
+$$
+This uses only continuity of $f$. From now on $\Delta$ is nondegenerate.
+
+**Step 1: $f$ is holomorphic at every point of $\Delta$.** Let $I = \int_{\partial\Delta} f$, and let
+$a' = (b + c)/2$, $b' = (c + a)/2$, $c' = (a + b)/2$ be the midpoints of the sides. Consider the four
+triangles
+$$
+\Delta^{(1)} = (a, c', b'), \quad \Delta^{(2)} = (c', b, a'), \quad \Delta^{(3)} = (b', a', c), \quad \Delta^{(4)} = (a', b', c') ,
+$$
+listed with their vertex order. Each lies in $\Delta$, by convexity. Write out the twelve segments of their
+boundary paths. The segments $[c', b']$ and $[b', c']$ occur once each, and so do $[a', c']$ and $[c', a']$, and
+$[b', a']$ and $[a', b']$; by <Ref id="01RJ" number />(3) their integrals cancel in pairs. The remaining six combine in pairs by
+<Ref id="01RJ" number />(4): $[a, c'] + [c', b]$ gives $[a, b]$, $[b, a'] + [a', c]$ gives $[b, c]$, and $[c, b'] + [b', a]$ gives
+$[c, a]$. Hence
+$$
+I = \sum_{j=1}^{4} \int_{\partial\Delta^{(j)}} f .
+$$
+So for some $j$, $\lvert\int_{\partial\Delta^{(j)}} f\rvert \ge \lvert I\rvert/4$; call that triangle $\Delta_1$. Each
+side of each $\Delta^{(j)}$ is half a side of $\Delta$ (for example $c' - b' = (b - c)/2$), so
+$\operatorname{per}(\Delta_1) = \operatorname{per}(\Delta)/2$.
+
+Repeating the construction gives triangles $\Delta \supseteq \Delta_1 \supseteq \Delta_2 \supseteq \cdots$ with
+$$
+\Bigl\lvert \int_{\partial\Delta_n} f \Bigr\rvert \ge 4^{-n}\lvert I\rvert, \qquad \operatorname{per}(\Delta_n) = 2^{-n} P, \quad P = \operatorname{per}(\Delta) .
+$$
+Choose $z_n \in \Delta_n$. This is a sequence in the compact set $\Delta$, so a subsequence converges to some
+$z_0 \in \Delta$ (Bolzano-Weierstrass, <Ref id="01MA" number />). For each $N$, the terms with $n \ge N$ lie
+in the closed set $\Delta_N$ (<Ref id="01RP" number /> and <Ref id="00NJ" />: compact sets are closed), so $z_0 \in \Delta_N$ for every
+$N$. By <Ref id="01RP" number />(2), $\Delta_n \subseteq \bar B(z_0, 2^{-n}P)$.
+
+This is the point where the derivative enters. The function $f$ is complex differentiable at $z_0$, so by <Ref id="01R0" number />(1),
+$$
+f(z) = f(z_0) + f'(z_0)(z - z_0) + \psi(z)(z - z_0),
+$$
+where $\psi(z) = \varphi(z) - f'(z_0)$ is continuous at $z_0$ with $\psi(z_0) = 0$, and $\psi$ is continuous on
+$U \setminus \lbrace z_0\rbrace$ because it is $(f(z) - f(z_0))/(z - z_0) - f'(z_0)$ there. The linear function
+$f(z_0) + f'(z_0)(z - z_0)$ has the primitive $f(z_0)z + f'(z_0)(z - z_0)^2/2$, a polynomial, so its integral
+along the closed path $\partial\Delta_n$ is $0$ (<Ref id="01RK" number />). Hence, by the length estimate,
+$$
+4^{-n}\lvert I\rvert \le \Bigl\lvert \int_{\partial\Delta_n} \psi(z)(z - z_0)\,dz \Bigr\rvert
+\le \operatorname{per}(\Delta_n)\cdot \sup_{z \in \Delta_n}\lvert\psi(z)\rvert \cdot 2^{-n}P
+= 4^{-n}P^2 \sup_{z \in \Delta_n}\lvert\psi(z)\rvert .
+$$
+So $\lvert I\rvert \le P^2 \sup_{\Delta_n}\lvert\psi\rvert$ for every $n$. Given $\varepsilon \gt 0$, continuity of
+$\psi$ at $z_0$ gives $\delta \gt 0$ with $\lvert\psi\rvert \lt \varepsilon$ on $B(z_0, \delta) \cap U$, and
+$\Delta_n \subseteq B(z_0, \delta)$ once $2^{-n}P \lt \delta$. Hence $\lvert I\rvert \le P^2\varepsilon$ for every
+$\varepsilon \gt 0$, and $I = 0$.
+
+**Step 2: $p$ is a vertex.** Relabel so that $p = a$. Since $f$ is continuous on the compact set $\Delta$, it
+is bounded there, say $\lvert f\rvert \le M$ (<Ref id="00NJ" />). For $0 \lt t \le 1$ put $b_t = a + t(b - a)$ and
+$c_t = a + t(c - a)$. As in Step 1, the boundary paths of
+$$
+(a, b_t, c_t), \qquad (b_t, b, c), \qquad (b_t, c, c_t)
+$$
+contain $[b_t, c_t]$ and $[c_t, b_t]$, and $[c, b_t]$ and $[b_t, c]$, which cancel, while
+$[a, b_t] + [b_t, b] = [a, b]$, $[b, c]$, and $[c, c_t] + [c_t, a] = [c, a]$ remain. So $\int_{\partial\Delta} f$ is the
+sum of the three boundary integrals. In the coordinates of <Ref id="01RP" number />(3), the vertices $b_t$, $b$, $c$, $c_t$ have
+$s + u = t, 1, 1, t$, so every point of the last two triangles has $s + u \ge t \gt 0$; the point $p = a$, with
+$s = u = 0$, lies in neither. So $f$ is holomorphic at every point of them, and Step 1 makes their integrals
+$0$. Therefore
+$$
+\Bigl\lvert \int_{\partial\Delta} f \Bigr\rvert = \Bigl\lvert \int_{\partial(a, b_t, c_t)} f \Bigr\rvert \le M\,t\,P ,
+$$
+since the triangle $(a, b_t, c_t)$ has perimeter $tP$. Letting $t \to 0$ gives $\int_{\partial\Delta} f = 0$.
+
+**Step 3: general position of $p$.** If $p \notin \Delta$, Step 1 applies. If $p \in \Delta$, consider the
+triangles $(a, b, p)$, $(b, c, p)$, $(c, a, p)$, which lie in $\Delta$ by convexity. In their boundary paths
+$[b, p]$ and $[p, b]$, $[p, a]$ and $[a, p]$, $[c, p]$ and $[p, c]$ cancel, and $[a, b]$, $[b, c]$, $[c, a]$ remain.
+So $\int_{\partial\Delta} f$ is the sum of the three boundary integrals. Each of the three triangles has $p$ as a
+vertex, so its integral is $0$, by Step 0 if it is degenerate (as happens when $p$ is on an edge) and by
+Step 2 otherwise.
+</Proof>
+
+<Diagram name="00NR-exceptional-point" alt="Two triangles. In the left one the exceptional point p is the vertex a. A line from b_t on side ab to c_t on side ac cuts off a small shaded triangle at p, and a second line from b_t to c divides the rest into two triangles. In the right one the point p lies inside, and is joined to the three vertices a, b and c, which gives three triangles with common vertex p.">
+The two reductions at the end of the proof. Left, Step 2: only the small shaded triangle contains $p$, and it
+can be made as small as we like. Right, Step 3: a triangle containing $p$ is cut into three triangles with
+$p$ as a vertex.
+</Diagram>
+
+**Continuity at the exceptional point is needed.** The function $1/z$ is holomorphic away from $0$, but it cannot
+be made continuous at $0$, since $\lvert 1/z\rvert \to \infty$ as $z \to 0$. For it the conclusion fails. Take
+the triangle with vertices $1, \omega, \omega^2$, where $\omega = e^{2\pi i/3}$. It contains $0$, because
+$1 + \omega + \omega^2 = 0$. The segment $[1, \omega]$ lies in the slit plane $\mathbb{C}^-$, since its points
+other than $1$ have positive imaginary part. So
+$$
+\int_{[1, \omega]} \frac{dz}{z} = \operatorname{Log}\omega - \operatorname{Log} 1 = \frac{2\pi i}{3} .
+$$
+The other two sides are $\omega$ and $\omega^2$ times the first. If $\sigma$ is the path $[1, \omega]$, then
+$\omega\sigma$ is the path $[\omega, \omega^2]$, and
+$(\omega\sigma)'/(\omega\sigma) = \sigma'/\sigma$, so the integral of $dz/z$ along it is the same. This holds
+for the third side as well. The integral round the triangle is therefore $3 \cdot 2\pi i/3 = 2\pi i$, the same
+value as for the circle.
+
+## Cauchy's theorem for star-shaped sets
+
+We can now construct primitives. In a star-shaped region we integrate from the point $z_*$ to $z$ along the
+segment $[z_*, z]$, which stays inside $U$, where $f$ is defined. Goursat's theorem lets us compare
+the results for two nearby points.
+
+<Diagram name="00NR-star-shaped" alt="A five-pointed star with thick arms, shaded. Its centre is marked z star. In one of the arms the points z and z + h are marked, inside a small dashed disc round z that lies in the star. The segments from z star to z, from z to z + h and from z + h back to z star form a thin triangle inside the star.">
+A region that is star-shaped with respect to $z_*$ but not convex. If $z + h$ lies in a disc round $z$ inside
+the region, the whole triangle with vertices $z_*$, $z$ and $z + h$ lies in the region.
+</Diagram>
+
+<Theorem id="01RN" name="Cauchy's theorem for star-shaped sets">
+Let $U$ be open and star-shaped with respect to $z_* \in U$. Let $f \colon U \to \mathbb{C}$ be continuous
+and holomorphic on $U \setminus \lbrace p\rbrace$ for some point $p$. Then
+$$
+F(z) = \int_{[z_*, z]} f(w)\,dw
+$$
+is a primitive of $f$ on $U$, and
+$$
+\int_\gamma f(z)\,dz = 0 \quad \text{for every closed path } \gamma \text{ in } U .
+$$
+In particular this holds for $f$ holomorphic on an open disc, and the integral of $f$ along a path in the
+disc depends only on the end points of the path.
+</Theorem>
+
+<Proof>
+The function $F$ is defined, because $[z_*, z] \subseteq U$. Fix $z \in U$ and choose $r \gt 0$ with
+$B(z, r) \subseteq U$. Let $h \in \mathbb{C}$ with $0 \lt \lvert h\rvert \lt r$.
+
+First, the solid triangle $\Delta$ with vertices $z_*, z, z + h$ lies in $U$. A point of it is
+$\lambda z_* + \mu z + \nu(z + h)$ with nonnegative weights summing to $1$. If $\mu + \nu = 0$ it is $z_*$.
+Otherwise it equals $\lambda z_* + (1 - \lambda)w$ with $w = (\mu z + \nu(z + h))/(\mu + \nu)$, a point of the
+segment $[z, z + h] \subseteq B(z, r) \subseteq U$; since $U$ is star-shaped, $[z_*, w] \subseteq U$, and our point lies
+on it.
+
+By Goursat's theorem, $\int_{[z_*, z]} f + \int_{[z, z + h]} f + \int_{[z + h, z_*]} f = 0$, and with <Ref id="01RJ" number />(3),
+$$
+F(z + h) - F(z) = \int_{[z, z + h]} f(w)\,dw .
+$$
+Since $\int_{[z, z + h]} 1\,dw = h$ (the integrand of the definition is the constant $h$ on $[0, 1]$),
+$$
+\frac{F(z + h) - F(z)}{h} - f(z) = \frac{1}{h}\int_{[z, z + h]} \bigl(f(w) - f(z)\bigr)\,dw ,
+$$
+and by the length estimate its modulus is at most $\sup_{w \in [z, z + h]}\lvert f(w) - f(z)\rvert$. This tends to
+$0$ as $h \to 0$, by continuity of $f$ at $z$. So $F'(z) = f(z)$. As $z$ was arbitrary, $F$ is a primitive of
+$f$ with continuous derivative $f$, and <Ref id="01RK" number /> gives $\int_\gamma f = 0$ for closed $\gamma$ in $U$.
+
+For the last sentence: a disc is convex, so star-shaped with respect to its centre. If $\gamma_1$, $\gamma_2$
+are paths in the disc from $z$ to $w$, then $\gamma_1 + \gamma_2^-$ is a closed path in it, so
+$0 = \int_{\gamma_1} f - \int_{\gamma_2} f$ by <Ref id="01RJ" number />.
+</Proof>
+
+This is the theorem promised in the opening, for regions of a simple shape. For instance
+$\int_\gamma e^{z^2}\,dz = 0$ for every closed path in $\mathbb{C}$, although $e^{z^2}$ has no primitive among the functions
+usually met in calculus. <Ref id="030O" number /> finds a primitive as a power series.
+
+The hypothesis on $U$ cannot be dropped. The set $\mathbb{C}^\times$ is not star-shaped: for any
+$z_* \in \mathbb{C}^\times$ the segment from $z_*$ to $-z_*$ passes through $0$. The function $1/z$ is holomorphic on it, and its
+integral round the unit circle is $2\pi i$. The slit plane $\mathbb{C}^-$, on the other hand, is star-shaped with
+respect to $1$. To see this, let $z \in \mathbb{C}^-$ and suppose that a point $(1 - t) + tz$ of $[1, z]$ were
+real and at most $0$. Then $t\operatorname{Im} z = 0$. If $t = 0$, the point is $1$. If
+$\operatorname{Im} z = 0$, then $z \gt 0$, so $(1 - t) + tz \gt 0$. Both contradict the assumption. So the
+theorem gives a primitive of $1/z$ on $\mathbb{C}^-$, namely
+$$
+z \mapsto \int_{[1, z]} \frac{dw}{w} .
+$$
+It is $\operatorname{Log}$, since $\operatorname{Log}$ is a primitive of $1/w$ with $\operatorname{Log} 1 = 0$. We have found the logarithm again, this time as an integral.
+
+## Winding numbers
+
+For a closed path that does go round $0$, the integral of $1/z$ measures how. For the circle it is $2\pi i$, and
+for the circle run twice, $t \mapsto e^{2it}$ on $[0, 2\pi]$, it is
+$$
+\int_0^{2\pi} \frac{2ie^{2it}}{e^{2it}}\,dt = 4\pi i .
+$$
+Dividing by $2\pi i$ gives the number of turns, $1$ and $2$. For the reversed circle we get $-1$. We take this as a
+definition for any closed path and any point not on it.
+
+<Definition id="01RH" name="Winding number">
+Let $\gamma$ be a closed path and $a \in \mathbb{C} \setminus \operatorname{im}\gamma$. The *winding number*
+of $\gamma$ about $a$ is
+$$
+n(\gamma, a) = \frac{1}{2\pi i}\int_\gamma \frac{dz}{z - a} .
+$$
+</Definition>
+
+It is not evident from the definition that this is a whole number, or even a real one. We prove it in a moment.
+
+Since $\operatorname{im}\gamma$ is compact, it is closed and bounded, and its complement is open. The
+complement is the disjoint union of its connected components (<Ref id="01PH" number />). For a circle there are two,
+the inside and the outside. We expect the number of turns round $a$ not to change as long as $a$ moves without
+crossing the path, and this is part 2 of the theorem.
+
+<Theorem id="01RO" name="Winding numbers">
+Let $\gamma$ be a closed path and $\Omega = \mathbb{C} \setminus \operatorname{im}\gamma$.
+
+1. $n(\gamma, a)$ is an integer for every $a \in \Omega$.
+2. $a \mapsto n(\gamma, a)$ is constant on each connected component of $\Omega$.
+3. Let $R \gt 0$ with $\operatorname{im}\gamma \subseteq B(0, R)$. The set $\lbrace a : \lvert a\rvert \ge R\rbrace$
+   lies in a single component of $\Omega$, and $n(\gamma, a) = 0$ on that component. Every other component
+   lies in $B(0, R)$, so this is the only unbounded component.
+</Theorem>
+
+<Proof>
+**Part 1.** The idea is to build, along the path, a continuous choice of $\log(\gamma(t) - a)$; when we
+return to the start, it can have changed only by an element of $2\pi i\mathbb{Z}$.
+
+Let $\gamma \colon [\alpha, \beta] \to \mathbb{C}$ with admissible partition $(t_k)$. Define
+$G \colon [\alpha, \beta] \to \mathbb{C}$ on $[t_{k-1}, t_k]$ by
+$$
+G(t) = \sum_{j \lt k} \int_{t_{j-1}}^{t_j} \frac{\gamma'(s)}{\gamma(s) - a}\,ds + \int_{t_{k-1}}^{t} \frac{\gamma'(s)}{\gamma(s) - a}\,ds ,
+$$
+the integral of the definition stopped at time $t$. The two formulas agree at each $t_k$, the integrands are
+continuous on each piece (the denominator does not vanish), and by the fundamental theorem of calculus
+(<Ref id="00NF" />, applied to real and imaginary parts), $G$ is continuous on $[\alpha, \beta]$ and
+differentiable on each open interval $(t_{k-1}, t_k)$ with $G' = \gamma'/(\gamma - a)$. Also
+$G(\beta) = \int_\gamma dz/(z - a)$.
+
+Put $H(t) = (\gamma(t) - a)e^{-G(t)}$. It is continuous on $[\alpha, \beta]$. On $(t_{k-1}, t_k)$, by the product
+rule and <Ref id="01RI" number /> applied to $\exp$,
+$$
+H'(t) = \gamma'(t)e^{-G(t)} - (\gamma(t) - a)\,G'(t)\,e^{-G(t)} = 0 .
+$$
+So the real and imaginary parts of $H$ are constant on each $[t_{k-1}, t_k]$ (sign of the
+derivative, <Ref id="01N2" number />), and since consecutive pieces share an end point, $H$ is constant on $[\alpha, \beta]$. Thus
+$$
+\gamma(\beta) - a = (\gamma(\alpha) - a)\,e^{G(\beta) - G(\alpha)} = (\gamma(\alpha) - a)\,e^{G(\beta)},
+$$
+as $G(\alpha) = 0$. The path is closed and $\gamma(\alpha) \ne a$, so $e^{G(\beta)} = 1$, and
+$G(\beta) \in 2\pi i\mathbb{Z}$ (<Ref id="01R9" number />(5)). Dividing by $2\pi i$, $n(\gamma, a) \in \mathbb{Z}$.
+
+**Part 2.** Let $a_0 \in \Omega$. The continuous function $z \mapsto \lvert z - a_0\rvert$ attains a minimum $\delta$ on the
+compact set $\operatorname{im}\gamma$ (<Ref id="00NJ" />), and $\delta \gt 0$ because $a_0 \notin \operatorname{im}\gamma$. Let
+$\lvert a - a_0\rvert \lt \delta/2$. Then $\lvert z - a\rvert \ge \delta/2$ for $z \in \operatorname{im}\gamma$, so
+$a \in \Omega$, and
+$$
+\Bigl\lvert \frac{1}{z - a} - \frac{1}{z - a_0} \Bigr\rvert = \frac{\lvert a - a_0\rvert}{\lvert z - a\rvert\,\lvert z - a_0\rvert} \le \frac{2\lvert a - a_0\rvert}{\delta^2} .
+$$
+By the length estimate,
+$\lvert n(\gamma, a) - n(\gamma, a_0)\rvert \le \operatorname{length}(\gamma)\lvert a - a_0\rvert/(\pi\delta^2)$. For $a$
+close enough to $a_0$ this is less than $1$, and since both winding numbers are integers they are equal. So
+$a \mapsto n(\gamma, a)$ is locally constant on $\Omega$. Its restriction to a connected component $C$ is still
+locally constant (for the subspace topology), and $C$ is connected (<Ref id="01PH" number />), so it is
+constant on $C$ (<Ref id="01PI" number />).
+
+**Part 3.** Let $E = \lbrace a : \lvert a\rvert \ge R\rbrace$; it lies in $\Omega$. It is path-connected: a point
+$a = \lvert a\rvert e^{i\theta}$ of $E$ is joined to the real number $\lvert a\rvert$ by the path
+$t \mapsto \lvert a\rvert e^{i(1 - t)\theta}$, $t \in [0, 1]$, which stays in $E$, and two positive reals at least $R$ are
+joined by a segment in $E$. So $E$ is connected (<Ref id="01PI" number />), and lies in a single component
+$C_\infty$ of $\Omega$ (<Ref id="01PH" number />). For real $a \gt R$, every $z \in \operatorname{im}\gamma$ has
+$\lvert z - a\rvert \ge a - \lvert z\rvert \gt a - R$, so the length estimate gives
+$$
+\lvert n(\gamma, a)\rvert \le \frac{\operatorname{length}(\gamma)}{2\pi(a - R)} ,
+$$
+which is less than $1$ for large $a$. Being an integer, $n(\gamma, a) = 0$ there, and by part 2 it is $0$ on all of
+$C_\infty$. Any other component is disjoint from $C_\infty \supseteq E$, so it lies in $B(0, R)$.
+</Proof>
+
+**Circles.** Let $\gamma$ be the positively oriented circle $\lvert z - c\rvert = r$. By <Ref id="01RL" number />,
+$n(\gamma, c) = 1$. The disc $B(c, r)$ is convex, hence connected, and does not meet $\operatorname{im}\gamma$. So it
+lies in one component of the complement, and $n(\gamma, a) = 1$ for every $a$ with $\lvert a - c\rvert \lt r$.
+The set $\lbrace a : \lvert a - c\rvert \gt r\rbrace$ is connected, by the argument in the proof of part 3 with
+$c$ in place of $0$, and it is unbounded. So it lies in the unbounded component, where $n(\gamma, a) = 0$. In
+other words
+$$
+\int_{\lvert z - c\rvert = r} \frac{dz}{z - a} =
+\begin{cases} 2\pi i & \text{if } \lvert a - c\rvert \lt r, \\ 0 & \text{if } \lvert a - c\rvert \gt r . \end{cases}
+$$
+A direct computation of this integral for $a \ne c$ would be much less pleasant.
+
+This determines the integral that we estimated earlier. For $R \gt 1$ let $\gamma$ be the circle
+$\lvert z\rvert = R$. Then $i$ and $-i$ both lie inside, and
+$$
+\int_\gamma \frac{dz}{z^2 + 1} = \frac{1}{2i}\int_\gamma \Bigl(\frac{1}{z - i} - \frac{1}{z + i}\Bigr)dz
+= \pi\bigl(n(\gamma, i) - n(\gamma, -i)\bigr) = \pi(1 - 1) = 0 .
+$$
+
+**A path with a loop.** Consider $\gamma(t) = e^{2it} + \tfrac12 e^{it}$ for $t \in [0, 2\pi]$. It crosses
+itself at $-1$ and, as the figure shows, cuts the plane into three regions.
+
+<Diagram name="00NR-winding-numbers" alt="A closed curve with an inner loop, with arrows showing that it is traversed anticlockwise. It crosses itself at the point minus 1 on the left. The region inside the inner loop is labelled 2, the region between the inner loop and the outer loop is labelled 1, and the region outside is labelled 0. The point 0 inside the inner loop and the point 1 between the loops are marked.">
+The path $t \mapsto e^{2it} + \tfrac12 e^{it}$ and its winding number in each component of the complement.
+Crossing one strand of the path changes the number by $1$.
+</Diagram>
+
+To read off the winding numbers we follow the direction from $a$ to $\gamma(t)$. By <Ref id="030R" number />, $n(\gamma, a)$ is
+the total change of the angle of $\gamma(t) - a$, divided by $2\pi$. The path has imaginary part
+$\sin 2t + \tfrac12\sin t = \sin t\,(2\cos t + \tfrac12)$. So it meets the real axis at $t = 0$, at $t = s$, at
+$t = \pi$ and at $t = 2\pi - s$, where $s \in (0, \pi)$ is the number with $\cos s = -\tfrac14$. The values there
+are $\tfrac32$, $-1$, $\tfrac12$ and $-1$. In between, the path runs in turn through the upper, the
+lower, the upper and the lower half-plane.
+
+- For $a = 0$ the path goes from the right of $a$ to its left through the upper half-plane, back to the
+  right through the lower half-plane, and then does the same again. The angle changes by $4\pi$, so $n(\gamma, 0) = 2$.
+- For $a = 1$ the values $-1$, $\tfrac12$ and $-1$ all lie to the left of $a$. The angle grows from $0$ to $\pi$, returns to
+  $\pi$ twice, and grows to $2\pi$ at the end. So $n(\gamma, 1) = 1$.
+- In the unbounded component the winding number is $0$ by part 3 of the theorem.
+
+## Exercises
+
+<Exercise id="030N" difficulty="1">
+1. Compute $\int_{\lvert z\rvert = 1} \bar z\,dz$, and conclude that $\bar z$ has no primitive on any open set
+   containing the unit circle.
+2. Compute $\int \bar z\,dz$ along the segment $[0, 1 + i]$ and along the polygonal path $[0, 1, 1 + i]$.
+
+<Solution>
+1. With $z = e^{it}$ we have $\bar z = e^{-it}$ (<Ref id="01R9" number />(2)) and $dz = ie^{it}\,dt$, so
+   $$
+   \int_{\lvert z\rvert = 1} \bar z\,dz = \int_0^{2\pi} e^{-it}\,ie^{it}\,dt = 2\pi i .
+   $$
+   If $\bar z$ had a primitive (with continuous derivative $\bar z$) on an open set containing the circle,
+   <Ref id="01RK" number /> would give $0$. (On the unit circle $\bar z = 1/z$, which explains
+   the value $2\pi i$.)
+2. Along $[0, 1 + i]$: $z = t(1 + i)$, $\bar z = t(1 - i)$, $dz = (1 + i)\,dt$, so the integral is
+   $\int_0^1 t(1 - i)(1 + i)\,dt = \int_0^1 2t\,dt = 1$. Along $[0, 1]$: $\int_0^1 t\,dt = 1/2$. Along $[1, 1 + i]$:
+   $z = 1 + it$, $\bar z = 1 - it$, $dz = i\,dt$, so $\int_0^1 (1 - it)i\,dt = \int_0^1 (i + t)\,dt = i + 1/2$. The
+   polygonal path gives $1 + i$. The two paths have the same end points and different
+   integrals, which is another way to see that $\bar z$ has no primitive on $\mathbb{C}$.
+</Solution>
+</Exercise>
+
+<Exercise id="030O" difficulty="1">
+Show in two ways that $\int_\gamma e^{z^2}\,dz = 0$ for every closed path $\gamma$ in $\mathbb{C}$: by Cauchy's
+theorem, and by writing down a primitive as a power series.
+
+<Solution>
+First way: $e^{z^2}$ is entire, as a composite of the entire functions $z^2$ and $\exp$ (chain rule), and
+$\mathbb{C}$ is convex, hence star-shaped. <Ref id="01RN" number /> applies.
+
+Second way: for every $z$, $e^{z^2} = \sum_{n \ge 0} z^{2n}/n!$, a power series with infinite radius (it
+converges absolutely for every $z$, being the exponential series at $z^2$). By <Ref id="01R7" number />(4),
+$$
+F(z) = \sum_{n \ge 0} \frac{z^{2n+1}}{n!\,(2n + 1)}
+$$
+converges on $\mathbb{C}$, is holomorphic, and has $F'(z) = e^{z^2}$, which is continuous. By <Ref id="01RK" number /> the
+integral along any closed path is $0$. For $z_* = 0$ the primitive
+$z \mapsto \int_{[0, z]} e^{w^2}\,dw$ of <Ref id="01RN" number /> is exactly this series, by <Ref id="01RK" number /> and $F(0) = 0$.
+</Solution>
+</Exercise>
+
+<Exercise id="030P" difficulty="2">
+Compute $\displaystyle\int_{\lvert z - i\rvert = 1} \frac{dz}{z^2 + 1}$.
+
+<Hint>
+
+Use partial fractions and the winding numbers of a circle.
+
+</Hint>
+
+<Solution>
+For $z \ne \pm i$,
+$$
+\frac{1}{z^2 + 1} = \frac{1}{(z - i)(z + i)} = \frac{1}{2i}\Bigl(\frac{1}{z - i} - \frac{1}{z + i}\Bigr),
+$$
+because $(z + i) - (z - i) = 2i$. The circle
+$\gamma$ of centre $i$ and radius $1$ avoids $\pm i$, since $\lvert i - i\rvert = 0$ and $\lvert -i - i\rvert = 2$.
+By linearity,
+$$
+\int_\gamma \frac{dz}{z^2 + 1} = \frac{2\pi i}{2i}\bigl(n(\gamma, i) - n(\gamma, -i)\bigr) .
+$$
+By the example on circles, $n(\gamma, i) = 1$, since $i$ is the centre, and $n(\gamma, -i) = 0$, since
+$\lvert -i - i\rvert = 2 \gt 1$. So the integral is $\pi$.
+</Solution>
+</Exercise>
+
+<Exercise id="030Q" difficulty="2">
+Let $U$ be open and convex, $E \subseteq U$ a finite set, and $f \colon U \to \mathbb{C}$ continuous and holomorphic on
+$U \setminus E$. Show that $\int_{\partial\Delta} f = 0$ for every closed solid triangle $\Delta \subseteq U$, and
+deduce that $f$ has a primitive on $U$.
+
+<Hint>
+
+Induct on the number of points of $E$ in $\Delta$, reusing Steps 2 and 3 of the proof of Goursat's
+theorem.
+
+</Hint>
+
+<Solution>
+We prove by induction on $m \ge 0$: for every triangle $\Delta \subseteq U$ containing at most $m$ points of $E$,
+$\int_{\partial\Delta} f = 0$. For $m = 0$ this is Step 1 of the proof of <Ref id="01RM" number /> (with Step 0 for degenerate
+triangles).
+
+Let $m \ge 1$ and let $\Delta$ contain $m$ points of $E$ (if fewer, the induction hypothesis applies). We may
+assume $\Delta$ is nondegenerate (Step 0). Pick $p \in E \cap \Delta$. As in Step 3, $\int_{\partial\Delta} f$ is the sum
+of the integrals over three triangles $T$ with vertex $p$, each inside $\Delta$, so each containing at most $m$
+points of $E$, one of which is the vertex $p$. Fix such a $T$, nondegenerate (degenerate ones give $0$), with
+vertices $p, b, c$. As in Step 2, for $0 \lt t \le 1$, $\int_{\partial T} f$ is the sum of the integrals over
+$(p, b_t, c_t)$, $(b_t, b, c)$ and $(b_t, c, c_t)$. The last two lie in $T$ and do not contain $p$, so they contain
+at most $m - 1$ points of $E$, and their integrals vanish by induction. Hence
+$\lvert\int_{\partial T} f\rvert \le M t \operatorname{per}(T)$, with $M = \max_T\lvert f\rvert$, and letting
+$t \to 0$ gives $\int_{\partial T} f = 0$. So $\int_{\partial\Delta} f = 0$.
+
+For the primitive, run the proof of <Ref id="01RN" number /> with any $z_* \in U$: it used Goursat's theorem only for triangles
+in $U$ with vertices $z_*$, $z$, $z + h$, and the conclusion of Goursat's theorem has just been proved for all
+triangles in $U$.
+</Solution>
+</Exercise>
+
+<Exercise id="030R" difficulty="3">
+Let $\gamma \colon [\alpha, \beta] \to \mathbb{C}$ be a closed path and $a \notin \operatorname{im}\gamma$. Show that there is
+a continuous $\theta \colon [\alpha, \beta] \to \mathbb{R}$ with
+$$
+\gamma(t) - a = \lvert\gamma(t) - a\rvert\,e^{i\theta(t)} \quad \text{for all } t,
+$$
+and that for every such $\theta$,
+$$
+n(\gamma, a) = \frac{\theta(\beta) - \theta(\alpha)}{2\pi} .
+$$
+This is the precise sense in which the winding number counts the turns that $\gamma(t)$ makes round $a$.
+
+<Hint>
+
+Use the function $G$ from the proof of <Ref id="01RO" number />.
+
+</Hint>
+
+<Solution>
+Let $G$ be as in the proof of <Ref id="01RO" number />(1). That proof showed $\gamma(t) - a = (\gamma(\alpha) - a)e^{G(t)}$ for all
+$t$. Write $\gamma(\alpha) - a = r_0e^{i\theta_0}$ with $r_0 \gt 0$ (<Ref id="01RA" number />) and put
+$\theta(t) = \theta_0 + \operatorname{Im} G(t)$, which is continuous. Then
+$$
+\gamma(t) - a = r_0 e^{\operatorname{Re} G(t)}\,e^{i\theta(t)} ,
+$$
+and taking moduli, $\lvert\gamma(t) - a\rvert = r_0e^{\operatorname{Re} G(t)}$ (as $\lvert e^{i\theta}\rvert = 1$). This is
+the required formula.
+
+Now let $\theta$ be any continuous function with that property, and $\theta_1 = \theta_0 + \operatorname{Im} G$ the
+one just built. For each $t$, $e^{i\theta(t)} = e^{i\theta_1(t)}$, so $(\theta(t) - \theta_1(t))/(2\pi)$ is an integer
+(<Ref id="01R9" number />(5)). It is a continuous function of $t$ on the connected interval $[\alpha, \beta]$
+with values in $\mathbb{Z}$, hence constant (<Ref id="01PF" number /> and <Ref id="01PG" number />). So
+$\theta(\beta) - \theta(\alpha) = \theta_1(\beta) - \theta_1(\alpha) = \operatorname{Im} G(\beta)$. Finally,
+$G(\beta) = 2\pi i\,n(\gamma, a)$ is purely imaginary, so $\operatorname{Im} G(\beta) = 2\pi n(\gamma, a)$, which gives the
+formula.
+</Solution>
+</Exercise>
+
+<Exercise id="1UUI" difficulty="2">
+Let $\gamma(t) = 2\cos t + i\sin t$ for $t \in [0, 2\pi]$, which runs round an ellipse.
+
+1. Show that $\int_\gamma dz/z = 2\pi i$.
+2. Deduce that $\displaystyle\int_0^{2\pi} \frac{dt}{4\cos^2 t + \sin^2 t} = \pi$.
+
+<Hint>
+
+For part 1, cut the ellipse at the points $\pm i$. The right half lies in the slit plane.
+
+</Hint>
+
+<Solution>
+1. The path does not pass through $0$, since $\cos t$ and $\sin t$ are never both $0$. The functions involved
+   have period $2\pi$, so we may integrate over $[-\pi/2, 3\pi/2]$ instead of $[0, 2\pi]$. For
+   $t \in [-\pi/2, \pi/2]$ the real part $2\cos t$ is at least $0$, and it is $0$ only at the points $\pm i$. So this
+   half of the path lies in $\mathbb{C}^-$ and runs from $-i$ to $i$. By <Ref id="01RK" number /> its integral is
+   $\operatorname{Log} i - \operatorname{Log}(-i) = \tfrac{i\pi}{2} + \tfrac{i\pi}{2} = i\pi$. For the other half,
+   $\gamma(t + \pi) = -\gamma(t)$ and $\gamma'(t + \pi) = -\gamma'(t)$, so $\gamma'/\gamma$ takes the same values, and
+   the integral is $i\pi$ again. The sum is $2\pi i$.
+2. We have $\gamma'(t) = -2\sin t + i\cos t$ and
+   $$
+   \frac{\gamma'(t)}{\gamma(t)} = \frac{\gamma'(t)\,\overline{\gamma(t)}}{\lvert\gamma(t)\rvert^2}
+   = \frac{(-2\sin t + i\cos t)(2\cos t - i\sin t)}{4\cos^2 t + \sin^2 t} .
+   $$
+   The numerator is $-3\sin t\cos t + 2i(\cos^2 t + \sin^2 t)$, whose imaginary part is $2$. Comparing
+   imaginary parts in part 1 gives
+   $\displaystyle\int_0^{2\pi} \frac{2\,dt}{4\cos^2 t + \sin^2 t} = 2\pi$. Divide by $2$.
+</Solution>
+</Exercise>
+
+## Where this leads
+
+Cauchy's theorem for star-shaped sets, with one exceptional point allowed, is exactly what
+<Ref id="00NS" /> applies to the difference quotient $(f(w) - f(z))/(w - z)$ to obtain Cauchy's integral
+formula on a disc. From that formula come power series expansions of holomorphic functions, Liouville's
+theorem and the fundamental theorem of algebra. The existence of primitives on discs is used in
+<Ref id="00NT" /> to take holomorphic roots and logarithms of functions without zeros. The length estimate and the rule for uniform
+limits let <Ref id="00NU" /> pass limits through integrals.
+
+The winding number decides how far Cauchy's theorem extends beyond star-shaped sets. In <Ref id="00NV" /> the
+general form of the theorem says that the integral of $f$ round $\Gamma$ is $0$ whenever $\Gamma$ winds zero times
+round every point outside the domain of $f$. This covers annuli, parallelograms with points removed, and the boundary of the
+fundamental domain of $\operatorname{SL}_2(\mathbb{Z})$ used for modular forms.

@@ -1,0 +1,561 @@
+---
+id: "0053"
+title: "Primes and unique factorisation"
+summary: "Primes, Euclid's proof that there are infinitely many, Euclid's lemma, and the fundamental theorem of arithmetic with the p-adic valuation."
+kind: theorem
+area: foundations
+level: undergrad
+unit: number-theory
+requires: ["0052"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 60
+sources:
+  - "euclid Book VII Prop. 30 and Book IX Prop. 20"
+  - "hardy-wright Ch. I-II"
+  - "ireland-rosen Ch. 1"
+lean:
+  - "Nat.Prime"
+  - "Nat.Prime.dvd_mul"
+  - "Nat.exists_infinite_primes"
+  - "Nat.primeFactorsList"
+  - "padicValNat"
+tags: ["primes", "fundamental-theorem-of-arithmetic", "valuation"]
+---
+
+Break $360$ into factors, and keep breaking the factors until nothing more will break. One way to
+start is $360 = 10 \cdot 36$. Then $10 = 2 \cdot 5$ and $36 = 4 \cdot 9 = (2 \cdot 2)(3 \cdot 3)$, so
+$$
+360 = 2 \cdot 5 \cdot 2 \cdot 2 \cdot 3 \cdot 3 .
+$$
+Another way to start is $360 = 8 \cdot 45$. Then $8 = 2 \cdot 2 \cdot 2$ and
+$45 = 9 \cdot 5 = 3 \cdot 3 \cdot 5$, so
+$$
+360 = 2 \cdot 2 \cdot 2 \cdot 3 \cdot 3 \cdot 5 .
+$$
+The two routes went through different numbers, but they ended at the same list of pieces: three
+$2$s, two $3$s and one $5$, that is, $360 = 2^3 \cdot 3^2 \cdot 5$. Anyone who has factorised
+numbers at school expects this to happen every time, and it is tempting to call it obvious.
+
+It is not obvious, and a small number system shows why. Consider only the positive integers that
+leave remainder $1$ on division by $4$:
+$$
+1, 5, 9, 13, 17, 21, 25, 29, 33, 37, 41, 45, 49, \dots
+$$
+A product of two such numbers is again one of them, since
+$$
+(4s + 1)(4t + 1) = 16st + 4s + 4t + 1 = 4(4st + s + t) + 1 .
+$$
+So we can multiply inside this system, and we can ask how its members factorise into other members.
+Call a member other than $1$ *irreducible* in the system if it is not a product of two members that
+are both different from $1$.
+
+The numbers $9$, $21$ and $49$ are all irreducible in the system. Their only factorisations into
+two positive integers other than $1$ are $9 = 3 \cdot 3$, $21 = 3 \cdot 7$ and $49 = 7 \cdot 7$, and
+$3$ and $7$ leave remainder $3$ on division by $4$, so they are not members. And yet
+$$
+441 = 9 \cdot 49 = 21 \cdot 21 .
+$$
+Here are two factorisations of $441$ into irreducibles of the system, and they have no factor in
+common. So within the system, breaking a number down until nothing more will break can end in
+different places, depending on the route. Whatever makes factorisation unique in the ordinary
+integers, this system lacks it, and a proof for the integers must use it.
+
+The missing ingredient is a property of primes called *Euclid's lemma*: if a prime divides a
+product of two integers, then it divides one of the two factors. In the system above the analogous
+statement fails, because $9$ divides $21 \cdot 21 = 9 \cdot 49$ without dividing $21$. In the
+integers it holds, and its proof rests on Bézout's identity from <Ref id="0052" />. That proof works
+with differences such as $a - qd$, and the system above is not closed under subtraction: $9 - 5 = 4$
+is not a member. So the system shows what the argument needs. It has multiplication but not
+subtraction, and in it factorisation is not unique.
+
+<Aside kind="history">
+The same trap caught a famous attempt on Fermat's Last Theorem. In 1847 Lamé announced a proof to
+the Paris Academy. It factored $a^p + b^p$ into $p$ linear factors, using a complex number $\zeta$
+with $\zeta^p = 1$ and $\zeta \ne 1$, so it worked in a larger number system than the integers. The
+proof silently assumed that factorisation into "primes" is unique in that larger system. Kummer had
+already found that in general it is not, and his repair grew into algebraic number theory.
+</Aside>
+
+In the integers, though, factorisation is unique, and this chapter proves it. Along the way we meet
+Euclid's proof that there are infinitely many primes, and the exponent $v_p(n)$ with which a prime
+$p$ divides $n$, a measurement used throughout the book.
+
+## Primes
+
+Throughout, $n$ denotes an integer and $p$, $q$ (possibly with subscripts) denote primes, once
+primes are defined.
+
+<Definition id="017S" name="Prime">
+An integer $p \ge 2$ is *prime* if its only positive divisors are $1$ and $p$. An integer $n \ge 2$
+that is not prime is *composite*: it has a divisor $a$ with $1 < a < n$, and then $n = ab$ with
+$1 < a, b < n$.
+</Definition>
+
+The last clause of the definition deserves a line of proof. If $n \ge 2$ is not prime, it has a
+positive divisor $a$ other than $1$ and $n$. By rule 4 of the divisibility lemma
+(<Ref id="017J" number />), $a \le n$, so $1 < a < n$. Write $n = ab$. Then $b = n/a$ is a positive
+integer, and $1 < a < n$ gives $1 < b < n$.
+
+The primes below $50$ are
+$$
+2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47 .
+$$
+The only even prime is $2$, since every other even number has the divisor $2$ strictly between $1$
+and itself.
+
+The number $1$ is neither prime nor composite. Leaving it out is not fussiness. If $1$ counted as a
+prime, then $6 = 2 \cdot 3 = 1 \cdot 2 \cdot 3 = 1 \cdot 1 \cdot 2 \cdot 3$ would have many different
+"prime factorisations", and the uniqueness theorem below would be false.
+
+The first thing to know about primes is that every integer from $2$ on is divisible by at least one
+of them.
+
+<Theorem id="017T" name="Existence of prime factors" label="Lemma">
+Every integer $n \ge 2$ has a prime divisor. In fact its smallest divisor $d \ge 2$ is prime.
+</Theorem>
+
+<Proof>
+The idea is that a smallest divisor cannot be broken down any further, because its pieces would be
+smaller divisors.
+
+The set of divisors $d \ge 2$ of $n$ is not empty, since it contains $n$. By the well-ordering
+principle (<Ref id="0050" />) it has a least element; call it $d$. Suppose that $d$ were composite,
+say $d = ab$ with $1 < a < d$. Then $a \mid d$ and $d \mid n$, so $a \mid n$ by rule 2 of the
+divisibility lemma. So $a$ would be a divisor of $n$ with $a \ge 2$ and $a < d$, contradicting the
+choice of $d$ as the least such divisor. Hence $d$ is not composite, and since $d \ge 2$, it is
+prime.
+</Proof>
+
+For $360$ the smallest divisor from $2$ on is $2$ itself. For $441$ it is $3$, since $441$ is odd
+and $441 = 3 \cdot 147$. For $91$ it is $7$, since $91 = 7 \cdot 13$ and none of $2, 3, 4, 5, 6$
+divides $91$.
+
+## Infinitely many primes
+
+The list of primes thins out as the numbers grow. Among $1, \dots, 100$ there are $25$ primes;
+among $901, \dots, 1000$ there are only $14$. Could the list stop altogether? Euclid's answer is no.
+
+<Theorem id="017U" name="Euclid: infinitely many primes">
+There are infinitely many primes.
+</Theorem>
+
+The idea of Euclid's proof is that if we multiply some primes together and add one, the result is
+divisible by none of them. For example, $2 \cdot 3 + 1 = 7$ leaves remainder $1$ on division by $2$
+and by $3$. Any prime factor of $7$ is therefore a prime other than $2$ and $3$.
+
+<Proof>
+We show that no finite list of primes contains every prime. Let $p_1, \dots, p_k$ be a finite list
+of primes, and put
+$$
+N = p_1 p_2 \cdots p_k + 1 .
+$$
+Every $p_i$ is at least $2$, so $N \ge 2$ (and $N = 2$ for the empty list). By the lemma on prime
+factors, $N$ has a prime divisor $p$.
+
+Suppose that $p$ were one of the $p_i$. Then $p$ divides the product $p_1 \cdots p_k$, and it
+divides $N$. By rule 3 of the divisibility lemma it divides the difference
+$N - p_1 \cdots p_k = 1$. But $p \ge 2$, and rule 4 says a divisor of $1$ has absolute value at most
+$1$. This is a contradiction. So $p$ is a prime that is not on the list.
+</Proof>
+
+The proof does not say that $N$ itself is prime, only that its prime factors are new. The example
+section shows a case where $N$ is composite.
+
+## Euclid's lemma
+
+Now for the property that the system $1, 5, 9, 13, \dots$ lacked.
+
+<Theorem id="017V" name="Euclid's lemma">
+Let $p$ be a prime and $a, b$ integers. If $p \mid ab$, then $p \mid a$ or $p \mid b$. More
+generally, if $p \mid a_1 a_2 \cdots a_k$ for integers $a_1, \dots, a_k$ with $k \ge 1$, then
+$p \mid a_i$ for some $i$.
+</Theorem>
+
+The general form of Euclid's lemma in <Ref id="0052" /> says that if $p \mid ab$ and $p$ is coprime
+to $a$, then $p \mid b$. What is special about a prime is that it is coprime to every integer it
+does not divide. That is the content of the first paragraph of the proof.
+
+<Proof>
+**Two factors.** Suppose $p \mid ab$. If $p \mid a$ there is nothing to prove, so suppose
+$p \nmid a$. Let $g = \gcd(p, a)$. Since $p \ne 0$, $g$ is positive, and it divides $p$. The only
+positive divisors of the prime $p$ are $1$ and $p$, so $g = 1$ or $g = p$. If $g = p$, then $p$
+divides $a$, which we have excluded. So $g = 1$. Now the general form of Euclid's lemma
+(<Ref id="017Q" number />), applied to $p \mid ab$ with $\gcd(p, a) = 1$, gives $p \mid b$.
+
+Primality was used in exactly one place: to know that $\gcd(p, a)$ is $1$ or $p$.
+
+**Any number of factors.** We use induction on $k$. For $k = 1$ the statement says that
+$p \mid a_1$ implies $p \mid a_1$. Let $k \ge 2$, and assume the statement for products of $k - 1$
+integers. Suppose $p \mid a_1 \cdots a_k$. Write the product as $(a_1 \cdots a_{k-1}) \cdot a_k$, a
+product of two integers. By the two-factor case, $p \mid a_k$ or $p \mid a_1 \cdots a_{k-1}$. In
+the first case we are done, with $i = k$. In the second, the induction hypothesis gives some
+$i \le k - 1$ with $p \mid a_i$.
+</Proof>
+
+We tested the lemma's failure in the system of the opening, where $9 \mid 21 \cdot 21$ but
+$9 \nmid 21$. In the integers $9$ is not prime, and the same failure occurs: $9 \mid 21 \cdot 21$ and
+$9 \nmid 21$. The prime $3$, on the other hand, behaves as the lemma says. It divides $441$, and
+$441 = 21 \cdot 21$, and indeed it divides $21$.
+
+## The fundamental theorem of arithmetic
+
+<Theorem id="017W" name="Fundamental theorem of arithmetic">
+Every integer $n \ge 2$ is a product of primes, $n = p_1 p_2 \cdots p_k$ with $k \ge 1$. This
+factorisation is unique up to the order of the factors: if also $n = q_1 q_2 \cdots q_l$ with all
+$q_j$ prime, then $k = l$ and, after reordering, $p_i = q_i$ for every $i$.
+</Theorem>
+
+A prime counts as a product of one prime ($k = 1$). It is also convenient to regard $1$ as the
+product of no primes at all, the *empty product*, whose value is $1$ by convention. With that
+convention every positive integer is uniquely a product of primes.
+
+If we group equal primes together, the theorem says that every $n \ge 2$ can be written in exactly
+one way as
+$$
+n = p_1^{e_1} p_2^{e_2} \cdots p_r^{e_r}, \qquad p_1 < p_2 < \cdots < p_r, \quad \text{every } e_i \ge 1 .
+$$
+For example $360 = 2^3 \cdot 3^2 \cdot 5^1$ and $441 = 3^2 \cdot 7^2$. The exponents record how many
+times each prime divides the number.
+
+The proof has two halves. For existence, the idea is to keep splitting composite factors into
+smaller ones until none are left; we make this precise by looking at the smallest number for which
+it fails. For uniqueness, we compare two factorisations one prime at a time. A prime in the first
+factorisation divides the second product, so by Euclid's lemma it appears in the second
+factorisation too, and we can cancel it from both sides.
+
+<Proof>
+**Existence.** Suppose, for a contradiction, that some integer $n \ge 2$ is not a product of
+primes. By the well-ordering principle there is a least such $n$. This $n$ is not prime, because a
+prime is a product of one prime. So $n$ is composite, and $n = ab$ with $1 < a, b < n$. Since $a$
+and $b$ are at least $2$ and less than $n$, the minimality of $n$ says that each of them is a
+product of primes: $a = p_1 \cdots p_s$ and $b = p_{s+1} \cdots p_k$. Then
+$n = ab = p_1 \cdots p_k$ is a product of primes, which contradicts the choice of $n$. So every
+$n \ge 2$ is a product of primes.
+
+**Uniqueness.** We prove, by induction on $k \ge 1$, the following statement: whenever
+$$
+p_1 p_2 \cdots p_k = q_1 q_2 \cdots q_l \tag{1}
+$$
+with all $p_i$ and $q_j$ prime and $l \ge 1$, we have $l = k$, and the $q_j$ can be reordered so
+that $q_i = p_i$ for every $i$.
+
+Take an equation (1). The prime $p_k$ divides the left-hand side, so it divides the product
+$q_1 \cdots q_l$. By Euclid's lemma (for $l$ factors), $p_k \mid q_j$ for some $j$. The only
+positive divisors of the prime $q_j$ are $1$ and $q_j$, and $p_k \ne 1$, so $p_k = q_j$. Reorder
+the $q$'s so that this one comes last, $q_l = p_k$. Since $p_k \ne 0$ we may cancel it from both
+sides of (1):
+$$
+p_1 \cdots p_{k-1} = q_1 \cdots q_{l-1} . \tag{2}
+$$
+
+*If $k = 1$*, the left-hand side of (2) is the empty product $1$. If $l$ were at least $2$, the
+right-hand side would be a product of at least one prime, hence at least $2$. So $l = 1$, and we
+have shown $q_1 = p_1$.
+
+*If $k \ge 2$*, the left-hand side of (2) is a product of at least one prime, hence at least $2$.
+So the right-hand side is not the empty product, and $l - 1 \ge 1$. Now (2) is an equation of the
+form (1) with $k - 1$ primes on the left, and the induction hypothesis gives $l - 1 = k - 1$ and a
+reordering of $q_1, \dots, q_{l-1}$ with $q_i = p_i$ for $i \le k - 1$. Together with $q_k = p_k$,
+this proves the statement for $k$.
+</Proof>
+
+The uniqueness half is where Euclid's lemma was used, and it was used on the step "$p_k$ divides
+the product, so it divides a factor". In the system $1, 5, 9, 13, \dots$ the same step fails for
+$441 = 9 \cdot 49 = 21 \cdot 21$: the irreducible $9$ divides $21 \cdot 21$ but neither factor. The
+existence half used only well-ordering, and in that system existence does hold, by the same
+argument.
+
+<Exercise id="1URD" kind="check">
+In the integers, $441 = 21 \cdot 21 = 9 \cdot 49$. Break each of these two factorisations down into
+primes, and compare.
+
+<Solution>
+
+$21 \cdot 21 = (3 \cdot 7)(3 \cdot 7)$ and $9 \cdot 49 = (3 \cdot 3)(7 \cdot 7)$. Both give two $3$s
+and two $7$s, $441 = 3^2 \cdot 7^2$. The primes $3$ and $7$ are exactly the numbers missing from the
+system of the opening.
+
+</Solution>
+</Exercise>
+
+## Valuations
+
+The exponents in the factorisation are useful enough to deserve a name and a notation.
+
+<Definition id="017X" name="The p-adic valuation">
+For a prime $p$ and a nonzero integer $n$, the *$p$-adic valuation* $v_p(n)$ is the exponent of $p$
+in the factorisation of $|n|$, and $0$ if $p \nmid n$. By convention $v_p(0) = +\infty$.
+
+The *radical* $\operatorname{rad}(n)$ of $n \ne 0$ is the product of the distinct primes dividing
+$n$.
+</Definition>
+
+The definition makes sense because of the fundamental theorem: the factorisation of $|n|$ is unique,
+so the number of times $p$ occurs in it does not depend on how we found it. For $|n| = 1$, the
+factorisation is the empty product, so $v_p(\pm 1) = 0$ for every $p$, and $\operatorname{rad}(\pm 1) = 1$.
+Part 2 of the corollary below shows that $v_p(n)$ is also the largest $e \ge 0$ with $p^e \mid n$. The
+convention $v_p(0) = +\infty$ matches this second description, since every power of $p$ divides $0$.
+
+For our two running numbers:
+$$
+\begin{gathered}
+v_2(360) = 3, \quad v_3(360) = 2, \quad v_5(360) = 1, \quad v_7(360) = 0, \quad \operatorname{rad}(360) = 30, \\
+v_3(441) = 2, \quad v_7(441) = 2, \quad v_2(441) = 0, \quad \operatorname{rad}(441) = 21 .
+\end{gathered}
+$$
+In general every nonzero integer is
+$$
+n = \pm \prod_p p^{v_p(n)} .
+$$
+The product runs over all primes, but all except finitely many of the exponents are zero, so it is
+really a finite product. The sign is the sign of $n$.
+
+Valuations turn multiplication into addition and divisibility into a comparison of exponents, one
+prime at a time. That is the content of the next result.
+
+<Theorem id="017Y" name="Valuations" label="Corollary">
+Let $a, b$ be nonzero integers.
+
+1. $v_p(ab) = v_p(a) + v_p(b)$ for every prime $p$.
+2. $a \mid b$ if and only if $v_p(a) \le v_p(b)$ for every prime $p$.
+3. $\gcd(a, b) = \prod_p p^{\min(v_p(a),\, v_p(b))}$. In particular $a$ and $b$ are coprime if and
+   only if no prime divides both.
+</Theorem>
+
+All three parts come from one principle. By the fundamental theorem, a positive integer is
+determined by its list of valuations: two positive integers $m, m'$ with $v_p(m) = v_p(m')$ for
+every prime $p$ have the same factorisation, so $m = m'$.
+
+<Proof>
+**Part 1.** Write the factorisations $|a| = p_1 \cdots p_k$ and $|b| = q_1 \cdots q_l$ (either may be
+the empty product). Then
+$$
+|ab| = |a|\,|b| = p_1 \cdots p_k\, q_1 \cdots q_l
+$$
+is a factorisation of $|ab|$ into primes. In it, a prime $p$ occurs $v_p(a)$ times among the $p_i$
+and $v_p(b)$ times among the $q_j$. By uniqueness this is *the* factorisation of $|ab|$, so
+$v_p(ab) = v_p(a) + v_p(b)$.
+
+**Part 2.** Suppose $a \mid b$, say $b = ac$. Then $c \ne 0$ because $b \ne 0$, and part 1 gives
+$v_p(b) = v_p(a) + v_p(c) \ge v_p(a)$ for every $p$, since valuations of nonzero integers are
+non-negative.
+
+Conversely, suppose $v_p(a) \le v_p(b)$ for every $p$. Put
+$$
+c = \prod_p p^{\,v_p(b) - v_p(a)} .
+$$
+The exponents are non-negative, and only finitely many are nonzero (those for primes dividing $b$),
+so $c$ is a positive integer, with $v_p(c) = v_p(b) - v_p(a)$. By part 1,
+$v_p(|a|\,c) = v_p(a) + v_p(b) - v_p(a) = v_p(b) = v_p(|b|)$ for every $p$. By the principle above,
+$|a|\,c = |b|$. So $b = \pm |a|\, c = \pm a c$, and $a \mid b$.
+
+**Part 3.** Write $m_p = \min(v_p(a), v_p(b))$, and let $g = \prod_p p^{m_p}$, a positive integer.
+Since $m_p \le v_p(a)$ and $m_p \le v_p(b)$ for every $p$, part 2 shows that $g$ divides $a$ and $b$.
+Now let $d$ be any positive common divisor of $a$ and $b$. By part 2, $v_p(d) \le v_p(a)$ and
+$v_p(d) \le v_p(b)$, so $v_p(d) \le m_p = v_p(g)$, for every $p$. By part 2 again, $d \mid g$, and
+so $d \le g$ by rule 4 of the divisibility lemma. So $g$ is a common divisor that is at least as
+large as every positive common divisor: it is the greatest common divisor.
+
+Finally, $\gcd(a, b) = 1$ exactly when every exponent $m_p$ is $0$, that is, when for every prime
+$p$ at least one of $v_p(a)$, $v_p(b)$ is $0$. That says no prime divides both $a$ and $b$.
+</Proof>
+
+A picture makes parts 2 and 3 concrete. Take $72 = 2^3 \cdot 3^2$ and $108 = 2^2 \cdot 3^3$. By
+part 2, the positive divisors of $72$ are the numbers $2^i 3^j$ with $0 \le i \le 3$ and
+$0 \le j \le 2$: a rectangle of points in a grid. The divisors of $108$ form another rectangle. The
+common divisors are the points in both rectangles.
+
+<Diagram name="0053-divisors-72-108" alt="A four by four grid of the numbers 2 to the i times 3 to the j, for i and j from 0 to 3. A solid frame encloses the twelve divisors of 72 (i up to 3, j up to 2). A dashed frame encloses the twelve divisors of 108 (i up to 2, j up to 3). The nine numbers inside both frames are shaded; the largest of them, 36, is circled.">
+Each number $2^i 3^j$ sits at the point $(i, j)$. The divisors of $72 = 2^3 3^2$ fill the solid
+rectangle and those of $108 = 2^2 3^3$ fill the dashed one. Their overlap is again a rectangle, the
+divisors of $2^{\min(3, 2)} 3^{\min(2, 3)} = 36$, so $\gcd(72, 108) = 36$.
+</Diagram>
+
+The overlap of the two rectangles is the rectangle with corner at
+$(\min(3, 2), \min(2, 3)) = (2, 2)$, and its corner number $36$ is divisible by every number in it.
+Euclid's algorithm agrees: $108 = 1 \cdot 72 + 36$ and $72 = 2 \cdot 36 + 0$. The picture also
+counts divisors: $72$ has $4 \cdot 3 = 12$ positive divisors, one for each point of its rectangle
+(Exercise 3 makes this general).
+
+## Examples
+
+**Small factorisations.** $2025 = 3^4 \cdot 5^2 = 45^2$, while $2026 = 2 \cdot 1013$ with $1013$
+prime. To see that $1013$ is prime, it is enough to check that no prime up to $31$ divides it,
+because $32^2 = 1024 > 1013$ and Exercise 1 shows that a composite number has a prime factor at
+most its square root. The primes up to $31$ are listed above, and none of them divides $1013$. So
+$v_3(2025) = 4$, $v_5(2025) = 2$, $v_2(2026) = 1$, and $\operatorname{rad}(2025) = 15$.
+
+**Euclid's numbers need not be prime.** The first few numbers $p_1 \cdots p_k + 1$, built from the
+first $k$ primes, are
+$$
+2 + 1 = 3, \quad 6 + 1 = 7, \quad 30 + 1 = 31, \quad 210 + 1 = 211, \quad 2310 + 1 = 2311,
+$$
+all prime. The next one is not:
+$$
+2 \cdot 3 \cdot 5 \cdot 7 \cdot 11 \cdot 13 + 1 = 30031 = 59 \cdot 509 .
+$$
+Both $59$ and $509$ are primes, and neither is on the list $2, 3, 5, 7, 11, 13$, just as the proof
+promised.
+
+**Primality is needed in Euclid's lemma.** We have $4 \mid 2 \cdot 6 = 12$, but $4 \nmid 2$ and
+$4 \nmid 6$. The two factors $2$ of $4$ are supplied one by each of $2$ and $6$. Here
+$\gcd(4, 2) = 2$, which is neither $1$ nor $4$, so the first paragraph of the proof breaks down.
+The irreducible $9$ in the system of the opening fails in the same way: $9$ divides $21 \cdot 21$
+because each $21$ supplies one factor $3$.
+
+**The gcd from valuations, and its cost.** From $1071 = 3^2 \cdot 7 \cdot 17$ and
+$462 = 2 \cdot 3 \cdot 7 \cdot 11$, part 3 gives $\gcd(1071, 462) = 3^1 \cdot 7^1 = 21$, as Euclid's
+algorithm (<Ref id="017N" number />) found. For large numbers, though, Euclid's algorithm is far
+faster than this method. Using valuations means factorising both numbers first, and no known method
+of factorising comes close to the speed of Euclid's algorithm.
+
+## Exercises
+
+<Exercise id="02OX" difficulty="1">
+(a) Show that a composite $n$ has a prime factor $p \le \sqrt{n}$.
+
+(b) Factorise $10001$ and find $\operatorname{rad}(3600)$ and $v_2(3600)$.
+
+<Solution>
+
+(a) Write $n = ab$ with $1 < a, b < n$, and swap the names if necessary so that $a \le b$. Then
+$a^2 \le ab = n$, so $a \le \sqrt n$. Since $a \ge 2$, the lemma on prime factors gives a prime
+$p$ dividing $a$, and $p \le a$ by rule 4 of the divisibility lemma. Then $p \mid n$ by rule 2, and
+$p \le a \le \sqrt n$.
+
+(b) Since $100^2 = 10000 < 10001 < 101^2$, by (a) it is enough to try the primes up to $100$. The
+primes $2, 3, 5, \dots, 71$ do not divide $10001$, and $73$ does: $10001 = 73 \cdot 137$. Both factors
+are prime. For $73$ this is in the list of primes up to $100$; for $137$, by (a) it is enough to
+check that $2, 3, 5, 7, 11$ do not divide it (since $12^2 = 144 > 137$), and they do not.
+
+For the second part, $3600 = 36 \cdot 100 = (2^2 \cdot 3^2)(2^2 \cdot 5^2) = 2^4 \cdot 3^2 \cdot 5^2$.
+So $\operatorname{rad}(3600) = 2 \cdot 3 \cdot 5 = 30$ and $v_2(3600) = 4$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02OY" difficulty="2">
+Use valuations to show that $\sqrt 2$ is irrational: there are no positive integers $m, n$ with
+$m^2 = 2n^2$.
+
+<Solution>
+
+Suppose $m^2 = 2n^2$ with $m, n \ge 1$. Apply $v_2$ to both sides and use part 1 of the corollary.
+On the left, $v_2(m^2) = v_2(m) + v_2(m) = 2\,v_2(m)$. On the right,
+$v_2(2n^2) = v_2(2) + 2\,v_2(n) = 1 + 2\,v_2(n)$. So
+$$
+2\,v_2(m) = 1 + 2\,v_2(n) .
+$$
+The left side is even and the right side is odd, a contradiction.
+
+The same argument shows more: if $n \ge 1$ is not a perfect square, then $\sqrt n$ is irrational.
+Indeed, some prime $p$ then has $v_p(n)$ odd (otherwise $n = \bigl(\prod_p p^{v_p(n)/2}\bigr)^2$),
+and $a^2 = n b^2$ would give $2v_p(a) = v_p(n) + 2v_p(b)$, even on the left and odd on the right.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02OZ" difficulty="2">
+Show that $n \ge 1$ has exactly $\prod_{p \mid n} (v_p(n) + 1)$ positive divisors. Which positive
+integers have an odd number of positive divisors?
+
+<Solution>
+
+By part 2 of the corollary, a positive integer $d$ divides $n$ exactly when $v_p(d) \le v_p(n)$
+for every prime $p$. In particular $v_p(d) = 0$ for primes not dividing $n$. So the positive
+divisors of $n$ are the numbers $\prod_{p \mid n} p^{e_p}$ with $0 \le e_p \le v_p(n)$ for each $p$.
+Different choices of exponents give different numbers, by uniqueness of factorisation. There are
+$v_p(n) + 1$ choices for each $e_p$, chosen independently, which gives the product. (For $n = 1$
+the product is empty and equals $1$, and indeed $1$ has one positive divisor.)
+
+The product is odd exactly when every factor $v_p(n) + 1$ is odd, that is, when every $v_p(n)$ is
+even. Those are exactly the perfect squares: if every $v_p(n)$ is even then
+$n = \bigl(\prod_p p^{v_p(n)/2}\bigr)^2$, and if $n = m^2$ then $v_p(n) = 2v_p(m)$ by part 1. For
+example $36 = 2^2 \cdot 3^2$ has $3 \cdot 3 = 9$ divisors, namely $1, 2, 3, 4, 6, 9, 12, 18, 36$, and
+$72 = 2^3 \cdot 3^2$ has $4 \cdot 3 = 12$, as in the figure.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02P0" difficulty="3">
+Show that there are infinitely many primes that leave remainder $3$ on division by $4$.
+
+<Hint>
+
+Given such primes $p_1, \dots, p_k$, consider $N = 4p_1 \cdots p_k - 1$.
+
+</Hint>
+
+<Solution>
+
+The idea is a variant of Euclid's argument. It uses the fact, shown at the start of this chapter,
+that a product of numbers of the form $4t + 1$ is again of that form.
+
+Let $p_1, \dots, p_k$ be primes of the form $4t + 3$, and put $N = 4p_1 \cdots p_k - 1$. Then
+$N \ge 3$, and $N = 4(p_1 \cdots p_k - 1) + 3$ leaves remainder $3$ on division by $4$. Factorise
+$N = q_1 \cdots q_m$ into primes. Each $q_j$ is odd, since $N$ is odd, so each leaves remainder $1$
+or $3$ on division by $4$. If all of them left remainder $1$, then so would their product $N$, by
+the computation $(4s + 1)(4t + 1) = 4(4st + s + t) + 1$ applied $m - 1$ times. So some $q_j$ leaves
+remainder $3$.
+
+This $q_j$ is not any of the $p_i$. Otherwise it would divide both $N$ and $4 p_1 \cdots p_k$, hence
+their difference $1$, which is impossible for a prime. So every finite list of primes of the form
+$4t + 3$ misses one, and there are infinitely many.
+
+The same trick with $4p_1 \cdots p_k + 1$ does not work for primes of the form $4t + 1$. That number
+leaves remainder $1$ on division by $4$, and so it could be a product of primes that all leave
+remainder $3$ (as $9 = 3 \cdot 3$ is). Proving that there are infinitely many primes of the form
+$4t + 1$ takes a new idea, and Dirichlet's theorem on primes in arithmetic progressions,
+<Ref id="0025" />, needs a lot more.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02P1" difficulty="3">
+Let $a, b$ be positive integers. Show that $\gcd(a, b) \cdot \operatorname{lcm}(a, b) = ab$, where
+$\operatorname{lcm}(a, b)$ is the least positive common multiple, and give the analogous formula for
+$\operatorname{lcm}$ in terms of valuations.
+
+<Solution>
+
+By part 2 of the corollary, a positive integer $m$ is a common multiple of $a$ and $b$ exactly when
+$v_p(m) \ge v_p(a)$ and $v_p(m) \ge v_p(b)$, that is, $v_p(m) \ge \max(v_p(a), v_p(b))$, for every
+$p$. Let $L = \prod_p p^{\max(v_p(a),\, v_p(b))}$. It is a common multiple, and by part 2 it divides
+every positive common multiple $m$, so $L \le m$ by rule 4 of the divisibility lemma. Hence
+$$
+\operatorname{lcm}(a, b) = L = \prod_p p^{\max(v_p(a),\, v_p(b))} .
+$$
+For any two numbers $s, t$ we have $\min(s, t) + \max(s, t) = s + t$, since one of them is the
+minimum and the other the maximum. Multiplying the formulas for the gcd (part 3) and the lcm, and
+using part 1,
+$$
+\begin{aligned}
+&\gcd(a, b)\operatorname{lcm}(a, b) \\
+&\quad = \prod_p p^{\min(v_p(a),\, v_p(b)) + \max(v_p(a),\, v_p(b))} \\
+&\quad = \prod_p p^{v_p(a) + v_p(b)} = ab .
+\end{aligned}
+$$
+For example $\gcd(72, 108) = 36$ and $\operatorname{lcm}(72, 108) = 2^3 \cdot 3^3 = 216$, and
+$36 \cdot 216 = 7776 = 72 \cdot 108$.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+- <Ref id="0054" /> uses valuations to prove the lemma that drives Fermat's own proof for exponent
+  $4$: if a product of coprime positive integers is a perfect square, each factor is a square.
+- The reduction of Fermat's Last Theorem to prime exponents (<Ref id="0001" />) starts from the
+  existence of prime factors: every $n \ge 3$ is divisible by $4$ or by an odd prime.
+- The valuation $v_p$ reappears as the $p$-adic valuation on the rational numbers and on the
+  $p$-adic numbers $\mathbb{Q}_p$ (<Ref id="00Q8" />).
+- A solution of Fermat's equation with exponent $p \ge 5$ gives an elliptic curve, the Frey curve.
+  After the solution is suitably normalised, the radical $\operatorname{rad}(abc)$ is a number
+  attached to that curve called its conductor (<Ref id="000H" />). The proof also turns on the
+  valuations of another such number, its discriminant. Both make sense only because factorisation
+  is unique.
+- In the rings of integers of number fields, unique factorisation of numbers can fail, but unique
+  factorisation of *ideals* survives (<Ref id="001A" />). That is Kummer's repair.

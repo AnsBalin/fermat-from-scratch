@@ -1,0 +1,64 @@
+---
+// Previous and next along the whole book: a slim line above a page's title, buttons at its foot.
+// The left and right arrow keys follow the same links.
+import type { Step } from '../lib/graph';
+
+interface Props {
+  prev?: Step;
+  next?: Step;
+  /** The place in the unit, between the two links. */
+  here?: { text: string; url?: string; title?: string };
+  place: 'top' | 'bottom';
+}
+
+const { prev, next, here, place } = Astro.props;
+const bottom = place === 'bottom';
+const nextText = next?.unit ? (bottom ? `Next unit: ${next.title}` : 'Next unit') : 'Next';
+const label = (text: string, step: Step) => (text.endsWith(step.title) ? text : `${text}: ${step.title}`);
+---
+
+{
+  (prev || next) && (
+    <nav class:list={['pager', `pager--${place}`]} aria-label={bottom ? 'Previous and next page, at the end' : 'Previous and next page'}>
+      {prev && (
+        <a class="pager__prev" href={prev.url} rel="prev" title={prev.title} aria-label={label('Previous', prev)}>
+          <span aria-hidden="true">←</span> Previous
+        </a>
+      )}
+      {here && (here.url ? <a class="pager__here" href={here.url} title={here.title}>{here.text}</a> : <span class="pager__here">{here.text}</span>)}
+      {next && (
+        <a class="pager__next" href={next.url} rel="next" title={next.title} aria-label={label(nextText, next)}>
+          {nextText}&nbsp;<span aria-hidden="true">→</span>
+        </a>
+      )}
+    </nav>
+  )
+}
+
+<script>
+  // Anything that has its own use for the arrow keys keeps them: fields, figures, menus, and
+  // whatever can scroll sideways, such as a wide formula.
+  const ownsArrows = (start: EventTarget | null) => {
+    for (let el = start instanceof Element ? start : null; el; el = el.parentElement) {
+      if (el.matches('input, textarea, select, audio, video, [contenteditable], dialog, [role="dialog"], [role="slider"], .interactive')) return true;
+      if (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true;
+    }
+    const page = document.documentElement;
+    return page.scrollWidth > page.clientWidth + 1;
+  };
+  // A click in a figure does not always move the focus there, so remember where the last one was.
+  let pressed: EventTarget | null = null;
+  document.addEventListener('pointerdown', (e) => (pressed = e.target), true);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if (e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    // Not in the frames of the side-by-side comparison, and not while text is selected.
+    if (window.top !== window || !(getSelection()?.isCollapsed ?? true)) return;
+    if (document.querySelector('dialog[open]') || ownsArrows(e.target) || ownsArrows(pressed)) return;
+    const link = document.querySelector<HTMLAnchorElement>(e.key === 'ArrowLeft' ? '.pager__prev' : '.pager__next');
+    if (!link) return;
+    e.preventDefault();
+    location.href = link.href;
+  });
+</script>

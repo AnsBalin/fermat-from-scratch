@@ -1,0 +1,513 @@
+---
+id: "0072"
+title: "Cosets and Lagrange's theorem"
+summary: "Cosets of a subgroup, Lagrange's theorem on the order of a subgroup, and Fermat's and Euler's theorems as consequences."
+kind: theorem
+area: group-theory
+level: undergrad
+unit: groups
+requires: ["0071"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 60
+sources:
+  - "armstrong Ch. 6"
+  - "dummit-foote §3.2"
+  - "artin-algebra §2.8"
+lean:
+  # Mathlib names (checked against Mathlib naming in correctness review, not compiled).
+  - "Subgroup.card_subgroup_dvd_card"
+  - "Subgroup.index_mul_card"
+  - "orderOf_dvd_card"
+  - "pow_card_eq_one"
+  - "isCyclic_of_prime_card"
+  - "ZMod.pow_totient"
+tags: ["groups", "cosets", "lagrange", "index"]
+---
+
+The examples in <Ref id="0071" /> produced several lists of numbers. In $(\mathbb{Z}/7)^\times$, a
+group with six elements, the elements have orders $1, 3, 6, 3, 6, 2$. In the triangle group
+$\operatorname{Dih}_3$, which also has six elements, the subgroups have $1$, $2$, $2$, $2$, $3$ and
+$6$ elements. In $(\mathbb{Z}/8)^\times$, with four elements, the orders are $1, 2, 2, 2$. No
+element of order $4$ or $5$ turned up in a group with six elements, and no subgroup with four or
+five elements either. Every number in these lists divides the number of elements of the group it
+came from.
+
+A small experiment shows where this comes from. Inside $(\mathbb{Z}/7)^\times$ take the subgroup
+$H = \{\bar 1, \bar 2, \bar 4\}$, and multiply each of its elements by $\bar 3$. We get $\bar 3$,
+$\bar 6$ and $\overline{12} = \bar 5$. These are exactly the three units that are not in $H$, so
+$$
+(\mathbb{Z}/7)^\times = \{\bar 1, \bar 2, \bar 4\} \cup \{\bar 3, \bar 6, \bar 5\} .
+$$
+The group has fallen into two pieces with three elements each, and $6 = 2 \cdot 3$.
+
+Now try the smaller subgroup $K = \{\bar 1, \bar 6\}$. Multiplying its two elements by $\bar 2$
+gives $\{\bar 2, \overline{12}\} = \{\bar 2, \bar 5\}$, and multiplying them by $\bar 3$ gives
+$\{\bar 3, \overline{18}\} = \{\bar 3, \bar 4\}$. Together with $K$ itself that makes three pieces
+with two elements each, and $6 = 3 \cdot 2$. Multiplying $K$ by the remaining units produces
+nothing new: for instance $\bar 4 K = \{\bar 4, \overline{24}\} = \{\bar 4, \bar 3\}$, a piece we
+already have.
+
+We have met this picture before, written additively. The integers fall into three residue classes
+modulo $3$ (<Ref id="0182" />): the multiples of $3$, the multiples of $3$ shifted by $1$, and the
+multiples of $3$ shifted by $2$. The multiples of $3$ form a subgroup of $\mathbb{Z}$, and the other
+two classes are copies of it moved along the number line.
+
+The same three things happen in each of these examples. The shifted copies of the subgroup all
+have as many elements as the subgroup. Two copies either coincide or have nothing in common. And
+between them the copies use up the whole group. If this always happens, then a finite group is
+always cut into pieces of equal size, each the size of the subgroup, and so the size of the
+subgroup must divide the size of the group. In this chapter we prove that it does always happen.
+The shifted copies are called *cosets*, and the conclusion about sizes is *Lagrange's theorem*.
+
+## Cosets
+
+Throughout, $G$ is a group with identity $e$, and $H$ is a subgroup of $G$ (<Ref id="018H" />).
+We write $\#S$ for the number of elements of a finite set $S$, so the order of a finite group $G$
+is $\#G$ (<Ref id="01AJ" />).
+
+<Definition id="018N" name="Cosets and index" notation="$gH$ $G/H$ $[G : H]$">
+For $g \in G$, the *left coset* of $H$ containing $g$ is the set
+$$
+gH = \{gh : h \in H\} ,
+$$
+and the *right coset* of $H$ containing $g$ is $Hg = \{hg : h \in H\}$. The set of all left cosets
+of $H$ in $G$ is written $G/H$. The *index* of $H$ in $G$, written $[G : H]$, is the number of left
+cosets of $H$. It may be finite or infinite; in the second case we say that $H$ has *infinite
+index*.
+</Definition>
+
+Any element of a coset is called a *representative* of it. In the opening, the pieces
+$\{\bar 3, \bar 6, \bar 5\}$ and $\{\bar 2, \bar 5\}$ were the cosets $\bar 3H$ and $\bar 2K$. One
+coset usually has several names: we found $\bar 3K = \bar 4K = \{\bar 3, \bar 4\}$. The index
+counts the cosets themselves, not their names, so $[(\mathbb{Z}/7)^\times : K] = 3$ and
+$[(\mathbb{Z}/7)^\times : H] = 2$.
+
+When the group is written additively, the coset is written $g + H = \{g + h : h \in H\}$. For the
+subgroup $n\mathbb{Z}$ of $\mathbb{Z}$, with $n \ge 1$, the coset $a + n\mathbb{Z}$ is the set of
+integers that differ from $a$ by a multiple of $n$. That is the residue class $\bar a$. So
+$\mathbb{Z}/n$ is literally the set of cosets of $n\mathbb{Z}$ in $\mathbb{Z}$, which explains the
+notation, and $[\mathbb{Z} : n\mathbb{Z}] = n$. An infinite group can have a subgroup of finite
+index.
+
+In an abelian group $gh = hg$ for all $h$, so $gH = Hg$ and there is no difference between left
+and right cosets. In general the two can differ, as the triangle group will show in the examples.
+Everything proved in this chapter for left cosets holds for right cosets, with the same proofs
+written with products in the opposite order. We work with left cosets, and "coset" without an
+adjective will mean a left coset.
+
+The three observations from the opening now become a lemma. Its second part also answers a
+practical question: when are $gH$ and $g'H$ two names for the same coset?
+
+<Theorem id="018O" name="Cosets partition the group" label="Lemma">
+Let $H$ be a subgroup of a group $G$, and let $g, g' \in G$.
+
+1. The element $g$ lies in the coset $gH$. So every element of $G$ lies in some left coset of $H$.
+2. The following three conditions are equivalent: $gH = g'H$; $g' \in gH$; $g^{-1}g' \in H$.
+3. Two left cosets of $H$ are either equal or disjoint. Together with part 1: every element of $G$
+   lies in exactly one left coset of $H$, so the left cosets partition $G$.
+4. The map $H \to gH$, $h \mapsto gh$, is a bijection. So if $H$ is finite, every left coset of
+   $H$ has exactly $\#H$ elements.
+</Theorem>
+
+<Proof>
+**Part 1.** Since $e \in H$, the coset $gH$ contains $ge = g$.
+
+**Part 2.** We show that the first condition implies the second, the second implies the third,
+and the third implies the first.
+
+Suppose $gH = g'H$. By part 1, $g' \in g'H$, and this set is $gH$. So $g' \in gH$.
+
+Suppose $g' \in gH$. Then $g' = gh$ for some $h \in H$, and multiplying on the left by $g^{-1}$
+gives $g^{-1}g' = h \in H$.
+
+Suppose $g^{-1}g' \in H$, and call this element $h_0$, so that $g' = gh_0$. A typical element of
+$g'H$ is $g'h$ with $h \in H$, and
+$$
+g'h = (gh_0)h = g(h_0h) .
+$$
+Since $H$ is closed under the operation, $h_0h \in H$, so $g'h \in gH$. This shows
+$g'H \subseteq gH$. For the other inclusion, note that $g = g'h_0^{-1}$, and $h_0^{-1} \in H$
+because $H$ is closed under inverses. A typical element of $gH$ is $gh$ with $h \in H$, and
+$gh = g'(h_0^{-1}h)$ with $h_0^{-1}h \in H$; so $gh \in g'H$. This shows $gH \subseteq g'H$, and so
+$gH = g'H$.
+
+**Part 3.** Suppose the cosets $gH$ and $g'H$ are not disjoint, and let $x$ be an element of both.
+Since $x \in gH$, part 2 (the second condition implies the first, with $x$ in place of $g'$) gives
+$gH = xH$. In the same way $g'H = xH$. So $gH = g'H$. An element of $G$ lies in at least one coset
+by part 1, and it cannot lie in two different ones, since two cosets that share an element are
+equal.
+
+**Part 4.** The map $h \mapsto gh$ is onto $gH$ by the definition of $gH$. It is one-to-one
+because $gh = gh'$ implies $h = h'$, by cancellation (<Ref id="01AK" />, part 2). So it is a
+bijection, and when $H$ is finite, $gH$ has as many elements as $H$.
+</Proof>
+
+The proof used all three requirements in the definition of a subgroup. The identity gave part 1,
+and closure under the operation and under inverses gave part 2. For a subset that is not a
+subgroup the conclusion can fail, and an example below shows this.
+
+Part 2 is the form of the lemma that later chapters use most. With $g = e$ it says that $g'H = H$
+exactly when $g' \in H$. For $\mathbb{Z}$ and $n\mathbb{Z}$, in additive notation, it says that
+$a + n\mathbb{Z} = b + n\mathbb{Z}$ exactly when $-a + b \in n\mathbb{Z}$. That is the familiar
+statement that $\bar a = \bar b$ exactly when $n \mid b - a$.
+
+Part 2 also lets us decide whether two names give the same coset without listing either coset. In
+$(\mathbb{Z}/7)^\times$ with $K = \{\bar 1, \bar 6\}$, is $\bar 2K = \bar 5K$? The inverse of
+$\bar 2$ is $\bar 4$, since $2 \cdot 4 = 8 \equiv 1 \pmod 7$, and
+$\bar 2^{-1} \cdot \bar 5 = \overline{20} = \bar 6$, which lies in $K$. So the answer is yes, as
+the list $\bar 2K = \{\bar 2, \bar 5\}$ from the opening confirms.
+
+## Lagrange's theorem
+
+<Theorem id="018P" name="Lagrange's theorem">
+Let $G$ be a finite group and $H$ a subgroup of $G$. Then
+$$
+\#G = [G : H] \cdot \#H .
+$$
+In particular, the order of $H$ divides the order of $G$, and so does the index of $H$.
+</Theorem>
+
+<Proof>
+The idea is to count the elements of $G$ one coset at a time.
+
+Every left coset has the form $gH$ for some $g \in G$, and $G$ has only finitely many elements, so
+there are only finitely many left cosets. Let $k = [G : H]$ be their number, and list them without
+repetition as $g_1H, \dots, g_kH$. By part 3 of the lemma on cosets, every element of $G$ lies in
+exactly one of them. So $\#G$ is the sum of the sizes of these $k$ cosets. By part 4 of the lemma,
+each of them has $\#H$ elements. So $\#G = k \cdot \#H$.
+</Proof>
+
+For a finite group the theorem also gives a formula for the index: $[G : H] = \#G / \#H$. The index
+makes sense for infinite groups as well, where this formula does not: the subgroup $n\mathbb{Z}$ of
+$\mathbb{Z}$ is infinite, and has index $n$ for $n \ge 1$.
+
+<Aside kind="history">
+Lagrange did not have groups or cosets. In a long memoir on the solution of polynomial equations,
+published in 1770-71, he showed in effect that the number of different polynomials obtained from a
+polynomial in $n$ variables by permuting the variables divides $n!$. The statement for subgroups of
+an arbitrary finite group came later and kept his name.
+</Aside>
+
+Most uses of Lagrange's theorem go through one of the following consequences. The first two come
+from applying the theorem to the cyclic subgroup $\langle g\rangle$ generated by an element
+(<Ref id="018I" />).
+
+<Theorem id="018Q" name="Consequences" label="Corollary" long="Consequences of Lagrange's theorem">
+Let $G$ be a finite group of order $n$, and let $g \in G$.
+
+1. The order $\operatorname{ord}(g)$ is finite and divides $n$, and $g^n = e$.
+2. If $n$ is prime, then $G$ is cyclic, every element other than $e$ generates it, and its only
+   subgroups are $\{e\}$ and $G$.
+3. (Euler's theorem) Let $m \ge 1$. If $\gcd(a, m) = 1$, then $a^{\varphi(m)} \equiv 1 \pmod m$.
+4. (Fermat's little theorem) If $p$ is prime and $p \nmid a$, then $a^{p-1} \equiv 1 \pmod p$.
+</Theorem>
+
+<Proof>
+**Part 1.** The subgroup $\langle g\rangle$ lies in the finite set $G$, so it is finite. If $g$ had
+infinite order, its powers would all be distinct (<Ref id="018L" />, part 1), and $\langle g\rangle$
+would be infinite. So $g$ has finite order $d = \operatorname{ord}(g)$, and then
+$\#\langle g\rangle = d$ (<Ref id="018L" />, part 2). By Lagrange's theorem, $d$ divides $n$. Write
+$n = dq$ with $q$ a positive integer. Then $g^n = (g^d)^q = e^q = e$.
+
+**Part 2.** Let $n = p$ be prime. A subgroup of $G$ has order dividing $p$, by Lagrange's theorem,
+so its order is $1$ or $p$. A subgroup of order $1$ is $\{e\}$, and a subgroup of order $p$ is all
+of $G$. Now take $g \ne e$ in $G$; there is one, because $p \ge 2$. The subgroup $\langle g\rangle$
+contains $g \ne e$, so it is not $\{e\}$. So it is $G$, which means that $G$ is cyclic and
+generated by $g$.
+
+**Part 3.** The units $(\mathbb{Z}/m)^\times$ form a group under multiplication (<Ref id="00A0" />),
+and its order is $\varphi(m)$ (<Ref id="0188" />). Since $\gcd(a, m) = 1$, the class $\bar a$ is a
+unit (<Ref id="0185" />). Part 1, applied to $\bar a$ in this group, gives
+$\bar a^{\varphi(m)} = \bar 1$, which says $a^{\varphi(m)} \equiv 1 \pmod m$.
+
+**Part 4.** The only positive divisors of $p$ are $1$ and $p$, so $p \nmid a$ gives
+$\gcd(a, p) = 1$. Also $\varphi(p) = p - 1$ (<Ref id="018C" />). Part 3 with $m = p$ gives
+$a^{p-1} \equiv 1 \pmod p$.
+</Proof>
+
+We proved Euler's theorem once already (<Ref id="0189" />), by observing that multiplying all the
+units by $\bar a$ only rearranges them, and comparing the product of all the units before and after.
+That argument and this one are close relatives: the rearrangement is the bijection $h \mapsto gh$
+of part 4 of the lemma on cosets. What the new proof adds is the reason behind the exponent. The
+number $\varphi(m)$ appears because it is the order of a group. And the statement $g^{\#G} = e$
+holds in every finite group, abelian or not, whereas the earlier argument needs the product of all
+the elements, which in a non-abelian group depends on the order of the factors.
+
+Lagrange's theorem says which orders a subgroup *may* have. It does not say that every divisor of
+$\#G$ is the order of some subgroup, and in general that is false. For cyclic groups it is true
+(<Ref id="02PM" />). An example where it fails is a group of permutations of four objects, the
+alternating group $A_4$, which has twelve elements and no subgroup with six. We meet $A_4$ in
+<Ref id="0073" />, and an exercise there proves this (<Ref id="02PY" />).
+
+## Examples
+
+**The triangle group and a flip.** Take $G = \operatorname{Dih}_3 = \{e, r, r^2, s, rs, r^2s\}$
+from <Ref id="00A1" />, and $H = \langle s\rangle = \{e, s\}$. Lagrange's theorem says there are
+$6/2 = 3$ left cosets. They are
+$$
+H = \{e, s\}, \qquad rH = \{r, rs\}, \qquad r^2H = \{r^2, r^2s\} .
+$$
+Each flip lies in the same coset as one rotation: for example $(rs)H = \{rs, rs^2\} = \{rs, r\} =
+rH$, using $s^2 = e$.
+
+The right cosets are different. Using the relation $sr = r^2s$, and its consequence
+$sr^2 = (sr)r = r^2(sr) = r^4s = rs$, we find
+$$
+H = \{e, s\}, \qquad Hr = \{r, sr\} = \{r, r^2s\}, \qquad Hr^2 = \{r^2, sr^2\} = \{r^2, rs\} .
+$$
+So $rH \ne Hr$. There are again three right cosets with two elements each, and they also cut the
+group into pieces, but not the same pieces.
+
+<Diagram name="0072-cosets-dih3" alt="Two copies of the six elements of Dih_3, arranged with e, r, r squared in the top row and s, rs, r squared s below them, with e and s shaded as the subgroup H. On the left, solid bars join each element to the one below it: e with s, r with rs, r squared with r squared s. On the right, dashed bars join e with s, r with r squared s, and r squared with rs, so the last two bars cross.">
+The left cosets (solid bars) and the right cosets (dashed bars) of $H = \{e, s\}$ in
+$\operatorname{Dih}_3$. Both cut the group into three pairs, as Lagrange's theorem requires, but
+apart from $H$ itself the pairs are different.
+</Diagram>
+
+**The triangle group and the rotations.** Now take $N = \langle r\rangle = \{e, r, r^2\}$ in the
+same group. It has index $6/3 = 2$. One coset is $N$, and the other must consist of everything
+else, so it is the set of flips $sN = \{s, rs, r^2s\}$. The same reasoning applies to right
+cosets, so here $gN = Ng$ for every $g$. A subgroup for which left and right cosets agree is called
+*normal*; such subgroups are the subject of <Ref id="0073" />.
+
+**Finding an order with few multiplications.** What is the order of $\bar 2$ in
+$(\mathbb{Z}/13)^\times$? This group has $\varphi(13) = 12$ elements, so by part 1 of the corollary
+the order is one of $1, 2, 3, 4, 6, 12$. Modulo $13$ we have
+$$
+2^1 = 2, \quad 2^2 = 4, \quad 2^3 = 8, \quad 2^4 = 16 \equiv 3, \quad 2^6 = 64 \equiv 12 .
+$$
+None of these is $1$, so the order is not $1, 2, 3, 4$ or $6$. It is therefore $12$, and
+$(\mathbb{Z}/13)^\times = \langle \bar 2\rangle$ is cyclic. We never had to compute $2^5$ or
+$2^7, \dots, 2^{11}$.
+
+**A large power.** The same group gives $2^{1000}$ modulo $13$ with almost no work. Since
+$2^{12} \equiv 1$ and $1000 = 12 \cdot 83 + 4$, we get
+$$
+2^{1000} = (2^{12})^{83} \cdot 2^4 \equiv 2^4 = 16 \equiv 3 \pmod{13}.
+$$
+
+**Possible orders and actual orders.** The group $(\mathbb{Z}/15)^\times$ has $\varphi(15) = 8$
+elements, namely the classes of $1, 2, 4, 7, 8, 11, 13, 14$. By the corollary every element has
+order $1$, $2$, $4$ or $8$. Computing powers, the orders of these eight classes are
+$1, 4, 2, 4, 4, 2, 4, 2$. For example $\bar 2$ has order $4$, with
+$\langle \bar 2\rangle = \{\bar 1, \bar 2, \bar 4, \bar 8\}$, and the other coset of this subgroup
+is $\bar 7\langle \bar 2\rangle = \{\bar 7, \overline{14}, \overline{13}, \overline{11}\}$. No
+element has order $8$, so this group is not cyclic. Lagrange's theorem allows the order $8$, but
+nothing in the group has it. The theorem says which orders are possible, not which ones occur.
+
+**A subset that is not a subgroup.** The lemma on cosets needs $H$ to be a subgroup. In
+$\mathbb{Z}/5$ take the subset $S = \{\bar 0, \bar 1\}$. It contains the identity, but it is not
+closed under addition, since $\bar 1 + \bar 1 = \bar 2 \notin S$. Its shifted copies are
+$$
+\bar 0 + S = \{\bar 0, \bar 1\}, \quad \bar 1 + S = \{\bar 1, \bar 2\}, \quad
+\bar 2 + S = \{\bar 2, \bar 3\}, \quad \dots
+$$
+The first two share the element $\bar 1$ without being equal, so these sets do not cut
+$\mathbb{Z}/5$ into pieces. The conclusion of Lagrange's theorem fails for $S$ as well: $S$ has $2$
+elements, and $2$ does not divide $5$. In fact $5$ is prime, so by part 2 of the corollary the only
+subgroups of $\mathbb{Z}/5$ are $\{\bar 0\}$ and $\mathbb{Z}/5$.
+
+## Exercises
+
+<Exercise id="02PP" difficulty="1">
+(a) In $\mathbb{Z}/12$ let $H = \langle \bar 4\rangle$. List the elements of $H$ and of each of its
+cosets. What is $[\mathbb{Z}/12 : H]$? Which cosets contain $\bar 7$ and $\overline{10}$?
+
+(b) List the cosets of $K = \{\bar 1, \overline{11}\}$ in $(\mathbb{Z}/12)^\times$, and check
+Lagrange's theorem.
+
+<Solution>
+
+(a) The multiples of $\bar 4$ are $\bar 4, \bar 8, \overline{12} = \bar 0$, so
+$H = \{\bar 0, \bar 4, \bar 8\}$ has $3$ elements. By Lagrange's theorem the index is $12/3 = 4$.
+The four cosets are
+$$
+\begin{aligned}
+H &= \{\bar 0, \bar 4, \bar 8\}, & \bar 1 + H &= \{\bar 1, \bar 5, \bar 9\}, \\
+\bar 2 + H &= \{\bar 2, \bar 6, \overline{10}\}, & \bar 3 + H &= \{\bar 3, \bar 7, \overline{11}\} .
+\end{aligned}
+$$
+These are four disjoint sets of three elements, so they account for all twelve elements and there
+are no other cosets. The class $\bar 7$ lies in $\bar 3 + H$ and $\overline{10}$ lies in
+$\bar 2 + H$. By part 2 of the lemma on cosets, we could also have seen this from
+$7 - 3 = 4$ and $10 - 2 = 8$, both of which give elements of $H$.
+
+(b) The units modulo $12$ are $\bar 1, \bar 5, \bar 7, \overline{11}$, a group of order $4$. The
+set $K$ is a subgroup: it contains $\bar 1$, and $11^2 = 121 = 10 \cdot 12 + 1$, so
+$\overline{11}$ is its own inverse and $K$ is closed. Its cosets are $K$ and
+$\bar 5K = \{\bar 5, \overline{55}\} = \{\bar 5, \bar 7\}$, since $55 = 4 \cdot 12 + 7$. So there
+are $2$ cosets of $2$ elements, and $4 = 2 \cdot 2$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02PQ" difficulty="3">
+Lagrange's theorem restricts the primes that can divide certain numbers.
+
+(a) Let $p$ be an odd prime that divides $a^2 + 1$ for some integer $a$. Show that
+$p \equiv 1 \pmod 4$.
+
+(b) Let $q$ be a prime, and let $p$ be a prime that divides $2^q - 1$. Show that
+$p \equiv 1 \pmod q$. Check this against the factorisation $2^{11} - 1 = 23 \cdot 89$.
+
+<Hint>
+
+In each part, find the order of a suitable element of $(\mathbb{Z}/p)^\times$, a group with
+$p - 1$ elements.
+
+</Hint>
+
+<Solution>
+
+(a) Since $p \mid a^2 + 1$, we have $a^2 \equiv -1 \pmod p$. First, $p \nmid a$: otherwise $p$ would
+divide $a^2$ and hence $(a^2 + 1) - a^2 = 1$. So $\bar a$ is an element of the group
+$(\mathbb{Z}/p)^\times$, which has $\varphi(p) = p - 1$ elements. Squaring $a^2 \equiv -1$ gives
+$a^4 \equiv 1$, so the order of $\bar a$ divides $4$ (<Ref id="018L" />, part 2) and is $1$, $2$ or
+$4$. If it were $1$ or $2$ we would have $a^2 \equiv 1$, and then $-1 \equiv 1 \pmod p$, that is
+$p \mid 2$. This is impossible for an odd prime. So $\bar a$ has order exactly $4$. By part 1 of the
+corollary, $4$ divides $p - 1$.
+
+The hypothesis that $p$ is odd is needed: $2$ divides $1^2 + 1$. As a check, the values of
+$a^2 + 1$ for $a = 1, \dots, 8$ are $2, 5, 10, 17, 26, 37, 50, 65$, and the odd primes dividing
+them are $5$, $13$, $17$ and $37$, all congruent to $1$ modulo $4$.
+
+(b) Since $2^q - 1$ is odd, $p$ is odd, so $\bar 2$ is an element of $(\mathbb{Z}/p)^\times$. We are
+given $2^q \equiv 1 \pmod p$, so the order of $\bar 2$ divides $q$. As $q$ is prime, the order is
+$1$ or $q$. Order $1$ would mean $2 \equiv 1 \pmod p$, that is $p \mid 1$, which is impossible. So
+$\bar 2$ has order $q$, and by part 1 of the corollary $q$ divides $p - 1$.
+
+For $q = 11$: $2^{11} - 1 = 2047 = 23 \cdot 89$, and $23 = 2 \cdot 11 + 1$,
+$89 = 8 \cdot 11 + 1$. Part (b) also tells us where to look for factors: a prime factor of $2047$
+must be one of the primes $23, 67, 89, \dots$ of the form $11k + 1$, and the first of these already
+divides it. This is the first example of a theme of the book: the order of an element of
+$(\mathbb{Z}/p)^\times$ governs how the prime $p$ behaves.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02PR" difficulty="2">
+(a) Let $K \le H \le G$ with $G$ finite. Show that $[G : K] = [G : H]\,[H : K]$.
+
+(b) Let $H$ and $K$ be finite subgroups of a group $G$, and suppose $\gcd(\#H, \#K) = 1$. Show that
+$H \cap K = \{e\}$. Deduce that if $g, g' \in G$ have finite orders that are coprime, then the only
+element that is a power of both is $e$.
+
+<Solution>
+
+(a) Since $K$ is a subgroup of $G$ and of $H$, and $H$ is a subgroup of $G$, Lagrange's theorem
+applies three times: $[G : H] = \#G/\#H$, $[H : K] = \#H/\#K$ and $[G : K] = \#G/\#K$. So
+$$
+[G : H]\,[H : K] = \frac{\#G}{\#H}\cdot\frac{\#H}{\#K} = \frac{\#G}{\#K} = [G : K].
+$$
+
+(b) The intersection $H \cap K$ is a subgroup of $G$ (<Ref id="018K" />, part 3). It lies inside
+$H$, so it is a subgroup of the finite group $H$, and by Lagrange's theorem $\#(H \cap K)$ divides
+$\#H$. In the same way it divides $\#K$. A positive integer dividing both $\#H$ and $\#K$ divides
+their greatest common divisor, which is $1$. So $H \cap K$ has exactly one element, and since it
+contains $e$, it is $\{e\}$.
+
+For the second statement, apply this to $H = \langle g\rangle$ and $K = \langle g'\rangle$. Their
+orders are $\operatorname{ord}(g)$ and $\operatorname{ord}(g')$ (<Ref id="018L" />, part 2), which
+are coprime. An element that is a power of both $g$ and $g'$ lies in $H \cap K = \{e\}$.
+
+Note that $G$ itself was not assumed finite in (b): Lagrange's theorem was applied inside $H$ and
+inside $K$. Arguments of this kind return when groups are taken apart into pieces of coprime order
+in <Ref id="00A4" />.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02PS" difficulty="2">
+Show that a group $G$ of order $4$ is either cyclic or satisfies $g^2 = e$ for every $g \in G$. Give
+an example of each kind.
+
+<Solution>
+
+By part 1 of the corollary, every element of $G$ has order dividing $4$, so of order $1$, $2$ or
+$4$. If some element $g$ has order $4$, then $\langle g\rangle$ has $4$ elements
+(<Ref id="018L" />, part 2), so it is all of $G$ and $G$ is cyclic. Otherwise every element has
+order $1$ or $2$, and then $g^2 = e$ for every $g$: for order $2$ this is the definition, and for
+order $1$ the element is $e$ itself.
+
+Examples: $\mathbb{Z}/4$ is cyclic, generated by $\bar 1$. In $(\mathbb{Z}/8)^\times$ every element
+squares to $\bar 1$, as its Cayley table in <Ref id="02R6" /> shows. By part (c) of <Ref id="02R8" />,
+a group of the second kind is always abelian, so every group of order $4$ is abelian.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02PT" difficulty="3">
+Let $H$ be a subgroup of a group $G$.
+
+(a) Show that $gH \mapsto Hg^{-1}$ is a well-defined bijection from the set of left cosets of $H$
+to the set of right cosets of $H$. So the number of right cosets is also $[G : H]$. What goes wrong
+with the simpler rule $gH \mapsto Hg$?
+
+(b) Suppose $[G : H] = 2$. Show that $gH = Hg$ for every $g \in G$.
+
+<Hint>
+
+For (a), the rule is stated in terms of a representative $g$, so the first thing to check is that
+two representatives of the same left coset give the same right coset. The version of part 2 of the
+lemma for right cosets reads: $Ha = Hb$ exactly when $ab^{-1} \in H$.
+
+</Hint>
+
+<Solution>
+
+We first record the lemma for right cosets. The proofs of parts 1 to 3 of the lemma on cosets work
+for right cosets when every product is written in the opposite order. They give: $g \in Hg$;
+$Ha = Hb$ exactly when $ab^{-1} \in H$; and two right cosets are equal or disjoint. For instance,
+the key step of part 2 becomes: if $ab^{-1} = h_0 \in H$, then $a = h_0b$, so every $ha$ equals
+$(hh_0)b \in Hb$, and every $hb$ equals $(hh_0^{-1})a \in Ha$.
+
+(a) *Well defined.* Suppose $gH = g'H$. By part 2 of the lemma, $g^{-1}g' \in H$. Now
+$g^{-1}g' = g^{-1}\,(g'^{-1})^{-1}$, so by the right-coset criterion with $a = g^{-1}$ and
+$b = g'^{-1}$ we get $Hg^{-1} = Hg'^{-1}$. So the right coset $Hg^{-1}$ depends only on the left
+coset $gH$ and not on the representative chosen.
+
+*Bijective.* The argument just given reverses: if $Hg^{-1} = Hg'^{-1}$ then
+$g^{-1}g' \in H$, and so $gH = g'H$. So the map is one-to-one. It is onto because any right coset
+$Ha$ is the image of $a^{-1}H$, as $(a^{-1})^{-1} = a$.
+
+*The simpler rule.* The rule $gH \mapsto Hg$ is not well defined in general. In
+$\operatorname{Dih}_3$ with $H = \{e, s\}$ we found $rH = (rs)H$, but $Hr = \{r, r^2s\}$ while
+$H(rs) = \{rs, s\,rs\} = \{rs, r^2\}$, since $s\,rs = (sr)s = r^2s^2 = r^2$. Two names for the same
+left coset would be sent to different right cosets.
+
+(b) There are exactly two left cosets. One of them is $H = eH$, and since the cosets are disjoint
+and cover $G$, the other is the complement $G \setminus H$. By (a) there are also exactly two right
+cosets, and by the same reasoning they are $H$ and $G \setminus H$. Now let $g \in G$. If
+$g \in H$, then $gH = H = Hg$, by part 2 of the lemma and its right-hand version. If $g \notin H$,
+then $gH$ is a left coset containing $g$, so it is not $H$, and so $gH = G \setminus H$. Likewise
+$Hg = G \setminus H$. In both cases $gH = Hg$.
+
+In the language of <Ref id="0073" />, part (b) says that a subgroup of index $2$ is normal. The
+rotation subgroup of $\operatorname{Dih}_3$ in the examples is a case of this.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+We now know that the cosets of a subgroup $H$ cut $G$ into equal pieces, and we have a test,
+$g^{-1}g' \in H$, for when two elements lie in the same piece. Both are used constantly from here
+on.
+
+- <Ref id="0073" /> studies the subgroups whose left and right cosets agree, the normal subgroups,
+  and shows that the kernel of every homomorphism is one.
+- For a normal subgroup $N$, the set of cosets $G/N$ becomes a group in its own right, with
+  $\mathbb{Z}/n$ as the first example. This is the subject of <Ref id="0074" />.
+- The counting argument behind Lagrange's theorem returns in a more flexible form as the
+  orbit-stabiliser theorem of <Ref id="00A2" />, where the cosets of a stabiliser are matched with
+  the points of an orbit.
+- The matrices in $\operatorname{SL}_2(\mathbb{Z})$ whose lower-left entry is divisible by $N$ form a
+  subgroup $\Gamma_0(N)$, central to the theory of modular forms. Its index
+  $[\operatorname{SL}_2(\mathbb{Z}) : \Gamma_0(N)] = N\prod_{p \mid N}(1 + 1/p)$, the product over
+  the primes dividing $N$, is computed in <Ref id="002J" />.
+- The fact that $g^{\#G} = e$ in a finite group, applied to groups such as $(\mathbb{Z}/n)^\times$
+  and later to the points of an elliptic curve over a finite field, is the form in which Lagrange's
+  theorem appears most often in the rest of the book.

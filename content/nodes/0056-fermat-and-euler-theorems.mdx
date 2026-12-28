@@ -1,0 +1,519 @@
+---
+id: "0056"
+title: "Fermat's little theorem and Euler's theorem"
+summary: "For a prime $p$, $a^p \\equiv a \\pmod p$; more generally $a^{\\varphi(n)} \\equiv 1 \\pmod n$ when $a$ is coprime to $n$. Also $(a+b)^p \\equiv a^p + b^p \\pmod p$."
+kind: theorem
+area: foundations
+level: undergrad
+unit: number-theory
+requires: ["0055"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 60
+sources:
+  - "ireland-rosen Ch. 3 §3"
+  - "hardy-wright §§5.5, 6.1"
+lean:
+  - "ZMod.pow_card_sub_one_eq_one"
+  - "ZMod.pow_card"
+  - "ZMod.pow_totient"
+  - "Nat.totient"
+  - "add_pow_char"
+tags: ["fermat-little-theorem", "euler-totient", "frobenius"]
+---
+
+Here is a pattern worth looking for yourself. Take the prime $7$, and for each of the numbers
+$1, 2, \dots, 6$ compute its powers modulo $7$. Each entry in the table below comes from the one
+before it by multiplying by $a$ and reducing modulo $7$ (<Ref id="0184" />). For example, in the row
+$a = 3$ we pass from $3^2 \equiv 2$ to $3^3 \equiv 2 \cdot 3 = 6$, and then to
+$3^4 \equiv 6 \cdot 3 = 18 \equiv 4$.
+
+| $a$ | $a^1$ | $a^2$ | $a^3$ | $a^4$ | $a^5$ | $a^6$ |
+| --- | --- | --- | --- | --- | --- | --- |
+| $1$ | $1$ | $1$ | $1$ | $1$ | $1$ | $1$ |
+| $2$ | $2$ | $4$ | $1$ | $2$ | $4$ | $1$ |
+| $3$ | $3$ | $2$ | $6$ | $4$ | $5$ | $1$ |
+| $4$ | $4$ | $2$ | $1$ | $4$ | $2$ | $1$ |
+| $5$ | $5$ | $4$ | $6$ | $2$ | $3$ | $1$ |
+| $6$ | $6$ | $1$ | $6$ | $1$ | $6$ | $1$ |
+
+The last column is all ones: $a^6 \equiv 1 \pmod 7$ for every $a$ from $1$ to $6$. Multiplying once
+more by $a$, we get $a^7 \equiv a \pmod 7$. Fermat noticed this pattern for every prime $p$ and
+stated it in a letter of 1640: if $p$ is prime, then $a^p \equiv a \pmod p$ for every integer $a$.
+He did not include a proof. This chapter gives two.
+
+Why should the last column be all ones? Take the row $a = 3$, and multiply each of the six nonzero
+classes modulo $7$ by $3$:
+$$
+3 \cdot (1, 2, 3, 4, 5, 6) = (3, 6, 9, 12, 15, 18) \equiv (3, 6, 2, 5, 1, 4) \pmod 7 .
+$$
+We get the same six classes again, in a new order. Now compare the products of the two lists. The
+product of the six numbers on the right is $1 \cdot 2 \cdot 3 \cdot 4 \cdot 5 \cdot 6$, since only
+the order has changed. The product on the left is $3^6 \cdot (1 \cdot 2 \cdot 3 \cdot 4 \cdot 5
+\cdot 6)$, since each of the six factors carries a $3$. So
+$$
+3^6 \cdot 6! \equiv 6! \pmod 7 .
+$$
+The number $6!$ is not divisible by the prime $7$, so its class is a unit (<Ref id="0186" />) and
+we may cancel it (<Ref id="0187" />). This leaves $3^6 \equiv 1 \pmod 7$. Nothing in the argument
+was special to $3$: any $a$ from $1$ to $6$ would have done.
+
+For a composite modulus the argument needs adjusting. Modulo $8$, multiplying $1, \dots, 7$ by $2$
+gives
+$$
+(2, 4, 6, 8, 10, 12, 14) \equiv (2, 4, 6, 0, 2, 4, 6) \pmod 8 .
+$$
+Classes repeat and $0$ appears, so this is not a rearrangement. The trouble is that $2$ shares a
+factor with $8$, and we cannot expect $2^k \equiv 1 \pmod 8$ for any $k \ge 1$, since every such
+power is even. So we keep only the classes that are units modulo $8$, namely those of
+$1, 3, 5, 7$, and multiply them by the unit $3$:
+$$
+3 \cdot (1, 3, 5, 7) = (3, 9, 15, 21) \equiv (3, 1, 7, 5) \pmod 8 .
+$$
+This is a rearrangement again. The same comparison of products gives
+$3^4 \cdot (1 \cdot 3 \cdot 5 \cdot 7) \equiv 1 \cdot 3 \cdot 5 \cdot 7$, and cancelling gives
+$3^4 \equiv 1 \pmod 8$. Indeed $3^4 = 81 = 10 \cdot 8 + 1$. The exponent is now $4$, the number of
+units modulo $8$, rather than $8 - 1 = 7$.
+
+So the right exponent for a general modulus $n$ is the number of units modulo $n$. That number is
+called $\varphi(n)$, and the statement $a^{\varphi(n)} \equiv 1 \pmod n$ for $a$ coprime to $n$ is
+Euler's theorem. Fermat's theorem is the special case of a prime modulus.
+
+There is a second, quite different reason for Fermat's theorem, and it gives a property of
+$p$-th powers that we shall need again and again. Modulo $p$, taking $p$-th powers respects
+addition:
+$$
+(a + b)^p \equiv a^p + b^p \pmod p .
+$$
+At first this looks too good to be true, since the binomial expansion of $(a + b)^p$ has $p + 1$
+terms. For $p = 3$,
+$$
+(a + b)^3 = a^3 + 3a^2b + 3ab^2 + b^3 ,
+$$
+and the two middle terms are multiples of $3$, so they vanish modulo $3$. We shall see that the
+middle terms are always multiples of $p$. The map $x \mapsto x^p$ on $\mathbb{Z}/p$ is called the
+*Frobenius map*, and it will return many times in this book.
+
+## Euler's totient function
+
+Throughout, $n \ge 1$ is an integer and $p$ is a prime. We use the residue classes $\bar a$, the
+ring $\mathbb{Z}/n$ and its units $(\mathbb{Z}/n)^\times$ from <Ref id="0055" />.
+
+<Definition id="0188" name="Euler's totient function">
+The totient $\varphi(n)$ is the number of integers $a$ with $1 \le a \le n$ and $\gcd(a, n) = 1$.
+</Definition>
+
+We also have $\varphi(n) = \#(\mathbb{Z}/n)^\times$. Indeed the integers $1, \dots, n$ represent the
+$n$ classes of $\mathbb{Z}/n$ once each: since $n \equiv 0$, they represent the same classes as
+$0, 1, \dots, n - 1$. And $\bar a$ is a unit exactly when $\gcd(a, n) = 1$ (<Ref id="0185" />).
+
+The first twelve values of $\varphi$ are:
+
+| $n$ | $1$ | $2$ | $3$ | $4$ | $5$ | $6$ | $7$ | $8$ | $9$ | $10$ | $11$ | $12$ |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| $\varphi(n)$ | $1$ | $1$ | $2$ | $2$ | $4$ | $2$ | $6$ | $4$ | $6$ | $4$ | $10$ | $4$ |
+
+For instance $\varphi(12) = 4$ counts $1, 5, 7, 11$, and $\varphi(1) = 1$ counts $a = 1$, since
+$\gcd(1, 1) = 1$. The primes stand out in the table: $\varphi(p) = p - 1$, because every one of
+$1, \dots, p - 1$ is coprime to $p$. Prime powers are almost as easy.
+
+<Theorem id="018C" name="Totients of prime powers" label="Lemma">
+For $k \ge 1$ we have $\varphi(p^k) = p^k - p^{k-1}$. In particular $\varphi(p) = p - 1$.
+</Theorem>
+
+<Proof>
+The idea is to count the numbers that are *not* coprime to $p^k$, and these turn out to be the
+multiples of $p$.
+
+The only prime dividing $p^k$ is $p$. By the valuations corollary (<Ref id="017Y" />, part 3), two
+integers are coprime exactly when no prime divides both. So $\gcd(a, p^k) = 1$ exactly when
+$p \nmid a$.
+
+Among $1, 2, \dots, p^k$, the multiples of $p$ are
+$$
+p,\ 2p,\ 3p,\ \dots,\ p^{k-1} \cdot p ,
+$$
+which are $p^{k-1}$ numbers. The remaining $p^k - p^{k-1}$ numbers are coprime to $p^k$. For
+$k = 1$ this reads $\varphi(p) = p - 1$, as $p^0 = 1$.
+</Proof>
+
+For example $\varphi(8) = 8 - 4 = 4$ and $\varphi(9) = 9 - 3 = 6$, as in the table. For a
+modulus with several prime factors, Exercise 5 shows that
+$\varphi(n) = n \prod_{p \mid n} (1 - 1/p)$, the product over the primes dividing $n$.
+
+## Euler's theorem
+
+<Theorem id="0189" name="Euler's theorem">
+If $\gcd(a, n) = 1$, then $a^{\varphi(n)} \equiv 1 \pmod n$.
+</Theorem>
+
+<Proof>
+The idea is the one we saw modulo $7$ and modulo $8$: multiplying all the units by $\bar a$ only
+rearranges them, so the product of all the units is unchanged, and this forces
+$\bar a^{\varphi(n)} = \bar 1$.
+
+**Step 1: the units after multiplication by $\bar a$.** Let $m = \varphi(n)$, and let
+$\bar u_1, \dots, \bar u_m$ be the distinct units of $\mathbb{Z}/n$. Since $\gcd(a, n) = 1$, the
+class $\bar a$ is a unit (<Ref id="0185" />). This is the only place where the hypothesis is used.
+Consider the $m$ classes
+$$
+\bar a \bar u_1,\ \bar a \bar u_2,\ \dots,\ \bar a \bar u_m .
+$$
+Each of them is a unit, since a product of units is a unit (<Ref id="0185" />). They are distinct:
+if $\bar a \bar u_i = \bar a \bar u_j$, then multiplying both sides by $\bar a^{-1}$ gives
+$\bar u_i = \bar u_j$, so $i = j$.
+
+**Step 2: they are all the units.** We now have $m$ distinct elements of the set
+$(\mathbb{Z}/n)^\times$, which has exactly $m$ elements. So they are all of its elements, each
+appearing once. In other words, the list $\bar a \bar u_1, \dots, \bar a \bar u_m$ is the list
+$\bar u_1, \dots, \bar u_m$ in some order.
+
+**Step 3: compare products.** Multiplication in $\mathbb{Z}/n$ is commutative and associative
+(<Ref id="0184" />), so the product of a list of classes does not depend on the order of the list.
+Multiplying the two lists out, and collecting the $m$ factors $\bar a$ at the front,
+$$
+\bar a^{m}\, (\bar u_1 \bar u_2 \cdots \bar u_m) = \bar u_1 \bar u_2 \cdots \bar u_m .
+$$
+The product $U = \bar u_1 \cdots \bar u_m$ is a unit, again because products of units are units.
+Multiplying both sides by $U^{-1}$ leaves $\bar a^m = \bar 1$, which says
+$a^{\varphi(n)} \equiv 1 \pmod n$.
+</Proof>
+
+For $n = 1$ the theorem says $a^1 \equiv 1 \pmod 1$, which is true and empty. For $n = 2$ it says
+that an odd number is $\equiv 1 \pmod 2$. The first case with content is $n = 3$: every $a$ not
+divisible by $3$ has $a^2 \equiv 1 \pmod 3$.
+
+## Fermat's little theorem
+
+For a prime modulus, Euler's theorem becomes Fermat's.
+
+<Theorem id="018A" name="Fermat's little theorem">
+If $p \nmid a$, then $a^{p-1} \equiv 1 \pmod p$. For every integer $a$, $a^p \equiv a \pmod p$.
+</Theorem>
+
+<Proof>
+Suppose first that $p \nmid a$. Then $\gcd(a, p) = 1$, because $\gcd(a, p)$ is a positive divisor of
+the prime $p$ and it is not $p$. Euler's theorem, with $\varphi(p) = p - 1$ from the lemma on
+prime powers, gives $a^{p-1} \equiv 1 \pmod p$. Multiplying both sides by $a$ (part 2 of
+<Ref id="0184" />) gives $a^p \equiv a$.
+
+If $p \mid a$, then $a \equiv 0$, so $a^p \equiv 0^p = 0$ and $a^p \equiv a$ as well. So
+$a^p \equiv a \pmod p$ holds for every integer $a$.
+</Proof>
+
+The two statements are not quite equivalent. The second holds for every $a$. The first needs
+$p \nmid a$: for $a = p$ it would say $p^{p-1} \equiv 1 \pmod p$, which is false. In the language of
+<Ref id="0055" />, the second statement says that the Frobenius map $x \mapsto x^p$ fixes every
+element of $\mathbb{F}_p$.
+
+## The p-th power map
+
+Now for the second reason. Look at the rows of Pascal's triangle, whose entries are the binomial
+coefficients $\binom nk$, the coefficients in the expansion of $(a + b)^n$.
+
+<Diagram name="0056-pascal-rows" alt="Pascal's triangle from row n = 0 to row n = 7. In row 7 the six entries 7, 21, 35, 35, 21, 7 between the two end ones are framed. In row 6 the entries 15, 20, 15 have dashed frames.">
+In row $7$, a prime, every entry between the two end $1$s is a multiple of $7$. In row $6$ the
+entries $15$, $20$, $15$ are not multiples of $6$, so nothing similar holds for a composite row.
+</Diagram>
+
+Rows $2$, $3$, $5$ and $7$ behave the same way: in row $2$ the middle entry is $2$, in row $3$ both
+middle entries are $3$, and in row $5$ they are $5, 10, 10, 5$. Row $4$, with middle entry $6$, does
+not. The next theorem proves the pattern for every prime row.
+
+<Theorem id="018B" name="The p-th power map is additive">
+For $0 < k < p$, the binomial coefficient $\binom{p}{k}$ is divisible by $p$. Consequently, for all
+integers $a, b$,
+$$
+(a + b)^p \equiv a^p + b^p \pmod p .
+$$
+</Theorem>
+
+<Proof>
+The idea is that $p$ divides $p!$ but divides none of the smaller factorials that sit in the
+denominator of $\binom pk$.
+
+**The coefficients.** Let $0 < k < p$. The binomial coefficient $\binom pk$ is an integer, since it
+counts the $k$-element subsets of a $p$-element set. It satisfies
+$$
+\binom pk \cdot k!\,(p - k)! = p! .
+$$
+The prime $p$ divides the right-hand side, since $p$ is one of the factors of $p!$. On the left,
+$k!\,(p - k)!$ is a product of integers from $1$ to $p - 1$: here we use $k \ge 1$ and
+$p - k \ge 1$, so that neither factorial reaches $p$. None of these integers is divisible by $p$,
+so by Euclid's lemma for several factors (<Ref id="017V" />) $p$ does not divide their product
+$k!\,(p - k)!$. Euclid's lemma once more, applied to the product
+$\binom pk \cdot \bigl(k!\,(p - k)!\bigr)$, now gives $p \mid \binom pk$.
+
+**The sum.** By the binomial theorem,
+$$
+(a + b)^p = a^p + b^p + \sum_{k=1}^{p-1} \binom pk a^k b^{p-k} .
+$$
+Every term of the sum is divisible by $p$, because its coefficient $\binom pk$ is. So the sum is
+$\equiv 0 \pmod p$, and $(a + b)^p \equiv a^p + b^p \pmod p$.
+</Proof>
+
+Primality was used through Euclid's lemma. For a composite exponent the coefficients need not be
+divisible: $\binom 62 = 15$ is not a multiple of $6$, as the figure shows.
+
+Additivity gives a second proof of Fermat's theorem that uses neither Euler's theorem nor units.
+The idea is that every class in $\mathbb{F}_p$ is a sum of copies of $\bar 1$. The Frobenius map
+fixes $\bar 1$ and respects sums, so it must fix every class.
+
+<Proof of="018A" part="second proof">
+We prove $a^p \equiv a \pmod p$, first for $a \ge 0$ by induction on $a$. The case $a = 0$ holds
+because $0^p = 0$. Suppose $a^p \equiv a$. Additivity with $b = 1$ gives
+$$
+(a + 1)^p \equiv a^p + 1^p \equiv a + 1 \pmod p ,
+$$
+which is the claim for $a + 1$.
+
+A negative $a$ is congruent modulo $p$ to some $a' \ge 0$, for instance its remainder. Since
+congruences may be raised to powers (part 2 of <Ref id="0184" />), we get
+$a^p \equiv a'^p \equiv a' \equiv a \pmod p$.
+
+Finally, if $p \nmid a$ then $\bar a$ is a unit in $\mathbb{F}_p$ (<Ref id="0186" />), and
+multiplying $a^p \equiv a$ by the inverse of $\bar a$ gives $a^{p-1} \equiv 1 \pmod p$.
+</Proof>
+
+## Examples
+
+**A numerical check.** We have $2^{10} = 1024 = 93 \cdot 11 + 1$, so $2^{10} \equiv 1 \pmod{11}$,
+as Fermat's theorem predicts for $p = 11$.
+
+**A last digit.** The last digit of a positive integer is its remainder on division by $10$. To find
+the last digit of $7^{222}$, note that $\gcd(7, 10) = 1$ and $\varphi(10) = 4$, counting
+$1, 3, 7, 9$. Euler's theorem gives $7^4 \equiv 1 \pmod{10}$, and $222 = 4 \cdot 55 + 2$, so
+$$
+7^{222} = (7^4)^{55} \cdot 7^2 \equiv 7^2 = 49 \equiv 9 \pmod{10} .
+$$
+The last digit is $9$. Fermat's theorem alone could not do this, since $10$ is not prime.
+
+**Coprimality is needed in Euler's theorem.** Take $a = 2$ and $n = 4$, where $\gcd(2, 4) = 2$.
+Then $2^1 = 2$, and for $k \ge 2$ the power $2^k$ is divisible by $4$. So no power $2^k$ with
+$k \ge 1$ is $\equiv 1 \pmod 4$; in particular $2^{\varphi(4)} = 4 \equiv 0$.
+
+**Primality is needed in Fermat's theorem.** For $n = 4$ the congruence $a^n \equiv a \pmod n$ fails
+at $a = 2$: $2^4 = 16 \equiv 0 \not\equiv 2 \pmod 4$. For $n = 6$ additivity fails too:
+$(1 + 1)^6 = 64 = 10 \cdot 6 + 4 \equiv 4 \pmod 6$, while $1^6 + 1^6 = 2$. The culprit is the
+coefficient $\binom 62 = 15$ from the figure, which is not divisible by $6$.
+
+**The converse fails.** If $n$ is an odd prime, then $2^{n-1} \equiv 1 \pmod n$ by Fermat's
+theorem. One might hope to use this as a test for primality, but the converse is false. The number
+$341 = 11 \cdot 31$ is composite, yet $2^{340} \equiv 1 \pmod{341}$ (Exercise 4 shows this in two
+lines). A composite $n$ with $2^{n-1} \equiv 1 \pmod n$ is called a *pseudoprime to base $2$*, and
+$341$ is the smallest one.
+
+Worse, some composite $n$ satisfy $a^{n-1} \equiv 1 \pmod n$ for every $a$ coprime to $n$, so that no
+such base reveals that $n$ is composite. These are the *Carmichael numbers*. The smallest is
+$561 = 3 \cdot 11 \cdot 17$, and we can prove that it has this property using only Fermat's
+theorem. Let $\gcd(a, 561) = 1$, so that $a$ is not divisible by $3$, $11$ or $17$. Fermat's
+theorem for these three primes gives
+$$
+a^2 \equiv 1 \pmod 3, \qquad a^{10} \equiv 1 \pmod{11}, \qquad a^{16} \equiv 1 \pmod{17} .
+$$
+Each of $2$, $10$ and $16$ divides $560$, since $560 = 2 \cdot 280 = 10 \cdot 56 = 16 \cdot 35$.
+Raising the three congruences to the powers $280$, $56$ and $35$ gives $a^{560} \equiv 1$ modulo
+$3$, $11$ and $17$. So each of these three primes divides $a^{560} - 1$. They are pairwise coprime,
+so their product $561$ divides $a^{560} - 1$ (<Ref id="017R" />, part 2, applied twice). The same
+argument works for any product $n$ of distinct primes $q$ such that every $q - 1$ divides $n - 1$.
+
+## Exercises
+
+<Exercise id="02PB" difficulty="1">
+Find the remainder of $7^{2026}$ on division by $11$.
+
+<Solution>
+
+Since $11 \nmid 7$, Fermat's theorem gives $7^{10} \equiv 1 \pmod{11}$. As $2026 = 202 \cdot 10 + 6$,
+$$
+7^{2026} = (7^{10})^{202} \cdot 7^6 \equiv 7^6 \pmod{11}.
+$$
+Now $7^2 = 49 = 4 \cdot 11 + 5 \equiv 5$, so $7^6 = (7^2)^3 \equiv 5^3 = 125 = 11 \cdot 11 + 4$.
+The remainder is $4$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02PC" difficulty="2">
+Show that $n^5 - n$ is divisible by $30$ for every integer $n$.
+
+<Solution>
+
+It is enough to show that $2$, $3$ and $5$ each divide $n^5 - n$. These primes are pairwise coprime,
+so then their product $30$ divides $n^5 - n$ by the products corollary (<Ref id="017R" />, part 2,
+applied twice: first $2 \cdot 3 \mid n^5 - n$, then $6 \cdot 5$, using $\gcd(6, 5) = 1$).
+
+Modulo $5$, Fermat's theorem gives $n^5 \equiv n$ directly.
+
+Modulo $3$, Fermat's theorem gives $n^3 \equiv n$. So
+$$
+n^5 = n^3 \cdot n^2 \equiv n \cdot n^2 = n^3 \equiv n \pmod 3 .
+$$
+
+Modulo $2$, Fermat's theorem gives $n^2 \equiv n$. Using it three times,
+$$
+n^5 = n^2 \cdot n^2 \cdot n \equiv n \cdot n \cdot n = n^2 \cdot n \equiv n \cdot n = n^2 \equiv n \pmod 2 .
+$$
+So $n^5 - n$ is divisible by $2$, $3$ and $5$, hence by $30$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02PD" difficulty="2">
+(a) Show that if $a \equiv b \pmod 5$ then $a^5 \equiv b^5 \pmod{25}$.
+
+(b) Deduce that every fifth power is congruent to one of $0, \pm 1, \pm 7$ modulo $25$.
+
+<Solution>
+
+(a) Write $a = b + 5t$ with $t$ an integer. By the binomial theorem,
+$$
+a^5 = b^5 + \binom 51 b^4 (5t) + \binom 52 b^3 (5t)^2 + \binom 53 b^2 (5t)^3
++ \binom 54 b (5t)^4 + (5t)^5 .
+$$
+The second term is $5 \cdot b^4 \cdot 5t = 25 b^4 t$. Every later term contains $(5t)^2 = 25t^2$ as
+a factor. So all terms after the first are divisible by $25$, and $a^5 \equiv b^5 \pmod{25}$.
+
+(b) Every integer $a$ is congruent modulo $5$ to one of $0, 1, 2, 3, 4$. By (a), $a^5$ is then
+congruent modulo $25$ to the fifth power of that number. These are
+$$
+0^5 = 0, \quad 1^5 = 1, \quad 2^5 = 32 \equiv 7, \quad 3^5 = 243 = 9 \cdot 25 + 18 \equiv -7,
+\quad 4^5 = 1024 = 41 \cdot 25 - 1 \equiv -1 .
+$$
+So every fifth power is $\equiv 0, 1, 7, -7$ or $-1 \pmod{25}$.
+
+Congruences like this, for fifth powers modulo $25$, are the kind of input used in the classical
+proof of Fermat's Last Theorem for exponent $5$ (<Ref id="0006" />).
+
+</Solution>
+</Exercise>
+
+<Exercise id="02PE" difficulty="2">
+Show that $2^{340} \equiv 1 \pmod{341}$ but $3^{340} \not\equiv 1 \pmod{341}$. Conclude that
+$341$ is composite without factorising it.
+
+<Solution>
+
+First, $2^{10} = 1024 = 3 \cdot 341 + 1$, so $2^{10} \equiv 1 \pmod{341}$ and
+$$
+2^{340} = (2^{10})^{34} \equiv 1^{34} = 1 \pmod{341} .
+$$
+
+For base $3$ it is enough to show that $3^{340} \not\equiv 1$ modulo the factor $31$ of $341$,
+because a congruence modulo $341$ implies the same congruence modulo any divisor of $341$. By
+Fermat's theorem $3^{30} \equiv 1 \pmod{31}$, and $340 = 11 \cdot 30 + 10$, so
+$3^{340} \equiv 3^{10} \pmod{31}$. Now $3^5 = 243 = 7 \cdot 31 + 26 \equiv -5$, so
+$3^{10} \equiv (-5)^2 = 25 \not\equiv 1 \pmod{31}$.
+
+If $341$ were prime, Fermat's theorem would force $3^{340} \equiv 1 \pmod{341}$. It does not hold,
+so $341$ is composite. We used the factor $31$ for convenience. Without it, one can compute
+$3^{340}$ modulo $341$ by repeated squaring and find $56$. With the factors, this is consistent with
+the above: $3^{340} \equiv 1 \pmod{11}$ by Fermat's theorem, since $10 \mid 340$, and indeed
+$56 = 5 \cdot 11 + 1$ and $56 = 31 + 25$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02PF" difficulty="3">
+Let $m, n \ge 1$ be coprime.
+
+(a) (Chinese remainder theorem) Show that $x \mapsto (x \bmod m,\ x \bmod n)$ gives a well-defined
+bijection $\mathbb{Z}/mn \to \mathbb{Z}/m \times \mathbb{Z}/n$.
+
+(b) Deduce that $\varphi(mn) = \varphi(m)\varphi(n)$, and hence that
+$\varphi(N) = N \prod_{p \mid N} \bigl(1 - \tfrac1p\bigr)$ for every $N \ge 1$. Compute $\varphi(30)$.
+
+<Hint>
+
+For (a), an injective map between two finite sets with the same number of elements is a bijection.
+
+</Hint>
+
+<Solution>
+
+(a) *Well defined.* The rule is stated using a representative $x$ of a class modulo $mn$, so we
+check that another representative gives the same pair. If $x \equiv y \pmod{mn}$, then $m$ divides
+$mn$, which divides $x - y$, so $x \equiv y \pmod m$; likewise $x \equiv y \pmod n$.
+
+*Injective.* If $x \equiv y \pmod m$ and $x \equiv y \pmod n$, then $m \mid x - y$ and
+$n \mid x - y$ with $\gcd(m, n) = 1$, so $mn \mid x - y$ by the products corollary
+(<Ref id="017R" />, part 2). That is, $x \equiv y \pmod{mn}$.
+
+*Bijective.* Both sets have $mn$ elements, and an injective map between finite sets of the same
+size is a bijection.
+
+(b) The bijection matches units with pairs of units. Indeed, $\gcd(x, mn) = 1$ if and only if
+$\gcd(x, m) = 1$ and $\gcd(x, n) = 1$. "If" is part 1 of the products corollary
+(<Ref id="017R" />). "Only if" holds because a common divisor of $x$ and $m$ is also a common
+divisor of $x$ and $mn$. Also $\gcd(x, m)$ depends only on the class of $x$ modulo $m$, by the
+lemma on division steps (<Ref id="017M" />): if $x = qm + r$ then $\gcd(x, m) = \gcd(m, r)$. So
+the bijection restricts to a bijection
+$(\mathbb{Z}/mn)^\times \to (\mathbb{Z}/m)^\times \times (\mathbb{Z}/n)^\times$, and counting both
+sides gives $\varphi(mn) = \varphi(m)\varphi(n)$.
+
+For $N = 1$ both sides of the formula are $1$ (the product is empty). For $N \ge 2$ write
+$N = \prod_{p \mid N} p^{e_p}$ with every $e_p \ge 1$. The prime powers are pairwise coprime, so
+repeated use of multiplicativity and the lemma on prime powers give
+$$
+\varphi(N) = \prod_{p \mid N} \bigl(p^{e_p} - p^{e_p - 1}\bigr)
+= \prod_{p \mid N} p^{e_p}\Bigl(1 - \frac1p\Bigr) = N \prod_{p \mid N}\Bigl(1 - \frac 1p\Bigr) .
+$$
+For example
+$$
+\varphi(30) = 30 \cdot \frac12 \cdot \frac23 \cdot \frac45 = 8 ,
+$$
+and the units modulo $30$ are the classes of $1, 7, 11, 13, 17, 19, 23, 29$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="1URG" difficulty="1">
+Let $p$ be prime and $p \nmid a$. Show that the inverse of $\bar a$ in $\mathbb{F}_p$ is
+$\bar a^{p-2}$. Use this to check the inverse of $17$ modulo $43$ found in <Ref id="02P7" />, and
+say why Euclid's algorithm is usually the faster method by hand.
+
+<Solution>
+
+By Fermat's theorem $a \cdot a^{p-2} = a^{p-1} \equiv 1 \pmod p$, so $\bar a^{p-2}$ is an inverse of
+$\bar a$, and inverses are unique (<Ref id="0185" />).
+
+For $p = 43$ we need $17^{41}$ modulo $43$. Write $41 = 32 + 8 + 1$ and square repeatedly:
+$$
+\begin{aligned}
+17^2 &= 289 = 6 \cdot 43 + 31 \equiv -12, & 17^4 &\equiv 144 = 3 \cdot 43 + 15 \equiv 15, \\
+17^8 &\equiv 225 = 5 \cdot 43 + 10 \equiv 10, & 17^{16} &\equiv 100 = 2 \cdot 43 + 14 \equiv 14, \\
+17^{32} &\equiv 196 = 4 \cdot 43 + 24 \equiv 24 .
+\end{aligned}
+$$
+Then
+$$
+17^{41} = 17^{32} \cdot 17^8 \cdot 17 \equiv 24 \cdot 10 \cdot 17 \pmod{43} .
+$$
+Here $24 \cdot 10 = 240 = 5 \cdot 43 + 25$, and $25 \cdot 17 = 425 = 9 \cdot 43 + 38$. So
+$17^{41} \equiv 38$, which agrees with $17^{-1} \equiv 38$ from Euclid's algorithm.
+
+The power took seven multiplications with reductions, while Euclid's algorithm took three
+divisions. For a prime with $d$ digits both methods take a number of steps proportional to $d$, but
+Euclid's algorithm works with numbers that shrink as it goes.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+This chapter gave us two facts about the Frobenius map $x \mapsto x^p$ on $\mathbb{F}_p$: it fixes
+every element, and it respects addition as well as multiplication. We first spend them on finite
+fields (<Ref id="00O8" />), where the same map moves the elements of fields larger than
+$\mathbb{F}_p$, and then on the Frobenius elements of Galois groups (<Ref id="0020" />).
+
+- Euler's theorem is a special case of Lagrange's theorem on finite groups (<Ref id="0072" />), which
+  explains why the exponent is the number of units.
+- The group $(\mathbb{Z}/N)^\times$ and its size $\varphi(N)$ are the setting for Dirichlet characters
+  (<Ref id="0025" />) and for the action of the Galois group of $\mathbb{Q}(\mu_N)$ on roots of unity,
+  which gives the cyclotomic character (<Ref id="0023" />).
+- Which units of $\mathbb{F}_p$ are squares is the subject of <Ref id="0AP0" />. By Fermat's little
+  theorem the square of $a^{(p-1)/2}$ is $1$ modulo $p$ for an odd prime $p \nmid a$, and the value of
+  this power, $1$ or $-1$, decides whether $a$ is a square.
+- The group $\mathbb{F}_p^\times$ is cyclic (<Ref id="01W2" />); a generator is called a primitive root.

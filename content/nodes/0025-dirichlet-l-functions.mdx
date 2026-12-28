@@ -1,0 +1,938 @@
+---
+id: "0025"
+title: "Dirichlet characters and L-functions"
+summary: "Dirichlet characters, conductors and Gauss sums; $L(s, \\chi)$ with its Euler product, continuation and functional equation for primitive $\\chi$."
+kind: definition
+area: algebraic-number-theory
+level: grad
+unit: algebraic-number-theory
+requires: ["00AD", "00NY", "00OE"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 90
+sources:
+  - "davenport Ch. 4, 9"
+  - "serre-arithmetic Ch. VI"
+  - "apostol-ant Ch. 6, 12"
+lean:
+  - "DirichletCharacter"
+tags:
+  - "split-me"
+---
+
+Euler noticed that unique factorisation can be written as an identity between a sum over all
+positive integers and a product over all primes. For real $s \gt 1$,
+$$
+\sum_{n \ge 1} \frac{1}{n^s} = \prod_{p} \frac{1}{1 - p^{-s}} ,
+$$
+because expanding each factor as a geometric series $1 + p^{-s} + p^{-2s} + \cdots$ and multiplying
+out produces every $n^{-s}$ exactly once. As $s$ decreases to $1$ the left side tends to infinity,
+since the harmonic series diverges. A finite product of factors $(1 - p^{-1})^{-1}$ could not do
+that, so there are infinitely many primes.
+
+Dirichlet asked the same question for the primes in a residue class, say the primes
+$p \equiv 1 \pmod 4$. The device that separates the two odd classes modulo $4$ is the character
+$\chi_{-4}$ of <Ref id="00AD" />, with $\chi_{-4}(n) = 1$ for $n \equiv 1$, $-1$ for $n \equiv 3$
+and $0$ for even $n$. Because $\chi_{-4}$ is completely multiplicative, the same expansion gives
+$$
+1 - \frac{1}{3^s} + \frac{1}{5^s} - \frac{1}{7^s} + \cdots
+= \frac{1}{1 + 3^{-s}}\cdot\frac{1}{1 - 5^{-s}}\cdot\frac{1}{1 + 7^{-s}}\cdot\frac{1}{1 + 11^{-s}}\cdot\frac{1}{1 - 13^{-s}}\cdots ,
+$$
+with a minus sign in the factor of a prime $p \equiv 1 \pmod 4$ and a plus sign for
+$p \equiv 3 \pmod 4$. At $s = 1$ the left side is Leibniz's series
+$1 - \frac13 + \frac15 - \cdots$, whose sum is $\pi/4$: finite and, crucially, not zero. Comparing
+the two products at $s$ near $1$, one in which every odd prime pushes the value up and one in
+which the primes $p \equiv 3 \pmod 4$ pull it down, shows that both classes of primes must be
+infinite. That comparison, for every modulus, is carried out in <Ref id="00QG" />.
+
+This chapter is about the functions themselves. For a Dirichlet character $\chi$ the series
+$L(s, \chi) = \sum_n \chi(n) n^{-s}$ is called a Dirichlet $L$-function. The comparison above
+needs to know how $L(s, \chi)$ behaves near $s = 1$, so we must first make sense of it there, and
+beyond the half-plane where the series converges absolutely. For the best-behaved characters, the
+primitive ones, it turns out to make sense for every complex $s$, and its values at $s$ and at
+$1 - s$ are tied together by a simple rule.
+
+## Induced characters and the conductor
+
+Throughout, $N \ge 1$ is an integer, a *Dirichlet character modulo $N$* is a character of
+$(\mathbb{Z}/N)^\times$ extended to a function on $\mathbb{Z}$ by zero on integers not coprime to
+$N$ (<Ref id="01C3" />), and $\chi_0$ is the trivial character modulo $N$. Such a function is
+completely multiplicative and periodic with period $N$, and its nonzero values are roots of unity,
+of absolute value $1$ (<Ref id="01C5" />, part 1). We write $\varphi(N) = \#(\mathbb{Z}/N)^\times$.
+
+The same function on integers coprime to $N$ can come from a smaller modulus. The character
+$\chi_{-4}$ read modulo $8$ is a character of $(\mathbb{Z}/8)^\times$, but its values on odd
+integers depend only on the residue modulo $4$. Its $L$-function differs from that of $\chi_{-4}$
+modulo $4$ by nothing at all, and modulo $12$ it would differ only in the factor at $p = 3$. To
+avoid carrying such redundant moduli around we need a way to recognise them.
+
+<Theorem id="03T0" name="Reduction is onto" label="Lemma">
+Let $M \mid N$. For every integer $a$ coprime to $M$ there is an integer $n \equiv a \pmod M$ that
+is coprime to $N$. So the reduction map $(\mathbb{Z}/N)^\times \to (\mathbb{Z}/M)^\times$ is
+surjective.
+</Theorem>
+
+<Proof>
+Let $k$ be the product of the primes that divide $N$ but divide neither $a$ nor $M$ ($k = 1$ if
+there are none), and put $n = a + kM$. Let $p$ be a prime dividing $N$; we show $p \nmid n$. If
+$p \mid M$, then $p \nmid a$ because $\gcd(a, M) = 1$, and $n \equiv a \pmod p$. If $p \nmid M$
+and $p \mid a$, then $p \nmid k$ by the choice of $k$, so $n \equiv kM \not\equiv 0 \pmod p$. If
+$p \nmid M$ and $p \nmid a$, then $p \mid k$, so $n \equiv a \not\equiv 0 \pmod p$.
+</Proof>
+
+<Definition id="03T1" name="Induced characters, conductor, primitive characters">
+Let $\chi$ be a Dirichlet character modulo $N$ and let $M \mid N$. We say $\chi$ is *induced from*
+a Dirichlet character $\psi$ modulo $M$ if $\chi(n) = \psi(n)$ for every integer $n$ coprime to
+$N$. The *conductor* $f_\chi$ of $\chi$ is the least positive divisor $M$ of $N$ such that $\chi$ is
+induced from some character modulo $M$. The character $\chi$ is *primitive* if $f_\chi = N$.
+</Definition>
+
+Every $\chi$ is induced from itself, so $f_\chi$ exists and $f_\chi \le N$. The next lemma gives a
+test that refers only to $\chi$.
+
+<Theorem id="03T2" name="Recognising induced characters" label="Lemma">
+Let $\chi$ be a Dirichlet character modulo $N$ and $M \mid N$. Then $\chi$ is induced from a
+character modulo $M$ if and only if
+$$
+\chi(n) = 1 \quad \text{for every } n \text{ with } \gcd(n, N) = 1 \text{ and } n \equiv 1 \pmod M . \tag{1}
+$$
+In that case the character $\psi$ modulo $M$ from which $\chi$ is induced is unique.
+</Theorem>
+
+<Proof>
+If $\chi$ is induced from $\psi$ and $n$ is as in (1), then $\chi(n) = \psi(n) = \psi(1) = 1$.
+Conversely, assume (1). For a residue class $\bar a \in (\mathbb{Z}/M)^\times$ choose, by
+<Ref id="03T0" />, an integer $n \equiv a \pmod M$ coprime to $N$, and put $\psi(\bar a) = \chi(n)$. This
+does not depend on the choice: if $n'$ is another such integer, let $u$ be an inverse of $n$
+modulo $N$; then $n'u$ is coprime to $N$ and $n'u \equiv nu \equiv 1 \pmod M$, so
+$\chi(n')\chi(u) = 1 = \chi(n)\chi(u)$ by (1), and $\chi(n') = \chi(n)$. The map $\psi$ is a
+homomorphism because a product of lifts is a lift of the product, and by construction
+$\chi(n) = \psi(n)$ for every $n$ coprime to $N$. Uniqueness: the values of $\psi$ on
+$(\mathbb{Z}/M)^\times$ are forced, since every class contains an integer coprime to $N$
+(<Ref id="03T0" />).
+</Proof>
+
+<Theorem id="03T3" name="The conductor">
+Let $\chi$ be a Dirichlet character modulo $N$.
+
+1. If $\chi$ is induced from characters modulo $M_1$ and modulo $M_2$, it is induced from a
+   character modulo $\gcd(M_1, M_2)$.
+2. For $M \mid N$, $\chi$ is induced from a character modulo $M$ if and only if $f_\chi \mid M$.
+3. There is exactly one primitive character $\chi^*$ from which $\chi$ is induced, and its modulus
+   is $f_\chi$.
+4. $f_{\bar\chi} = f_\chi$, where $\bar\chi(n) = \overline{\chi(n)}$. In particular $\bar\chi$ is
+   primitive if and only if $\chi$ is.
+5. $f_\chi = 1$ if and only if $\chi = \chi_0$.
+</Theorem>
+
+<Proof>
+(1) Let $g = \gcd(M_1, M_2)$ and let $n$ be coprime to $N$ with $n \equiv 1 \pmod g$. By
+<Ref id="03T2" /> we must show $\chi(n) = 1$. The idea is to write $n$, modulo $N$, as a product of an
+integer $\equiv 1 \pmod{M_1}$ and an integer $\equiv 1 \pmod{M_2}$. Since $g \mid n - 1$ and $g$ is
+an integer combination of $M_1$ and $M_2$, there is an integer $x$ with
+$n - 1 \equiv M_1 x \pmod{M_2}$. Consider $m = 1 + M_1 x + M_1 M_2 j$ for an integer $j$ still to be
+chosen. Whatever $j$ is, $m \equiv 1 \pmod{M_1}$ and $m \equiv n \pmod{M_2}$. We choose $j$ so that
+$m$ is coprime to $N$. Let $p$ be a prime dividing $N$. If $p \mid M_1$ then $m \equiv 1 \pmod p$.
+If $p \mid M_2$ but $p \nmid M_1$ then $m \equiv n \not\equiv 0 \pmod p$. If $p \nmid M_1M_2$, then
+$M_1M_2$ is invertible modulo $p$, and exactly one residue of $j$ modulo $p$ makes $m \equiv 0$; we
+avoid it. By the Chinese remainder theorem one $j$ avoids the bad residue for all these primes at
+once. Now $\chi(m) = 1$ by (1) for $M_1$. Let $u$ be an inverse of $m$ modulo $N$; then $nu$ is
+coprime to $N$ and $nu \equiv mu \equiv 1 \pmod{M_2}$, so $\chi(n)\chi(u) = 1$ by (1) for $M_2$, and
+$\chi(u) = \chi(m)^{-1} = 1$. Hence $\chi(n) = 1$.
+
+(2) Suppose $\chi$ is induced from a character modulo $M$. By (1) it is induced from one modulo
+$\gcd(M, f_\chi)$, a positive divisor of $N$ that is at most $f_\chi$; by the minimality of
+$f_\chi$ it equals $f_\chi$, so $f_\chi \mid M$. Conversely, if $f_\chi \mid M$ and $n$ is coprime
+to $N$ with $n \equiv 1 \pmod M$, then $n \equiv 1 \pmod{f_\chi}$, so $\chi(n) = 1$ by
+<Ref id="03T2" /> applied to $f_\chi$; the same lemma, applied to $M$, shows that $\chi$ is induced from
+a character modulo $M$.
+
+(3) Let $\chi^*$ be the character modulo $f = f_\chi$ from which $\chi$ is induced. If $\chi^*$
+were induced from a character $\psi$ modulo some $M' \mid f$, then $\chi(n) = \chi^*(n) = \psi(n)$
+for $n$ coprime to $N$, so $\chi$ would be induced from $\psi$ and $f \mid M'$ by (2). Hence
+$M' = f$ and $\chi^*$ is primitive. For uniqueness, let $\psi'$ be a primitive character modulo
+$M'$ from which $\chi$ is induced. Then $f \mid M'$ by (2). Let $n$ be coprime to $M'$ with
+$n \equiv 1 \pmod f$, and choose by <Ref id="03T0" /> an integer $n' \equiv n \pmod{M'}$ coprime to $N$.
+Then $\psi'(n) = \psi'(n') = \chi(n') = 1$, the last step by (1) for $f$. So $\psi'$ is induced from
+a character modulo $f$ (<Ref id="03T2" />), and primitivity gives $M' = f$. Both $\psi'$ and $\chi^*$
+agree with $\chi$ on integers coprime to $N$, so $\psi' = \chi^*$ by the uniqueness in
+<Ref id="03T2" />.
+
+(4) Condition (1) holds for $\chi$ exactly when it holds for $\bar\chi$, since $\overline{z} = 1$
+if and only if $z = 1$.
+
+(5) By <Ref id="03T2" /> with $M = 1$, $\chi$ is induced from a character modulo $1$ exactly when
+$\chi(n) = 1$ for every $n$ coprime to $N$, that is, when $\chi = \chi_0$.
+</Proof>
+
+Part 3 says that the primitive characters are the ones that carry genuinely new information: every
+other character is a primitive one read modulo a multiple of its modulus. When $N$ is prime the
+only divisors are $1$ and $N$, so by part 5 every nontrivial character modulo a prime is
+primitive.
+
+Since $(-1)^2 = 1$, every character has $\chi(-1)^2 = 1$, so $\chi(-1) = \pm 1$. This sign enters
+the functional equation through the Gamma factor.
+
+<Definition id="03T4" name="Even and odd characters">
+A Dirichlet character $\chi$ is *even* if $\chi(-1) = 1$ and *odd* if $\chi(-1) = -1$. We write
+$a_\chi \in \lbrace 0, 1\rbrace$ for the integer with $\chi(-1) = (-1)^{a_\chi}$, and simply $a$ when
+$\chi$ is fixed.
+</Definition>
+
+A character and its conjugate have the same parity, since $\chi(-1)$ is real, and $\chi$ has the
+same parity as the primitive $\chi^*$ inducing it, since $-1$ is coprime to $N$. For $N = 1$ and
+$N = 2$ we have $-1 \equiv 1$, so every character is even.
+
+The most important characters after $\chi_{-4}$ are the quadratic ones. Let $p$ be an odd prime.
+In the field $\mathbb{F}_p = \mathbb{Z}/p$ the polynomial $x^2 - 1$ has only the roots $\pm 1$, so
+the squaring homomorphism $\mathbb{F}_p^\times \to \mathbb{F}_p^\times$ has kernel $\lbrace\pm1\rbrace$
+of order $2$, and its image, the group of nonzero squares, has index $2$.
+
+<Definition id="03T5" name="The quadratic character modulo an odd prime">
+For an odd prime $p$, the *quadratic character* modulo $p$ is the Dirichlet character
+$\bigl(\frac{\cdot}{p}\bigr)$ with $\bigl(\frac ap\bigr) = 1$ if $a$ is a nonzero square modulo
+$p$, $-1$ if $a$ is not a square modulo $p$, and $0$ if $p \mid a$.
+</Definition>
+
+It is a character because the nonzero squares form a subgroup of index $2$, and the quotient by
+it is a group of order $2$, identified with $\lbrace\pm 1\rbrace$. It is the Legendre symbol of
+<Ref id="00OE" />, where it is also shown (<Ref id="01XC" />) that $\bigl(\frac{-1}{p}\bigr) = (-1)^{(p-1)/2}$. Being
+nontrivial modulo a prime, it is primitive.
+
+## Gauss sums
+
+Write $e(x) = e^{2\pi i x}$ for real (later complex) $x$. For each integer $n$ the function
+$a \mapsto e(an/N)$ is a homomorphism from the additive group $\mathbb{Z}/N$ to
+$\mathbb{C}^\times$, an *additive* character. A Dirichlet character is a multiplicative object, and
+the Gauss sum measures how it correlates with the additive characters.
+
+<Definition id="03T6" name="Gauss sums">
+Let $\chi$ be a Dirichlet character modulo $N$ and $n \in \mathbb{Z}$. The *Gauss sums* of $\chi$ are
+$$
+\tau(\chi, n) = \sum_{a = 0}^{N-1} \chi(a)\, e(an/N), \qquad \tau(\chi) = \tau(\chi, 1) .
+$$
+</Definition>
+
+Both $\chi(a)$ and $e(an/N)$ depend only on $a$ modulo $N$, so the sum may be taken over any
+complete set of residues. For example, modulo $4$,
+$\tau(\chi_{-4}) = e(1/4) - e(3/4) = i - (-i) = 2i$, and modulo $3$, with
+$\chi_{-3}(n) = 1, -1, 0$ for $n \equiv 1, 2, 0$,
+$$
+\tau(\chi_{-3}) = e(1/3) - e(2/3) = \Bigl(-\tfrac12 + \tfrac{\sqrt3}{2}i\Bigr) - \Bigl(-\tfrac12 - \tfrac{\sqrt3}{2}i\Bigr) = i\sqrt3 .
+$$
+In both cases $\lvert\tau(\chi)\rvert^2 = N$. A sum of $\varphi(N)$ numbers of absolute value $1$
+could have absolute value as large as $\varphi(N)$; the value $\sqrt N$ reflects a great deal of
+cancellation, and it holds for every primitive character.
+
+<Theorem id="03T7" name="Gauss sums of primitive characters">
+Let $\chi$ be a primitive Dirichlet character modulo $N \ge 1$.
+
+1. $\tau(\chi, n) = \bar\chi(n)\,\tau(\chi)$ for every integer $n$.
+2. $\lvert\tau(\chi)\rvert^2 = N$; in particular $\tau(\chi) \ne 0$.
+3. $\tau(\bar\chi) = \chi(-1)\,\overline{\tau(\chi)}$.
+4. For every integer $n$,
+   $$
+   \chi(n) = \frac{1}{\tau(\bar\chi)} \sum_{b = 0}^{N-1} \bar\chi(b)\, e(bn/N) .
+   $$
+</Theorem>
+
+Part 1 is the heart of the matter. For $n$ coprime to $N$ it is a change of variable and holds for
+every character. For $n$ sharing a factor with $N$ it says $\tau(\chi, n) = 0$, and this is where
+primitivity is used. Part 4 expresses $\chi$ as a combination of additive characters; the
+functional equation below rests on it.
+
+<Proof>
+(1) Suppose first $\gcd(n, N) = 1$, and let $u$ be an inverse of $n$ modulo $N$. As $a$ runs over
+residues modulo $N$ so does $b = an$, and $\chi(a) = \chi(bu) = \chi(b)\chi(u) = \chi(b)\bar\chi(n)$,
+because $\chi(u) = \chi(n)^{-1} = \overline{\chi(n)}$. So
+$\tau(\chi, n) = \bar\chi(n)\sum_b \chi(b)e(b/N) = \bar\chi(n)\tau(\chi)$.
+
+Now suppose $d = \gcd(n, N) \gt 1$, so that $\bar\chi(n) = 0$ and we must show $\tau(\chi, n) = 0$.
+Put $M = N/d$, a proper divisor of $N$. Since $\chi$ is primitive, it is not induced from a
+character modulo $M$, so by <Ref id="03T2" /> there is an integer $c$ coprime to $N$ with
+$c \equiv 1 \pmod M$ and $\chi(c) \ne 1$. Then $(c - 1)n$ is divisible by $Md = N$, so
+$e(acn/N) = e(an/N)$ for every $a$. As $a$ runs over residues modulo $N$ so does $ac$, hence
+$$
+\tau(\chi, n) = \sum_a \chi(ac)\,e(acn/N) = \chi(c)\sum_a \chi(a)\, e(an/N) = \chi(c)\,\tau(\chi, n) ,
+$$
+and $\chi(c) \ne 1$ forces $\tau(\chi, n) = 0$.
+
+(2) We compute $S = \sum_{n=0}^{N-1}\lvert\tau(\chi, n)\rvert^2$ in two ways. By (1), each term is
+$\lvert\chi(n)\rvert^2\lvert\tau(\chi)\rvert^2$, which is $\lvert\tau(\chi)\rvert^2$ for the
+$\varphi(N)$ values of $n$ coprime to $N$ and $0$ otherwise; so $S = \varphi(N)\lvert\tau(\chi)\rvert^2$.
+On the other hand, expanding $\lvert z\rvert^2 = z\bar z$,
+$$
+S = \sum_{a, b}\chi(a)\overline{\chi(b)}\sum_{n=0}^{N-1} e\bigl((a - b)n/N\bigr) .
+$$
+The inner sum is a geometric sum of the $N$-th root of unity $e((a - b)/N)$: it is $N$ when
+$a \equiv b$ and $0$ otherwise. So $S = N\sum_a \lvert\chi(a)\rvert^2 = N\varphi(N)$, and
+comparing gives $\lvert\tau(\chi)\rvert^2 = N$.
+
+(3) Since $\overline{e(x)} = e(-x)$ for real $x$,
+$\overline{\tau(\chi)} = \sum_a \bar\chi(a)e(-a/N) = \tau(\bar\chi, -1)$. The character $\bar\chi$ is
+primitive (<Ref id="03T3" />, part 4), so (1) for $\bar\chi$ gives
+$\tau(\bar\chi, -1) = \chi(-1)\tau(\bar\chi)$. Multiply by $\chi(-1) = \pm 1$.
+
+(4) Apply (1) to the primitive character $\bar\chi$: $\tau(\bar\chi, n) = \chi(n)\tau(\bar\chi)$,
+and $\tau(\bar\chi) \ne 0$ by (2).
+</Proof>
+
+For $N = 1$ everything is trivial: $\chi = \chi_0$, $\tau(\chi, n) = 1$ and $\chi(n) = 1$ for all
+$n$. The figure shows the cancellation in a quadratic Gauss sum.
+
+<Diagram name="0025-gauss-sum-walk" alt="A path of six unit steps in the complex plane, starting at 0. The steps are e(a/7) for the squares a = 1, 2, 4 and minus e(a/7) for a = 3, 5, 6. The path ends on the imaginary axis at i times the square root of 7, about 2.65; a dashed segment joins 0 to the end point.">
+The six terms $\bigl(\frac a7\bigr)e(a/7)$, added in turn for $a = 1, \dots, 6$. The walk ends at
+$\tau(\chi) = i\sqrt7$, at distance $\sqrt 7 \approx 2.65$ from $0$ rather than $6$.
+</Diagram>
+
+Primitivity cannot be dropped from parts 1 and 2. For the trivial character modulo $4$,
+$\tau(\chi_0) = e(1/4) + e(3/4) = i - i = 0$. For $\chi_{-4}$ read modulo $8$, using
+$e(5/8) = -e(1/8)$ and $e(7/8) = -e(3/8)$,
+$$
+\tau(\chi) = e(1/8) - e(3/8) + e(5/8) - e(7/8) = 0 .
+$$
+
+## Dirichlet L-functions
+
+For a complex number $s$ we write $s = \sigma + it$ with $\sigma, t$ real, and for a real $x \gt 0$
+we put $x^{-s} = e^{-s\log x}$. Then $\lvert x^{-s}\rvert = x^{-\sigma}$,
+$(xy)^{-s} = x^{-s}y^{-s}$, and $s \mapsto x^{-s}$ is entire. For fixed $s$, the chain rule gives
+$\frac{d}{dx}x^{-s} = -s\,x^{-s-1}$ on $(0, \infty)$.
+
+<Definition id="03T8" name="Dirichlet L-functions">
+Let $\chi$ be a Dirichlet character modulo $N$. For $\operatorname{Re} s \gt 1$,
+$$
+L(s, \chi) = \sum_{n \ge 1} \frac{\chi(n)}{n^s} .
+$$
+For $N = 1$ this is the Riemann zeta function $\zeta(s) = \sum_{n \ge 1} n^{-s}$.
+</Definition>
+
+<Theorem id="03T9" name="Euler product">
+Let $\chi$ be a Dirichlet character modulo $N$.
+
+1. The series $L(s, \chi)$ converges absolutely for $\operatorname{Re} s \gt 1$, uniformly on
+   $\operatorname{Re} s \ge 1 + \delta$ for every $\delta \gt 0$, and $L(s, \chi)$ is holomorphic on
+   $\operatorname{Re} s \gt 1$.
+2. For $\operatorname{Re} s \gt 1$,
+   $$
+   L(s, \chi) = \prod_p \frac{1}{1 - \chi(p)p^{-s}} ,
+   $$
+   the product over the primes in increasing order converging to $L(s, \chi)$. In particular
+   $L(s, \chi) \ne 0$ for $\operatorname{Re} s \gt 1$.
+3. If $\chi$ is induced from a character $\psi$ modulo $M$, then for $\operatorname{Re} s \gt 1$
+   $$
+   L(s, \chi) = L(s, \psi)\prod_{p \mid N}\bigl(1 - \psi(p)p^{-s}\bigr) .
+   $$
+   In particular $L(s, \chi_0) = \zeta(s)\prod_{p \mid N}(1 - p^{-s})$.
+</Theorem>
+
+<Proof>
+(1) On $\operatorname{Re} s \ge 1 + \delta$ we have $\lvert\chi(n)n^{-s}\rvert \le n^{-1-\delta}$, and
+$\sum n^{-1-\delta}$ converges by the integral test (<Ref id="01NJ" />, part 4). The Weierstrass
+M-test and the theorem on series of holomorphic functions (<Ref id="01S5" />) give the claims,
+since every compact subset of $\operatorname{Re} s \gt 1$ lies in some $\operatorname{Re} s \ge 1 + \delta$.
+
+(2) Fix $s$ with $\sigma \gt 1$. For a prime $p$, $\lvert\chi(p)p^{-s}\rvert \le p^{-\sigma} \lt 1$,
+so the geometric series gives, by complete multiplicativity,
+$$
+\frac{1}{1 - \chi(p)p^{-s}} = \sum_{k \ge 0}\chi(p)^k p^{-ks} = \sum_{k \ge 0}\chi(p^k)(p^k)^{-s} ,
+$$
+an absolutely convergent series. For $x \ge 2$ let $P_x$ be the product of these series over the
+primes $p \le x$. A finite product of absolutely convergent series converges absolutely to the sum
+of all products of one term from each factor, in any order (<Ref id="01MK" /> repeatedly, with
+<Ref id="01MJ" />). By unique factorisation, each integer $n \ge 1$ whose prime factors are all
+$\le x$ arises from exactly one choice of exponents, and the product of the chosen terms is
+$\chi(n)n^{-s}$, again by complete multiplicativity. So $P_x = \sum_{n \in S_x}\chi(n)n^{-s}$,
+where $S_x$ is the set of such $n$. Every $n \le x$ lies in $S_x$, hence
+$$
+\lvert L(s, \chi) - P_x\rvert \le \sum_{n \gt x} n^{-\sigma} \to 0 \quad (x \to \infty) .
+$$
+For the nonvanishing, the product $\prod_p (1 - \chi(p)p^{-s})$ converges to some number $Q$ by
+<Ref id="01T4" />, since $\sum_p\lvert\chi(p)p^{-s}\rvert \le \sum_n n^{-\sigma} \lt \infty$. The
+partial products of the two infinite products multiply to $1$, so $L(s, \chi)\,Q = 1$ and
+$L(s, \chi) \ne 0$.
+
+(3) For a prime $p \nmid N$ we have $\chi(p) = \psi(p)$, and for $p \mid N$ we have $\chi(p) = 0$.
+So the Euler product of $L(s, \chi)$ is that of $L(s, \psi)$ with the finitely many factors
+$(1 - \psi(p)p^{-s})^{-1}$, $p \mid N$, removed. Multiplying the partial products by these finitely
+many nonzero numbers and letting $x \to \infty$ gives the formula. For $\chi_0$ take $M = 1$ and
+$\psi = 1$.
+</Proof>
+
+At $s = 1$ the series for $L(s, \chi_0)$ is $\sum_{\gcd(n, N) = 1} 1/n$, which diverges. For every
+other character there is cancellation, and the series behaves much better.
+
+<Theorem id="03TA" name="Continuation to the half-plane Re s > 0">
+Let $\chi$ be a Dirichlet character modulo $N$.
+
+1. If $\chi \ne \chi_0$, the series $\sum_{n \ge 1}\chi(n)n^{-s}$ converges for every $s$ with
+   $\operatorname{Re} s \gt 0$, uniformly on compact subsets of $\lbrace\operatorname{Re} s \gt 0\rbrace$,
+   and its sum is a holomorphic function there extending $L(s, \chi)$.
+2. The function $\zeta(s) - \frac{1}{s - 1}$ extends from $\operatorname{Re} s \gt 1$ to a
+   holomorphic function on $\operatorname{Re} s \gt 0$. So $\zeta$ extends to a meromorphic function
+   on $\operatorname{Re} s \gt 0$ whose only pole is a simple pole at $s = 1$ with residue $1$.
+3. $L(s, \chi_0)$ extends to a meromorphic function on $\operatorname{Re} s \gt 0$ whose only pole
+   is a simple pole at $s = 1$, with residue $\varphi(N)/N$.
+</Theorem>
+
+The tool for part 1 is summation by parts, the discrete form of integration by parts: we trade the
+oscillating coefficients $\chi(n)$ for their partial sums, which stay bounded, and the terms
+$n^{-s}$ for their differences, which are small.
+
+<Proof>
+(1) Let $A(K) = \sum_{n=1}^{K}\chi(n)$ for integers $K \ge 0$. Since $\chi \ne \chi_0$,
+$\lvert A(K)\rvert \le \varphi(N)$ for every $K$ (<Ref id="02SN" />). For integers
+$1 \le M \lt K$, writing $\chi(n) = A(n) - A(n-1)$ and regrouping,
+$$
+\sum_{n=M+1}^{K}\frac{\chi(n)}{n^s} = \frac{A(K)}{K^s} - \frac{A(M)}{(M+1)^s} + \sum_{n=M+1}^{K-1}A(n)\Bigl(\frac{1}{n^s} - \frac{1}{(n+1)^s}\Bigr) .
+$$
+By the fundamental theorem of calculus for complex-valued functions (<Ref id="01NI" />, part 3),
+$$
+\Bigl\lvert\frac{1}{n^s} - \frac{1}{(n+1)^s}\Bigr\rvert = \Bigl\lvert s\int_n^{n+1}x^{-s-1}\,dx\Bigr\rvert
+\le \lvert s\rvert\int_n^{n+1}x^{-\sigma-1}\,dx = \frac{\lvert s\rvert}{\sigma}\bigl(n^{-\sigma} - (n+1)^{-\sigma}\bigr) .
+$$
+The last sum telescopes, and we obtain
+$$
+\Bigl\lvert\sum_{n=M+1}^{K}\frac{\chi(n)}{n^s}\Bigr\rvert \le \varphi(N)\Bigl(2 + \frac{\lvert s\rvert}{\sigma}\Bigr)M^{-\sigma} .
+$$
+On a compact subset $C$ of $\lbrace\sigma \gt 0\rbrace$ there are constants with $\sigma \ge \sigma_0 \gt 0$ and
+$\lvert s\rvert \le B$, so the right side is at most $\varphi(N)(2 + B/\sigma_0)M^{-\sigma_0}$, which
+tends to $0$ independently of $s \in C$. So the partial sums are uniformly Cauchy on $C$ and
+converge uniformly there (<Ref id="01OF" />). Each partial sum is entire, so the sum is
+holomorphic on $\sigma \gt 0$ by the Weierstrass convergence theorem (<Ref id="01S4" />). For
+$\sigma \gt 1$ it is $L(s, \chi)$ by definition.
+
+(2) For $\sigma \gt 1$, $\int_1^R x^{-s}\,dx = (1 - R^{1-s})/(s - 1) \to 1/(s - 1)$ as $R \to \infty$,
+since $\lvert R^{1-s}\rvert = R^{1-\sigma}$. Splitting $\int_1^{K+1}$ into the intervals $[n, n+1]$,
+$$
+\sum_{n=1}^{K}\frac{1}{n^s} - \int_1^{K+1}x^{-s}\,dx = \sum_{n=1}^{K}\phi_n(s), \qquad \phi_n(s) = \int_n^{n+1}\bigl(n^{-s} - x^{-s}\bigr)\,dx ,
+$$
+and letting $K \to \infty$ gives $\zeta(s) - \frac{1}{s-1} = \sum_{n \ge 1}\phi_n(s)$ for $\sigma \gt 1$.
+Each $\phi_n$ is entire by the theorem on holomorphic integrals (<Ref id="01S6" />). For
+$n \le x \le n + 1$ and $\sigma \gt 0$, as in (1),
+$\lvert n^{-s} - x^{-s}\rvert = \lvert s\int_n^x u^{-s-1}du\rvert \le \lvert s\rvert n^{-\sigma-1}$, so
+$\lvert\phi_n(s)\rvert \le \lvert s\rvert n^{-\sigma-1}$. On a compact subset of $\sigma \gt 0$ with
+$\sigma \ge \sigma_0$ and $\lvert s\rvert \le B$ this is at most $Bn^{-1-\sigma_0}$, a convergent
+series. By <Ref id="01S5" /> the series $\sum_n\phi_n$ is holomorphic on $\sigma \gt 0$. Defining
+$\zeta(s) = \frac1{s-1} + \sum_n \phi_n(s)$ there gives the extension; near $s = 1$ the difference
+$\zeta(s) - \frac{1}{s-1}$ is holomorphic, so the pole is simple with residue $1$.
+
+(3) By <Ref id="03T9" />, part 3, $L(s, \chi_0) = \zeta(s)E(s)$ for $\sigma \gt 1$, where
+$E(s) = \prod_{p\mid N}(1 - p^{-s})$ is entire. The right side is meromorphic on $\sigma \gt 0$
+by (2), with at most a simple pole at $s = 1$, of residue $E(1) = \prod_{p \mid N}(1 - 1/p) = \varphi(N)/N$,
+which is nonzero.
+</Proof>
+
+## The functional equation
+
+For a primitive character the continuation goes much further: to the whole plane, with a symmetry
+relating $s$ and $1 - s$. The method is Riemann's. The Gamma function (<Ref id="01TA" />) turns
+$n^{-s}$ into an integral of $e^{-\pi n^2 t}$; summing over $n$ produces a theta series; and the
+theta series has a symmetry under $t \mapsto 1/t$, which becomes the symmetry $s \mapsto 1 - s$.
+The symmetry of the theta series is an instance of Poisson summation, and for the Gaussian
+functions needed here we prove it with complex analysis.
+
+<Theorem id="03TB" name="The Fourier transform of a Gaussian" label="Lemma">
+For real $t \gt 0$ and every $w \in \mathbb{C}$, the improper integral below converges absolutely and
+$$
+\int_{-\infty}^{\infty} e^{-\pi t u^2}\,e^{-2\pi i w u}\,du = t^{-1/2}\,e^{-\pi w^2/t} .
+$$
+</Theorem>
+
+<Proof>
+The idea is to compute the integral for purely imaginary $w$, where it is a real Gaussian
+integral, and then use the identity theorem.
+
+**Step 1: $w = 0$.** By the reflection formula (<Ref id="01TB" />, part 4) with $s = \frac12$,
+$\Gamma(\frac12)^2 = \pi/\sin\frac\pi2 = \pi$, and $\Gamma(\frac12) \gt 0$ by part 1, so
+$\Gamma(\frac12) = \sqrt\pi$. For $0 \lt \varepsilon \lt R$, the substitution
+$u = (v/\pi t)^{1/2}$ (<Ref id="01NH" />, part 2) gives
+$$
+\int_\varepsilon^R e^{-\pi t u^2}\,du = \frac{1}{2\sqrt{\pi t}}\int_{\pi t\varepsilon^2}^{\pi tR^2} e^{-v}v^{-1/2}\,dv .
+$$
+Letting $\varepsilon \to 0$ and $R \to \infty$, $\int_0^\infty e^{-\pi tu^2}du = \Gamma(\frac12)/(2\sqrt{\pi t}) = \frac12 t^{-1/2}$.
+The substitution $u \mapsto -u$ gives the same value on $(-\infty, 0]$, so
+$\int_{-\infty}^\infty e^{-\pi tu^2}\,du = t^{-1/2}$.
+
+**Step 2: the left side is entire in $w$.** Let $C$ be compact with $\lvert\operatorname{Im} w\rvert \le B$ on
+$C$. Since $\lvert e^{-2\pi i w u}\rvert = e^{2\pi u\operatorname{Im} w} \le e^{2\pi B\lvert u\rvert}$, the
+integrand is bounded on $C$ by $g(u) = e^{-\pi tu^2 + 2\pi B\lvert u\rvert}$. For
+$\lvert u\rvert \ge u_0 = (2\pi B + 1)/(\pi t)$ we have $\pi tu^2 - 2\pi B\lvert u\rvert \ge \lvert u\rvert$, so
+$g(u) \le e^{-\lvert u\rvert}$ there, and $\int g$ converges over $[0, \infty)$ and over
+$(-\infty, 0]$. The theorem on holomorphic improper integrals (<Ref id="01S7" />), applied on
+$[0, \infty)$ and, after $u \mapsto -u$, on $(-\infty, 0]$, shows that the integral converges
+absolutely and is an entire function $F(w)$.
+
+**Step 3: imaginary $w$.** Let $w = iy$ with $y$ real. Then $e^{-2\pi i w u} = e^{2\pi yu}$ and
+$-\pi tu^2 + 2\pi yu = -\pi t(u - y/t)^2 + \pi y^2/t$. The substitution $u \mapsto u + y/t$ on
+$[-R, R]$, followed by $R \to \infty$ (the integral converges absolutely), and Step 1 give
+$$
+F(iy) = e^{\pi y^2/t}\int_{-\infty}^{\infty}e^{-\pi t(u - y/t)^2}\,du = t^{-1/2}e^{\pi y^2/t} = t^{-1/2}e^{-\pi (iy)^2/t} .
+$$
+So the entire functions $F(w)$ and $t^{-1/2}e^{-\pi w^2/t}$ agree on the imaginary axis, which has
+limit points in $\mathbb{C}$, and they agree everywhere by the identity theorem (<Ref id="01RZ" />).
+</Proof>
+
+<Theorem id="03TC" name="Poisson summation for the Gaussian" label="Lemma">
+Let $t \gt 0$. For every $z \in \mathbb{C}$,
+$$
+\sum_{n \in \mathbb{Z}} e^{-\pi t (n + z)^2} = t^{-1/2}\sum_{k \in \mathbb{Z}} e^{-\pi k^2/t}\,e(kz) , \tag{2}
+$$
+$$
+\sum_{n \in \mathbb{Z}} (n + z)\,e^{-\pi t (n + z)^2} = -i\,t^{-3/2}\sum_{k \in \mathbb{Z}} k\,e^{-\pi k^2/t}\,e(kz) , \tag{3}
+$$
+where $e(kz) = e^{2\pi i k z}$. All four series converge absolutely and uniformly on compact subsets
+of $\mathbb{C}$.
+</Theorem>
+
+<Proof>
+**Convergence.** Let $z = x + iy$ with $\lvert x\rvert, \lvert y\rvert \le B$. Then
+$\operatorname{Re}(n + z)^2 = (n + x)^2 - y^2 \ge (\lvert n\rvert - B)^2 - B^2$ for $\lvert n\rvert \ge B$, so
+$\lvert e^{-\pi t(n + z)^2}\rvert \le e^{\pi tB^2}e^{-\pi t(\lvert n\rvert - B)^2}$, and
+$\lvert n + z\rvert \le \lvert n\rvert + 2B$. For $\lvert n\rvert \ge B + 1$,
+$(\lvert n\rvert - B)^2 \ge \lvert n\rvert - B$, so both left-hand series are dominated, apart from
+finitely many terms, by a constant times $\sum_n (\lvert n\rvert + 2B)e^{-\pi t\lvert n\rvert}$, which
+converges. On the right, $\lvert e(kz)\rvert = e^{-2\pi ky} \le e^{2\pi B\lvert k\rvert}$, and
+$e^{-\pi k^2/t + 2\pi B\lvert k\rvert} \le e^{-\lvert k\rvert}$ once $\lvert k\rvert \ge t(2\pi B + 1)/\pi$.
+The M-test gives uniform convergence on $\lbrace\lvert x\rvert, \lvert y\rvert \le B\rbrace$, which
+contains any given compact set for large $B$. By <Ref id="01S5" /> all four sums are entire, and
+may be differentiated term by term.
+
+**Proof of (2).** Let $F(z)$ be the left side of (2). Replacing $n$ by $n + 1$ shows
+$F(z + 1) = F(z)$. Its restriction to the upper half-plane $\mathbb{H}$ is holomorphic and periodic,
+so by the theorem on $q$-expansions (<Ref id="01SU" />, part 2)
+$$
+F(\tau) = \sum_{k \in \mathbb{Z}} c_k\,e(k\tau) \quad (\tau \in \mathbb{H}), \qquad
+c_k = \int_0^1 F(x + iy)\,e\bigl(-k(x + iy)\bigr)\,dx \ \text{ for every } y \gt 0 .
+$$
+The integrand is continuous on $[0, 1] \times [0, 1]$, hence uniformly continuous there, so the
+integral is continuous in $y \in [0, 1]$; being constant for $y \gt 0$, it equals its value at
+$y = 0$. By uniform convergence on $[0, 1]$ (<Ref id="01OK" />) and the substitution $u = x + n$,
+using $e(-k(u - n)) = e(-ku)$,
+$$
+c_k = \sum_{n \in \mathbb{Z}}\int_0^1 e^{-\pi t(n + x)^2}e(-kx)\,dx = \sum_{n \in \mathbb{Z}}\int_n^{n+1}e^{-\pi tu^2}e^{-2\pi iku}\,du .
+$$
+The partial sums over $-K \le n \le K - 1$ are the integrals over $[-K, K]$, which tend to the
+absolutely convergent integral over $\mathbb{R}$. By <Ref id="03TB" /> with $w = k$,
+$c_k = t^{-1/2}e^{-\pi k^2/t}$. So the two sides of (2) agree on $\mathbb{H}$; both are entire, so they
+agree on $\mathbb{C}$ by the identity theorem (<Ref id="01RZ" />).
+
+**Proof of (3).** Differentiate (2) term by term in $z$. The left side gives
+$\sum_n -2\pi t(n + z)e^{-\pi t(n+z)^2}$ and the right side gives
+$t^{-1/2}\sum_k 2\pi i k\,e^{-\pi k^2/t}e(kz)$. Dividing by $-2\pi t$ gives (3), since
+$2\pi i/(-2\pi t) = -i/t$.
+</Proof>
+
+Now let $\chi$ be a primitive character modulo $N$ and $a = a_\chi$. Riemann's method sums a
+function of $n$ over all of $\mathbb{Z}$, and the terms for $n$ and $-n$ should agree rather than
+cancel. Since $\chi(-n) = \chi(-1)\chi(n) = (-1)^a\chi(n)$, the function $\chi(n)$ is even in $n$
+when $a = 0$ and odd when $a = 1$. Multiplying by $n^a$ makes the product $\chi(n)n^a$ even in both
+cases. This extra factor $n^a$ is the reason the parity appears in the Gamma factor of the
+functional equation.
+
+<Definition id="03TD" name="Theta series of a primitive character">
+Let $\chi$ be primitive modulo $N \ge 1$ with $\chi(-1) = (-1)^a$, $a \in \lbrace 0, 1\rbrace$. For real $t \gt 0$,
+$$
+\theta_\chi(t) = \sum_{n \in \mathbb{Z}} \chi(n)\,n^a\,e^{-\pi n^2 t/N} ,
+$$
+with the convention $n^0 = 1$, also for $n = 0$.
+</Definition>
+
+The series converges absolutely and uniformly on every interval $[\alpha, \infty)$ with
+$\alpha \gt 0$, by comparison with $\sum_n \lvert n\rvert e^{-\pi\lvert n\rvert\alpha/N}$, so $\theta_\chi$
+is continuous. Since $\chi(-n)(-n)^a = \chi(-1)(-1)^a\chi(n)n^a = \chi(n)n^a$, the terms for $n$ and
+$-n$ agree. If $N \gt 1$ then $\chi(0) = 0$, so
+$$
+\theta_\chi(t) = 2\sum_{n \ge 1}\chi(n)\,n^a\,e^{-\pi n^2 t/N} \qquad (N \gt 1) . \tag{4}
+$$
+For $N = 1$, $\theta_\chi(t) = \sum_{n \in \mathbb{Z}} e^{-\pi n^2 t}$ is the classical theta series.
+
+<Theorem id="03TE" name="The theta transformation" label="Lemma">
+Let $\chi$ be primitive modulo $N \ge 1$, with $a = a_\chi$. For every real $t \gt 0$,
+$$
+\theta_\chi(1/t) = W(\chi)\, t^{a + 1/2}\,\theta_{\bar\chi}(t), \qquad W(\chi) = \frac{\tau(\chi)}{i^a\sqrt N} .
+$$
+</Theorem>
+
+<Proof>
+We prove the equivalent form $\theta_\chi(t) = W(\chi)t^{-a-1/2}\theta_{\bar\chi}(1/t)$ and then
+replace $t$ by $1/t$. Write each integer $n$ as $n = b + Nm$ with $0 \le b \le N - 1$ and
+$m \in \mathbb{Z}$; this rearrangement of an absolutely convergent series is allowed (<Ref id="01MJ" />).
+Since $\chi(n) = \chi(b)$, $n^a = N^a(m + b/N)^a$ and $\pi n^2 t/N = \pi Nt(m + b/N)^2$,
+$$
+\theta_\chi(t) = N^a\sum_{b=0}^{N-1}\chi(b)\sum_{m \in \mathbb{Z}}(m + b/N)^a e^{-\pi Nt(m + b/N)^2} .
+$$
+By (2) for $a = 0$ and (3) for $a = 1$, with $Nt$ in place of $t$ and $z = b/N$, the inner sum is
+$(-i)^a(Nt)^{-a-1/2}\sum_k k^a e^{-\pi k^2/(Nt)}e(kb/N)$. Exchanging the finite sum over $b$ with
+the sum over $k$,
+$$
+\theta_\chi(t) = (-i)^a N^{-1/2}t^{-a-1/2}\sum_{k \in \mathbb{Z}}k^a e^{-\pi k^2/(Nt)}\,\tau(\chi, k) .
+$$
+By <Ref id="03T7" />, part 1, $\tau(\chi, k) = \bar\chi(k)\tau(\chi)$ for *every* integer $k$; this is the
+step that needs $\chi$ primitive. The sum becomes $\tau(\chi)\theta_{\bar\chi}(1/t)$, because
+$\bar\chi$ has the same parity $a$. Since $(-i)^a = i^{-a}$, the constant is
+$\tau(\chi)/(i^a\sqrt N) = W(\chi)$.
+</Proof>
+
+To turn the theta series into the $L$-function we integrate a series term by term, over an
+interval reaching $0$ or $\infty$.
+
+<Theorem id="03TF" name="Integrating a series term by term" label="Lemma">
+Let $I$ be $(0, 1]$ or $[1, \infty)$, and let $g_n \colon I \to \mathbb{C}$ $(n \ge 1)$ be continuous
+functions such that $\sum_n g_n$ converges uniformly on every closed bounded subinterval of $I$,
+each improper integral $\int_I\lvert g_n\rvert$ converges, and $\sum_n\int_I\lvert g_n\rvert \lt \infty$.
+Then $\int_I\sum_n g_n$ converges, and equals $\sum_n\int_I g_n$.
+</Theorem>
+
+<Proof>
+We treat $I = [1, \infty)$; the other case is the same with the endpoint $0$ in place of $\infty$.
+The sum $G = \sum_n g_n$ is continuous (<Ref id="01OE" />), and for $R \gt 1$,
+$\int_1^R G = \sum_n\int_1^R g_n$ by <Ref id="01OK" />. Put $c_n = \int_I\lvert g_n\rvert$ and
+$r_n(R) = \int_R^\infty\lvert g_n\rvert$, so that $0 \le r_n(R) \le c_n$ and $r_n(R) \to 0$ as
+$R \to \infty$. Then
+$$
+\Bigl\lvert\int_1^R G - \sum_n\int_I g_n\Bigr\rvert \le \sum_n r_n(R) .
+$$
+Given $\varepsilon \gt 0$, choose $K$ with $\sum_{n \gt K}c_n \lt \varepsilon/2$, then $R_0$ with
+$\sum_{n \le K}r_n(R) \lt \varepsilon/2$ for $R \ge R_0$. For such $R$ the right side is less than
+$\varepsilon$. So $\int_1^R G \to \sum_n\int_I g_n$.
+</Proof>
+
+<Theorem id="03TG" name="Functional equation of Dirichlet L-functions">
+Let $\chi$ be a primitive Dirichlet character modulo $N \gt 1$, with $\chi(-1) = (-1)^a$,
+$a \in \lbrace 0, 1\rbrace$. For $\operatorname{Re} s \gt 1$ put
+$$
+\Lambda(s, \chi) = \Bigl(\frac{N}{\pi}\Bigr)^{(s+a)/2}\,\Gamma\Bigl(\frac{s + a}{2}\Bigr)\,L(s, \chi) .
+$$
+1. $\Lambda(s, \chi)$ extends to an entire function.
+2. For every $s \in \mathbb{C}$,
+   $$
+   \Lambda(s, \chi) = W(\chi)\,\Lambda(1 - s, \bar\chi), \qquad W(\chi) = \frac{\tau(\chi)}{i^a\sqrt N}, \quad \lvert W(\chi)\rvert = 1 .
+   $$
+3. $L(s, \chi)$ extends to an entire function, which on $\operatorname{Re} s \gt 0$ is the sum of the
+   series in <Ref id="03TA" />.
+</Theorem>
+
+<Proof>
+Put $z = (s + a)/2$. The plan is to write $2\Lambda(s, \chi)$ as $\int_0^\infty\theta_\chi(t)t^{z}\,dt/t$,
+split the integral at $t = 1$, and move the part over $(0, 1]$ to $[1, \infty)$ with the theta
+transformation. The resulting integrals converge for all $s$ because $\theta_\chi(t)$ decays
+exponentially as $t \to \infty$.
+
+**Step 1: a Mellin integral.** For $\lambda \gt 0$ and $\operatorname{Re} z \gt 0$,
+$\int_0^\infty e^{-\lambda t}t^{z-1}\,dt = \lambda^{-z}\Gamma(z)$: substitute $t = u/\lambda$ on
+$[\varepsilon, R]$ (<Ref id="01NH" />, applied to real and imaginary parts), use
+$(u/\lambda)^{z-1} = \lambda^{1-z}u^{z-1}$, and let $\varepsilon \to 0$, $R \to \infty$
+(<Ref id="01TA" />). With $\lambda = \pi n^2/N$ this gives, for $n \ge 1$,
+$$
+\int_0^\infty n^a e^{-\pi n^2 t/N}\,t^{z-1}\,dt = n^a\Bigl(\frac{N}{\pi n^2}\Bigr)^{z}\Gamma(z) = \Bigl(\frac N\pi\Bigr)^{(s+a)/2}\Gamma\Bigl(\frac{s+a}2\Bigr)\,n^{-s} . \tag{5}
+$$
+
+**Step 2: $2\Lambda$ as an integral, for $\operatorname{Re} s \gt 1$.** Apply <Ref id="03TF" /> on $(0, 1]$ and
+on $[1, \infty)$ to $g_n(t) = 2\chi(n)n^a e^{-\pi n^2 t/N}t^{z-1}$, whose sum is
+$\theta_\chi(t)t^{z-1}$ by (4). The hypotheses hold: on $[\alpha, \beta] \subset (0, \infty)$,
+$\lvert g_n(t)\rvert \le 2n e^{-\pi n^2\alpha/N}\max(\alpha^{x - 1}, \beta^{x - 1})$ with
+$x = \operatorname{Re} z$, a convergent series; and by (5) with $s$ replaced by $\sigma$,
+$\int_0^\infty\lvert g_n\rvert = 2(N/\pi)^{x}\Gamma(x)n^{-\sigma}$, which is summable because
+$\sigma \gt 1$. Summing (5) over $n$,
+$$
+2\Lambda(s, \chi) = \int_0^1\theta_\chi(t)\,t^{z-1}\,dt + \int_1^\infty\theta_\chi(t)\,t^{z-1}\,dt .
+$$
+
+**Step 3: decay of $\theta$.** For $t \ge 1$ and $n \ge 1$ we have $n^2t \ge t + n^2 - 1$, since
+$(n^2 - 1)(t - 1) \ge 0$. By (4), for every primitive $\psi$ modulo $N$ with parity $a$,
+$$
+\lvert\theta_\psi(t)\rvert \le 2\sum_{n \ge 1}n\,e^{-\pi n^2 t/N} \le C\,e^{-\pi t/N}, \qquad C = 2\sum_{n \ge 1}n\,e^{-\pi(n^2 - 1)/N} .
+$$
+Hence for every $s \in \mathbb{C}$ the integral
+$$
+I_\psi(s) = \int_1^\infty\theta_\psi(t)\,t^{(s + a)/2 - 1}\,dt
+$$
+converges absolutely, and $I_\psi$ is entire by <Ref id="01S7" />: on a compact set where
+$\lvert\operatorname{Re} s\rvert \le B$ the integrand is bounded by $Ce^{-\pi t/N}t^{B}$, whose integral
+over $[1, \infty)$ converges (<Ref id="01TE" />, part 3).
+
+**Step 4: the integral over $(0, 1]$.** For $0 \lt \varepsilon \lt 1$ substitute $t = 1/u$:
+$\int_\varepsilon^1\theta_\chi(t)t^{z-1}\,dt = \int_1^{1/\varepsilon}\theta_\chi(1/u)\,u^{-z-1}\,du$. By
+<Ref id="03TE" />, $\theta_\chi(1/u) = W(\chi)u^{a+1/2}\theta_{\bar\chi}(u)$, and
+$a + \frac12 - z - 1 = \frac{(1 - s) + a}{2} - 1$. Letting $\varepsilon \to 0$,
+$$
+\int_0^1\theta_\chi(t)\,t^{z-1}\,dt = W(\chi)\,I_{\bar\chi}(1 - s) .
+$$
+So for $\operatorname{Re} s \gt 1$
+$$
+2\Lambda(s, \chi) = I_\chi(s) + W(\chi)\,I_{\bar\chi}(1 - s) . \tag{6}
+$$
+The right side is entire, which proves (1).
+
+**Step 5: the symmetry.** By <Ref id="03T7" />, parts 3 and 2,
+$\tau(\chi)\tau(\bar\chi) = \chi(-1)\tau(\chi)\overline{\tau(\chi)} = (-1)^a N$, so
+$W(\chi)W(\bar\chi) = (-1)^aN/(i^{2a}N) = 1$, and $\lvert W(\chi)\rvert = \lvert\tau(\chi)\rvert/\sqrt N = 1$.
+The character $\bar\chi$ is primitive modulo $N$ with the same parity, so (6) holds for it too.
+Evaluating (6) for $\bar\chi$ at $1 - s$,
+$$
+2\Lambda(1 - s, \bar\chi) = I_{\bar\chi}(1 - s) + W(\bar\chi)I_\chi(s) = W(\bar\chi)\bigl(W(\chi)I_{\bar\chi}(1 - s) + I_\chi(s)\bigr) = 2W(\bar\chi)\Lambda(s, \chi) ,
+$$
+as entire functions. Multiplying by $W(\chi) = W(\bar\chi)^{-1}$ gives (2).
+
+**Step 6: $L$ itself.** For $\operatorname{Re} s \gt 1$,
+$L(s, \chi) = \Lambda(s, \chi)\,(\pi/N)^{(s+a)/2}\cdot\frac{1}{\Gamma((s+a)/2)}$. The function $1/\Gamma$
+is entire (<Ref id="01TB" />, part 5), so the right side is entire. On $\operatorname{Re} s \gt 0$ it
+agrees with the sum of the series, since the two holomorphic functions agree on
+$\operatorname{Re} s \gt 1$ (<Ref id="01RZ" />).
+</Proof>
+
+<Theorem id="03TH" name="Entire continuation for nontrivial characters" label="Corollary">
+For every Dirichlet character $\chi \ne \chi_0$ modulo $N$, $L(s, \chi)$ extends to an entire
+function, and for all $s$
+$$
+L(s, \chi) = L(s, \chi^*)\prod_{p \mid N}\bigl(1 - \chi^*(p)p^{-s}\bigr) ,
+$$
+where $\chi^*$ is the primitive character inducing $\chi$.
+</Theorem>
+
+<Proof>
+By <Ref id="03T3" />, parts 3 and 5, $\chi^*$ is primitive modulo $f_\chi \gt 1$, so $L(s, \chi^*)$ is
+entire by <Ref id="03TG" />. The formula holds for $\operatorname{Re} s \gt 1$ by <Ref id="03T9" />, part 3, and its
+right side is entire.
+</Proof>
+
+## Examples
+
+**Conductors modulo 8 and 12.** The characters modulo $8$ are listed in <Ref id="00AD" />. The
+character $\chi_{-4}$ modulo $8$ satisfies condition (1) for $M = 4$, as it depends only on
+$n \bmod 4$; it is not trivial, so its conductor is $4$. The characters $\chi_8$ and $\chi_{-8}$
+both take the value $-1$ at $5 \equiv 1 \pmod 4$, so neither is induced from modulus $4$, nor
+(by part 2 of <Ref id="03T3" />) from $2$ or $1$: both are primitive. Modulo $12$, with the table of
+<Ref id="02SK" />, $\chi_{-4}$ and $\chi_{-3}$ have conductors $4$ and $3$, while $\chi_{12}$ has
+$\chi_{12}(5) = -1$ with $5 \equiv 1 \pmod 4$ and $\chi_{12}(7) = -1$ with $7 \equiv 1 \pmod 6$;
+since every proper divisor of $12$ divides $4$ or $6$, $\chi_{12}$ is primitive. It is even
+($\chi_{12}(11) = 1$), and
+$$
+\tau(\chi_{12}) = e(\tfrac1{12}) - e(\tfrac5{12}) - e(\tfrac7{12}) + e(\tfrac{11}{12})
+= 2\cos\tfrac{\pi}{6} - 2\cos\tfrac{5\pi}{6} = 2\sqrt3 ,
+$$
+so $\lvert\tau(\chi_{12})\rvert^2 = 12$, as <Ref id="03T7" /> predicts.
+
+**A quartic Gauss sum.** Modulo $5$ let $\chi(2) = i$, so $\chi(4) = -1$, $\chi(3) = -i$; this is
+the character $\chi_1$ of <Ref id="00AD" />, primitive and odd. Numerically
+$\tau(\chi) \approx -1.1756 + 1.9021i$, and $\lvert\tau(\chi)\rvert^2 = 5$ to machine precision.
+For the quadratic characters modulo $5, 7, 11, 13$ the Gauss sums are $\sqrt5$, $i\sqrt7$,
+$i\sqrt{11}$, $\sqrt{13}$ (computed numerically): real for $p \equiv 1 \pmod 4$ and purely
+imaginary for $p \equiv 3 \pmod 4$, in line with part 3 of <Ref id="03T7" />.
+
+<Aside kind="history">
+Gauss determined the sign: for the quadratic character modulo an odd prime $p$, $\tau = \sqrt p$ if
+$p \equiv 1 \pmod 4$ and $\tau = i\sqrt p$ if $p \equiv 3 \pmod 4$, both square roots positive. He
+reported that the proof cost him years of effort. We do not need the sign anywhere in this book's
+route; $\lvert\tau\rvert$ and $\tau^2$ (<Ref id="03TI" />) suffice.
+</Aside>
+
+**The value $L(1, \chi_{-4}) = \pi/4$.** By <Ref id="03TA" />, part 1, $L(1, \chi_{-4})$ is the sum of the
+convergent series $\sum_{k \ge 0}(-1)^k/(2k + 1)$, so it is the limit of the partial sums
+$S_K = \sum_{k \lt K}(-1)^k/(2k+1)$. Since $\frac{1}{2k + 1} = \int_0^1 x^{2k}\,dx$ and
+$\sum_{k \lt K}(-x^2)^k = \frac{1 - (-x^2)^K}{1 + x^2}$,
+$$
+\Bigl\lvert S_K - \int_0^1\frac{dx}{1 + x^2}\Bigr\rvert = \int_0^1\frac{x^{2K}}{1 + x^2}\,dx \le \frac{1}{2K + 1} \to 0 .
+$$
+To evaluate the integral, write $\frac{1}{1 + x^2} = \frac{1}{2i}\bigl(\frac{1}{x - i} - \frac{1}{x + i}\bigr)$.
+For real $x$ the numbers $x \mp i$ lie in the slit plane, so with the principal logarithm
+(<Ref id="01RC" />, parts 1 and 3) and the chain rule (<Ref id="01RI" />) the function
+$F(x) = \frac{1}{2i}\bigl(\operatorname{Log}(x - i) - \operatorname{Log}(x + i)\bigr)$ has
+$F'(x) = 1/(1 + x^2)$. Using $\operatorname{Log}(1 \mp i) = \log\sqrt2 \mp i\pi/4$ and
+$\operatorname{Log}(\mp i) = \mp i\pi/2$, <Ref id="01NI" />, part 3, gives
+$$
+\int_0^1\frac{dx}{1 + x^2} = F(1) - F(0) = \frac{1}{2i}\Bigl(-\frac{i\pi}{2}\Bigr) - \frac{1}{2i}(-i\pi) = -\frac\pi4 + \frac\pi2 = \frac\pi4 .
+$$
+So $L(1, \chi_{-4}) = \pi/4 \approx 0.785398$. A similar but longer computation, which we do not need, gives
+$L(1, \chi_{-3}) = \pi/(3\sqrt3) \approx 0.604600$.
+
+**Values at $0$ and $-1$.** For $\chi_{-4}$ we have $N = 4$, $a = 1$, $\tau = 2i$, so
+$W(\chi_{-4}) = 2i/(2i) = 1$, and $\bar\chi_{-4} = \chi_{-4}$. The functional equation at $s = 0$ reads
+$\Lambda(0, \chi_{-4}) = \Lambda(1, \chi_{-4})$, that is,
+$$
+\Bigl(\frac4\pi\Bigr)^{1/2}\Gamma\bigl(\tfrac12\bigr)L(0, \chi_{-4}) = \frac4\pi\,\Gamma(1)\,L(1, \chi_{-4}) = 1 .
+$$
+As $\Gamma(\frac12) = \sqrt\pi$, the left side is $2L(0, \chi_{-4})$, so $L(0, \chi_{-4}) = \frac12$.
+At $s = -1$, $\Lambda(-1, \chi_{-4}) = \Lambda(2, \chi_{-4})$ is finite, while
+$L(-1, \chi_{-4}) = \Lambda(-1, \chi_{-4})\cdot(\pi/4)^{0}\cdot(1/\Gamma)(0) = 0$, since $1/\Gamma$
+vanishes at $0$.
+
+## Exercises
+
+<Exercise id="03TI" difficulty="1" about="03T7">
+Let $p$ be an odd prime and $\chi = \bigl(\frac{\cdot}{p}\bigr)$ the quadratic character. Show that
+$\tau(\chi)^2 = \chi(-1)\,p$. Deduce that $\tau(\chi) = \pm\sqrt p$ if $p \equiv 1 \pmod 4$ and
+$\tau(\chi) = \pm i\sqrt p$ if $p \equiv 3 \pmod 4$, and compare with the values for $p = 5, 7$ in
+the examples.
+
+<Solution>
+
+The character $\chi$ is primitive and real, so $\bar\chi = \chi$ and part 3 of <Ref id="03T7" /> gives $\tau(\chi) = \chi(-1)\overline{\tau(\chi)}$. Multiplying by $\tau(\chi)$ and using part 2,
+$\tau(\chi)^2 = \chi(-1)\lvert\tau(\chi)\rvert^2 = \chi(-1)p$. By <Ref id="01XC" />,
+$\chi(-1) = (-1)^{(p-1)/2}$, which is $1$ for $p \equiv 1 \pmod 4$ and $-1$ for $p \equiv 3 \pmod 4$.
+So $\tau^2 = p$ or $\tau^2 = -p$, and the square roots of these are $\pm\sqrt p$ and $\pm i\sqrt p$.
+For $p = 5$ we found $\sqrt5$ and for $p = 7$ we found $i\sqrt7$, as predicted.
+
+</Solution>
+</Exercise>
+
+<Exercise id="03TJ" difficulty="2" about="03T3">
+(a) Let $N = 2M$ with $M$ odd. Show that every Dirichlet character modulo $N$ is induced from a
+character modulo $M$, so there are no primitive characters modulo $N$.
+
+(b) Let $p$ be a prime and $k \ge 2$. Show that exactly $\varphi(p^k) - \varphi(p^{k-1})$ characters
+modulo $p^k$ are primitive. How many primitive characters are there modulo $p$?
+
+<Solution>
+
+(a) Let $n$ be coprime to $N$ with $n \equiv 1 \pmod M$. Then $n$ is odd, so $n \equiv 1 \pmod 2$,
+and since $\gcd(2, M) = 1$ the Chinese remainder theorem gives $n \equiv 1 \pmod N$. So
+$\chi(n) = \chi(1) = 1$, and <Ref id="03T2" /> shows that $\chi$ is induced
+from a character modulo $M \lt N$. Hence $f_\chi \le M \lt N$.
+
+(b) The proper divisors of $p^k$ are $1, p, \dots, p^{k-1}$, all dividing $p^{k-1}$. By <Ref id="03T3" />, part 2, $\chi$ fails to be primitive exactly when $f_\chi \mid p^{k-1}$, that
+is, when $\chi$ is induced from a character modulo $p^{k-1}$. Composing with the reduction map,
+which is onto, every character $\psi$ modulo $p^{k-1}$ induces exactly one character modulo $p^k$,
+namely $n \mapsto \psi(n)$ on integers coprime to $p$, and distinct $\psi$ give distinct characters
+because the reduction map is onto. So there are $\varphi(p^{k-1})$ imprimitive characters among the
+$\varphi(p^k)$ characters modulo $p^k$ (<Ref id="01C5" />, part 4). Modulo $p$ every nontrivial
+character is primitive, so there are $\varphi(p) - 1 = p - 2$ of them.
+
+</Solution>
+</Exercise>
+
+<Exercise id="03TK" difficulty="2" about="03T7">
+Let $\chi$ be any Dirichlet character modulo $N$, primitive or not.
+
+(a) Show that $\sum_{n=0}^{N-1}\lvert\tau(\chi, n)\rvert^2 = N\varphi(N)$.
+
+(b) Let $\chi$ be $\chi_{-4}$ read modulo $8$. Compute $\tau(\chi, n)$ for $n = 0, \dots, 7$, check
+(a), and conclude that part 1 of <Ref id="03T7" /> fails for this character.
+
+<Hint>
+
+For (a), the second half of the proof of part 2 does not use primitivity.
+
+</Hint>
+
+<Solution>
+
+(a) Expanding $\lvert z\rvert^2 = z\bar z$ and summing the geometric series over $n$ first, as in the
+proof of <Ref id="03T7" />, part 2, gives $N\sum_a\lvert\chi(a)\rvert^2 = N\varphi(N)$. Primitivity is not
+used there.
+
+(b) Here $\chi(1) = \chi(5) = 1$, $\chi(3) = \chi(7) = -1$ and $\chi$ vanishes on even numbers, so
+$\tau(\chi, n) = e(n/8) - e(3n/8) + e(5n/8) - e(7n/8)$. For odd $n$, $e(5n/8) = -e(n/8)$ and
+$e(7n/8) = -e(3n/8)$ because $e(4n/8) = -1$, so $\tau(\chi, n) = 0$. For $n = 0$ and $n = 4$ the
+values are $1 - 1 + 1 - 1 = 0$ and $-1 - (-1) + (-1) - (-1) = 0$. For $n = 2$, with $e(1/4) = i$,
+$\tau(\chi, 2) = i - (-i) + i - (-i) = 4i$, and for $n = 6$, $\tau(\chi, 6) = -i - i - i - i = -4i$.
+The sum of $\lvert\tau(\chi, n)\rvert^2$ is $16 + 16 = 32 = 8\cdot\varphi(8)$, as in (a). Part 1
+would require $\tau(\chi, 2) = \bar\chi(2)\tau(\chi) = 0$, which is false.
+
+</Solution>
+</Exercise>
+
+<Exercise id="03TL" difficulty="2" about="03TG">
+(Trivial zeros.) Let $\chi$ be primitive modulo $N \gt 1$ with parity $a$. Show that the zeros of
+$L(s, \chi)$ with $\operatorname{Re} s \lt 0$ are exactly the points $s = -a - 2k$ with $k \ge 0$
+an integer and $-a - 2k \lt 0$, and that they are simple. Show also that $L(0, \chi) = 0$ when
+$\chi$ is even.
+
+<Hint>
+
+Write $L(s, \chi) = \Lambda(s, \chi)(\pi/N)^{(s+a)/2}\cdot\frac{1}{\Gamma((s+a)/2)}$ and use the
+functional equation to see that $\Lambda(s, \chi) \ne 0$ for $\operatorname{Re} s \lt 0$.
+
+</Hint>
+
+<Solution>
+
+The displayed formula holds for $\operatorname{Re} s \gt 1$ and hence, both sides being entire, for
+all $s$. Let $\operatorname{Re} s \lt 0$. Then $\operatorname{Re}(1 - s) \gt 1$, and
+$\Lambda(s, \chi) = W(\chi)\Lambda(1 - s, \bar\chi)$, where
+$\Lambda(1 - s, \bar\chi) = (N/\pi)^{(1-s+a)/2}\Gamma(\frac{1-s+a}{2})L(1 - s, \bar\chi)$ is a product of a
+nonzero exponential, a value of $\Gamma$ (never zero, <Ref id="01TB" />, part 5) and a value of $L$
+in $\operatorname{Re} \gt 1$ (nonzero by the Euler product). As $W(\chi) \ne 0$, $\Lambda(s, \chi) \ne 0$.
+So on $\operatorname{Re} s \lt 0$ the zeros of $L(s, \chi)$ are those of $1/\Gamma((s + a)/2)$, which are
+the points where $(s + a)/2 \in \lbrace 0, -1, -2, \dots\rbrace$, that is $s = -a - 2k$, each a simple
+zero of $1/\Gamma$ composed with a linear map, hence simple. If $a = 0$, then $L(0, \chi) = \Lambda(0, \chi)\cdot 1\cdot(1/\Gamma)(0) = 0$,
+because $\Lambda$ is entire (finite at $0$) and $1/\Gamma(0) = 0$. Whether this zero at $0$ is
+simple depends on whether $\Lambda(0, \chi) = W(\chi)\Lambda(1, \bar\chi)$ is nonzero, that is, on
+whether $L(1, \bar\chi) \ne 0$; this is proved in <Ref id="00QG" />.
+
+</Solution>
+</Exercise>
+
+<Exercise id="03TM" difficulty="3" about="03TE">
+(The functional equation of $\zeta$.) Let $\theta(t) = \sum_{n \in \mathbb{Z}}e^{-\pi n^2 t}$ and
+$\psi(t) = \sum_{n \ge 1}e^{-\pi n^2 t}$ for $t \gt 0$, and $\xi(s) = \pi^{-s/2}\Gamma(s/2)\zeta(s)$ for
+$\operatorname{Re} s \gt 1$. Show that
+$$
+\xi(s) = \frac{1}{s - 1} - \frac1s + \int_1^\infty\psi(t)\bigl(t^{s/2} + t^{(1-s)/2}\bigr)\frac{dt}{t} ,
+$$
+and deduce that $\xi$ extends to a meromorphic function on $\mathbb{C}$ with simple poles at $0$ and $1$
+only, that $\xi(1 - s) = \xi(s)$, that $\zeta$ extends to a meromorphic function on $\mathbb{C}$ whose
+only pole is at $s = 1$, and that $\zeta(0) = -\frac12$.
+
+<Hint>
+
+<Ref id="03TE" /> for $N = 1$ says $\theta(1/t) = t^{1/2}\theta(t)$. Rewrite it for
+$\psi = (\theta - 1)/2$.
+
+</Hint>
+
+<Hint>
+
+Copy Steps 1, 2 and 4 of the proof of <Ref id="03TG" /> for $\psi$ in place of
+$\theta_\chi/2$. The constant term of $\theta$ produces two elementary integrals.
+
+</Hint>
+
+<Solution>
+
+For $N = 1$ the trivial character is primitive with $a = 0$ and $\tau = 1$, and
+$\theta_\chi = \theta$, so <Ref id="03TE" /> gives $\theta(1/t) = t^{1/2}\theta(t)$. Since
+$\theta = 1 + 2\psi$, this becomes $\psi(1/t) = t^{1/2}\psi(t) + \frac12(t^{1/2} - 1)$.
+
+For $\operatorname{Re} s \gt 1$, Step 1 of the proof with $N = 1$, $a = 0$ gives
+$\int_0^\infty e^{-\pi n^2 t}t^{s/2 - 1}dt = \pi^{-s/2}\Gamma(s/2)n^{-s}$, and <Ref id="03TF" /> (as in Step 2 of <Ref id="03TG" />) gives $\xi(s) = \int_0^\infty\psi(t)t^{s/2-1}\,dt$. Over $(0, 1]$ substitute
+$t = 1/u$:
+$$
+\int_0^1\psi(t)t^{s/2-1}dt = \int_1^\infty\psi(1/u)u^{-s/2-1}du
+= \int_1^\infty\psi(u)u^{(1-s)/2 - 1}du + \frac12\int_1^\infty\bigl(u^{-(s+1)/2} - u^{-s/2 - 1}\bigr)du .
+$$
+For $\operatorname{Re} s \gt 1$ the last two integrals are $\frac{2}{s - 1}$ and $\frac2s$, so the
+bracket contributes $\frac{1}{s-1} - \frac1s$. Adding $\int_1^\infty\psi(t)t^{s/2-1}dt$ gives the
+formula. As in Step 3, $0 \le \psi(t) \le Ce^{-\pi t}$ for $t \ge 1$, so the integral is entire in $s$.
+Hence $\xi$ is meromorphic on $\mathbb{C}$ with simple poles at $s = 1$ (residue $1$) and $s = 0$
+(residue $-1$) and nowhere else, and the right side is unchanged by $s \mapsto 1 - s$, since
+$\frac{1}{(1-s) - 1} - \frac{1}{1-s} = -\frac1s + \frac{1}{s-1}$.
+
+Then $\zeta(s) = \xi(s)\pi^{s/2}\cdot(1/\Gamma)(s/2)$ is meromorphic on $\mathbb{C}$. Its possible poles
+are those of $\xi$. At $s = 0$, $1/\Gamma(s/2)$ has a simple zero: $(1/\Gamma)(w) = w + O(w^2)$ near
+$w = 0$, because $\Gamma$ has a simple pole at $0$ with residue $1$ (<Ref id="01TB" />, part 2). So
+$\zeta(s) = \bigl(-\frac1s + h(s)\bigr)\pi^{s/2}\bigl(\frac s2 + O(s^2)\bigr)$ with $h$ holomorphic near
+$0$, which tends to $-\frac12$ as $s \to 0$: the singularity is removable and $\zeta(0) = -\frac12$. The
+only pole of $\zeta$ is at $s = 1$.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+Dirichlet's theorem on primes in arithmetic progressions (<Ref id="00QG" />) uses three facts from
+this chapter: the Euler product, the simple pole of $L(s, \chi_0)$ at $s = 1$, and the holomorphy of
+$L(s, \chi)$ on $\operatorname{Re} s \gt 0$ for $\chi \ne \chi_0$. Its main new input is that
+$L(1, \chi) \ne 0$. For number fields, ray class characters generalise Dirichlet characters and the
+same analytic shape appears (<Ref id="00QH" />).
+
+In the theory of modular forms, a Dirichlet character modulo $N$ is exactly what the diamond
+operators of level $N$ act through (<Ref id="00S3" />), and Eisenstein series with character have
+constant terms given by the values $L(1 - k, \chi)$ at negative integers (<Ref id="002W" />), which
+make sense only because of the continuation proved here. Tate's thesis reproves the functional
+equation adelically for Hecke characters (<Ref id="0039" />), and Artin $L$-functions of
+one-dimensional Galois representations of $\mathbb{Q}$ are Dirichlet $L$-functions of primitive
+characters (<Ref id="003F" />).

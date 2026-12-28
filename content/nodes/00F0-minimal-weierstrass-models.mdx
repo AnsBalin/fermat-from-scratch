@@ -1,0 +1,542 @@
+---
+id: "00F0"
+title: "Minimal Weierstrass models"
+summary: "Weierstrass equations over a field with a discrete valuation: integral and minimal equations, their uniqueness, and global minimal models over the rationals."
+kind: definition
+area: elliptic-curves
+level: grad
+unit: elliptic-curves
+requires: ["00C0", "00OH", "00Q9"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 60
+sources:
+  - "silverman-aec Ch. III.1 (Table 3.1), VII.1 and VIII.8"
+lean:
+  - "WeierstrassCurve.VariableChange"
+tags: []
+---
+
+The equations $y^2 = x^3 - x$ and $y^2 = x^3 - 81x$ describe the same elliptic curve over $\mathbb{Q}$: the
+substitution $x = x'/9$, $y = y'/27$ turns the first equation into the second. Suppose that we want to learn
+about the curve by reducing an equation modulo $3$. The first equation reduces to a nonsingular cubic over
+$\mathbb{F}_3$, because its discriminant $64$ is prime to $3$. The second reduces to $y^2 = x^3$, which has a
+cusp. This singularity says nothing about the curve. It comes from our choice of coordinates, which has put an
+unnecessary factor $3^{12}$ into the discriminant $2^6 \cdot 3^{12}$ of the second equation.
+
+This page makes precise which equations are the right ones to reduce. Fix a prime $\ell$. Among all equations of a
+given curve whose coefficients have no $\ell$ in their denominators, we take one whose discriminant is divisible by
+the smallest power of $\ell$. Such an equation is called minimal at $\ell$. We shall see that it is unique up to a
+change of variables that is invertible modulo $\ell$, so that everything we read off from its reduction belongs to
+the curve. Over $\mathbb{Q}$, moreover, one equation with integer coefficients can be chosen that is minimal at every
+prime at once.
+
+The same theory is needed over finite extensions of $\mathbb{Q}_p$, and later over function fields. We therefore
+work with an arbitrary discrete valuation from the start. Every statement may be read for the $\ell$-adic
+valuation on $\mathbb{Q}$, where $\pi$ is the prime $\ell$ and "integral" means that no denominator is divisible by $\ell$. We
+return to this case for the examples.
+
+## Integral and minimal equations
+
+Throughout, $K$ is a field with a discrete valuation $v \colon K \to \mathbb{Z} \cup \lbrace\infty\rbrace$. By
+<Ref id="02C0" number />, this includes the condition $v(K^\times) = \mathbb{Z}$. We write
+$$
+R = \lbrace x \in K : v(x) \geq 0 \rbrace, \qquad k = R/\pi R ,
+$$
+for the valuation ring and its residue field, where $\pi \in R$ is a *uniformiser*, that is, an element with
+$v(\pi) = 1$. The units of $R$ are the elements of valuation $0$, and every $x \in K^\times$ is $\pi^{v(x)}$ times a unit
+(<Ref id="02C3" number />). No assumption on the residue field $k$ is needed on this page. The main examples are the following.
+
+- $K = \mathbb{Q}$ with the $\ell$-adic valuation $v = v_\ell$ of a prime $\ell$. Here
+  $R = \mathbb{Z}_{(\ell)}$ is the ring of fractions whose denominator is prime to $\ell$, and we may take $\pi = \ell$.
+  Every element of $\mathbb{Z}_{(\ell)}$ is congruent to an integer modulo $\ell$, so $k = \mathbb{F}_\ell$.
+- $K = \mathbb{Q}_\ell$ with $v = v_\ell$. Then $R = \mathbb{Z}_\ell$, $\pi = \ell$ and $k = \mathbb{F}_\ell$ again
+  (<Ref id="03LH" number />).
+- $K$ a finite extension of $\mathbb{Q}_\ell$, with its normalised valuation. Then $k$ is a finite field of
+  characteristic $\ell$.
+- $K = F(t)$, the field of rational functions over a field $F$, with $v$ the order of vanishing at $t = 0$. Then $\pi = t$
+  and $k = F$.
+
+We recall some facts from <Ref id="00C0" />. A Weierstrass equation
+$$
+y^2 + a_1xy + a_3y = x^3 + a_2x^2 + a_4x + a_6
+$$
+has quantities $b_2, b_4, b_6, b_8, c_4, c_6, \Delta$, each a polynomial with integer coefficients in
+$a_1, \dots, a_6$ (<Ref id="01DC" number />), and it defines an elliptic curve exactly when $\Delta \neq 0$. Two Weierstrass
+equations over $K$ are equations for the same elliptic curve over $K$ when they are related by an admissible change of
+variables (<Ref id="01DE" number />)
+$$
+x = u^2x' + r, \qquad y = u^3y' + su^2x' + t, \qquad u \in K^\times,\ r, s, t \in K. \tag{1}
+$$
+We abbreviate (1) by $(u, r, s, t)$, and we say that it *takes the first equation to the second* when substituting it
+into the first equation and dividing by $u^6$ gives the second. By <Ref id="01DF" number />, the coefficients of the
+second equation are then
+$$
+\begin{aligned}
+u a_1' &= a_1 + 2s, \\
+u^2 a_2' &= a_2 - sa_1 + 3r - s^2, \\
+u^3 a_3' &= a_3 + ra_1 + 2t, \\
+u^4 a_4' &= a_4 - sa_3 + 2ra_2 - (t + rs)a_1 + 3r^2 - 2st, \\
+u^6 a_6' &= a_6 + ra_4 + r^2a_2 + r^3 - ta_3 - t^2 - rta_1,
+\end{aligned} \tag{2}
+$$
+and the derived quantities that we shall need satisfy
+$$
+\begin{aligned}
+u^6 b_6' &= b_6 + 2rb_4 + r^2b_2 + 4r^3, \\
+u^8 b_8' &= b_8 + 3rb_6 + 3r^2b_4 + r^3b_2 + 3r^4, \\
+u^4 c_4' &= c_4, \qquad u^6 c_6' = c_6, \qquad u^{12}\Delta' = \Delta .
+\end{aligned} \tag{3}
+$$
+The right-hand sides are polynomials with integer coefficients in the $a_i$ and $r$, $s$, $t$.
+
+<Definition id="01EW" name="Integral and minimal equations">
+Let $E$ be an elliptic curve over $K$.
+
+1. A Weierstrass equation for $E$ is *integral* if $a_1, a_2, a_3, a_4, a_6 \in R$.
+2. It is *minimal* if it is integral and $v(\Delta)$ is as small as possible among all integral Weierstrass
+   equations for $E$.
+3. For $K = \mathbb{Q}$ with $v = v_\ell$, and for $K = \mathbb{Q}_\ell$, we say *integral at $\ell$* and
+   *minimal at $\ell$*. A *global minimal model* of an elliptic curve $E$ over $\mathbb{Q}$ is a Weierstrass equation for
+   $E$ with coefficients in $\mathbb{Z}$ that is minimal at every prime. Its discriminant is written $\Delta_{\min}$.
+</Definition>
+
+If an equation is integral, then $b_i$, $c_4$, $c_6$ and $\Delta$ lie in $R$, because they are integer
+polynomials in the $a_i$. So $v(\Delta)$ is a non-negative integer, $v(c_4) \geq 0$ and $v(c_6) \geq 0$.
+
+Take the two equations of the opening, with $K = \mathbb{Q}$ and $\ell = 3$. Both are integral at $3$. The equation $y^2 = x^3 - 81x$
+has $v_3(\Delta) = 12$ and $y^2 = x^3 - x$ has $v_3(\Delta) = 0$. They are equations for the same curve, so the first
+is not minimal at $3$. The second is, because no integral equation has a discriminant of negative valuation.
+
+## Existence, and tests for minimality
+
+Denominators can always be removed by scaling. For example, $y^2 = x^3 + \tfrac13x$ is not integral at $3$, and the change of variables
+$(\tfrac13, 0, 0, 0)$ multiplies the coefficient $a_4 = \tfrac13$ by $3^4$ and gives $y^2 = x^3 + 27x$. The same works in general.
+
+<Theorem id="01EX" name="existence" label="Lemma">
+Every elliptic curve over $K$ has an integral Weierstrass equation, and hence a minimal one.
+</Theorem>
+
+<Proof>
+Start from any Weierstrass equation and apply $(u, 0, 0, 0)$ with $u = \pi^{-m}$. By (2) the new coefficients are
+$a_i' = u^{-i}a_i = \pi^{im}a_i$, so $v(a_i') = v(a_i) + im$, which is non-negative for every
+$i$ once $m$ is large. So integral equations exist. For them the values $v(\Delta)$ are
+non-negative integers, so a least one is attained.
+</Proof>
+
+How do we recognise a minimal equation? Passing from one integral equation to another divides $\Delta$ by $u^{12}$ and
+$c_4$ by $u^4$. So the valuation of the discriminant can only drop in steps of $12$, and each step lowers $v(c_4)$ by $4$.
+An equation for which there is no room for such a step must be minimal.
+
+<Theorem id="01EY" name="tests for minimality" label="Proposition">
+Let a Weierstrass equation for $E$ be integral.
+
+1. If $v(\Delta) < 12$ or $v(c_4) < 4$, the equation is minimal.
+2. If $6$ is a unit in $R$, that is, if the characteristic of $k$ is neither $2$ nor $3$, the converse holds: if
+   $v(\Delta) \geq 12$ and $v(c_4) \geq 4$, the equation is not minimal.
+</Theorem>
+
+<Proof>
+(1) Suppose that the equation is not minimal. Then there is an integral equation with
+$v(\Delta') < v(\Delta)$, and we let $(u, r, s, t)$ take ours to it. From $\Delta = u^{12}\Delta'$ we get
+$12\,v(u) = v(\Delta) - v(\Delta') > 0$, so $v(u) \geq 1$. Hence
+$v(\Delta) = 12\,v(u) + v(\Delta') \geq 12$. Also $c_4 = u^4c_4'$ with $c_4' \in R$, so $v(c_4) \geq 4$. This proves
+(1) in its contrapositive form.
+
+(2) Suppose that $2$ and $3$ are units in $R$, that $v(\Delta) \geq 12$, and that $v(c_4) \geq 4$. We bring the equation into
+the short form $y^2 = x^3 + Ax + B$, and then show that $A$ and $B$ are divisible by high enough powers of $\pi$ for the scaling
+$u = \pi$ to give an integral equation. Apply $(1, r, s, t)$ with
+$$
+s = -\tfrac12a_1, \qquad r = -\tfrac1{12}b_2, \qquad t = -\tfrac12(a_3 + ra_1),
+$$
+which all lie in $R$. By (2) we get $a_1' = 0$ and $a_3' = 0$, and since $b_2 = a_1^2 + 4a_2$,
+$$
+a_2' = a_2 + \tfrac12a_1^2 + 3r - \tfrac14a_1^2 = \tfrac14b_2 + 3r = 0 .
+$$
+So the new equation is $y^2 = x^3 + Ax + B$ with $A, B \in R$, and its
+$c_4, c_6, \Delta$ are those of the old one because $u = 1$. For an equation of this shape
+$c_4 = -48A$ and $c_6 = -864B$ (<Ref id="01DI" number />). As $48 = 2^4 \cdot 3$ and $864 = 2^5 \cdot 3^3$ are units,
+$v(A) = v(c_4) \geq 4$ and $v(B) = v(c_6)$. From $c_6^2 = c_4^3 - 1728\Delta$ (<Ref id="01DD" number />) we get
+$2v(c_6) \geq \min(3v(c_4), v(\Delta)) \geq 12$. Hence $v(c_6) \geq 6$, and so $v(B) \geq 6$. Therefore $(\pi, 0, 0, 0)$ takes this equation to
+$$
+y^2 = x^3 + \pi^{-4}Ax + \pi^{-6}B ,
+$$
+which is integral and has discriminant $\pi^{-12}\Delta$. So the original equation was not minimal.
+</Proof>
+
+<Diagram name="00F0-scaling-chains" alt="A plot with v(c4) from 0 to 9 on the horizontal axis and v(Delta) from 0 to 26 on the vertical axis. An L-shaped region, where v(c4) is less than 4 or v(Delta) is less than 12, is shaded. Three chains of points are drawn, each stepping down and left by the vector (4, 12): from (8,24) through (4,12) to (0,0), from (4,17) to (0,5), and from (6,21) to (2,9). In each chain only the last point lies in the shaded region.">
+
+Minimality when $6$ is a unit in $R$. An integral equation is minimal exactly when the point $(v(c_4), v(\Delta))$ lies in the shaded region.
+A change of variables with $u = \pi$ moves this point by $(-4, -12)$. For each of three curves, the arrows lead from a non-minimal equation to a minimal one. A
+second step inside the shaded region is impossible, as it would make $v(c_4)$ or $v(\Delta)$ negative.
+
+</Diagram>
+
+When the residue characteristic is $2$ or $3$, the condition in (2) no longer implies that the scaling step is possible, and the converse
+is false. The Examples below give a minimal equation with $v(\Delta) \geq 12$ and $v(c_4) \geq 4$ for each of these primes.
+
+## Changes of variables between integral equations
+
+Let $(u, r, s, t)$ take one integral equation to another. Since $\Delta = u^{12}\Delta'$, the condition $v(u) \geq 0$ says that
+$v(\Delta') \leq v(\Delta)$: we are passing to an equation whose discriminant is at most as divisible by $\pi$ as before. We show that $r$, $s$ and $t$ are then
+integral too. The uniqueness of minimal equations rests on this lemma.
+
+<Theorem id="01EZ" name="integrality of changes of variables" label="Lemma">
+Suppose that $(u, r, s, t)$ takes an integral Weierstrass equation to another integral one, and that $v(u) \geq 0$.
+Then $r, s, t \in R$.
+</Theorem>
+
+<Proof>
+We use the following fact twice. If $z \in K$ satisfies $z^2 + \alpha z + \beta = 0$ with
+$\alpha, \beta \in R$, then $z \in R$. Indeed, if $v(z) < 0$, then $v(z^2) = 2v(z)$ is strictly smaller than
+$v(\alpha z) \geq v(z)$ and than $v(\beta) \geq 0$, so the sum of the three terms has valuation $2v(z)$ and cannot be $0$.
+
+**Step 1: $r \in R$.** By (3), $r$ is a root of a polynomial with top term $4r^3$ and of a polynomial with top term $3r^4$,
+both with coefficients in $R$. A denominator in $r$ would have to divide both leading coefficients, and $4$ and $3$ have no common
+factor. In terms of valuations the argument runs as follows. Suppose instead that $v(r) = -m$ with $m \geq 1$. The formula for $b_6'$ in (3) gives
+$$
+4r^3 = u^6b_6' - b_6 - 2rb_4 - r^2b_2 .
+$$
+Here $u^6b_6'$, $b_6$, $b_4$, $b_2$ lie in $R$, because $v(u) \geq 0$ and both equations are integral.
+So the right side has valuation at least $\min(0, -m, -2m) = -2m$. The left side has valuation
+$v(4) - 3m$. Hence $v(4) \geq m \geq 1$. So $4 = 0$ in the field $k$, and
+therefore $2 = 0$ in $k$. In the same way, the formula for $b_8'$ gives
+$$
+3r^4 = u^8b_8' - b_8 - 3rb_6 - 3r^2b_4 - r^3b_2 .
+$$
+The right side has valuation at least $-3m$ and the left side has valuation $v(3) - 4m$, so
+$v(3) \geq m \geq 1$, which means that $3 = 0$ in $k$. Then $1 = 3 - 2 = 0$ in $k$, which is absurd. So $r \in R$.
+
+**Step 2: $s \in R$.** The second line of (2) rearranges to
+$s^2 + a_1s + (u^2a_2' - a_2 - 3r) = 0$, a monic quadratic equation with coefficients in $R$ by Step 1. So
+$s \in R$.
+
+**Step 3: $t \in R$.** The fifth line of (2) rearranges to
+$$
+t^2 + (a_3 + ra_1)\,t + (u^6a_6' - a_6 - ra_4 - r^2a_2 - r^3) = 0,
+$$
+which is again monic with coefficients in $R$. So $t \in R$.
+</Proof>
+
+The next lemma says that a change of variables between integral equations may be replaced by any other one that is close
+to it. For $K = \mathbb{Q}$ and $v = v_\ell$, close means that $r^*$, $s^*$ and $t^*$ are congruent to $r$, $s$ and $t$ modulo $\ell^{6m}$. The
+exponent $6m$ is chosen because the formulas (2) divide by at most the sixth power of $u$, which has valuation $6m$. The lemma allows us later to replace
+fractions by integers, and $\ell$-adic numbers by rational numbers.
+
+<Theorem id="0A30" name="approximating a change of variables" label="Lemma">
+Suppose that $(u, r, s, t)$ takes an integral Weierstrass equation $W$ to an integral equation $W'$, with
+$m = v(u) \geq 0$. Let $u^* \in K^\times$ with $v(u^*) = m$, and let $r^*, s^*, t^* \in K$ with
+$$
+r^* - r,\quad s^* - s,\quad t^* - t \;\in\; \pi^{6m}R .
+$$
+Then $(u^*, r^*, s^*, t^*)$ takes $W$ to an integral equation, whose discriminant has the same valuation as that of $W'$.
+</Theorem>
+
+<Proof>
+Write $a_i$ and $a_i'$ for the coefficients of $W$ and $W'$, and let $P_i(r, s, t)$ be the right-hand side of the
+formula for $a_i'$ in (2), so that $a_i' = u^{-i}P_i(r, s, t)$. For fixed $W$ this is a polynomial in $r, s, t$ with
+coefficients in $R$. By <Ref id="01EZ" number />, $r, s, t$ lie in $R$, and therefore so do $r^*, s^*, t^*$. If the arguments of a polynomial
+over $R$ change by elements of the ideal $\pi^{6m}R$, its value changes by an element of this ideal. So
+$P_i(r^*, s^*, t^*) = P_i(r, s, t) + \pi^{6m}\gamma_i$ with $\gamma_i \in R$. Write $u^* = \varepsilon u$ with a unit
+$\varepsilon$. The new coefficients are
+$$
+(u^*)^{-i}P_i(r^*, s^*, t^*) = \varepsilon^{-i}\bigl(a_i' + u^{-i}\pi^{6m}\gamma_i\bigr) .
+$$
+As $v(u^{-i}\pi^{6m}) = (6 - i)m \geq 0$ for $i \leq 6$, they lie in $R$. The new discriminant is
+$(u^*)^{-12}\Delta_W$, and it has valuation $v(\Delta_W) - 12m = v(\Delta_{W'})$.
+</Proof>
+
+## Uniqueness of minimal equations
+
+<Theorem id="01F0" name="uniqueness of minimal equations">
+Let two Weierstrass equations for $E$ be minimal, and let $(u, r, s, t)$ take the first to the second.
+Then $u \in R^\times$ and $r, s, t \in R$. Conversely, a change of variables $(u, r, s, t)$ with $u \in R^\times$
+and $r, s, t \in R$ takes a minimal equation to another minimal equation.
+
+In particular, the valuations $v(\Delta)$ and $v(c_4)$ are the same for all minimal equations of $E$.
+</Theorem>
+
+<Proof>
+Both discriminants have the least possible valuation, so $v(\Delta) = v(\Delta')$. Then
+$\Delta = u^{12}\Delta'$ gives $v(u) = 0$, that is $u \in R^\times$, and <Ref id="01EZ" number /> gives
+$r, s, t \in R$.
+
+Conversely, let $u \in R^\times$ and $r, s, t \in R$. By (2), each $a_i'$ is $u^{-i}$ times an integer
+polynomial in elements of $R$, so it lies in $R$. Moreover $v(\Delta') = v(\Delta) - 12v(u) = v(\Delta)$ is
+still the least possible value. The last sentence of the theorem follows from $v(u) = 0$, $\Delta = u^{12}\Delta'$
+and $c_4 = u^4c_4'$.
+</Proof>
+
+We call the common value of $v(\Delta)$ the *valuation of the minimal discriminant* of $E$ (at $\ell$, when $v = v_\ell$).
+
+An elliptic curve over $\mathbb{Q}$ is also an elliptic curve over $\mathbb{Q}_\ell$, where more changes of variables are
+available. So it is conceivable that an equation is minimal over $\mathbb{Q}$ and loses this property over $\mathbb{Q}_\ell$. This does not
+happen. An $\ell$-adic number is congruent to a rational number modulo any given power of $\ell$, and <Ref id="0A30" number /> says that such an approximation is
+good enough. We state the result for any pair of fields with this approximation property.
+
+<Theorem id="0A31" name="minimality and completion" label="Proposition">
+Let $K' \supseteq K$ be a field with a discrete valuation that extends $v$, and suppose that $K$ is dense in $K'$: for every
+$x \in K'$ and every $N \geq 0$ there is $x^* \in K$ with $v(x - x^*) \geq N$. This holds, for example, when $K'$ is the completion of $K$,
+and for $\mathbb{Q} \subset \mathbb{Q}_\ell$. Then a Weierstrass equation over $K$ is
+minimal over $K$ if and only if it is minimal over $K'$.
+</Theorem>
+
+<Proof>
+We write $v$ for the valuation of $K'$ too, and $R'$ for its valuation ring. The element $\pi$ is a uniformiser of $K'$ as well. Moreover $R' \cap K = R$, so an equation over $K$ is
+integral over $K$ if and only if it is integral over $K'$, and we may assume that the given equation $W$ is integral.
+
+If $W$ is not minimal over $K$, some integral equation of the same curve over $K$ has a discriminant of smaller valuation. This
+equation is also available over $K'$, so $W$ is not minimal over $K'$.
+
+Conversely, suppose that $W$ is not minimal over $K'$. Then some $(u, r, s, t)$ with entries in $K'$ takes $W$ to an equation
+with coefficients in $R'$ and a discriminant of smaller valuation, so $m = v(u) \geq 1$. Put
+$u^* = \pi^m$ and choose $r^*, s^*, t^* \in K$ with $r^* - r$, $s^* - s$, $t^* - t$ of valuation at least $6m$. By
+<Ref id="0A30" number />, applied over $K'$, $(u^*, r^*, s^*, t^*)$ takes $W$ to an equation with coefficients in $R'$ and
+discriminant of valuation $v(\Delta_W) - 12m$. Its coefficients also lie in $K$, hence in $R$. So $W$ is not minimal over $K$.
+</Proof>
+
+## Global minimal models
+
+Now let $K = \mathbb{Q}$. For each prime $\ell$ there is an equation that is minimal at $\ell$, and we ask whether one
+equation can serve for all primes. We first scale and translate prime by prime, and then combine the finitely many translations that
+matter by the Chinese remainder theorem.
+
+<Theorem id="01F1" name="global minimal models">
+Every elliptic curve $E$ over $\mathbb{Q}$ has a global minimal model. If $(u, r, s, t)$ takes one global minimal
+model to another, then $u = \pm 1$ and $r, s, t \in \mathbb{Z}$. In particular $\Delta_{\min}$ depends
+only on $E$, and $v_\ell(\Delta_{\min})$ is the valuation of the minimal discriminant at $\ell$ for
+every prime $\ell$.
+</Theorem>
+
+<Proof>
+**Step 1: the starting point.** Take any equation for $E$, with coefficients $a_i$, and let $d$ be a common denominator of
+these coefficients. The change of variables $(1/d, 0, 0, 0)$ gives an equation with the integer coefficients $d^ia_i$. Call this
+equation $W$, let $\Delta_W \in \mathbb{Z} \setminus \lbrace 0 \rbrace$ be its discriminant, and let $S$
+be the finite set of primes dividing $\Delta_W$. At a prime outside $S$ the equation $W$ is already minimal, because
+its discriminant has valuation $0$ there.
+
+**Step 2: one prime at a time.** For each $\ell \in S$ choose an equation $W_\ell$ of $E$ over $\mathbb{Q}$ that is minimal at $\ell$
+(<Ref id="01EX" number />), and let $(u_\ell, r_\ell, s_\ell, t_\ell)$ take $W$ to $W_\ell$. Since $W$ is integral at
+$\ell$, minimality of $W_\ell$ gives $v_\ell(\Delta_{W_\ell}) \leq v_\ell(\Delta_W)$, so
+$m_\ell \coloneqq v_\ell(u_\ell) \geq 0$. By <Ref id="01EZ" number />, $r_\ell, s_\ell, t_\ell$ lie in $\mathbb{Z}_{(\ell)}$.
+
+**Step 3: gluing.** Put $u = \prod_{\ell \in S} \ell^{m_\ell}$, a positive integer with $v_\ell(u) = m_\ell$ for
+$\ell \in S$. An element of $\mathbb{Z}_{(\ell)}$ is congruent to an integer modulo any power $\ell^N$, because its denominator
+is invertible modulo $\ell^N$. So by the Chinese remainder theorem (<Ref id="01XX" number />) there are integers $r, s, t$ with
+$$
+r - r_\ell,\quad s - s_\ell,\quad t - t_\ell \;\in\; \ell^{6m_\ell}\mathbb{Z}_{(\ell)} \qquad \text{for every } \ell \in S .
+$$
+Let $W^*$ be the equation to which $(u, r, s, t)$ takes $W$.
+
+**Step 4: $W^*$ has integer coefficients and is minimal at every prime.** For $\ell \in S$, <Ref id="0A30" number />,
+applied to $(u_\ell, r_\ell, s_\ell, t_\ell)$ and $(u, r, s, t)$, says that $W^*$ is integral at $\ell$ and that its discriminant has the
+same $\ell$-adic valuation as that of $W_\ell$. So $W^*$ is minimal at $\ell$. For a prime $q \notin S$, the integer $u$ is not
+divisible by $q$. As $r, s, t$ and the coefficients of $W$ are integers, (2) shows that the coefficients of $W^*$ are integral at $q$.
+The discriminant $u^{-12}\Delta_W$ has $q$-adic valuation $0$, so $W^*$ is minimal at $q$. A rational number that is
+integral at every prime is an integer. So the coefficients of $W^*$ are integers, and $W^*$ is a global minimal model.
+
+**Step 5: uniqueness.** Let $(u, r, s, t)$ take one global minimal model to another. By <Ref id="01F0" number /> at every prime
+$\ell$, $v_\ell(u) = 0$ and $r, s, t$ are integral at $\ell$. So $u$ is a rational number
+with no prime in its numerator or denominator, that is $u = \pm 1$, and $r, s, t \in \mathbb{Z}$.
+Then $\Delta = u^{12}\Delta' = \Delta'$, so $\Delta_{\min}$ depends only on $E$. The last statement holds because a global minimal model is
+minimal at $\ell$.
+</Proof>
+
+<Aside kind="note">
+Step 3 assembles one integer $u$ from the local scaling factors. This uses that $\mathbb{Z}$ is a principal ideal domain. Over
+the ring of integers of a number field with nontrivial class group, the ideal that should be generated by $u$ need not be
+principal, and a curve can fail to have a global minimal model.
+</Aside>
+
+## Examples
+
+**Scaling and translating.** Consider $y^2 = x(x + 1)(x - 16) = x^3 - 15x^2 - 16x$. By <Ref id="01DH" number /> its discriminant is
+$$
+\Delta = 16 \cdot 1^2 \cdot 16^2 \cdot 17^2 = 2^{12} \cdot 17^2 ,
+$$
+and $b_2 = -60$, $b_4 = -32$ give $c_4 = 60^2 + 24 \cdot 32 = 4368 = 2^4 \cdot 273$. At every odd prime
+$v_\ell(\Delta) < 12$, and the equation is minimal. At $2$ the tests of <Ref id="01EY" number /> are inconclusive. A mere scaling by $u = 2$ would not give
+integer coefficients, as $15$ is not divisible by $4$. But we may also choose $s$: by (2) with $r = t = 0$,
+$$
+2a_1' = 2s, \qquad 4a_2' = -15 - s^2, \qquad 16a_4' = -16 ,
+$$
+and $s = 1$ gives the integers $a_1' = 1$, $a_2' = -4$, $a_4' = -1$. So $(2, 0, 1, 0)$ takes our equation to
+$$
+y^2 + xy = x^3 - 4x^2 - x, \qquad \Delta = 17^2 .
+$$
+This equation is minimal at every prime, so it is a global minimal model and $\Delta_{\min} = 289$. The original
+equation reduces modulo $2$ to $y^2 = x^3 + x^2$, which is singular, while the curve has an equation whose reduction modulo $2$ is
+nonsingular. The Frey curve, which is attached to a hypothetical solution of Fermat's equation and also has the form
+$y^2 = x(x - A)(x + B)$, is brought into minimal form at $2$ by the same kind of substitution (<Ref id="000G" />).
+
+**A function field.** Let $F$ be a field in which $6 \neq 0$, and $K = F(t)$ with $v$ the order of vanishing at $t = 0$. The equation
+$y^2 = x^3 + t^7x + t^8$ has $c_4 = -48t^7$ and $\Delta = -16(4t^{21} + 27t^{16})$, so $v(c_4) = 7$ and $v(\Delta) = 16$. It is not
+minimal by <Ref id="01EY" number />. The change of variables $(t, 0, 0, 0)$ gives $y^2 = x^3 + t^3x + t^2$, with $v(\Delta) = 4$, which is
+minimal.
+
+**The converse fails at $3$.** Consider $y^2 = x^3 + 243$, with $c_4 = 0$ and
+$\Delta = -432 \cdot 243^2 = -2^4 \cdot 3^{13}$. Here $v_3(\Delta) \geq 12$ and
+$v_3(c_4) = \infty \geq 4$, and yet the equation is minimal at $3$. To see this, suppose that some $(u, r, s, t)$ takes
+it to an equation integral at $3$ with a discriminant $\Delta' = u^{-12}\Delta$ of smaller valuation. Then
+$0 \leq v_3(\Delta') = 13 - 12v_3(u) < 13$, which forces $v_3(u) = 1$. Write $u = 3\varepsilon$ with
+$\varepsilon$ a unit at $3$. If we follow the change of variables by $(\varepsilon^{-1}, 0, 0, 0)$, which
+keeps the equation integral at $3$, the scaling factor becomes $3$. So we may assume that $u = 3$. Now <Ref id="01EZ" number />
+gives $r, s, t \in \mathbb{Z}_{(3)}$. All $a_i$ are $0$ except $a_6 = 243$, so (2) gives in turn the following conditions, where divisibility
+is meant in $\mathbb{Z}_{(3)}$.
+
+- From $3a_1' = 2s$ we get $3 \mid s$, and we write $s = 3s_1$.
+- From $9a_2' = 3r - 9s_1^2$ we get $3 \mid r$, and we write $r = 3r_1$.
+- From $27a_3' = 2t$ we get $27 \mid t$, and we write $t = 27t_1$.
+- From $81a_4' = 3r^2 - 2st = 27r_1^2 - 162s_1t_1$ we get $3 \mid r_1^2$, hence $3 \mid r_1$, and we write
+  $r = 9r_2$.
+- Finally $729a_6' = 243 + 729r_2^3 - 729t_1^2$, so $a_6' = \tfrac13 + r_2^3 - t_1^2$, which is not integral
+  at $3$.
+
+So there is no such change of variables, and the equation is minimal at $3$.
+
+**The converse fails at $2$.** The equation $y^2 = x^3 - 4x$ has $c_4 = 192 = 2^6 \cdot 3$ and
+$\Delta = 4096 = 2^{12}$, and yet it is minimal at $2$. As before, a change of variables to an equation integral at $2$
+with a discriminant of smaller valuation would have $v_2(u) = 1$, and we may take $u = 2$ and $r, s, t \in \mathbb{Z}_{(2)}$.
+By (2), $8a_3' = 2t$, so $4 \mid t$. Next, $16a_4' = -4 + 3r^2 - 2st$ with $8 \mid 2st$, so $3r^2 \equiv 4 \pmod 8$. Multiplying by $3$, we see that this
+is the same as $r^2 \equiv 4 \pmod 8$, so $r$ is divisible by $2$ but not by $4$, that is, $r \equiv 2 \pmod 4$. But then
+$4a_2' = 3r - s^2$ gives $s^2 \equiv 3r \equiv 2 \pmod 4$, which no square satisfies.
+
+## Exercises
+
+<Exercise id="02UF" difficulty="1" about="01EY">
+Find a global minimal model, and $\Delta_{\min}$, for the curve $y^2 = x^3 - 625x + 15625$.
+
+<Solution>
+
+Here $625 = 5^4$ and $15625 = 5^6$, so $x = 25x'$, $y = 125y'$ (that is, $u = 5$) gives
+$y'^2 = x'^3 - x' + 1$. Its discriminant is $-16(4 \cdot (-1)^3 + 27 \cdot 1^2) = -16 \cdot 23 = -368
+= -2^4 \cdot 23$. At $2$ we have $v_2(\Delta) = 4 < 12$ and at $23$ we have $v_{23}(\Delta) = 1 < 12$,
+so by <Ref id="01EY" number /> the equation is minimal at both; at every other prime the discriminant is a
+unit. So $y^2 = x^3 - x + 1$ is a global minimal model and $\Delta_{\min} = -368$. As a check, the
+original discriminant is $-16(4(-625)^3 + 27 \cdot 15625^2) = 5^{12} \cdot (-368)$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02UG" difficulty="2" about="01EY">
+Let $\ell \geq 5$ and let $A, B \in \mathbb{Z}$ with $4A^3 + 27B^2 \neq 0$. Show that
+$y^2 = x^3 + Ax + B$ is minimal at $\ell$ unless $\ell^4 \mid A$ and $\ell^6 \mid B$.
+
+<Solution>
+
+If $\ell^4 \mid A$ and $\ell^6 \mid B$, the change $u = \ell$, $r = s = t = 0$ gives the integral
+equation $y^2 = x^3 + \ell^{-4}Ax + \ell^{-6}B$ with discriminant $\ell^{-12}\Delta$, so the original
+is not minimal.
+
+Conversely, suppose the equation is not minimal at $\ell$. By part 1 of <Ref id="01EY" number />, $v(\Delta) \geq 12$
+and $v(c_4) \geq 4$. Since $c_4 = -48A$ and $\ell \nmid 48$, we get $v(A) \geq 4$. From
+$c_6^2 = c_4^3 - 1728\Delta$ we get $2v(c_6) \geq \min(12, 12) = 12$, so $v(c_6) \geq 6$; since
+$c_6 = -864B$ and $\ell \nmid 864 = 2^5 \cdot 3^3$, we get $v(B) \geq 6$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02UH" difficulty="2" about="01EZ">
+The assumption $v(u) \geq 0$ in <Ref id="01EZ" number /> cannot be dropped. To see this, check that $x = (x' + 1)/4$,
+$y = y'/8$ takes $y^2 = x^3 + x + 1$ to $y'^2 = x'^3 + 3x'^2 + 19x' + 81$. Both equations have
+integer coefficients, but $r = 1/4$ is not integral at $2$. Which of the two equations has the
+larger discriminant?
+
+<Solution>
+
+The substitution is (1) with $u = 1/2$, $r = 1/4$, $s = t = 0$, because $u^2 = 1/4$ and $u^3 = 1/8$.
+With $a_1 = a_2 = a_3 = 0$ and $a_4 = a_6 = 1$, the formulas (2) give
+$$
+a_2' = u^{-2}(3r) = 4 \cdot \tfrac34 = 3, \qquad a_4' = u^{-4}(a_4 + 3r^2) = 16\bigl(1 + \tfrac{3}{16}\bigr) = 19,
+$$
+$$
+a_6' = u^{-6}(a_6 + ra_4 + r^3) = 64\bigl(1 + \tfrac14 + \tfrac1{64}\bigr) = 64 + 16 + 1 = 81,
+$$
+and $a_1' = a_3' = 0$. Directly: $(y'/8)^2 = \bigl((x'+1)/4\bigr)^3 + (x'+1)/4 + 1$, multiplied by
+$64$, is $y'^2 = (x'+1)^3 + 16(x'+1) + 64 = x'^3 + 3x'^2 + 19x' + 81$. Both equations are integral,
+and $r = 1/4$ has $v_2(r) = -2$. Since $\Delta' = u^{-12}\Delta = 2^{12}\Delta$, the second equation
+has the larger discriminant. The inverse change of variables is $x' = 4x - 1$, $y' = 8y$, with scaling factor $2$ and $r$-entry
+$-1$. It satisfies the assumption of the lemma, and its entries are indeed integral at $2$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02UI" difficulty="2" about="01F1">
+Let $E$ be an elliptic curve over $\mathbb{Q}$ and $W$ any Weierstrass equation for $E$ with integer
+coefficients. Show that $\Delta_W = d^{12}\Delta_{\min}$ for some nonzero integer $d$.
+
+<Solution>
+
+Let $(u, r, s, t)$ take a global minimal model $W_{\min}$ to $W$. Then $\Delta_{\min} = u^{12}\Delta_W$. For each
+prime $\ell$, $W$ is integral at $\ell$ and $W_{\min}$ is minimal at $\ell$, so
+$v_\ell(\Delta_W) \geq v_\ell(\Delta_{\min})$, which says $12v_\ell(u) \leq 0$. So
+$d \coloneqq u^{-1}$ has $v_\ell(d) \geq 0$ for every prime $\ell$; a rational number with this
+property is an integer. Then $\Delta_W = u^{-12}\Delta_{\min} = d^{12}\Delta_{\min}$. So if no twelfth power of a
+prime divides $\Delta_W$, then $W$ is already a global minimal model.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0A32" difficulty="2" about="01F1">
+Show that every elliptic curve over $\mathbb{Q}$ has exactly one global minimal model with
+$$
+a_1, a_3 \in \lbrace 0, 1 \rbrace \qquad\text{and}\qquad a_2 \in \lbrace -1, 0, 1 \rbrace ,
+$$
+and find it for the curve $y^2 + xy = x^3 - 4x^2 - x$ of the Examples.
+
+<Hint>
+
+For the uniqueness, deal with $u = -1$ first: negation $(x, y) \mapsto (x, -y - a_1x - a_3)$ is a change of variables with $u = -1$
+that takes an equation to itself.
+
+</Hint>
+
+<Solution>
+
+*Existence.* Start from a global minimal model and apply $(1, r, s, t)$ with integers $r, s, t$, which gives another one. By (2),
+$a_1' = a_1 + 2s$, and we choose $s$ so that $a_1' \in \lbrace 0, 1\rbrace$. Then
+$a_2' = a_2 - sa_1 - s^2 + 3r$, and we choose $r$ so that $a_2' \in \lbrace -1, 0, 1\rbrace$. Finally $a_3' = a_3 + ra_1 + 2t$, and we
+choose $t$ so that $a_3' \in \lbrace 0, 1\rbrace$.
+
+*Uniqueness.* Let $(u, r, s, t)$ take one model of this kind to another. By <Ref id="01F1" number />, $u = \pm1$ and
+$r, s, t$ are integers. The change of variables $(-1, 0, -a_1, -a_3)$ is $x = x'$, $y = -y' - a_1x' - a_3$. It takes the first
+equation to itself: the right-hand side does not contain $y$, and on the left-hand side
+$y(y + a_1x + a_3)$ becomes $(-y' - a_1x' - a_3)(-y') = y'(y' + a_1x' + a_3)$. So if $u = -1$, we first apply this change and
+then the given one, and the composite has scaling factor $1$. We may therefore assume that $u = 1$. Then
+$a_1' - a_1 = 2s$ with $a_1, a_1' \in \lbrace 0, 1\rbrace$, so $s = 0$. Next $a_2' - a_2 = 3r$ has absolute value at most $2$, so
+$r = 0$. Then $a_3' - a_3 = 2t$ gives $t = 0$. So the two models are equal.
+
+*The example.* Here $a_1 = 1$, $a_2 = -4$, $a_3 = 0$, $a_4 = -1$ and $a_6 = 0$. We need $s = 0$ and $r = 1$, which gives $a_2' = -1$, and then
+$a_3' = 0 + 1 + 2t$ gives $t = 0$ and $a_3' = 1$. The formulas (2) give $a_4' = a_4 + 2a_2 + 3 = -1 - 8 + 3 = -6$ and
+$a_6' = a_4 + a_2 + 1 = -4$. So the model is $y^2 + xy + y = x^3 - x^2 - 6x - 4$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0A33" difficulty="1" about="01EY">
+Let $K = \mathbb{F}_3(t)$ with $v$ the order of vanishing at $t = 0$, and let $E$ be the curve $y^2 = x^3 + t^6x + t^{13}$. In characteristic $3$ the
+discriminant of $y^2 = x^3 + Ax + B$ is $-64A^3 = -A^3$. Find a minimal equation for $E$ and the valuation of its discriminant.
+
+<Solution>
+
+The discriminant is $-t^{18}$, of valuation $18$. The change of variables $(t, 0, 0, 0)$ gives the integral equation
+$$
+y^2 = x^3 + t^2x + t^7
+$$
+with discriminant $-t^6$. Its valuation is $6 < 12$, so by part 1 of <Ref id="01EY" number /> it is minimal. Note that
+$c_4 = -48A = 0$ here, so only the test with $\Delta$ is of use.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+Minimal equations are what we reduce modulo a uniformiser. On <Ref id="00F1" /> we define the reduced curve, show with
+<Ref id="01F0" number /> that its type does not depend on the chosen minimal equation, and give
+criteria in terms of $v(\Delta)$ and $v(c_4)$. The proposition on completions
+(<Ref id="0A31" number />) lets us compute the reduction of a curve over $\mathbb{Q}$ after passing to $\mathbb{Q}_\ell$. For the Frey curve of a suitably normalised solution
+of $a^p + b^p = c^p$, the global minimal model has discriminant $\Delta_{\min} = 2^{-8}(abc)^{2p}$ (<Ref id="015I" />). Its valuation at each odd prime is a multiple of
+$p$, and this is what makes the curve so unusual. Finally, the valuation of the minimal discriminant becomes the
+valuation of the parameter $q$ of the Tate curve (<Ref id="00G4" />).

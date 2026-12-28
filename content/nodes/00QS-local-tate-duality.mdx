@@ -1,0 +1,718 @@
+---
+id: "00QS"
+title: "Local Tate duality"
+summary: "For a finite $G_K$-module $M$ over a $p$-adic field $K$, the cup product pairing $H^i(K, M) \\times H^{2-i}(K, M^*) \\to H^2(K, \\mu) = \\mathbb{Q}/\\mathbb{Z}$ is perfect, and $H^i$ vanishes for $i \\ge 3$."
+kind: theorem
+area: group-cohomology
+level: research
+unit: class-field-theory
+requires: ["0DI6"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 80
+sources:
+  - "milne-adt Ch. I §2"
+  - "serre-galois-cohomology Ch. II §5"
+  - "nsw Ch. VII"
+lean: []
+tags: []
+---
+
+Let $K$ be a finite extension of $\mathbb{Q}_p$ and $n \ge 1$ an integer. Two Galois cohomology
+groups of $K$ are already familiar. Kummer theory identifies $H^1(K, \mu_n)$ with
+$K^\times/K^{\times n}$ (<Ref id="04L2" />).
+Since $G_K$ acts trivially on $\mathbb{Z}/n$, the group $H^1(K, \mathbb{Z}/n)$ is the group of
+continuous homomorphisms $G_K \to \mathbb{Z}/n$, and local class field theory
+(<Ref id="04NS" />, part 2)
+turns these into homomorphisms $K^\times \to \mathbb{Z}/n$, that is, into the dual of
+$K^\times/K^{\times n}$. So the two groups are dual to each other.
+
+Tate discovered that this is one instance of a general phenomenon. For every finite Galois module
+$M$ there is a "twisted dual" $M^*$, with $(\mathbb{Z}/n)^* = \mu_n$, and the cohomology of $M$ in
+degree $i$ is dual to the cohomology of $M^*$ in degree $2 - i$. The duality comes from the cup
+product, and the number $2$ comes from the fact that the Brauer group, an $H^2$, is the group
+$\mathbb{Q}/\mathbb{Z}$. Along the way we see that all these groups are finite and that they
+vanish above degree $2$.
+
+This is the tool that makes local Galois cohomology computable. On the road to Fermat it is used
+to measure the tangent spaces of local deformation problems, and, through the Euler characteristic
+formula of the next chapter, to count their dimensions.
+
+## The multiplicative group modulo n-th powers
+
+Throughout this chapter $K$ is a finite extension of $\mathbb{Q}_p$ of degree $d = [K : \mathbb{Q}_p]$,
+with ring of integers $\mathcal{O}_K$, maximal ideal $\mathfrak{m}_K$, uniformiser $\pi$, residue field
+$k$ of $q$ elements, valuation $v_K$ normalised by $v_K(\pi) = 1$, and ramification index
+$e = v_K(p)$, so that $d = ef$ with $q = p^f$ (<Ref id="03N1" />). We write
+$U^{(m)} = 1 + \mathfrak{m}_K^m$ for $m \ge 1$. For a nonzero integer $n$ we put
+$$
+\lvert n\rvert_K = p^{-d\,v_p(n)},
+$$
+which is the normalised absolute value of $K$ evaluated at $n$: indeed $v_K(n) = e\,v_p(n)$ and
+$q^{-e v_p(n)} = p^{-d v_p(n)}$. We fix an algebraic closure $\bar K$, put $G_K = \operatorname{Gal}(\bar K/K)$,
+and write $H^i(K, M) = H^i(G_K, M)$ for a discrete $G_K$-module $M$ (<Ref id="04K6" />).
+Every finite extension of $K$ is again of this kind, and we use the same notation for it.
+
+Before any cohomology, we need to know the size of $K^\times/K^{\times n}$, since this group is
+$H^1(K, \mu_n)$. By <Ref id="03LZ" /> we have $K^\times = \pi^{\mathbb{Z}} \times \mu_{q-1}(K) \times U^{(1)}$,
+and the first two factors are easy. The third factor is a group in which raising to a power can be
+analysed one layer $U^{(j)}/U^{(j+1)}$ at a time.
+
+<Theorem id="04V0" name="Power maps on principal units" label="Lemma">
+1. If $n$ is an integer prime to $p$, then $u \mapsto u^n$ is a bijection $U^{(m)} \to U^{(m)}$
+   for every $m \ge 1$.
+2. If $m \gt e/(p-1)$, then $u \mapsto u^p$ is a bijection $U^{(m)} \to U^{(m+e)}$.
+</Theorem>
+
+<Proof>
+The idea is that a power map acts on each layer $U^{(j)}/U^{(j+1)}$ as a bijection, and completeness
+assembles the layers.
+
+**Step 1: a general criterion.** For $j \ge 1$, the map $1 + x \mapsto x$ induces an isomorphism of
+groups $U^{(j)}/U^{(j+1)} \cong \mathfrak{m}_K^j/\mathfrak{m}_K^{j+1}$, since
+$(1 + x)(1 + y) = 1 + x + y + xy$ and $xy \in \mathfrak{m}_K^{2j} \subseteq \mathfrak{m}_K^{j+1}$ (compare
+part 3 of <Ref id="03LZ" />). Let $f \colon U^{(m)} \to U^{(m')}$ be a continuous homomorphism with
+$f(U^{(m+j)}) \subseteq U^{(m'+j)}$ for all $j \ge 0$, such that each induced map
+$U^{(m+j)}/U^{(m+j+1)} \to U^{(m'+j)}/U^{(m'+j+1)}$ is bijective. We claim $f$ is bijective.
+
+For injectivity, let $u \ne 1$ and let $j$ be such that $u \in U^{(m+j)} \setminus U^{(m+j+1)}$. Its class
+in the $j$-th layer is nonzero, so the class of $f(u)$ is nonzero and $f(u) \notin U^{(m'+j+1)}$; in
+particular $f(u) \ne 1$. For surjectivity, let $w \in U^{(m')}$. We build $u_0 = 1, u_1, u_2, \dots$ in
+$U^{(m)}$ with $w f(u_j)^{-1} \in U^{(m'+j)}$ and $u_{j+1}u_j^{-1} \in U^{(m+j)}$. Given $u_j$, the
+surjectivity on the $j$-th layer gives $v \in U^{(m+j)}$ with
+$f(v) \equiv w f(u_j)^{-1}$ modulo $U^{(m'+j+1)}$, and $u_{j+1} = u_jv$ works. Then
+$\lvert u_{j+1} - u_j\rvert = \lvert u_j\rvert\,\lvert v - 1\rvert \le \lvert\pi\rvert^{m+j}$, so the sequence is
+Cauchy and converges to some $u \in U^{(m)}$, a closed subset of the complete field $K$. By continuity
+$f(u) = \lim f(u_j)$, and $w f(u_j)^{-1} \to 1$, so $f(u) = w$.
+
+**Step 2: part 1.** Let $x \in \mathfrak{m}_K^j$ with $j \ge 1$. By the binomial theorem
+$(1 + x)^n = 1 + nx + x^2y$ with $y \in \mathcal{O}_K$, and $x^2y \in \mathfrak{m}_K^{j+1}$. So
+$u \mapsto u^n$ maps $U^{(j)}$ into $U^{(j)}$ and acts on the $j$-th layer as multiplication by $n$
+on $\mathfrak{m}_K^j/\mathfrak{m}_K^{j+1}$. As $p \nmid n$, the integer $n$ is a unit of $\mathcal{O}_K$, so this
+is bijective, and Step 1 applies with $m' = m$.
+
+**Step 3: part 2.** Let $x \in \mathfrak{m}_K^j$ with $j \ge m$. Expand
+$$
+(1 + x)^p = 1 + px + \sum_{k=2}^{p-1}\binom pk x^k + x^p.
+$$
+We have $v_K(px) \ge e + j$. For $2 \le k \le p - 1$ the integer $\binom pk$ is divisible by $p$, so
+$v_K\bigl(\binom pk x^k\bigr) \ge e + kj \ge e + j + 1$. Finally $v_K(x^p) \ge pj = j + (p-1)j$, and
+$(p - 1)j \ge (p-1)m \gt e$, so $v_K(x^p) \ge e + j + 1$. Hence
+$(1 + x)^p \equiv 1 + px$ modulo $\mathfrak{m}_K^{e+j+1}$: the map $u \mapsto u^p$ sends $U^{(j)}$ into
+$U^{(j+e)}$, and on layers it is $x \mapsto px$ from $\mathfrak{m}_K^j/\mathfrak{m}_K^{j+1}$ to
+$\mathfrak{m}_K^{j+e}/\mathfrak{m}_K^{j+e+1}$. Since $p = \pi^e\varepsilon$ with $\varepsilon$ a unit, this is
+bijective, and Step 1 applies with $m' = m + e$.
+</Proof>
+
+For $p = 2$ the bound $m \gt e/(p-1) = e$ cannot be weakened in general: over $\mathbb{Q}_2$ we have
+$e = 1$, and $-1 \in U^{(1)}$ squares to $1$.
+
+To count, we use a device in the spirit of the Herbrand quotient. For an abelian group $A$ (written
+additively) and an integer $n \ge 1$ such that the kernel $A[n]$ and the cokernel $A/nA$ of
+multiplication by $n$ are finite, put
+$$
+h_n(A) = \frac{\#(A/nA)}{\#A[n]}.
+$$
+
+<Theorem id="04V1" name="The index h_n" label="Lemma">
+Let $n \ge 1$.
+1. If $0 \to A' \to A \to A'' \to 0$ is an exact sequence of abelian groups and $h_n(A')$, $h_n(A'')$
+   are defined, then $h_n(A)$ is defined and $h_n(A) = h_n(A')\,h_n(A'')$.
+2. If $A$ is finite, then $h_n(A) = 1$.
+</Theorem>
+
+<Proof>
+(1) Multiplication by $n$ is an endomorphism of the exact sequence, and the snake lemma gives an exact
+sequence
+$$
+0 \to A'[n] \to A[n] \to A''[n] \to A'/nA' \to A/nA \to A''/nA'' \to 0.
+$$
+The outer terms are finite, so $A[n]$ and $A/nA$ are finite, and in a finite exact sequence the
+alternating product of the orders is $1$. This is the claimed identity.
+(2) The sequence $0 \to A[n] \to A \xrightarrow{n} A \to A/nA \to 0$ is exact, so
+$\#A[n] \cdot \#A = \#A \cdot \#(A/nA)$.
+</Proof>
+
+<Theorem id="04V2" name="Index of n-th powers in a p-adic field">
+Let $n \ge 1$. The subgroup $K^{\times n}$ is open in $K^\times$, and
+$$
+\#\bigl(K^\times/K^{\times n}\bigr) = n \cdot \#\mu_n(K) \cdot \lvert n\rvert_K^{-1}.
+$$
+The group $\mu(K)$ of all roots of unity in $K$ is finite.
+</Theorem>
+
+<Proof>
+Write $n = p^an'$ with $p \nmid n'$, and fix $m \gt e/(p-1)$. Applying part 2 of the lemma on power maps
+$a$ times (each $m + ie$ also exceeds $e/(p-1)$) and then part 1, the map $u \mapsto u^n$ is a bijection
+$U^{(m)} \to U^{(m+ae)}$. So $U^{(m)}$ has no nontrivial element of order dividing $n$, and
+$(U^{(m)})^n = U^{(m+ae)}$. The latter is open, so $K^{\times n} \supseteq U^{(m+ae)}$ is open. Moreover
+$$
+h_n\bigl(U^{(m)}\bigr) = \bigl[U^{(m)} : U^{(m+ae)}\bigr] = q^{ae} = p^{fae} = p^{d v_p(n)} = \lvert n\rvert_K^{-1},
+$$
+because each of the $ae$ layers has $\#k = q$ elements.
+
+Now apply the lemma on $h_n$ to the decomposition $K^\times = \pi^{\mathbb{Z}} \times \mu_{q-1}(K) \times U^{(1)}$
+of <Ref id="03LZ" /> (a product is a special case of an exact sequence). We have $h_n(\mathbb{Z}) = n$ and
+$h_n(\mu_{q-1}(K)) = 1$, the group being finite. The quotient $U^{(1)}/U^{(m)}$ is finite of order
+$q^{m-1}$, so $h_n(U^{(1)}) = h_n(U^{(m)}) = \lvert n\rvert_K^{-1}$. Hence
+$h_n(K^\times) = n\,\lvert n\rvert_K^{-1}$. The elements of $K^\times$ of order dividing $n$ are the
+elements of $\mu_n(K)$, which gives the formula for $\#(K^\times/K^{\times n})$.
+
+Finally, an element of finite order $N$ in $U^{(m)}$ is $1$, by the bijectivity of $u \mapsto u^N$ just
+shown. So the torsion of $U^{(1)}$ injects into the finite group $U^{(1)}/U^{(m)}$, and
+$\mu(K) \subseteq \mu_{q-1}(K) \times U^{(1)}$ is finite.
+</Proof>
+
+For example, $\#(\mathbb{Q}_p^\times/\mathbb{Q}_p^{\times p}) = p \cdot 1 \cdot p = p^2$ for odd $p$, while
+$\#(\mathbb{Q}_2^\times/\mathbb{Q}_2^{\times 2}) = 2 \cdot 2 \cdot 2 = 8$ and
+$\#(\mathbb{Q}_2^\times/\mathbb{Q}_2^{\times 4}) = 4 \cdot 2 \cdot 4 = 32$. For $\ell \ne p$ the answer is
+$\#(\mathbb{Q}_p^\times/\mathbb{Q}_p^{\times \ell}) = \ell\cdot\#\mu_\ell(\mathbb{Q}_p)$, which is $\ell^2$ if
+$\ell \mid p - 1$ and $\ell$ otherwise.
+
+## Cup products and the duality pairing
+
+To state the theorem we need two things: the twisted dual $M^*$ promised in the introduction, and a cup
+product that pairs the cohomology of $M$ with that of $M^*$ into $H^2(K, \mu) \cong \mathbb{Q}/\mathbb{Z}$.
+
+Let $\mu \subseteq \bar K^\times$ be the group of all roots of unity. As $K$ has characteristic $0$,
+$\mu_n$ is cyclic of order $n$ for every $n$, so $\mu$ is isomorphic to $\mathbb{Q}/\mathbb{Z}$ as an
+abstract group, though not as a $G_K$-module.
+
+<Definition id="04V3" name="Cartier dual" notation="$M^*$">
+Let $M$ be a finite discrete $G_K$-module. Its *Cartier dual* is the group
+$M^* = \operatorname{Hom}(M, \mu)$ of group homomorphisms, with $G_K$ acting by
+$(s\varphi)(m) = s\bigl(\varphi(s^{-1}m)\bigr)$. The *evaluation pairing* is
+$\langle m, \varphi\rangle = \varphi(m) \in \mu$.
+</Definition>
+
+For a finite abelian group $A$ we write $A^\vee = \operatorname{Hom}(A, \mathbb{Q}/\mathbb{Z})$, its
+Pontryagin dual, with no Galois action. We use four facts about $M^*$; the first three hold because
+$\mu \cong \mathbb{Q}/\mathbb{Z}$ as groups, and $A \mapsto A^\vee$ is exact on finite abelian groups,
+with $\#A^\vee = \#A$ and $A \to A^{\vee\vee}$ an isomorphism.
+
+1. $M^*$ is a finite discrete $G_K$-module with $\#M^* = \#M$. (It is discrete because an open
+   subgroup fixes every element of the finite sets $M$ and $\varphi(M)$.)
+2. An exact sequence $0 \to A \to B \to C \to 0$ of finite modules gives an exact sequence
+   $0 \to C^* \to B^* \to A^* \to 0$.
+3. The map $M \to M^{**}$, $m \mapsto (\varphi \mapsto \varphi(m))$, is an isomorphism of $G_K$-modules.
+   It is $G_K$-linear because $(s\cdot\mathrm{ev}_m)(\varphi) = s\bigl((s^{-1}\varphi)(m)\bigr) = \varphi(sm)$.
+4. The pairing is equivariant, $\langle sm, s\varphi\rangle = s\langle m, \varphi\rangle$, and
+   $H^0(K, M^*) = \operatorname{Hom}_{G_K}(M, \mu)$, since $s\varphi = \varphi$ for all $s$ says exactly
+   that $\varphi(sm) = s\varphi(m)$.
+
+If $M$ is killed by $n$, then every $\varphi \in M^*$ takes values in $\mu_n$. For example
+$(\mathbb{Z}/n)^* \cong \mu_n$ (send $\varphi$ to $\varphi(1)$) and $\mu_n^* \cong \mathbb{Z}/n$.
+
+Next, the cup product. For finite groups the general construction is <Ref id="04JM" /> (with <Ref id="04JO" />);
+we need only three degrees, and for a profinite group we can write them down and check them
+directly. Let $G$ be a profinite group, $M$, $N$, $P$ discrete $G$-modules, and
+$\beta \colon M \times N \to P$ a biadditive map with $\beta(sm, sn) = s\beta(m, n)$. For continuous
+cochains $f$ of degree $a$ and $g$ of degree $b$ with $a + b \le 2$, where either one of $a, b$ is $0$
+or $a = b = 1$, put
+$$
+(f \cup g)(s_1, \dots, s_{a+b}) = \beta\bigl(f(s_1, \dots, s_a),\; s_1\cdots s_a\, g(s_{a+1}, \dots, s_{a+b})\bigr).
+$$
+
+<Theorem id="04V4" name="Cup products in low degree" label="Lemma">
+The formula above induces well-defined biadditive maps
+$H^0(G, M) \times H^q(G, N) \to H^q(G, P)$, $H^q(G, M) \times H^0(G, N) \to H^q(G, P)$ and
+$H^1(G, M) \times H^1(G, N) \to H^2(G, P)$. If $m \in H^0(G, M) = M^G$, then $m \cup x = \beta(m, -)_*x$,
+and if $n \in N^G$, then $x \cup n = \beta(-, n)_*x$.
+</Theorem>
+
+<Proof>
+In degree $0$ the formula reads $(m \cup g)(s_1, \dots, s_q) = \beta(m, g(s_1, \dots, s_q))$ and
+$(g \cup n)(s_1, \dots, s_q) = \beta(g(s_1, \dots, s_q), s_1\cdots s_q n) = \beta(g(s_1, \dots, s_q), n)$, using
+$s n = n$. For invariant $m$ the map $\beta(m, -) \colon N \to P$ is $G$-linear, since
+$\beta(m, sn) = \beta(sm, sn) = s\beta(m, n)$, and likewise for $\beta(-, n)$. Pushing forward along a
+$G$-linear map is well defined on cohomology (<Ref id="04HK" />, part 1, for the compatible pair formed by the identity of $G$ and the module map; the same cochain argument applies to continuous cochains).
+
+In degree $1 \times 1$, let $f, g$ be continuous crossed homomorphisms, so $f(rs) = f(r) + rf(s)$. Writing
+$P$ additively,
+$$
+\begin{aligned}
+d(f \cup g)(r, s, t) &= r\beta(f(s), sg(t)) - \beta(f(rs), rsg(t)) + \beta(f(r), rg(st)) - \beta(f(r), rg(s)) \\
+&= -\beta(f(r), rsg(t)) + \beta(f(r), rg(st)) - \beta(f(r), rg(s)) = \beta\bigl(f(r), r(g(st) - g(s) - sg(t))\bigr) = 0,
+\end{aligned}
+$$
+using $r\beta(f(s), sg(t)) = \beta(rf(s), rsg(t))$ and then the cocycle identities for $f$ and $g$. So
+$f \cup g$ is a cocycle. If $f(s) = sa - a$, then $f \cup g = -d h$ for the $1$-cochain
+$h(s) = -\beta(a, g(s))$: indeed
+$(dh)(s, t) = -\beta(sa, sg(t)) + \beta(a, g(st)) - \beta(a, g(s)) = -\beta(sa, sg(t)) + \beta(a, sg(t)) = -(f \cup g)(s,t)$
+after replacing $g(st) - g(s)$ by $sg(t)$, so $f \cup g = d(-h)$. If $g(t) = tb - b$, then the
+cochain $h'(s) = \beta(f(s), sb)$ has
+$(dh')(s, t) = \beta(sf(t), stb) - \beta(f(st), stb) + \beta(f(s), sb) = -\beta(f(s), stb) + \beta(f(s), sb) = -(f \cup g)(s, t)$.
+So the class of $f \cup g$ depends only on the classes of $f$ and $g$. Biadditivity is clear from the
+formula, $\beta$ being biadditive.
+</Proof>
+
+These products agree with those of <Ref id="0DI4" /> on each finite quotient $G/U$ when the
+modules are fixed by $U$ (composed with the map $M \otimes N \to P$ induced by $\beta$, and with $H^0$ in
+place of $\hat H^0$): under the dictionary of <Ref id="04H3" />, which sends a homogeneous cochain $F$ to
+$f(s_1, \dots, s_k) = F(1, s_1, s_1s_2, \dots, s_1\cdots s_k)$, the front-and-back formula of type (A) in
+<Ref id="04JL" /> becomes the formula above, and inflation does not change it. The one further
+property we need relates cup products with connecting homomorphisms. Let
+$0 \to A \xrightarrow{\iota} B \xrightarrow{\pi} C \to 0$ be an exact sequence of finite discrete
+$G$-modules, and $0 \to C^* \xrightarrow{\pi^*} B^* \xrightarrow{\iota^*} A^* \to 0$ the dual sequence
+(fact 2, with $G$ in place of $G_K$ and $\mu$ any discrete module isomorphic to $\mathbb{Q}/\mathbb{Z}$ as
+a group). Write $\delta \colon H^0(G, C) \to H^1(G, A)$ and $\delta' \colon H^1(G, A^*) \to H^2(G, C^*)$ for
+the connecting maps.
+
+<Theorem id="04V5" name="Cup products and connecting maps" label="Lemma">
+For $c \in H^0(G, C)$ and $y \in H^1(G, A^*)$, with cup products taken for the evaluation pairings
+into $\mu$,
+$$
+\delta c \cup y = -\,(c \cup \delta' y) \quad\text{in } H^2(G, \mu).
+$$
+</Theorem>
+
+<Proof>
+We compute with cochains, using the description of connecting maps by lifting
+(<Ref id="04K8" />, whose connecting map is that of <Ref id="02IB" /> for the short exact sequence of cochain complexes: lift a cocycle, apply the coboundary, pull back),
+and we write the group law of $\mu$ multiplicatively. Choose $b \in B$ with $\pi(b) = c$; then $\delta c$
+is the class of $s \mapsto sb - b \in A$. Let $y$ be a continuous crossed homomorphism $G \to A^*$ and
+$\tilde y \colon G \to B^*$ a continuous lift (compose $y$ with any set-theoretic section of the
+finite map $\iota^*$). Then $\delta'y$ is the class of
+$(s, t) \mapsto s\tilde y(t) - \tilde y(st) + \tilde y(s)$, which lies in $\pi^*(C^*)$. For
+$\psi \in C^*$ we have $\langle c, \psi\rangle = \langle b, \pi^*\psi\rangle$, and for $a \in A$,
+$\chi \in B^*$ we have $\langle \iota a, \chi\rangle = \langle a, \iota^*\chi\rangle$.
+
+Consider the $1$-cochain $h(s) = \langle b, \tilde y(s)\rangle$. Using
+$s\langle b, \tilde y(t)\rangle = \langle sb, s\tilde y(t)\rangle$,
+$$
+(dh)(s, t) = \langle sb, s\tilde y(t)\rangle\,\langle b, \tilde y(st)\rangle^{-1}\,\langle b, \tilde y(s)\rangle,
+\qquad
+(c \cup \delta'y)(s, t) = \langle b, s\tilde y(t)\rangle\,\langle b, \tilde y(st)\rangle^{-1}\,\langle b, \tilde y(s)\rangle.
+$$
+Their quotient is
+$\langle sb, s\tilde y(t)\rangle\,\langle b, s\tilde y(t)\rangle^{-1} = \langle sb - b, s\tilde y(t)\rangle = \langle sb - b, s\,y(t)\rangle$,
+because $sb - b \in A$ and $\iota^*(s\tilde y(t)) = s\,y(t)$. This is $(\delta c \cup y)(s, t)$. So
+$\delta c \cup y = dh \cdot (c \cup \delta'y)^{-1}$ as cochains, and the classes satisfy the identity.
+</Proof>
+
+Now return to $K$. For $n \ge 1$ let $\iota_n \colon H^2(K, \mu_n) \to H^2(K, \bar K^\times) = \operatorname{Br}(K)$
+be induced by the inclusion $\mu_n \subseteq \bar K^\times$. It is injective with image $\operatorname{Br}(K)[n]$
+(<Ref id="04L6" />, part 3),
+and $\operatorname{inv}_K \colon \operatorname{Br}(K) \to \mathbb{Q}/\mathbb{Z}$ is an isomorphism
+(<Ref id="04N8" />).
+So $\operatorname{inv}_K\circ\iota_n$ is an isomorphism $H^2(K, \mu_n) \cong \frac1n\mathbb{Z}/\mathbb{Z}$, and for
+$n \mid n'$ it is compatible with $\mu_n \subseteq \mu_{n'}$. We simply write $\operatorname{inv}_K$ for it.
+
+<Definition id="04V6" name="The local duality pairing" notation="$\alpha^i_M$">
+Let $M$ be a finite discrete $G_K$-module killed by $n$, and $i \in \lbrace 0, 1, 2\rbrace$. The
+*local duality pairing* is
+$$
+H^i(K, M) \times H^{2-i}(K, M^*) \to \mathbb{Q}/\mathbb{Z}, \qquad (x, y) \mapsto \operatorname{inv}_K(x \cup y),
+$$
+the cup product being taken for the evaluation pairing $M \times M^* \to \mu_n$. We write
+$\alpha^i_M \colon H^i(K, M) \to H^{2-i}(K, M^*)^\vee$ for the homomorphism $x \mapsto (y \mapsto \operatorname{inv}_K(x \cup y))$.
+</Definition>
+
+The pairing does not depend on the choice of $n$, by the compatibility just noted. It is natural: if
+$f \colon M \to N$ is $G_K$-linear and $f^* \colon N^* \to M^*$ is $\psi \mapsto \psi \circ f$, then
+$f_*x \cup \psi = x \cup f^*\psi$ whenever one of the degrees is $0$. For instance, for
+$x \in H^2(K, M)$ and $\psi \in H^0(K, N^*)$ both sides are $(\psi \circ f)_*x$, by the lemma on cup
+products in low degree.
+
+Recall that a bilinear pairing $X \times Y \to \mathbb{Q}/\mathbb{Z}$ of finite abelian groups is *perfect*
+if $X \to Y^\vee$ and $Y \to X^\vee$ are both isomorphisms. If $X \to Y^\vee$ is an isomorphism then so is
+$Y \to X^\vee$: the second map is injective, since an element of its kernel is killed by every character
+of $Y$ (all of them come from $X$), and $\#Y = \#Y^\vee = \#X = \#X^\vee$.
+
+## Finiteness and cohomological dimension
+
+The proof of duality runs through the vanishing of $H^3$, which we prove first. The input from class
+field theory is the following.
+
+<Theorem id="04V7" name="H^3 of the multiplicative group" label="Lemma">
+$H^3(K, \bar K^\times) = 0$.
+</Theorem>
+
+<Proof>
+Let $L/K$ be a finite Galois extension with group $\mathcal{G}$. For each subgroup $\mathcal{H}$, with fixed field
+$K'$, we have $H^1(\mathcal{H}, L^\times) = 0$ by Hilbert's Theorem 90
+(<Ref id="04L1" />), and $H^2(\mathcal{H}, L^\times)$ is
+cyclic of order $[L : K']$ (<Ref id="04N8" />, part 3).
+Let $u \in H^2(\mathcal{G}, L^\times) \subseteq \operatorname{Br}(K)$ be the class with
+$\operatorname{inv}_K(u) = 1/[L : K]$. Restriction to $\mathcal{H}$ is compatible, through inflation, with restriction
+$\operatorname{Br}(K) \to \operatorname{Br}(K')$, so by <Ref id="04N8" />, part 2, $\operatorname{inv}_{K'}(\operatorname{res} u) = [K' : K]/[L : K] = 1/[L : K']$. Hence
+$\operatorname{res} u$ has order $[L : K']$ and generates $H^2(\mathcal{H}, L^\times)$. Tate's theorem
+(<Ref id="04LJ" />)
+gives $H^3(\mathcal{G}, L^\times) \cong \hat H^1(\mathcal{G}, \mathbb{Z}) = \operatorname{Hom}(\mathcal{G}, \mathbb{Z}) = 0$,
+the last because $\mathcal{G}$ is finite and $\mathbb{Z}$ is torsion-free.
+
+Finally $(\bar K^\times)^{G_L} = L^\times$ by Galois theory, and $H^3(G_K, \bar K^\times)$ is the direct limit of
+the groups $H^3(\operatorname{Gal}(L/K), L^\times)$ over finite Galois $L/K$
+(<Ref id="04KA" />). All of them vanish.
+</Proof>
+
+<Theorem id="04V8" name="Cohomology of mu_l" label="Lemma">
+Let $\ell$ be a prime. Then $H^0(K, \mu_\ell) = \mu_\ell(K)$, $H^1(K, \mu_\ell) \cong K^\times/K^{\times\ell}$,
+$H^2(K, \mu_\ell) \cong \mathbb{Z}/\ell$ and $H^3(K, \mu_\ell) = 0$. In particular all four groups are finite.
+</Theorem>
+
+<Proof>
+The first is the definition, the second is Kummer theory and is finite by the index of $n$-th powers,
+and the third was noted before the definition of the pairing. For the fourth, the Kummer sequence
+$1 \to \mu_\ell \to \bar K^\times \xrightarrow{\ell} \bar K^\times \to 1$ is exact, because $\bar K$ is
+algebraically closed of characteristic $0$. Its long exact sequence contains
+$$
+H^2(K, \bar K^\times) \xrightarrow{\ \ell\ } H^2(K, \bar K^\times) \to H^3(K, \mu_\ell) \to H^3(K, \bar K^\times).
+$$
+The first map is multiplication by $\ell$ on $\operatorname{Br}(K) \cong \mathbb{Q}/\mathbb{Z}$, which is surjective,
+and the last group is $0$ by the previous lemma. So $H^3(K, \mu_\ell) = 0$.
+</Proof>
+
+To pass from $\mu_\ell$ to an arbitrary module killed by $\ell$, we enlarge $K$ in a way that cohomology
+cannot detect.
+
+<Theorem id="04V9" name="Reduction to composition factors mu_l" label="Lemma">
+Let $M$ be a finite discrete $G_K$-module killed by a prime $\ell$. There is a finite extension
+$K''/K$ of degree prime to $\ell$ with $\mu_\ell \subseteq K''$, and a chain of $G_{K''}$-submodules
+$0 = M_0 \subset M_1 \subset \dots \subset M_r = M$ with $M_j/M_{j-1} \cong \mu_\ell$ for every $j$.
+Moreover, for every $i$ the restriction $H^i(K, M) \to H^i(K'', M)$ is injective.
+</Theorem>
+
+<Proof>
+Let $K' = K(\mu_\ell)$. Its degree over $K$ divides $\ell - 1$, because $\operatorname{Gal}(K'/K)$ acts
+faithfully on the cyclic group $\mu_\ell$ of order $\ell$ and so embeds in $(\mathbb{Z}/\ell)^\times$. The
+kernel of the action of $G_{K'}$ on $M$ is the intersection of finitely many open stabilisers, an open
+normal subgroup with fixed field $L$, finite Galois over $K'$. Let $P$ be a Sylow $\ell$-subgroup of
+$\operatorname{Gal}(L/K')$ and $K'' = L^P$. Then $[K'' : K'] = [\operatorname{Gal}(L/K') : P]$ is prime to $\ell$, so
+$[K'' : K]$ is prime to $\ell$, and $G_{K''}$ acts on $M$ through its image $P$.
+
+A finite $\ell$-group $P$ acting on a nonzero finite $\mathbb{F}_\ell$-vector space $V$ fixes a nonzero vector:
+the orbits of $P$ have sizes that are powers of $\ell$, so $\#V^P \equiv \#V \equiv 0 \pmod \ell$, and
+$\#V^P \ge 1$ since $0 \in V^P$, so $\#V^P \ge \ell$. Choose a nonzero fixed $m_1 \in M$ and put
+$M_1 = \mathbb{F}_\ell m_1$, a $G_{K''}$-submodule with trivial action; repeat with $M/M_1$, and so on. Each
+quotient $M_j/M_{j-1}$ is $\mathbb{F}_\ell$ with trivial action, which is isomorphic to $\mu_\ell$ as a
+$G_{K''}$-module ($a \mapsto \zeta^a$ for a generator $\zeta$ of $\mu_\ell \subseteq K''$).
+
+For the last claim, corestriction followed by restriction is multiplication by the index
+$[G_K : G_{K''}] = [K'' : K]$ (<Ref id="04KE" />, part 1).
+Multiplication by $\ell$ on $M$ is zero, so it is zero on $H^i(K, M)$; as $[K'' : K]$ is invertible
+modulo $\ell$, $\operatorname{cor}\circ\operatorname{res}$ is injective on $H^i(K, M)$, and so is $\operatorname{res}$.
+</Proof>
+
+We use the following convention for cohomological dimension
+(<Ref id="04KF" />): $\operatorname{cd}_\ell(G) \le n$ means that
+the $\ell$-primary part of $H^q(G, A)$ is $0$ for every $q \gt n$ and every discrete torsion $G$-module $A$.
+
+<Theorem id="04VA" name="Finiteness and vanishing of local Galois cohomology">
+Let $M$ be a finite discrete $G_K$-module.
+1. $H^i(K, M)$ is finite for every $i \ge 0$.
+2. $H^i(K, A) = 0$ for every $i \ge 3$ and every discrete torsion $G_K$-module $A$.
+3. $\operatorname{cd}_\ell(G_K) = 2$ for every prime $\ell$.
+</Theorem>
+
+<Proof>
+**Step 1: $M$ killed by a prime $\ell$, degrees $0$ to $3$.** Take $K''$ and the chain $(M_j)$ from the
+reduction lemma. By induction on $j$, the groups $H^i(K'', M_j)$ are finite for $i \le 2$ and zero for
+$i = 3$: the long exact sequence of $0 \to M_{j-1} \to M_j \to \mu_\ell \to 0$ contains
+$H^i(K'', M_{j-1}) \to H^i(K'', M_j) \to H^i(K'', \mu_\ell)$, and a group between two finite (or two zero)
+groups in an exact sequence is finite (or zero). The lemma on $\mu_\ell$, applied to $K''$, starts the
+induction. By the injectivity of restriction, $H^i(K, M)$ is finite for $i \le 2$ and $H^3(K, M) = 0$.
+
+**Step 2: any finite $M$, degrees $0$ to $3$.** A finite module has a composition series of
+$G_K$-modules with simple quotients. A simple finite module $S$ is killed by a prime: if $\ell$ divides
+$\#S$, then $\ell S$ is a proper submodule (a finite abelian group of order divisible by $\ell$ has
+$\ell S \ne S$), so $\ell S = 0$. The same induction along the composition series as in Step 1 shows
+that $H^i(K, M)$ is finite for $i \le 2$ and $0$ for $i = 3$.
+
+**Step 3: torsion modules, degree $3$.** Let $A$ be a discrete torsion module and $f$ a continuous
+$3$-cocycle. As $G_K^3$ is compact and $A$ discrete, $f$ takes finitely many values. Each element of $A$
+has finite order and a finite orbit (its stabiliser is open, so of finite index), so these values lie in
+a finite submodule $M$: the subgroup generated by their orbits. The cocycle condition is the same in
+$M$, and $H^3(K, M) = 0$ by Step 2, so $f = dg$ for a $2$-cochain $g$ with values in $M \subseteq A$.
+Hence $H^3(K, A) = 0$.
+
+**Step 4: higher degrees.** For a discrete torsion module $A$ let $I = \operatorname{Map}_{\mathrm{cts}}(G_K, A)$
+with $(sf)(x) = f(xs)$. A continuous map from the compact group $G_K$ to $A$ takes finitely many values
+and is constant on the cosets of some open normal subgroup, which therefore fixes it; so $I$ is a
+discrete torsion module. It is coinduced from the trivial subgroup, so $H^i(K, I) = 0$ for $i \ge 1$
+(<Ref id="04KB" />, part 2).
+The map $a \mapsto (x \mapsto xa)$ embeds $A$ in $I$, $G_K$-linearly, and $A' = I/A$ is again discrete and
+torsion. The long exact sequence gives $H^{i+1}(K, A) \cong H^i(K, A')$ for $i \ge 1$. By induction on
+$i \ge 3$, starting from Step 3 applied to every torsion module, $H^{i+1}(K, A) = H^i(K, A') = 0$.
+
+Steps 2 and 4 prove parts 1 and 2 (a zero group is finite). Part 2 gives $\operatorname{cd}_\ell(G_K) \le 2$,
+and $H^2(K, \mu_\ell) \cong \mathbb{Z}/\ell \ne 0$ gives equality.
+</Proof>
+
+The vanishing of $H^3$ has a consequence that drives the proof of duality.
+
+<Theorem id="04VB" name="Right exactness of H^2" label="Corollary">
+If $M_1 \to M_2 \to M_3 \to 0$ is an exact sequence of finite discrete $G_K$-modules, then
+$H^2(K, M_1) \to H^2(K, M_2) \to H^2(K, M_3) \to 0$ is exact.
+</Theorem>
+
+<Proof>
+Let $R$ be the kernel of $M_2 \to M_3$, the image of $M_1$. From $0 \to R \to M_2 \to M_3 \to 0$ we get
+the exact sequence $H^2(K, R) \to H^2(K, M_2) \to H^2(K, M_3) \to H^3(K, R) = 0$. From
+$0 \to R' \to M_1 \to R \to 0$, with $R'$ the kernel, we get that $H^2(K, M_1) \to H^2(K, R)$ is surjective,
+since $H^3(K, R') = 0$. So the image of $H^2(K, M_1)$ in $H^2(K, M_2)$ is the image of $H^2(K, R)$, which is the
+kernel of $H^2(K, M_2) \to H^2(K, M_3)$.
+</Proof>
+
+## The duality theorem
+
+<Theorem id="04VC" name="Local Tate duality">
+Let $K$ be a finite extension of $\mathbb{Q}_p$ and $M$ a finite discrete $G_K$-module. For $i = 0, 1, 2$ the
+pairing
+$$
+H^i(K, M) \times H^{2-i}(K, M^*) \to \mathbb{Q}/\mathbb{Z}, \qquad (x, y) \mapsto \operatorname{inv}_K(x \cup y),
+$$
+is a perfect pairing of finite groups. In particular $\#H^2(K, M) = \#H^0(K, M^*)$ and
+$\#H^1(K, M) = \#H^1(K, M^*)$.
+</Theorem>
+
+The proof has three steps. Degree $2$ is proved by checking a family of modules from which every
+module can be built, using the right exactness of $H^2$. Degree $0$ then follows by exchanging $M$
+and $M^*$. Degree $1$ is the subtle one: we prove injectivity by embedding $M$ in a module whose $H^1$
+receives nothing from $H^1(K, M)$, and then count.
+
+<Proof>
+By the remark on perfect pairings, it is enough to show for each $i$ and each $M$ that
+$\alpha^i_M$ is an isomorphism. Let $n$ be the exponent of $M$.
+
+**Step 1a: a family of test modules.** Let $L/K$ be finite Galois with group $\mathcal{G}$ and
+$\mu_n \subseteq L$, and let $P = (\mathbb{Z}/n)[\mathcal{G}]$, a $G_K$-module through $G_K \to \mathcal{G}$. We show
+that $\alpha^2_P$ is an isomorphism. A $G_K$-linear $\varphi \colon P \to \mu$ is determined by
+$\zeta = \varphi(1)$, which lies in $\mu_n$ and is fixed by $G_L$ (as $G_L$ fixes $1 \in P$); conversely
+every $\zeta \in \mu_n = \mu_n(L)$ defines $\varphi_\zeta(\sigma) = \sigma(\zeta)$, which is $G_K$-linear. So
+$H^0(K, P^*) = \lbrace\varphi_\zeta\rbrace$ has order $n$, and $\varphi_{\zeta^a} = a\varphi_\zeta$. On the other side,
+$P \cong \operatorname{Map}(\mathcal{G}, \mathbb{Z}/n)$ is the module coinduced from $G_L$ to $G_K$ by $\mathbb{Z}/n$, so
+Shapiro's lemma (<Ref id="04KE" />, part 2) gives $H^2(K, P) \cong H^2(L, \mathbb{Z}/n)$. Over $L$ the modules $\mathbb{Z}/n$ and $\mu_n$ are
+isomorphic, so this group is $H^2(L, \mu_n) \cong \mathbb{Z}/n$, of order $n$.
+
+Fix a generator $\zeta_0$ of $\mu_n$. Then $\varphi_{\zeta_0} \colon P \to \mu_n$ is surjective, so by right
+exactness $(\varphi_{\zeta_0})_* \colon H^2(K, P) \to H^2(K, \mu_n)$ is surjective, and there is
+$x \in H^2(K, P)$ with $\operatorname{inv}_K((\varphi_{\zeta_0})_*x) = 1/n$. For $\varphi = \varphi_{\zeta_0^a}$ with
+$a \not\equiv 0 \pmod n$ we get $\operatorname{inv}_K(x \cup \varphi) = \operatorname{inv}_K(a(\varphi_{\zeta_0})_*x) = a/n \ne 0$.
+So $H^0(K, P^*) \to H^2(K, P)^\vee$ is injective, hence bijective since both groups have order $n$, and by the
+remark on perfect pairings $\alpha^2_P$ is an isomorphism. The same holds for $P^r$, as $\alpha^2$ is additive
+in direct sums.
+
+**Step 1b: degree $2$ in general.** Choose $L$ finite Galois over $K$ such that $G_L$ acts trivially on $M$
+and $\mu_n \subseteq L$; for instance the compositum of $K(\mu_n)$ with the fixed field of the kernel of the
+action. Then $M$ is a finitely generated $(\mathbb{Z}/n)[\mathcal{G}]$-module, so there is an exact sequence of
+$G_K$-modules $P^s \to P^r \to M \to 0$. By right exactness of $H^2$, and by left exactness of
+$\operatorname{Hom}_{G_K}(-, \mu)$ followed by the exact functor $(-)^\vee$, both rows of
+$$
+\begin{array}{ccccccc}
+H^2(K, P^s) & \to & H^2(K, P^r) & \to & H^2(K, M) & \to & 0 \\
+\downarrow & & \downarrow & & \downarrow & & \\
+H^0(K, (P^s)^*)^\vee & \to & H^0(K, (P^r)^*)^\vee & \to & H^0(K, M^*)^\vee & \to & 0
+\end{array}
+$$
+are exact, the vertical maps are $\alpha^2$, and the squares commute by naturality of the pairing. The
+first two vertical maps are isomorphisms by Step 1a, so the third is an isomorphism by the five lemma.
+
+**Step 2: degree $0$.** Under the isomorphism $M \cong M^{**}$ of fact 3, the pairing
+$H^0(K, M) \times H^2(K, M^*) \to \mathbb{Q}/\mathbb{Z}$ is the degree $2$ pairing for $M^*$ with its factors
+exchanged: for $m \in M^{G_K}$ and $y \in H^2(K, M^*)$, both $m \cup y$ and $y \cup \mathrm{ev}_m$ equal
+$(\varphi \mapsto \varphi(m))_*y$. By Step 1 for $M^*$ this pairing is perfect, so $\alpha^0_M$ is an isomorphism.
+
+**Step 3: degree $1$, injectivity.** First we find a finite module $B \supseteq M$ such that
+$H^1(K, M) \to H^1(K, B)$ is zero. Let $L_0$ be finite Galois over $K$ with $G_{L_0}$ acting trivially on $M$.
+The group $H^1(K, M)$ is finite; choose a cocycle in each class. Each restricts to a continuous homomorphism
+$G_{L_0} \to M$, whose kernel is open. Let $L$ be the Galois closure over $K$ of the fixed field of the
+intersection of these kernels; then every class of $H^1(K, M)$ restricts to $0$ in $H^1(L, M)$. Put
+$B = \operatorname{Map}_{G_L}(G_K, M)$, the module coinduced from $G_L$, which is finite, and embed $M$ by
+$\iota(m)(x) = xm$. Shapiro's isomorphism $H^1(K, B) \cong H^1(L, M)$ is restriction to $G_L$ followed by
+evaluation at $1$ (<Ref id="04KE" />, part 2),
+and evaluation at $1$ composed with $\iota$ is the identity of $M$. So the composite
+$H^1(K, M) \to H^1(K, B) \cong H^1(L, M)$ is restriction, which is zero, and therefore
+$H^1(K, M) \to H^1(K, B)$ is zero.
+
+Write $A = M$, let $C = B/A$, and consider the diagram below, whose top row comes from
+$0 \to A \to B \to C \to 0$ and whose bottom row is the dual of part of the long exact sequence of
+$0 \to C^* \to B^* \to A^* \to 0$, namely $H^1(K, A^*) \xrightarrow{\delta'} H^2(K, C^*) \to H^2(K, B^*)$.
+
+<Diagram name="00QS-degree-one-ladder" alt="Two rows of a commutative ladder. Top row: H^0(K, B) to H^0(K, C) by pi-star, then to H^1(K, A) by delta, then to H^1(K, B) by the zero map. Bottom row: H^2(K, B*) dual, to H^2(K, C*) dual, to H^1(K, A*) dual by the dual of delta-prime. Vertical maps alpha^0_B and alpha^0_C are marked as isomorphisms; the vertical map alpha^1_A is dashed.">
+The ladder of Step 3. The left square commutes by naturality of the pairing; the middle square commutes up
+to sign by the lemma on cup products and connecting maps. The two left vertical maps are isomorphisms by
+Step 2.
+</Diagram>
+
+Let $x \in H^1(K, A)$ with $\alpha^1_A(x) = 0$. Its image in $H^1(K, B)$ is $0$, so $x = \delta c$ for some
+$c \in H^0(K, C)$. For every $y \in H^1(K, A^*)$, the lemma on connecting maps gives
+$0 = \operatorname{inv}_K(\delta c \cup y) = -\operatorname{inv}_K(c \cup \delta'y)$. So the character $\alpha^0_C(c)$ of
+$H^2(K, C^*)$ vanishes on the image of $\delta'$, which is the kernel of $H^2(K, C^*) \to H^2(K, B^*)$. A
+character vanishing on that kernel factors through the image of $H^2(K, C^*)$ in $H^2(K, B^*)$, and extends
+to a character $\chi$ of $H^2(K, B^*)$, since $\mathbb{Q}/\mathbb{Z}$ is divisible. By Step 2, $\chi = \alpha^0_B(b)$
+for some $b \in H^0(K, B)$. By naturality, $\alpha^0_C(\pi_*b)$ is $\chi$ composed with
+$H^2(K, C^*) \to H^2(K, B^*)$, which is $\alpha^0_C(c)$. Step 2 says $\alpha^0_C$ is injective, so
+$c = \pi_*b$ and $x = \delta\pi_*b = 0$. Thus $\alpha^1_M$ is injective for every finite $M$.
+
+**Step 4: degree $1$, counting.** Injectivity of $\alpha^1_M$ gives $\#H^1(K, M) \le \#H^1(K, M^*)$.
+Applied to $M^*$, and using $M^{**} \cong M$, it gives $\#H^1(K, M^*) \le \#H^1(K, M)$. So the orders are
+equal and the injective map $\alpha^1_M$ between groups of the same finite order is an isomorphism.
+</Proof>
+
+<Aside kind="note">
+The duality theorem is due to Tate (announced at the 1962 International Congress); the proof above
+follows the structure of <Cite key="serre-galois-cohomology" at="Ch. II §5.2" />, with the cochain
+lemmas written out. <Cite key="milne-adt" at="Ch. I §2" /> gives a proof through $\operatorname{Ext}$ groups
+and class formations.
+</Aside>
+
+## Examples
+
+**The modules $\mathbb{Z}/n$ and $\mu_n$.** Take $M = \mathbb{Z}/n$, so $M^* = \mu_n$. In degree $1$ the
+theorem says that $H^1(K, \mathbb{Z}/n) = \operatorname{Hom}_{\mathrm{cts}}(G_K, \mathbb{Z}/n)$ is dual to
+$H^1(K, \mu_n) = K^\times/K^{\times n}$. This is the statement we started from, now proved without using
+the reciprocity map at all; the index formula gives
+$\#\operatorname{Hom}_{\mathrm{cts}}(G_K, \mathbb{Z}/n) = n\cdot\#\mu_n(K)\cdot\lvert n\rvert_K^{-1}$. In degrees $0$
+and $2$ the theorem says that $H^2(K, \mu_n) \cong \mathbb{Z}/n$ is dual to $H^0(K, \mathbb{Z}/n) = \mathbb{Z}/n$,
+which we knew, and that $H^2(K, \mathbb{Z}/n)$ is dual to $\mu_n(K)$, which is new. For example
+$H^2(\mathbb{Q}_p, \mathbb{Z}/p) = 0$ for odd $p$, since $\mu_p(\mathbb{Q}_p) = 1$ (<Ref id="03M1" />).
+
+**All six groups for $\mathbb{F}_p$ over $\mathbb{Q}_p$.** Let $p$ be odd and $M = \mathbb{F}_p$ with trivial action,
+so $M^* = \mu_p$. Then:
+
+| $i$ | $H^i(\mathbb{Q}_p, \mathbb{F}_p)$ | $H^i(\mathbb{Q}_p, \mu_p)$ |
+| --- | --- | --- |
+| $0$ | $\mathbb{F}_p$, order $p$ | $\mu_p(\mathbb{Q}_p) = 1$ |
+| $1$ | order $p^2$ | $\mathbb{Q}_p^\times/\mathbb{Q}_p^{\times p}$, order $p^2$ |
+| $2$ | $0$ | $\mathbb{Z}/p$, order $p$ |
+
+The right column comes from Kummer theory and the index formula; the left column then follows by duality,
+the row for $i$ on the left matching the row for $2 - i$ on the right. For $p = 2$ the two modules coincide,
+$\mathbb{F}_2 = \mu_2$, and the orders are $2, 8, 2$; here the degree $1$ pairing is a pairing of
+$H^1(\mathbb{Q}_2, \mu_2) = \mathbb{Q}_2^\times/\mathbb{Q}_2^{\times 2}$ with itself.
+
+**The hypothesis on $K$.** Over $\mathbb{R}$, with $G_{\mathbb{R}} = \lbrace 1, \sigma\rbrace$ cyclic of order $2$, the
+cohomology of $\mathbb{Z}/2$ with trivial action is $\mathbb{Z}/2$ in every degree, by periodicity
+(<Ref id="04JU" />):
+$A^G/N_GA = \mathbb{Z}/2$ since $N_G = 1 + \sigma$ is multiplication by $2$, and
+$\ker N_G/(\sigma - 1)A = \mathbb{Z}/2$. So $H^3(\mathbb{R}, \mathbb{Z}/2) \ne 0$ and nothing like the theorem holds. What
+fails is the input from class field theory: $\operatorname{Br}(\mathbb{R}) \cong \mathbb{Z}/2$ is not divisible, so the Kummer
+argument for $H^3(\mu_2) = 0$ breaks down.
+
+## Exercises
+
+<Exercise id="04VD" difficulty="1">
+Compute $\#H^1(\mathbb{Q}_p, \mu_p)$ for every prime $p$, and $\#H^1(\mathbb{Q}_\ell, \mathbb{F}_p)$ for primes
+$\ell \ne p$ (trivial action).
+
+<Solution>
+
+By Kummer theory $H^1(\mathbb{Q}_p, \mu_p) \cong \mathbb{Q}_p^\times/\mathbb{Q}_p^{\times p}$, of order
+$p\cdot\#\mu_p(\mathbb{Q}_p)\cdot\lvert p\rvert_{\mathbb{Q}_p}^{-1} = p\cdot\#\mu_p(\mathbb{Q}_p)\cdot p$. For odd $p$,
+$\mu_p(\mathbb{Q}_p) = 1$ by <Ref id="03M1" />, so the order is $p^2$; for $p = 2$, $\mu_2(\mathbb{Q}_2) = \lbrace\pm1\rbrace$
+and the order is $8$.
+
+For $\ell \ne p$, local duality (or class field theory) gives
+$\#H^1(\mathbb{Q}_\ell, \mathbb{F}_p) = \#H^1(\mathbb{Q}_\ell, \mu_p) = \#(\mathbb{Q}_\ell^\times/\mathbb{Q}_\ell^{\times p})
+= p\cdot\#\mu_p(\mathbb{Q}_\ell)$, since $\lvert p\rvert_{\mathbb{Q}_\ell} = 1$. The roots of unity of order prime to $\ell$ in
+$\mathbb{Q}_\ell$ form $\mu_{\ell-1}(\mathbb{Q}_\ell)$, cyclic of order $\ell - 1$ (<Ref id="03LZ" />), so $\mu_p(\mathbb{Q}_\ell)$ has
+order $p$ if $p \mid \ell - 1$ and $1$ otherwise. The answer is $p^2$ if $\ell \equiv 1 \pmod p$ and $p$ otherwise.
+
+</Solution>
+</Exercise>
+
+<Exercise id="04VE" difficulty="2">
+Let $w = \#\mu(K)$, which is finite by the index formula. Show that $H^2(K, \mathbb{Z}/n)$ is cyclic of order
+$\gcd(n, w)$. Deduce that $H^2(K, \mathbb{Z}/n) = 0$ whenever $n$ is prime to $w$, and that
+$H^2(K, \mathbb{Q}/\mathbb{Z}) = 0$, where $\mathbb{Q}/\mathbb{Z}$ has trivial action.
+
+<Hint>
+
+Use duality in degree $2$, and describe $\mu_n(K)$ inside the cyclic group $\mu(K)$. For
+$\mathbb{Q}/\mathbb{Z}$, show that each class comes from some $\frac1N\mathbb{Z}/\mathbb{Z}$ and dies in $\frac1{Nw}\mathbb{Z}/\mathbb{Z}$.
+
+</Hint>
+
+<Solution>
+
+By duality $H^2(K, \mathbb{Z}/n) \cong H^0(K, \mu_n)^\vee = \mu_n(K)^\vee$. The group $\mu(K)$ is a finite subgroup of
+the multiplicative group of a field, hence cyclic of order $w$, and $\mu_n(K)$ is its subgroup of elements of
+order dividing $n$, cyclic of order $\gcd(n, w)$. A cyclic group is isomorphic to its dual, so
+$H^2(K, \mathbb{Z}/n)$ is cyclic of order $\gcd(n, w)$, and it vanishes when $\gcd(n, w) = 1$.
+
+For $\mathbb{Q}/\mathbb{Z}$, write it as the union of the submodules $\frac1N\mathbb{Z}/\mathbb{Z} \cong \mathbb{Z}/N$. A
+continuous $2$-cocycle with values in $\mathbb{Q}/\mathbb{Z}$ takes finitely many values, so it has values in some
+$\frac1N\mathbb{Z}/\mathbb{Z}$; hence every class $z \in H^2(K, \mathbb{Q}/\mathbb{Z})$ is the image of a class
+$z_N \in H^2(K, \frac1N\mathbb{Z}/\mathbb{Z})$. The inclusion $\frac1N\mathbb{Z}/\mathbb{Z} \subseteq \frac1{Nw}\mathbb{Z}/\mathbb{Z}$ is the map
+$f \colon \mathbb{Z}/N \to \mathbb{Z}/Nw$, $1 \mapsto w$. By naturality of the degree $2$ pairing,
+$\operatorname{inv}_K(f_*z_N \cup \psi) = \operatorname{inv}_K(z_N \cup f^*\psi)$ for $\psi \in H^0(K, \mu_{Nw})$, and
+$f^*\psi = \psi \circ f$ corresponds to $\zeta \mapsto \zeta^w$ from $\mu_{Nw}(K)$ to $\mu_N(K)$. Every element of
+$\mu_{Nw}(K) \subseteq \mu(K)$ has order dividing $w$, so $f^*\psi = 0$, and $f_*z_N$ pairs to zero with all of
+$H^0(K, \mu_{Nw})$. By duality $f_*z_N = 0$. As $z$ is also the image of $f_*z_N$, we get $z = 0$, so
+$H^2(K, \mathbb{Q}/\mathbb{Z}) = 0$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="04VF" difficulty="2">
+Explain why the twist by $\mu$ is needed: let $p$ be odd, $M = \mathbb{Z}/p$ with trivial action, and
+$M^\vee = \operatorname{Hom}(M, \mathbb{Q}/\mathbb{Z})$ with the action $(s\varphi)(m) = \varphi(s^{-1}m)$ (trivial action on
+$\mathbb{Q}/\mathbb{Z}$). Show that there is no perfect pairing between $H^0(\mathbb{Q}_p, M)$ and
+$H^2(\mathbb{Q}_p, M^\vee)$.
+
+<Solution>
+
+Here $M^\vee \cong \mathbb{Z}/p$ with trivial action. By the first example, $H^2(\mathbb{Q}_p, \mathbb{Z}/p)$ is dual to
+$\mu_p(\mathbb{Q}_p) = 1$, so it is $0$, while $H^0(\mathbb{Q}_p, M) = \mathbb{Z}/p$ has order $p$. Groups of different orders
+admit no perfect pairing. The Cartier dual $M^* = \mu_p$ repairs this: $H^2(\mathbb{Q}_p, \mu_p) \cong \mathbb{Z}/p$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="04VG" difficulty="3">
+Let $0 \to A \xrightarrow{\iota} B \xrightarrow{\pi} C \to 0$ be an exact sequence of finite discrete $G_K$-modules
+and $0 \to C^* \to B^* \to A^* \to 0$ its dual, with connecting maps $\delta \colon H^1(K, C) \to H^2(K, A)$ and
+$\delta' \colon H^0(K, A^*) \to H^1(K, C^*)$. Show that $\delta x \cup w = x \cup \delta'w$ in $H^2(K, \mu)$ for
+$x \in H^1(K, C)$ and $w \in H^0(K, A^*)$. Deduce that the long exact sequence
+$0 \to H^0(K, A) \to \dots \to H^2(K, C) \to 0$ is, term by term, the Pontryagin dual of the long exact
+sequence of the Cartier duals, up to signs in the connecting maps.
+
+<Hint>
+
+Lift $x$ to a cochain $\tilde x \colon G_K \to B$ and $w$ to $\tilde w \in B^*$, and compare with the coboundary of
+$h(s) = \langle\tilde x(s), s\tilde w\rangle$.
+
+</Hint>
+
+<Solution>
+
+Write $\mu$ additively. With the lifts in the hint, $\delta x$ is the class of
+$d\tilde x(s, t) = s\tilde x(t) - \tilde x(st) + \tilde x(s) \in A$, and $\delta'w$ is the class of
+$s \mapsto s\tilde w - \tilde w$, which kills $\iota(A)$ because $w$ is invariant. Since $\tilde w$ restricts to the
+invariant $w$ on $A$, we have $\langle a, \tilde w\rangle = \langle a, g\tilde w\rangle$ for $a \in A$, $g \in G_K$. Hence
+$$
+(\delta x \cup w)(s, t) = \langle d\tilde x(s, t), st\tilde w\rangle
+= \langle s\tilde x(t), st\tilde w\rangle - \langle\tilde x(st), st\tilde w\rangle + \langle\tilde x(s), st\tilde w\rangle,
+$$
+$$
+(x \cup \delta'w)(s, t) = \langle\tilde x(s), s(t\tilde w - \tilde w)\rangle = \langle\tilde x(s), st\tilde w\rangle - \langle\tilde x(s), s\tilde w\rangle,
+$$
+and for $h(s) = \langle\tilde x(s), s\tilde w\rangle$,
+$$
+(dh)(s, t) = \langle s\tilde x(t), st\tilde w\rangle - \langle\tilde x(st), st\tilde w\rangle + \langle\tilde x(s), s\tilde w\rangle.
+$$
+Subtracting, $\delta x \cup w - dh = x \cup \delta'w$ as cochains, which proves the identity.
+
+Now write the two long exact sequences, the second dualised and reversed:
+$0 \to H^0(A) \to H^0(B) \to H^0(C) \to H^1(A) \to \dots \to H^2(C) \to 0$ and
+$0 \to H^2(A^*)^\vee \to H^2(B^*)^\vee \to H^2(C^*)^\vee \to H^1(A^*)^\vee \to \dots \to H^0(C^*)^\vee \to 0$.
+(The first ends with $0$ because $H^3(K, A) = 0$, and the second starts with $0$ for the same reason.) The maps
+$\alpha^i$ form a ladder between them. The squares between maps induced by $\iota$ and $\pi$ commute by
+naturality (in degree $1 \times 1$ naturality is immediate from the cochain formula), the squares at
+$\delta \colon H^0 \to H^1$ commute up to sign by the lemma on connecting maps, and those at
+$\delta \colon H^1 \to H^2$ commute by the identity just proved. All the $\alpha^i$ are isomorphisms by the
+theorem.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The next chapter, <Ref id="00QT" />, combines duality with a computation of $H^1$ to give the local Euler
+characteristic formula $\#H^0\,\#H^2/\#H^1 = \lvert\#M\rvert_K$. Duality also identifies the orthogonal
+complement of the unramified classes in <Ref id="00QU" />, which is the local input to the global duality
+theorems of <Ref id="00QW" />, and it is how the local conditions of <Ref id="003N" /> are compared with their
+duals when the dimensions of Selmer groups are counted.

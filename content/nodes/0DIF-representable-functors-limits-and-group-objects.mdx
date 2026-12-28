@@ -1,0 +1,875 @@
+---
+id: "0DIF"
+title: "Representable functors, limits and group objects"
+summary: "The Yoneda lemma, representable functors, fibre products and general limits and colimits, and group objects such as the multiplicative group and the roots of unity."
+kind: theorem
+area: foundations
+level: grad
+unit: further-commutative-algebra
+requires: ["0BV0", "00PE"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "weibel App. A"
+  - "vakil Ch. 1"
+lean:
+  - "CategoryTheory.yonedaEquiv"
+  - "CategoryTheory.Functor.IsRepresentable"
+tags: []
+---
+
+Take the ring $B = \mathbb{Z}[x, y]/(x^2 + y^2 - 1)$. A ring homomorphism $f \colon B \to R$ is
+determined by the two elements $f(x)$ and $f(y)$ of $R$, and they satisfy
+$f(x)^2 + f(y)^2 = 1$. Conversely every solution $(a, b)$ of the equation $x^2 + y^2 = 1$ in $R$ gives
+a homomorphism, by substituting $a$ for $x$ and $b$ for $y$. So the homomorphisms $B \to R$ *are* the
+solutions of the equation in $R$. With $R = \mathbb{F}_5$ there are four of them, with
+$R = \mathbb{F}_7$ there are eight, and with $R = \mathbb{R}$ they form a circle. One ring $B$ keeps
+track of the solutions in all rings at once.
+
+This raises a question. Suppose we only know the solutions: for every ring $R$ the set of solutions
+in $R$, and for every homomorphism $R \to R'$ the way in which solutions in $R$ become solutions in
+$R'$. Do we then know the ring $B$? The answer is yes, and it does not depend on anything special
+about rings. In any category, an object is determined by the maps out of it, and just as well by the
+maps into it. This is the Yoneda lemma, the first theorem of this page.
+
+We have already used this principle many times without naming it. The tensor product, the ring of
+fractions, the quotient ring and the inverse limit were each introduced by a universal property, which
+says what the homomorphisms out of the object, or into it, are. Each time a short argument showed that
+the property determines the object up to a unique isomorphism. That argument is always the same, and
+we now give it once. After that we use it to treat fibre products and other limits,
+and at the end to say what it means for solutions of an equation, such as $xy = 1$, to form a group.
+In the geometric language that comes later, the solutions in $R$ will be the points of a space with
+values in $R$, and the constructions of this page will be the ways to build new spaces, families and
+fibres from old ones.
+
+## The Yoneda lemma
+
+Throughout, $\mathcal{C}$ is a category, and rings are commutative with $1$. Categories, functors,
+natural transformations, the opposite category $\mathcal{C}^{\mathrm{op}}$ and fully faithful functors
+are those of <Ref id="0BX0" />, <Ref id="0BX4" />, <Ref id="0BX8" />, <Ref id="0BX3" /> and <Ref id="0BX6" />. We write
+$\operatorname{Hom}(X, Y)$ for the set of morphisms $X \to Y$ of $\mathcal{C}$, with the name of the
+category as an index when it matters, and $\operatorname{Nat}(F, G)$ for the natural
+transformations from a functor $F$ to a functor $G$. A functor
+$F \colon \mathcal{C}^{\mathrm{op}} \to \mathrm{Sets}$ assigns to $u \colon T' \to T$ a map
+$F(u) \colon F(T) \to F(T')$ in the opposite direction.
+
+<Definition id="0BY0" name="The functors represented by an object" notation="$h_X$ $h^X$">
+Let $X$ be an object of $\mathcal{C}$.
+
+1. The functor $h_X \colon \mathcal{C}^{\mathrm{op}} \to \mathrm{Sets}$ is
+   $h_X(T) = \operatorname{Hom}(T, X)$, with $h_X(u)(f) = f \circ u$ for $u \colon T' \to T$ and
+   $f \colon T \to X$.
+2. The functor $h^X \colon \mathcal{C} \to \mathrm{Sets}$ is $h^X(T) = \operatorname{Hom}(X, T)$, with
+   $h^X(u)(f) = u \circ f$ for $u \colon T \to T'$ and $f \colon X \to T$.
+</Definition>
+
+Associativity of composition and the axiom for identities say exactly that these are functors. An
+element of $h_X(T)$ is also called a *point of $X$ with values in $T$*, or a $T$-valued point, and
+$h_X$ is called the *functor of points* of $X$. The functor $h^X$ is the functor $h_X$ formed in the category $\mathcal{C}^{\mathrm{op}}$, so everything we
+prove about $h_X$ has a version for $h^X$ with the arrows of $\mathcal{C}$ reversed.
+
+Let $F \colon \mathcal{C}^{\mathrm{op}} \to \mathrm{Sets}$ be any functor. The Yoneda lemma describes
+all natural transformations $\alpha \colon h_X \to F$. Such an $\alpha$ is a large family of maps
+$\alpha_T \colon \operatorname{Hom}(T, X) \to F(T)$, one for each object $T$. But one element among all
+these sets is distinguished, namely $\mathrm{id}_X \in \operatorname{Hom}(X, X)$, and every other
+element is obtained from it: a morphism $f \colon T \to X$ is $h_X(f)(\mathrm{id}_X)$. So once we know
+where $\alpha$ sends $\mathrm{id}_X$, naturality forces the rest.
+
+<Theorem id="0BY1" name="Yoneda lemma">
+Let $X$ be an object of $\mathcal{C}$ and $F \colon \mathcal{C}^{\mathrm{op}} \to \mathrm{Sets}$ a functor.
+
+1. The map
+   $$
+   \operatorname{Nat}(h_X, F) \to F(X), \qquad \alpha \mapsto \alpha_X(\mathrm{id}_X),
+   $$
+   is a bijection. Its inverse sends $\xi \in F(X)$ to the transformation $\alpha^\xi$ with
+   $\alpha^\xi_T(f) = F(f)(\xi)$ for $f \colon T \to X$.
+2. The bijection is natural in $X$ and $F$. If $\alpha \colon h_X \to F$ corresponds to $\xi$, then
+   for a natural transformation $\beta \colon F \to G$ the composite $\beta \circ \alpha$
+   corresponds to $\beta_X(\xi) \in G(X)$. For a morphism $u \colon X' \to X$ the composite of
+   $\alpha$ with $h_{X'} \to h_X$, $f \mapsto u \circ f$, corresponds to $F(u)(\xi) \in F(X')$.
+</Theorem>
+
+<Diagram name="0BV1-yoneda-square" alt="Commutative square with Hom(X,X) to Hom(T,X) on top, F(X) to F(T) below, and the maps alpha X and alpha T going down; beside it, the identity goes to f along the top and to xi down the left, and both are sent to alpha T of f, which equals F(f) of xi.">
+Naturality of $\alpha$ for the morphism $f \colon T \to X$ (left), and what it says for the element
+$\mathrm{id}_X$ (right). The value $\alpha_T(f)$ is forced by $\xi = \alpha_X(\mathrm{id}_X)$.
+</Diagram>
+
+<Proof>
+*Part 1.* We first check that $\alpha^\xi$ is a natural transformation. For $u \colon T' \to T$ and
+$f \colon T \to X$ we have
+$$
+\alpha^\xi_{T'}(h_X(u)(f)) = F(f \circ u)(\xi) = F(u)\bigl(F(f)(\xi)\bigr) = F(u)\bigl(\alpha^\xi_T(f)\bigr),
+$$
+because $F$ reverses composition. This is naturality.
+
+Starting from $\xi$, we get back $\alpha^\xi_X(\mathrm{id}_X) = F(\mathrm{id}_X)(\xi) = \xi$. Starting
+from $\alpha$, put $\xi = \alpha_X(\mathrm{id}_X)$ and let $f \colon T \to X$. Naturality of $\alpha$ for
+the morphism $f$ is the square in the figure, and it gives
+$$
+\alpha_T(f) = \alpha_T\bigl(h_X(f)(\mathrm{id}_X)\bigr) = F(f)\bigl(\alpha_X(\mathrm{id}_X)\bigr) = F(f)(\xi) = \alpha^\xi_T(f) .
+$$
+So $\alpha = \alpha^\xi$, and the two maps are inverse to each other.
+
+*Part 2.* The first composite corresponds to
+$(\beta \circ \alpha)_X(\mathrm{id}_X) = \beta_X(\alpha_X(\mathrm{id}_X)) = \beta_X(\xi)$. The second sends
+$\mathrm{id}_{X'}$ to $\alpha_{X'}(u \circ \mathrm{id}_{X'}) = \alpha_{X'}(u)$, which is $F(u)(\xi)$ by
+the formula in part 1.
+</Proof>
+
+The most important case is $F = h_Y$ for a second object $Y$. Then $F(X) = \operatorname{Hom}(X, Y)$.
+A morphism $g \colon X \to Y$ gives a natural transformation $h_X \to h_Y$, namely composition with $g$, and
+composition with $g' \circ g$ is the composite of the transformations for $g$ and for $g'$. So
+$X \mapsto h_X$ is itself a functor, whose values are functors and which sends morphisms to natural
+transformations.
+
+<Theorem id="0BY2" name="Yoneda embedding" label="Corollary">
+Let $X$ and $Y$ be objects of $\mathcal{C}$.
+
+1. For every natural transformation $\alpha \colon h_X \to h_Y$ there is exactly one morphism
+   $g \colon X \to Y$ such that $\alpha_T(f) = g \circ f$ for all $T$ and all $f \colon T \to X$. That is,
+   the functor $X \mapsto h_X$ is fully faithful. Moreover, $\alpha$ is an isomorphism if and only if
+   $g$ is one.
+2. For every functor $F \colon \mathcal{C} \to \mathrm{Sets}$, the map
+   $\operatorname{Nat}(h^X, F) \to F(X)$, $\alpha \mapsto \alpha_X(\mathrm{id}_X)$, is a bijection. In
+   particular, for every natural transformation $\alpha \colon h^X \to h^Y$ there is exactly one
+   morphism $g \colon Y \to X$ with $\alpha_T(f) = f \circ g$ for all $f \colon X \to T$, and $\alpha$
+   is an isomorphism if and only if $g$ is one.
+</Theorem>
+
+<Proof>
+(1) Apply <Ref id="0BY1" /> to $F = h_Y$. The element $g = \alpha_X(\mathrm{id}_X)$ of
+$h_Y(X) = \operatorname{Hom}(X, Y)$ satisfies $\alpha_T(f) = h_Y(f)(g) = g \circ f$, and it is the only
+such element, as the formula for $f = \mathrm{id}_X$ shows. If $g$ is an isomorphism, then
+composition with $g^{-1}$ is an inverse of $\alpha$. If $\alpha$ is an isomorphism, its inverse is
+composition with some $g' \colon Y \to X$. Then $g' g$ and $\mathrm{id}_X$ define the same
+transformation $h_X \to h_X$, so $g'g = \mathrm{id}_X$ by uniqueness, and in the same way
+$gg' = \mathrm{id}_Y$.
+
+(2) This is <Ref id="0BY1" /> and part 1 for the category $\mathcal{C}^{\mathrm{op}}$, in which $h_X$ is
+the functor $h^X$ of $\mathcal{C}$ and a morphism from $X$ to $Y$ is a morphism $Y \to X$ of
+$\mathcal{C}$.
+</Proof>
+
+This answers the question of the opening. If two rings $B$ and $B'$ admit bijections
+$\operatorname{Hom}(B, R) \to \operatorname{Hom}(B', R)$ for all rings $R$, and these are compatible with the maps
+induced by homomorphisms $R \to R'$, then part 2 gives an isomorphism $B' \to B$. So the solutions in all
+rings, together with the way they change along homomorphisms, determine the ring $B$ up to isomorphism.
+
+For a single given morphism we obtain a test that we shall use constantly.
+
+<Theorem id="0BY3" name="Isomorphisms tested on points" label="Corollary">
+For a morphism $g \colon X \to Y$ of $\mathcal{C}$ the following are equivalent:
+
+1. $g$ is an isomorphism;
+2. for every object $T$ the map $\operatorname{Hom}(T, X) \to \operatorname{Hom}(T, Y)$,
+   $f \mapsto g \circ f$, is bijective;
+3. for every object $T$ the map $\operatorname{Hom}(Y, T) \to \operatorname{Hom}(X, T)$,
+   $f \mapsto f \circ g$, is bijective.
+</Theorem>
+
+<Proof>
+A natural transformation is an isomorphism if and only if all its components are bijective
+(<Ref id="0BXA" />, part 1).
+So statement 2 says that the transformation $h_X \to h_Y$ given by $g$ is an isomorphism, and statement 3
+says that the transformation $h^Y \to h^X$ given by $g$ is one. By <Ref id="0BY2" /> each of these
+is equivalent to $g$ being an isomorphism.
+</Proof>
+
+## Representable functors
+
+In the opening we met the functor that assigns to a ring $R$ the set of solutions of $x^2 + y^2 = 1$ in
+$R$, and we found that it is $h^B$, up to a natural isomorphism, for the ring
+$B = \mathbb{Z}[x, y]/(x^2 + y^2 - 1)$. Functors with this property have a name.
+
+<Definition id="0BY4" name="Representable functor">
+A functor $F \colon \mathcal{C}^{\mathrm{op}} \to \mathrm{Sets}$ is *representable* if there are an object
+$X$ of $\mathcal{C}$ and a natural isomorphism $\alpha \colon h_X \to F$. The element
+$\xi = \alpha_X(\mathrm{id}_X) \in F(X)$ is then the *universal element*, and we say that the pair
+$(X, \xi)$ *represents* $F$.
+
+A functor $F \colon \mathcal{C} \to \mathrm{Sets}$ is *representable* if there are an object $X$ and a
+natural isomorphism $\alpha \colon h^X \to F$; again $\xi = \alpha_X(\mathrm{id}_X) \in F(X)$ is the
+*universal element* and $(X, \xi)$ *represents* $F$.
+</Definition>
+
+By the Yoneda lemma the pair $(X, \xi)$ contains the same information as $X$ together with $\alpha$. In
+the example the universal element is the solution $(\bar x, \bar y)$ in the ring $B$ itself. Every
+solution in any ring $R$ is the image of this one under exactly one homomorphism $B \to R$.
+
+<Theorem id="0BY5" name="Universal elements" label="Proposition">
+Let $F, G \colon \mathcal{C}^{\mathrm{op}} \to \mathrm{Sets}$ be functors.
+
+1. A pair $(X, \xi)$ with $\xi \in F(X)$ represents $F$ if and only if for every object $T$ and every
+   $t \in F(T)$ there is exactly one morphism $f \colon T \to X$ with $F(f)(\xi) = t$.
+2. If $(X, \xi)$ and $(X', \xi')$ both represent $F$, there is exactly one morphism
+   $u \colon X \to X'$ with $F(u)(\xi') = \xi$, and $u$ is an isomorphism.
+3. Let $(X, \xi)$ represent $F$ and $(Y, \eta)$ represent $G$. For every natural transformation
+   $\beta \colon F \to G$ there is exactly one morphism $g \colon X \to Y$ with
+   $G(g)(\eta) = \beta_X(\xi)$. If $t \in F(T)$ corresponds to $f \colon T \to X$, then
+   $\beta_T(t)$ corresponds to $g \circ f$. Moreover $\beta$ is an isomorphism if and only if $g$
+   is one.
+</Theorem>
+
+<Proof>
+(1) By <Ref id="0BY1" /> the element $\xi$ corresponds to the transformation $h_X \to F$ whose component
+at $T$ is $f \mapsto F(f)(\xi)$. The condition says that all these components are bijective.
+
+Part 2 is a special case of part 3, so we prove part 3 first.
+
+(3) Let $\alpha \colon h_X \to F$ and $\gamma \colon h_Y \to G$ be the isomorphisms given by $\xi$ and
+$\eta$. The natural transformation $\gamma^{-1}\beta\alpha \colon h_X \to h_Y$ is composition with
+exactly one $g \colon X \to Y$ (<Ref id="0BY2" />), and $\beta$ is an isomorphism if and only if $g$ is
+one. The equation $\beta\alpha = \gamma \circ (g \circ -)$, evaluated at $f \colon T \to X$, says that
+$\beta_T(t) = G(g \circ f)(\eta)$ for $t = \alpha_T(f)$, which is the second claim. For
+$f = \mathrm{id}_X$ it says $\beta_X(\xi) = G(g)(\eta)$, and by part 1, applied to $G$, only one morphism
+$X \to Y$ satisfies this equation.
+
+(2) Apply part 3 to $G = F$, $(Y, \eta) = (X', \xi')$ and $\beta = \mathrm{id}_F$.
+</Proof>
+
+The same statements hold for functors $\mathcal{C} \to \mathrm{Sets}$, with the arrows of $\mathcal{C}$
+reversed. Part 2 is the precise form of the phrase "unique up to a unique isomorphism". The isomorphism
+$u$ is unique because we require it to match the universal elements; the object $X$ alone may have many
+automorphisms.
+
+The solution sets of equations are the functors on rings that concern us most.
+
+<Theorem id="0BY6" name="Solution functors" label="Proposition">
+Let $A$ be a ring, let $f_1, \dots, f_r \in A[x_1, \dots, x_n]$, and put
+$B = A[x_1, \dots, x_n]/(f_1, \dots, f_r)$. For an $A$-algebra $R$ let
+$$
+F(R) = \lbrace (a_1, \dots, a_n) \in R^n : f_j(a_1, \dots, a_n) = 0 \text{ for } j = 1, \dots, r \rbrace ,
+$$
+where the coefficients of $f_j$ are mapped to $R$ by the structure map. Then $F$ is a functor from
+$A$-algebras to sets, and it is represented by $B$ with universal element
+$(\bar x_1, \dots, \bar x_n)$. That is,
+$$
+\operatorname{Hom}_{A\text{-alg}}(B, R) \to F(R), \qquad \varphi \mapsto (\varphi(\bar x_1), \dots, \varphi(\bar x_n)),
+$$
+is a bijection, natural in $R$.
+</Theorem>
+
+<Proof>
+Let $u \colon R \to R'$ be a homomorphism of $A$-algebras. It respects sums, products and the images
+of elements of $A$, so
+$$
+f(u(a_1), \dots, u(a_n)) = u(f(a_1, \dots, a_n))
+$$
+for every polynomial $f \in A[x_1, \dots, x_n]$. Hence
+$u$ takes solutions to solutions, and $F$ is a functor. Applied to a homomorphism
+$\varphi \colon B \to R$, the same equation shows that $(\varphi(\bar x_i))_i$ lies in $F(R)$, since
+$f_j(\bar x_1, \dots, \bar x_n) = \bar f_j = 0$ in $B$.
+
+The map is injective because $B$ is generated by $\bar x_1, \dots, \bar x_n$ as an $A$-algebra. For
+surjectivity let $(a_i) \in F(R)$. The evaluation map $e \colon A[x_1, \dots, x_n] \to R$,
+$f \mapsto f(a_1, \dots, a_n)$, is a homomorphism of $A$-algebras, because polynomials are added and
+multiplied by the rules that hold for their values in a commutative ring. It sends each $f_j$ to $0$,
+so it sends the ideal $(f_1, \dots, f_r)$ to $0$ and is constant on its cosets. It therefore induces a
+homomorphism $\varphi \colon B \to R$ with $\varphi(\bar x_i) = a_i$. Naturality in $R$ is the equation
+$(u \circ \varphi)(\bar x_i) = u(\varphi(\bar x_i))$.
+</Proof>
+
+In particular $A[x]$ represents the functor $R \mapsto R$ that forgets the ring structure: a homomorphism
+$A[x] \to R$ is the choice of one element. The algebra $A[x]/(x^n - 1)$ represents $R \mapsto \lbrace a \in R : a^n = 1 \rbrace$.
+The algebra $A[x, y]/(xy - 1)$ represents the set of pairs $(a, b)$ with $ab = 1$, which is the same as the
+set $R^\times$ of units, since $b$ is determined by $a$. We write this algebra as $A[x, x^{-1}]$. It is
+also the ring of fractions $A[x]_x$, because by <Ref id="026H" /> a homomorphism $A[x]_x \to R$ of
+$A$-algebras is an element $a \in R$ that is a unit, so the two rings represent the same functor.
+
+Here is the Yoneda lemma at work on two of these functors. Let $A$ be a ring in which $2$ is a unit and which
+contains an element $i$ with $i^2 = -1$; for example $A = \mathbb{F}_5$ with $i = 2$. If $(a, b)$ is a solution of
+$x^2 + y^2 = 1$ in an $A$-algebra $R$, then $u = a + ib$ and $v = a - ib$ satisfy $uv = a^2 + b^2 = 1$. Conversely,
+from $u$ and $v$ with $uv = 1$ we recover $a = (u + v)/2$ and $b = (u - v)/(2i)$, and these satisfy
+$a^2 + b^2 = uv = 1$. The two rules are given by formulas over $A$, so they are natural in $R$. The two
+solution functors are therefore isomorphic, and by the Yoneda lemma so are the algebras that represent them:
+$$
+A[x, y]/(x^2 + y^2 - 1) \cong A[u, v]/(uv - 1) .
+$$
+For $A = R = \mathbb{F}_5$ this explains why the circle has four points: there are as many as there are units in
+$\mathbb{F}_5$. In $\mathbb{F}_7$ there is no square root of $-1$, and there the circle has eight points although
+$\mathbb{F}_7$ has only six units.
+
+The older universal properties fit the same pattern. For modules $M$, $N$ over a ring $A$, the
+functor $P \mapsto \lbrace \text{bilinear maps } M \times N \to P \rbrace$ on $A$-modules is represented by
+$M \otimes_A N$, with universal element the bilinear map $(m, n) \mapsto m \otimes n$
+(<Ref id="021V" />). For a multiplicative set $S \subseteq A$, the functor on rings that assigns to $R$ the
+homomorphisms $A \to R$ sending $S$ into $R^\times$ is represented by $S^{-1}A$, with universal element
+$\iota \colon A \to S^{-1}A$ (<Ref id="026H" />). Not every functor is representable. A functor on
+rings that is not is given in <Ref id="0BYU" />.
+
+## Limits and colimits
+
+Consider the reduction maps $\mathbb{Z}/4 \to \mathbb{Z}/2$ and $\mathbb{Z}/6 \to \mathbb{Z}/2$, and the ring of
+all pairs $(a, b) \in \mathbb{Z}/4 \times \mathbb{Z}/6$ for which $a$ and $b$ have the same image in $\mathbb{Z}/2$.
+There are twelve such pairs. The homomorphism $n \mapsto (n, n)$ from $\mathbb{Z}/12$ to this ring is injective,
+because an integer divisible by $4$ and by $6$ is divisible by $12$, so it is an isomorphism. Hence a
+homomorphism from a ring $R$ to $\mathbb{Z}/12$ is the same as a pair of homomorphisms $R \to \mathbb{Z}/4$ and
+$R \to \mathbb{Z}/6$ whose composites with the reductions to $\mathbb{Z}/2$ are equal. The ring $\mathbb{Z}/12$ is
+described in this way by three other rings and two maps between them. The tensor product of two
+$A$-algebras $B$ and $C$ has a description of the same kind with the arrows reversed: a homomorphism *out of*
+$B \otimes_A C$ is a pair of homomorphisms from $B$ and from $C$ that agree on $A$ (<Ref id="026B" />).
+
+Descriptions of the first kind are called limits and those of the second kind colimits. To define them once
+for all configurations of objects and maps, we describe such a configuration as a functor. Let $J$ be a *small* category, which means that its objects form a set (its morphisms
+then form a set too, because each $\operatorname{Hom}$ is a set). A *diagram* of
+shape $J$ in $\mathcal{C}$ is a functor $D \colon J \to \mathcal{C}$. For instance, if $J$ consists of
+three objects and two arrows $\bullet \to \bullet \leftarrow \bullet$ besides the identities, a diagram is a
+pair of morphisms $X \to S \leftarrow Y$ with the same target.
+
+<Definition id="0BY7" name="Limits and colimits" notation="$\lim D$ $\operatorname{colim} D$">
+Let $D \colon J \to \mathcal{C}$ be a diagram.
+
+1. A *cone* over $D$ with vertex $T$ is a family of morphisms $t_j \colon T \to D(j)$, one for each
+   object $j$ of $J$, such that $D(u) \circ t_j = t_{j'}$ for every morphism $u \colon j \to j'$ of
+   $J$. A *limit* of $D$ is an object $\lim D$ with a cone $(p_j \colon \lim D \to D(j))_j$ such that
+   for every cone $(t_j \colon T \to D(j))_j$ there is exactly one morphism $t \colon T \to \lim D$
+   with $p_j \circ t = t_j$ for all $j$.
+2. A *cocone* under $D$ with vertex $T$ is a family of morphisms $t_j \colon D(j) \to T$, one for each
+   object $j$ of $J$, such that $t_{j'} \circ D(u) = t_j$ for every morphism $u \colon j \to j'$ of
+   $J$. A *colimit* of $D$ is an object $\operatorname{colim} D$ with a cocone
+   $(i_j \colon D(j) \to \operatorname{colim} D)_j$ such that for every cocone
+   $(t_j \colon D(j) \to T)_j$ there is exactly one morphism
+   $t \colon \operatorname{colim} D \to T$ with $t \circ i_j = t_j$ for all $j$.
+</Definition>
+
+A colimit in $\mathcal{C}$ is the same as a limit in $\mathcal{C}^{\mathrm{op}}$, so results about limits
+translate into results about colimits. The following shapes occur so often that their limits and colimits
+have names.
+
+<Definition id="0BY8" name="Special limits and colimits" notation="$X \times Y$ $X \times_S Y$">
+1. A *final object* is a limit of the empty diagram: an object to which every object has exactly one
+   morphism.
+2. The *product* $\prod_{i \in I} X_i$ of a family of objects is the limit of the diagram that
+   consists of the $X_i$ and only identity morphisms. For two objects it is written $X \times Y$.
+3. The *fibre product* $X \times_S Y$ of two morphisms $f \colon X \to S$ and $g \colon Y \to S$ is the
+   limit of the diagram $X \to S \leftarrow Y$. The morphism $X \times_S Y \to Y$ is called the
+   *base change* of $f$ along $g$.
+4. The *equaliser* of two morphisms $f, g \colon X \to Y$ is the limit of the diagram that consists of
+   $f$ and $g$.
+5. An *initial object*, a *coproduct* $\coprod_{i \in I} X_i$, a *pushout* of two morphisms
+   $S \to X$ and $S \to Y$, and a *coequaliser* of two morphisms $f, g \colon X \to Y$ are the
+   colimits of the empty diagram, of the family $(X_i)$ with only identity morphisms, of the diagram
+   $X \leftarrow S \to Y$, and of the diagram that consists of $f$ and $g$.
+</Definition>
+
+An initial object is a final object of $\mathcal{C}^{\mathrm{op}}$, a pushout is a fibre product there,
+and so on. In a cone over $X \to S \leftarrow Y$ the morphism $T \to S$ is determined by the other two. So a
+morphism $T \to X \times_S Y$ is a pair of morphisms $a \colon T \to X$ and $b \colon T \to Y$ with
+$f \circ a = g \circ b$, and we write it $(a, b)$.
+
+<Diagram name="0BV1-fibre-product" alt="A commutative square with the fibre product of X and Y over S at the top left, Y at the top right, X at the bottom left and S at the bottom right. From an object T outside the square, arrows a to X and b to Y are drawn, and a dashed arrow (a, b) from T to the fibre product.">
+The universal property of the fibre product. Whenever $a$ and $b$ have the same composite to $S$, there is
+exactly one dashed morphism that makes both triangles commute.
+</Diagram>
+
+In the same way a morphism from $T$ to the equaliser of
+$f$ and $g$ is a morphism $a \colon T \to X$ with $f \circ a = g \circ a$. If $\mathcal{C}$ has a final
+object $*$, then $X \times_* Y = X \times Y$, since the condition is empty.
+
+In sets, limits can be written down, and the same formula serves for modules and rings.
+
+<Theorem id="0BY9" name="Limits of sets, modules and rings" label="Proposition">
+Let $D$ be a diagram of shape $J$ in the category of sets, of modules over a ring $A$, of groups, of
+rings, or of $A$-algebras. Then
+$$
+L = \Bigl\lbrace (x_j)_j \in \prod_{j} D(j) : D(u)(x_j) = x_{j'} \text{ for every } u \colon j \to j' \text{ in } J \Bigr\rbrace ,
+$$
+with the componentwise operations and the projections $p_j \colon L \to D(j)$, is a limit of $D$.
+</Theorem>
+
+<Proof>
+Each $D(u)$ respects the operations, as well as $0$, $1$, negatives, inverses and the action of $A$ where these are
+present. So the subset $L$ of the product is closed under the componentwise operations, and it is a
+set, module, group, ring or $A$-algebra; the axioms hold because they hold in each component. The
+projections are morphisms, and they form a cone by the definition of $L$. Let $(t_j \colon T \to D(j))$ be a
+cone. A map $t \colon T \to L$ with $p_j \circ t = t_j$ must be $t(x) = (t_j(x))_j$. This element does lie in
+$L$, because $D(u)(t_j(x)) = t_{j'}(x)$, and $t$ is a morphism because each $t_j$ is.
+</Proof>
+
+For the fibre product of sets this reads
+$$
+X \times_S Y = \lbrace (x, y) \in X \times Y : f(x) = g(y) \rbrace .
+$$
+If $Y = \lbrace s \rbrace$ is a single element of $S$, we get the fibre $f^{-1}(s)$, which explains the
+name. Inverse limits of modules over a directed set are the special case in which $J$ is the directed set
+with its arrows reversed (<Ref id="02E1" />). In particular the $\mathfrak{a}$-adic completion of a
+module is a limit.
+
+In a general category the objects have no elements, but they have points: a morphism $T \to X$ takes the
+place of an element of $X$. The next proposition says that on points every limit is given by the formula
+above.
+
+<Theorem id="0BYA" name="Points of a limit" label="Proposition">
+Let $D \colon J \to \mathcal{C}$ be a diagram.
+
+1. A cone $(p_j \colon L \to D(j))_j$ is a limit of $D$ if and only if for every object $T$ the map
+   $$
+   \operatorname{Hom}(T, L) \to \lim_{j} \operatorname{Hom}(T, D(j)), \qquad t \mapsto (p_j \circ t)_j ,
+   $$
+   is bijective. Here the limit on the right is that of sets. Hence $L$ represents the functor
+   $T \mapsto \lim_j \operatorname{Hom}(T, D(j))$, and any two limits of $D$ are isomorphic by exactly
+   one isomorphism that is compatible with their cones.
+2. A cocone $(i_j \colon D(j) \to C)_j$ is a colimit of $D$ if and only if for every object $T$ the map
+   $$
+   \operatorname{Hom}(C, T) \to \lim_{j} \operatorname{Hom}(D(j), T), \qquad t \mapsto (t \circ i_j)_j ,
+   $$
+   is bijective, the limit being taken over $J^{\mathrm{op}}$.
+</Theorem>
+
+<Proof>
+By <Ref id="0BY9" /> an element of $\lim_j \operatorname{Hom}(T, D(j))$ is a family
+$(t_j \colon T \to D(j))$ with $D(u) \circ t_j = t_{j'}$ for all $u \colon j \to j'$, that is, a cone with
+vertex $T$. The map in part 1 is bijective for all $T$ if and only if every cone comes from exactly one
+morphism to $L$, and this is the definition of a limit. In the language of <Ref id="0BY5" />, the cone
+$(p_j)$ is then a universal element of the functor $T \mapsto \lim_j \operatorname{Hom}(T, D(j))$, and part 2 of
+that proposition gives the uniqueness. Part 2 is part 1 in the category $\mathcal{C}^{\mathrm{op}}$.
+</Proof>
+
+In particular
+$$
+h_{X \times_S Y}(T) = h_X(T) \times_{h_S(T)} h_Y(T) .
+$$
+So statements about fibre products in any category can be proved by checking them for sets. Here are the
+ones used later. Think of $X \to S$ as a family of objects parametrised by $S$, and of $S' \to S$ as a
+change of parameter; then $X \times_S S' \to S'$ is the same family with the new parameter.
+
+<Theorem id="0BYB" name="Base change" label="Proposition">
+Let $X \to S$, $Y \to S$, $S' \to S$ and $S'' \to S'$ be morphisms of $\mathcal{C}$.
+
+1. If $X \times_S Y$ exists, it is also a fibre product $Y \times_S X$, with the two projections
+   exchanged. The object $X$, with its morphisms $\mathrm{id}_X$ and $X \to S$, is a fibre
+   product $X \times_S S$.
+2. (*Transitivity.*) Suppose that $X' = X \times_S S'$ exists. Then a fibre product
+   $X' \times_{S'} S''$ exists if and only if a fibre product $X \times_S S''$ exists, and
+   $$
+   (X \times_S S') \times_{S'} S'' \cong X \times_S S''
+   $$
+   by the unique isomorphism compatible with the projections to $X$ and to $S''$.
+3. Let $f \colon X_1 \to X_2$ be a morphism of objects over $S$, that is, compatible with given morphisms
+   $X_1 \to S$ and $X_2 \to S$, and suppose that the fibre products with $S'$ exist. There is exactly
+   one morphism
+   $f' \colon X_1 \times_S S' \to X_2 \times_S S'$ compatible with $f$ and with the projections to $S'$.
+   If $f$ is an isomorphism, then so is $f'$. In particular the base change of an isomorphism
+   $X \to S$ is an isomorphism.
+</Theorem>
+
+<Diagram name="0BV1-transitivity" alt="Two squares side by side: X times S' times S'' maps to X times S' maps to X on top, S'' maps to S' maps to S below. The two squares together form an outer rectangle.">
+Transitivity of base change. If the right-hand square is a fibre product, then the left-hand square is a
+fibre product exactly when the outer rectangle is one.
+</Diagram>
+
+<Proof>
+We use <Ref id="0BYA" /> throughout: a morphism from $T$ to a fibre product is a pair of morphisms from
+$T$ that agree in the base.
+
+(1) The condition $f \circ a = g \circ b$ is symmetric in $(a, f)$ and $(b, g)$. A pair $(a, b)$ with
+$a \colon T \to X$, $b \colon T \to S$ and $\mathrm{id}_S \circ b = f \circ a$ is determined by $a$, which is
+arbitrary.
+
+(2) Let $a \colon T \to X$ and $c \colon T \to S''$, and let $c' \colon T \to S'$ be the composite of $c$ with
+$S'' \to S'$. Consider the pairs $(b, c)$ with $b \colon T \to X'$ whose images in
+$\operatorname{Hom}(T, S')$ agree. Since $X' = X \times_S S'$, the morphism $b$ is a pair $(a, b')$ with
+$b' \colon T \to S'$ that agrees with $a$ in $\operatorname{Hom}(T, S)$; and the condition on $(b, c)$ says
+$b' = c'$. So the pairs $(b, c)$ correspond bijectively to the pairs $(a, c)$ whose images in
+$\operatorname{Hom}(T, S)$ agree. This bijection is natural in $T$. An object represents the first functor
+if and only if it represents the second, which is the claim.
+
+(3) A morphism $T \to X_1 \times_S S'$ is a pair $(a, b)$ with $a \colon T \to X_1$ and
+$b \colon T \to S'$ that agree over $S$. Then $(f \circ a, b)$ is a pair of the same kind for $X_2$. This
+defines a natural transformation between the represented functors, so it comes from exactly one morphism
+$f'$ (<Ref id="0BY2" />), namely the pair $(f \circ p_1, p_2)$ formed from the projections $p_1$, $p_2$ of
+$X_1 \times_S S'$. If $f$ is an isomorphism, the transformation has the inverse
+$(a, b) \mapsto (f^{-1} \circ a, b)$, so $f'$ is an isomorphism. The last sentence is the case $X_2 = S$,
+$f \colon X \to S$, combined with $S \times_S S' = S'$ from part 1.
+</Proof>
+
+Colimits are less uniform than limits: the colimit of a diagram of modules or of rings is usually not the
+colimit of the underlying sets. We need the following cases.
+
+<Theorem id="0BYC" name="Colimits of modules and algebras" label="Proposition">
+Let $A$ be a ring.
+
+1. In $A$-modules, the coproduct of a family $(M_i)_{i \in I}$ is $\bigoplus_{i \in I} M_i$, with the
+   inclusions of the summands. The coequaliser of two linear maps $f, g \colon M \to N$ is
+   $\operatorname{coker}(f - g)$, with the quotient map from $N$.
+2. In $A$-algebras, the initial object is $A$ and the final object is the zero ring. The coproduct of
+   $B$ and $C$ is $B \otimes_A C$, with the maps $b \mapsto b \otimes 1$ and $c \mapsto 1 \otimes c$.
+   More generally, if $D \to B$ and $D \to C$ are homomorphisms of $A$-algebras, their pushout is
+   $B \otimes_D C$.
+3. The coequaliser of two homomorphisms $f, g \colon B \to C$ of $A$-algebras is $C/I$, where $I$ is
+   the ideal generated by the elements $f(b) - g(b)$ with $b \in B$.
+</Theorem>
+
+<Proof>
+(1) The first claim is <Ref id="0244" number />, part 1. A linear map $t \colon N \to P$ satisfies
+$t \circ f = t \circ g$ if and only if it vanishes on the image of $f - g$, and by <Ref id="01KE" /> such
+maps correspond to linear maps from $\operatorname{coker}(f - g)$ to $P$.
+
+(2) A homomorphism of $A$-algebras $A \to C$ must be the structure map of $C$, and every $A$-algebra
+has exactly one homomorphism to the zero ring. A homomorphism of $A$-algebras $B \otimes_D C \to E$ is
+the same as two homomorphisms $u \colon B \to E$ and $v \colon C \to E$ that agree on $D$, by
+<Ref id="026B" />; both or neither respect the structure maps from $A$, because $D \to B$ and $D \to C$ are
+homomorphisms of $A$-algebras. This is the universal property of the pushout. The coproduct is the case $D = A$.
+
+(3) A homomorphism $t \colon C \to E$ satisfies $t \circ f = t \circ g$ if and only if its kernel contains
+all $f(b) - g(b)$, hence $I$. Such $t$ correspond to the homomorphisms $C/I \to E$.
+</Proof>
+
+The second part is the algebraic form of the fibre product of geometric objects. When a ring $B$ is
+regarded as the ring of functions on a space, arrows are reversed, and the pushout $B \otimes_A C$ becomes
+the ring of functions on a fibre product. For a prime $\mathfrak{p}$ of $A$ let
+$\kappa(\mathfrak p) = A_{\mathfrak p}/\mathfrak pA_{\mathfrak p}$ be its residue field. With $C = \kappa(\mathfrak p)$
+we obtain $B \otimes_A \kappa(\mathfrak{p})$, the ring of functions on the fibre over the point
+$\mathfrak{p}$. For $A = \mathbb{Z}$, $B = \mathbb{Z}[x]/(f)$ and $\mathfrak p = (p)$ this is
+$\mathbb{F}_p[x]/(\bar f)$, the reduction of the equation $f = 0$ modulo $p$.
+
+## Group objects
+
+The units of a ring $R$ form a group $R^\times$, and a homomorphism $R \to R'$ induces a homomorphism of
+groups $R^\times \to R'^\times$. So the functor represented by $A[x, x^{-1}]$ takes values not merely in sets
+but in groups. We now ask what this means for the representing object. The answer applies to any category
+with finite products, and we formulate it there.
+
+A category *has finite products* if it has a final object, written $*$, and a product $X \times Y$ of any
+two objects. For morphisms $f \colon T \to X$ and $g \colon T \to Y$ let $(f, g) \colon T \to X \times Y$ be the
+morphism with components $f$ and $g$. For an object $T$ let $\pi_T \colon T \to *$ be the unique morphism.
+
+<Definition id="0BYO" name="Group object">
+Let $\mathcal{C}$ be a category with finite products. A *group object* of $\mathcal{C}$ is an object $G$
+with morphisms
+$$
+m \colon G \times G \to G, \qquad e \colon * \to G, \qquad i \colon G \to G
+$$
+such that, with $p_1, p_2, p_3 \colon G \times G \times G \to G$ the projections,
+$$
+\begin{aligned}
+m \circ (m \circ (p_1, p_2),\, p_3) &= m \circ (p_1,\, m \circ (p_2, p_3)), \\
+m \circ (\mathrm{id}_G,\, e \circ \pi_G) &= \mathrm{id}_G = m \circ (e \circ \pi_G,\, \mathrm{id}_G), \\
+m \circ (\mathrm{id}_G,\, i) &= e \circ \pi_G = m \circ (i,\, \mathrm{id}_G) .
+\end{aligned}
+$$
+It is *commutative* if $m \circ (p_2, p_1) = m$, where now $p_1, p_2 \colon G \times G \to G$ are the
+projections.
+
+A *homomorphism* $f \colon G \to H$ of group objects is a morphism with
+$f \circ m_G = m_H \circ (f \circ p_1, f \circ p_2)$.
+</Definition>
+
+In the category of sets this is the definition of a group, written without elements. The next theorem says
+that a group object can always be handled through its points, which are ordinary groups.
+
+<Theorem id="0BYP" name="Group objects and groups of points">
+Let $\mathcal{C}$ be a category with finite products and $G$, $H$ objects of $\mathcal{C}$.
+
+1. If $(G, m, e, i)$ is a group object, then for every object $T$ the set $\operatorname{Hom}(T, G)$ is a
+   group under $f \cdot g = m \circ (f, g)$, and for every $u \colon T' \to T$ the map
+   $\operatorname{Hom}(T, G) \to \operatorname{Hom}(T', G)$, $f \mapsto f \circ u$, is a homomorphism of
+   groups.
+2. Suppose that each set $\operatorname{Hom}(T, G)$ is given the structure of a group such that the
+   maps $f \mapsto f \circ u$ are homomorphisms. There is exactly one structure of a group object on
+   $G$ from which these groups arise as in part 1. It is given by the elements
+   $m = p_1 \cdot p_2$ of $\operatorname{Hom}(G \times G, G)$, the neutral element $e$ of
+   $\operatorname{Hom}(*, G)$, and the inverse $i$ of $\mathrm{id}_G$ in $\operatorname{Hom}(G, G)$. It
+   is commutative if and only if all the groups $\operatorname{Hom}(T, G)$ are.
+3. Let $G$ and $H$ be group objects. A morphism $f \colon G \to H$ is a homomorphism if and only if
+   $\operatorname{Hom}(T, G) \to \operatorname{Hom}(T, H)$, $a \mapsto f \circ a$, is a homomorphism of
+   groups for every object $T$.
+</Theorem>
+
+<Proof>
+We use the equation $(f, g) \circ u = (f \circ u, g \circ u)$ for $u \colon T' \to T$, which holds because
+both sides have the same components.
+
+(1) Let $f, g, h \colon T \to G$. Composing the first axiom with $(f, g, h) \colon T \to G \times G \times G$
+gives $(f \cdot g) \cdot h = f \cdot (g \cdot h)$. Composing the second axiom with $f$ shows that
+$e \circ \pi_T$ is a neutral element, since $\pi_G \circ f = \pi_T$. Composing the third with $f$ shows that
+$i \circ f$ is an inverse of $f$. So $\operatorname{Hom}(T, G)$ is a group, and
+$(f \cdot g) \circ u = m \circ (f \circ u, g \circ u) = (f \circ u) \cdot (g \circ u)$.
+
+(2) *Uniqueness.* If the groups arise from $(m, e, i)$, then
+$p_1 \cdot p_2 = m \circ (p_1, p_2) = m \circ \mathrm{id}_{G \times G} = m$. The neutral element of
+$\operatorname{Hom}(*, G)$ is $e \circ \pi_* = e$, and the inverse of $\mathrm{id}_G$ is
+$i \circ \mathrm{id}_G = i$.
+
+*Existence.* Define $m$, $e$ and $i$ by these formulas. For $f, g \colon T \to G$ we have
+$$
+m \circ (f, g) = (p_1 \cdot p_2) \circ (f, g) = (p_1 \circ (f, g)) \cdot (p_2 \circ (f, g)) = f \cdot g ,
+$$
+because composition with $(f, g)$ is a homomorphism of groups. So the given products are those of part 1. We check
+the axioms. Both sides of the first one are the product $p_1 \cdot p_2 \cdot p_3$ in
+the group $\operatorname{Hom}(G \times G \times G, G)$. The element $e \circ \pi_G$ is the image of a neutral
+element under a homomorphism of groups, so it is the neutral element of $\operatorname{Hom}(G, G)$. Hence
+$m \circ (\mathrm{id}_G, e \circ \pi_G) = \mathrm{id}_G \cdot (e \circ \pi_G) = \mathrm{id}_G$ and
+$m \circ (\mathrm{id}_G, i) = \mathrm{id}_G \cdot i = e \circ \pi_G$, and the equations with the factors
+exchanged hold for the same reason. Finally $m \circ (p_2, p_1) = p_2 \cdot p_1$. If all
+the groups are commutative, this is $m$. If it is $m$, composing with $(f, g)$ gives $g \cdot f = f \cdot g$ for all $f$ and $g$.
+
+(3) If $f$ is a homomorphism, compose the defining equation with $(a, b) \colon T \to G \times G$ to get
+$f \circ (a \cdot b) = (f \circ a) \cdot (f \circ b)$. Conversely this equation for $T = G \times G$, $a = p_1$ and
+$b = p_2$ is the defining equation.
+</Proof>
+
+So to make $G$ into a group object is to factor the functor $h_G$ through the category of groups.
+All rules that hold in ordinary groups are inherited. For instance, a homomorphism of group objects is
+compatible with $e$ and $i$, because homomorphisms of groups are.
+
+<Theorem id="0BYQ" name="Kernel of a homomorphism" label="Proposition">
+Let $f \colon G \to H$ be a homomorphism of group objects of $\mathcal{C}$, and suppose that the fibre product
+$K = G \times_H *$ of $f$ and $e_H \colon * \to H$ exists. There is exactly one structure of a group object on
+$K$ for which the projection $K \to G$ is a homomorphism. For every object $T$ the map
+$\operatorname{Hom}(T, K) \to \operatorname{Hom}(T, G)$ is injective with image the kernel of
+$\operatorname{Hom}(T, G) \to \operatorname{Hom}(T, H)$.
+</Theorem>
+
+<Proof>
+By <Ref id="0BYA" /> a morphism $T \to K$ is a morphism $a \colon T \to G$ with
+$f \circ a = e_H \circ \pi_T$, that is, an element of the kernel of
+$\operatorname{Hom}(T, G) \to \operatorname{Hom}(T, H)$. This proves the last claim. The kernel is a group, and
+the maps induced by $u \colon T' \to T$ are homomorphisms, so part 2 of <Ref id="0BYP" /> makes $K$ into a group
+object, and $K \to G$ is a homomorphism by part 3. If $K \to G$ is to be a homomorphism, the group structure on
+$\operatorname{Hom}(T, K)$ must be the one of the subgroup, so the structure on $K$ is unique.
+</Proof>
+
+We call $K$ the *kernel* of $f$.
+
+Let us apply this to rings. Fix a ring $A$ and let $\mathcal{C}$ be the opposite of the category of
+$A$-algebras. By <Ref id="0BYC" /> it has finite products: the final object is $A$, the product of $B$ and
+$C$ is $B \otimes_A C$, and the fibre product over $D$ is $B \otimes_D C$. The points of $B$ with values in $R$ are
+the homomorphisms $B \to R$. A group object is therefore an $A$-algebra $B$ with homomorphisms of $A$-algebras
+$$
+\mu \colon B \to B \otimes_A B, \qquad \epsilon \colon B \to A, \qquad \iota \colon B \to B
+$$
+that satisfy the axioms above with all arrows reversed. They are called the *comultiplication*, the
+*counit* and the *antipode* of $B$. We do not have to guess them or to check the
+axioms: by <Ref id="0BYP" /> it is enough to find a functorial group structure on the sets
+$\operatorname{Hom}_{A\text{-alg}}(B, R)$. In the next statement the letter $\mu$ without an index is the comultiplication, while
+$\mu_n$ is the traditional name of the group of $n$-th roots of unity.
+
+<Theorem id="0BYR" name="The additive group, the multiplicative group and roots of unity" label="Proposition" notation="$\mathbb{G}_a$ $\mathbb{G}_m$ $\mu_n$">
+Let $A$ be a ring and $n \ge 1$. The functors from $A$-algebras to commutative groups
+$$
+\mathbb{G}_a(R) = (R, +), \qquad \mathbb{G}_m(R) = R^\times, \qquad \mu_n(R) = \lbrace a \in R^\times : a^n = 1 \rbrace
+$$
+are represented by $A[x]$, $A[x, x^{-1}]$ and $A[x]/(x^n - 1)$, each with the class of $x$ as universal element. The
+corresponding homomorphisms of $A$-algebras are determined by
+
+$$
+\begin{aligned}
+\mathbb{G}_a \colon \quad & \mu(x) = x \otimes 1 + 1 \otimes x, & \epsilon(x) &= 0, & \iota(x) &= -x, \\
+\mathbb{G}_m,\ \mu_n \colon \quad & \mu(x) = x \otimes x, & \epsilon(x) &= 1, & \iota(x) &= x^{-1} .
+\end{aligned}
+$$
+Moreover $\mu_n$ is the kernel of the homomorphism $\mathbb{G}_m \to \mathbb{G}_m$, $a \mapsto a^n$.
+</Theorem>
+
+<Proof>
+The representing algebras were found after <Ref id="0BY6" />; an element $a$ with $a^n = 1$ is
+automatically a unit. A homomorphism $R \to R'$ of $A$-algebras induces homomorphisms of the groups. So part 2 of
+<Ref id="0BYP" /> gives the structure of a group object, and it tells us how to compute it.
+
+Let $B$ be one of the three algebras. The comultiplication corresponds to $p_1 \cdot p_2$. Here $p_1$ and $p_2$ are
+the two homomorphisms $B \to B \otimes_A B$, $b \mapsto b \otimes 1$ and $b \mapsto 1 \otimes b$. As points with values in
+$B \otimes_A B$ they are the elements $x \otimes 1$ and $1 \otimes x$. Their product in the group is
+$x \otimes 1 + 1 \otimes x$ for $\mathbb{G}_a$, and $(x \otimes 1)(1 \otimes x) = x \otimes x$ for $\mathbb{G}_m$ and
+$\mu_n$. The counit is the point with values in $A$ that is the neutral element, namely $0$ or $1$. The antipode is the
+inverse of the universal point $x \in B$, namely $-x$ or $x^{-1}$.
+
+The map $a \mapsto a^n$ is a homomorphism of groups $\mathbb{G}_m(R) \to \mathbb{G}_m(R)$, functorial in $R$, because
+$R^\times$ is commutative. By <Ref id="0BY5" /> and <Ref id="0BYP" /> it comes from a homomorphism of group
+objects, and $\mu_n(R)$ is its kernel for every $R$. So the kernel is $\mu_n$, by the description of its points in
+<Ref id="0BYQ" />.
+</Proof>
+
+Let us write the last statement in terms of rings. The homomorphism $a \mapsto a^n$ corresponds to the homomorphism of
+$A$-algebras $A[y, y^{-1}] \to A[x, x^{-1}]$ with $y \mapsto x^n$, and the neutral element corresponds to the counit
+$A[y, y^{-1}] \to A$ with $y \mapsto 1$. The kernel is a fibre product, so it is represented by the tensor product formed with
+these two maps, and the statement says that
+$$
+A[x, x^{-1}] \otimes_{A[y, y^{-1}]} A \cong A[x]/(x^n - 1) .
+$$
+Indeed the left-hand side is $A[x, x^{-1}]/(x^n - 1)$ by <Ref id="026C" />, and in this quotient $x^{-1} = x^{n - 1}$.
+
+Suppose that $B$ is a group object of this kind and that it is a free $A$-module of finite rank, as $A[x]/(x^n - 1)$ is. We may
+then think of it as a finite group that varies with a prime of $A$. Such objects, the finite flat group schemes, carry the arithmetic of
+torsion points on elliptic curves in the later units.
+
+## Examples
+
+**The family of cube roots of unity.** Let $B = \mathbb{Z}[x]/(x^3 - 1)$, which represents $\mu_3$ on the category of
+all rings. For a prime $p$ the fibre of $B$ over $p$ is $B \otimes_{\mathbb{Z}} \mathbb{F}_p = \mathbb{F}_p[x]/(x^3 - 1)$, and it
+represents the restriction of $\mu_3$ to $\mathbb{F}_p$-algebras. In $\mathbb{F}_7$ there are three cube roots of
+unity, $1$, $2$ and $4$. In $\mathbb{F}_2$ and $\mathbb{F}_5$ there is only $1$, because
+$x^2 + x + 1$ is irreducible there, and the other two appear over the quadratic extension.
+At $p = 3$ something different happens. Here $x^3 - 1 = (x - 1)^3$, so in every extension field of
+$\mathbb{F}_3$ the only cube root of unity is $1$.
+
+<Diagram name="0BV1-roots-of-unity-family" alt="A base line with the primes 2, 3, 5, 7. Above 2 and 5 there is one simple point on the line x equals 1 and one double-ringed point below it. Above 3 there is a single square where the curve meets the line. Above 7 there are three simple points labelled 1, 2 and 4.">
+The primes of $\mathbb{Z}[x]/(x^3 - 1)$ over $2, 3, 5, 7$. A ringed point has residue field $\mathbb{F}_{p^2}$ and stands for two
+conjugate roots. The two components $x = 1$ and $x^2 + x + 1 = 0$ meet only over $3$. There the three
+points come together in one point, and the ring $\mathbb{F}_3[x]/(x - 1)^3$ of the fibre has nilpotent elements.
+</Diagram>
+
+If we only looked at points with values in fields, $\mu_3$ over $\mathbb{F}_3$ would look like the trivial group, which is
+represented by $\mathbb{F}_3$ itself. By <Ref id="0BY2" /> the two functors must differ on some ring, since
+$\mathbb{F}_3[x]/(x - 1)^3$ and $\mathbb{F}_3$ are not isomorphic. They do: in $R = \mathbb{F}_3[\varepsilon]/(\varepsilon^2)$ we have
+$(1 + \varepsilon)^3 = 1 + 3\varepsilon = 1$, so $\mu_3(R)$ contains $1 + \varepsilon$. This is
+why we evaluate the functor of points on all rings, including those with nilpotent elements, and not only on fields.
+
+**Fibre products and tensor products.** Let $B = \mathbb{Z}[i]$ and consider $B \otimes_{\mathbb{Z}} B$. As $\mathbb{Z}[i] = \mathbb{Z}[x]/(x^2 + 1)$,
+its points with values in $R$ are the pairs $(a, b)$ with $a^2 = b^2 = -1$. For such a pair $c = ab$ satisfies $c^2 = 1$, and conversely
+$(a, c)$ with $a^2 = -1$ and $c^2 = 1$ gives back $b = -ac$. These two rules are inverse to each other and natural in $R$. So
+the Yoneda lemma shows, without any computation in the ring,
+$$
+\mathbb{Z}[i] \otimes_{\mathbb{Z}} \mathbb{Z}[i] \cong \mathbb{Z}[x, z]/(x^2 + 1, z^2 - 1) = \mathbb{Z}[i][z]/(z^2 - 1) .
+$$
+If we invert $2$, the right-hand side becomes a product of two copies of $C = \mathbb{Z}[i][1/2]$. In $C[z]$ the ideals $(z - 1)$ and
+$(z + 1)$ together contain the unit $2$, so the Chinese remainder theorem gives $C[z]/(z^2 - 1) \cong C \times C$, by
+$z \mapsto (1, -1)$. The two factors correspond to $c = 1$ and $c = -1$, that is, to $b = -a$ and $b = a$, so to the two
+elements of $\operatorname{Gal}(\mathbb{Q}(i)/\mathbb{Q})$. We had to invert the prime $2$, which is the prime that ramifies in $\mathbb{Z}[i]$. The
+same decomposition, with one factor for each element of the Galois group, occurs for every Galois covering (<Ref id="0C2D" />).
+
+## Exercises
+
+<Exercise id="0BYS" difficulty="1" about="0BY6">
+Let $F(R) = \lbrace e \in R : e^2 = e \rbrace$ be the set of idempotents of a ring $R$. Show that $F$ is a functor on rings, and that it is
+represented by the ring $\mathbb{Z} \times \mathbb{Z}$ with universal element $(0, 1)$.
+
+<Solution>
+
+A ring homomorphism takes idempotents to idempotents, so $F$ is a functor. By <Ref id="0BY6" /> it is represented by
+$B = \mathbb{Z}[x]/(x^2 - x)$ with universal element $\bar x$. Consider the homomorphism
+$\mathbb{Z}[x] \to \mathbb{Z} \times \mathbb{Z}$, $f \mapsto (f(0), f(1))$. It is surjective, since $a + (b - a)x$ goes to $(a, b)$. A polynomial $f$ in
+the kernel is divisible by $x$, say $f = xg$, and then $g(1) = f(1) = 0$, so $g$ is divisible by $x - 1$. So the kernel is $(x(x - 1)) = (x^2 - x)$, and
+$B \cong \mathbb{Z} \times \mathbb{Z}$, with $\bar x$ going to $(0, 1)$.
+
+In words: a homomorphism $\mathbb{Z} \times \mathbb{Z} \to R$ is the choice of an idempotent $e$, the image of $(0, 1)$, and
+$(1, 0)$ goes to $1 - e$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0BYT" difficulty="1" about="0BYP">
+For a ring $R$ let $\mathrm{SL}_2(R)$ be the group of $2 \times 2$ matrices over $R$ of determinant $1$. Find the ring $B$ that represents
+this functor on rings, and compute the comultiplication $\mu \colon B \to B \otimes_{\mathbb{Z}} B$, the counit and the antipode on generators.
+
+<Solution>
+
+A matrix of determinant $1$ is a solution of one equation, so $B = \mathbb{Z}[a, b, c, d]/(ad - bc - 1)$ by <Ref id="0BY6" />. The universal
+element is the matrix $\begin{pmatrix} a & b \\ c & d \end{pmatrix}$ over $B$. Entrywise application of a ring homomorphism $R \to R'$
+is a homomorphism of groups $\mathrm{SL}_2(R) \to \mathrm{SL}_2(R')$, so <Ref id="0BYP" /> applies. The comultiplication is the product of the two points of $\mathrm{SL}_2$ with values in $B \otimes B$ given by the two inclusions of $B$:
+$$
+\begin{aligned}
+\begin{pmatrix} \mu(a) & \mu(b) \\ \mu(c) & \mu(d) \end{pmatrix} &= \begin{pmatrix} a \otimes 1 & b \otimes 1 \\ c \otimes 1 & d \otimes 1 \end{pmatrix}
+\begin{pmatrix} 1 \otimes a & 1 \otimes b \\ 1 \otimes c & 1 \otimes d \end{pmatrix} \\
+&= \begin{pmatrix} a \otimes a + b \otimes c & a \otimes b + b \otimes d \\ c \otimes a + d \otimes c & c \otimes b + d \otimes d \end{pmatrix} .
+\end{aligned}
+$$
+The counit is the identity matrix, $\epsilon(a) = \epsilon(d) = 1$ and $\epsilon(b) = \epsilon(c) = 0$. The antipode is the inverse of
+the universal matrix, so $\iota(a) = d$, $\iota(b) = -b$, $\iota(c) = -c$, $\iota(d) = a$. The product of two matrices depends on their order,
+and accordingly $\mu$ is not symmetric in the two factors: the group object is not commutative.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0BYU" difficulty="2" about="0BY5" name="Nilpotent elements are not representable">
+Let $N(R)$ be the set of nilpotent elements of a ring $R$. Show that $N$ is a functor from rings to sets which is not representable. Show also
+that for each fixed $n \ge 1$ the functor $N_n(R) = \lbrace a \in R : a^n = 0 \rbrace$ is representable.
+
+<Hint>
+
+A universal nilpotent element would satisfy $\xi^n = 0$ for one particular $n$. What would this say about all other nilpotent elements?
+
+</Hint>
+
+<Solution>
+
+If $a^n = 0$ and $u \colon R \to R'$ is a homomorphism, then $u(a)^n = 0$, so $N$ and $N_n$ are functors. By <Ref id="0BY6" /> the functor $N_n$ is
+represented by $\mathbb{Z}[x]/(x^n)$.
+
+Suppose that $(B, \xi)$ represents $N$. The element $\xi \in B$ is nilpotent, so $\xi^n = 0$ for some $n \ge 1$. The class $\bar x$ of $x$ in
+$R = \mathbb{Z}[x]/(x^{n + 1})$ is nilpotent, so there is a homomorphism $u \colon B \to R$ with $u(\xi) = \bar x$. Then
+$\bar x^n = u(\xi^n) = 0$. But $x^n$ is not divisible by $x^{n + 1}$ in $\mathbb{Z}[x]$, so $\bar x^n \ne 0$. This is a contradiction.
+
+The functor $N$ is the increasing union of the representable functors $N_n$. The exercise shows that such a union need not be
+representable. A universal element would lie in $N_n(B)$ for one $n$, and then all its images would lie in the subsets $N_n(R)$ for the same $n$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0BYV" difficulty="2" about="0BYA" name="Equalisers from the diagonal">
+Let $\mathcal{C}$ be a category with products of two objects, and let $f, g \colon X \to Y$ be morphisms. Let $\Delta = (\mathrm{id}_Y, \mathrm{id}_Y) \colon Y \to Y \times Y$
+be the *diagonal*. Show that a fibre product of $(f, g) \colon X \to Y \times Y$ and $\Delta$ is the same as an equaliser of $f$ and $g$. What does this
+say for homomorphisms $f, g \colon B \to C$ of $A$-algebras?
+
+<Hint>
+
+Compare the points with values in $T$ of the two objects.
+
+</Hint>
+
+<Solution>
+
+A point of the fibre product with values in $T$ is a pair $(a, b)$, $a \colon T \to X$ and $b \colon T \to Y$, with
+$(f \circ a, g \circ a) = (b, b)$. This means $b = f \circ a$ and $f \circ a = g \circ a$. So the pair is determined by $a$, and $a$ is any
+morphism with $f \circ a = g \circ a$. This bijection is natural in $T$, and it is compatible with the morphisms to $X$. By <Ref id="0BYA" /> an object is the fibre product if and
+only if it is the equaliser.
+
+In the opposite of the category of $A$-algebras the diagonal of $B$ is the multiplication map $B \otimes_A B \to B$, $b \otimes b' \mapsto bb'$, and
+$(f, g)$ is the homomorphism $B \otimes_A B \to C$, $b \otimes b' \mapsto f(b)g(b')$. So
+$$
+C \otimes_{B \otimes_A B} B \cong C/I ,
+$$
+where $I$ is generated by all $f(b) - g(b)$ (<Ref id="0BYC" />, part 3). This idea returns for the unramified
+algebras, a class of algebras that is studied later in this unit. For them the kernel of $B \otimes_A B \to B$ is generated by an idempotent (<Ref id="0C6B" />), and hence so is $I$
+(<Ref id="0C6C" />).
+
+</Solution>
+</Exercise>
+
+<Exercise id="0BYZ" difficulty="2" about="0BYP" name="Endomorphisms of the multiplicative group">
+Let $A$ be a domain. Show that the homomorphisms $\mathbb{G}_m \to \mathbb{G}_m$ of group objects over $A$ are exactly the maps $a \mapsto a^k$ with
+$k \in \mathbb{Z}$. What changes if $A = \mathbb{Z} \times \mathbb{Z}$?
+
+<Hint>
+
+A morphism $\mathbb{G}_m \to \mathbb{G}_m$ is a unit $f \in A[x, x^{-1}]$. Write the condition for a homomorphism as an equation in $A[x, x^{-1}] \otimes_A A[x, x^{-1}]$, and compare
+coefficients.
+
+</Hint>
+
+<Solution>
+
+A morphism is a homomorphism of $A$-algebras $A[x, x^{-1}] \to A[x, x^{-1}]$, given by the image $f = \sum_k a_kx^k$ of $x$, which is a unit. It is a homomorphism of group objects
+if and only if the unit that $f$ assigns to a product of two points is the product of the units assigned to them. For the two universal points $x \otimes 1$ and
+$1 \otimes x$ this is the equation
+$$
+\sum_k a_k\, x^k \otimes x^k = \Bigl(\sum_k a_kx^k\Bigr) \otimes \Bigl(\sum_l a_lx^l\Bigr) = \sum_{k, l} a_ka_l\, x^k \otimes x^l .
+$$
+The elements $x^k \otimes x^l$ form a basis of $A[x, x^{-1}] \otimes_A A[x, x^{-1}]$ over $A$ (<Ref id="021Z" />). So the condition is $a_k^2 = a_k$ for all $k$, and
+$a_ka_l = 0$ for $k \ne l$. In a domain every $a_k$ is then $0$ or $1$, and at most one of them is $1$. As $f$ is a unit, it is not $0$. So $f = x^k$ for one $k$, and the map is
+$a \mapsto a^k$. Conversely each of these is a homomorphism, because $R^\times$ is commutative.
+
+If $A = \mathbb{Z} \times \mathbb{Z}$, there are more solutions. For $e = (1, 0)$ the element $f = ex + (1 - e)x^2$ satisfies the equations, and it is a unit with
+inverse $ex^{-1} + (1 - e)x^{-2}$. The homomorphism is $a \mapsto a$ over the first factor and $a \mapsto a^2$ over the second. Geometrically, $A$ then consists of two separate pieces, and the
+exponent may differ from one piece to the other.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+On <Ref id="0DIG" /> we go from one representable functor to families of them. Functors that come in adjoint pairs preserve limits or colimits, and colimits over directed
+sets can be computed as directly as limits can.
+
+Later in this unit the
+functor of points explains étale and smooth algebras: among the finitely presented algebras they are characterised by how the sets
+$\operatorname{Hom}_A(B, R)$ behave when $R$ is replaced by its quotient by a nilpotent ideal (<Ref id="0C6J" />, <Ref id="0C7E" />).
+
+In the geometric units a scheme $X$ (<Ref id="0DIU" />) is studied through the functor $h_X$. Fibre products are constructed from tensor products, and the
+transitivity of base change is used on almost every page (<Ref id="0DIX" />). A group scheme is a group object in the category of schemes over a base (<Ref id="00R9" />), and
+$\mathbb{G}_a$, $\mathbb{G}_m$ and $\mu_n$ are the first examples. The $p$-torsion points of an elliptic curve form another one, and it is the
+one that matters for Fermat's Last Theorem. Modular curves are studied through functors as well: when the level structure
+is fine enough, the modular curve represents the functor that classifies elliptic curves with that structure.

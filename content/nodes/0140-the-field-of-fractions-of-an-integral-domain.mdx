@@ -1,0 +1,698 @@
+---
+id: "0140"
+title: "The field of fractions of an integral domain"
+summary: "Building the fractions $a/b$ over any integral domain, the universal property of the resulting field, and the rational function fields $k(x)$ and $k(x_1, \\ldots, x_n)$."
+kind: construction
+area: ring-theory
+level: undergrad
+unit: rings
+requires: ["0080"]
+recommended: ["0073", "00A1"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 75
+sources:
+  - "dummit-foote §7.5"
+  - "lang-algebra Ch. II §4"
+lean:
+  - "FractionRing"
+  - "IsFractionRing"
+  - "IsFractionRing.lift"
+  - "RatFunc"
+tags: ["rings", "integral-domains", "rational-functions"]
+---
+
+A fraction is written with two integers, but it is not a pair of integers. The pairs $(1, 2)$ and
+$(2, 4)$ are different, yet $\tfrac12 = \tfrac24$. What makes them equal is the rule we learn at
+school for comparing fractions: $\tfrac ab = \tfrac cd$ exactly when $ad = bc$. This rule mentions
+only multiplication of integers. So do the rules for adding and multiplying fractions,
+$$
+\frac ab + \frac cd = \frac{ad + bc}{bd}, \qquad \frac ab \cdot \frac cd = \frac{ac}{bd} .
+$$
+The rationals can therefore be built from the integers alone: take all pairs $(a, b)$ with
+$b \ne 0$, declare two pairs equal when $ad = bc$, and add and multiply by the school formulas.
+
+Nothing in this recipe is special to $\mathbb{Z}$. Try it on the Gaussian integers $\mathbb{Z}[i]$
+of <Ref id="0080" />. A "fraction" such as $\tfrac{3 + i}{1 + 2i}$ is then a pair of Gaussian
+integers, and the school rule says it equals $\tfrac{1 - i}{1}$, because
+$$
+(3 + i) \cdot 1 = (1 + 2i)(1 - i) ,
+$$
+as one checks by expanding: $(1 + 2i)(1 - i) = 1 - i + 2i - 2i^2 = 3 + i$. Every such fraction turns
+out to be a complex number $r + si$ with rational $r$ and $s$, and we will follow this example
+through the chapter. Starting instead from the polynomial ring $\mathbb{F}_p[t]$, the recipe produces
+quotients $g/h$ of polynomials, the field $\mathbb{F}_p(t)$ of rational functions. It is an infinite
+field in which $1 + 1 + \dots + 1$ ($p$ terms) is $0$, and at the end of the chapter we will see one
+way in which such a field behaves quite differently from $\mathbb{Q}$. Field theory uses fields of
+both kinds constantly, so we want the construction once and for all, for every ring it can handle.
+
+Which rings can it handle? A field has no zero divisors (<Ref id="0198" />, part 3), so any ring
+sitting inside a field has none either. In $\mathbb{Z}/6$ we have $\bar 2 \cdot \bar 3 = \bar 0$.
+If $\bar 2$ had an inverse $u$ in some larger field, then
+$\bar 3 = u \cdot \bar 2 \cdot \bar 3 = u \cdot \bar 0 = \bar 0$, which is false. So $\mathbb{Z}/6$
+lies in no field, and fractions cannot be formed over it. We shall see that this is the only
+obstruction: every integral domain lies in a field, and in a smallest one, made of its fractions.
+
+## Fields of fractions
+
+Throughout, rings are commutative with $1$, as in <Ref id="0080" />. A *subfield* of a field $L$ is a
+subring $F$ of $L$ such that $u^{-1} \in F$ for every nonzero $u \in F$; it is a field with the
+operations of $L$.
+
+<Definition id="0222" name="Field of fractions">
+Let $A$ be an integral domain. On the set of pairs $(a, b)$ with $a, b \in A$ and $b \ne 0$, write
+$(a, b) \sim (c, d)$ if $ad = bc$. The *field of fractions* $\operatorname{Frac}(A)$ is the set of
+equivalence classes, and the class of $(a, b)$ is written $a/b$ or $\tfrac ab$. Addition and
+multiplication are
+$$
+\frac ab + \frac cd = \frac{ad + bc}{bd}, \qquad \frac ab \cdot \frac cd = \frac{ac}{bd} .
+$$
+The map $\iota \colon A \to \operatorname{Frac}(A)$ is $\iota(a) = a/1$.
+</Definition>
+
+The theorem below says that $\sim$ is an equivalence relation, that the operations do not depend on
+the chosen representatives, and that the result is a field. Two facts about the notation are used
+all the time. First, $a/b = c/d$ means exactly $ad = bc$. Second, for every nonzero $c \in A$,
+$$
+\frac ab = \frac{ac}{bc},
+$$
+because $a \cdot bc = b \cdot ac$. So a common factor in numerator and denominator may be cancelled
+or inserted, as with ordinary fractions.
+
+For $A = \mathbb{Z}$ the relation $\sim$ can be drawn. Plot the pair $(a, b)$ at the point $(b, a)$
+of the plane, with the denominator across and the numerator up. Then $(a, b) \sim (c, d)$ says
+$a/b = c/d$ as real numbers, that is, the two points lie on the same line through the origin. Each
+fraction is one such line, with the origin removed.
+
+<Diagram name="0140-fractions-as-lines" alt="Integer points (b, a) with b nonzero, drawn in the plane. The points (2, 1), (4, 2), (-2, -1), (-4, -2) are marked on a solid line of slope one half through the origin; the points on the line of slope minus one are marked with squares on a dashed line. The vertical axis b = 0 is dashed and carries no points.">
+The pairs $(1, 2)$, $(2, 4)$, $(-1, -2)$ and $(-2, -4)$ lie on one line through the origin, and
+together they are the fraction $\tfrac12$. The column $b = 0$ is left out: every other line through
+the origin meets it only at $(0, 0)$, and allowing $(0, 0)$ would join all the lines into one class.
+</Diagram>
+
+The caption's last remark is Exercise 6: denominators must be nonzero for $\sim$ to be an
+equivalence relation at all.
+
+<Theorem id="0226" name="The field of fractions">
+Let $A$ be an integral domain. Then $\sim$ is an equivalence relation, the operations above are well
+defined, and $\operatorname{Frac}(A)$ is a field with zero $0/1$ and identity $1/1$. The map
+$\iota \colon A \to \operatorname{Frac}(A)$ is an injective ring homomorphism, and every element of
+$\operatorname{Frac}(A)$ has the form $\iota(a)\,\iota(b)^{-1}$ with $a, b \in A$ and $b \ne 0$.
+</Theorem>
+
+<Proof>
+*Equivalence relation.* $(a, b) \sim (a, b)$ since $ab = ba$, and the
+condition $ad = bc$ is symmetric in the two pairs. For transitivity, let $(a, b) \sim (c, d)$ and
+$(c, d) \sim (e, f)$, so $ad = bc$ and $cf = de$. Then
+$$
+d(af) = (ad)f = (bc)f = b(cf) = b(de) = d(be),
+$$
+so $d(af - be) = 0$. Here we use that $A$ is a domain: $d \ne 0$, so $af = be$, that is,
+$(a, b) \sim (e, f)$.
+
+*The operations make sense.* The denominator $bd$ is nonzero because $b \ne 0$, $d \ne 0$ and $A$
+has no zero divisors; this is the second place where the hypothesis on $A$ is needed. Suppose
+$a/b = a'/b'$, so $ab' = a'b$. Replacing $a/b$ by $a'/b'$ in the sum gives the same class, since
+$$
+(ad + bc)\,b'd = (ab')d^2 + bb'cd = (a'b)d^2 + bb'cd = (a'd + b'c)\,bd ,
+$$
+and the same holds in the product, since $ac \cdot b'd = (ab')cd = (a'b)cd = a'c \cdot bd$. Both
+formulas are symmetric in the two fractions, so changing the representative of $c/d$ also changes
+nothing.
+
+*Ring axioms.* Both operations are commutative because their formulas are symmetric in the two
+fractions. Associativity of multiplication is associativity in $A$, applied to numerators and to
+denominators: both bracketings of $\tfrac ab \cdot \tfrac cd \cdot \tfrac ef$ give $ace/bdf$. For
+addition, the two bracketings are
+$$
+\begin{aligned}
+\Big(\frac ab + \frac cd\Big) + \frac ef &= \frac{ad + bc}{bd} + \frac ef = \frac{(ad + bc)f + bde}{bdf}, \\
+\frac ab + \Big(\frac cd + \frac ef\Big) &= \frac ab + \frac{cf + de}{df} = \frac{adf + b(cf + de)}{bdf},
+\end{aligned}
+$$
+and both numerators equal $adf + bcf + bde$.
+We have $a/b + 0/1 = (a \cdot 1 + b \cdot 0)/b = a/b$ and $(a/b)(1/1) = a/b$. The negative of $a/b$
+is $(-a)/b$: the sum is $(ab - ab)/b^2 = 0/b^2$, and $0/b^2 = 0/1$ because $0 \cdot 1 = b^2 \cdot 0$.
+For distributivity we compute the left side with the formulas and then cancel the common factor $b$
+from numerator and denominator, by the rule $xc/yc = x/y$:
+$$
+\frac ab \cdot \frac cd + \frac ab \cdot \frac ef
+= \frac{ac \cdot bf + bd \cdot ae}{b^2 df}
+= \frac{b \cdot a(cf + de)}{b \cdot bdf}
+= \frac ab \Big(\frac cd + \frac ef\Big) .
+$$
+
+*A field.* A fraction $a/b$ is zero, that is, equal to $0/1$, exactly when $a \cdot 1 = b \cdot 0$,
+that is, when $a = 0$. In particular $1/1 \ne 0/1$ because $1 \ne 0$ in the domain $A$. If
+$a/b \ne 0$ then $a \ne 0$, so $b/a$ is a fraction, and $(a/b)(b/a) = ab/ab = 1/1$.
+
+*The map $\iota$.* From the formulas, $a/1 + c/1 = (a + c)/1$ and $(a/1)(c/1) = ac/1$, and
+$\iota(1) = 1/1$, so $\iota$ is a ring homomorphism. It is injective: $a/1 = c/1$ means
+$a \cdot 1 = 1 \cdot c$. Finally, for $b \ne 0$ the inverse of $b/1$ is $1/b$, so
+$\iota(a)\iota(b)^{-1} = (a/1)(1/b) = a/b$.
+</Proof>
+
+Because $\iota$ is injective, we identify $a \in A$ with $a/1$ and regard $A$ as a subring of
+$\operatorname{Frac}(A)$. Then $a/b$ really is $a$ divided by $b$.
+
+Return to $A = \mathbb{Z}[i]$. In $\operatorname{Frac}(\mathbb{Z}[i])$ we now know that
+$\tfrac{3 + i}{1 + 2i} = \tfrac{1 - i}{1}$, which after the identification is the Gaussian integer
+$1 - i$. Other fractions do not simplify to elements of $\mathbb{Z}[i]$. For example, the inverse
+of $2$ is $\tfrac12$, and it is not of the form $\tfrac a1$, since $a \cdot 2 = 1 \cdot 1$ has no
+solution $a \in \mathbb{Z}[i]$ (the real part of $2a$ is even). So far
+$\operatorname{Frac}(\mathbb{Z}[i])$ is an abstract set of classes of pairs. The next theorem
+connects it with fields we already know, such as $\mathbb{C}$.
+
+## The universal property
+
+<Theorem id="0227" name="Universal property">
+Let $A$ be an integral domain, $K$ a field and $\varphi \colon A \to K$ an injective ring
+homomorphism. There is exactly one ring homomorphism $\Phi \colon \operatorname{Frac}(A) \to K$ with
+$\Phi(a/1) = \varphi(a)$ for all $a \in A$. It is given by
+$$
+\Phi(a/b) = \varphi(a)\,\varphi(b)^{-1},
+$$
+it is injective, and its image is the smallest subfield of $K$ containing $\varphi(A)$.
+</Theorem>
+
+<Proof>
+The idea is that a homomorphism must respect division, so the formula for
+$\Phi$ is forced; we then check that the forced formula works.
+
+*Uniqueness.* Let $\Psi \colon \operatorname{Frac}(A) \to K$ be a ring homomorphism with
+$\Psi(a/1) = \varphi(a)$ for all $a$. For $b \ne 0$ we have $b \cdot (a/b) = a$ in
+$\operatorname{Frac}(A)$, so $\varphi(b)\,\Psi(a/b) = \varphi(a)$. Since $\varphi$ is injective and
+$b \ne 0$, $\varphi(b) \ne \varphi(0) = 0$, so $\varphi(b)$ is invertible in the field $K$, and
+$\Psi(a/b) = \varphi(a)\varphi(b)^{-1}$. So there is at most one such $\Psi$, and it is given by the
+displayed formula.
+
+*Existence.* Define $\Phi(a/b) = \varphi(a)\varphi(b)^{-1}$; as just seen, $\varphi(b) \ne 0$. If
+$a/b = c/d$, then $ad = bc$, so $\varphi(a)\varphi(d) = \varphi(b)\varphi(c)$; multiplying by
+$\varphi(b)^{-1}\varphi(d)^{-1}$ gives $\varphi(a)\varphi(b)^{-1} = \varphi(c)\varphi(d)^{-1}$. So
+$\Phi$ is well defined. It is additive, because
+$$
+\Phi\Big(\frac{ad + bc}{bd}\Big)
+= \frac{\varphi(a)\varphi(d) + \varphi(b)\varphi(c)}{\varphi(b)\varphi(d)}
+= \frac{\varphi(a)}{\varphi(b)} + \frac{\varphi(c)}{\varphi(d)}
+$$
+in $K$. It is multiplicative, because
+$$
+\Phi\Big(\frac{ac}{bd}\Big) = \varphi(a)\varphi(c)\bigl(\varphi(b)\varphi(d)\bigr)^{-1}
+= \varphi(a)\varphi(b)^{-1} \cdot \varphi(c)\varphi(d)^{-1} ,
+$$
+using that $K$ is commutative and $(xy)^{-1} = x^{-1}y^{-1}$ for nonzero $x, y$. Finally
+$\Phi(1/1) = \varphi(1)\varphi(1)^{-1} = 1$, and $\Phi(a/1) = \varphi(a)\varphi(1)^{-1} = \varphi(a)$.
+
+*Injectivity.* If $\Phi(a/b) = 0$ then $\varphi(a) = 0$, so $a = 0$ and $a/b = 0$. (More generally,
+every ring homomorphism $\Psi$ from a field to a nonzero ring is injective: if $\Psi(u) = 0$ for some
+$u \ne 0$, then $1 = \Psi(u)\Psi(u^{-1}) = 0$.)
+
+*The image.* The image of a ring homomorphism is a subring, and if $\Phi(u) \ne 0$ then $u \ne 0$ and
+$\Phi(u)^{-1} = \Phi(u^{-1})$ lies in the image. So the image is a subfield of $K$. It contains
+$\varphi(A)$. Conversely, a subfield $F$ of $K$ containing $\varphi(A)$ contains $\varphi(b)^{-1}$
+for every $b \ne 0$, hence every product $\varphi(a)\varphi(b)^{-1}$, hence the whole image. So the
+image is the smallest subfield containing $\varphi(A)$.
+</Proof>
+
+In short, $\operatorname{Frac}(A)$ is the smallest field containing $A$. For $A = \mathbb{Z}[i]$
+and the inclusion $\varphi \colon \mathbb{Z}[i] \to \mathbb{C}$, the theorem gives an injective
+homomorphism $\operatorname{Frac}(\mathbb{Z}[i]) \to \mathbb{C}$ sending $a/b$ to the complex
+number $ab^{-1}$. Our fraction $\tfrac{3 + i}{1 + 2i}$ goes to the complex quotient
+$(3 + i)(1 + 2i)^{-1} = 1 - i$, as it must. The image is the smallest subfield of $\mathbb{C}$
+containing $\mathbb{Z}[i]$; the examples identify it as the set of $r + si$ with $r$, $s$ rational.
+
+The hypothesis that $\varphi$ is injective cannot be dropped. The formula for $\Phi$ divides by $\varphi(b)$, and if
+$\varphi$ kills some nonzero $b$ there is nothing to divide by. The reduction map
+$\mathbb{Z} \to \mathbb{F}_p$, which sends $p$ to $0$, is a homomorphism into a field that does not
+extend to $\mathbb{Q}$; the second exercise below shows this.
+
+## Two consequences of the universal property
+
+Two consequences of the universal property are used repeatedly. The first lets us recognise a field
+of fractions when we meet one inside a known field, without building pairs at all. The second says
+that symmetries of $A$ pass to its field of fractions.
+
+<Theorem id="0228" name="Recognising a field of fractions" label="Corollary">
+Let $K$ be a field and $A$ a subring of $K$ such that every element of $K$ is $ab^{-1}$ for some
+$a, b \in A$ with $b \ne 0$. Then $A$ is a domain, and $a/b \mapsto ab^{-1}$ is an isomorphism
+$\operatorname{Frac}(A) \to K$ that is the identity on $A$.
+</Theorem>
+
+<Proof>
+A subring of a field is a domain: it has $1 \ne 0$, and a zero
+divisor in it would be a zero divisor in $K$, which has none. Apply the universal property to the
+inclusion $A \to K$. The resulting $\Phi(a/b) = ab^{-1}$ is injective, and by hypothesis every
+element of $K$ has the form $ab^{-1}$, so $\Phi$ is also surjective.
+</Proof>
+
+The corollary is how fields of fractions are usually met in practice: inside a field we already
+have. For instance, $\mathbb{Z}$ sits in $\mathbb{Q}$ and every rational is $ab^{-1}$ with $a$, $b$
+integers, so $\operatorname{Frac}(\mathbb{Z}) \cong \mathbb{Q}$. The Gaussian integers are
+treated in the same way in the examples.
+
+<Theorem id="0229" name="Isomorphisms extend to fields of fractions" label="Corollary">
+Let $\sigma \colon A \to B$ be an isomorphism of integral domains. There is exactly one ring
+homomorphism $\tilde\sigma \colon \operatorname{Frac}(A) \to \operatorname{Frac}(B)$ that agrees with
+$\sigma$ on $A$, namely $\tilde\sigma(a/b) = \sigma(a)/\sigma(b)$, and it is an isomorphism. In
+particular every automorphism $\sigma$ of $A$ extends to exactly one automorphism $\tilde\sigma$ of
+$\operatorname{Frac}(A)$. For automorphisms $\sigma$, $\tau$ of $A$ we have
+$\widetilde{\sigma \circ \tau} = \tilde\sigma \circ \tilde\tau$, and $\tilde\sigma = \tilde\tau$ only
+if $\sigma = \tau$.
+</Theorem>
+
+<Proof>
+Write $\iota_A$, $\iota_B$ for the maps into the fields of fractions. The
+composite $\iota_B \circ \sigma \colon A \to \operatorname{Frac}(B)$ is an injective ring
+homomorphism into a field, so by the universal property there is exactly one ring homomorphism
+$\tilde\sigma$ with $\tilde\sigma(a/1) = \sigma(a)/1$, and
+$\tilde\sigma(a/b) = (\sigma(a)/1)(\sigma(b)/1)^{-1} = \sigma(a)/\sigma(b)$.
+
+Let $\tau = \sigma^{-1}$ and build $\tilde\tau$ the same way. The composite
+$\tilde\tau \circ \tilde\sigma$ is a ring homomorphism $\operatorname{Frac}(A) \to
+\operatorname{Frac}(A)$ sending $a/1$ to $\tau(\sigma(a))/1 = a/1$. The identity map has the same
+property, and the universal property, applied to $\varphi = \iota_A$, allows only one such
+homomorphism. So $\tilde\tau \circ \tilde\sigma$ is the identity, and likewise
+$\tilde\sigma \circ \tilde\tau$ is the identity. Hence $\tilde\sigma$ is an isomorphism.
+
+Now let $A = B$. For automorphisms $\sigma$, $\tau$ of $A$, both $\widetilde{\sigma\tau}$ and
+$\tilde\sigma \circ \tilde\tau$ are ring homomorphisms sending $a/1$ to $\sigma(\tau(a))/1$, so they
+are equal by the uniqueness just used. Finally, $\tilde\sigma$ restricted to $A$ is $\sigma$, so
+$\tilde\sigma = \tilde\tau$ forces $\sigma = \tau$.
+</Proof>
+
+For readers who know group homomorphisms (<Ref id="0073" />): the last two statements say that
+$\sigma \mapsto \tilde\sigma$ is an injective group homomorphism
+$\operatorname{Aut}(A) \to \operatorname{Aut}(\operatorname{Frac}(A))$.
+
+Complex conjugation restricts to an automorphism of $\mathbb{Z}[i]$, since
+$\overline{a + bi} = a - bi$ is again a Gaussian integer and conjugation respects sums and products.
+By the corollary it extends to exactly one automorphism of $\operatorname{Frac}(\mathbb{Z}[i])$,
+namely $\tfrac ab \mapsto \tfrac{\bar a}{\bar b}$. Under the isomorphism with the Gaussian
+rationals in the examples, this is complex conjugation $r + si \mapsto r - si$ again.
+
+## Polynomials and rational functions in several variables
+
+<Definition id="0223" name="Polynomials in several variables">
+Let $A$ be a ring. The *polynomial ring in $n$ variables* over $A$ is the ring $A[x_1]$ of
+<Ref id="0197" number /> for $n = 1$, and for $n \ge 2$ it is defined one variable at a time by
+$$
+A[x_1, \dots, x_n] = A[x_1, \dots, x_{n-1}][x_n] .
+$$
+Each ring in this chain is regarded as a subring of the next, as the constant polynomials.
+</Definition>
+
+So $A$ is a subring of $A[x_1, \dots, x_n]$. By induction on $n$, every element of
+$A[x_1, \dots, x_n]$ is a finite sum of terms $c\,x_1^{i_1} \cdots x_n^{i_n}$ with $c \in A$.
+
+If $k$ is a field, then $k[x]$ is a domain by the proposition on degrees (<Ref id="019B" number />).
+By induction on $n$ so is $k[x_1, \dots, x_n]$, since a polynomial ring over a domain is a domain. It
+therefore has a field of fractions.
+
+<Definition id="0224" name="Rational function fields">
+Let $k$ be a field. The *field of rational functions* in $x_1, \dots, x_n$ over $k$ is
+$$
+k(x_1, \dots, x_n) = \operatorname{Frac}\big(k[x_1, \dots, x_n]\big) .
+$$
+For $n = 1$ we write $k(x)$.
+</Definition>
+
+The elements of $k(x_1, \dots, x_n)$ are the quotients $P/Q$ of polynomials with $Q \ne 0$. We use
+other letters for the variables in the same way, as in $\mathbb{F}_p(t)$.
+
+## Substitution
+
+To use rational function fields we need two further facts. First, we must be able to substitute
+elements of a field into a polynomial, and the substitution must respect sums and products. Second,
+we want to see $k(x_1, \dots, x_n)$ as built from fewer variables, one at a time, so that statements
+about it can be proved by induction on $n$.
+
+<Theorem id="022A" name="Substitution" label="Lemma">
+Let $\varphi \colon A \to B$ be a ring homomorphism and $\beta \in B$. There is exactly one ring
+homomorphism $\varepsilon \colon A[x] \to B$ with $\varepsilon(a) = \varphi(a)$ for $a \in A$ and
+$\varepsilon(x) = \beta$, namely
+$$
+\varepsilon\Big(\sum_j a_j x^j\Big) = \sum_j \varphi(a_j)\,\beta^j .
+$$
+Consequently, for $\beta_1, \dots, \beta_n \in B$ there is exactly one ring homomorphism
+$A[x_1, \dots, x_n] \to B$ that agrees with $\varphi$ on $A$ and sends $x_i$ to $\beta_i$ for each
+$i$.
+</Theorem>
+
+<Proof>
+Write $f = \sum_j a_j x^j$ and $g = \sum_k b_k x^k$. The map $\varepsilon$ is
+additive because addition in $A[x]$ is coefficientwise and $\varphi$ is additive, and
+$\varepsilon(1) = \varphi(1) = 1$. For products, the coefficient of $x^m$ in $fg$ is
+$\sum_{j + k = m} a_j b_k$ (<Ref id="0197" number />), so
+$$
+\varepsilon(fg) = \sum_m \Big(\sum_{j + k = m} \varphi(a_j)\varphi(b_k)\Big)\beta^m
+= \Big(\sum_j \varphi(a_j)\beta^j\Big)\Big(\sum_k \varphi(b_k)\beta^k\Big) ,
+$$
+where the second equality expands the product on the right by distributivity and collects the terms
+with $j + k = m$, using $\beta^j\beta^k = \beta^{j + k}$ and commutativity in $B$. So $\varepsilon$ is
+a ring homomorphism, and it sends $a$ to $\varphi(a)$ and $x$ to $\beta$. Any ring homomorphism
+$\psi$ with these two properties satisfies
+$\psi(\sum_j a_j x^j) = \sum_j \psi(a_j)\psi(x)^j = \sum_j \varphi(a_j)\beta^j$, so $\psi = \varepsilon$.
+
+For several variables we use induction on $n$; the case $n = 1$ is the statement just proved. For
+$n \ge 2$, the induction hypothesis gives exactly one ring homomorphism
+$\varphi' \colon A[x_1, \dots, x_{n-1}] \to B$ agreeing with $\varphi$ on $A$ and sending $x_i$ to
+$\beta_i$ for $i \lt n$. The case $n = 1$, applied to $\varphi'$ and $\beta_n$, gives exactly one
+ring homomorphism on $A[x_1, \dots, x_{n-1}][x_n] = A[x_1, \dots, x_n]$ agreeing with $\varphi'$ and
+sending $x_n$ to $\beta_n$. A homomorphism on $A[x_1, \dots, x_n]$ with the required properties
+restricts on $A[x_1, \dots, x_{n-1}]$ to one with the properties of $\varphi'$, so it equals
+$\varphi'$ there, and therefore it is the homomorphism just constructed.
+</Proof>
+
+## Algebraically independent elements
+
+To compare $k(x)$ with fields found inside other fields, we need names for elements that satisfy no
+polynomial equation.
+
+<Definition id="0225" name="Algebraically independent and transcendental elements">
+Let $k$ be a subfield of a field $L$, and let $t_1, \dots, t_n \in L$. For a polynomial
+$P \in k[x_1, \dots, x_n]$ write $P(t_1, \dots, t_n) \in L$ for the value obtained by substituting
+$t_i$ for $x_i$ (<Ref id="022A" number />). The elements $t_1, \dots, t_n$ are
+*algebraically independent over $k$* if $P(t_1, \dots, t_n) \ne 0$ for every nonzero
+$P \in k[x_1, \dots, x_n]$. A single element $t$ that is algebraically independent over $k$, that
+is, a root of no nonzero polynomial in $k[x]$, is *transcendental over $k$*.
+
+We write $k(t_1, \dots, t_n)$ for the smallest subfield of $L$ containing $k$ and
+$t_1, \dots, t_n$, that is, the intersection of all such subfields.
+</Definition>
+
+This intersection is a subfield, because any intersection of subfields of $L$ is one.
+
+When $A = k$ is a subfield of $L = B$ and $\varphi$ is the inclusion, the homomorphism of the lemma
+is *evaluation* at $(t_1, \dots, t_n)$, written $P \mapsto P(t_1, \dots, t_n)$. Its image is the set
+$k[t_1, \dots, t_n]$ of polynomial expressions in the $t_i$ with coefficients in $k$, and the
+$t_i$ are algebraically independent exactly when evaluation is injective.
+
+For example, $\pi$ is transcendental over $\mathbb{Q}$ (a theorem of Lindemann that we shall not
+need), while $\sqrt 2$ is not, being a root of $x^2 - 2$. Inside $k(x)$ itself, the element $x$ is
+transcendental over $k$: substituting $x$ for $x$ changes nothing, so $P(x) = P$, which is nonzero
+when $P$ is. There is no clash between the two meanings of $k(x)$: the theorem on rational functions
+below shows that the smallest subfield of $\operatorname{Frac}(k[x])$ containing $k$ and $x$ is the
+whole field.
+
+## Rational function fields
+
+<Theorem id="022B" name="Rational function fields">
+1. Let $A$ be an integral domain with field of fractions $K$. Regard $A[x]$ as a subring of $K[x]$,
+   and $K[x]$ as a subring of $K(x)$. Then $a/b \mapsto ab^{-1}$ is an isomorphism
+   $\operatorname{Frac}(A[x]) \to K(x)$ that is the identity on $A[x]$. In particular, for a field
+   $k$ and $n \ge 2$,
+   $$
+   k(x_1, \dots, x_n) = k(x_1, \dots, x_{n-1})(x_n)
+   $$
+   after this identification.
+2. Let $k$ be a subfield of a field $L$, and let $t_1, \dots, t_n \in L$ be algebraically independent
+   over $k$. There is exactly one ring homomorphism $\Phi \colon k(x_1, \dots, x_n) \to L$ that is
+   the identity on $k$ and sends $x_i$ to $t_i$ for each $i$. It is given by
+   $$
+   \Phi(P/Q) = P(t_1, \dots, t_n)\,Q(t_1, \dots, t_n)^{-1},
+   $$
+   it is injective, and its image is $k(t_1, \dots, t_n)$. So
+   $k(x_1, \dots, x_n) \cong k(t_1, \dots, t_n)$, with $x_i \mapsto t_i$.
+3. In particular, if $t \in L$ is transcendental over $k$, then $P/Q \mapsto P(t)/Q(t)$ is an
+   isomorphism $k(x) \to k(t)$ that is the identity on $k$ and sends $x$ to $t$, and it is the only
+   ring homomorphism $k(x) \to L$ with these two properties.
+</Theorem>
+
+Part 2 is the reason rational function fields matter outside their own construction. Whenever a
+field $L$ contains elements $t_1, \dots, t_n$ that satisfy no polynomial relation over $k$, the field
+they generate looks exactly like $k(x_1, \dots, x_n)$, so we may compute there with formal fractions
+of polynomials. Part 1 then lets us treat the variables one at a time.
+
+Conversely, if some ring homomorphism $k(x_1, \dots, x_n) \to L$ is the identity on $k$ and sends
+each $x_i$ to $t_i$, then the $t_i$ are algebraically independent; this is part of the proof below.
+
+<Proof>
+(1) We check the hypothesis of the recognition corollary for the
+subring $A[x]$ of the field $K(x)$. (It is a subring: $A[x]$ is a subring of $K[x]$, since sums and
+products of polynomials with coefficients in $A$ have coefficients in $A$, and $K[x]$ is a subring
+of $K(x)$ by the theorem on the field of fractions.) Every element of $K(x)$ is $f/g$ with
+$f, g \in K[x]$ and $g \ne 0$. Each coefficient of $f$ and of $g$ is a fraction $a/b$ with
+$a, b \in A$ and $b \ne 0$. Let $d \in A$ be the product of all these denominators. Then $d \ne 0$,
+because $A$ is a domain, and multiplying a coefficient $a/b$ by $d$ cancels its denominator, so
+$df$ and $dg$ lie in $A[x]$. Moreover $dg \ne 0$, because $K[x]$ is a domain. Since $d$ is a nonzero
+element of $K[x]$, the cancellation rule gives
+$$
+\frac fg = \frac{df}{dg} = (df)(dg)^{-1}
+$$
+in $K(x)$, with $df, dg \in A[x]$. The recognition corollary now gives the isomorphism
+$\operatorname{Frac}(A[x]) \to K(x)$, which is the identity on $A[x]$.
+
+For the displayed equality, apply this with $A = k[x_1, \dots, x_{n-1}]$, a domain with field of
+fractions $k(x_1, \dots, x_{n-1})$, and with $x_n$ as the variable. Since
+$A[x_n] = k[x_1, \dots, x_n]$, its field of fractions $k(x_1, \dots, x_n)$ is identified with
+$k(x_1, \dots, x_{n-1})(x_n)$, compatibly with the inclusions of $k[x_1, \dots, x_n]$ in both.
+
+(2) Let $\operatorname{ev} \colon k[x_1, \dots, x_n] \to L$ be evaluation at $(t_1, \dots, t_n)$,
+the ring homomorphism given by the substitution lemma for the inclusion $k \to L$. By the definition
+of algebraic independence, $\operatorname{ev}(P) \ne 0$ whenever $P \ne 0$; since $\operatorname{ev}$
+is additive, $\operatorname{ev}(P) = \operatorname{ev}(P')$ forces $P = P'$, so $\operatorname{ev}$ is
+injective. The universal property gives exactly one ring homomorphism
+$\Phi \colon k(x_1, \dots, x_n) \to L$ agreeing with $\operatorname{ev}$ on polynomials, given by the
+displayed formula. It is injective, and its image is the smallest subfield of $L$ containing
+$\operatorname{ev}(k[x_1, \dots, x_n]) = k[t_1, \dots, t_n]$.
+
+That image is $k(t_1, \dots, t_n)$. Indeed, a subfield of $L$ contains $k[t_1, \dots, t_n]$ if and only
+if it contains $k$ and every $t_i$: one direction holds because $k$ and the $t_i$ lie in
+$k[t_1, \dots, t_n]$, and the other because a subfield is closed under sums and products, so it
+contains every $c\,t_1^{i_1} \cdots t_n^{i_n}$ with $c \in k$ and every finite sum of these.
+
+For uniqueness, let $\Psi \colon k(x_1, \dots, x_n) \to L$ be a ring homomorphism that is the
+identity on $k$ and sends each $x_i$ to $t_i$. Its restriction to $k[x_1, \dots, x_n]$ agrees with
+the inclusion on $k$ and sends $x_i$ to $t_i$, so by the uniqueness in the substitution lemma it
+equals $\operatorname{ev}$. By the uniqueness in the universal property, $\Psi = \Phi$.
+
+For the converse stated after the theorem: if $\Psi$ is any such homomorphism, it is injective, being
+a ring homomorphism from a field to the nonzero ring $L$ (see the proof of the universal property).
+Its restriction to polynomials is $\operatorname{ev}$, as just shown, so $\operatorname{ev}$ is
+injective, and the $t_i$ are algebraically independent.
+
+(3) This is (2) with $n = 1$.
+</Proof>
+
+## Examples
+
+**The rationals.** The subring $\mathbb{Z}$ of the field $\mathbb{Q}$ satisfies the hypothesis of the
+recognition corollary, since every rational number is $ab^{-1}$ with $a, b$ integers and $b \ne 0$.
+So $\operatorname{Frac}(\mathbb{Z}) \cong \mathbb{Q}$, and the construction above, applied to
+$\mathbb{Z}$, rebuilds the rationals from the integers. The same corollary shows that
+$\operatorname{Frac}(K) = K$ for every field $K$, since $a = a \cdot 1^{-1}$.
+
+**Gaussian rationals.** Let $\mathbb{Q}(i) = \lbrace r + si : r, s \in \mathbb{Q}\rbrace \subseteq \mathbb{C}$.
+It is a subfield: it is closed under sums and products because $i^2 = -1$, and a nonzero
+$r + si$ has inverse
+$$
+\frac{1}{r + si} = \frac{r - si}{r^2 + s^2} ,
+$$
+where $r^2 + s^2 \ne 0$ because $r$ and $s$ are real and not both zero. It contains $\mathbb{Z}[i]$
+(<Ref id="0080" />), and every element is a quotient of Gaussian integers: writing $r = a/n$ and
+$s = b/n$ over a common denominator $n \ge 1$, we get $r + si = (a + bi)\,n^{-1}$. So
+$\operatorname{Frac}(\mathbb{Z}[i]) \cong \mathbb{Q}(i)$. To put a quotient of Gaussian integers in
+the form $r + si$, multiply above and below by the conjugate of the denominator:
+$$
+\frac{3 + i}{1 + 2i} = \frac{(3 + i)(1 - 2i)}{(1 + 2i)(1 - 2i)} = \frac{5 - 5i}{5} = 1 - i ,
+$$
+and indeed $(1 - i)(1 + 2i) = 3 + i$, as we found in the opening.
+
+**Rational functions.** In $k(x)$ we add and multiply as with ordinary fractions. For example,
+$$
+\frac 1x + \frac{1}{x + 1} = \frac{(x + 1) + x}{x(x + 1)} = \frac{2x + 1}{x^2 + x} .
+$$
+Part 1 of the theorem on rational function fields, with $A = \mathbb{Z}$, says that
+$\operatorname{Frac}(\mathbb{Z}[x]) = \mathbb{Q}(x)$: every rational function with rational
+coefficients can be written with integer coefficients. The proof clears denominators, as in
+$$
+\frac{\tfrac12 x + 1}{\tfrac13 x^2} = \frac{3x + 6}{2x^2} ,
+$$
+where we multiplied above and below by $6$.
+
+**The field $\mathbb{F}_p(t)$.** For a prime $p$, the sum $1 + \dots + 1$ ($p$ terms) is $0$ in the
+field $\mathbb{F}_p(t)$, since it is $0$ already in $\mathbb{F}_p$. Yet this field is
+infinite, since the powers $1, t, t^2, \dots$ are distinct. Its element $t$ is not the $p$-th power of
+anything in $\mathbb{F}_p(t)$. If $t = (g/h)^p$ with $g, h \in \mathbb{F}_p[t]$ and $h \ne 0$, then
+$t\,h^p = g^p$ in $\mathbb{F}_p[t]$. Here $g \ne 0$, and by the proposition on degrees
+(<Ref id="0080" />) the left side has degree $1 + p\deg h$ and the right side $p \deg g$. These
+cannot be equal, since only the second is divisible by $p$. In the finite field
+$\mathbb{F}_p$, by contrast, every element is a $p$-th power, because $a^p = a$ for all
+$a \in \mathbb{F}_p$ (Fermat's little theorem, <Ref id="018A" />). This failure of $p$-th roots in $\mathbb{F}_p(t)$ is
+the starting point of inseparability in field theory.
+
+**The substitution $t \mapsto 1/t$.** Let $k$ be a field and $L = k(t)$. The element $1/t$ is
+transcendental over $k$. Indeed, let $P = a_0 + a_1 x + \dots + a_d x^d \in k[x]$ be nonzero with
+$a_d \ne 0$. Then
+$$
+t^d\,P(1/t) = a_0 t^d + a_1 t^{d - 1} + \dots + a_d ,
+$$
+a polynomial in $t$ with constant term $a_d \ne 0$, so it is nonzero, and therefore
+$P(1/t) \ne 0$. By part 3 of the theorem, there is a ring homomorphism
+$\sigma \colon k(t) \to k(t)$ that is the identity on $k$ and sends $t$ to $1/t$; explicitly
+$\sigma(P(t)/Q(t)) = P(1/t)/Q(1/t)$. Then $\sigma \circ \sigma$ is the identity on $k$ and sends $t$ to
+$\sigma(1/t) = 1/\sigma(t) = t$. The identity map of $k(t)$ has the same two properties, so by the
+uniqueness in part 3 (with $L = k(t)$ and the transcendental element $t$),
+$\sigma \circ \sigma$ is the identity. So $\sigma$ is bijective, being its own inverse, and it is not
+the identity, since $1/t = t$ would give $t^2 - 1 = 0$ in $k[t]$. Hence $\sigma$ is an automorphism
+of $k(t)$ of order $2$.
+
+**Permuting variables.** Let $k$ be a field and $\pi$ a permutation of $\lbrace 1, \dots, n\rbrace$.
+By the substitution lemma there is a ring homomorphism
+$\sigma_\pi \colon k[x_1, \dots, x_n] \to k[x_1, \dots, x_n]$ that is the identity on $k$ and sends
+$x_i$ to $x_{\pi(i)}$. By the uniqueness in the lemma, $\sigma_\pi \circ \sigma_\rho$ and
+$\sigma_{\pi\rho}$ agree (both are the identity on $k$ and send $x_i$ to $x_{\pi(\rho(i))}$), and
+$\sigma_{\mathrm{id}}$ is the identity. So $\sigma_\pi$ has inverse $\sigma_{\pi^{-1}}$ and is an
+automorphism. By the corollary on extending isomorphisms, it extends to exactly one automorphism of
+$k(x_1, \dots, x_n)$, and the extended automorphisms compose in the same way. If $\pi \ne \rho$, then
+$\sigma_\pi(x_i) = x_{\pi(i)} \ne x_{\rho(i)} = \sigma_\rho(x_i)$ for some $i$, so distinct
+permutations give distinct automorphisms. In this way the symmetric group $S_n$
+(<Ref id="00A1" />) acts on the field
+of rational functions in $n$ variables. Field theory studies the rational functions fixed by this
+action.
+
+## Exercises
+
+<Exercise id="036V" difficulty="1">
+(a) Let $A$ be a domain. Show that in $\operatorname{Frac}(A)$, $a/b = 1$ if and only if $a = b$.
+
+(b) Write $\dfrac{1 + i}{2 - i} \in \operatorname{Frac}(\mathbb{Z}[i])$ in the form $r + si$ with
+$r, s \in \mathbb{Q}$.
+
+<Solution>
+(a) The identity is $1/1$, and $a/b = 1/1$ means $a \cdot 1 = b \cdot 1$, that is, $a = b$.
+
+(b) Multiply above and below by $2 + i$, the conjugate of the denominator:
+$$
+\frac{1 + i}{2 - i} = \frac{(1 + i)(2 + i)}{(2 - i)(2 + i)} = \frac{2 + i + 2i + i^2}{4 - i^2} = \frac{1 + 3i}{5} .
+$$
+So $r = \tfrac15$ and $s = \tfrac35$. As a check, $(1 + 3i)(2 - i) = 2 - i + 6i - 3i^2 = 5 + 5i$, which is
+$5(1 + i)$.
+</Solution>
+</Exercise>
+
+<Exercise id="036W" difficulty="2">
+The reduction map $\mathbb{Z} \to \mathbb{F}_p$ is a ring homomorphism into a field. Show that it does
+not extend to a ring homomorphism $\mathbb{Q} \to \mathbb{F}_p$. Which hypothesis of the universal
+property fails?
+
+<Solution>
+Suppose $\Psi \colon \mathbb{Q} \to \mathbb{F}_p$ is a ring homomorphism with $\Psi(n) = \bar n$ for
+every integer $n$. Then
+$$
+\bar 1 = \Psi(1) = \Psi\big(p \cdot \tfrac1p\big) = \Psi(p)\,\Psi\big(\tfrac1p\big) = \bar 0 \cdot \Psi\big(\tfrac1p\big) = \bar 0,
+$$
+which is false in the field $\mathbb{F}_p$. So no such $\Psi$ exists. The hypothesis that fails is
+injectivity: the reduction map sends the nonzero integer $p$ to $0$, so the formula
+$\varphi(a)\varphi(b)^{-1}$ would require dividing by $0$ when $p \mid b$.
+</Solution>
+</Exercise>
+
+<Exercise id="036X" difficulty="2">
+Let $A$ be a domain with field of fractions $K$, and let $B$ be a subring of $K$ containing $A$.
+Show that $B$ is a domain and that $\operatorname{Frac}(B) \cong K$ by an isomorphism that is the
+identity on $B$. Deduce that $\operatorname{Frac}(\mathbb{Z}[\tfrac12]) \cong \mathbb{Q}$, where
+$\mathbb{Z}[\tfrac12]$ is the ring of rationals of the form $a/2^m$ with $a \in \mathbb{Z}$ and
+$m \ge 0$.
+
+<Hint>
+
+Use the recognition corollary.
+
+</Hint>
+
+<Solution>
+Every element of $K$ is $ab^{-1}$ with $a, b \in A$ and $b \ne 0$, by the theorem on the field of
+fractions. Since $A \subseteq B$, the elements $a$ and $b$ lie in $B$. So the subring $B$ of the field
+$K$ satisfies the hypothesis of the recognition corollary, which says that $B$ is a domain and that
+$\operatorname{Frac}(B) \to K$, $a/b \mapsto ab^{-1}$, is an isomorphism that is the identity on $B$.
+
+The set $\mathbb{Z}[\tfrac12]$ contains $0$ and $1$ and is closed under $-$ and multiplication, and
+under addition because $a/2^m + c/2^l = (2^l a + 2^m c)/2^{m + l}$. So it is a subring of
+$\mathbb{Q} = \operatorname{Frac}(\mathbb{Z})$ containing $\mathbb{Z}$, and the first part gives
+$\operatorname{Frac}(\mathbb{Z}[\tfrac12]) \cong \mathbb{Q}$.
+</Solution>
+</Exercise>
+
+<Exercise id="036Y" difficulty="2">
+Let $k$ be a field and $u = x^2 \in k(x)$.
+
+(a) Show that $u$ is transcendental over $k$.
+
+(b) Show that $x \notin k(u)$, so that $k(u)$ is a proper subfield of $k(x)$, although
+$k(u) \cong k(x)$ by part 3 of the theorem on rational function fields.
+
+<Solution>
+(a) If $P = \sum_j a_j y^j \in k[y]$ is nonzero, then $P(x^2) = \sum_j a_j x^{2j}$ is a polynomial in
+$x$ whose coefficient of $x^{2j}$ is $a_j$. Some $a_j$ is nonzero, so $P(x^2) \ne 0$.
+
+(b) By part 2 of the theorem on rational function fields, every element of $k(u)$ has the form
+$P(u)Q(u)^{-1}$ with $P, Q \in k[y]$ and $Q \ne 0$. Suppose $x = P(x^2)/Q(x^2)$. Then
+$$
+x\,Q(x^2) = P(x^2)
+$$
+in $k[x]$. Every term of the left side has odd degree in $x$ and every term of the right side has even
+degree. Two polynomials are equal only if their coefficients agree, so both sides are $0$. But
+$x \ne 0$ and $Q(x^2) \ne 0$ by (a), and $k[x]$ is a domain, so $x\,Q(x^2) \ne 0$. This contradiction
+shows $x \notin k(u)$. The isomorphism $k(x) \to k(u)$ of part 3 sends $x$ to $x^2$, so a field can be
+isomorphic to a proper subfield of itself.
+</Solution>
+</Exercise>
+
+<Exercise id="036Z" difficulty="3">
+Let $p$ be a prime and $k = \mathbb{F}_p$. Show that there is an automorphism $\tau$ of $k(x)$ that is the
+identity on $k$ and sends $x$ to $x + 1$, and that $\tau$ has order exactly $p$ in
+$\operatorname{Aut}(k(x))$.
+
+<Solution>
+The element $x + 1 \in k(x)$ is transcendental over $k$: if $P \in k[y]$ is nonzero of degree $d$ with
+leading coefficient $a_d$, then $P(x + 1)$ is a polynomial in $x$ whose coefficient of $x^d$ is $a_d$,
+since $(x + 1)^j$ has degree $j$ and leading coefficient $1$. So $P(x + 1) \ne 0$. Part 3 of the theorem
+on rational function fields gives a ring homomorphism $\tau \colon k(x) \to k(x)$ that is the identity
+on $k$ with $\tau(x) = x + 1$. Likewise, $x - 1$ is transcendental and gives $\tau'$ with
+$\tau'(x) = x - 1$. Then $\tau' \circ \tau$ is the identity on $k$ and sends $x$ to
+$\tau'(x + 1) = x - 1 + 1 = x$, so by the uniqueness in part 3 it is the identity map; the same holds
+for $\tau \circ \tau'$. Hence $\tau$ is an automorphism.
+
+By induction, $\tau^m$ is the identity on $k$ and sends $x$ to $x + m$, where $m$ means
+$m \cdot 1 \in k$. For $m = p$ this is $x + 0 = x$, so $\tau^p$ is the identity, again by uniqueness
+in part 3. For $0 \lt m \lt p$ the element $m \cdot 1$ is nonzero in $\mathbb{F}_p$, so
+$\tau^m(x) = x + m \ne x$ and $\tau^m$ is not the identity. So the order of $\tau$ is exactly $p$.
+</Solution>
+</Exercise>
+
+<Exercise id="1US9" difficulty="1">
+Suppose we allowed pairs $(a, b)$ with $b = 0$ in the definition of the field of fractions of
+$\mathbb{Z}$, keeping the rule $(a, b) \sim (c, d)$ if $ad = bc$. Show that the relation would no
+longer be transitive. Which pair is to blame?
+
+<Solution>
+
+The pair $(0, 0)$ would be related to every pair, because $0 \cdot d = 0 \cdot c$ for all $c, d$.
+So $(1, 2) \sim (0, 0)$ and $(0, 0) \sim (1, 3)$. If $\sim$ were transitive, we would get
+$(1, 2) \sim (1, 3)$, that is, $1 \cdot 3 = 2 \cdot 1$, which is false. In the picture of fractions
+as lines through the origin, $(0, 0)$ lies on every line, so it would chain all the lines together.
+
+The proof of transitivity in the theorem on the field of fractions breaks at exactly this point: it
+cancels the middle denominator $d$ from $d(af - be) = 0$, which needs $d \ne 0$. (Pairs $(a, 0)$
+with $a \ne 0$ cause no problem for transitivity by themselves. But by the sum formula the sum of
+$(a, 0)$ and $(c, 0)$ is $(a \cdot 0 + 0 \cdot c,\ 0) = (0, 0)$, so they lead back to the bad pair.)
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+- Field theory works with rational function fields throughout. The field $\mathbb{F}_p(t)$ supplies
+  the basic example of an inseparable extension in <Ref id="00O3" />, and purely transcendental
+  extensions $k(t_1, \dots, t_n)$ are the starting point for transcendence degree in
+  <Ref id="00O6" />.
+- The extension of automorphisms to fields of fractions gives the action of $S_n$ on
+  $k(x_1, \dots, x_n)$, whose fixed field is studied in <Ref id="00O7" />. Through the general
+  polynomial it leads to the unsolvability of the quintic in <Ref id="00OG" />.
+- Forming fractions with denominators restricted to a chosen subset, rather than all nonzero
+  elements, is *localisation* (<Ref id="00P4" />). It is the main tool for studying a ring one prime
+  at a time.
+- In algebraic geometry the function field of a variety is the field of fractions of its
+  coordinate ring (<Ref id="00PO" />).

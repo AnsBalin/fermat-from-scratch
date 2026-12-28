@@ -1,0 +1,426 @@
+---
+id: "00V1"
+title: "Quaternion algebras over the rationals"
+summary: "A quaternion algebra over $\\mathbb{Q}$ is determined by its finite, even set of ramified places, and every such set occurs; definite and indefinite algebras."
+kind: theorem
+area: algebraic-number-theory
+level: grad
+unit: shimura-curves
+requires: ["00V0", "00QG"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 75
+sources:
+  - "voight"
+  - "vigneras Ch. III"
+  - "serre-arithmetic Ch. III"
+  - "lean-flt"
+lean:
+  - "QuaternionAlgebra.nonempty_algEquiv_of_isDefiniteRamifiedExactlyAt"
+  - "QuaternionAlgebra.exists_isDefiniteRamifiedExactlyAt"
+  - "QuaternionAlgebra.exists_indefinite_forall_isUnit_adicCompletion_iff_mem_or_mem"
+---
+
+Take Hamilton's quaternions with rational coefficients, the algebra $(-1,-1)_\mathbb{Q}$ with basis $1, i, j, k$ and $i^2 = j^2 = -1$, $ij = -ji = k$. Its reduced norm is $x^2 + y^2 + z^2 + w^2$, which vanishes only at $0$ on rational points, so every nonzero element is invertible and the algebra is a division algebra. Now extend the scalars to the completions of $\mathbb{Q}$. Over $\mathbb{R}$ we get Hamilton's real quaternions, still a division algebra. Over $\mathbb{Q}_p$ with $p$ odd, the sum of four squares has a nontrivial zero: the congruence $1 + a^2 + b^2 \equiv 0 \pmod p$ has a solution, and Hensel's lemma lifts it to $\mathbb{Z}_p$. So the algebra acquires zero divisors and becomes isomorphic to $M_2(\mathbb{Q}_p)$. Over $\mathbb{Q}_2$ it stays a division algebra, as the Hilbert symbol computation below confirms. So this one rational algebra remains a division algebra at exactly two places, $2$ and $\infty$.
+
+The question for this page is how much of a quaternion algebra over $\mathbb{Q}$ is remembered by such local information. The answer is that it remembers everything. Over each completion there are only two quaternion algebras, the matrix algebra and one division algebra (<Ref id="00V0" />). A rational quaternion algebra $B$ therefore singles out a set $\mathrm{Ram}(B)$ of places, those where it becomes the division algebra. We prove that this set is finite and has an even number of elements, that it determines $B$ up to isomorphism, and that every finite set of places of even size arises. The tools are the Hilbert symbols of <Ref id="0AP3" />: their product formula, the Hasse-Minkowski theorem for ternary forms, and, for existence, Dirichlet's theorem on primes in arithmetic progressions.
+
+On the way to Fermat's Last Theorem these facts fix the two algebras that Ribet's argument uses. One is the definite algebra ramified at a prime $r$ and at $\infty$. It appears later as the endomorphism algebra of a supersingular elliptic curve in characteristic $r$. The other is the indefinite algebra ramified at two primes $q$ and $r$, from which the Shimura curve is built. This page shows that each of them exists and is unique up to isomorphism. It also proves two further results used later: a test for which quadratic fields embed in a given algebra, and a rule for the ramification of a tensor product.
+
+## Ramified places
+
+Throughout, a *place* of $\mathbb{Q}$ is a prime $p$ or the symbol $\infty$, and $\mathbb{Q}_\infty = \mathbb{R}$. For $a, b \in \mathbb{Q}_v^\times$ we write $(a, b)_v$ for the Hilbert symbol of <Ref id="0AV2" />: it is $1$ if $z^2 = ax^2 + by^2$ has a solution in $\mathbb{Q}_v$ other than $(0, 0, 0)$, and $-1$ otherwise.
+
+We follow <Ref id="0VJ0" /> for quaternion algebras. For a field $F$ of characteristic not $2$ and $a, b \in F^\times$, the algebra $(a, b)_F$ has $F$-basis $1, i, j, k$ with $i^2 = a$, $j^2 = b$ and $ij = -ji = k$, and a quaternion algebra over $F$ is an $F$-algebra isomorphic to one of these. By <Ref id="0VJ9" />, a quaternion algebra is either *split*, that is isomorphic to $M_2(F)$, or a division algebra. A quaternion algebra $B$ over $\mathbb{Q}$ gives a quaternion algebra over each completion: for a place $v$ we put
+$$
+B_v = B \otimes_\mathbb{Q} \mathbb{Q}_v .
+$$
+If $B = (a, b)_\mathbb{Q}$, the elements $1 \otimes 1$, $i \otimes 1$, $j \otimes 1$, $k \otimes 1$ form a $\mathbb{Q}_v$-basis of $B_v$ and satisfy the same relations, so $B_v \cong (a, b)_{\mathbb{Q}_v}$.
+
+<Definition id="0VL0" name="Ramified place" long="Ramified places of a quaternion algebra over Q, definite and indefinite algebras" notation="$B_v$, $\mathrm{Ram}(B)$, $\operatorname{disc}(B)$">
+Let $B$ be a quaternion algebra over $\mathbb{Q}$ and $v$ a place of $\mathbb{Q}$. Then $B$ is *ramified* at $v$ if $B_v = B \otimes_\mathbb{Q} \mathbb{Q}_v$ is a division algebra, and *split* at $v$ otherwise. The set of places at which $B$ is ramified is written $\mathrm{Ram}(B)$. The algebra $B$ is *definite* if $\infty \in \mathrm{Ram}(B)$ and *indefinite* if $\infty \notin \mathrm{Ram}(B)$. The *discriminant* $\operatorname{disc}(B)$ is the product of the primes in $\mathrm{Ram}(B)$, with $\operatorname{disc}(B) = 1$ if there are none.
+</Definition>
+
+Isomorphic algebras have isomorphic completions, so $\mathrm{Ram}(B)$ depends only on the isomorphism class of $B$. Over $\mathbb{R}$ the division algebra is Hamilton's $(-1,-1)_\mathbb{R}$ (<Ref id="0VK1" />, part 3), so $B$ is definite exactly when $B \otimes_\mathbb{Q} \mathbb{R}$ is Hamilton's quaternions, and indefinite exactly when $B \otimes_\mathbb{Q} \mathbb{R} \cong M_2(\mathbb{R})$. The first task is to read off $\mathrm{Ram}(B)$ from a presentation.
+
+<Theorem id="0VL1" label="Lemma" name="Ramification from Hilbert symbols" long="The ramified places of (a,b) over Q are the places where the Hilbert symbol (a,b)_v is -1">
+Let $a, b \in \mathbb{Q}^\times$ and $B = (a, b)_\mathbb{Q}$. For every place $v$ of $\mathbb{Q}$, $B$ is ramified at $v$ if and only if $(a, b)_v = -1$. In other words,
+$$
+\mathrm{Ram}\bigl((a, b)_\mathbb{Q}\bigr) = \lbrace v : (a, b)_v = -1 \rbrace .
+$$
+</Theorem>
+
+<Proof>
+We saw that $B_v \cong (a, b)_{\mathbb{Q}_v}$. By part 1 of the local classification <Ref id="0VK1" />, the algebra $(a, b)_{\mathbb{Q}_v}$ is split if $(a, b)_v = 1$ and a division algebra if $(a, b)_v = -1$. A division algebra is not split, so $B_v$ is a division algebra if and only if $(a, b)_v = -1$.
+</Proof>
+
+For Hamilton's rational quaternions $(-1, -1)_\mathbb{Q}$ the formulas of <Ref id="0AV5" /> give the following. At $\infty$ both entries are negative, so $(-1,-1)_\infty = -1$. At an odd prime $p$ both entries are $p$-adic units, so $(-1,-1)_p = 1$ by <Ref id="0AV4" />. At $2$ both entries are units with $\varepsilon(-1) = 1$, so $(-1,-1)_2 = (-1)^{1 \cdot 1} = -1$. Hence $\mathrm{Ram}\bigl((-1,-1)_\mathbb{Q}\bigr) = \lbrace 2, \infty \rbrace$, as we found by hand in the opening. Since a quaternion algebra over $\mathbb{Q}$ is isomorphic to some $(a, b)_\mathbb{Q}$, the lemma together with the product formula for Hilbert symbols gives the first constraint on ramification at once.
+
+<Theorem id="0VL2" name="The ramification set is finite and even" long="The set of ramified places of a quaternion algebra over Q is finite of even cardinality">
+Let $B$ be a quaternion algebra over $\mathbb{Q}$. Then $\mathrm{Ram}(B)$ is finite, and its number of elements is even.
+</Theorem>
+
+<Proof>
+Choose $a, b \in \mathbb{Q}^\times$ with $B \cong (a, b)_\mathbb{Q}$. By <Ref id="0VL1" />, $\mathrm{Ram}(B)$ is the set of places $v$ with $(a, b)_v = -1$. By the product formula <Ref id="0AV7" />, this set is finite and has an even number of elements.
+</Proof>
+
+In particular no quaternion algebra over $\mathbb{Q}$ is ramified at exactly one place. An indefinite algebra that is ramified somewhere is ramified at two primes at least, and a definite algebra is ramified at $\infty$ and at an odd number of primes, so at one prime at least.
+
+## Changing the presentation
+
+The same algebra has many presentations. The proofs below move from one presentation to another, using two elementary moves proved on <Ref id="00V0" />. Recall from <Ref id="0AV3" /> that for a field $F$ of characteristic not $2$ and $a \in F^\times$ we write
+$$
+N_a(F) = \lbrace s^2 - at^2 : s, t \in F \rbrace \setminus \lbrace 0 \rbrace .
+$$
+This is a subgroup of $F^\times$ that contains every nonzero square, and for $b \in F^\times$ the equation $z^2 = ax^2 + by^2$ has a solution other than $(0,0,0)$ in $F$ if and only if $b \in N_a(F)$ (<Ref id="0AV3" />).
+
+<Theorem id="0VL3" label="Lemma" name="Two moves on presentations" long="Swapping the entries of (a,b) and multiplying b by an element of N_a(F)">
+Let $F$ be a field of characteristic not $2$ and $a, b \in F^\times$. Then $(a, b)_F \cong (b, a)_F$, and $(a, b)_F \cong (a, bn)_F$ for every $n \in N_a(F)$. This is parts 3 and 4 of <Ref id="0VK0" />.
+</Theorem>
+
+Two remarks on the second move. First, it contains the familiar rule $(a, b)_F \cong (a, bx^2)_F$, since $x^2 = x^2 - a \cdot 0^2$ lies in $N_a(F)$. Second, over $\mathbb{Q}$ the hypothesis $n \in N_a(\mathbb{Q})$ can be tested locally: by <Ref id="0AV3" /> it says that $z^2 = ax^2 + ny^2$ has a nontrivial rational solution, and by the Hasse-Minkowski theorem <Ref id="0AV9" /> this happens if and only if $(a, n)_v = 1$ for every place $v$. This local test is what makes the classification work.
+
+## Hilbert symbols with prescribed values
+
+To classify and to construct algebras we must produce a rational number $b$ whose Hilbert symbols $(a, b)_v$ take values that we prescribe. Locally this is easy. The difficulty is to find a single rational $b$ that has the prescribed behaviour at a finite set of places and harmless behaviour everywhere else. We take $b$ to be a fixed number times a prime $\ell$ chosen by Dirichlet's theorem. The product formula then takes care of the one place, $\ell$, over which we have no direct control.
+
+The proof uses that a Hilbert symbol depends on very little. For fixed $a$, the formulas of <Ref id="0AV5" /> show the following. At $\infty$ the symbol $(a, x)_\infty$ depends only on the sign of $x$. At an odd prime $p$, writing $x = p^\beta w$ with $w \in \mathbb{Z}_p^\times$, the symbol $(a, x)_p$ depends only on $\beta$ and on the residue of $w$ modulo $p$, through the Legendre symbol $\bigl(\frac wp\bigr)$. At $p = 2$, writing $x = 2^\beta w$, it depends only on $\beta$ and on $w$ modulo $8$, through the residues $\varepsilon(w) = \frac{w-1}{2}$ and $\omega(w) = \frac{w^2-1}{8}$ modulo $2$ defined on <Ref id="0AP3" />.
+
+<Theorem id="0VL4" label="Lemma" name="Approximating Hilbert symbols" long="A rational number with prescribed Hilbert symbols at a finite set of places">
+Let $a_1, \dots, a_n \in \mathbb{Q}^\times$. Let $T$ be a finite set of places of $\mathbb{Q}$ that contains $\infty$, $2$ and every prime $p$ with $\operatorname{ord}_p(a_i) \ne 0$ for some $i$. For each $v \in T$ let $b_v \in \mathbb{Q}_v^\times$. Then there are $b \in \mathbb{Q}^\times$ and a prime $\ell \notin T$ such that for every $i$:
+
+1. $(a_i, b)_v = (a_i, b_v)_v$ for every $v \in T$;
+2. $(a_i, b)_v = 1$ for every place $v \notin T \cup \lbrace \ell \rbrace$;
+3. $(a_i, b)_\ell = \prod_{v \in T}(a_i, b_v)_v$.
+
+In particular, if $\prod_{v \in T}(a_i, b_v)_v = 1$ for every $i$, then $(a_i, b)_v = (a_i, b_v)_v$ for $v \in T$ and $(a_i, b)_v = 1$ for every place $v \notin T$.
+</Theorem>
+
+The set $T$ has to contain $2$ and $\infty$ because at these two places a symbol can be $-1$ even when both entries are units: $(-1,-1)_2 = (-1,-1)_\infty = -1$. At an odd prime that divides no numerator or denominator of the $a_i$, by contrast, any unit $b$ gives the symbol $1$ (<Ref id="0AV4" />), and this is what makes part 2 possible.
+
+<Proof>
+Let $P$ be the set of primes in $T$. We build $b$ as $c\ell$, where $c$ has the right sign and the right $p$-adic valuations for $p \in P$, and the prime $\ell$ corrects the unit parts.
+
+**Step 1: the number $c$.** For $p \in P$ write $\beta_p = \operatorname{ord}_p(b_p)$, and let $\sigma \in \lbrace \pm 1 \rbrace$ be the sign of the real number $b_\infty$. Put
+$$
+c = \sigma \prod_{p \in P} p^{\beta_p} \in \mathbb{Q}^\times .
+$$
+For $p \in P$ the quotient $u_p = b_p / c \in \mathbb{Q}_p^\times$ has valuation $\beta_p - \beta_p = 0$, so $u_p \in \mathbb{Z}_p^\times$.
+
+**Step 2: the prime $\ell$.** Let $M = 8\prod_{p} p$, the product over the odd primes $p \in P$. For each odd $p \in P$ the residue of $u_p$ modulo $p$ is a nonzero class, and the residue of $u_2$ modulo $8$ is an odd class. The moduli $8$ and the odd $p \in P$ are pairwise coprime, so by the Chinese remainder theorem there is an integer $m$ with $m \equiv u_p \pmod p$ for every odd $p \in P$ and $m \equiv u_2 \pmod 8$. This $m$ is prime to $M$. By Dirichlet's theorem <Ref id="03TX" /> there is a prime $\ell \equiv m \pmod M$. It does not divide $M$, so $\ell \notin T$. Put $b = c\ell$.
+
+**Step 3: the places in $T$.** At $\infty$, $b$ has the sign $\sigma$ of $b_\infty$, so $(a_i, b)_\infty = (a_i, b_\infty)_\infty$. Let $p \in P$ and write $c = p^{\beta_p}c'$ with $c' \in \mathbb{Z}_p^\times$. Then
+$$
+b = p^{\beta_p} \cdot c'\ell, \qquad b_p = c\,u_p = p^{\beta_p} \cdot c'u_p .
+$$
+Both have valuation $\beta_p$, and their unit parts differ by $c'(\ell - u_p)$, which lies in $p\mathbb{Z}_p$ for odd $p$ and in $8\mathbb{Z}_2$ for $p = 2$, by the choice of $\ell$. By the remark before the lemma, $(a_i, b)_p = (a_i, b_p)_p$. This proves (1).
+
+**Step 4: the other places.** Let $v \notin T \cup \lbrace \ell \rbrace$. Then $v$ is an odd prime, not in $P$. It does not divide the numerator or denominator of any $a_i$, by the choice of $T$, and it does not divide $b = c\ell$, since $c$ involves only primes of $P$ and $v \ne \ell$. So $a_i$ and $b$ are $v$-adic units, and $(a_i, b)_v = 1$ by <Ref id="0AV4" />. This proves (2).
+
+**Step 5: the place $\ell$.** By the product formula <Ref id="0AV7" />, $\prod_v (a_i, b)_v = 1$. By (2) only the places in $T \cup \lbrace \ell \rbrace$ contribute, and by (1) the factors at $v \in T$ are $(a_i, b_v)_v$. Since all factors are $\pm 1$, this gives (3). The final sentence of the lemma follows from (1), (2) and (3).
+</Proof>
+
+We also need a local fact: two non-squares can be detected by a single element.
+
+<Theorem id="0VL5" label="Lemma" name="A common non-norm for two non-squares" long="For two non-squares a, a' in Q_v there is x with (a,x)_v = (a',x)_v = -1">
+Let $v$ be a place of $\mathbb{Q}$ and let $a, a' \in \mathbb{Q}_v^\times$ be non-squares. Then there is $x \in \mathbb{Q}_v^\times$ with $(a, x)_v = (a', x)_v = -1$.
+</Theorem>
+
+<Proof>
+By <Ref id="0AV6" /> (part 1), $x \mapsto (a, x)_v$ and $x \mapsto (a', x)_v$ are homomorphisms $\mathbb{Q}_v^\times \to \lbrace \pm 1 \rbrace$. By part 3 of the same theorem neither is trivial, since $a$ and $a'$ are non-squares. Let $H$ and $H'$ be their kernels, subgroups of index $2$. We need an element outside $H \cup H'$. If $H = H'$, any $x \notin H$ will do. Otherwise neither kernel contains the other, as both have index $2$. Choose $y \in H \setminus H'$ and $z \in H' \setminus H$. Then $yz \notin H$, since $y \in H$ and $z \notin H$, and likewise $yz \notin H'$. So $x = yz$ works.
+</Proof>
+
+## The classification theorem
+
+We can now show that the ramification set determines the algebra. The proof finds a third number $c$ whose Hilbert symbols against both first entries $a$ and $a'$ follow the common ramification set. It then walks from one presentation to the other through $(a, c)$ and $(c, a')$, using the two moves of <Ref id="0VK0" /> (parts 3 and 4).
+
+<Theorem id="0VL6" name="Classification of quaternion algebras over Q" long="Quaternion algebras over Q are classified by their ramification sets" lean="QuaternionAlgebra.nonempty_algEquiv_of_isDefiniteRamifiedExactlyAt">
+Let $B$ and $B'$ be quaternion algebras over $\mathbb{Q}$. Then $B \cong B'$ if and only if $\mathrm{Ram}(B) = \mathrm{Ram}(B')$.
+</Theorem>
+
+<Proof>
+If $B \cong B'$, then $B_v \cong B'_v$ for every place $v$, so the ramification sets agree. Conversely, suppose $\mathrm{Ram}(B) = \mathrm{Ram}(B') = S$, and choose presentations $B \cong (a, b)_\mathbb{Q}$ and $B' \cong (a', b')_\mathbb{Q}$. By <Ref id="0VL1" />,
+$$
+(a, b)_v = (a', b')_v = \begin{cases} -1 & \text{if } v \in S, \\ \phantom{-}1 & \text{if } v \notin S. \end{cases}
+$$
+
+**Step 1: a common partner $c$.** Let $v \in S$. If $a$ were a square $x^2$ in $\mathbb{Q}_v$, then $(a, b)_v = (x, b)_v^2 = 1$ by <Ref id="0AV6" />, which is false. So $a$ is not a square in $\mathbb{Q}_v$, and neither is $a'$. By <Ref id="0VL5" /> there is $b_v \in \mathbb{Q}_v^\times$ with $(a, b_v)_v = (a', b_v)_v = -1$. Let $T$ be the union of $S$, $\lbrace 2, \infty \rbrace$ and the primes at which $a$ or $a'$ has nonzero valuation, and put $b_v = 1$ for $v \in T \setminus S$. Then
+$$
+\prod_{v \in T}(a, b_v)_v = \prod_{v \in T}(a', b_v)_v = (-1)^{\# S} = 1 ,
+$$
+because $\# S$ is even by <Ref id="0VL2" />. By <Ref id="0VL4" /> there is $c \in \mathbb{Q}^\times$ with $(a, c)_v = (a', c)_v = -1$ for $v \in S$ and $(a, c)_v = (a', c)_v = 1$ for $v \notin S$.
+
+**Step 2: $(a, b)_\mathbb{Q} \cong (a, c)_\mathbb{Q}$.** By bimultiplicativity (<Ref id="0AV6" />, part 1), $(a, bc)_v = (a, b)_v(a, c)_v = 1$ for every place $v$. By <Ref id="0AV9" /> the equation $z^2 = ax^2 + bc\,y^2$ has a nontrivial rational solution, so $bc \in N_a(\mathbb{Q})$ by <Ref id="0AV3" />. Since $N_a(\mathbb{Q})$ is a group containing $b^2$, also $n = bc/b^2 = c/b$ lies in $N_a(\mathbb{Q})$. Now $c = bn$, and <Ref id="0VK0" /> (part 4) gives $(a, b)_\mathbb{Q} \cong (a, c)_\mathbb{Q}$. The same argument with $a', b'$ gives $(a', b')_\mathbb{Q} \cong (a', c)_\mathbb{Q}$.
+
+**Step 3: $(c, a)_\mathbb{Q} \cong (c, a')_\mathbb{Q}$.** Using symmetry and bimultiplicativity, $(c, aa')_v = (a, c)_v(a', c)_v = 1$ for every $v$, since the two factors are equal. As in Step 2, $aa' \in N_c(\mathbb{Q})$, so $a'/a = aa'/a^2 \in N_c(\mathbb{Q})$, and $(c, a)_\mathbb{Q} \cong (c, a')_\mathbb{Q}$ by <Ref id="0VK0" /> (part 4).
+
+**Step 4: the chain.** Using part 3 of <Ref id="0VK0" /> for the two swaps,
+$$
+B \cong (a, b)_\mathbb{Q} \cong (a, c)_\mathbb{Q} \cong (c, a)_\mathbb{Q} \cong (c, a')_\mathbb{Q} \cong (a', c)_\mathbb{Q} \cong (a', b')_\mathbb{Q} \cong B' .
+$$
+</Proof>
+
+The case $S = \varnothing$ is worth stating on its own. The matrix algebra $M_2(\mathbb{Q})$ is a quaternion algebra, since $(1, 1)_\mathbb{Q} \cong M_2(\mathbb{Q})$ by <Ref id="0VJ9" /> ($1 = 1^2 - 1 \cdot 0^2$ lies in $N_1(\mathbb{Q})$), and $M_2(\mathbb{Q}) \otimes_\mathbb{Q} \mathbb{Q}_v = M_2(\mathbb{Q}_v)$ is split at every place.
+
+<Theorem id="0VL7" label="Corollary" name="Division algebras and ramification" long="A quaternion algebra over Q is a division algebra if and only if it is ramified somewhere">
+Let $B$ be a quaternion algebra over $\mathbb{Q}$. The following are equivalent: $B \cong M_2(\mathbb{Q})$; $B$ is not a division algebra; $\mathrm{Ram}(B) = \varnothing$.
+</Theorem>
+
+<Proof>
+A matrix algebra has zero divisors, so the first statement implies the second. If $B$ is not a division algebra, then $B \cong M_2(\mathbb{Q})$ by <Ref id="0VJ9" />, so $B_v \cong M_2(\mathbb{Q}_v)$ is split for every $v$ and $\mathrm{Ram}(B) = \varnothing$. Finally, if $\mathrm{Ram}(B) = \varnothing = \mathrm{Ram}(M_2(\mathbb{Q}))$, then $B \cong M_2(\mathbb{Q})$ by <Ref id="0VL6" />.
+</Proof>
+
+So a definite algebra is always a division algebra, and an indefinite algebra is a division algebra exactly when its discriminant is not $1$, in which case the discriminant has at least two prime factors.
+
+<Exercise id="0VL8" kind="check">
+Is $(-1, 3)_\mathbb{Q}$ definite or indefinite? Is it a division algebra?
+
+<Solution>
+
+At $\infty$ the entry $3$ is positive, so $(-1, 3)_\infty = 1$ and the algebra is indefinite. At $3$ the formula of <Ref id="0AV5" /> gives $(-1, 3)_3 = \bigl(\frac{-1}{3}\bigr) = -1$, so $3 \in \mathrm{Ram}$, and the algebra is a division algebra by <Ref id="0VL7" />. (At $2$ one finds $(-1, 3)_2 = (-1)^{\varepsilon(-1)\varepsilon(3)} = -1$, so $\mathrm{Ram} = \lbrace 2, 3 \rbrace$ and the discriminant is $6$.)
+
+</Solution>
+</Exercise>
+
+## Existence
+
+Every even set of places occurs. The proof picks a first entry $d$ that is a non-square at every place of the set, and then uses <Ref id="0VL4" /> to find a second entry.
+
+<Theorem id="0VL9" name="Existence of quaternion algebras with given ramification" long="Every finite set of places of Q of even size is the ramification set of a quaternion algebra" lean="QuaternionAlgebra.exists_isDefiniteRamifiedExactlyAt">
+Let $S$ be a finite set of places of $\mathbb{Q}$ with an even number of elements. Then there is a quaternion algebra $B$ over $\mathbb{Q}$ with $\mathrm{Ram}(B) = S$.
+</Theorem>
+
+<Proof>
+Put $d = -\prod_p p$, the product over the primes $p \in S$ (so $d = -1$ if $S$ contains no prime). Then $d$ is not a square in $\mathbb{Q}_v$ for any $v \in S$: at a prime $p \in S$ its valuation is $1$, which is odd, and at $\infty$ it is negative. By <Ref id="0AV6" /> (part 3), for each $v \in S$ there is $b_v \in \mathbb{Q}_v^\times$ with $(d, b_v)_v = -1$.
+
+Let $T = S \cup \lbrace 2, \infty \rbrace$. Every prime dividing $d$ lies in $S \subseteq T$. Put $b_v = 1$ for $v \in T \setminus S$. Then $\prod_{v \in T}(d, b_v)_v = (-1)^{\# S} = 1$, because $\# S$ is even. By <Ref id="0VL4" /> there is $b \in \mathbb{Q}^\times$ with $(d, b)_v = -1$ for $v \in S$ and $(d, b)_v = 1$ for $v \notin S$. By <Ref id="0VL1" />, $B = (d, b)_\mathbb{Q}$ has $\mathrm{Ram}(B) = S$.
+</Proof>
+
+By <Ref id="0VL6" /> and <Ref id="0VL9" />, for each prime $r$ there is, up to isomorphism, exactly one quaternion algebra over $\mathbb{Q}$ ramified at $r$ and $\infty$ and nowhere else. We write $B_{r,\infty}$ for it. Likewise, for distinct primes $q$ and $r$ there is exactly one quaternion algebra ramified exactly at $q$ and $r$: it is indefinite, of discriminant $qr$.
+
+<Notation id="0VLA" symbol="$B_{r,\infty}$" name="the definite quaternion algebra over Q ramified exactly at r and infinity" />
+
+The theorem is stated for every even set, but the proof above produces a second entry $b$ that is hard to write down. For the sets used in Ribet's argument one can be explicit. Only the last case needs an auxiliary prime, and Exercise <Ref id="0VLH" /> shows that this cannot be avoided.
+
+<Theorem id="0VLB" label="Proposition" name="Presentations of the definite algebra ramified at r" long="Explicit presentations of the definite quaternion algebra ramified exactly at r and infinity" lean="QuaternionAlgebra.exists_isDefiniteRamifiedExactlyAt">
+Let $r$ be a prime. The quaternion algebra $(a, b)_\mathbb{Q}$ below has $\mathrm{Ram} = \lbrace r, \infty \rbrace$, so it is isomorphic to $B_{r,\infty}$.
+
+1. If $r = 2$: $(a, b) = (-1, -1)$.
+2. If $r \equiv 3 \pmod 4$: $(a, b) = (-1, -r)$.
+3. If $r \equiv 5 \pmod 8$: $(a, b) = (-2, -r)$.
+4. If $r \equiv 1 \pmod 8$: $(a, b) = (-\ell, -r)$, where $\ell$ is any prime with $\ell \equiv 3 \pmod 4$ and $\bigl(\frac{\ell}{r}\bigr) = -1$. Such primes $\ell$ exist.
+</Theorem>
+
+<Proof>
+In each case both entries are negative, so $(a, b)_\infty = -1$. By <Ref id="0VL1" /> we must show $(a, b)_r = -1$ and $(a, b)_p = 1$ for every prime $p \ne r$. At an odd prime $p$ that divides neither $a$ nor $b$, both entries are units and $(a, b)_p = 1$ by <Ref id="0AV4" />. So only $p = 2$, $p = r$ and, in case 4, $p = \ell$ remain. We use the formulas of <Ref id="0AV5" /> throughout.
+
+(1) This was computed after <Ref id="0VL1" />.
+
+(2) At $r$: $a = -1$ is a unit and $b = -r$ has valuation $1$ with unit part $-1$, so $(a, b)_r = \bigl(\frac{-1}{r}\bigr) = -1$, as $r \equiv 3 \pmod 4$ (<Ref id="0AU5" />). At $2$: both entries are units, $\varepsilon(-r) = 0$ since $-r \equiv 1 \pmod 4$, so $(a, b)_2 = (-1)^{\varepsilon(-1)\varepsilon(-r)} = 1$.
+
+(3) At $r$: $(a, b)_r = \bigl(\frac{-2}{r}\bigr) = \bigl(\frac{-1}{r}\bigr)\bigl(\frac{2}{r}\bigr) = 1 \cdot (-1) = -1$ by <Ref id="0AU5" /> and <Ref id="0AU8" />, as $r \equiv 5 \pmod 8$. At $2$: $a = 2 \cdot (-1)$ has valuation $1$ and unit part $-1$, and $b = -r$ is a unit with $-r \equiv 3 \pmod 8$, so $\varepsilon(-r) = \omega(-r) = 1$. The exponent in <Ref id="0AV5" /> is $\varepsilon(-1)\varepsilon(-r) + 1 \cdot \omega(-r) = 1 + 1 \equiv 0$, so $(a, b)_2 = 1$.
+
+(4) First, such $\ell$ exist. Let $n$ be a quadratic non-residue modulo $r$. By the Chinese remainder theorem some integer $m$ satisfies $m \equiv 3 \pmod 4$ and $m \equiv n \pmod r$, and $m$ is prime to $4r$. By <Ref id="03TX" /> there is a prime $\ell \equiv m \pmod{4r}$, and it has the two required properties.
+
+At $r$: $a = -\ell$ is a unit and $b = -r$ has valuation $1$ with unit part $-1$, so $(a, b)_r = \bigl(\frac{-\ell}{r}\bigr) = \bigl(\frac{-1}{r}\bigr)\bigl(\frac{\ell}{r}\bigr) = 1 \cdot (-1) = -1$, as $r \equiv 1 \pmod 4$. At $\ell$: now $b = -r$ is the unit and $a$ has valuation $1$ with unit part $-1$, so $(a, b)_\ell = \bigl(\frac{-r}{\ell}\bigr) = \bigl(\frac{-1}{\ell}\bigr)\bigl(\frac{r}{\ell}\bigr) = -\bigl(\frac{r}{\ell}\bigr)$. Since $r \equiv 1 \pmod 4$, quadratic reciprocity <Ref id="0AU9" /> gives $\bigl(\frac{r}{\ell}\bigr) = \bigl(\frac{\ell}{r}\bigr) = -1$, so $(a, b)_\ell = 1$. At $2$: both entries are units, and $-\ell \equiv 1 \pmod 4$, so $\varepsilon(-\ell) = 0$ and $(a, b)_2 = 1$.
+</Proof>
+
+For the indefinite algebras of discriminant $qr$ we shall not need a presentation in general. The smallest case is $(-1, 3)_\mathbb{Q}$, of discriminant $6$, found in the quick check above.
+
+## Quadratic subfields
+
+Which quadratic fields sit inside a given quaternion algebra? A quadratic field $\mathbb{Q}(\sqrt d)$, with $d \in \mathbb{Q}^\times$ not a square, embeds in $B$ (as a $\mathbb{Q}$-algebra) exactly when $B$ contains an element $x$ with $x^2 = d$: such an $x$ is not in $\mathbb{Q}$, and $\sqrt d \mapsto x$ defines an injective homomorphism of $\mathbb{Q}$-algebras. In $(a, b)_\mathbb{Q}$ the elements $i$, $j$ and $k$ give $\mathbb{Q}(\sqrt a)$, $\mathbb{Q}(\sqrt b)$ and $\mathbb{Q}(\sqrt{-ab})$ when these are fields. The answer in general is a local condition at the ramified places.
+
+<Theorem id="0VLC" name="Quadratic subfields of a quaternion algebra over Q" long="A quadratic field Q(√d) embeds in B if and only if d is not a square at any ramified place of B">
+Let $B$ be a quaternion algebra over $\mathbb{Q}$ and let $d \in \mathbb{Q}^\times$ be a non-square. Then $\mathbb{Q}(\sqrt d)$ embeds in $B$ as a $\mathbb{Q}$-algebra if and only if $d$ is not a square in $\mathbb{Q}_v$ for every $v \in \mathrm{Ram}(B)$.
+</Theorem>
+
+<Proof>
+Suppose first that $x \in B$ satisfies $x^2 = d$, and let $v \in \mathrm{Ram}(B)$. Since $x \notin \mathbb{Q}$, we can extend $1, x$ to a $\mathbb{Q}$-basis of $B$. Its image in $B_v$ is a $\mathbb{Q}_v$-basis, so $x \otimes 1$ does not lie in $\mathbb{Q}_v$. If $d = t^2$ with $t \in \mathbb{Q}_v$, then $(x - t)(x + t) = x^2 - t^2 = 0$ in $B_v$, with both factors nonzero. This is impossible in the division algebra $B_v$. So $d$ is not a square in $\mathbb{Q}_v$.
+
+Conversely, suppose $d$ is not a square in $\mathbb{Q}_v$ for every $v \in S = \mathrm{Ram}(B)$. By <Ref id="0AV6" /> (part 3) choose, for $v \in S$, an element $b_v \in \mathbb{Q}_v^\times$ with $(d, b_v)_v = -1$. Let $T$ be the union of $S$, $\lbrace 2, \infty \rbrace$ and the primes at which $d$ has nonzero valuation, and put $b_v = 1$ for $v \in T \setminus S$. Since $\# S$ is even (<Ref id="0VL2" />), $\prod_{v \in T}(d, b_v)_v = 1$. By <Ref id="0VL4" /> there is $c \in \mathbb{Q}^\times$ with $(d, c)_v = -1$ exactly for $v \in S$. By <Ref id="0VL1" /> the algebra $(d, c)_\mathbb{Q}$ has ramification set $S$, so <Ref id="0VL6" /> gives an isomorphism $\varphi \colon (d, c)_\mathbb{Q} \to B$. The element $x = \varphi(i)$ satisfies $x^2 = \varphi(i^2) = d$.
+</Proof>
+
+For the definite algebra $B_{r,\infty}$ the condition reads: $d \lt 0$, and $d$ is not a square in $\mathbb{Q}_r$. For instance $\mathbb{Q}(\sqrt{-r})$ always embeds in $B_{r,\infty}$, since $-r$ is negative and has odd valuation at $r$. Exercise <Ref id="0VLJ" /> gives the condition in terms of congruences.
+
+## Tensor products
+
+Finally we compute the ramification of a tensor product. Over a field $F$ of characteristic not $2$, two quaternion algebras with a common first entry multiply by the rule
+$$
+(a, b)_F \otimes_F (a, c)_F \cong M_2\bigl((a, bc)_F\bigr)
+$$
+of <Ref id="0VJD" />. Over $\mathbb{Q}$ we cannot in general arrange a common first entry, but over each completion we can, and that suffices to identify the ramification.
+
+<Theorem id="0VLD" name="Ramification of a tensor product" long="If B ⊗ C ≅ M_2(B') for quaternion algebras over Q, then Ram(B') is the symmetric difference of Ram(B) and Ram(C)">
+Let $B$, $C$ and $B'$ be quaternion algebras over $\mathbb{Q}$ with $B \otimes_\mathbb{Q} C \cong M_2(B')$. Then for every place $v$, the algebra $B'$ is ramified at $v$ if and only if exactly one of $B$ and $C$ is ramified at $v$. That is,
+$$
+\mathrm{Ram}(B') = \mathrm{Ram}(B) \,\triangle\, \mathrm{Ram}(C) .
+$$
+</Theorem>
+
+<Proof>
+The idea is to work one place at a time: over $\mathbb{Q}_v$ both factors can be given the same first entry, and then the tensor identity and the local classification decide everything.
+
+Fix a place $v$. We first extend scalars to $\mathbb{Q}_v$. There is a $\mathbb{Q}_v$-linear map
+$$
+(B \otimes_\mathbb{Q} C) \otimes_\mathbb{Q} \mathbb{Q}_v \to B_v \otimes_{\mathbb{Q}_v} C_v, \qquad (\beta \otimes \gamma) \otimes x \mapsto (\beta \otimes x) \otimes (\gamma \otimes 1) .
+$$
+It is multiplicative on pure tensors, hence a homomorphism. If $(\beta_s)$ and $(\gamma_t)$ are bases of $B$ and $C$, it sends the basis $(\beta_s \otimes \gamma_t) \otimes 1$ to the basis $(\beta_s \otimes 1) \otimes (\gamma_t \otimes 1)$, so it is an isomorphism. Similarly $M_2(B') \otimes_\mathbb{Q} \mathbb{Q}_v \cong M_2(B'_v)$, by extending scalars entrywise. Combined with the hypothesis, these give
+$$
+B_v \otimes_{\mathbb{Q}_v} C_v \cong M_2(B'_v) . \tag{1}
+$$
+
+**Step 1: common presentations over $\mathbb{Q}_v$.** Choose $d \in \mathbb{Q}_v^\times$ that is not a square: $d = -1$ if $v = \infty$, and $d = p$ if $v = p$. By <Ref id="0AV6" /> (part 3) there is $n \in \mathbb{Q}_v^\times$ with $(d, n)_v = -1$. By the local classification <Ref id="0VK1" />, the algebra $(d, 1)_{\mathbb{Q}_v}$ is split, since $(d, 1)_v = 1$ (take $(x, y, z) = (0, 1, 1)$), and $(d, n)_{\mathbb{Q}_v}$ is a division algebra. Since there is only one division quaternion algebra over $\mathbb{Q}_v$, every quaternion algebra over $\mathbb{Q}_v$ is isomorphic to $(d, 1)_{\mathbb{Q}_v}$ or to $(d, n)_{\mathbb{Q}_v}$. So $B_v \cong (d, \beta)_{\mathbb{Q}_v}$ and $C_v \cong (d, \gamma)_{\mathbb{Q}_v}$ with $\beta, \gamma \in \lbrace 1, n \rbrace$, and $B_v$ is a division algebra if and only if $(d, \beta)_v = -1$, and similarly for $C_v$.
+
+**Step 2: the tensor product.** By the tensor identity <Ref id="0VJD" /> and (1),
+$$
+M_2(B'_v) \cong (d, \beta)_{\mathbb{Q}_v} \otimes_{\mathbb{Q}_v} (d, \gamma)_{\mathbb{Q}_v} \cong M_2(E), \qquad E = (d, \beta\gamma)_{\mathbb{Q}_v} .
+$$
+
+**Step 3: cancelling $M_2$.** We claim $B'_v \cong E$. By <Ref id="0VJH" />, $M_2(X) \cong M_4(\mathbb{Q}_v)$ holds for a quaternion algebra $X$ over $\mathbb{Q}_v$ if and only if $X$ is split. If $B'_v$ is split, then $M_2(E) \cong M_2(B'_v) \cong M_4(\mathbb{Q}_v)$, so $E$ is split, and both are isomorphic to $M_2(\mathbb{Q}_v)$. If $B'_v$ is a division algebra, then $M_2(E) \cong M_2(B'_v)$ is not isomorphic to $M_4(\mathbb{Q}_v)$, so $E$ is not split. Then $E$ and $B'_v$ are both division algebras, hence isomorphic by uniqueness.
+
+**Step 4: conclusion.** By Step 3 and the local classification, $B'_v$ is a division algebra if and only if $(d, \beta\gamma)_v = -1$. By bimultiplicativity, $(d, \beta\gamma)_v = (d, \beta)_v(d, \gamma)_v$, which is $-1$ exactly when one of the two factors is $-1$, that is, when exactly one of $B_v$ and $C_v$ is a division algebra.
+</Proof>
+
+The hypothesis $B \otimes_\mathbb{Q} C \cong M_2(B')$ is not automatic from what we have proved. It holds, for instance, whenever $B$ and $C$ have presentations with a common first entry, by the tensor identity. The theorem is used later in exactly such a situation, where the algebra $M_2(B')$ arises with a quaternion subalgebra and its centraliser.
+
+## Examples
+
+**Three small algebras.** The computations below use the formulas of <Ref id="0AV5" /> and <Ref id="0VL1" />, and the fact that only $2$, $\infty$ and the primes dividing $a$ or $b$ can be ramified in $(a, b)_\mathbb{Q}$ (<Ref id="0AV4" />).
+
+| algebra | at $\infty$ | at $2$ | at $3$ | $\mathrm{Ram}$ | type |
+| --- | --- | --- | --- | --- | --- |
+| $(-1,-1)_\mathbb{Q}$ | $-1$ | $-1$ | $1$ | $\lbrace 2, \infty \rbrace$ | definite, $B_{2,\infty}$ |
+| $(-1,-3)_\mathbb{Q}$ | $-1$ | $1$ | $-1$ | $\lbrace 3, \infty \rbrace$ | definite, $B_{3,\infty}$ |
+| $(-1,3)_\mathbb{Q}$ | $1$ | $-1$ | $-1$ | $\lbrace 2, 3 \rbrace$ | indefinite, discriminant $6$ |
+
+For $(-1,-3)_\mathbb{Q}$: at $3$ the symbol is $\bigl(\frac{-1}{3}\bigr) = -1$, and at $2$ both entries are units with $\varepsilon(-3) = 0$, so the symbol is $1$. For $(-1, 3)_\mathbb{Q}$: at $3$ the symbol is again $\bigl(\frac{-1}{3}\bigr) = -1$, and at $2$ it is $(-1)^{\varepsilon(-1)\varepsilon(3)} = -1$.
+
+The three rows fit the tensor product theorem. The algebras $(-1,-1)_\mathbb{Q}$ and $(-1,-3)_\mathbb{Q}$ share the first entry $-1$, so
+$$
+(-1,-1)_\mathbb{Q} \otimes_\mathbb{Q} (-1,-3)_\mathbb{Q} \cong M_2\bigl((-1, 3)_\mathbb{Q}\bigr) .
+$$
+By <Ref id="0VLD" />, the ramification of $(-1, 3)_\mathbb{Q}$ must be $\lbrace 2, \infty \rbrace \triangle \lbrace 3, \infty \rbrace = \lbrace 2, 3 \rbrace$, which is what the table says. The real place cancels: the product of two definite algebras is, up to the matrix factor, indefinite.
+
+**One algebra, two presentations.** Take $r = 5$, so $r \equiv 1 \pmod 4$. The algebra $(-1, -5)_\mathbb{Q}$ is ramified at $\infty$. At $5$ the symbol is $\bigl(\frac{-1}{5}\bigr) = 1$, because $-1 \equiv 2^2 \pmod 5$. At $2$ both entries are units, $\varepsilon(-1) = 1$ and $\varepsilon(-5) = 1$ since $-5 \equiv 3 \pmod 4$, so the symbol is $-1$. Hence $\mathrm{Ram}\bigl((-1,-5)_\mathbb{Q}\bigr) = \lbrace 2, \infty \rbrace$, and by <Ref id="0VL6" /> it is Hamilton's algebra $(-1,-1)_\mathbb{Q}$ in disguise. Here the isomorphism can be written down: $5 = 1^2 + 2^2$ lies in $N_{-1}(\mathbb{Q})$, so by part 4 of <Ref id="0VK0" /> the element $j' = (1 + 2i)j$ of $(-1,-1)_\mathbb{Q}$ satisfies $j'^2 = 5 \cdot (-1) = -5$ and anticommutes with $i$. So the presentation $(-1, -r)$, which gives $B_{r,\infty}$ when $r \equiv 3 \pmod 4$, gives the wrong algebra when $r \equiv 1 \pmod 4$.
+
+**The first prime that needs an auxiliary prime.** The smallest prime $r \equiv 1 \pmod 8$ is $17$. The squares modulo $17$ are $1, 2, 4, 8, 9, 13, 15, 16$, so $3$ is a non-residue, and $3 \equiv 3 \pmod 4$. Case 4 of <Ref id="0VLB" /> gives $B_{17,\infty} \cong (-3, -17)_\mathbb{Q}$. Directly: at $\infty$ the symbol is $-1$. At $17$ it is $\bigl(\frac{-3}{17}\bigr) = \bigl(\frac{3}{17}\bigr) = -1$, as $-1 \equiv 4^2 \pmod{17}$. At $3$ it is $\bigl(\frac{-17}{3}\bigr) = \bigl(\frac{1}{3}\bigr) = 1$. At $2$ both entries are units and $\varepsilon(-3) = 0$, so it is $1$. By contrast, $(-1, -17)_\mathbb{Q}$ and $(-2, -17)_\mathbb{Q}$ are both ramified exactly at $\lbrace 2, \infty \rbrace$.
+
+**A hypothesis that matters.** In <Ref id="0VLC" /> every ramified place counts, not only $\infty$. In $B_{3,\infty} = (-1, -3)_\mathbb{Q}$, the field $\mathbb{Q}(\sqrt{-2})$ passes the test at $\infty$, since $-2 \lt 0$. But $-2 \equiv 1 \pmod 3$ is a square modulo $3$, hence a square in $\mathbb{Q}_3$ by <Ref id="03M2" />, and so $\mathbb{Q}(\sqrt{-2})$ does not embed in $(-1, -3)_\mathbb{Q}$. We can also see this by hand. Write an element as $x = t + y$ with $t \in \mathbb{Q}$ and $y = \alpha i + \beta j + \gamma k$. Since $i$, $j$, $k$ pairwise anticommute and $k^2 = -3$, we get $y^2 = -(\alpha^2 + 3\beta^2 + 3\gamma^2) \in \mathbb{Q}$, and so $x^2 = t^2 + y^2 + 2ty$. If $x^2 = -2$, the term $2ty$, which lies in the span of $i$, $j$, $k$, must vanish. Now $y = 0$ would give $t^2 = -2$, which is impossible, so $t = 0$ and $\alpha^2 + 3\beta^2 + 3\gamma^2 = 2$. Clearing denominators, this becomes $a^2 + 3b^2 + 3c^2 = 2e^2$ in integers with $e \ne 0$, and we may take $a, b, c, e$ without a common factor. Modulo $3$ it reads $a^2 \equiv 2e^2$. The squares modulo $3$ are $0$ and $1$, so $a \equiv e \equiv 0 \pmod 3$. Then $9$ divides $2e^2 - a^2 = 3(b^2 + c^2)$, so $b^2 + c^2 \equiv 0 \pmod 3$, which forces $b \equiv c \equiv 0 \pmod 3$. All four integers are divisible by $3$, a contradiction.
+
+## Exercises
+
+<Exercise id="0VLE" difficulty="1" about="0VL1" name="Two ramification sets">
+Compute $\mathrm{Ram}\bigl((-2, -5)_\mathbb{Q}\bigr)$ and $\mathrm{Ram}\bigl((3, 5)_\mathbb{Q}\bigr)$. Which is definite, and what are the discriminants?
+
+<Solution>
+
+We use <Ref id="0VL1" /> and the formulas of <Ref id="0AV5" />; only $2$, $\infty$ and the primes dividing the entries can contribute (<Ref id="0AV4" />).
+
+For $(-2, -5)_\mathbb{Q}$: at $\infty$ both entries are negative, so the symbol is $-1$. At $5$, $-2$ is a unit and $-5$ has valuation $1$ and unit part $-1$, so the symbol is $\bigl(\frac{-2}{5}\bigr) = \bigl(\frac{-1}{5}\bigr)\bigl(\frac{2}{5}\bigr) = 1 \cdot (-1) = -1$. At $2$, $-2$ has valuation $1$ and unit part $-1$, and $-5 \equiv 3 \pmod 8$ is a unit with $\varepsilon(-5) = \omega(-5) = 1$; the exponent is $\varepsilon(-1)\varepsilon(-5) + \omega(-5) = 1 + 1 \equiv 0$, so the symbol is $1$. Hence $\mathrm{Ram} = \lbrace 5, \infty \rbrace$: the algebra is definite, it is $B_{5,\infty}$, and its discriminant is $5$. (This is case 3 of <Ref id="0VLB" />.)
+
+For $(3, 5)_\mathbb{Q}$: at $\infty$ both entries are positive, so the symbol is $1$ and the algebra is indefinite. At $3$ the symbol is $\bigl(\frac{5}{3}\bigr) = \bigl(\frac{2}{3}\bigr) = -1$, and at $5$ it is $\bigl(\frac{3}{5}\bigr) = -1$, since the squares modulo $5$ are $1$ and $4$. At $2$ both entries are units and $\varepsilon(5) = 0$, so the symbol is $1$. Hence $\mathrm{Ram} = \lbrace 3, 5 \rbrace$ and the discriminant is $15$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0VLF" difficulty="2" about="0VLC" name="Quadratic subfields of the algebra ramified at 3">
+Let $B = (-1, -3)_\mathbb{Q}$, so $\mathrm{Ram}(B) = \lbrace 3, \infty \rbrace$. For each of $d = -7$, $d = -2$ and $d = 2$, decide whether $\mathbb{Q}(\sqrt d)$ embeds in $B$. When it does, find an element $x \in B$ with $x^2 = d$.
+
+<Hint>
+
+A pure quaternion $x = \alpha i + \beta j + \gamma k$ satisfies $x^2 = \alpha^2 i^2 + \beta^2 j^2 + \gamma^2 k^2$, since the cross terms cancel.
+
+</Hint>
+
+<Solution>
+
+By <Ref id="0VLC" />, $\mathbb{Q}(\sqrt d)$ embeds if and only if $d$ is a non-square in $\mathbb{R}$ and in $\mathbb{Q}_3$, that is, $d \lt 0$ and $d$ is not a square in $\mathbb{Q}_3$. For $d$ an integer prime to $3$, being a square in $\mathbb{Q}_3$ means being a square modulo $3$, by <Ref id="03M2" />; the nonzero square modulo $3$ is $1$.
+
+For $d = 2$: $2 \gt 0$ is a square in $\mathbb{R}$, so $\mathbb{Q}(\sqrt 2)$ does not embed. For $d = -2$: $-2 \equiv 1 \pmod 3$ is a square in $\mathbb{Q}_3$, so $\mathbb{Q}(\sqrt{-2})$ does not embed (this was the last example above). For $d = -7$: $-7 \lt 0$ and $-7 \equiv 2 \pmod 3$ is not a square modulo $3$, so $\mathbb{Q}(\sqrt{-7})$ embeds.
+
+To find $x$, take $x = \alpha i + \beta j + \gamma k$. Since $i$, $j$, $k$ pairwise anticommute, the cross terms in $x^2$ cancel and
+$$
+x^2 = \alpha^2 i^2 + \beta^2 j^2 + \gamma^2 k^2 = -\alpha^2 - 3\beta^2 - 3\gamma^2 ,
+$$
+using $k^2 = ijij = -i^2j^2 = -3$. We need $\alpha^2 + 3\beta^2 + 3\gamma^2 = 7$, and $\alpha = 2$, $\beta = 1$, $\gamma = 0$ works: $x = 2i + j$ has $x^2 = -4 - 3 = -7$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0VLG" difficulty="2" about="0VK0 0VL6" name="Hamilton's algebra in other presentations">
+Let $r$ be a prime with $r \equiv 1 \pmod 4$.
+
+1. Show that $(-1, -r)_\mathbb{Q} \cong (-1, -1)_\mathbb{Q}$.
+2. For $r = 13$, write down an element $j' \in (-1,-1)_\mathbb{Q}$ with $j'^2 = -13$ and $ij' = -j'i$.
+
+<Solution>
+
+(1) We compute $\mathrm{Ram}\bigl((-1,-r)_\mathbb{Q}\bigr)$. At $\infty$ both entries are negative, so the symbol is $-1$. At $r$ the symbol is $\bigl(\frac{-1}{r}\bigr) = 1$, by <Ref id="0AU5" />, since $r \equiv 1 \pmod 4$. At $2$ both entries are units, $\varepsilon(-1) = 1$, and $-r \equiv 3 \pmod 4$ gives $\varepsilon(-r) = 1$, so the symbol is $-1$. All other odd primes give $1$ by <Ref id="0AV4" />. So $\mathrm{Ram} = \lbrace 2, \infty \rbrace = \mathrm{Ram}\bigl((-1,-1)_\mathbb{Q}\bigr)$, and the two algebras are isomorphic by <Ref id="0VL6" />.
+
+(2) Since $13 = 3^2 + 2^2 = 3^2 - (-1) \cdot 2^2$, we have $13 \in N_{-1}(\mathbb{Q})$. Following the proof of part 4 of <Ref id="0VK0" />, put $j' = (3 + 2i)j = 3j + 2k$. Then $j(3 + 2i) = (3 - 2i)j$, so
+$$
+j'^2 = (3 + 2i)(3 - 2i)j^2 = (9 + 4)(-1) = -13 ,
+$$
+and $ij' = (3 + 2i)ij = -(3 + 2i)ji = -j'i$. So $i \mapsto i$, $j \mapsto j'$ is an isomorphism $(-1, -13)_\mathbb{Q} \to (-1,-1)_\mathbb{Q}$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0VLH" difficulty="3" about="0VLB" name="Why an auxiliary prime is needed">
+Let $r$ be a prime with $r \equiv 1 \pmod 8$, and let $G \subset \mathbb{Q}^\times$ be the subgroup generated by $-1$, $2$ and $r$. Show that $(a, b)_r = 1$ for all $a, b \in G$. Deduce that no algebra $(a, b)_\mathbb{Q}$ with $a, b \in G$ is ramified at $r$; in particular none is isomorphic to $B_{r,\infty}$. (This is why case 4 of <Ref id="0VLB" /> brings in a further prime $\ell$.)
+
+<Hint>
+
+By bimultiplicativity it suffices to check pairs of generators. Use the two supplementary laws.
+
+</Hint>
+
+<Solution>
+
+By <Ref id="0AV6" /> (part 1), the symbol $(a, b)_r$ is multiplicative in each entry, so it suffices to show that $(g, h)_r = 1$ for all generators $g, h \in \lbrace -1, 2, r \rbrace$. By symmetry we need only the unordered pairs.
+
+- $(-1, -1)_r$, $(-1, 2)_r$ and $(2, 2)_r$: all entries are $r$-adic units, as $r$ is odd, so these are $1$ by <Ref id="0AV4" />.
+- $(-1, r)_r$: by <Ref id="0AV5" />, with $a = -1$ a unit and $b = r$ of valuation $1$ and unit part $1$, this is $\bigl(\frac{-1}{r}\bigr)$, which is $1$ since $r \equiv 1 \pmod 4$ (<Ref id="0AU5" />).
+- $(2, r)_r = \bigl(\frac{2}{r}\bigr)$, which is $1$ since $r \equiv 1 \pmod 8$ (<Ref id="0AU8" />).
+- $(r, r)_r$: by <Ref id="0AV6" /> (part 2), $(r, r)_r = (r, -1)_r$, which is $1$ by the second item.
+
+So $(a, b)_r = 1$ for all $a, b \in G$. By <Ref id="0VL1" />, $(a, b)_\mathbb{Q}$ is then split at $r$, so $r \notin \mathrm{Ram}\bigl((a, b)_\mathbb{Q}\bigr)$, and the algebra is not isomorphic to $B_{r,\infty}$. The presentations $(-1, -r)$ and $(-2, -r)$ of cases 2 and 3 have both entries in $G$, so they fail for $r \equiv 1 \pmod 8$. An entry with a new prime factor is unavoidable, and Dirichlet's theorem supplies one with the right residues.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0VLI" difficulty="2" about="0VLD" name="The square of a quaternion algebra">
+Let $B = (a, b)_\mathbb{Q}$. Show that $B \otimes_\mathbb{Q} B \cong M_4(\mathbb{Q})$, and check that this agrees with <Ref id="0VLD" />.
+
+<Solution>
+
+The two factors share the first entry $a$, so the tensor identity <Ref id="0VJD" /> gives
+$$
+B \otimes_\mathbb{Q} B \cong M_2\bigl((a, b^2)_\mathbb{Q}\bigr) .
+$$
+Since $b^2 = b^2 - a \cdot 0^2 \in N_a(\mathbb{Q})$, part 4 of <Ref id="0VK0" /> gives $(a, b^2)_\mathbb{Q} \cong (a, 1)_\mathbb{Q}$, and $(a, 1)_\mathbb{Q} \cong M_2(\mathbb{Q})$ by <Ref id="0VJ9" />, since $1 = 1^2 - a \cdot 0^2$ lies in $N_a(\mathbb{Q})$. Hence $B \otimes_\mathbb{Q} B \cong M_2(M_2(\mathbb{Q})) \cong M_4(\mathbb{Q})$.
+
+<Ref id="0VLD" /> applies with $C = B$ and $B' = M_2(\mathbb{Q})$, and predicts $\mathrm{Ram}(B') = \mathrm{Ram}(B) \triangle \mathrm{Ram}(B) = \varnothing$, in agreement with $B' = M_2(\mathbb{Q})$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0VLJ" difficulty="2" about="0VLC" name="Quadratic fields in the definite algebra ramified at r">
+Let $r$ be an odd prime and $d$ a squarefree integer, $d \ne 1$. Show that $\mathbb{Q}(\sqrt d)$ embeds in $B_{r,\infty}$ if and only if $d \lt 0$ and either $r \mid d$ or $d$ is not a square modulo $r$. Which of $\mathbb{Q}(\sqrt{-1})$, $\mathbb{Q}(\sqrt{-2})$, $\mathbb{Q}(\sqrt{-3})$ embed in $B_{11,\infty}$?
+
+<Solution>
+
+Since $d$ is squarefree and $d \ne 1$, it is not a square in $\mathbb{Q}$. By <Ref id="0VLC" /> with $\mathrm{Ram}(B_{r,\infty}) = \lbrace r, \infty \rbrace$, the field embeds if and only if $d$ is not a square in $\mathbb{R}$, that is $d \lt 0$, and $d$ is not a square in $\mathbb{Q}_r$.
+
+If $r \mid d$, then $\operatorname{ord}_r(d) = 1$ because $d$ is squarefree. A square has even valuation, so $d$ is not a square in $\mathbb{Q}_r$. If $r \nmid d$, then $d \in \mathbb{Z}_r^\times$, and by <Ref id="03M2" /> it is a square in $\mathbb{Q}_r$ if and only if it is a square modulo $r$. This proves the criterion.
+
+For $r = 11$ the nonzero squares modulo $11$ are $1, 3, 4, 5, 9$. Now $-1 \equiv 10$ is not among them, so $\mathbb{Q}(\sqrt{-1})$ embeds. Next $-2 \equiv 9 = 3^2$ is a square, so $\mathbb{Q}(\sqrt{-2})$ does not embed. Finally $-3 \equiv 8$ is not a square, so $\mathbb{Q}(\sqrt{-3})$ embeds. This matches the presentation $B_{11,\infty} \cong (-1, -11)_\mathbb{Q}$ of <Ref id="0VLB" />, in which $i^2 = -1$.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The next page, <Ref id="00V2" />, studies orders in a quaternion algebra over $\mathbb{Q}$, and the local description of those orders depends on whether the algebra is split or ramified at each prime. On <Ref id="00V4" /> the endomorphism algebra of a supersingular elliptic curve in characteristic $r$ is shown to be a definite quaternion algebra ramified exactly at $r$ and $\infty$; by <Ref id="0VL6" /> it is then $B_{r,\infty}$, whatever the curve. The indefinite algebra of discriminant $qr$, which exists and is unique by <Ref id="0VL9" /> and <Ref id="0VL6" />, is the algebra from which the Shimura curve of Ribet's argument is built (<Ref id="003Z" />). Later in the book, its relation to $B_{q,\infty}$ is studied inside $M_2(B_{q,\infty})$; there <Ref id="0VLC" /> supplies a common quadratic subfield and <Ref id="0VLD" /> identifies the ramification of the centraliser.

@@ -1,0 +1,793 @@
+---
+id: "0082"
+title: "Ideals, quotient rings, prime and maximal ideals"
+summary: "Ideals, the quotient ring $A/I$, the first isomorphism theorem, and prime and maximal ideals."
+kind: definition
+area: ring-theory
+level: undergrad
+unit: rings
+requires: ["0081", "0074"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 75
+sources:
+  - "dummit-foote §§7.3-7.4"
+  - "artin-algebra Ch. 11 §§3-4 and §9"
+  - "atiyah-macdonald Ch. 1"
+lean:
+  - "Ideal"
+  - "Ideal.span"
+  - "Ideal.Quotient.mk"
+  - "RingHom.quotientKerEquivRange"
+  - "Ideal.IsPrime"
+  - "Ideal.IsMaximal"
+  - "Ideal.Quotient.isDomain_iff_prime"
+  - "Ideal.Quotient.maximal_ideal_iff_isField_quotient"
+tags: ["ideals", "quotient-rings", "prime-ideals", "maximal-ideals"]
+---
+
+Reduction modulo $n$ turned the infinite ring $\mathbb{Z}$ into the finite ring $\mathbb{Z}/n$
+(<Ref id="0055" />), and reducing modulo a prime $p$ gave the field $\mathbb{F}_p$, in which we can
+divide by anything nonzero. Much of elementary number theory consists of questions about $\mathbb{Z}$
+answered by passing to $\mathbb{Z}/n$, where there are only finitely many cases to check.
+
+We shall want to reduce in other rings too. Euler's proof for exponent $3$ (<Ref id="0004" />)
+works in the Eisenstein integers and at a crucial moment reduces them modulo $\lambda = 1 - \omega$.
+Much later in the book, far larger rings are reduced in the same way. Each time two questions
+come up. Which sets are we allowed to reduce modulo? And what kind of ring comes out?
+
+Let us look again at what made $\mathbb{Z}/n$ work. We declared $a \equiv b \pmod n$ when $a - b$
+lies in the set $n\mathbb{Z}$ of multiples of $n$. Two properties of that set made the arithmetic
+of classes well defined. First, a sum of two multiples of $n$ is again a multiple of $n$; this is
+what let us add classes. Second, a multiple of $n$ times any integer at all is again a multiple of
+$n$; this is what let us multiply them. We shall describe the second property by saying that the
+set *absorbs* multiplication.
+
+Now try the same thing in the Gaussian integers $\mathbb{Z}[i]$ (<Ref id="0196" />), with the set
+of multiples of $2 + i$. It has both properties: if $\alpha = (2 + i)\beta$ and
+$\alpha' = (2 + i)\beta'$, then $\alpha + \alpha' = (2 + i)(\beta + \beta')$, and for any Gaussian
+integer $\gamma$ we have $\gamma\alpha = (2 + i)(\gamma\beta)$. So let us call two Gaussian integers
+congruent modulo $2 + i$ when their difference is a multiple of $2 + i$, and see what the classes
+look like.
+
+The first observation is that $i - (-2) = 2 + i$, so $i \equiv -2$. If congruences can be
+multiplied as in $\mathbb{Z}$, then
+$$
+a + bi \equiv a + b(-2) = a - 2b ,
+$$
+so every Gaussian integer is congruent to an ordinary integer. The second observation is that
+$5 = (2 + i)(2 - i)$ is a multiple of $2 + i$, so $5 \equiv 0$. Then only the value of $a - 2b$
+modulo $5$ matters, and every Gaussian integer should be congruent to one of $0, 1, 2, 3, 4$.
+
+<Diagram name="0082-classes-mod-2-plus-i" alt="A seven by seven grid of the Gaussian integers a + bi with a and b between minus 3 and 3, drawn with real and imaginary axes. Each point is labelled with the remainder of a minus 2b on division by 5. The points labelled 0 are framed in the accent colour; they form a tilted square grid. A shaded square has corners 0, 2 + i, 1 + 3i and minus 1 + 2i, and contains exactly one point with each of the labels 1, 2, 3, 4 in its interior.">
+Each Gaussian integer $a + bi$ labelled by $a - 2b$ modulo $5$. The multiples of $2 + i$ (framed)
+form a tilted square grid; the shaded square has corners $0$, $2 + i$, $1 + 3i$ and $-1 + 2i$.
+Every label occurs once per square, which is the picture of a ring with five elements.
+</Diagram>
+
+The picture makes a guess irresistible: reducing $\mathbb{Z}[i]$ modulo $2 + i$ should produce
+exactly the field $\mathbb{F}_5$. But nothing so far proves it. We assumed that congruences can be
+multiplied, and we have not shown that the five labels really give five different classes. In this
+chapter we build the tools that settle these questions for every ring, and then come back and prove
+the guess.
+
+Subsets of a ring with the two properties above are called *ideals*. We shall see that reducing
+modulo an ideal always gives a ring, the *quotient ring*. Then we ask when that ring is a domain, as
+$\mathbb{Z}/p$ is, and when it is a field. The answers will be conditions on the ideal itself.
+
+## Ideals
+
+Throughout, $A$ is a ring, which in this book means a commutative ring with $1$
+(<Ref id="0193" />).
+
+<Definition id="019J" name="Ideal">
+An *ideal* of $A$ is a subset $I \subseteq A$ such that
+
+1. $0 \in I$;
+2. if $a, b \in I$, then $a + b \in I$;
+3. if $a \in I$ and $r \in A$, then $ra \in I$.
+
+For $a_1, \dots, a_n \in A$, the *ideal generated* by them is
+$$
+(a_1, \dots, a_n) = \Bigl\{\sum_{j=1}^n r_j a_j : r_1, \dots, r_n \in A\Bigr\}.
+$$
+An ideal of the form $(a) = \{ra : r \in A\}$, generated by one element, is *principal*.
+</Definition>
+
+Condition 3 is the absorption property. Taking $r = -1$ in it shows that $-a \in I$ whenever
+$a \in I$, using $(-1)a = -a$ (<Ref id="0198" />, part 1). So an ideal is in particular a subgroup of
+the additive group $(A, +)$.
+
+Here are the examples to keep in mind.
+
+- In $\mathbb{Z}$, the multiples of $n$ form the principal ideal $(n) = n\mathbb{Z}$.
+- In any ring there are the two extreme ideals: $(0) = \{0\}$ and $(1) = A$.
+- In $\mathbb{Z}[x]$, the polynomials with constant term $0$ form an ideal. Every such polynomial
+  is $x$ times a polynomial, so this ideal is the principal ideal $(x)$.
+- In $\mathbb{Z}[x]$, the polynomials with even constant term form an ideal. A polynomial
+  $c_0 + c_1x + \dots + c_nx^n$ with $c_0 = 2k$ equals $2 \cdot k + x(c_1 + \dots + c_nx^{n-1})$,
+  so it lies in $(2, x)$; conversely every $2g(x) + xh(x)$ has constant term $2g(0)$, which is
+  even. So this ideal is $(2, x)$. We shall see in the exercises that it is not principal.
+
+It is just as important to see what is *not* an ideal. The integers $\mathbb{Z}$ inside the
+rationals $\mathbb{Q}$ contain $0$ and are closed under addition, but $\tfrac12 \cdot 1 = \tfrac12$
+is not an integer, so absorption fails. In the same way $\mathbb{Z}$ is not an ideal of
+$\mathbb{Z}[i]$, because $i \cdot 1 = i$ is not in $\mathbb{Z}$. Both are subrings, so being a
+subring and being an ideal are quite different conditions. In fact an ideal that contains $1$
+contains $r \cdot 1 = r$ for every $r \in A$, so it is all of $A$. The only ideal that is also a
+subring is $A$ itself.
+
+The set $(a_1, \dots, a_n)$ deserves its name. It is an ideal: it contains
+$0 = 0 \cdot a_1 + \dots + 0 \cdot a_n$; the sum of $\sum r_j a_j$ and $\sum s_j a_j$ is
+$\sum (r_j + s_j)a_j$; and $r\sum r_j a_j = \sum (rr_j)a_j$. Each of these is again a combination of
+the $a_j$ with coefficients in $A$. It contains each $a_k$, by taking $r_k = 1$ and the other
+coefficients $0$. And it is the smallest ideal containing all the $a_j$: any ideal $J$ that
+contains them contains each product $r_ja_j$ by absorption, and then each sum of such products by
+closure under addition, so $(a_1, \dots, a_n) \subseteq J$.
+
+Principal ideals turn divisibility into containment. For $a, b \in A$,
+$$
+a \mid b \iff b \in (a) \iff (b) \subseteq (a).
+$$
+The first equivalence is the definition of divisibility (<Ref id="019C" />): $b = ra$ for some
+$r \in A$. For the second, if $b \in (a)$ then $(a)$ is an ideal containing $b$, so it contains the
+smallest one, $(b)$; and if $(b) \subseteq (a)$ then $b \in (b) \subseteq (a)$. The containment
+reverses the size of the numbers: in $\mathbb{Z}$, $(6) \subseteq (3) \subseteq (1)$, because $3$
+divides $6$ and $1$ divides $3$. A bigger ideal has a smaller generator.
+
+If $A$ is a domain, two principal ideals $(a)$ and $(b)$ are equal exactly when $a \mid b$ and
+$b \mid a$, that is, when $a$ and $b$ are associates (<Ref id="019F" />, part 2). So a principal
+ideal remembers its generator up to a unit factor, and forgets the unit. This is the first hint of
+why ideals are convenient for questions of factorisation, where units are a nuisance.
+
+<Exercise id="1URO" kind="check">
+In $\mathbb{Z}[i]$, is $(2) \subseteq (1 + i)$? Is $(1 + i) \subseteq (2)$?
+
+<Solution>
+
+The first holds, because $2 = (1 + i)(1 - i)$, so $1 + i$ divides $2$. The second fails: if
+$1 + i = 2\beta$, then taking norms gives $2 = 4N(\beta)$, which is impossible for the integer
+$N(\beta)$ (<Ref id="019G" />).
+
+</Solution>
+</Exercise>
+
+## Quotient rings
+
+Fix an ideal $I$ of $A$. We copy the construction of $\mathbb{Z}/n$ word for word, with $I$ in place
+of $n\mathbb{Z}$.
+
+<Definition id="019K" name="Quotient ring">
+Let $I$ be an ideal of $A$. For $a, b \in A$, write $a \equiv b \pmod I$ if $a - b \in I$. The class
+of $a$ is the set
+$$
+a + I = \{a + x : x \in I\},
+$$
+and $A/I$ is the set of all classes, with the operations
+$$
+\begin{aligned}
+(a + I) + (b + I) &= (a + b) + I, \\
+(a + I)(b + I) &= ab + I.
+\end{aligned}
+$$
+The map $\pi \colon A \to A/I$, $a \mapsto a + I$, is the *quotient map*.
+</Definition>
+
+For $A = \mathbb{Z}$ and $I = (n)$ this is $\mathbb{Z}/n$, with $\bar a = a + (n)$. In general we
+write $A/(a)$ rather than $A/((a))$, and we use the notation $a + I$ for classes; the bar is kept
+for $\mathbb{Z}/n$.
+
+The operations are given by a rule on *representatives*: to add two classes, pick an element of
+each, add them, and take the class of the result. Such a rule makes sense only if a different
+choice of representatives gives the same class. This is where the two properties of an ideal are
+needed, and it is worth seeing that absorption cannot be dropped.
+
+Take the subset $\mathbb{Z}$ of $\mathbb{Z}[i]$, which is closed under addition and negatives but
+does not absorb multiplication. Congruence modulo $\mathbb{Z}$ is still meaningful: $a + bi$ and
+$c + di$ are congruent when their difference is an integer, that is, when $b = d$. Now $i$ and
+$1 + i$ are congruent, since their difference is $-1$. Multiplying each by $i$ should give
+congruent answers. But
+$$
+i \cdot i = -1, \qquad i \cdot (1 + i) = -1 + i ,
+$$
+and $-1$ and $-1 + i$ are not congruent, since their imaginary parts differ. The product of classes
+depends on the choice of representatives, so there is no ring "$\mathbb{Z}[i]/\mathbb{Z}$". The
+addition, on the other hand, is perfectly well defined; that part of the construction needs only an
+additive subgroup.
+
+<Theorem id="019N" name="Quotient rings" label="Theorem">
+Let $I$ be an ideal of $A$. Then:
+
+1. congruence modulo $I$ is an equivalence relation, whose classes are the sets $a + I$; in
+   particular $a + I = b + I$ if and only if $a - b \in I$;
+2. the operations on $A/I$ are well defined, and make $A/I$ a ring with zero $0 + I = I$ and
+   identity $1 + I$;
+3. the quotient map $\pi \colon A \to A/I$ is a surjective ring homomorphism with kernel $I$.
+</Theorem>
+
+The additive half of this is already known. An ideal $I$ is a subgroup of the abelian group
+$(A, +)$, every subgroup of an abelian group is normal, and so the theorem on quotient groups
+(<Ref id="018Y" />, part 1) makes $A/I$ an abelian group under $+$. We still write out the additive
+steps below, because they are short and the multiplicative steps follow the same pattern. What is
+genuinely new is the product, and the proof shows that absorption is exactly what it needs.
+
+<Proof>
+**Step 1: an equivalence relation.** For every $a$, $a - a = 0 \in I$, so $a \equiv a$. If
+$a \equiv b$, then $b - a = (-1)(a - b)$ lies in $I$ by absorption, so $b \equiv a$. If $a \equiv b$
+and $b \equiv c$, then $a - c = (a - b) + (b - c)$ is a sum of two elements of $I$, so $a \equiv c$.
+The class of $a$ is the set of $b$ with $b \equiv a$, that is, with $b - a = x$ for some $x \in I$;
+these are exactly the elements $b = a + x$ of $a + I$. Two classes of an equivalence relation are
+equal exactly when their representatives are related, which gives the last claim of part 1.
+
+**Step 2: the operations are well defined.** Suppose $a + I = a' + I$ and $b + I = b' + I$, so
+that $a - a' \in I$ and $b - b' \in I$. For the sum,
+$$
+(a + b) - (a' + b') = (a - a') + (b - b') ,
+$$
+a sum of two elements of $I$, so $(a + b) + I = (a' + b') + I$. For the product we add and subtract
+$a'b$:
+$$
+ab - a'b' = (a - a')b + a'(b - b') .
+$$
+The first term is an element of $I$ multiplied by $b$, and the second is an element of $I$
+multiplied by $a'$. Both lie in $I$ by absorption, and so does their sum. So
+$ab + I = a'b' + I$. Neither the sum nor the product of two classes depends on the representatives.
+
+**Step 3: the ring axioms.** Each axiom for $A/I$ is an identity between sums and products of
+classes. By the definition of the operations, both sides of such an identity are the classes of
+the two sides of the same identity in $A$, which holds there. Written out, for $a, b, c \in A$:
+$$
+\begin{aligned}
+(a + I) + (b + I) &= (a + b) + I = (b + a) + I = (b + I) + (a + I), \\
+\bigl((a + I) + (b + I)\bigr) + (c + I) &= \bigl((a + b) + c\bigr) + I = \bigl(a + (b + c)\bigr) + I, \\
+(a + I) + (0 + I) &= (a + 0) + I = a + I, \\
+(a + I) + (-a + I) &= \bigl(a + (-a)\bigr) + I = 0 + I, \\
+(a + I)(b + I) &= ab + I = ba + I = (b + I)(a + I), \\
+\bigl((a + I)(b + I)\bigr)(c + I) &= (ab)c + I = a(bc) + I, \\
+(1 + I)(a + I) &= 1 \cdot a + I = a + I, \\
+(a + I)\bigl((b + I) + (c + I)\bigr) &= a(b + c) + I = (ab + ac) + I .
+\end{aligned}
+$$
+The right-hand sides of the second, sixth and eighth lines are the expansions of
+$(a + I) + \bigl((b + I) + (c + I)\bigr)$, $(a + I)\bigl((b + I)(c + I)\bigr)$ and
+$(a + I)(b + I) + (a + I)(c + I)$ respectively. So $A/I$ is a ring, with zero $0 + I$ and identity
+$1 + I$. The zero class $0 + I$ is the set $\{0 + x : x \in I\} = I$.
+
+**Step 4: the quotient map.** The equations $\pi(a + b) = \pi(a) + \pi(b)$,
+$\pi(ab) = \pi(a)\pi(b)$ and $\pi(1) = 1 + I$ are the definitions of the operations and of the
+identity of $A/I$. Every class is $a + I = \pi(a)$ for some $a$, so $\pi$ is surjective. Finally, $\pi(a) = 0 + I$
+means $a - 0 \in I$ by part 1, so $\ker\pi = I$.
+</Proof>
+
+Let us test the construction on the opening example. In $A = \mathbb{Z}[i]$ with $I = (2 + i)$, the
+theorem now justifies what we assumed: congruences may be added and multiplied. From $i \equiv -2$
+we get $bi \equiv -2b$, and so $a + bi \equiv a - 2b$, as the labels in the figure claimed. Take
+$1 + i$ and $3 + i$. Their labels are $1 - 2 = -1 \equiv 4$ and $3 - 2 = 1$. Their product is
+$$
+(1 + i)(3 + i) = 3 + i + 3i + i^2 = 2 + 4i ,
+$$
+whose label is $2 - 8 = -6 \equiv 4$, and $4 \cdot 1 = 4$. Multiplying Gaussian integers and then
+taking labels agrees with taking labels and then multiplying modulo $5$. To prove that this always
+happens, and that the five labels really are five different classes, we need one more tool.
+
+## Kernels and the first isomorphism theorem
+
+Most quotient rings that arise in practice are not built by hand. They appear because some ring
+homomorphism forgets exactly the information in an ideal, and the quotient is then identified with
+the image of the homomorphism. The ideal in question is the kernel.
+
+<Definition id="019L" name="Kernel">
+The *kernel* of a ring homomorphism $f \colon A \to B$ is $\ker f = \{a \in A : f(a) = 0\}$.
+</Definition>
+
+For example, the kernel of reduction $\mathbb{Z} \to \mathbb{Z}/n$ is $(n)$, and the kernel of the
+quotient map $\pi \colon A \to A/I$ is $I$, because $\pi(a) = 0 + I$ means $a - 0 \in I$. The
+kernel of evaluation at $0$, the map $\mathbb{Z}[x] \to \mathbb{Z}$ sending $f$ to $f(0)$, is the
+ideal $(x)$ of polynomials with constant term $0$.
+
+<Theorem id="019O" name="First isomorphism theorem" label="Theorem">
+Let $f \colon A \to B$ be a ring homomorphism. Then:
+
+1. $\ker f$ is an ideal of $A$, and $f$ is injective if and only if $\ker f = (0)$;
+2. the image $f(A)$ is a subring of $B$;
+3. the map
+$$
+\bar f \colon A/\ker f \to f(A), \qquad a + \ker f \mapsto f(a),
+$$
+is well defined and is an isomorphism of rings.
+</Theorem>
+
+The idea is that $f(a) = f(b)$ happens exactly when $a$ and $b$ differ by an element of the kernel.
+So $f$ sees only the class of $a$ modulo $\ker f$, and different classes have different values.
+Additively, this is the first isomorphism theorem for groups (<Ref id="0190" />) applied to $f$ as a
+homomorphism of the groups $(A, +)$ and $(B, +)$; the new part is that the bijection also respects
+products.
+
+<Proof>
+**The kernel.** First, $f(0) = 0$: from $f(0) = f(0 + 0) = f(0) + f(0)$, subtracting $f(0)$ from
+both sides gives $0 = f(0)$. So $0 \in \ker f$. If $f(a) = f(b) = 0$, then
+$f(a + b) = f(a) + f(b) = 0$. If $f(a) = 0$ and $r \in A$, then $f(ra) = f(r)f(a) = f(r) \cdot 0 = 0$.
+So $\ker f$ is an ideal. Note that absorption holds because $f$ respects products; the kernel of a
+mere homomorphism of additive groups need not absorb anything.
+
+**The key equivalence.** Since $f$ respects addition, $f(a) - f(b) = f(a - b)$ (apply $f$ to
+$(a - b) + b = a$). So
+$$
+f(a) = f(b) \iff f(a - b) = 0 \iff a - b \in \ker f . \tag{1}
+$$
+In particular, if $\ker f = (0)$, then $f(a) = f(b)$ forces $a - b = 0$, so $f$ is injective.
+Conversely, if $f$ is injective and $f(a) = 0 = f(0)$, then $a = 0$, so $\ker f = (0)$.
+
+**The image.** It contains $0 = f(0)$ and $1 = f(1)$. If $f(a)$ and $f(b)$ are in it, so are
+$f(a) + f(b) = f(a + b)$, $f(a) - f(b) = f(a - b)$ and $f(a)f(b) = f(ab)$. So $f(A)$ is a subring.
+
+**The map $\bar f$.** Read from right to left, (1) says that if $a + \ker f = b + \ker f$ then
+$f(a) = f(b)$: the value $\bar f(a + \ker f) = f(a)$ does not depend on the representative $a$, so
+$\bar f$ is well defined. Read from left to right, (1) says that if $\bar f$ takes the same value on
+two classes then the classes are equal, so $\bar f$ is injective. Every element of $f(A)$ is some
+$f(a) = \bar f(a + \ker f)$, so $\bar f$ is surjective onto $f(A)$. Finally $\bar f$ is a ring
+homomorphism because $f$ is:
+$$
+\begin{aligned}
+\bar f\bigl((a + \ker f) + (b + \ker f)\bigr) &= f(a + b) = f(a) + f(b), \\
+\bar f\bigl((a + \ker f)(b + \ker f)\bigr) &= f(ab) = f(a)f(b),
+\end{aligned}
+$$
+and $\bar f(1 + \ker f) = f(1) = 1$. A bijective ring homomorphism is an isomorphism
+(<Ref id="0194" />).
+</Proof>
+
+Now we can prove the guess from the opening.
+
+**The ring $\mathbb{Z}[i]/(2 + i)$ is $\mathbb{F}_5$.** Let
+$f \colon \mathbb{Z} \to \mathbb{Z}[i]/(2 + i)$ send an integer $n$ to its class $n + (2 + i)$. This
+is the inclusion $\mathbb{Z} \to \mathbb{Z}[i]$ followed by the quotient map, and a composite of ring
+homomorphisms is a ring homomorphism, so we may apply the first isomorphism theorem to $f$.
+
+*The map $f$ is surjective.* We showed above that $a + bi \equiv a - 2b \pmod{2 + i}$. So the class
+of $a + bi$ is $f(a - 2b)$, and every class is in the image.
+
+*The kernel of $f$ is $(5) = 5\mathbb{Z}$.* Since $5 = (2 + i)(2 - i)$, the integer $5$ lies in
+$(2 + i)$, and so do all its multiples. Conversely, suppose that an integer $n$ lies in $(2 + i)$,
+say $n = (2 + i)\beta$ with $\beta \in \mathbb{Z}[i]$. The norm is multiplicative
+(<Ref id="019G" />, part 2), so
+$$
+n^2 = N(n) = N(2 + i)N(\beta) = 5N(\beta) ,
+$$
+and $5$ divides $n^2$. By Euclid's lemma (<Ref id="017V" />), $5$ divides $n$.
+
+The first isomorphism theorem now gives an isomorphism
+$$
+\mathbb{Z}/5 \cong \mathbb{Z}[i]/(2 + i), \qquad n + 5\mathbb{Z} \mapsto n + (2 + i) .
+$$
+So the quotient has exactly five elements, the classes of $0, 1, 2, 3, 4$, and its arithmetic is
+arithmetic modulo $5$. The figure was telling the truth.
+
+<Exercise id="1URP" kind="check">
+Use the isomorphism to decide whether $3 + 4i$ is a multiple of $2 + i$ in $\mathbb{Z}[i]$.
+
+<Solution>
+
+The class of $3 + 4i$ is the class of $3 - 2 \cdot 4 = -5$, and $-5 \equiv 0 \pmod 5$. So
+$3 + 4i \in (2 + i)$. Indeed $(2 + i)^2 = 4 + 4i + i^2 = 3 + 4i$.
+
+</Solution>
+</Exercise>
+
+## Prime and maximal ideals
+
+The quotients $\mathbb{Z}/n$ come in three kinds. The ring $\mathbb{Z}/6$ is not a domain, because
+$\bar 2 \cdot \bar 3 = \bar 0$. The ring $\mathbb{Z}/7$ is a field. And $\mathbb{Z}/(0)$, which is
+just $\mathbb{Z}$, is a domain but not a field. We now look for conditions on an ideal $I$ that tell
+us which kind of ring $A/I$ is, without computing the quotient.
+
+Start with zero divisors. A product $(a + I)(b + I) = ab + I$ is zero in $A/I$ exactly when
+$ab \in I$, and the class $a + I$ is zero exactly when $a \in I$. So "$A/I$ has no zero divisors"
+translates into "whenever $ab \in I$, one of $a$ and $b$ is in $I$". For $I = (6)$ in $\mathbb{Z}$ this
+fails, since $2 \cdot 3 \in (6)$ but neither $2$ nor $3$ is. For $I = (7)$ it holds; this is
+Euclid's lemma for the prime $7$.
+
+Fields are subtler. A field has as few ideals as possible: if an ideal of a field contains a
+nonzero element $a$, it contains $a^{-1}a = 1$ and so the whole field. We shall see that this is
+reflected in $I$ itself: $A/I$ is a field when there is no room for an ideal strictly between $I$
+and $A$. In $\mathbb{Z}$, the ideal $(6)$ has room, since $(6) \subsetneq (2) \subsetneq \mathbb{Z}$.
+The ideal $(7)$ has none, since an ideal containing $(7)$ is $(d)$ for some $d$ dividing $7$, as we
+shall prove at the end of this chapter.
+
+<Definition id="019M" name="Prime and maximal ideals">
+An ideal $\mathfrak{p} \ne A$ is *prime* if whenever $ab \in \mathfrak{p}$, then $a \in \mathfrak{p}$
+or $b \in \mathfrak{p}$.
+
+An ideal $\mathfrak{m} \ne A$ is *maximal* if the only ideals $J$ with
+$\mathfrak{m} \subseteq J \subseteq A$ are $J = \mathfrak{m}$ and $J = A$.
+</Definition>
+
+The Fraktur letters $\mathfrak{p}$ and $\mathfrak{m}$ are the customary names for prime and maximal
+ideals. The definition of a prime ideal copies the definition of a prime element
+(<Ref id="019D" />), with "$p \mid x$" replaced by "$x \in \mathfrak{p}$". Part 4 of the theorem
+below makes the comparison exact.
+
+The condition $\mathfrak{p} \ne A$ plays the role of "$p$ is not a unit". It has a concrete purpose:
+the quotient $A/A$ has a single element, so it is the zero ring, in which $1 = 0$. The zero ring is
+neither a domain nor a field by definition (<Ref id="0195" />), and the condition keeps the
+dictionary between ideals and quotients exact.
+
+In a domain, the ideal $(0)$ is prime: $ab \in (0)$ means $ab = 0$, which forces $a = 0$ or $b = 0$.
+It is maximal only if the domain is a field, as the first exercise shows.
+
+<Theorem id="019P" name="Prime and maximal ideals via quotients" label="Theorem">
+Let $I$ be an ideal of $A$.
+
+1. $I$ is prime if and only if $A/I$ is a domain.
+2. $I$ is maximal if and only if $A/I$ is a field.
+3. Every maximal ideal is prime.
+4. If $A$ is a domain and $p \in A$ is nonzero, then $(p)$ is a prime ideal if and only if $p$ is a
+   prime element (<Ref id="019D" />).
+</Theorem>
+
+Part 1 is the translation we just made. The idea for part 2 is that if $a \notin I$, then the ideal
+generated by $I$ and $a$ is strictly bigger than $I$; when $I$ is maximal it must be all of $A$, so
+it contains $1$, and the equation expressing $1$ in terms of $I$ and $a$ is an inverse of $a$ in
+disguise.
+
+<Proof>
+Throughout, we use that $I = A$ exactly when $1 \in I$: if $1 \in I$ then $r = r \cdot 1 \in I$ for
+every $r$. In the quotient this says that $I \ne A$ exactly when $1 + I \ne 0 + I$, that is, when
+$A/I$ is not the zero ring.
+
+**(1)** Both conditions require $I \ne A$: a prime ideal by definition, a domain because it must have
+$1 \ne 0$. So assume $I \ne A$. As computed above, $(a + I)(b + I) = 0 + I$ means $ab \in I$, and
+$a + I = 0 + I$ means $a \in I$. So the statement "if $(a + I)(b + I) = 0 + I$ then $a + I$ or
+$b + I$ is $0 + I$" is the statement "if $ab \in I$ then $a \in I$ or $b \in I$". The first says that
+$A/I$ is a domain, and the second that $I$ is prime.
+
+**(2), maximal implies field.** Let $I$ be maximal. Then $I \ne A$, so $A/I$ has $1 \ne 0$. Take a
+nonzero class $a + I$, so that $a \notin I$. Consider
+$$
+J = \{x + ra : x \in I, \ r \in A\} .
+$$
+It is an ideal: it contains $0 = 0 + 0 \cdot a$; the sum of $x + ra$ and $x' + r'a$ is
+$(x + x') + (r + r')a$; and $s(x + ra) = sx + (sr)a$ with $sx \in I$. It contains $I$ (take $r = 0$)
+and it contains $a$ (take $x = 0$, $r = 1$), so $J \ne I$. By maximality, $J = A$. In particular
+$1 \in J$, so $1 = x + ra$ for some $x \in I$ and $r \in A$. Then $1 - ra = x \in I$, which says
+$$
+(r + I)(a + I) = ra + I = 1 + I .
+$$
+So every nonzero class has an inverse, and $A/I$ is a field.
+
+**(2), field implies maximal.** Let $A/I$ be a field. Then $1 + I \ne 0 + I$, so $I \ne A$. Let $J$
+be an ideal with $I \subseteq J$ and $J \ne I$; we show $J = A$. Choose $a \in J$ with $a \notin I$.
+Then $a + I$ is a nonzero class, so it has an inverse $r + I$, and $ra + I = 1 + I$, that is,
+$1 - ra \in I$. Now $1 - ra$ lies in $I \subseteq J$, and $ra$ lies in $J$ by absorption, so their
+sum $1$ lies in $J$. Hence $J = A$, and $I$ is maximal.
+
+**(3)** If $I$ is maximal, $A/I$ is a field by (2). Every field is a domain (<Ref id="0198" />,
+part 3). So $A/I$ is a domain, and $I$ is prime by (1).
+
+**(4)** Let $A$ be a domain and $p \ne 0$. We compare the two definitions clause by clause. First,
+$(p) = A$ exactly when $1 \in (p)$, that is, when $p \mid 1$, which means that $p$ is a unit. So
+"$(p) \ne A$" says "$p$ is not a unit". Second, $x \in (p)$ means $p \mid x$, so "$ab \in (p)$
+implies $a \in (p)$ or $b \in (p)$" says "$p \mid ab$ implies $p \mid a$ or $p \mid b$". Together
+with $p \ne 0$, these two clauses are the definition of a prime element.
+</Proof>
+
+Part 3 has no converse in general. In $\mathbb{Z}$ the ideal $(0)$ is prime, since $\mathbb{Z}$ is a
+domain, but not maximal, since $(0) \subsetneq (2) \subsetneq \mathbb{Z}$. The examples give a
+less degenerate case in $\mathbb{Z}[x]$.
+
+Back in the Gaussian integers, the theorem finishes the story of the opening. The quotient
+$\mathbb{Z}[i]/(2 + i)$ is isomorphic to $\mathbb{F}_5$, which is a field. So $(2 + i)$ is a
+maximal ideal by part 2, hence a prime ideal by part 3, and so $2 + i$ is a prime element of
+$\mathbb{Z}[i]$ by part 4. Notice how little we computed: one congruence $i \equiv -2$, one norm
+$N(2 + i) = 5$, and Euclid's lemma in $\mathbb{Z}$. The theorem turned these into a statement about
+divisibility in $\mathbb{Z}[i]$: whenever $2 + i$ divides a product of Gaussian integers, it
+divides one of the factors.
+
+## The ideals of Z
+
+For the integers, every question about ideals can be answered completely. The proof is the
+argument that gave Bézout's identity, recast in the language of ideals.
+
+<Theorem id="019Q" name="Ideals of Z" label="Proposition">
+Every ideal of $\mathbb{Z}$ is $(n)$ for a unique integer $n \ge 0$. The prime ideals of
+$\mathbb{Z}$ are $(0)$ and the ideals $(p)$ for $p$ a prime number, and the maximal ideals are the
+$(p)$.
+</Theorem>
+
+The idea is that an ideal is generated by its smallest positive element, because the remainder of
+any other element on division by it is again in the ideal and is smaller still.
+
+<Proof>
+**Every ideal is principal.** Let $I$ be an ideal of $\mathbb{Z}$. If $I = (0)$ we take $n = 0$.
+Otherwise $I$ contains some $a \ne 0$, and also $-a$, so it contains a positive integer. Let $n$ be
+the least positive element of $I$ (well-ordering). Since $n \in I$, all multiples of $n$ lie in $I$,
+so $(n) \subseteq I$. Conversely, let $a \in I$. Divide with remainder (<Ref id="017K" />):
+$a = qn + r$ with $0 \le r < n$. Then $r = a - qn$ is an element of $I$ minus a multiple of $n$, so
+$r \in I$. Since $r < n$ and $n$ is the least positive element of $I$, $r$ cannot be positive, so
+$r = 0$ and $a = qn \in (n)$. Hence $I = (n)$.
+
+**Uniqueness.** Suppose $(n) = (m)$ with $n, m \ge 0$. Then $n \mid m$ and $m \mid n$. If one of
+them is $0$, so is the other, since $0$ is the only multiple of $0$. Otherwise both are positive,
+and each divides the other, so $n \le m \le n$ and $n = m$.
+
+**The prime ideals.** By part 1 of <Ref id="019P" />, $(n)$ is prime if and only if
+$\mathbb{Z}/(n)$ is a domain. There are three cases.
+
+- If $n = 0$, the quotient map $\mathbb{Z} \to \mathbb{Z}/(0)$ has kernel $(0)$, so it is injective
+  (<Ref id="019O" />, part 1) as well as surjective, and $\mathbb{Z}/(0) \cong \mathbb{Z}$, a domain.
+  So $(0)$ is prime.
+- If $n = 1$, then $(1) = \mathbb{Z}$, which is not prime by definition.
+- If $n \ge 2$, the quotient is $\mathbb{Z}/n$, which is a domain exactly when $n$ is prime, and is
+  then the field $\mathbb{F}_n$ (<Ref id="019A" />).
+
+So the prime ideals are $(0)$ and the $(p)$.
+
+**The maximal ideals.** For a prime $p$, the quotient $\mathbb{Z}/(p) = \mathbb{F}_p$ is a field, so
+$(p)$ is maximal by part 2 of <Ref id="019P" />. Every maximal ideal is prime (part 3), so the only
+other candidate is $(0)$, which is not maximal because $(0) \subsetneq (2) \subsetneq \mathbb{Z}$.
+</Proof>
+
+The proposition also describes containments. By the dictionary between divisibility and ideals,
+$(n) \subseteq (m)$ exactly when $m \mid n$. So the ideals containing $(12)$ are $(1)$, $(2)$, $(3)$,
+$(4)$, $(6)$ and $(12)$, one for each positive divisor of $12$, and the maximal ones among them, just
+below $(1) = \mathbb{Z}$, are $(2)$ and $(3)$: the prime factors of $12$.
+
+## Examples
+
+**The ring $\mathbb{Z}[x]/(x^2 + 1)$ is $\mathbb{Z}[i]$.** This example shows the first
+isomorphism theorem identifying a quotient that we did not construct by hand: adjoining a square
+root of $-1$ to $\mathbb{Z}$ is the same as reducing polynomials modulo $x^2 + 1$.
+
+Let $e \colon \mathbb{Z}[x] \to \mathbb{Z}[i]$ be evaluation at $i$, $f \mapsto f(i)$. It is a ring
+homomorphism, and it is surjective because $a + bx$ is sent to $a + bi$ (<Ref id="0080" />,
+Examples). Since $i^2 + 1 = 0$, the polynomial $x^2 + 1$ lies in the kernel, and therefore so does
+the whole ideal $(x^2 + 1)$.
+
+For the converse we divide by $x^2 + 1$. We claim that every $f \in \mathbb{Z}[x]$ can be written
+$f = q\,(x^2 + 1) + a + bx$ with $q \in \mathbb{Z}[x]$ and $a, b \in \mathbb{Z}$. We argue by
+induction on the degree. If $f = 0$ or $\deg f \le 1$, take $q = 0$. If $\deg f = k \ge 2$ with
+leading coefficient $c$, then $f - cx^{k-2}(x^2 + 1)$ has the $x^k$ terms cancelled, so it is $0$
+or has degree less than $k$. By induction it equals $q_1(x^2 + 1) + a + bx$, and then
+$f = (q_1 + cx^{k-2})(x^2 + 1) + a + bx$. No division of coefficients was needed, because
+$x^2 + 1$ is monic.
+
+Now let $f \in \ker e$ and write $f = q\,(x^2 + 1) + a + bx$. Evaluating at $i$ gives
+$0 = q(i) \cdot 0 + a + bi$, so $a = b = 0$, and $f = q\,(x^2 + 1) \in (x^2 + 1)$. Hence
+$\ker e = (x^2 + 1)$, and the first isomorphism theorem gives
+$$
+\mathbb{Z}[x]/(x^2 + 1) \cong \mathbb{Z}[i], \qquad f + (x^2 + 1) \mapsto f(i).
+$$
+The same argument with $\omega$ in place of $i$ and the monic polynomial $x^2 + x + 1$ in place of
+$x^2 + 1$ gives $\mathbb{Z}[x]/(x^2 + x + 1) \cong \mathbb{Z}[\omega]$. The step "$a + b\omega = 0$
+forces $a = b = 0$" holds because $\omega$ is not real: the imaginary part of $a + b\omega$ is
+$b\sqrt3/2$, so $b = 0$, and then $a = 0$.
+
+**A prime ideal that is not maximal.** In $\mathbb{Z}[x]$, evaluation at $0$ is a surjective
+homomorphism $\mathbb{Z}[x] \to \mathbb{Z}$ (the constant polynomial $n$ is sent to $n$), with kernel
+$(x)$. So $\mathbb{Z}[x]/(x) \cong \mathbb{Z}$, which is a domain but not a field. By the theorem,
+$(x)$ is a prime ideal but not a maximal one.
+
+There must then be an ideal strictly between $(x)$ and $\mathbb{Z}[x]$, and we can name one: the ideal
+$(2, x)$ of polynomials with even constant term, from the start of the chapter. It contains $(x)$
+and also $2 \notin (x)$, and it is not all of $\mathbb{Z}[x]$ because $1$ has odd constant term.
+This ideal is maximal. Consider the homomorphism $\mathbb{Z}[x] \to \mathbb{F}_2$ that sends $f$ to
+$f(0)$ reduced modulo $2$; it is evaluation followed by reduction, and it is surjective. Its kernel
+is the set of polynomials with even constant term, which is $(2, x)$. So
+$\mathbb{Z}[x]/(2, x) \cong \mathbb{F}_2$, a field, and $(2, x)$ is maximal.
+
+**A quotient with zero divisors.** In $\mathbb{Z}[i]$, consider the ideal $(2)$. We have
+$(1 + i)^2 = 1 + 2i + i^2 = 2i$, which lies in $(2)$. But $1 + i \notin (2)$, because $1 + i = 2\beta$
+would make $\beta = \tfrac12 + \tfrac12 i$, which is not a Gaussian integer. So the nonzero class
+of $1 + i$ in $\mathbb{Z}[i]/(2)$ squares to zero, the quotient is not a domain, and $(2)$ is not a
+prime ideal. This matches the factorisation $2 = -i(1 + i)^2$ of <Ref id="0080" />, which shows that
+$2$ is not even irreducible in $\mathbb{Z}[i]$. Compare $\mathbb{Z}$, where $(2)$ is maximal: the same
+integer can generate a maximal ideal in one ring and a non-prime ideal in a larger one.
+
+## Exercises
+
+<Exercise id="02QB" difficulty="1">
+(a) Show that if an ideal $I$ contains a unit, then $I = A$.
+
+(b) Deduce that a ring $A$ with $1 \ne 0$ is a field if and only if its only ideals are $(0)$ and
+$A$, that is, if and only if $(0)$ is a maximal ideal.
+
+<Solution>
+
+(a) Let $u \in I$ be a unit, with $uv = 1$. By absorption $vu \in I$, so $1 \in I$. Then every
+$r \in A$ satisfies $r = r \cdot 1 \in I$, again by absorption. So $I = A$.
+
+(b) Suppose $A$ is a field and $I$ is an ideal other than $(0)$. Then $I$ contains some $a \ne 0$,
+which is a unit because $A$ is a field, so $I = A$ by (a). Hence the only ideals are $(0)$ and $A$,
+and these are different because $1 \ne 0$.
+
+Conversely, suppose the only ideals are $(0)$ and $A$, and let $a \ne 0$. The principal ideal $(a)$
+contains $a$, so it is not $(0)$, and therefore $(a) = A$. In particular $1 \in (a)$, so $1 = ra$ for
+some $r \in A$, and $a$ is a unit. With $1 \ne 0$, this makes $A$ a field.
+
+The phrase "$(0)$ is a maximal ideal" says exactly that $(0) \ne A$ and no ideal lies strictly
+between $(0)$ and $A$, which is the condition just used. One can also see (b) from part 2 of
+<Ref id="019P" />: the quotient map $A \to A/(0)$ has kernel $(0)$, so it is an isomorphism by the
+first isomorphism theorem, and $A/(0)$ is a field exactly when $A$ is.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02QC" difficulty="2">
+Show that $3$ is a prime element of $\mathbb{Z}[i]$ and that $\mathbb{Z}[i]/(3)$ is a field with
+$9$ elements.
+
+<Hint>
+
+First show that if $3 \mid a^2 + b^2$ in $\mathbb{Z}$, then $3 \mid a$ and $3 \mid b$.
+
+</Hint>
+
+<Solution>
+
+**The fact about squares.** Every integer is congruent to $0$, $1$ or $2$ modulo $3$, and their
+squares are $0$, $1$ and $4 \equiv 1$. So a square is congruent to $0$ or $1$ modulo $3$, and
+$a^2 + b^2 \equiv 0 \pmod 3$ is possible only if $a^2 \equiv b^2 \equiv 0$. Then $3 \mid a^2$ and
+$3 \mid b^2$, so $3 \mid a$ and $3 \mid b$ by Euclid's lemma (<Ref id="017V" />). In $\mathbb{Z}[i]$,
+the statement "$3 \mid a$ and $3 \mid b$" means that $3$ divides $\alpha = a + bi$, since
+$\alpha = 3\bigl(\tfrac a3 + \tfrac b3 i\bigr)$. So we have shown: if $3 \mid N(\alpha)$ in
+$\mathbb{Z}$, then $3 \mid \alpha$ in $\mathbb{Z}[i]$.
+
+**The prime property.** The element $3$ is nonzero, and not a unit since $N(3) = 9 \ne 1$
+(<Ref id="019G" />, part 3). Suppose $3 \mid \alpha\beta$ in $\mathbb{Z}[i]$. Taking norms,
+$N(3) = 9$ divides $N(\alpha\beta) = N(\alpha)N(\beta)$, so the prime number $3$ divides
+$N(\alpha)N(\beta)$, and by Euclid's lemma it divides $N(\alpha)$ or $N(\beta)$. By the fact, $3$
+divides $\alpha$ or $\beta$. So $3$ is a prime element. By part 4 of <Ref id="019P" />, $(3)$ is a
+prime ideal, and by part 1 the quotient $\mathbb{Z}[i]/(3)$ is a domain.
+
+**Counting.** Every $a + bi$ is congruent modulo $3$ to $a' + b'i$, where $a', b' \in \{0, 1, 2\}$
+are the remainders of $a$ and $b$, because the difference is $3$ times a Gaussian integer. Two of
+these nine representatives, $a' + b'i$ and $a'' + b''i$, are congruent only if $3$ divides both
+$a' - a''$ and $b' - b''$, which for numbers in $\{0, 1, 2\}$ forces $a' = a''$ and $b' = b''$. So
+the quotient has exactly $9$ elements. A finite domain is a field (<Ref id="02Q4" />), so
+$\mathbb{Z}[i]/(3)$ is a field with $9$ elements. (Compare $5 = (2 + i)(2 - i)$: by the same count
+$\mathbb{Z}[i]/(5)$ has $25$ elements, but it is not a domain, because the classes of $2 + i$ and
+$2 - i$ are nonzero and their product is the class of $5$, which is $0$.)
+
+</Solution>
+</Exercise>
+
+<Exercise id="02QD" difficulty="2">
+Show that the ideal $(2, x)$ of $\mathbb{Z}[x]$ is not principal.
+
+<Solution>
+
+Suppose, for a contradiction, that $(2, x) = (g)$ for some $g \in \mathbb{Z}[x]$. Since $2 \in (g)$,
+we have $2 = gh$ for some $h$. By the degree formula (<Ref id="019B" />),
+$0 = \deg g + \deg h$, so $\deg g = 0$, and $g = c$ is a constant integer dividing $2$. So
+$c \in \{\pm 1, \pm 2\}$.
+
+Since $x \in (g)$, we also have $x = c\,k(x)$ for some $k \in \mathbb{Z}[x]$. Comparing the
+coefficients of $x$ on the two sides, $1 = c \cdot k_1$, where $k_1$ is the coefficient of $x$ in
+$k$. So $c$ divides $1$, and $c = \pm 1$. But then $(g) = (\pm 1) = \mathbb{Z}[x]$.
+
+On the other hand, $(2, x) \ne \mathbb{Z}[x]$: every element $2a(x) + x\,b(x)$ of $(2, x)$ has
+constant term $2a(0)$, which is even, so $1 \notin (2, x)$. This contradiction shows that $(2, x)$
+is not principal.
+
+So $\mathbb{Z}[x]$ is a domain in which not every ideal is principal; such rings are the subject of
+<Ref id="0083" />. It nevertheless has unique factorisation, a consequence of Gauss's lemma
+(<Ref id="0086" />), which we do not need here.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02QE" difficulty="3">
+Let $f \colon A \to B$ be a ring homomorphism and $\mathfrak{q}$ a prime ideal of $B$.
+
+(a) Show that $f^{-1}(\mathfrak{q}) = \{a \in A : f(a) \in \mathfrak{q}\}$ is a prime ideal of $A$.
+
+(b) Show by an example that the preimage of a maximal ideal need not be maximal.
+
+(c) Deduce that for every prime ideal $\mathfrak{p}$ of $\mathbb{Z}[i]$, the intersection
+$\mathfrak{p} \cap \mathbb{Z}$ is a prime ideal of $\mathbb{Z}$, and that it is $(p)$ for a prime
+number $p$ when $\mathfrak{p} \ne (0)$.
+
+<Solution>
+
+(a) Let $g \colon A \to B/\mathfrak{q}$ be $f$ followed by the quotient map; it is a ring
+homomorphism. Its kernel is the set of $a$ with $f(a) + \mathfrak{q} = 0 + \mathfrak{q}$, that is,
+with $f(a) \in \mathfrak{q}$, which is $f^{-1}(\mathfrak{q})$. So $f^{-1}(\mathfrak{q})$ is an ideal,
+and by the first isomorphism theorem $A/f^{-1}(\mathfrak{q})$ is isomorphic to the image $g(A)$, a
+subring of $B/\mathfrak{q}$.
+
+The ring $B/\mathfrak{q}$ is a domain, by part 1 of <Ref id="019P" />. A subring of a domain is a
+domain: it contains the same $1$, which is not $0$, and a product of two nonzero elements of the
+subring is nonzero because it is so in the bigger ring. So $A/f^{-1}(\mathfrak{q})$ is a domain, and
+$f^{-1}(\mathfrak{q})$ is prime by part 1 again.
+
+(b) Take the inclusion $\mathbb{Z} \to \mathbb{Q}$ and the ideal $(0)$ of $\mathbb{Q}$, which is
+maximal because $\mathbb{Q}$ is a field (Exercise 1). Its preimage is $(0)$ in $\mathbb{Z}$, which is
+prime but not maximal, as $(0) \subsetneq (2) \subsetneq \mathbb{Z}$. The proof of (a) shows what goes
+wrong: the image of $\mathbb{Z}$ in the field $\mathbb{Q}/(0) \cong \mathbb{Q}$ is a domain, but a
+subring of a field need not be a field.
+
+(c) Apply (a) to the inclusion $\mathbb{Z} \to \mathbb{Z}[i]$: the preimage of $\mathfrak{p}$ is
+$\mathfrak{p} \cap \mathbb{Z}$, so it is a prime ideal of $\mathbb{Z}$, and by <Ref id="019Q" /> it
+is $(0)$ or $(p)$ for a prime $p$. Suppose $\mathfrak{p} \ne (0)$, and take $\alpha \ne 0$ in
+$\mathfrak{p}$. By absorption, $\mathfrak{p}$ contains $\bar\alpha\alpha = N(\alpha)$, which is a
+positive integer (<Ref id="019G" />, part 1). So $\mathfrak{p} \cap \mathbb{Z} \ne (0)$, and it is
+$(p)$ for a prime $p$, unique by <Ref id="019Q" />. In words: every nonzero prime ideal of
+$\mathbb{Z}[i]$ contains exactly one prime number. For $\mathfrak{p} = (2 + i)$ that prime is $5$, as
+we found in the chapter. <Ref id="0087" /> uses the same idea for $\mathbb{Z}[\omega]$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="1URQ" difficulty="2">
+Imitate the computation of $\mathbb{Z}[i]/(2 + i)$ for the ideal $(3 + i)$.
+
+(a) Show that $\mathbb{Z}[i]/(3 + i) \cong \mathbb{Z}/10$.
+
+(b) Deduce that $(3 + i)$ is not a prime ideal, and find two Gaussian integers, neither a
+multiple of $3 + i$, whose product is.
+
+<Solution>
+
+(a) Since $i - (-3) = 3 + i$, we have $i \equiv -3$, and so $a + bi \equiv a - 3b \pmod{3 + i}$. So
+the homomorphism $f \colon \mathbb{Z} \to \mathbb{Z}[i]/(3 + i)$, $n \mapsto n + (3 + i)$, is
+surjective. For the kernel: $10 = (3 + i)(3 - i)$ lies in $(3 + i)$, so $(10) \subseteq \ker f$.
+Conversely, if $n = (3 + i)\beta$, then $n^2 = 10N(\beta)$, so $2 \mid n^2$ and $5 \mid n^2$, hence
+$2 \mid n$ and $5 \mid n$ by Euclid's lemma. As $2$ and $5$ are coprime, $10 \mid n$ (write
+$n = 2m$; then $5 \mid 2m$, so $5 \mid m$ by Euclid's lemma again). So $\ker f = (10)$, and the
+first isomorphism theorem gives $\mathbb{Z}/10 \cong \mathbb{Z}[i]/(3 + i)$.
+
+(b) The ring $\mathbb{Z}/10$ is not a domain, since $\bar 2 \cdot \bar 5 = \bar 0$, so $(3 + i)$ is not
+prime by part 1 of <Ref id="019P" />. Translating back, the integers $2$ and $5$ are not in
+$(3 + i)$, because their classes $\bar 2$ and $\bar 5$ are nonzero, but $10$ is. In fact
+$3 + i = (1 + i)(2 - i)$, as one checks by expanding: $(1 + i)(2 - i) = 2 - i + 2i - i^2 = 3 + i$.
+So $3 + i$ is not even irreducible. Its norm $10$ is not prime, and that is the reason.
+
+</Solution>
+</Exercise>
+
+<Exercise id="1URR" difficulty="1">
+Let $I$ and $J$ be ideals of $A$.
+
+(a) Show that $I \cap J$ is an ideal, and that $I + J = \{x + y : x \in I, \ y \in J\}$ is the
+smallest ideal containing both $I$ and $J$.
+
+(b) Show that the union $(2) \cup (3)$ is not an ideal of $\mathbb{Z}$, and find $(2) \cap (3)$ and
+$(2) + (3)$.
+
+<Solution>
+
+(a) The intersection contains $0$. If $a, b \in I \cap J$, then $a + b$ lies in $I$ and in $J$, so in
+$I \cap J$; and $ra$ lies in both for every $r \in A$. So $I \cap J$ is an ideal.
+
+The set $I + J$ contains $0 = 0 + 0$. The sum of $x + y$ and $x' + y'$ is $(x + x') + (y + y')$, and
+$r(x + y) = rx + ry$, both again of the required form because $I$ and $J$ are ideals. So $I + J$ is
+an ideal. It contains $I$ (take $y = 0$) and $J$ (take $x = 0$). Any ideal containing $I$ and $J$
+contains each $x \in I$ and $y \in J$, hence each sum $x + y$, so it contains $I + J$.
+
+(b) Both $2$ and $3$ lie in $(2) \cup (3)$, but $2 + 3 = 5$ is divisible by neither, so the union is
+not closed under addition. The intersection consists of the integers divisible by both $2$ and
+$3$, which are the multiples of $6$, so $(2) \cap (3) = (6)$. The sum contains $3 - 2 = 1$, so
+$(2) + (3) = (1) = \mathbb{Z}$. The second computation is Bézout's identity $1 = 3 \cdot 1 + 2 \cdot (-1)$
+in the language of ideals; the proof of part 2 of <Ref id="019P" /> used exactly such a sum,
+$I + (a)$.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+We now know which subsets of a ring we may reduce modulo, and how to read off from the ideal
+whether the quotient is a domain or a field. The first isomorphism theorem is the usual way to
+identify a quotient, as it was for $\mathbb{Z}[i]/(2 + i)$.
+
+- <Ref id="0083" /> studies rings in which every ideal is principal, such as $\mathbb{Z}$,
+  $\mathbb{Z}[i]$, $\mathbb{Z}[\omega]$ and $F[x]$ for a field $F$. There, as in $\mathbb{Z}$, every
+  nonzero prime ideal is maximal, and the argument that every ideal of $\mathbb{Z}$ is principal is
+  run again with the norm in place of the absolute value.
+- <Ref id="0085" /> meets the ideal $(2, 1 + \sqrt{-5})$ of $\mathbb{Z}[\sqrt{-5}]$, which is not
+  principal, and shows how factoring ideals instead of numbers restores unique factorisation.
+- Quotients by maximal ideals give the finite fields used throughout the book: $\mathbb{F}_p$,
+  $\mathbb{Z}[\omega]/(1 - \omega) \cong \mathbb{F}_3$ in Euler's proof (<Ref id="0087" />), the
+  fields $F[x]/(f)$ of field theory (<Ref id="0086" />, <Ref id="00O0" />), and, much later, the
+  finite fields obtained by reducing the rings of operators that act on modular forms.

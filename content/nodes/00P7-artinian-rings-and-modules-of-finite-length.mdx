@@ -1,0 +1,676 @@
+---
+id: "00P7"
+title: "Artinian rings and modules of finite length"
+summary: "Composition series and length, Artinian rings as finite products of Artinian local rings with nilpotent maximal ideals, and reduced finite algebras as products of fields."
+kind: theorem
+area: commutative-algebra
+level: grad
+unit: commutative-algebra
+requires: ["00P5", "00P4"]
+recommended: ["00P1"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 80
+sources:
+  - "atiyah-macdonald Ch. 6 and 8"
+  - "matsumura §3"
+lean:
+  - "IsArtinianRing"
+  - "IsArtinianRing.equivPi"
+tags: []
+---
+
+Consider the ring $\mathbb{Z}/12$. Its ideals are the subgroups $d\mathbb{Z}/12\mathbb{Z}$ for the
+divisors $d$ of $12$, and there are only six of them, so any chain of ideals, ascending or
+descending, stops after a few steps. By the Chinese remainder theorem $\mathbb{Z}/12$ splits as
+$\mathbb{Z}/4 \times \mathbb{Z}/3$, and each factor has a single maximal ideal, $(2)$ in
+$\mathbb{Z}/4$ and $(0)$ in the field $\mathbb{Z}/3$, whose elements are nilpotent. We shall see that every finite commutative ring, and every
+commutative ring that is a finite-dimensional vector space over a field, behaves in the same way. Such rings appear constantly
+in the proof of Fermat's Last Theorem. Hecke algebras reduced modulo a prime are examples, and so are
+the finite rings over which Galois representations are deformed, step by step, in the later chapters
+on deformation theory.
+
+The common feature is that descending chains of ideals stop. This page studies that condition. On
+the module side it leads to *length*. A vector space has a dimension; a module that can be built in
+finitely many steps from pieces with no proper nonzero submodules has a length, which counts the
+steps and plays the role of dimension. On the ring side it leads to a structure theorem: a ring in
+which descending chains of ideals stop is a finite product of local rings, each with a nilpotent maximal
+ideal.
+
+## Simple modules and composition series
+
+Throughout, $A$ is a commutative ring and modules are $A$-modules. A module $M$ is *simple* if
+$M \ne 0$ and its only submodules are $0$ and $M$.
+
+<Theorem id="0290" name="Simple modules" label="Lemma">
+An $A$-module is simple if and only if it is isomorphic to $A/\mathfrak m$ for a maximal ideal
+$\mathfrak m$.
+</Theorem>
+
+<Proof>
+For an ideal $I$, the submodules of $A/I$ are the sets $J/I$ for ideals $J \supseteq I$: the
+preimage of a submodule under $A \to A/I$ is an $A$-submodule of $A$ containing $I$, that is, an
+ideal containing $I$, and the image of such an ideal is a submodule. So $A/I$ is simple exactly when
+$I \ne A$ and no ideal lies strictly between $I$ and $A$, that is, when $I$ is maximal. Conversely,
+if $M$ is simple, pick $u \ne 0$ in $M$. Then $Au$ is a nonzero submodule, so $Au = M$, and
+$M \cong A/\operatorname{Ann}_A(u)$ (<Ref id="01KF" />), which is simple, so
+$\operatorname{Ann}_A(u)$ is maximal.
+</Proof>
+
+<Definition id="0291" name="Composition series and length">
+A *composition series* of length $n$ of a module $M$ is a chain of submodules
+$$
+0 = M_0 \subsetneq M_1 \subsetneq \dots \subsetneq M_n = M
+$$
+in which every quotient $M_i/M_{i-1}$ is simple; these quotients are its *composition factors*. The
+module $M$ has *finite length* if it has a composition series. Its *length* $\ell_A(M)$ is then the
+length of any composition series; if $M$ has no
+composition series we put $\ell_A(M) = \infty$.
+</Definition>
+
+That the length does not depend on the composition series chosen is part of the Jordan-Hölder theorem below.
+
+The zero module has the composition series $0 = M_0$ of length $0$. A simple module has length $1$.
+A vector space over a field $k$ with basis $v_1, \dots, v_n$ has the composition series
+$M_i = \operatorname{span}(v_1, \dots, v_i)$, whose quotients are $1$-dimensional, hence simple; so its
+length as a $k$-module is its dimension. And $\mathbb{Z}/8$ has the composition series
+$0 \subsetneq 4\mathbb{Z}/8\mathbb{Z} \subsetneq 2\mathbb{Z}/8\mathbb{Z} \subsetneq \mathbb{Z}/8\mathbb{Z}$,
+with three factors isomorphic to $\mathbb{Z}/2$.
+
+The ring $\mathbb{Z}/12$ of the opening has several composition series as a module over itself,
+one for each way of climbing from $0$ to $\mathbb{Z}/12$ through its ideals one simple step at a
+time. All of them have length $3$, and all have two factors $\mathbb{Z}/2$ and one $\mathbb{Z}/3$,
+only in different orders. The theorem says that this always happens.
+
+<Diagram name="00P7-ideals-z12" alt="The six ideals of Z/12, namely d Z/12 Z for d equal to 1, 2, 3, 4, 6 and 12, arranged in rows by length 3, 2, 1, 0, with a line for each step between them. Each line is labelled by its quotient: Z/2 on solid lines, Z/3 on dashed lines. Each of the three paths from top to bottom has two Z/2 steps and one Z/3 step.">
+Each path from $\mathbb{Z}/12\mathbb{Z}$ down to $0$ is a composition series. All three have three
+steps, and each has the factor $\mathbb{Z}/3$ (dashed) exactly once, at a different height.
+</Diagram>
+
+To show that the length is well defined, we first see what a composition series of $M$ says about
+the submodules of $M$.
+
+<Theorem id="0292" name="Submodules of a module with a composition series" label="Lemma">
+Suppose $M$ has a composition series of length $n$, and let $N \subseteq M$ be a submodule. Then $N$
+has a composition series of length at most $n$, and of length less than $n$ if $N \ne M$.
+</Theorem>
+
+<Proof>
+Let $(M_i)$ be the composition series and put $N_i = N \cap M_i$. Then $N_{i-1} = N_i \cap M_{i-1}$,
+so the map $N_i \to M_i/M_{i-1}$ has kernel $N_{i-1}$, and $N_i/N_{i-1}$ is isomorphic to a
+submodule of the simple module $M_i/M_{i-1}$ (<Ref id="01KE" />). So each $N_i/N_{i-1}$ is $0$ or
+simple, and deleting repetitions from $0 = N_0 \subseteq \dots \subseteq N_n = N$ gives a composition
+series of $N$ of length at most $n$.
+
+Suppose its length is exactly $n$, so that $N_i/N_{i-1} \ne 0$ for every $i$. We show $N_i = M_i$ by
+induction on $i$, the case $i = 0$ being clear. If $N_{i-1} = M_{i-1}$, then $N_i/M_{i-1}$ is a
+nonzero submodule of the simple module $M_i/M_{i-1}$, so it is all of it and $N_i = M_i$. For
+$i = n$ this gives $N = M$.
+</Proof>
+
+<Theorem id="0293" name="Jordan-Hölder theorem" lean="CompositionSeries.jordan_holder">
+Suppose $M$ has a composition series of length $n$. Then:
+
+1. every strictly increasing chain $C_0 \subsetneq C_1 \subsetneq \dots \subsetneq C_k$ of
+   submodules of $M$ has $k \le n$;
+2. every composition series of $M$ has length $n$;
+3. every strictly increasing chain of submodules of $M$ can be refined (by inserting further
+   submodules) to a composition series;
+4. any two composition series of $M$ have the same composition factors up to order: each simple
+   module occurs, up to isomorphism, the same number of times in both.
+</Theorem>
+
+<Proof>
+For a module $X$ with a composition series, let $m(X)$ be the least length of a composition series
+of $X$. By the lemma, every submodule of $M$ has a composition series, and $X \subsetneq Y \subseteq M$
+implies $m(X) < m(Y)$ (apply the lemma to $X$ inside $Y$, using a composition series of $Y$ of
+length $m(Y)$).
+
+(1) Along the chain, $m(C_0) < m(C_1) < \dots < m(C_k) \le m(M)$, and $m(C_0) \ge 0$, so
+$k \le m(M) \le n$.
+
+(2) A composition series of length $k$ is a chain as in (1), so $k \le m(M)$, and $k \ge m(M)$ by
+the definition of $m(M)$. So every composition series has length $m(M)$; in particular
+$n = m(M)$.
+
+(3) Given a strictly increasing chain, first add $0$ at the bottom and $M$ at the top if they are
+missing. If some quotient $C_i/C_{i-1}$ is not simple, it is nonzero and has a submodule other than
+$0$ and itself, whose preimage in $C_i$ lies strictly between $C_{i-1}$ and $C_i$; insert it. Each
+insertion lengthens the chain by one, and by (1) lengths stay at most $n$, so after finitely many
+insertions every quotient is simple.
+
+(4) By induction on $n$. For $n \le 1$ there is only one composition series. Let $n \ge 2$, and let
+$(M_i)_{i \le n}$ and $(N_j)_{j \le n}$ be composition series (both of length $n$ by (2)). If
+$M_{n-1} = N_{n-1}$, apply the induction hypothesis to this module, which has composition series
+of length $n - 1$; the last factors $M/M_{n-1} = M/N_{n-1}$ agree too. Otherwise put
+$K = M_{n-1} \cap N_{n-1}$. Since $M/M_{n-1}$ is simple and $N_{n-1} \not\subseteq M_{n-1}$, the
+submodule $M_{n-1} + N_{n-1}$ strictly contains $M_{n-1}$, so it equals $M$. By the second
+isomorphism theorem (<Ref id="01KE" />),
+$$
+M_{n-1}/K \cong M/N_{n-1}, \qquad N_{n-1}/K \cong M/M_{n-1},
+$$
+both simple. The module $K$ has a composition series, by the lemma; extending it by $M_{n-1}$ gives a
+composition series of $M_{n-1}$, so $K$ has length $n - 2$ by (2) applied to $M_{n-1}$. Now
+$M_{n-1}$ has two composition series of length $n - 1$: $M_0 \subsetneq \dots \subsetneq M_{n-1}$,
+and the series of $K$ followed by $M_{n-1}$. By the induction hypothesis their factors agree: the
+factors $M_1/M_0, \dots, M_{n-1}/M_{n-2}$ are those of $K$ together with $M/N_{n-1}$. In the same way
+the factors $N_1/N_0, \dots, N_{n-1}/N_{n-2}$ are those of $K$ together with $M/M_{n-1}$. Adding the
+last factor of each series, both lists consist of the factors of $K$ together with $M/M_{n-1}$ and
+$M/N_{n-1}$.
+</Proof>
+
+<Diagram name="00P7-jordan-holder-diamond" alt="A diamond with M at the top, M sub n minus 1 and N sub n minus 1 in the middle, and their intersection K at the bottom. Opposite sides carry the same simple quotient: S on the two solid sides, T on the two dashed sides. Dotted lines run from K, and from each middle module, down to 0.">
+The step in part 4. Opposite sides of the diamond have isomorphic quotients,
+$S = M/M_{n-1} \cong N_{n-1}/K$ and $T = M/N_{n-1} \cong M_{n-1}/K$, so both series have the
+factors of $K$ together with $S$ and $T$.
+</Diagram>
+
+So $\ell_A(M)$ is well defined, and by (1) it is the supremum of the lengths $k$ of strictly
+increasing chains $C_0 \subsetneq \dots \subsetneq C_k$ in $M$. That description also covers
+$\ell_A(M) = \infty$: if $M$ had arbitrarily long chains it could not have a composition series, and
+conversely, if the lengths of chains in $M$ are bounded, a chain of greatest length cannot be refined,
+so by the argument of (3) it is a composition series.
+
+<Theorem id="0294" name="Length is additive" label="Corollary">
+Let $0 \to M' \xrightarrow{f} M \xrightarrow{g} M'' \to 0$ be a short exact sequence. Then $M$ has
+finite length if and only if $M'$ and $M''$ do, and in that case
+$$
+\ell_A(M) = \ell_A(M') + \ell_A(M'').
+$$
+</Theorem>
+
+<Proof>
+Suppose $M'$ and $M''$ have composition series $(M'_i)_{i \le a}$ and $(M''_j)_{j \le b}$. Then
+$$
+0 = f(M'_0) \subsetneq \dots \subsetneq f(M'_a) = g^{-1}(M''_0) \subsetneq g^{-1}(M''_1) \subsetneq
+\dots \subsetneq g^{-1}(M''_b) = M
+$$
+is a composition series of $M$ of length $a + b$. Indeed $f(M'_a) = f(M') = \ker g = g^{-1}(0)$,
+the quotients $f(M'_i)/f(M'_{i-1})$ are isomorphic to $M'_i/M'_{i-1}$ as $f$ is injective, and
+$g^{-1}(M''_j)/g^{-1}(M''_{j-1}) \cong M''_j/M''_{j-1}$ by the first isomorphism theorem applied to the
+surjection $g^{-1}(M''_j) \to M''_j/M''_{j-1}$, whose kernel is $g^{-1}(M''_{j-1})$.
+
+Conversely, suppose $M$ has finite length. Then $M' \cong f(M')$ has finite length by <Ref id="0292" />. A strictly increasing chain in $M''$ has strictly increasing preimages in $M$ (since $g$
+is surjective, $g(g^{-1}(X)) = X$), so its length is at most $\ell_A(M)$; by the remark before the
+corollary, $M''$ has finite length. The formula then follows from the first paragraph and part 2 of
+the Jordan-Hölder theorem.
+</Proof>
+
+## Chain conditions and finite length
+
+<Definition id="0295" name="Artinian module and Artinian ring" lean="IsArtinian IsArtinianRing">
+An $A$-module $M$ is *Artinian* if every descending chain of submodules
+$N_1 \supseteq N_2 \supseteq \cdots$ is eventually constant. The ring $A$ is *Artinian* if it is an
+Artinian $A$-module, that is, if every descending chain of ideals is eventually constant.
+</Definition>
+
+As for the ascending condition (<Ref id="0281" />), $M$ is Artinian if and only if every nonempty set
+of submodules has a *minimal* element. If a nonempty set $\Sigma$ has no minimal element, we can
+choose $N_1 \in \Sigma$, then $N_2 \in \Sigma$ strictly inside $N_1$, and so on, giving a descending
+chain that never stops; conversely, the set of members of a descending chain has a minimal element
+$N_k$, and then $N_j = N_k$ for $j \ge k$.
+
+<Theorem id="0296" name="Artinian modules in exact sequences" label="Lemma">
+In a short exact sequence $0 \to M' \xrightarrow{f} M \xrightarrow{g} M'' \to 0$, the module $M$ is
+Artinian if and only if $M'$ and $M''$ are. In particular a quotient ring of an Artinian ring is
+Artinian.
+</Theorem>
+
+<Proof>
+The proof of <Ref id="0282" /> uses only the inclusions between the members of a chain, never their
+direction, so it applies to descending chains without change. In detail: if $M$ is Artinian, a
+descending chain in $M'$ maps by $f$ to one in $M$, and a descending chain in $M''$ pulls back by $g$
+to one in $M$, and injectivity of $f$ and surjectivity of $g$ recover the original chains. If $M'$
+and $M''$ are Artinian and $N_1 \supseteq N_2 \supseteq \cdots$ in $M$, choose $k$ with
+$f^{-1}(N_j) = f^{-1}(N_k)$ and $g(N_j) = g(N_k)$ for $j \ge k$. For $u \in N_k$ there is
+$v \in N_j$ with $g(u) = g(v)$; then $u - v = f(w)$ with $w \in f^{-1}(N_k) = f^{-1}(N_j)$, so
+$u = v + f(w) \in N_j$. Hence $N_j = N_k$. For the last sentence, the ideals of $A/I$ are exactly
+its $A$-submodules, as in <Ref id="0283" />.
+</Proof>
+
+<Theorem id="0297" name="Finite length and the two chain conditions">
+An $A$-module has finite length if and only if it is both Noetherian and Artinian. A vector space
+over a field $k$ is Noetherian, or Artinian, as a $k$-module if and only if it is finite-dimensional.
+</Theorem>
+
+<Proof>
+If $M$ has finite length, every strictly increasing or strictly decreasing chain of submodules has at
+most $\ell_A(M)$ steps (part 1 of the Jordan-Hölder theorem), so both chain conditions hold.
+
+Conversely, let $M$ be Noetherian and Artinian. Put $M^0 = M$. If $M^i \ne 0$, the set of proper
+submodules of $M^i$ is nonempty (it contains $0$) and $M$ is Noetherian, so it has a maximal element
+$M^{i+1}$; then $M^i/M^{i+1}$ is simple, since a submodule strictly between them would contradict
+maximality. The chain $M^0 \supsetneq M^1 \supsetneq \cdots$ is strictly decreasing as long as it
+continues, so since $M$ is Artinian it reaches $0$, at some $M^n$. Read upwards, it is a composition
+series.
+
+For a vector space $V$: if $\dim V = n$ is finite, $V$ has length $n$ and so both chain conditions
+hold. If $V$ is infinite-dimensional, choose $v_1, v_2, \dots$ inductively with
+$v_{i+1} \notin \operatorname{span}(v_1, \dots, v_i)$; these are linearly independent. The subspaces
+$\operatorname{span}(v_1, \dots, v_i)$ increase strictly, and the subspaces
+$W_i = \operatorname{span}(v_i, v_{i+1}, \dots)$ decrease strictly ($v_i \in W_i \setminus W_{i+1}$ by
+linear independence), so neither chain condition holds.
+</Proof>
+
+## Artinian rings
+
+Every chain of ideals in a finite ring stops, so finite rings are Artinian; so is a field, which has
+only two ideals. The ring $\mathbb{Z}$ is not: $(2) \supsetneq (4) \supsetneq (8) \supsetneq \cdots$.
+The first observations about Artinian rings use the existence of minimal elements in nonempty
+sets of ideals.
+
+<Theorem id="0298" name="Primes and nilradical of an Artinian ring" label="Proposition">
+Let $A$ be an Artinian ring.
+
+1. Every prime ideal of $A$ is maximal.
+2. $A$ has only finitely many maximal ideals.
+3. The nilradical $\sqrt 0$ of $A$ is nilpotent: $(\sqrt 0)^k = 0$ for some $k \ge 1$.
+</Theorem>
+
+Parts 1 and 2 are short. Part 3 needs an idea. The powers of the nilradical form a descending
+chain, so they stop at some ideal $I$ with $I^2 = I$, and we must show $I = 0$. If not, we take an
+ideal $L$ that is minimal among those with $IL \ne 0$. Minimality forces $L$ to be generated by one
+element $x$ with $x = xy$ for some nilpotent $y$, and then $x = 0$, which is absurd.
+
+<Proof>
+(1) Let $\mathfrak p$ be prime. Then $B = A/\mathfrak p$ is an Artinian domain by <Ref id="0296" />. Let $x \in B$ be nonzero. The chain $(x) \supseteq (x^2) \supseteq \cdots$ stops,
+so $(x^n) = (x^{n+1})$ for some $n$, and $x^n = x^{n+1}y$ for some $y \in B$. Then
+$x^n(1 - xy) = 0$ with $x^n \ne 0$, so $xy = 1$. So $B$ is a field and $\mathfrak p$ is maximal
+(<Ref id="019P" />).
+
+(2) Consider the set of all finite intersections $\mathfrak m_1 \cap \dots \cap \mathfrak m_n$ of
+maximal ideals, including the empty intersection $A$. It has a minimal element
+$\mathfrak m_1 \cap \dots \cap \mathfrak m_n$. For any maximal ideal $\mathfrak m$,
+$\mathfrak m \cap \mathfrak m_1 \cap \dots \cap \mathfrak m_n$ is in the set and contained in the
+minimal element, so equal to it; hence $\mathfrak m \supseteq \mathfrak m_1 \cap \dots \cap \mathfrak m_n
+\supseteq \mathfrak m_1 \cdots \mathfrak m_n$. As $\mathfrak m$ is prime, it contains some
+$\mathfrak m_i$ (if it contained none, a product of elements $a_i \in \mathfrak m_i \setminus \mathfrak m$
+would lie in $\mathfrak m$), and as $\mathfrak m_i$ is maximal, $\mathfrak m = \mathfrak m_i$. So
+$\mathfrak m_1, \dots, \mathfrak m_n$ are all the maximal ideals.
+
+(3) Let $J = \sqrt 0$. The chain $J \supseteq J^2 \supseteq \cdots$ stops: $J^k = J^{k+1} = \cdots$
+for some $k$; put $I = J^k$, so $I^2 = J^{2k} = I$. Suppose $I \ne 0$. Then the set of ideals $L$ with
+$IL \ne 0$ contains $I$, so it has a minimal element $L$. Some $x \in L$ has $xI \ne 0$, since $IL$
+is generated by the products $ax$ with $a \in I$, $x \in L$. Then $(x) \subseteq L$ and
+$(x)I = xI \ne 0$, so $L = (x)$ by minimality. Next, $xI$ is an ideal inside $(x)$ with
+$(xI)I = xI^2 = xI \ne 0$, so again $xI = (x)$ by minimality. Hence $x = xy$ for some $y \in I \subseteq J$.
+As $y$ is nilpotent, say $y^m = 0$, we get $x = xy = xy^2 = \dots = xy^m = 0$, contradicting
+$xI \ne 0$. So $I = J^k = 0$.
+</Proof>
+
+The next lemma is the bridge between the two chain conditions for rings. It says that once $0$ is a
+product of maximal ideals, the ring is built from finitely many vector spaces, and then the two
+conditions coincide.
+
+<Theorem id="0299" name="Products of maximal ideals" label="Lemma">
+Suppose $\mathfrak m_1 \mathfrak m_2 \cdots \mathfrak m_n = 0$ for some maximal ideals
+$\mathfrak m_1, \dots, \mathfrak m_n$ of $A$, not necessarily distinct. Then $A$ is Noetherian if and
+only if $A$ is Artinian, and in that case $\ell_A(A)$ is finite.
+</Theorem>
+
+<Proof>
+Consider the chain of ideals
+$$
+A = I_0 \supseteq I_1 \supseteq \dots \supseteq I_n = 0, \qquad I_j = \mathfrak m_1 \cdots \mathfrak m_j .
+$$
+The quotient $V_j = I_{j-1}/I_j$ is killed by $\mathfrak m_j$, since $\mathfrak m_j I_{j-1} = I_j$.
+So $V_j$ is a vector space over the field $A/\mathfrak m_j$, with $(a + \mathfrak m_j)v = av$, and
+its $A$-submodules are exactly its subspaces.
+
+Suppose $A$ is Noetherian. Each $V_j$ is a quotient of a submodule of $A$, so it is a Noetherian
+$A$-module (<Ref id="0282" />), hence a finite-dimensional vector space, hence of finite length. If
+instead $A$ is Artinian, each $V_j$ is Artinian by <Ref id="0296" />, and again
+finite-dimensional, of finite length. In either case, additivity of length (<Ref id="0294" />) applied to
+$0 \to I_j \to I_{j-1} \to V_j \to 0$ for $j = n, n - 1, \dots, 1$ shows that every $I_j$, and finally
+$A = I_0$, has finite length. By <Ref id="0297" /> $A$ is then both Noetherian and Artinian.
+</Proof>
+
+<Theorem id="029A" name="Artinian rings are Noetherian rings whose primes are maximal">
+A ring $A$ is Artinian if and only if it is Noetherian and every prime ideal of $A$ is maximal. An
+Artinian ring has finite length as a module over itself.
+</Theorem>
+
+<Proof>
+Suppose $A$ is Artinian. Every prime is maximal by <Ref id="0298" />, and there are finitely many
+maximal ideals $\mathfrak m_1, \dots, \mathfrak m_n$. The nilradical is the intersection of all
+prime ideals (<Ref id="026T" />), which here is $\mathfrak m_1 \cap \dots \cap \mathfrak m_n$, and it
+satisfies $(\sqrt 0)^k = 0$ by <Ref id="0298" />. So
+$$
+(\mathfrak m_1 \cdots \mathfrak m_n)^k \subseteq (\mathfrak m_1 \cap \dots \cap \mathfrak m_n)^k = (\sqrt 0)^k = 0,
+$$
+and the left-hand side is a product of $nk$ maximal ideals. (If $A = 0$ there are no maximal ideals
+and the empty product is $A = 0$, so this still holds.) By <Ref id="0299" />,
+$A$ is Noetherian and of finite length.
+
+Conversely, suppose $A$ is Noetherian and every prime is maximal. If $A = 0$ it is Artinian. If
+$A \ne 0$, its nilradical is $\mathfrak p_1 \cap \dots \cap \mathfrak p_n$ for finitely many primes
+(<Ref id="028A" />), which are maximal ideals by hypothesis, and $(\sqrt 0)^N = 0$ for some $N$
+(<Ref id="0289" />). As above, $(\mathfrak p_1 \cdots \mathfrak p_n)^N \subseteq (\sqrt 0)^N = 0$
+writes $0$ as a product of maximal ideals, and the lemma shows that $A$ is Artinian.
+</Proof>
+
+Both hypotheses in the converse are needed. The ring $\mathbb{Z}$ is Noetherian, but its prime
+$(0)$ is not maximal. <Ref id="0387" /> gives a ring with a single prime ideal, which is maximal, that is not
+Artinian because it is not Noetherian.
+
+<Theorem id="029B" name="Modules over an Artinian ring" label="Corollary">
+Over an Artinian ring, every finitely generated module has finite length.
+</Theorem>
+
+<Proof>
+By the theorem $\ell_A(A)$ is finite, so $\ell_A(A^n) = n\,\ell_A(A)$ by additivity applied to
+$0 \to A^{n-1} \to A^n \to A \to 0$ and induction. A module generated by $n$ elements is a quotient
+of $A^n$ (<Ref id="01KG" />), so it has finite length by additivity again.
+</Proof>
+
+## The structure theorem
+
+To split an Artinian ring into local pieces we need the Chinese remainder theorem for a general
+commutative ring. Ideals $I$ and $J$ of $A$ are *comaximal* if $I + J = A$.
+
+<Theorem id="029C" name="Chinese remainder theorem" label="Lemma">
+1. If $I + J = A$, then $I^a + J^b = A$ for all $a, b \ge 1$.
+2. If $I_1, \dots, I_n$ are pairwise comaximal ideals of $A$, then
+   $I_1 \cap \dots \cap I_n = I_1 \cdots I_n$, and the ring homomorphism
+   $$
+   A \to A/I_1 \times \dots \times A/I_n, \qquad a \mapsto (a + I_1, \dots, a + I_n),
+   $$
+   is surjective. Hence $A/(I_1 \cap \dots \cap I_n) \cong A/I_1 \times \dots \times A/I_n$.
+</Theorem>
+
+<Proof>
+(1) Write $1 = x + y$ with $x \in I$, $y \in J$. Expanding $1 = (x + y)^{a+b-1}$, each term is a
+multiple of $x^i y^{a+b-1-i}$, and either $i \ge a$ (the term lies in $I^a$) or $a + b - 1 - i \ge b$
+(it lies in $J^b$). So $1 \in I^a + J^b$.
+
+(2) First let $n = 2$, and write $1 = x + y$ with $x \in I_1$, $y \in I_2$. Always
+$I_1I_2 \subseteq I_1 \cap I_2$. If $c \in I_1 \cap I_2$, then $c = cx + cy$, where $cx \in I_2I_1$
+and $cy \in I_1I_2$; so $I_1 \cap I_2 = I_1I_2$. Given $a_1, a_2 \in A$, the element
+$a = a_1y + a_2x$ satisfies $a - a_1 = a_1(y - 1) + a_2x = (a_2 - a_1)x \in I_1$ and similarly
+$a - a_2 = (a_1 - a_2)y \in I_2$, so the map is surjective.
+
+For $n \ge 3$ we use induction. For each $i \ge 2$ write $1 = x_i + y_i$ with $x_i \in I_1$,
+$y_i \in I_i$. Then $1 = \prod_{i \ge 2}(x_i + y_i)$ lies in $I_1 + I_2 \cdots I_n$, since every term of
+the expansion except $y_2 \cdots y_n$ contains a factor $x_i$. So $I_1$ and
+$I' = I_2 \cdots I_n = I_2 \cap \dots \cap I_n$ (by induction) are comaximal, and the case $n = 2$
+gives $I_1 \cap I' = I_1I'$ and the surjectivity of $A \to A/I_1 \times A/I'$; combined with the
+surjectivity of $A \to A/I_2 \times \dots \times A/I_n$, which factors through $A/I'$, this gives
+the surjectivity of the map in (2). Its kernel is $I_1 \cap \dots \cap I_n$, so the last statement is
+the first isomorphism theorem (<Ref id="019O" />).
+</Proof>
+
+Distinct maximal ideals $\mathfrak m \ne \mathfrak m'$ are comaximal, since $\mathfrak m + \mathfrak m'$
+is an ideal strictly containing $\mathfrak m$. Recall that a ring is *local* if it has exactly one
+maximal ideal (<Ref id="024D" />).
+
+<Theorem id="029D" name="Structure of Artinian rings">
+Let $A$ be an Artinian ring with distinct maximal ideals $\mathfrak m_1, \dots, \mathfrak m_n$, and
+let $k \ge 1$ satisfy $(\sqrt 0)^k = 0$. Then:
+
+1. the natural map $A \to A/\mathfrak m_1^k \times \dots \times A/\mathfrak m_n^k$ is an isomorphism
+   of rings;
+2. each $A/\mathfrak m_i^k$ is a local ring, with maximal ideal $\mathfrak m_i/\mathfrak m_i^k$, whose
+   $k$-th power is $0$;
+3. the ring homomorphism $A \to A/\mathfrak m_i^k$ induces an isomorphism
+   $A_{\mathfrak m_i} \cong A/\mathfrak m_i^k$.
+
+So $A \cong A_{\mathfrak m_1} \times \dots \times A_{\mathfrak m_n}$, a finite product of Artinian
+local rings whose maximal ideals are nilpotent.
+</Theorem>
+
+<Proof>
+As in the proof of <Ref id="029A" />, $\sqrt 0 = \mathfrak m_1 \cap \dots \cap \mathfrak m_n$.
+
+(1) The ideals $\mathfrak m_i^k$ are pairwise comaximal by part 1 of <Ref id="029C" />,
+since the $\mathfrak m_i$ are. By part 2,
+$$
+\mathfrak m_1^k \cap \dots \cap \mathfrak m_n^k = \mathfrak m_1^k \cdots \mathfrak m_n^k
+= (\mathfrak m_1 \cdots \mathfrak m_n)^k \subseteq (\sqrt 0)^k = 0,
+$$
+and $A \cong A/0 \cong \prod_i A/\mathfrak m_i^k$.
+
+(2) A maximal ideal of $A/\mathfrak m_i^k$ has the form $\mathfrak m/\mathfrak m_i^k$ with
+$\mathfrak m \supseteq \mathfrak m_i^k$ a maximal ideal of $A$ (as in the proof of the lemma on simple
+modules, ideals of $A/\mathfrak m_i^k$ correspond to ideals of $A$ containing $\mathfrak m_i^k$, and
+inclusions are preserved). Such an $\mathfrak m$ is prime and contains $\mathfrak m_i^k$, hence
+contains $\mathfrak m_i$ (<Ref id="0288" />), hence equals $\mathfrak m_i$. So
+$\mathfrak m_i/\mathfrak m_i^k$, which is maximal because $(A/\mathfrak m_i^k)/(\mathfrak m_i/\mathfrak m_i^k)
+\cong A/\mathfrak m_i$ is a field, is the only maximal ideal. Its $k$-th power is the image of
+$\mathfrak m_i^k$, which is $0$.
+
+(3) Let $S = A \setminus \mathfrak m_i$ and $\pi \colon A \to A/\mathfrak m_i^k$. For $s \in S$,
+$\mathfrak m_i + (s) = A$ since $\mathfrak m_i$ is maximal, so $\mathfrak m_i^k + (s) = A$ by part 1 of
+the Chinese remainder theorem: $1 = m + rs$ with $m \in \mathfrak m_i^k$, and $\pi(s)\pi(r) = 1$. So
+$\pi$ sends $S$ to units, and by the universal property of localisation (<Ref id="026H" />) it
+factors through a ring homomorphism $\bar\pi \colon A_{\mathfrak m_i} \to A/\mathfrak m_i^k$,
+$a/s \mapsto \pi(a)\pi(s)^{-1}$. It is surjective, as $\bar\pi(a/1) = \pi(a)$. For injectivity, let
+$\pi(a)\pi(s)^{-1} = 0$, so $a \in \mathfrak m_i^k$. For each $j \ne i$, the ideal $\mathfrak m_j^k$ is
+not contained in $\mathfrak m_i$ (otherwise $\mathfrak m_j \subseteq \mathfrak m_i$ by
+<Ref id="0288" />, and $\mathfrak m_j = \mathfrak m_i$), so we may pick $t_j \in \mathfrak m_j^k \setminus
+\mathfrak m_i$. Then $t = \prod_{j \ne i} t_j \notin \mathfrak m_i$, as $\mathfrak m_i$ is prime, and
+$ta \in \prod_{j} \mathfrak m_j^k = 0$. So $a/s = 0$ in $A_{\mathfrak m_i}$, and $\bar\pi$ is
+injective.
+
+Each factor $A/\mathfrak m_i^k$ is Artinian, being a quotient of $A$ (<Ref id="0296" />).
+</Proof>
+
+For finite-dimensional algebras over a field, which is the case we meet most often, the structure
+theorem takes a particularly concrete form.
+
+<Theorem id="029E" name="Finite-dimensional algebras" label="Corollary" lean="IsArtinianRing.equivPi">
+Let $k$ be a field and $A$ a $k$-algebra that is finite-dimensional as a $k$-vector space. Then $A$
+is Artinian, it has finitely many maximal ideals $\mathfrak m_1, \dots, \mathfrak m_n$, each residue
+field $A/\mathfrak m_i$ is a finite extension of $k$, and
+$A \cong A_{\mathfrak m_1} \times \dots \times A_{\mathfrak m_n}$, with
+$\dim_k A = \sum_i \dim_k A_{\mathfrak m_i}$. If moreover $A$ is reduced, then
+$$
+A \cong A/\mathfrak m_1 \times \dots \times A/\mathfrak m_n,
+$$
+a finite product of finite field extensions of $k$.
+</Theorem>
+
+<Proof>
+Every ideal of $A$ is closed under multiplication by the image of $k$, so it is a $k$-subspace. In a
+strictly decreasing chain of ideals the dimensions strictly decrease, so the chain has at most
+$\dim_k A + 1$ members, and $A$ is Artinian. <Ref id="029D" /> gives the maximal ideals and the
+decomposition. The isomorphism of (1) there is $k$-linear, so dimensions add. Each $A/\mathfrak m_i$ is
+a field (<Ref id="019P" />) containing the image of $k$ (a ring homomorphism from a field is
+injective, as its kernel is a proper ideal of a field, hence $0$), and it is finite-dimensional over
+$k$ as a quotient of $A$.
+
+If $A$ is reduced, $\mathfrak m_1 \cap \dots \cap \mathfrak m_n = \sqrt 0 = 0$, and part 2 of the
+Chinese remainder theorem gives $A \cong \prod_i A/\mathfrak m_i$.
+</Proof>
+
+## Examples
+
+**The integers modulo $n$.** Let $n = p_1^{e_1} \cdots p_r^{e_r}$ with distinct primes $p_i$ and
+$e_i \ge 1$. The ring $\mathbb{Z}/n$ is finite, hence Artinian. Its maximal ideals are the
+$(p_i)/(n)$, by the correspondence between ideals of $\mathbb{Z}/n$ and ideals $(d) \supseteq (n)$,
+that is, divisors $d$ of $n$. The structure theorem gives
+$\mathbb{Z}/n \cong \prod_i \mathbb{Z}/p_i^{e_i}$ (with $k = \max_i e_i$, the ideal
+$((p_i)/(n))^k$ is the image of $(p_i^k)$, namely $(p_i^k, n)/(n) = (p_i^{e_i})/(n)$ as
+$\gcd(p_i^k, n) = p_i^{e_i}$, and the quotient by it is $\mathbb{Z}/p_i^{e_i}$). The length of $\mathbb{Z}/p^e$ is $e$, by the chain
+$0 \subsetneq p^{e-1}\mathbb{Z}/p^e\mathbb{Z} \subsetneq \dots \subsetneq p\mathbb{Z}/p^e\mathbb{Z} \subsetneq \mathbb{Z}/p^e\mathbb{Z}$,
+each of whose quotients is $\mathbb{Z}/p$. So $\ell_{\mathbb{Z}}(\mathbb{Z}/n) = e_1 + \dots + e_r$.
+
+**The dual numbers.** Let $k$ be a field and $k[\varepsilon] = k[x]/(x^2)$, with $\varepsilon$ the class of $x$.
+It has $k$-basis $1, \varepsilon$. An element $a + b\varepsilon$ with $a \ne 0$ is a unit, with inverse
+$a^{-1} - a^{-2}b\varepsilon$, so the nonunits form the ideal $(\varepsilon) = k\varepsilon$, which is the
+unique maximal ideal by part 2 of <Ref id="024E" />; it satisfies $(\varepsilon)^2 = 0$. The chain
+$0 \subsetneq (\varepsilon) \subsetneq k[\varepsilon]$ has quotients $k$ and $k$, so
+$\ell(k[\varepsilon]) = 2 = \dim_k k[\varepsilon]$. This ring is local, Artinian and not reduced. In
+deformation theory it is the ring over which first-order deformations live.
+
+**Reducing the Gaussian integers.** For a prime $p$, the ring $\mathbb{Z}[i]/(p)$ is isomorphic to
+$\mathbb{F}_p[x]/(x^2 + 1)$, using $\mathbb{Z}[i] \cong \mathbb{Z}[x]/(x^2 + 1)$ (<Ref id="0082" />)
+and dividing by $p$ as well. (By <Ref id="0261" /> it is $\mathbb{F}_p \otimes_{\mathbb{Z}} \mathbb{Z}[i]$.)
+It is a $2$-dimensional $\mathbb{F}_p$-algebra, and the three possible shapes all occur.
+
+- $p = 5$: since $2^2 = 4 \equiv -1$, we have $x^2 + 1 \equiv (x - 2)(x + 2)$ in $\mathbb{F}_5[x]$.
+  The ideals $(x - 2)$ and $(x + 2)$ are comaximal, as their sum contains $(x + 2) - (x - 2) = 4$, a
+  unit. By the Chinese remainder theorem,
+  $\mathbb{F}_5[x]/(x^2 + 1) \cong \mathbb{F}_5[x]/(x - 2) \times \mathbb{F}_5[x]/(x + 2) \cong \mathbb{F}_5 \times \mathbb{F}_5$:
+  reduced, with two maximal ideals.
+- $p = 3$: the squares in $\mathbb{F}_3$ are $0$ and $1$, so $x^2 + 1$ has no root and, being of
+  degree $2$, is irreducible. Then $\mathbb{F}_3[x]/(x^2 + 1)$ is a field with $9$ elements: one
+  maximal ideal, namely $0$.
+- $p = 2$: $x^2 + 1 = (x + 1)^2$ in $\mathbb{F}_2[x]$, and substituting $x = y + 1$ shows
+  $\mathbb{F}_2[x]/(x^2 + 1) \cong \mathbb{F}_2[y]/(y^2)$, the dual numbers over $\mathbb{F}_2$:
+  local and not reduced.
+
+These are the three ways a prime can behave in $\mathbb{Z}[i]$: split, inert and ramified.
+
+## Exercises
+
+<Exercise id="0383" difficulty="1" about="0291 0293">
+Compute $\ell_{\mathbb{Z}}(\mathbb{Z}/360)$, write down one composition series, and list the
+composition factors with multiplicity.
+
+<Solution>
+
+$360 = 2^3 \cdot 3^2 \cdot 5$, so by the example $\ell_{\mathbb{Z}}(\mathbb{Z}/360) = 3 + 2 + 1 = 6$.
+A composition series is given by the subgroups $d\mathbb{Z}/360\mathbb{Z}$ for
+$d = 360, 180, 90, 45, 15, 5, 1$, each dividing the previous one by a prime:
+$$
+0 \subsetneq 180\mathbb{Z}/360\mathbb{Z} \subsetneq 90\mathbb{Z}/360\mathbb{Z} \subsetneq
+45\mathbb{Z}/360\mathbb{Z} \subsetneq 15\mathbb{Z}/360\mathbb{Z} \subsetneq 5\mathbb{Z}/360\mathbb{Z}
+\subsetneq \mathbb{Z}/360\mathbb{Z}.
+$$
+The quotient $d'\mathbb{Z}/d\mathbb{Z}$ for $d = d'q$ is cyclic of order $q$, here $q = 2, 2, 2, 3, 3, 5$
+reading upwards; so it is $\mathbb{Z}/q$, simple. The composition factors are $\mathbb{Z}/2$ three
+times, $\mathbb{Z}/3$ twice and $\mathbb{Z}/5$ once, as the Jordan-Hölder theorem predicts for any
+other composition series.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0384" difficulty="1" about="0298">
+Show directly from the definition that an Artinian domain is a field.
+
+<Solution>
+
+Let $A$ be an Artinian domain and $x \ne 0$. The chain $(x) \supseteq (x^2) \supseteq \cdots$ stops,
+so $x^n = x^{n+1}y$ for some $n$ and some $y$. Then $x^n(1 - xy) = 0$, and $x^n \ne 0$ in a domain,
+so $xy = 1$. (A domain has $1 \ne 0$, so $A$ is a field.) This is the argument of part 1 of the
+proposition on Artinian rings, with $\mathfrak p = 0$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0385" difficulty="2" about="029C">
+Let $k$ be a field and $f \in k[x]$ monic of degree $d \ge 1$, with factorisation
+$f = g_1^{e_1} \cdots g_r^{e_r}$ into distinct monic irreducibles. Let $A = k[x]/(f)$.
+
+(a) Show that $A \cong \prod_i k[x]/(g_i^{e_i})$.
+
+(b) Show that $\ell_A(A) = e_1 + \dots + e_r$, and that $A$ is reduced if and only if every
+$e_i = 1$.
+
+<Solution>
+
+(a) For $i \ne j$, $g_i$ and $g_j$ are coprime irreducibles, so $(g_i) + (g_j)$ is a principal ideal
+$(h)$ of the principal ideal domain $k[x]$ with $h$ dividing both, hence a unit: the ideals are
+comaximal. By part 1 of the Chinese remainder theorem so are $(g_i^{e_i})$ and $(g_j^{e_j})$, and part 2
+gives $k[x]/(g_1^{e_1} \cdots g_r^{e_r}) \cong \prod_i k[x]/(g_i^{e_i})$, using
+$\bigcap_i (g_i^{e_i}) = \prod_i (g_i^{e_i}) = (f)$.
+
+(b) Write $A = B_1 \times \dots \times B_r$ with $B_i = k[x]/(g_i^{e_i})$. As $A$-modules,
+$0 \to B_1 \to A \to B_2 \times \dots \times B_r \to 0$ is exact (inclusion of the first factor,
+projection onto the others), so additivity and induction give $\ell_A(A) = \sum_i \ell_A(B_i)$.
+Since $A$ acts on $B_i$ through the surjection $A \to B_i$, the $A$-submodules of $B_i$ are its
+ideals, and $\ell_A(B_i) = \ell_{B_i}(B_i)$. So we compute $\ell(B)$ for $B = k[x]/(g^e)$ with $g$
+irreducible. The ideals of $B$ correspond to the ideals of $k[x]$ containing $(g^e)$, which are $(h)$
+for the monic divisors $h$ of $g^e$; by unique factorisation in $k[x]$ these are the $g^j$ for
+$0 \le j \le e$. These form a single chain $B = (g^0) \supsetneq (g) \supsetneq \dots \supsetneq (g^e) = 0$
+(images in $B$), which therefore is a composition series, of length $e$. So $\ell_A(A) = \sum e_i$.
+If every $e_i = 1$, each factor $k[x]/(g_i)$ is a field and $A$ is reduced. If some $e_i \ge 2$,
+the class of $g_1 \cdots g_r$ is nonzero (it is not divisible by $f$, having smaller degree) but its
+$\max_i e_i$-th power is divisible by $f$; so $A$ is not reduced.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0386" difficulty="2" about="029A">
+Let $A$ be an Artinian ring and $a \in A$. Show that $a$ is either a unit or a zero-divisor.
+
+<Hint>
+
+If multiplication by $a$ is injective, compare the lengths of $A$ and $aA$.
+
+</Hint>
+
+<Solution>
+
+Suppose $a$ is not a zero-divisor, so $\mu \colon A \to A$, $x \mapsto ax$, is injective. Then
+$aA = \mu(A) \cong A$ as $A$-modules, and $A$ has finite length by <Ref id="029A" />, so
+$\ell_A(aA) = \ell_A(A)$. By <Ref id="0292" /> and part 2 of <Ref id="0293" />, a proper
+submodule has strictly smaller length; so $aA = A$, and $ab = 1$ for some $b$. The statement fails for
+$\mathbb{Z}$, which is not Artinian: $2$ is neither a unit nor a zero-divisor.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0387" difficulty="2" about="029A">
+Let $k$ be a field and $A = k[x_1, x_2, \dots]/\mathfrak n^2$, where $\mathfrak n$ is the ideal
+generated by all the variables. Show that $A$ has exactly one prime ideal, which is maximal, but that
+$A$ is not Artinian. Which hypothesis of <Ref id="029A" /> fails?
+
+<Solution>
+
+Let $\mathfrak m = \mathfrak n/\mathfrak n^2$. It is the kernel of the surjection $A \to k$ sending
+each variable to $0$, so it is maximal. Every element of $\mathfrak m$ squares to $0$ (its square lies
+in $\mathfrak n^2$), so it lies in every prime ideal by <Ref id="0288" />; so every prime contains
+$\mathfrak m$ and equals it. Since $\mathfrak m^2 = 0$, every $k$-subspace of $\mathfrak m$ is an ideal
+(a product $a v$ with $a = c + w$, $c \in k$, $w \in \mathfrak m$, equals $cv$). The classes
+$\bar x_1, \bar x_2, \dots$ are linearly independent in $\mathfrak m$ (the ideal $\mathfrak n^2$ is
+spanned by monomials of degree at least $2$), so the subspaces
+$\operatorname{span}(\bar x_n, \bar x_{n+1}, \dots)$ form a strictly decreasing chain of ideals. So
+$A$ is not Artinian. Every prime is maximal, so by the theorem the failing hypothesis is that $A$ is
+Noetherian: the ideals $\operatorname{span}(\bar x_1, \dots, \bar x_n)$ increase strictly.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0388" difficulty="3" about="0299">
+Let $(A, \mathfrak m)$ be a Noetherian local ring. Show that the following are equivalent:
+(i) $A$ is Artinian; (ii) $\mathfrak m^t = 0$ for some $t$; (iii) $\mathfrak m^t = \mathfrak m^{t+1}$ for
+some $t$.
+
+<Hint>
+
+For (iii) implies (ii), use Nakayama's lemma (<Ref id="024G" />).
+
+</Hint>
+
+<Solution>
+
+(i) implies (ii): the only prime of $A$ is $\mathfrak m$ (every prime is maximal), so
+$\sqrt 0 = \mathfrak m$ by the description of the nilradical as the intersection of all primes
+(<Ref id="026T" />), and $\mathfrak m$ is nilpotent by part 3 of <Ref id="0298" />.
+
+(ii) implies (iii): if $\mathfrak m^t = 0$ then $\mathfrak m^{t+1} = 0 = \mathfrak m^t$.
+
+(iii) implies (i): $M = \mathfrak m^t$ is a finitely generated $A$-module, since $A$ is Noetherian,
+and $\mathfrak m M = \mathfrak m^{t+1} = M$. As $A$ is local, Nakayama's lemma in the form of
+part 2 of <Ref id="024G" /> gives $M = 0$. So $\mathfrak m^t = 0$ is a product of maximal ideals equal to $0$,
+and <Ref id="0299" /> shows that the Noetherian ring $A$ is Artinian.
+
+Without the Noetherian hypothesis (iii) does not imply (i): in the ring of the previous exercise,
+$\mathfrak m^2 = 0$ but $A$ is not Artinian.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+- <Ref id="00PA" /> defines Krull dimension; the theorem above says that the Artinian rings are
+  exactly the Noetherian rings of dimension zero.
+- <Ref id="00PC" /> uses the Artinian rings $A/I$ to factor ideals in a Dedekind domain.
+- <Ref id="00PG" /> applies the structure theorem to $B/\mathfrak mB$ for a finite algebra $B$ over a
+  complete local ring, and lifts the resulting decomposition to $B$ itself. This is how Hecke algebras
+  split into local factors, one for each maximal ideal.
+- The test objects of deformation theory in <Ref id="003I" /> are Artinian local rings with residue
+  field $\mathbb{F}$, such as $\mathbb{F}[\varepsilon]$ and $\mathcal{O}/\lambda^n$; their length is the
+  measure used in the numerical criteria for $R = T$.

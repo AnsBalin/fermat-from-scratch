@@ -1,0 +1,48 @@
+---
+import ResultSource from './ResultSource.astro';
+import { renderInlineTex, texToPlain } from '../../lib/tex';
+import { getResults, resultAnchor, resultUrl, resultLabel } from '../../lib/results';
+// <Theorem id="0190" name="First isomorphism theorem" label="Lemma"> ... </Theorem>
+// `id` is the result's permanent id (npm run tag-results); `label` renders Lemma, Proposition,
+// Corollary; `source` cites the paper the result comes from; `long` is a longer name used by <Ref long>. `uses`, `notation` and `lean` are
+// read by the tools only.
+interface Props {
+  id?: string;
+  name?: string;
+  label?: string;
+  long?: string;
+  uses?: string;
+  notation?: string;
+  lean?: string;
+  source?: string;
+}
+
+const { id, name, label = 'Theorem', source } = Astro.props;
+const results = await getResults(Astro.locals.rewrites);
+const r = id ? results.get(id) : undefined;
+const handNumbered = /\d$/.test(label);
+const usedBy = (r?.usedBy ?? []).map((u) => results.get(u)).filter((u) => u && u.page !== r?.page && u.tag !== 'Exercise');
+---
+
+<div
+  class:list={['env', 'env--theorem', { 'env--hand-numbered': handNumbered }]}
+  id={id ? resultAnchor(id) : undefined}
+  role="group"
+  aria-label={texToPlain(name ? `${label}: ${name}` : label)}
+>
+  <span class="env__head"><span class="env__label" set:html={renderInlineTex(label)} />{name && <span class="env__name"> (<Fragment set:html={renderInlineTex(name)} />)</span>}{source && <ResultSource source={source} />}.{r?.number && r.number.includes(' ') && <a class="env__ref" href={`#${resultAnchor(r.id)}`} title="Link to this result">{r.number}</a>}</span>
+  <div class="env__body"><slot /></div>
+  {
+    usedBy.length > 0 && (
+      <p class="env__used">
+        Used in{' '}
+        {usedBy.map((u, i) => (
+          <>
+            {i > 0 && ', '}
+            <a href={resultUrl(u!)} data-result={u!.id} set:html={renderInlineTex(resultLabel(u!))} />
+          </>
+        ))}
+      </p>
+    )
+  }
+</div>

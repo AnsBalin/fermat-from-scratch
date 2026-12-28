@@ -1,0 +1,918 @@
+---
+id: "0B59"
+title: "Dieudonné modules of finite unipotent group schemes"
+summary: "Homomorphisms into Witt vectors attach to a finite unipotent group scheme over a perfect field a module with $F$ and $V$; the construction is exact and its length measures the order."
+kind: theorem
+area: algebraic-geometry
+level: research
+unit: formal-groups
+requires: ["0B57", "0BVN", "0E04"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+tags: []
+sources:
+  - "fontaine-pdiv"
+  - "demazure-pdiv"
+  - "tate-ffgs"
+  - "lean-flt"
+---
+
+A finite abelian group is determined by its characters, the homomorphisms to the circle. For a finite group
+scheme $G$ over a field of characteristic $p$ we can try the same idea with the additive group as target. The
+homomorphisms $G \to \mathbb{G}_a$ form a vector space, and vector spaces are easy to compute with. For the
+constant group $\mathbb{Z}/p$ this works well. The homomorphisms $\mathbb{Z}/p \to \mathbb{G}_a$ over $k$ are
+the additive maps $\mathbb{F}_p \to k$, a space of dimension $1$, and one of them embeds the group.
+
+For $\mathbb{Z}/p^2$ the additive group is too small. Every homomorphism $\mathbb{Z}/p^2 \to \mathbb{G}_a$ is
+trivial on the subgroup $p\mathbb{Z}/p^2$, because $p = 0$ in $k$. So the nonzero homomorphisms
+$p\mathbb{Z}/p^2 \cong \mathbb{Z}/p \to \mathbb{G}_a$ do not extend to the whole group. The remedy is to allow
+a larger target. The ring $W_2(\mathbb{F}_p)$ of Witt vectors of length $2$ is $\mathbb{Z}/p^2$, so
+the constant group $\mathbb{Z}/p^2$ embeds into the group scheme $W_2$. It restricts on
+$p\mathbb{Z}/p^2$ to a nonzero homomorphism into the subgroup of vectors $(0, x)$, which is a copy of
+$\mathbb{G}_a$. After replacing $\mathbb{G}_a$ by $W_2$ the homomorphism on the subgroup extends.
+
+On this page we let the length of the Witt vectors grow without bound and study the group $M(G)$ of all
+homomorphisms from $G$ into Witt vectors. The operators $F$ and $V$ of Witt vectors act on $M(G)$, and so does
+the ring $W(k)$. The main theorem says that every homomorphism from a closed subgroup extends to $G$, provided that
+the Cartier dual of $G$ is connected. This makes $M$ an exact functor, and its length counts the order of $G$.
+
+These modules turn questions about finite group schemes into linear algebra, and they serve the proof of
+Fermat's Last Theorem in two places. Mazur's theorem on torsion points uses the Dieudonné module of the
+$p$-torsion of a Jacobian over $\mathbb{F}_p$. In Wiles's argument one has to count the deformations of a Galois
+representation that come from finite flat group schemes over $\mathbb{Z}_p$, and those with supersingular
+reduction are described by a Dieudonné module together with a submodule.
+
+## Unipotent group schemes and Witt vectors
+
+Throughout, $k$ is a perfect field of characteristic $p \gt 0$ with algebraic closure $\bar k$ and
+$G_k = \operatorname{Gal}(\bar k/k)$. We write $W = W(k)$, and $\sigma$ for the Frobenius $x \mapsto x^p$ of $k$
+and for the automorphism of $W$ that it induces. A *finite group scheme* on this page is always commutative and
+finite over $k$. For such a $G$ we use the twist $G^{(p)}$, the Frobenius $F_G \colon G \to G^{(p)}$
+(<Ref id="0EH0" />) and the Verschiebung $V_G \colon G^{(p)} \to G$ (<Ref id="0EH4" />). They are natural: a homomorphism
+$f \colon G \to H$ satisfies
+$$
+F_H \circ f = f^{(p)} \circ F_G, \qquad V_H \circ f^{(p)} = f \circ V_G . \tag{1}
+$$
+For $n \ge 1$ we write $F_G^n \colon G \to G^{(p^n)}$ and $V_G^n \colon G^{(p^n)} \to G$ for the $n$-fold composites.
+We call $V_G$ nilpotent if $V_G^n = 0$ for some $n$, and similarly for $F_G$.
+
+Homomorphisms into Witt vectors cannot see every group scheme. If $G = \mu_p$, then $V_G$ is an isomorphism, while
+the Verschiebung of any given group $W_n$ is nilpotent, so by (1) one expects no nonzero homomorphism
+$\mu_p \to W_n$. The next definition excludes such groups.
+
+<Definition id="0JF0" name="Unipotent finite group scheme">
+
+A finite commutative group scheme $G$ over $k$ is *unipotent* if its Cartier dual $G^D$ is connected.
+
+</Definition>
+
+The groups $\mathbb{Z}/p^n$ and $\alpha_p$ are unipotent, since their duals $\mu_{p^n}$ and $\alpha_p$ are connected
+(<Ref id="0E5A" />). The group $\mu_p$ is not, because its dual $\mathbb{Z}/p$ is étale. The $p$-torsion of an elliptic curve
+$E$ over $\bar k$ shows both cases (<Ref id="0BVN" />). If $E$ is supersingular, then $E[p]$ and its dual are connected, so $E[p]$ is unipotent. If $E$ is
+ordinary, then $E[p] \cong \mu_p \times \mathbb{Z}/p$, and only the factor $\mathbb{Z}/p$ is unipotent.
+
+<Theorem id="0JF1" label="Proposition" name="Properties of unipotent finite group schemes">
+
+Let $G$ be a finite commutative group scheme over $k$.
+
+1. The following are equivalent: $G$ is unipotent; $V_G$ is nilpotent; in the decomposition of $G$ into four types only
+   the étale factor $G_{ec}$ and the connected factor $G_{cc}$ with connected duals occur, so $G = G_{ec} \times G_{cc}$.
+2. If $G$ is unipotent, then its order is a power of $p$. Closed subgroup schemes, quotients and finite products of
+   unipotent finite group schemes are unipotent.
+3. If $G$ is connected and unipotent, there is a chain of closed subgroup schemes
+   $0 = G_0 \subseteq G_1 \subseteq \dots \subseteq G_n = G$ such that $G_i/G_{i-1} \cong \alpha_p$ for $i = 1, \dots, n$.
+
+</Theorem>
+
+<Proof>
+
+**Part 1.** By definition $V_G^n$ is the Cartier dual of $F_{G^D}^n$. So $V_G^n = 0$ for some $n$ if and only if
+$F_{G^D}^n = 0$ for some $n$, which means that $G^D$ is connected (<Ref id="0EH3" />, part 2).
+
+Let $G = G_{ee} \times G_{ec} \times G_{ce} \times G_{cc}$ be the decomposition of <Ref id="0EH7" />. The dual of a product is the
+product of the duals (<Ref id="0E58" />). If $G^D$ is connected, then so are its closed subgroup schemes $G_{ee}^D$ and
+$G_{ce}^D$ (<Ref id="0EF7" />). They are also étale, and a finite group scheme that is étale and connected is trivial, since its
+Frobenius is both an isomorphism and nilpotent. So $G_{ee}$ and $G_{ce}$ are trivial. Conversely the dual of
+$G_{ec} \times G_{cc}$ is a product of two connected groups, which is connected by <Ref id="0EF7" />.
+
+**Part 2.** The orders of $G_{ec}$ and $G_{cc}$ are powers of $p$ by <Ref id="0EH7" />. Let
+$0 \to H \to G \to Q \to 0$ be exact with $G$ unipotent. Then $0 \to Q^D \to G^D \to H^D \to 0$ is exact
+(<Ref id="0EDB" />), and $Q^D$ and $H^D$ are connected because $G^D$ is (<Ref id="0EF7" />). For products we use again that
+products of connected finite group schemes are connected.
+
+**Part 3.** Take a composition series of $G$ (<Ref id="0EDF" />). Its factors $S = G_i/G_{i-1}$ are simple, and they are connected
+and unipotent by part 2 and <Ref id="0EF7" />. We show that $S \cong \alpha_p$. Since $S$ is connected and not trivial,
+$\mathrm{Lie}(S) \ne 0$ (<Ref id="0EH3" />), so $\ker F_S$, which has order $p^{\dim\mathrm{Lie}(S)}$
+(<Ref id="0EH2" />), is not trivial. As $S$ is simple, $\ker F_S = S$, that is, $F_S = 0$. In the same way
+$\mathrm{Lie}(S^D) \ne 0$, and $\mathrm{Lie}(S^D) \cong \operatorname{Hom}(S, \mathbb{G}_a)$ by <Ref id="0EHD" />. So there is a
+nonzero homomorphism $f \colon S \to \mathbb{G}_a$. Its kernel is trivial because $S$ is simple, and therefore $f$ is a closed
+immersion (<Ref id="0ED5" />). From (1) we get $F_{\mathbb{G}_a} \circ f = f^{(p)} \circ F_S = 0$, so $f$ embeds $S$ into
+$\ker F_{\mathbb{G}_a} = \alpha_p$. The order of $S$ is a power of $p$ and is not $1$, and $\alpha_p$ has order $p$. Hence
+$S \cong \alpha_p$.
+
+</Proof>
+
+We now describe the targets. For $n \ge 1$ the functor $R \mapsto W_n(R)$ on $k$-algebras, with the addition of Witt vectors, is
+represented by affine space $\operatorname{Spec} k[x_0, \dots, x_{n-1}]$. So $W_n$ is an affine commutative group scheme over $k$. The addition is
+given by polynomials with integral coefficients, so $W_n$ comes by base change from $\mathbb{F}_p$, and
+$W_n^{(p)} = W_n$. The operators
+$$
+F(a_0, \dots, a_{n-1}) = (a_0^p, \dots, a_{n-1}^p), \qquad V(a_0, \dots, a_{n-1}) = (0, a_0, \dots, a_{n-2})
+$$
+are endomorphisms of the group scheme $W_n$ with $FV = VF = p$ (<Ref id="0J59" />, part 5).
+Here $F$ is the relative Frobenius of the scheme $W_n$, and $F^{(p)} = F$, $V^{(p)} = V$. For $m \ge 1$ let
+$$
+W_n[F^m] = \ker(F^m \colon W_n \to W_n) = \operatorname{Spec} k[x_0, \dots, x_{n-1}]/(x_0^{p^m}, \dots, x_{n-1}^{p^m}) .
+$$
+This is a connected finite group scheme of order $p^{nm}$, for example $W_1[F] = \alpha_p$. The Verschiebung of <Ref id="0EH4" />
+was defined through Cartier duality, for finite group schemes only. The following proposition links it with the shift $V$.
+
+<Theorem id="0JF2" label="Proposition" name="Frobenius and Verschiebung under homomorphisms to Witt vectors">
+
+Let $G$ be a finite commutative group scheme over $k$ and $u \colon G \to W_n$ a homomorphism of group schemes over $k$. Then
+$$
+F \circ u = u^{(p)} \circ F_G \colon G \to W_n, \qquad V \circ u^{(p)} = u \circ V_G \colon G^{(p)} \to W_n .
+$$
+
+</Theorem>
+
+<Proof>
+
+The first identity is the naturality of the relative Frobenius (<Ref id="0EH1" />). For the second we use that $G$ is the product
+of a connected and an étale group scheme (<Ref id="0EF8" />). The Verschiebung of a product is the product of the
+Verschiebungen, so it is enough to treat the two factors separately.
+
+**Étale groups.** If $G$ is étale, then $F_G$ is an isomorphism (<Ref id="0EH3" />). We compute, using $V_G \circ F_G = p$
+(<Ref id="0EH5" />) and the first identity,
+$$
+u \circ V_G \circ F_G = p\,u = V \circ F \circ u = V \circ u^{(p)} \circ F_G .
+$$
+Cancelling $F_G$ gives the claim.
+
+**The groups $W_n[F^r]$.** Next we take for $u$ the inclusion of $H_r = W_n[F^r]$ into $W_n$. The homomorphism $V$ commutes with
+$F$, so it maps $H_r$ into itself, and we must show that $V_{H_r}$ is the restriction of $V$. Let $j \colon H_r \to H_{r+1}$ be the
+inclusion, and let $\varphi \colon H_{r+1} \to H_r$ be the homomorphism induced by $F$. It is faithfully flat, because the
+ring homomorphism
+$$
+k[x_0, \dots, x_{n-1}]/(x_i^{p^r}) \to k[x_0, \dots, x_{n-1}]/(x_i^{p^{r+1}}), \qquad x_i \mapsto x_i^p ,
+$$
+makes the target a free module over the source, with basis the monomials $x_0^{e_0} \cdots x_{n-1}^{e_{n-1}}$ with
+$0 \le e_i \lt p$. Like $W_n$, the groups $H_r$ and the homomorphisms $j$ and $\varphi$ are defined over $\mathbb{F}_p$, so they are equal to their
+twists. The Frobenius of $H_{r+1}$ is $j \circ \varphi$. By naturality (1), applied to $j$, and by <Ref id="0EH5" />,
+$$
+j \circ V_{H_r} \circ \varphi = V_{H_{r+1}} \circ j \circ \varphi = p = V \circ F = V \circ j \circ \varphi
+\qquad \text{on } H_{r+1} .
+$$
+A faithfully flat homomorphism can be cancelled on the right (<Ref id="0ED0" />, part 4), so $j \circ V_{H_r} = V \circ j$.
+
+**Connected groups.** If $G$ is connected, then $F_G^r = 0$ for some $r$ (<Ref id="0EH3" />). By the first identity
+$F^r \circ u = u^{(p^r)} \circ F_G^r = 0$. So $u = \iota \circ u'$ for a homomorphism $u' \colon G \to H_r$, where $\iota \colon H_r \to W_n$ is
+the inclusion. By (1) for $u'$ and by the previous step,
+$$
+u \circ V_G = \iota \circ u' \circ V_G = \iota \circ V_{H_r} \circ u'^{(p)} = V \circ \iota \circ u'^{(p)} = V \circ u^{(p)} .
+$$
+
+</Proof>
+
+For the inclusion of $W_n[F^m]$ into $W_n$ the proposition says that the Verschiebung of $W_n[F^m]$ is the restriction of the shift $V$. Since
+$V^n = 0$ on $W_n$, this Verschiebung is nilpotent, and $W_n[F^m]$ is unipotent by <Ref id="0JF1" />.
+
+## Unipotent covectors
+
+A homomorphism $G \to W_n$ can be prolonged to $W_{n+1}$ by composing it with the shift
+$(b_0, \dots, b_{n-1}) \mapsto (0, b_0, \dots, b_{n-1})$, which is an injective homomorphism $W_n \to W_{n+1}$. We do not
+want to count the prolonged homomorphism as a new one, so we pass to the limit over these injections. It is convenient to number the
+components from the right, because the shift inserts zeros on the left.
+
+<Definition id="0JF3" name="Unipotent covectors" notation="$CW^u(R)$">
+
+Let $R$ be a $k$-algebra. The group of *unipotent covectors* of $R$ is
+$$
+\begin{gathered}
+CW^u(R) = \varinjlim\bigl(W_1(R) \xrightarrow{V} W_2(R) \xrightarrow{V} W_3(R) \xrightarrow{V} \cdots\bigr), \\
+V(b_0, \dots, b_{n-1}) = (0, b_0, \dots, b_{n-1}) .
+\end{gathered}
+$$
+Its elements are written as sequences $a = (\dots, a_{-2}, a_{-1}, a_0)$ of elements of $R$ with $a_{-i} = 0$ for almost all $i$. The vector
+$(b_0, \dots, b_{n-1}) \in W_n(R)$ is the sequence with $a_{-i} = b_{n-1-i}$ for $0 \le i \lt n$ and $a_{-i} = 0$ for
+$i \ge n$.
+
+</Definition>
+
+For example $(\dots, 0, a_0)$ is the image of $a_0 \in W_1(R) = \mathbb{G}_a(R)$, and $(\dots, 0, a_{-1}, a_0)$ is
+the image of $(a_{-1}, a_0) \in W_2(R)$. We regard $W_n(R)$ as the subgroup of $CW^u(R)$ of sequences with $a_{-i} = 0$ for
+$i \ge n$.
+
+The letter $V$ now has two roles, which should be kept apart. The transition map $V \colon W_n(R) \to W_{n+1}(R)$ lengthens a vector by a zero on the left, and in the limit $b$ and
+its image are the same covector. The operator $V \colon W_n(R) \to W_n(R)$ also drops the last component $b_{n-1}$. On sequences it is therefore the shift
+$(\dots, a_{-1}, a_0) \mapsto (\dots, a_{-2}, a_{-1})$ to the right, which removes $a_0$.
+
+The ring $W$ acts on every $W_n(R)$ by multiplication, but the transition maps are not linear for these actions, because $V(F(x)b) = x\,V(b)$. Since $k$ is
+perfect, $\sigma$ is invertible on $W$, and we can correct this by letting $\lambda \in W$ act on $W_n(R)$ through a power of $\sigma^{-1}$ that depends on $n$. This is
+the reason for the exponent $-(n-1)$ in the proposition below. The operators on covectors satisfy the relations of the following ring.
+
+<Definition id="0JF4" name="Dieudonné ring" notation="$D_k$">
+
+The *Dieudonné ring* $D_k$ is the ring generated by $W = W(k)$ and two elements $F$, $V$ with the relations
+$$
+FV = VF = p, \qquad F\lambda = \sigma(\lambda)F, \qquad V\sigma(\lambda) = \lambda V \qquad (\lambda \in W) .
+$$
+
+</Definition>
+
+Thus a left $D_k$-module is a $W$-module with a $\sigma$-linear map $F$ and a $\sigma^{-1}$-linear map $V$ that satisfy
+$FV = VF = p$. For $k = \mathbb{F}_p$ the ring $D_k$ is commutative, and in general it is not.
+
+<Theorem id="0JF5" label="Proposition" name="The module of unipotent covectors">
+
+Let $R$ be a $k$-algebra.
+
+1. The rules
+   $$
+   F(\dots, a_{-1}, a_0) = (\dots, a_{-1}^p, a_0^p), \qquad V(\dots, a_{-1}, a_0) = (\dots, a_{-2}, a_{-1})
+   $$
+   define endomorphisms of the group $CW^u(R)$. Let $\lambda \in W$ act on the subgroup $W_n(R)$ as multiplication by the image of
+   $\sigma^{-(n-1)}(\lambda)$ in $W_n(R)$. This is well defined on $CW^u(R)$, and it makes $CW^u(R)$ a left $D_k$-module, functorial in $R$.
+   For $c \in k$ we have $[c]\,(a_{-i})_{i \ge 0} = (c^{p^{-i}}a_{-i})_{i \ge 0}$.
+2. The map $V$ on $CW^u(R)$ is surjective, and the kernel of $V^n$ is $W_n(R)$. In particular the kernel of $V$ is
+   $\mathbb{G}_a(R) = R$, on which $[c]$ acts as multiplication by $c$.
+3. If $R \to R'$ is injective, then so is $CW^u(R) \to CW^u(R')$. If $R \to R'$ is faithfully flat, then $CW^u(R)$ is the set of
+   elements of $CW^u(R')$ whose two images in $CW^u(R' \otimes_R R')$ are equal.
+4. Let $L$ be a perfect field that contains $k$. The map
+   $$
+   CW^u(L) \to W(L)[1/p]/W(L), \qquad (a_{-i}) \mapsto \sum_{i \ge 0} p^{-i-1}\bigl[a_{-i}^{p^i}\bigr],
+   $$
+   is an isomorphism of $D_k$-modules, natural in $L$, where $F$ acts on the target as the Frobenius $\sigma$ of $W(L)$ and $V$ as $p\sigma^{-1}$.
+
+</Theorem>
+
+<Proof>
+
+**Part 1.** On $W_n(R)$ the two rules are the operators $F$ and $V$ of Witt vectors of length $n$. For $V$ this is seen from
+$V(b_0, \dots, b_{n-1}) = (0, b_0, \dots, b_{n-2})$, whose entry with index $-i$ is $b_{n-2-i} = a_{-i-1}$. Both are additive, they commute
+with the transition maps, and $FV = VF = p$.
+
+For the action of $W$ we must compare the actions on $W_n(R)$ and on $W_{n+1}(R)$. We use the rule
+$V(F(x)b) = x\,V(b)$ (<Ref id="0J59" />, part 2). Since the map $W(k) \to W(R)$ is compatible with $F$, and $F$ is $\sigma$ on $W(k)$, we get for
+$b \in W_n(R)$
+$$
+V\bigl(\sigma^{-(n-1)}(\lambda)\,b\bigr) = V\bigl(F(\sigma^{-n}(\lambda))\,b\bigr) = \sigma^{-n}(\lambda)\,V(b) .
+$$
+The right-hand side is the action of $\lambda$ on $V(b) \in W_{n+1}(R)$. So the action is well defined. For the operator $V$ on $W_n(R)$ the same rule gives
+$$
+V\bigl(\sigma^{-(n-1)}(\sigma(\lambda))\,b\bigr) = V\bigl(F(\sigma^{-(n-1)}(\lambda))\,b\bigr) = \sigma^{-(n-1)}(\lambda)\,V(b) ,
+$$
+which is the relation $V\sigma(\lambda) = \lambda V$. The relation
+$F\lambda = \sigma(\lambda)F$ holds because $F$ is a ring homomorphism on $W_n(R)$. Finally $[d]\,b = (d^{p^j}b_j)_j$ in $W_n(R)$ (<Ref id="0J59" />, part 3). With
+$d = c^{p^{-(n-1)}}$ and $j = n - 1 - i$ the factor of $a_{-i} = b_j$ is $c^{p^{j - (n-1)}} = c^{p^{-i}}$.
+
+**Part 2.** The element $(\dots, a_{-1}, a_0)$ is the image under $V$ of $(\dots, a_{-1}, a_0, 0)$. We have $V^na = 0$ if and only if
+$a_{-i} = 0$ for all $i \ge n$. The last claim is the formula for $[c]$ at $i = 0$.
+
+**Part 3.** The map on covectors is the map $R \to R'$ in every component, so it is injective if $R \to R'$ is. In the faithfully flat case this applies, and an element of $R'$ whose two images in
+$R' \otimes_R R'$ agree lies in $R$ (<Ref id="0C21" />). We apply this to each component. Almost all components are zero.
+
+**Part 4.** We define a map on $W_n(L)$ by sending $b$ to the class of $p^{-n}\sigma^{n-1}(\tilde b)$, where $\tilde b \in W(L)$ is any
+lift of $b$. Two lifts differ by an element of $V^nW(L) = p^nW(L)$, so the class is well defined, and we obtain an isomorphism of $W_n(L)$ onto
+$p^{-n}W(L)/W(L)$. On $W(L)$ we have $V = p\sigma^{-1}$, so
+$$
+p^{-(n+1)}\sigma^{n}(V\tilde b) = p^{-(n+1)}\sigma^n\bigl(p\,\sigma^{-1}(\tilde b)\bigr) = p^{-n}\sigma^{n-1}(\tilde b) .
+$$
+Hence these maps are compatible with the transition maps and give an isomorphism on $CW^u(L)$. It commutes with $F$, which is $\sigma$, and
+with $V$, which is $p\sigma^{-1}$. The element $\lambda \in W$ acts on $b$ through $\sigma^{-(n-1)}(\lambda)$, and
+$\sigma^{n-1}$ turns this into $\lambda$. So the isomorphism is $W$-linear. For the formula we write
+$\tilde b = \sum_{j} p^j[b_j^{p^{-j}}]$ (<Ref id="0J5D" />, part 2). Then
+$p^{-n}\sigma^{n-1}(\tilde b)$ is the sum of the terms $p^{j-n}[b_j^{p^{n-1-j}}]$, and with $j = n-1-i$ this is
+$p^{-i-1}[a_{-i}^{p^i}]$.
+
+</Proof>
+
+For $L = \mathbb{F}_p$ part 4 gives $CW^u(\mathbb{F}_p) = \mathbb{Q}_p/\mathbb{Z}_p$. So unipotent covectors are a version of
+$\mathbb{Q}_p/\mathbb{Z}_p$ with coordinates that make sense in every $k$-algebra, and homomorphisms into them are a natural
+replacement for the characters of a finite $p$-group.
+
+## The Dieudonné module
+
+<Definition id="0JF6" name="Contravariant Dieudonné module" notation="$M(G)$">
+
+Let $G$ be a finite commutative group scheme over $k$. The *(contravariant) Dieudonné module* of $G$ is the group
+$$
+M(G) = \operatorname{Hom}(G, CW^u)
+$$
+of homomorphisms of functors from $k$-algebras to groups. The ring $D_k$ acts on it through its action on $CW^u$, so $(du)(x) = d(u(x))$ for $d \in D_k$ and $x \in G(R)$. A homomorphism
+$f \colon G \to H$ induces the homomorphism of $D_k$-modules $M(f) \colon M(H) \to M(G)$, $u \mapsto u \circ f$.
+
+</Definition>
+
+This module can be made concrete. Let $G = \operatorname{Spec} B$ with comultiplication $\Delta$. By Yoneda's lemma a morphism of functors
+$u \colon G \to CW^u$ is the same as an element $u = (\dots, u_{-1}, u_0) \in CW^u(B)$, and $u$ is a homomorphism if and only if
+$$
+CW^u(\Delta)(u) = u \otimes 1 + 1 \otimes u \quad\text{in } CW^u(B \otimes_k B), \tag{2}
+$$
+where $u \otimes 1$ and $1 \otimes u$ are the images of $u$ under the two maps $B \to B \otimes_k B$. Only finitely many $u_{-i}$ are nonzero, so $u$ takes values in some $W_n$, and
+$$
+\begin{gathered}
+M(G) = \varinjlim_n \operatorname{Hom}(G, W_n) = \bigcup_n \ker(V^n \mid M(G)), \\
+\ker(V^n \mid M(G)) = \operatorname{Hom}(G, W_n) .
+\end{gathered}
+$$
+For $n = 1$ the kernel of $V$ on $M(G)$ is $\operatorname{Hom}(G, \mathbb{G}_a)$, the $k$-vector space of primitive elements of $B$
+(<Ref id="0E1E" />).
+
+Another normalisation of the theory uses covariant modules. On <Ref id="0J01" /> a formal group receives such a module, made of
+curves *in* the group. The module $M(G)$ is made of functions *on* the group and is contravariant.
+
+We translate the action of $F$ and $V$ into the homomorphisms $F_G$ and $V_G$. Since $k$ is perfect, base change along $\sigma \colon k \to k$ is an equivalence
+of the category of $k$-schemes with itself. As $W_n^{(p)} = W_n$, it induces a bijection
+$$
+M(G) \to M(G^{(p)}), \qquad u \mapsto u^{(p)} ,
+$$
+which is additive, commutes with $F$ and $V$ and satisfies $(\lambda u)^{(p)} = \sigma(\lambda)u^{(p)}$ for $\lambda \in W$. The two identities of <Ref id="0JF2" /> say that
+$$
+Fu = u^{(p)} \circ F_G, \qquad (Vu)^{(p)} = V(u^{(p)}) = u \circ V_G \qquad (u \in M(G)) . \tag{3}
+$$
+
+<Theorem id="0JF7" label="Proposition" name="First properties of the Dieudonné module">
+
+Let $G$, $H$, $Q$ be finite commutative group schemes over $k$.
+
+1. We have $M(G \times H) = M(G) \times M(H)$.
+2. If $0 \to H \to G \to Q \to 0$ is exact, then $0 \to M(Q) \to M(G) \to M(H)$ is exact.
+3. If $V_G^n = 0$, then $V^n = 0$ on $M(G)$, and $M(G) = \operatorname{Hom}(G, W_n)$. If $F_G^m = 0$, then $F^m = 0$ on $M(G)$. If
+   $F_G$ is an isomorphism, then $F$ is bijective on $M(G)$.
+4. $M(\alpha_p) = \operatorname{Hom}(\alpha_p, \mathbb{G}_a) = k \cdot t$, where $t$ is the coordinate of
+   $\alpha_p = \operatorname{Spec} k[t]/(t^p)$, and $F = V = 0$ on it. In particular it has length $1$ over $W$.
+
+</Theorem>
+
+<Proof>
+
+Part 1 holds because homomorphisms from a product of two commutative groups are pairs of homomorphisms.
+
+**Part 2.** A homomorphism $G \to W_n$ that is trivial on $H$ factors through $Q$ in exactly one way (<Ref id="0ED0" />, part 4).
+
+**Part 3.** Iterating (3) we get $(V^nu)^{(p^n)} = u \circ V_G^n$ and $F^mu = u^{(p^m)} \circ F_G^m$, and
+$u \mapsto u^{(p^n)}$ is bijective. This gives the first two claims. If $F_G$ is an isomorphism, then $u \mapsto u^{(p)} \circ F_G$
+is a composite of two bijections.
+
+**Part 4.** The Frobenius of $\alpha_p$ is trivial, and since $\alpha_p$ is its own dual (<Ref id="0E5A" />), so is its Verschiebung. By part 3 we have
+$F = V = 0$ and $M(\alpha_p) = \operatorname{Hom}(\alpha_p, \mathbb{G}_a)$. This is the space of primitive elements
+of $k[t]/(t^p)$. For $f = \sum_{i \lt p} c_it^i$ the coefficient of $t \otimes t^{i-1}$ in $\Delta f$ is $ic_i$ for $2 \le i \lt p$, and in
+$f \otimes 1 + 1 \otimes f$ it is $0$. So $c_i = 0$ for these $i$. Also $c_0 = 2c_0$, hence $c_0 = 0$. The element $t$ is
+primitive.
+
+</Proof>
+
+The remaining question is whether $M(G) \to M(H)$ is surjective for a closed subgroup $H$ of a unipotent $G$. We treat étale and connected
+groups by different methods.
+
+## Étale groups
+
+Let $G$ be étale and unipotent, and let $T = G(\bar k)$, a finite commutative $p$-group with an action of $G_k$. The ring of $G$ is the ring of
+$G_k$-equivariant maps $T \to \bar k$ (<Ref id="0E92" />; note that $\bar k$ is a separable closure of the perfect field $k$). So an element of
+$CW^u(B)$ is an equivariant map $T \to CW^u(\bar k)$, and (2) says that this map is additive:
+$$
+M(G) = \operatorname{Hom}\bigl(T, CW^u(\bar k)\bigr)^{G_k} , \tag{4}
+$$
+where $\tau \in G_k$ acts on $\phi \in \operatorname{Hom}(T, CW^u(\bar k))$ by $(\tau\phi)(x) = \tau(\phi(\tau^{-1}x))$. To count
+invariants we need a form of Galois descent for modules of finite length.
+
+<Theorem id="0JF8" label="Lemma" name="Galois descent for modules of finite length">
+
+Let $N$ be a $W(\bar k)$-module of finite length with an additive action of $G_k$ such that $\tau(\lambda\nu) = \tau(\lambda)\tau(\nu)$ for
+$\tau \in G_k$, $\lambda \in W(\bar k)$, $\nu \in N$, and such that the stabiliser of every element of $N$ is open. Then
+$H^1(G_k, N) = 0$, the $W$-module $N^{G_k}$ has the same length as the $W(\bar k)$-module $N$, and
+$W(\bar k) \otimes_W N^{G_k} \to N$ is an isomorphism.
+
+</Theorem>
+
+<Proof>
+
+**The case $pN = 0$.** Then $N$ is a $\bar k$-vector space of finite dimension $r$ with a continuous semilinear action. By Galois
+descent (<Ref id="01Y6" />) a $k$-basis of $N^{G_k}$ is a $\bar k$-basis of $N$. This proves the claims about $N^{G_k}$. Let
+$c \colon G_k \to N$ be a continuous $1$-cocycle. On $N' = N \oplus \bar k$ we put
+$\tau(\nu, \lambda) = (\tau(\nu) + \tau(\lambda)c(\tau), \tau(\lambda))$. The cocycle identity
+$c(\tau\tau') = c(\tau) + \tau(c(\tau'))$ says that this is an action, and it is semilinear and continuous. So
+$\dim_k N'^{G_k} = r + 1$, which is larger than $\dim_k N^{G_k}$, and there is an invariant $(\nu, \lambda)$ with $\lambda \ne 0$. Here
+$\lambda \in k$, and after division by $\lambda$ we may take $\lambda = 1$. Then $\tau(\nu) + c(\tau) = \nu$ for all $\tau$, so $c$ is the
+coboundary of $-\nu$.
+
+**The general case.** We use induction on the least $s$ with $p^sN = 0$. The case $s \le 1$ is done. For $s \gt 1$ the sequence
+$0 \to pN \to N \to N/pN \to 0$ consists of modules of the same kind, and the claims hold for the outer terms. The long exact
+sequence of cohomology (<Ref id="04K8" />) shows that $H^1(G_k, N) = 0$ and that
+$$
+0 \to (pN)^{G_k} \to N^{G_k} \to (N/pN)^{G_k} \to 0
+$$
+is exact. So the lengths add up. The $W$-module $W(\bar k)$ is torsion-free over a discrete valuation ring, hence flat, and tensoring the last
+sequence with it gives an exact sequence that maps to $0 \to pN \to N \to N/pN \to 0$. The outer maps are isomorphisms, so the middle one is
+an isomorphism.
+
+</Proof>
+
+<Theorem id="0JF9" label="Proposition" name="Dieudonné modules of étale groups">
+
+Let $G$ be an étale unipotent finite group scheme over $k$, and $T = G(\bar k)$.
+
+1. $M(G)$ has finite length over $W$, equal to $\log_p\#G$, and $F$ is bijective on $M(G)$.
+2. There is an isomorphism of $W(\bar k)$-modules, natural in $G$ and equivariant for $G_k$,
+   $$
+   W(\bar k) \otimes_W M(G) \cong W(\bar k) \otimes_{\mathbb{Z}_p} \operatorname{Hom}(T, \mathbb{Q}_p/\mathbb{Z}_p) .
+   $$
+   The map $\sigma \otimes F$ on the left corresponds to $\sigma \otimes 1$ on the right.
+
+</Theorem>
+
+<Proof>
+
+Let $C = CW^u(\bar k)$ and $N = \operatorname{Hom}(T, C)$. By <Ref id="0JF5" /> the inclusion $\mathbb{F}_p \subseteq \bar k$ gives an inclusion
+of $\mathbb{Q}_p/\mathbb{Z}_p = CW^u(\mathbb{F}_p)$ into $C = W(\bar k)[1/p]/W(\bar k)$. It induces the map
+$$
+W(\bar k) \otimes_{\mathbb{Z}_p} \operatorname{Hom}(T, \mathbb{Q}_p/\mathbb{Z}_p) \to N, \qquad \lambda \otimes \chi \mapsto \lambda\chi . \tag{5}
+$$
+Both sides are compatible with finite direct sums in $T$. For $T = \mathbb{Z}/p^n$ the map is the isomorphism
+$W(\bar k) \otimes p^{-n}\mathbb{Z}_p/\mathbb{Z}_p \to p^{-n}W(\bar k)/W(\bar k)$. So (5) is an isomorphism for every finite commutative $p$-group
+$T$, and $N$ has length $\log_p\#T$ over $W(\bar k)$.
+
+The group $G_k$ acts on $N$ semilinearly. Stabilisers are open, because $T$ is finite and every element of $C$ has finitely many
+nonzero components in $\bar k$. By (4) and <Ref id="0JF8" />, $M(G) = N^{G_k}$ has length $\log_p\#T = \log_p\#G$, and
+$W(\bar k) \otimes_W M(G) \cong N$. Together with (5) this gives the isomorphism of part 2. It is equivariant, because (5) is.
+
+The operator $F$ on $N$ is composition with $F = \sigma$ on $C$. It satisfies $F(\lambda u) = \sigma(\lambda)F(u)$ for $\lambda \in W(\bar k)$ and $u \in M(G)$, so it corresponds to
+$\sigma \otimes F$ on $W(\bar k) \otimes_W M(G)$. Since $\sigma$ fixes $\mathbb{Q}_p/\mathbb{Z}_p$, it corresponds to $\sigma \otimes 1$ under (5). On $M(G)$ it is bijective by <Ref id="0JF7" />,
+since $F_G$ is an isomorphism.
+
+</Proof>
+
+Part 2 shows that $\operatorname{Hom}(T, \mathbb{Q}_p/\mathbb{Z}_p)$, with its Galois action, can be recovered from $M(G)$ as the
+set of elements of $W(\bar k) \otimes_W M(G)$ fixed by $\sigma \otimes F$. Indeed $W(\bar k) \otimes_{\mathbb{Z}_p} \mathbb{Z}/p^n = W_n(\bar k)$, and the elements of
+$W_n(\bar k)$ fixed by $\sigma$ are those with components in $\mathbb{F}_p$, which form $W_n(\mathbb{F}_p) = \mathbb{Z}/p^n$.
+
+## Extensions of $\alpha_p$ by the additive group
+
+For connected groups the chain of <Ref id="0JF1" /> reduces the extension problem to one step, in which $G/H \cong \alpha_p$. The
+obstruction to extending a homomorphism will turn out to be an extension of $\alpha_p$ by $\mathbb{G}_a$. We
+therefore begin with these extensions.
+
+Consider an exact sequence of commutative group schemes over $k$, with $E$ affine and of finite type,
+$$
+0 \to \mathbb{G}_a \to E \xrightarrow{\ \rho\ } \alpha_p \to 0 .
+$$
+Let $A = k[t]/(t^p)$ be the ring of $\alpha_p$. By <Ref id="0ED0" /> the morphism $\rho$ is a $\mathbb{G}_a$-torsor over $\operatorname{Spec} A$. Its class
+lies in $H^1_{\mathrm{fl}}(A, \mathbb{G}_a) = 0$ (<Ref id="0F14" />), so the torsor is trivial (<Ref id="0F17" />). This means that $\rho$ has a section
+$s \colon \alpha_p \to E$, a morphism of schemes with $\rho \circ s = \mathrm{id}$. Replacing $s$ by $s - s(0)$ we may assume $s(0) = 0$. We call such an
+$s$ a *normalised section*. It need not be a homomorphism. Its failure to be one is measured by the morphism
+$$
+c(t, t') = s(t) + s(t') - s(t + t') \in \mathbb{G}_a, \tag{6}
+$$
+that is, by an element $c$ of $A \otimes_k A = k[t, t']/(t^p, t'^p)$. It satisfies $c(0, t') = c(t, 0) = 0$, and because the addition of $E$ is associative,
+$$
+c(t, t') + c(t + t', t'') = c(t', t'') + c(t, t' + t''). \tag{7}
+$$
+We write $\gamma(c) \in k$ for the coefficient of $t\,t'^{p-1}$ in $c$.
+
+The extension that matters most to us comes from the Witt vectors of length $2$. There
+$$
+\begin{gathered}
+(X, 0) + (Y, 0) = \bigl(X + Y,\ S_1(X, Y)\bigr), \\
+S_1(X, Y) = \frac{X^p + Y^p - (X+Y)^p}{p} = -\sum_{i=1}^{p-1}\frac1p\binom pi X^iY^{p-i} .
+\end{gathered}
+$$
+So the inverse image of $\alpha_p$ under $W_2 \to \mathbb{G}_a$, $(x_0, x_1) \mapsto x_0$, has the normalised section
+$s(t) = (t, 0)$ with $c = S_1(t, t')$. The coefficient of $t\,t'^{p-1}$ is $\gamma(S_1) = -1$.
+
+<Theorem id="0JFA" label="Proposition" name="Extensions of alpha_p by the additive group" long="Extensions of $\alpha_p$ by the additive group">
+
+Let $c \in k[t, t']/(t^p, t'^p)$ satisfy (7) and $c(0, t') = c(t, 0) = 0$. There is an element
+$b \in k[t]/(t^p)$ with $b(0) = 0$ and
+$$
+c(t, t') = b(t) + b(t') - b(t + t')
+$$
+if and only if $\gamma(c) = 0$. In particular, let $E$ be an extension of $\alpha_p$ by $\mathbb{G}_a$ as above, let $s$ be a normalised section and $c$ the element
+(6). Then there is a homomorphism $r \colon E \to \mathbb{G}_a$ that is the identity on $\mathbb{G}_a$ if and only if $\gamma(c) = 0$.
+
+</Theorem>
+
+<Proof>
+
+The idea is that (7) leaves almost no freedom for the coefficients of $c$. We write
+$$
+c = \sum_{i,j=1}^{p-1} c_{ij}\,\frac{t^i}{i!}\frac{t'^j}{j!}, \qquad c_{ij} \in k,
+$$
+which is possible because $1!, \dots, (p-1)!$ are invertible in $k$ and $c$ vanishes for $t = 0$ and for $t' = 0$. We also put $c_{ij} = 0$ if $i \ge p$ or
+$j \ge p$. For $m \lt p$ we have
+$$
+\frac{(t + t')^m}{m!} = \sum_{i + j = m}\frac{t^i}{i!}\frac{t'^j}{j!} .
+$$
+Now let $1 \le i, j, l \le p - 1$ and compare the coefficients of $\frac{t^i}{i!}\frac{t'^j}{j!}\frac{t''^l}{l!}$ in (7). The terms $c(t, t')$ and $c(t', t'')$
+do not contribute, and we obtain
+$$
+c_{i+j,\,l} = c_{i,\,j+l} .
+$$
+With $i = 1$ this gives $c_{m,l} = c_{1,\,m+l-1}$ for $m \ge 2$, and the same is true for $m = 1$. So $c_{ij} = \gamma_{i+j}$ depends
+only on $i + j$, where $\gamma_n = c_{1,n-1}$, and $\gamma_n = 0$ for $n \gt p$. The polynomial $c$ is therefore determined by
+$\gamma_2, \dots, \gamma_p$, and $\gamma_p = (p-1)!\,\gamma(c)$.
+
+For $b = \sum_{m=1}^{p-1} b_m\frac{t^m}{m!}$ the element $b(t) + b(t') - b(t + t')$ has the coefficients $-b_{i+j}$ if
+$i + j \lt p$, and $0$ if $i + j \ge p$. So $c$ has this form for some $b$ if and only if $\gamma_p = 0$, and then we take
+$b_n = -\gamma_n$ for $2 \le n \lt p$. This proves the first statement.
+
+If $\gamma(c) = 0$ and $b$ is as above, then $s' = s - b$ is again a section, and it is additive by (6). So $s'$ is a homomorphism, and $r(e) = e - s'(\rho(e))$ is a
+homomorphism $E \to \mathbb{G}_a$ that is the identity on $\mathbb{G}_a$. Conversely, let $r$ be given. The morphism $e \mapsto e - r(e)$ is a homomorphism that is trivial on
+$\mathbb{G}_a$, so it is $s' \circ \rho$ for a homomorphism $s' \colon \alpha_p \to E$ (<Ref id="0ED0" />), and $\rho \circ s' = \mathrm{id}$. Then $b = s - s'$ takes
+values in $\mathbb{G}_a$, we have $b(0) = 0$, and $c(t, t') = b(t) + b(t') - b(t + t')$. Hence $\gamma(c) = 0$.
+
+</Proof>
+
+In particular the extension of $\alpha_p$ by $\mathbb{G}_a$ inside $W_2$ does not split, since $\gamma(S_1) = -1$. The proposition also shows that a single element of $k$ decides
+whether an extension splits. If an extension does not split, we can therefore hope to correct it by a suitable multiple of the extension inside $W_2$. The proof of the
+next theorem does this, and it is the reason why Witt vectors are a sufficiently large target.
+
+## The extension theorem
+
+<Theorem id="0JFB" name="Extension of homomorphisms to covectors">
+
+Let $G$ be a unipotent finite commutative group scheme over the perfect field $k$, and let $H \subseteq G$ be a closed subgroup scheme. Then every homomorphism
+$H \to CW^u$ extends to a homomorphism $G \to CW^u$. In other words, the restriction map $M(G) \to M(H)$ is surjective.
+
+</Theorem>
+
+<Proof>
+
+By <Ref id="0JF1" /> we have $G = G_{ec} \times G_{cc}$ and $H = H_{ec} \times H_{cc}$, and the inclusion maps $H_{ec}$ into $G_{ec}$ and $H_{cc}$ into
+$G_{cc}$ (<Ref id="0EH7" />). Since $M$ commutes with products, we may assume that $G$ is étale or that $G$ is connected.
+
+**Étale groups.** Let $G$ be étale and $Q = G/H$. Both $H$ and $Q$ are étale. By <Ref id="0JF7" /> the sequence
+$0 \to M(Q) \to M(G) \to M(H)$ is exact. By <Ref id="0JF9" /> the image of $M(G)$ in $M(H)$ has length
+$\log_p\#G - \log_p\#Q = \log_p\#H$, which is the length of $M(H)$. So the image is $M(H)$.
+
+**Reduction for connected groups.** Let $G$ be connected. We apply <Ref id="0JF1" /> to $G/H$ and take inverse images in $G$
+(<Ref id="0EDA" />). This gives a chain of closed subgroup schemes from $H$ to $G$ whose successive quotients are isomorphic to $\alpha_p$. It suffices to extend a
+homomorphism along each step. So we assume that there is an exact sequence
+$$
+0 \to H \xrightarrow{\ i\ } G \xrightarrow{\ \pi\ } Q \to 0 \qquad\text{with } Q = \alpha_p ,
+$$
+and we let $u \in M(H)$.
+
+If $y \in M(G)$ extends $u$, then $Vy$ extends $Vu$. We therefore look for an extension in two stages. We first extend $Vu$ to a homomorphism $g$ on $G$ (step 1). Then we look
+for an extension $y$ of $u$ with $Vy = g$, which means that only the last component of $y$ is still to be found. The obstruction to this is an extension of $\alpha_p$ by $\mathbb{G}_a$
+(steps 2 and 3). If it does not split, we replace $g$ by another extension of $Vu$ for which it does (step 4).
+
+**Step 1: $Vu$ extends to $G$.** The Verschiebung of $Q$ is trivial, so $\pi \circ V_G = V_Q \circ \pi^{(p)} = 0$. Hence $V_G = i \circ v$ for a homomorphism
+$v \colon G^{(p)} \to H$. Moreover $i \circ v \circ i^{(p)} = V_G \circ i^{(p)} = i \circ V_H$, so $v \circ i^{(p)} = V_H$. The homomorphism $u \circ v$ from
+$G^{(p)}$ to $CW^u$ can be written as $g^{(p)}$ with a unique $g \in M(G)$, because $k$ is perfect. By (3),
+$$
+(g \circ i)^{(p)} = u \circ v \circ i^{(p)} = u \circ V_H = (Vu)^{(p)} ,
+$$
+and therefore $g \circ i = Vu$.
+
+**Step 2: a group of candidates.** An extension $y$ of $u$ with $Vy = g$ assigns to a point $x$ of $G$ an element $y(x)$ of $CW^u$ with $Vy(x) = g(x)$. We collect
+all candidates. Choose $n$ such that $g$ takes values in $W_n$ and $u$ in $W_{n+1}$, and let
+$$
+E = E_g = \lbrace (x, y) \in G \times W_{n+1} : g(x) = V(y) \rbrace .
+$$
+Here $V$ is the homomorphism $W_{n+1} \to W_n$ that sends $(a_{-n}, \dots, a_{-1}, a_0)$ to $(a_{-n}, \dots, a_{-1})$. So $E$ is a closed subgroup scheme of
+$G \times W_{n+1}$. The entries $a_{-n}, \dots, a_{-1}$ of $y$ are determined by $x$, and $a_0$ is arbitrary. Hence $E \cong G \times \mathbb{A}^1$ as a scheme over $G$, the
+projection $E \to G$ is faithfully flat, and its kernel is $\mathbb{G}_a = \lbrace (0, a) : Va = 0 \rbrace$.
+
+As $Vu = g \circ i$, the map $h \mapsto (h, u(h))$ is a homomorphism $H \to E$. It has trivial kernel and is a closed immersion (<Ref id="0ED5" />). We denote its image by
+$H_u$. Let $\overline{E} = \overline{E}_g = E/H_u$, the quotient by a finite subgroup scheme. It is a commutative group scheme (<Ref id="0ED1" />), affine (<Ref id="0EBD" />) and of finite type over $k$ (<Ref id="0EBG" />).
+
+<Diagram name="0B59-extension-of-a-covector" alt="A commutative diagram with exact rows. The upper row is zero, the additive group, E, G, zero; the lower row is zero, the additive group, E bar, Q, zero. Above E and G stand two copies of H with an equality between them; H maps to E by h to the pair h, u of h, and to G by the inclusion.">
+The columns through $E$ and $G$ are exact. An extension of $u$ to $G$ with $Vy = g$ is a homomorphism $G \to E$ that is a section of $E \to G$ and agrees over $H$ with the marked map, and such a section exists if and only if the lower row splits.
+</Diagram>
+
+The homomorphism $E \to G \to Q$ is trivial on $H_u$, so it induces a homomorphism $\rho \colon \overline{E} \to Q$. We claim that
+$$
+0 \to \mathbb{G}_a \to \overline{E} \xrightarrow{\ \rho\ } Q \to 0 \tag{8}
+$$
+is exact. The composite $E \to \overline{E} \to Q$ is faithfully flat, and $E \to \overline{E}$ is faithfully flat. So $\rho$ is surjective. It is also flat: for a point $e$ of $E$ with
+images $\bar e$ and $q$, the ring $\mathcal{O}_{E,e}$ is flat over $\mathcal{O}_{Q,q}$ and faithfully flat over $\mathcal{O}_{\overline{E},\bar e}$, so
+$\mathcal{O}_{\overline{E},\bar e}$ is flat over $\mathcal{O}_{Q,q}$. It is of finite presentation, because both schemes are of finite type over $k$. For the kernel, let $\bar e \in \overline{E}(R)$ with $\rho(\bar e) = 0$. After a faithfully flat extension $R \to R'$
+we can lift $\bar e$ to $(x, y) \in E(R')$ with $\pi(x) = 0$, that is, $x \in H(R')$. Then
+$(x, y) = (x, u(x)) + (0, a)$ with $a = y - u(x) \in \ker V = \mathbb{G}_a(R')$, and $\bar e$ is the class of $(0, a)$. The element $a$ is determined by $\bar e$, because
+$(0, a) \in H_u$ only for $a = 0$. By uniqueness its two images over $R' \otimes_R R'$ agree, so $a \in \mathbb{G}_a(R)$. Hence $\mathbb{G}_a \to \ker\rho$ is an isomorphism.
+
+**Step 3: if (8) splits, then $u$ extends.** Let $r \colon \overline{E} \to \mathbb{G}_a$ be a homomorphism that is the identity on $\mathbb{G}_a$, and let
+$\tilde r \colon E \to \overline{E} \to \mathbb{G}_a$. For every point $(x, y)$ of $E$ the element $(x, y - \tilde r(x, y))$ is the only point of $\ker\tilde r$ above $x$. As
+$E \to G$ has a section as a morphism of schemes, every point of $G$ lies below a point of $E$ over the same ring, and so $\ker\tilde r \to G$ is an isomorphism. Its inverse has the form $x \mapsto (x, y(x))$ with a homomorphism
+$y \colon G \to CW^u$. For a point $h$ of $H$ the pair $(h, u(h))$ lies in $H_u \subseteq \ker\tilde r$. So $y(h) = u(h)$, and $y$ extends $u$.
+
+**Step 4: changing $g$.** The homomorphism $g$ is not unique. Let $\alpha \in k$, and let $q = \alpha t \colon Q \to \mathbb{G}_a = \ker V$. Then $g_1 = g + q \circ \pi$ is another element of $M(G)$ with
+$g_1 \circ i = Vu$, and we compare $\overline{E}_{g_1}$ with $\overline{E}_g$. (After enlarging $n$ both are defined with the same $n$; the group $E_g$ does not depend on $n$.) For a point $t$ of $Q$ let
+$$
+z(t) = (\dots, 0, \alpha t, 0) \in CW^u, \qquad\text{so that } V(z(t)) = q(t) .
+$$
+The rule $\psi(x, y) = (x, y + z(\pi(x)))$ defines a morphism of schemes $\psi \colon E_g \to E_{g_1}$, since
+$V(y + z(\pi(x))) = g(x) + q(\pi(x)) = g_1(x)$. It satisfies $\psi(e + h) = \psi(e) + h$ for $h \in H_u$, because $\pi$ is trivial on $H$. Therefore it induces a morphism
+$\bar\psi \colon \overline{E}_g \to \overline{E}_{g_1}$ over $Q$ (<Ref id="0ED0" />, part 4). In the same way $\bar\psi(e + a) = \bar\psi(e) + a$ for $a \in \mathbb{G}_a$.
+
+The morphism $\bar\psi$ need not be a homomorphism, and we compute by how much it fails to be one. Let $e, e'$ be points of $\overline{E}_g$ with images $t, t'$ in $Q$. The addition in $W_2$ gives
+$$
+\begin{aligned}
+\bar\psi(e) + \bar\psi(e') - \bar\psi(e + e') &= z(t) + z(t') - z(t + t') = S_1(\alpha t, \alpha t') \\
+&= \alpha^pS_1(t, t') \in \mathbb{G}_a .
+\end{aligned} \tag{9}
+$$
+It suffices to check this for points that lift to points $(x, y)$, $(x', y')$ of $E_g$. There the first equality follows from the definition of $\psi$, because the terms $x$, $x'$, $y$ and $y'$ cancel. The
+second is the formula for $(X, 0) + (Y, 0)$ in $W_2$, and the third holds because $S_1$ is homogeneous of degree $p$.
+
+Now let $s$ be a normalised section of $\overline{E}_g \to Q$ with associated element $c$. Then $s_1 = \bar\psi \circ s$ is a normalised section of $\overline{E}_{g_1} \to Q$. By (6) we have
+$s(t + t') = s(t) + s(t') - c(t, t')$, and with (9) the element associated with $s_1$ is
+$$
+\begin{aligned}
+c_1(t, t') &= \bar\psi(s(t)) + \bar\psi(s(t')) - \bar\psi\bigl(s(t) + s(t')\bigr) + c(t, t') \\
+&= c(t, t') + \alpha^pS_1(t, t') .
+\end{aligned}
+$$
+Hence $\gamma(c_1) = \gamma(c) - \alpha^p$. Since $k$ is perfect, we can choose $\alpha$ with $\alpha^p = \gamma(c)$. Then $\gamma(c_1) = 0$, and by <Ref id="0JFA" /> the extension
+$\overline{E}_{g_1}$ splits. By step 3, applied to $g_1$, the homomorphism $u$ extends to $G$.
+
+</Proof>
+
+The hypothesis that $k$ is perfect was used to split $G$ into an étale and a connected factor, to undo the twist in step 1 and to extract a $p$-th root in step 4. An exercise below shows that the theorem fails over every
+imperfect field.
+
+## Exactness and length
+
+<Theorem id="0JFC" name="Exactness and length of the Dieudonné module">
+
+Let $k$ be a perfect field of characteristic $p$.
+
+1. If $0 \to H \to G \to Q \to 0$ is an exact sequence of unipotent finite commutative group schemes over $k$, then
+   $0 \to M(Q) \to M(G) \to M(H) \to 0$ is an exact sequence of $D_k$-modules.
+2. If $G$ is a unipotent finite commutative group scheme over $k$, then $M(G)$ has finite length over $W(k)$, and
+   $$
+   \operatorname{length}_{W(k)} M(G) = \log_p\#G .
+   $$
+   In particular $M(G) = 0$ only for $G = 0$.
+
+</Theorem>
+
+<Proof>
+
+The first part combines <Ref id="0JF7" />, part 2, with <Ref id="0JFB" />. For the second part we use $G = G_{ec} \times G_{cc}$. For the étale factor the
+formula is part of <Ref id="0JF9" />. For $G_{cc}$ we take a chain with factors $\alpha_p$ as in <Ref id="0JF1" />. By the first part the length of $M(G_{cc})$ is the sum of the
+lengths of the modules $M(\alpha_p)$, each of which is $1$, and the order of $G_{cc}$ is the product of the orders of the factors, each of which is $p$.
+
+</Proof>
+
+Exactness has several consequences that we record for later use.
+
+<Theorem id="0JFD" label="Corollary" name="Kernels of Frobenius and Verschiebung, and embeddings into Witt vectors">
+
+Let $G$ be a unipotent finite commutative group scheme over $k$.
+
+1. The restriction $M(G) \to M(\ker F_G)$ is surjective with kernel $FM(G)$. The restriction $M(G^{(p)}) \to M(\ker V_G)$ is surjective with kernel
+   $VM(G^{(p)})$.
+2. The group scheme $G$ is connected if and only if $F$ is nilpotent on $M(G)$, and it is étale if and only if $F$ is bijective on $M(G)$.
+3. Let $u_1, \dots, u_r$ generate the $W$-module $M(G)$, and let $n$ be such that they take values in $W_n$. Then
+   $(u_1, \dots, u_r) \colon G \to W_n^r$ is a closed immersion.
+
+</Theorem>
+
+<Proof>
+
+**Part 1.** The twist $G^{(p)}$ is again unipotent, because its dual $(G^D)^{(p)}$ is connected. So <Ref id="0JFC" /> applies to $G$, to $G^{(p)}$ and to their
+subgroups and quotients. Let $K = \ker F_G$. By <Ref id="0EDD" /> the homomorphism $F_G$ induces an isomorphism of $G/K$ with a closed subgroup scheme $I$ of $G^{(p)}$. The map
+$M(G^{(p)}) \to M(I)$ is surjective, and the image of $M(I) \cong M(G/K)$ in $M(G)$ is the kernel of $M(G) \to M(K)$. So this kernel is the image of $M(F_G)$. By (3) it consists of the
+elements $u^{(p)} \circ F_G = Fu$ with $u \in M(G)$. The proof for $V_G \colon G^{(p)} \to G$ is the same. The image of $M(V_G)$ consists of the elements
+$u \circ V_G = V(u^{(p)})$, and $u^{(p)}$ runs through all of $M(G^{(p)})$.
+
+**Part 2.** If $G$ is connected, then $F_G$ is nilpotent, and if $G$ is étale, then $F_G$ is an isomorphism (<Ref id="0EH3" />). By <Ref id="0JF7" /> the
+operator $F$ is nilpotent in the first case and bijective in the second. In general $M(G) = M(G_{ec}) \times M(G_{cc})$, with $F$ bijective on the first factor and nilpotent on the second.
+If $F$ is nilpotent on $M(G)$, it follows that $M(G_{ec}) = 0$, so $G_{ec} = 0$ by <Ref id="0JFC" />, and $G$ is connected. If $F$ is bijective on $M(G)$, then
+$G_{cc} = 0$ in the same way.
+
+**Part 3.** Let $K$ be the kernel of the homomorphism $(u_1, \dots, u_r)$. The restriction $M(G) \to M(K)$ is surjective, and it maps all $u_i$ to $0$. So $M(K) = 0$ and $K = 0$. A homomorphism from a
+finite group scheme to $W_n^r$ with trivial kernel is a closed immersion (<Ref id="0ED5" />).
+
+</Proof>
+
+## Examples
+
+**The group $\mathbb{Z}/p$ and its twisted forms.** Let $G$ be étale of order $p$. Then $T = G(\bar k)$ has order $p$, and $G_k$ acts on it through a character
+$\chi \colon G_k \to \mathbb{F}_p^\times$. Fix a generator $e$ of $T$. By (4), and since $p$ kills $T$, an element of $M(G)$ is an equivariant additive map
+$\phi \colon T \to \ker V = \bar k$. (On $CW^u(\bar k)$ the operator $F$ is injective, so $pa = FVa = 0$ gives $Va = 0$.) Such a map is determined by $x = \phi(e)$, which can be any element of $\bar k$ with
+$$
+\tau(x) = \chi(\tau)\,x \qquad (\tau \in G_k) .
+$$
+By <Ref id="0JF9" /> these $x$ form a $k$-vector space of dimension $1$. Fix a nonzero one, $x_0$. The element $a = x_0^{p-1}$ is fixed by $G_k$, so
+$a \in k^\times$, and $Fx_0 = x_0^p = ax_0$. We find
+$$
+M(G) = k\,x_0, \qquad Fx_0 = a\,x_0, \qquad V = 0 .
+$$
+The homomorphism $x_0 \colon G \to \mathbb{G}_a$ identifies $G$ with the group scheme of solutions of $x^p = ax$. Another choice $\lambda x_0$ with
+$\lambda \in k^\times$ replaces $a$ by $\lambda^{p-1}a$. For trivial $\chi$ we can take $x_0 = 1$, so $M(\mathbb{Z}/p) = k$ with $F = \sigma$ and $V = 0$.
+
+**The groups $W_n[F^m]$.** Let $G = W_n[F^m]$. The inclusion $\iota \colon W_n[F^m] \to W_n$ is an element of $M(G)$. As a covector it is
+$\iota = (\dots, 0, x_0, \dots, x_{n-1})$, where the $x_i$ are the coordinates.
+
+<Theorem id="0JFE" label="Proposition" name="Dieudonné modules of truncated Witt group schemes">
+
+Let $n, m \ge 1$. The homomorphism of $D_k$-modules
+$$
+D_k/(D_kV^n + D_kF^m) \to M(W_n[F^m]), \qquad d \mapsto d\,\iota ,
+$$
+is an isomorphism.
+
+</Theorem>
+
+<Proof>
+
+We have $V^n\iota = 0$ and $F^m\iota = 0$, so the map is defined. The group $W_n[F^m]$ is unipotent of order $p^{nm}$, so the target has length $nm$ by <Ref id="0JFC" />. We show that the source has length at most $nm$ and that the map is
+surjective.
+
+**Length of the source.** Because $FV = VF = p$, the ring $D_k$ is generated as a left $W$-module by the powers of $F$ and the powers of $V$. So the quotient is
+generated by the classes of $F^a$ with $0 \le a \lt m$ and of $V^b$ with $1 \le b \lt n$. We have $p^jF^a = F^{a+j}V^j = V^jF^{a+j}$, whose class vanishes if $j \ge n$ or $a + j \ge m$.
+Hence the submodule generated by $F^a$ has length at most $\min(n, m - a)$. This is the number of pairs $(i, j)$ with $0 \le i \lt m$, $0 \le j \lt n$ and $i - j = a$. In the same way $V^b$ generates a
+submodule of length at most the number of such pairs with $i - j = -b$. Altogether the length is at most the number $nm$ of all pairs.
+
+**Surjectivity.** Let $G' = \ker F_G = W_n[F]$. By <Ref id="0JF2" />, applied to the inclusion into $W_n$, the Verschiebung of $G' = G'^{(p)}$ is the restriction of the shift $V$. Its kernel is
+$K = \lbrace (0, \dots, 0, x) : x^p = 0 \rbrace \cong \alpha_p$. By <Ref id="0JFD" /> the map $M(G) \to M(G')$ is surjective with kernel $FM(G)$, and $M(G') \to M(K)$ is surjective with
+kernel $VM(G')$. So $M(G) \to M(K)$ is surjective with kernel $FM(G) + VM(G)$. The restriction of $\iota$ to $K$ is the coordinate $x$, which generates $M(K)$ by
+<Ref id="0JF7" />. Therefore
+$$
+M(G) = D_k\iota + FM(G) + VM(G) .
+$$
+Let $N = M(G)/D_k\iota$. Then $N = FN + VN$. Since $F$ and $V$ commute, iteration gives $N = \sum_{a+b=r} F^aV^bN$ for every $r$. For $r \ge n + m$ every term is zero, because $F^m = 0$ and
+$V^n = 0$ on $M(G)$. So $N = 0$.
+
+</Proof>
+
+<Diagram name="0B59-module-of-a-truncated-witt-group" alt="Two rows of three boxes. The upper row has iota, F iota and F squared iota, the lower row V iota, F V iota and F squared V iota, each with its Witt vector of length two. Solid arrows to the right are F, dashed arrows downwards are V, and two dotted diagonal arrows are multiplication by p.">
+The module $M(W_2[F^3])$ of length $6$. Each box is an element $F^iV^j\iota$, written as a Witt vector of length $2$, and contributes one to the length. Multiplication by $p = FV$ moves one step along the diagonal.
+</Diagram>
+
+For $n = 1$ the module is $M(\alpha_{p^m}) = k\iota \oplus kF\iota \oplus \dots \oplus kF^{m-1}\iota$ with $V = 0$. For $m = 1$ and $n = 2$ we return to the problem of the
+introduction, now with a connected group. The group $W_2[F]$ has the module $k\iota \oplus kV\iota$ with $F = 0$. Its subgroup $H$ of vectors $(0, x_1)$ is isomorphic to $\alpha_p$, and the coordinate
+$x_1 \colon H \to \mathbb{G}_a$ does not extend to a homomorphism $W_2[F] \to \mathbb{G}_a$. Indeed all such homomorphisms lie in the kernel of $V$ on the module, which is spanned by $V\iota = x_0$, and $x_0$ vanishes on $H$. But $x_1$
+does extend to $\iota \colon W_2[F] \to W_2$.
+
+## Exercises
+
+<Exercise id="0JFF" difficulty="1" about="0JF6 0JFC">
+
+Let $G$ be a finite commutative group scheme over $k$ whose order is a power of $p$ and whose dual is étale, for example $G = \mu_{p^n}$. Show that $M(G) = 0$. Where does the proof that
+$\operatorname{length} M(G) = \log_p\#G$ break down for $G = \mu_p$?
+
+<Solution>
+
+The dual $G^D$ is étale, so $F_{G^D}$ is an isomorphism (<Ref id="0EH3" />), and so is its dual $V_G$. By (3), $(Vu)^{(p)} = u \circ V_G$ for $u \in M(G)$. If $Vu = 0$, then $u \circ V_G = 0$ and hence $u = 0$. So $V$ is
+injective on $M(G)$. On the other hand every $u \in M(G)$ is killed by a power of $V$, because it has only finitely many nonzero components. So $u = 0$.
+
+The proof of the length formula needs a chain whose factors have modules of length $1$. The group $\mu_p$ is simple, and it is neither étale nor isomorphic to $\alpha_p$. Its module has length $0$,
+although $\log_p\#\mu_p = 1$. This is why groups with étale dual need a separate definition, which is given in <Ref id="0JH5" />.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0JFG" difficulty="1" about="0JFE">
+
+Describe $M(\alpha_{p^2})$ and $M(W_2[F])$ by a basis over $k$ and the actions of $F$ and $V$. Deduce that the two groups, which both have order $p^2$, are not isomorphic, and find for each of them the submodule that corresponds to the
+quotient by a subgroup isomorphic to $\alpha_p$.
+
+<Solution>
+
+By <Ref id="0JFE" /> with $n = 1$, $m = 2$, the module $M(\alpha_{p^2})$ has the basis $\iota, F\iota$ with $F(F\iota) = 0$ and $V = 0$. With $n = 2$, $m = 1$, the module $M(W_2[F])$ has the
+basis $\iota, V\iota$ with $V(V\iota) = 0$ and $F = 0$. An isomorphism of groups would induce an isomorphism of $D_k$-modules, but $V = 0$ on the first and $V \ne 0$ on the second.
+
+Let $H \cong \alpha_p$ be a closed subgroup of either group $G$. Then $M(G/H)$ is a $D_k$-submodule of $M(G)$ of length $1$. On a module of length $1$ the nilpotent operators $F$ and $V$ are zero, so the submodule lies in
+$\ker F \cap \ker V$. This intersection is $kF\iota$ in the first case and $kV\iota$ in the second, of length $1$, so it is the submodule. It determines $H$, because by <Ref id="0JFD" />, part 3, applied to $G/H$, the subgroup $H$ is the common kernel of the
+elements of $M(G/H)$. So each group has at most one subgroup isomorphic to $\alpha_p$. For $\alpha_{p^2}$ the element $F\iota$ is the function $x^p$, which
+vanishes on $\alpha_p$. For $W_2[F]$ the element $V\iota$ is $x_0$, which vanishes on the subgroup of vectors $(0, x_1)$. These are the two subgroups.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0JFH" difficulty="2" about="0JFD">
+
+Let $G$ be the kernel of $F - V$ on $W_2[F^2]$. Show that the ring of $G$ is $k[x]/(x^{p^2})$, that $G$ has order $p^2$, and that
+$$
+M(G) = ke \oplus kFe, \qquad Fe = Ve, \qquad F^2 = 0 = V^2 .
+$$
+
+<Hint>
+
+The restriction $M(W_2[F^2]) \to M(G)$ is surjective. Which relation does the image $e$ of $\iota$ satisfy?
+
+</Hint>
+
+<Solution>
+
+A point $(x_0, x_1)$ of $W_2$ satisfies $F(x_0, x_1) = V(x_0, x_1)$ if and only if $(x_0^p, x_1^p) = (0, x_0)$. So $x_0 = x_1^p$ and $x_0^p = 0$, that is, $x_1^{p^2} = 0$. The conditions $x_i^{p^2} = 0$ then
+hold automatically. With $x = x_1$ the ring is $k[x]/(x^{p^2})$, and the order is $p^2$.
+
+As a closed subgroup scheme of the connected unipotent group $W_2[F^2]$, the group $G$ is connected and unipotent. By <Ref id="0JFE" /> and <Ref id="0JFB" /> the module $M(G)$ is generated over $D_k$ by the
+restriction $e = (x^p, x)$ of $\iota$. On $G$ we have $Fe = Ve$. Furthermore $F^2e = FVe = pe$ and
+$$
+FVe = F(0, x^p) = (0, x^{p^2}) = 0 .
+$$
+So $F^2e = FVe = V^2e = 0$, where the last equation follows from $V^2e = VFe = pe$. Hence $M(G)$ is spanned over $W$ by $e$ and $Fe$, and $pe = 0$. Its length is $\log_p\#G = 2$ by <Ref id="0JFC" />, so $e$ and $Fe$ form a basis over $k$.
+
+We shall see in <Ref id="0JHB" /> that over $\bar k$ this is the module of the $p$-torsion of a supersingular elliptic curve.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0JFI" difficulty="2" about="0JF9">
+
+Let $k = \mathbb{F}_p$, and let $\varphi \in G_k$ be the Frobenius $x \mapsto x^p$. Let $T = \mathbb{Z}/p^n$ with $\varphi$ acting as multiplication by a unit $a \in (\mathbb{Z}/p^n)^\times$, and let $G$ be the étale group scheme with
+$G(\bar k) = T$. Show that $M(G) \cong \mathbb{Z}/p^n$ as a module over $W(\mathbb{F}_p) = \mathbb{Z}_p$, with $F = a$ and $V = pa^{-1}$.
+
+<Solution>
+
+By (4) an element of $M(G)$ is an equivariant additive map $u \colon \mathbb{Z}/p^n \to CW^u(\bar k)$. It is determined by $w = u(1)$. The group $G_k$ is topologically generated by $\varphi$, and stabilisers are open, so equivariance means
+$\varphi(w) = u(\varphi \cdot 1) = u(a) = aw$. The automorphism $\varphi$ of $\bar k$ raises every component of a covector to the $p$-th power, so $\varphi(w) = Fw$. Hence $Fu = au$ for all $u \in M(G)$.
+From $VF = p$ we get $aV = p$, so $V = pa^{-1}$.
+
+It remains to find the module structure. By <Ref id="0JF9" />, $W(\bar k) \otimes_{\mathbb{Z}_p} M(G)$ is isomorphic to
+$W(\bar k) \otimes_{\mathbb{Z}_p} \mathbb{Z}/p^n = W(\bar k)/p^n$, a cyclic module of length $n$. A finite $\mathbb{Z}_p$-module $\bigoplus_i \mathbb{Z}/p^{n_i}$ becomes
+$\bigoplus_i W(\bar k)/p^{n_i}$, so there is only one summand, with $n_1 = n$.
+
+The unit $a$ is thus the eigenvalue of the arithmetic Frobenius on $T$, and it appears as the operator $F$ on the contravariant module. This is the shape of the unramified part of an ordinary Galois representation at $p$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0JFJ" difficulty="2" about="0JFD">
+
+Let $G$ be a unipotent finite commutative group scheme over $k$, and $M = M(G)$. Show that
+$$
+\dim_k M/FM = \dim_k\mathrm{Lie}(G), \qquad \dim_k \ker(V \mid M) = \dim_k\mathrm{Lie}(G^D),
+$$
+where $M/FM$ is killed by $p$. Suppose now that $pG = 0$. Use the module to give another proof of <Ref id="0EH9" />, in the following form: $\#G \le p^{\dim\mathrm{Lie}(G) + \dim\mathrm{Lie}(G^D)}$, with equality if and only if $\ker V = \operatorname{im} F$ on $M$.
+
+<Hint>
+
+For the last part, $FV = VF = 0$ on $M$, so $\operatorname{im} F \subseteq \ker V$.
+
+</Hint>
+
+<Solution>
+
+Since $p = FV$, the module $M/FM$ is a $k$-vector space. By <Ref id="0JFD" /> it is isomorphic to $M(\ker F_G)$. By <Ref id="0JFC" /> its length is $\log_p\#\ker F_G$, and
+$\#\ker F_G = p^{\dim\mathrm{Lie}(G)}$ by <Ref id="0EH2" />. The kernel of $V$ on $M$ is $\operatorname{Hom}(G, \mathbb{G}_a)$, which is isomorphic to $\mathrm{Lie}(G^D)$ by <Ref id="0EHD" />.
+
+If $pG = 0$, then $p = 0$ on $M$, so $M$ is a $k$-vector space with $\dim_k M = \log_p\#G$. The map $F$ is $\sigma$-linear and $k$ is perfect, so $FM$ is a subspace. From $VF = 0$ we get $FM \subseteq \ker V$. Hence
+$$
+\dim_k M = \dim_k M/FM + \dim_k FM \le \dim_k M/FM + \dim_k\ker(V \mid M) ,
+$$
+with equality if and only if $FM = \ker(V \mid M)$. Inserting the two dimensions gives the claim.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0JFK" difficulty="3" about="0JFB">
+
+Let $k$ be a field of characteristic $p$ that is not perfect, and let $a \in k$ be an element that is not a $p$-th power. Let $G$ be the scheme $\operatorname{Spec} k[t, z]/(t^p, z^p)$ with the group law
+$$
+(t, z) + (t', z') = \bigl(t + t',\ z + z' + a\,S_1(t, t')\bigr),
+$$
+and let $H \cong \alpha_p$ be the subgroup $t = 0$. Show that $G$ is a commutative group scheme with connected dual, and that the homomorphism $z \colon H \to \mathbb{G}_a$ does not extend to a homomorphism $G \to CW^u$. So the hypothesis that $k$ is perfect cannot be omitted
+in the extension theorem.
+
+<Hint>
+
+Suppose $y = (\dots, y_{-1}, y_0)$ extends $z$. Show first that $Vy$ comes from a homomorphism $\alpha_p \to CW^u$, and that every such homomorphism takes values in $\ker V = \mathbb{G}_a$. Then compare $y_0$ with $z$.
+
+</Hint>
+
+<Solution>
+
+The polynomial $S_1$ is symmetric, satisfies (7) and vanishes if one variable is $0$, because it comes from the addition of $W_2$. The same holds for $aS_1$, so the formula defines a commutative group law on $\mathbb{G}_a \times \mathbb{G}_a$ with neutral
+element $(0, 0)$ and inverse $-(t, z) = (-t, -z - aS_1(t, -t))$. If $t^p = t'^p = 0$ and $z^p = z'^p = 0$, then $(aS_1(t, t'))^p = a^pS_1(t^p, t'^p) = 0$, since $S_1$ has coefficients in $\mathbb{F}_p$.
+So $G$ is a subgroup scheme. The coordinate $t$ is a faithfully flat homomorphism $G \to \alpha_p$ with kernel $H \cong \alpha_p$. By <Ref id="0EDB" /> and <Ref id="0E5A" /> the dual
+$G^D$ is an extension of $\alpha_p$ by $\alpha_p$, and it is connected by <Ref id="0EF7" />.
+
+Suppose that $y \colon G \to CW^u$ is a homomorphism with $y|_H = z$. Then $Vy$ is trivial on $H$, so it factors through $G/H = \alpha_p$, on which the coordinate is $t$. Let $w \colon \alpha_p \to W_n$ be a homomorphism with
+components $(w_0, \dots, w_{n-1})$, and suppose that $w_i$ with $i \lt n - 1$ is the first nonzero component. Discarding the later components, we get a homomorphism
+$(w_i, w_{i+1}) \colon \alpha_p \to W_2$. Its first component is additive, so $w_i = \alpha t$ with $\alpha \in k$, as in the computation of $M(\alpha_p)$, which did not use that $k$ is perfect at this point. The second component satisfies
+$$
+w_{i+1}(t + t') = w_{i+1}(t) + w_{i+1}(t') + S_1(\alpha t, \alpha t') .
+$$
+So $-\alpha^pS_1(t, t') = w_{i+1}(t) + w_{i+1}(t') - w_{i+1}(t + t')$, and <Ref id="0JFA" />, whose first statement holds over every field of characteristic $p$, gives $\alpha^p = 0$. This contradicts $w_i \ne 0$. Hence $w$ takes values in the vectors $(0, \dots, 0, w_{n-1})$, and $w_{n-1}$ is
+additive.
+
+Applied to $Vy$ this shows that $y = (\dots, 0, \alpha t, y_0)$ for some $\alpha \in k$. Since $y$ is a homomorphism into $W_2$, for points $g, g'$ of $G$ with first coordinates $t, t'$ we have
+$$
+y_0(g + g') = y_0(g) + y_0(g') + \alpha^pS_1(t, t') .
+$$
+The coordinate function $z$ satisfies the same rule with $a$ in place of $\alpha^p$. So $b = y_0 - z$ satisfies $b(g + g') = b(g) + b(g') + (\alpha^p - a)S_1(t, t')$. For $g' \in H$ we have $t' = 0$ and $b(g') = 0$, so
+$b(g + g') = b(g)$. Hence $b$ is a function of $t$ alone, with $b(0) = 0$, and
+$$
+(a - \alpha^p)\,S_1(t, t') = b(t) + b(t') - b(t + t') .
+$$
+By <Ref id="0JFA" /> again, $a = \alpha^p$. This contradicts the choice of $a$.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The functor $M$ is exact and measures orders, but we have not yet shown that $G$ can be recovered from $M(G)$. This is done in <Ref id="0J03" />, where $M$ becomes an equivalence between unipotent finite group schemes
+and modules of finite length over $D_k$ on which $V$ is nilpotent. The same page extends the definition to all finite commutative group schemes of $p$-power order and identifies $M(G)/FM(G)$ with the cotangent space of $G$, which is the form in which differentials enter.
+
+In <Ref id="0J04" /> we lift covectors from characteristic $p$ to characteristic $0$ and compare them with the logarithms of formal groups. This leads to Honda systems (<Ref id="0B5D" />). For odd $p$ they describe the finite flat group schemes over $W(k)$ whose special fibre is connected with connected dual, by a
+Dieudonné module and a submodule, and with them the deformations with supersingular reduction at $p$ in Wiles's argument can be counted.

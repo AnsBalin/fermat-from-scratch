@@ -1,0 +1,587 @@
+---
+id: "0122"
+title: "Tensor products of modules"
+summary: "The tensor product of modules over a commutative ring by its universal property, its basic isomorphisms, bases for free modules and Kronecker products, and extension of scalars."
+kind: construction
+area: linear-algebra
+level: undergrad
+unit: linear-algebra
+requires: ["00N6"]
+recommended: ["0083"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "dummit-foote §10.4 and §11.5"
+  - "atiyah-macdonald Ch. 2"
+lean:
+  - "TensorProduct"
+  - "TensorProduct.lift"
+  - "Algebra.TensorProduct.basis"
+tags: []
+---
+
+The dot product $B(x, y) = x_1y_1 + x_2y_2$ on $F^2$, where $F$ is a field, is linear in $x$ when $y$ is held
+fixed, and linear in $y$ when $x$ is held fixed. It is a *bilinear* map (<Ref id="00N9" />). It is
+not a linear map on the space of pairs $(x, y)$. Take $F = \mathbb{R}$, for example. If we double both vectors, the value is multiplied by
+$4$, because
+$$
+B(2x, 2y) = 2B(x, 2y) = 4B(x, y),
+$$
+whereas a linear map would only double it. This is inconvenient. We have proved many theorems about linear
+maps, on kernels, bases and matrices, and none of them applies to $B$ directly.
+
+There is a way round this. The value $B(x, y)$ is not linear in the pair $(x, y)$, but it is
+linear in the four *products* $x_1y_1$, $x_1y_2$, $x_2y_1$, $x_2y_2$. The same is true of every bilinear map
+$B \colon F^2 \times F^2 \to F$. Write $x = x_1e_1 + x_2e_2$ and $y = y_1e_1 + y_2e_2$ and expand:
+$$
+B(x, y) = c_{11}x_1y_1 + c_{12}x_1y_2 + c_{21}x_2y_1 + c_{22}x_2y_2, \qquad c_{ij} = B(e_i, e_j) .
+$$
+So let us record the four products first, once and for all, and leave $B$ until later. The natural way to arrange
+them is as a $2 \times 2$ table, which is the matrix product of the column $x$ and the row $y^{\mathsf{T}}$:
+$$
+xy^{\mathsf{T}} = \begin{pmatrix} x_1 \\ x_2 \end{pmatrix}\begin{pmatrix} y_1 & y_2 \end{pmatrix}
+= \begin{pmatrix} x_1y_1 & x_1y_2 \\ x_2y_1 & x_2y_2 \end{pmatrix} .
+$$
+For $x = (1, 2)$ and $y = (3, 1)$ the table is $\begin{pmatrix} 3 & 1 \\ 6 & 2 \end{pmatrix}$. The dot product is now read off
+as the sum of the diagonal entries, $3 + 2 = 5$. The determinant $x_1y_2 - x_2y_1$ of the matrix with columns $x$ and $y$ is another
+bilinear map. It is read off as the upper right entry minus the lower left one, $1 - 6 = -5$. Each of these readings
+is a *linear* function of the table.
+
+We have split every bilinear map on $F^2 \times F^2$ into two steps. The first step $(x, y) \mapsto xy^{\mathsf{T}}$ is
+bilinear, and it is always the same. The second step is a linear map out of the space $M_2(F)$ of tables, and it depends on
+$B$. All the bilinearity has been moved into one fixed map.
+
+One feature of this space of tables needs attention from the start. Not every table is of the form $xy^{\mathsf{T}}$. In
+$xy^{\mathsf{T}}$ the second row is a multiple of the first, or the first is zero, so its rank is at most $1$. The identity matrix
+has rank $2$, so it is not of this form. It is a sum of two such products, $e_1e_1^{\mathsf{T}} + e_2e_2^{\mathsf{T}}$. A typical
+element of the new space is a sum of several products, not a single product.
+
+In this chapter we carry out the same construction for any two modules $M$ and $N$ over a
+commutative ring. The resulting module is called the *tensor product* $M \otimes N$. When $M$ and $N$ are free we shall find the tables again.
+When they are not, there are surprises: the tensor product of two nonzero modules can be zero. At the end we use tensor
+products to change the scalars of a module, for instance to turn a real vector space into a complex one,
+or a module over $\mathbb{Z}$ into a vector space over $\mathbb{Q}$ or over $\mathbb{F}_p$. Later in the book this operation is used all the time.
+
+## The universal property
+
+Throughout, $R$ is a commutative ring with $1$, and modules, submodules, quotients, direct sums and
+free modules are as in <Ref id="00N6" />. A reader who prefers may think of a field $R = F$ and of vector spaces
+at first, but the definition is the same for all rings.
+
+For $F^2$ we could write down the space of tables at once, because we had coordinates. A general module has no basis, and so
+no coordinates. What we can do is to say what we want the new module to *do*: every bilinear map should become a linear
+one, by passing through a single fixed bilinear map. This turns out to determine it completely.
+
+<Definition id="021V" name="Bilinear maps and the tensor product">
+Let $M$, $N$, $P$ be $R$-modules. A map $f \colon M \times N \to P$ is *$R$-bilinear* if it is
+$R$-linear in each variable when the other is fixed. A *tensor product* of $M$ and $N$ is an
+$R$-module $M \otimes_R N$ with a bilinear map $(m, n) \mapsto m \otimes n$ such that for every
+$R$-module $P$ and every bilinear $f \colon M \times N \to P$ there is exactly one linear map
+$\bar f \colon M \otimes_R N \to P$ with $\bar f(m \otimes n) = f(m, n)$ for all $m, n$.
+</Definition>
+
+<Diagram name="0122-universal-property" alt="A triangle of maps. A solid arrow from M times N to M tensor N, labelled (m, n) goes to m tensor n. A solid arrow from M times N down to P, labelled bilinear f. A dashed arrow from M tensor N down to P, labelled linear f bar, exactly one.">
+The two solid arrows are bilinear. The dashed one is linear, and it is determined by $f$: going round the
+triangle through $M \otimes_R N$ gives the same result as going along $f$.
+</Diagram>
+
+A property of this kind, which describes an object by the maps out of it, is called a *universal property*. We have met
+one before: a linear map out of a free module may be prescribed freely on a basis, in exactly one way (<Ref id="01KG" />). In the same spirit, the
+definition says that a linear map out of $M \otimes_R N$ may be prescribed on the elements $m \otimes n$, in exactly one way, provided that
+the prescription is bilinear in $m$ and $n$.
+
+For $M = N = F^2$ the opening shows that $M_2(F)$, with $x \otimes y = xy^{\mathsf{T}}$, is a tensor product. Given a bilinear
+$f$ with values in any vector space $P$, put $c_{ij} = f(e_i, e_j) \in P$ and let $\bar f$ send a table $X$ to
+$\sum_{i,j} X_{ij}c_{ij}$. This is linear in $X$, and $\bar f(xy^{\mathsf{T}}) = \sum_{i,j} x_iy_jc_{ij} = f(x, y)$. It is the only possible
+choice, because $e_ie_j^{\mathsf{T}}$ is the matrix with $1$ in place $(i, j)$ and $0$ elsewhere. A linear map $\bar f$ with $\bar f(e_ie_j^{\mathsf{T}}) = c_{ij}$ is
+known on a basis of $M_2(F)$, and so it is known everywhere.
+
+Elements of $M \otimes_R N$ of the form $m \otimes n$ are called *pure tensors*. The statement that $\otimes$ is bilinear is a list of rules for calculating with them:
+$$
+\begin{aligned}
+(m + m') \otimes n &= m \otimes n + m' \otimes n, \\
+m \otimes (n + n') &= m \otimes n + m \otimes n', \\
+(am) \otimes n &= a(m \otimes n) = m \otimes (an) \qquad (a \in R).
+\end{aligned}
+$$
+Taking $a = 0$ in the last line gives $0 \otimes n = 0 = m \otimes 0$. The last line also says that a scalar may be moved from one side of the sign $\otimes$ to
+the other. We write $M \otimes N$ when $R$ is clear, but $R$ matters, because it says which scalars may be moved.
+
+These rules can have unexpected consequences. Take $R = \mathbb{Z}$, $M = \mathbb{Z}/2$ and $N = \mathbb{Z}/3$. Since $1 = 3 - 2$,
+$$
+\bar1 \otimes \bar1 = 3(\bar1 \otimes \bar1) - 2(\bar1 \otimes \bar1) = \bar1 \otimes \bar 3 - \bar2 \otimes \bar 1 = \bar1 \otimes \bar 0 - \bar0 \otimes \bar1 = 0 .
+$$
+Every pure tensor is an integer multiple of $\bar1 \otimes \bar1$, so every pure tensor is $0$. In terms of maps, this says that every bilinear map
+from $\mathbb{Z}/2 \times \mathbb{Z}/3$ to any abelian group is zero.
+
+## Existence and uniqueness
+
+A definition by a universal property does not guarantee that the object exists. We have to construct it. It also needs to be
+checked that two objects with the property are essentially the same. Both are done once, here, and after
+this section the construction can be forgotten.
+
+<Theorem id="021X" name="Existence and uniqueness">
+Any two $R$-modules $M$, $N$ have a tensor product. If $(T, \beta)$ and $(T', \beta')$ are two
+tensor products, there is exactly one isomorphism $\theta \colon T \to T'$ with
+$\theta \circ \beta = \beta'$. Every element of $M \otimes_R N$ is a finite sum of pure tensors.
+</Theorem>
+
+The construction is direct. We want symbols $m \otimes n$ that satisfy the rules of bilinearity, and no
+other relations. So we take a free module with one basis element for each pair $(m, n)$, and divide by the submodule generated by exactly
+those elements that the rules require to be zero. The free module is enormous. If $M = N = \mathbb{R}$ it has one basis element for every point of the plane.
+This does no harm, because we never calculate in it.
+
+<Proof>
+**Construction.** Let $L$ be the free $R$-module on the set
+$M \times N$, and write $[m, n]$ for the basis element belonging to the pair $(m, n)$ (<Ref id="01KB" number />). Let $K \subseteq L$ be the
+submodule generated by all elements of the four kinds
+$$
+\begin{gathered}
+[m + m', n] - [m, n] - [m', n], \qquad [m, n + n'] - [m, n] - [m, n'], \\
+[am, n] - a[m, n], \qquad [m, an] - a[m, n],
+\end{gathered}
+$$
+with $m, m' \in M$, $n, n' \in N$ and $a \in R$.
+Put $T = L/K$ and $m \otimes n = [m, n] + K$. The generators of $K$ become $0$ in $T$. For the first kind this says
+$(m + m') \otimes n = m \otimes n + m' \otimes n$, and the other three kinds give the other rules. So
+$(m, n) \mapsto m \otimes n$ is bilinear.
+
+**Pure tensors span $T$.** The elements $[m, n]$ generate $L$, so their classes generate $T$. Every element of $T$ is therefore a finite
+sum $\sum_k a_k(m_k \otimes n_k)$ with $a_k \in R$. Since $a_k(m_k \otimes n_k) = (a_km_k) \otimes n_k$, this is a finite sum of pure tensors.
+
+**The universal property.** Let $f \colon M \times N \to P$ be bilinear. By the universal property of the free
+module (<Ref id="01KG" number />) there is a linear $\tilde f \colon L \to P$ with $\tilde f([m, n]) = f(m, n)$. It is zero on every generator of $K$. For the first
+kind,
+$$
+\tilde f\bigl([m + m', n] - [m, n] - [m', n]\bigr) = f(m + m', n) - f(m, n) - f(m', n) = 0,
+$$
+because $f$ is additive in its first variable, and the other kinds are treated in the same way. So $\tilde f$ is zero on $K$, and it induces a linear map
+$\bar f \colon T \to P$ with $\bar f(m \otimes n) = f(m, n)$ (part 1 of <Ref id="01KE" />). There is only one such map, because the
+condition fixes its values on the pure tensors, and these span $T$.
+
+**Uniqueness of the tensor product.** Let $(T, \beta)$ and $(T', \beta')$ both have the universal property. We use each of them on the
+bilinear map of the other. The property of $T$, applied to the bilinear map $\beta'$, gives a linear
+$\theta \colon T \to T'$ with $\theta\beta = \beta'$, and only one such map exists. The property of $T'$, applied to $\beta$, gives a linear
+$\theta' \colon T' \to T$ with $\theta'\beta' = \beta$. The composite $\theta'\theta \colon T \to T$ satisfies $\theta'\theta\beta = \theta'\beta' = \beta$.
+The identity of $T$ also satisfies $\mathrm{id} \circ \beta = \beta$. But by the universal property of $T$, applied to the bilinear map $\beta$ itself, there is
+only one linear map $T \to T$ with this property. So $\theta'\theta = \mathrm{id}$. Exchanging the roles of $T$ and $T'$ gives
+$\theta\theta' = \mathrm{id}$. So $\theta$ is an isomorphism.
+
+**The last statement for every tensor product.** We have shown that pure tensors span the module $T$ that we constructed. For any other tensor product
+$(T', \beta')$, the isomorphism $\theta$ sends $\beta(m, n)$ to $\beta'(m, n)$, that is, pure tensors to pure tensors. So they span $T'$ as well.
+</Proof>
+
+Since any two tensor products are identified by exactly one isomorphism that matches their pure tensors, we speak of *the* tensor
+product. From now on we use only two consequences of the theorem, and it is worth stating them as working rules.
+
+- **To define a linear map out of $M \otimes N$**, write down a bilinear map on $M \times N$. The universal property does the rest.
+- **To show that two linear maps out of $M \otimes N$ are equal**, check that they agree on pure tensors.
+
+The first rule carries a warning. An element of $M \otimes N$ can be written as a sum of pure tensors in many ways, so a formula given
+only on pure tensors may contradict itself. Take $M = N = \mathbb{R}$ and try to define a linear map by $x \otimes y \mapsto x + y$. Moving the scalar $2$
+across, we get $2 \otimes 3 = 1 \otimes 6$. The formula would send this one element both to $2 + 3 = 5$ and to $1 + 6 = 7$. So there is no such map. The
+formula $(x, y) \mapsto x + y$ is not bilinear, and bilinearity is exactly what has to be checked.
+
+<Exercise id="1UTQ" kind="check">
+Is there a linear map $\mathbb{R}[X] \otimes_{\mathbb{R}} \mathbb{R}[X] \to \mathbb{R}[X]$ that sends $f \otimes g$ to $fg$? Is there one that sends
+$f \otimes g$ to $f^2g$?
+
+<Solution>
+
+The first exists, because $(f, g) \mapsto fg$ is bilinear. The second does not. If it did, then
+$2(f \otimes g) = (2f) \otimes g$ would be sent both to $2f^2g$ and to $4f^2g$, and these differ for $f = g = 1$.
+
+</Solution>
+</Exercise>
+
+## Basic properties
+
+We now put the two working rules to use.
+
+<Theorem id="021Y" name="Basic properties">
+Let $M$, $M_1$, $M_2$, $N$, $M'$, $N'$ be $R$-modules.
+1. For linear $f \colon M \to M'$ and $g \colon N \to N'$ there is a unique linear
+   $f \otimes g \colon M \otimes N \to M' \otimes N'$ with $m \otimes n \mapsto f(m) \otimes g(n)$,
+   and $(f' \otimes g')(f \otimes g) = f'f \otimes g'g$ for linear $f' \colon M' \to M''$ and $g' \colon N' \to N''$.
+2. $R \otimes_R N \cong N$ by $a \otimes n \mapsto an$, and $M \otimes N \cong N \otimes M$ by
+   $m \otimes n \mapsto n \otimes m$.
+3. $(M_1 \oplus M_2) \otimes N \cong (M_1 \otimes N) \oplus (M_2 \otimes N)$ by
+   $(m_1, m_2) \otimes n \mapsto (m_1 \otimes n, m_2 \otimes n)$, and likewise for any finite direct sum.
+</Theorem>
+
+Part 1 says that we can tensor maps as well as modules. Parts 2 and 3 say that $\otimes$ behaves like a multiplication: $R$ acts as the number
+$1$, the order does not matter, and there is a distributive law over $\oplus$. In parts 2 and 3 the plan is always the same. We build a map in each direction, and check on
+pure tensors that they undo each other.
+
+<Proof>
+**(1)** The map $M \times N \to M' \otimes N'$, $(m, n) \mapsto f(m) \otimes g(n)$, is linear in $m$ because $f$ is linear and
+$\otimes$ is linear in its first variable. In the same way it is linear in $n$. So it induces a unique linear map $f \otimes g$ with the stated values.
+Both sides of the composition rule send $m \otimes n$ to $f'(f(m)) \otimes g'(g(n))$. They agree on pure tensors, so they are equal.
+
+**(2), the unit.** The map $(a, n) \mapsto an$ is bilinear, so it induces a linear map $\mu \colon R \otimes N \to N$ with $\mu(a \otimes n) = an$. In
+the other direction let $\nu \colon N \to R \otimes N$ be $\nu(n) = 1 \otimes n$, which is linear. Then $\mu\nu(n) = 1n = n$. On a pure tensor,
+$$
+\nu\mu(a \otimes n) = 1 \otimes an = a(1 \otimes n) = a \otimes n ,
+$$
+so $\nu\mu$ is the identity.
+
+**(2), the swap.** The map $(m, n) \mapsto n \otimes m$ is bilinear, so it induces a linear map
+$M \otimes N \to N \otimes M$ with $m \otimes n \mapsto n \otimes m$. In the same way there is a linear map $N \otimes M \to M \otimes N$ with
+$n \otimes m \mapsto m \otimes n$. Each undoes the other on pure tensors.
+
+**(3)** The map $\bigl((m_1, m_2), n\bigr) \mapsto (m_1 \otimes n, m_2 \otimes n)$ is bilinear, and induces a linear map
+$$
+\alpha \colon (M_1 \oplus M_2) \otimes N \to (M_1 \otimes N) \oplus (M_2 \otimes N) .
+$$
+For the other direction, use the inclusions $\iota_1(m_1) = (m_1, 0)$ and $\iota_2(m_2) = (0, m_2)$ of the summands. By part 1 they give linear maps
+$\iota_k \otimes \mathrm{id} \colon M_k \otimes N \to (M_1 \oplus M_2) \otimes N$. Put
+$$
+\gamma(x_1, x_2) = (\iota_1 \otimes \mathrm{id})(x_1) + (\iota_2 \otimes \mathrm{id})(x_2) .
+$$
+On a pure tensor,
+$$
+\gamma\alpha\bigl((m_1, m_2) \otimes n\bigr) = (m_1, 0) \otimes n + (0, m_2) \otimes n = (m_1, m_2) \otimes n ,
+$$
+so $\gamma\alpha$ is the identity. For $\alpha\gamma$, the module on the right is spanned by the elements $(m_1 \otimes n, 0)$ and $(0, m_2 \otimes n)$. We
+have $\alpha\gamma(m_1 \otimes n, 0) = \alpha\bigl((m_1, 0) \otimes n\bigr) = (m_1 \otimes n, 0 \otimes n) = (m_1 \otimes n, 0)$, and the second kind is treated in the same way. So
+$\alpha\gamma$ is the identity too. For more than two summands, use induction on their number.
+</Proof>
+
+## Tensor products of free modules
+
+When $M$ and $N$ are free we can compute $M \otimes N$ completely, and the tables of the opening come back.
+
+<Theorem id="021Z" name="Free modules">
+Let $M$ and $N$ be free with bases $(e_i)_{i \in I}$ and $(e'_j)_{j \in J}$. Then $M \otimes N$ is
+free with basis $(e_i \otimes e'_j)_{(i,j) \in I \times J}$. In particular
+$R^m \otimes R^n \cong R^{mn}$. If $f \colon R^n \to R^m$ and $g \colon R^q \to R^p$ have matrices
+$A$ and $B$, then in the bases $e_k \otimes e'_l$, ordered lexicographically, $f \otimes g$ has the
+*Kronecker product*
+$$
+A \otimes B = \begin{pmatrix} A_{11}B & \cdots & A_{1n}B \\ \vdots & & \vdots \\ A_{m1}B & \cdots & A_{mn}B \end{pmatrix}
+$$
+as its matrix, and for square $A$, $B$, $\operatorname{tr}(A \otimes B) = \operatorname{tr}(A)\operatorname{tr}(B)$.
+</Theorem>
+
+It is quick to see that the elements $e_i \otimes e'_j$ span. The harder part is that they are independent. How do we show that a combination of tensors is
+*not* zero, when tensors can vanish unexpectedly, as they did for $\mathbb{Z}/2$ and $\mathbb{Z}/3$? The way to do it is to find a linear map that takes a nonzero value on it. And we know how to
+make linear maps out of a tensor product: from bilinear ones. Here we use the map that reads off one entry of the table.
+
+<Proof>
+Every $m \in M$ is $\sum_i a_ie_i$ with unique $a_i \in R$, only finitely many of them nonzero. Let
+$e_i^* \colon M \to R$ be the coordinate map $m \mapsto a_i$, which is linear. Define ${e'_j}^* \colon N \to R$ in the same way.
+
+**Spanning.** For $m = \sum_i a_ie_i$ and $n = \sum_j b_je'_j$, bilinearity gives
+$m \otimes n = \sum_{i,j} a_ib_j\,(e_i \otimes e'_j)$. Pure tensors span $M \otimes N$, so the $e_i \otimes e'_j$ span.
+
+**Independence.** Fix a pair $(k, l)$. The map $M \times N \to R$, $(m, n) \mapsto e_k^*(m)\,{e'_l}^*(n)$, is bilinear, so it
+induces a linear map $c_{kl} \colon M \otimes N \to R$. Its value at $e_i \otimes e'_j$ is $1$ if
+$(i, j) = (k, l)$ and $0$ otherwise. Now suppose that $\sum_{i,j} r_{ij}\,(e_i \otimes e'_j) = 0$ is a relation. Applying $c_{kl}$ gives
+$r_{kl} = 0$. This holds for every pair $(k, l)$, so all coefficients are $0$.
+
+**Matrices.** Let $e_k$, $e'_l$ be the standard bases. With $f(e_k) = \sum_i A_{ik}e_i$ and $g(e'_l) = \sum_j B_{jl}e'_j$,
+$$
+(f \otimes g)(e_k \otimes e'_l) = f(e_k) \otimes g(e'_l) = \sum_{i,j} A_{ik}B_{jl}\, (e_i \otimes e'_j) .
+$$
+So the entry in row $(i, j)$ and column $(k, l)$ is $A_{ik}B_{jl}$. In the lexicographic order, the pairs with first index $1$ come first, then those
+with first index $2$, and so on. The rows with first index $i$ and the columns with first index $k$ therefore form a block, and
+its entries $A_{ik}B_{jl}$ are those of $A_{ik}B$. This is the Kronecker product. For square $A$ and $B$ the diagonal entries are $A_{ii}B_{jj}$, and
+their sum is $\bigl(\sum_i A_{ii}\bigr)\bigl(\sum_j B_{jj}\bigr) = \operatorname{tr}(A)\operatorname{tr}(B)$.
+</Proof>
+
+So the dimension of a tensor product of vector spaces is the *product* of the dimensions, while the dimension of the direct sum $V \oplus W$ is their
+sum. For $F^m \otimes F^n$ the isomorphism with tables is
+$$
+F^m \otimes F^n \cong M_{m \times n}(F), \qquad x \otimes y \mapsto xy^{\mathsf{T}} .
+$$
+It sends the basis element $e_i \otimes e'_j$ to the matrix with $1$ in place $(i, j)$ and $0$ elsewhere, so it sends a basis to a basis. In this language, a tensor is
+an $m \times n$ matrix, and the pure tensors are the matrices of rank at most $1$. Indeed, column $j$ of $xy^{\mathsf{T}}$ is $y_jx$, a multiple of $x$. Conversely, if a matrix
+has rank at most $1$, then all its columns are multiples $y_jx$ of one vector $x$, and the matrix is $xy^{\mathsf{T}}$.
+
+For example, take the element $t = e_1 \otimes e_1 + e_2 \otimes e_2$ of $F^2 \otimes F^2$. It corresponds to the identity matrix, which has rank $2$, so $t$ is not a pure tensor. We can also see this
+directly. Suppose $t = x \otimes y$. Comparing coordinates in the basis $e_i \otimes e_j$ gives
+$$
+x_1y_1 = 1, \qquad x_1y_2 = 0, \qquad x_2y_1 = 0, \qquad x_2y_2 = 1 .
+$$
+The first equation gives $x_1 \neq 0$, so the second gives $y_2 = 0$, and this contradicts the last.
+
+A matrix is also a linear map, so there should be a direct link between tensors and linear maps. For the next result we use the module $M^* = \operatorname{Hom}_R(M, R)$ of linear maps from $M$ to $R$,
+which for a vector space is the dual space of <Ref id="00N2" />. An element $\lambda \in M^*$ and an element $n \in N$ together give
+a simple kind of linear map $M \to N$, namely $m \mapsto \lambda(m)n$. All its values are multiples of the single element $n$.
+
+<Theorem id="0220" name="Homomorphisms from a free module">
+Let $M$ be free of finite rank and $M^* = \operatorname{Hom}_R(M, R)$. For every $R$-module $N$ the
+linear map $M^* \otimes N \to \operatorname{Hom}_R(M, N)$ with
+$\lambda \otimes n \mapsto (m \mapsto \lambda(m)n)$ is an isomorphism.
+</Theorem>
+
+<Proof>
+The map $(\lambda, n) \mapsto (m \mapsto \lambda(m)n)$ is
+bilinear, so it induces a linear map $\Phi \colon M^* \otimes N \to \operatorname{Hom}_R(M, N)$. We construct its inverse.
+
+Let $e_1, \dots, e_r$ be a basis of $M$, with coordinate maps $e_1^*, \dots, e_r^* \in M^*$. Every $\lambda \in M^*$ satisfies
+$\lambda = \sum_i\lambda(e_i)e_i^*$, because both sides take the value $\lambda(e_k)$ at each $e_k$. Define
+$$
+\Psi \colon \operatorname{Hom}_R(M, N) \to M^* \otimes N, \qquad \Psi(h) = \sum_{i=1}^r e_i^* \otimes h(e_i) ,
+$$
+which is linear in $h$. First, $\Phi\Psi(h)$ sends $e_k$ to $\sum_i e_i^*(e_k)h(e_i) = h(e_k)$. So $\Phi\Psi(h)$ and $h$ agree on a basis, and
+$\Phi\Psi(h) = h$. Second, on pure tensors,
+$$
+\Psi\Phi(\lambda \otimes n) = \sum_i e_i^* \otimes \lambda(e_i)n = \Bigl(\sum_i \lambda(e_i)e_i^*\Bigr) \otimes n = \lambda \otimes n .
+$$
+So $\Psi\Phi$ is the identity on pure tensors, hence everywhere.
+</Proof>
+
+For finite-dimensional vector spaces $V$ and $W$ this says that
+$V^* \otimes W \cong \operatorname{Hom}_F(V, W)$. A pure tensor $\lambda \otimes w$ corresponds to the map
+$v \mapsto \lambda(v)w$, whose image lies in the line spanned by $w$, so it has rank at most $1$. Every
+element is a sum of pure tensors, so every linear map $V \to W$ is a sum of maps of rank at most
+$1$. For $V = W$ with basis $e_1, \dots, e_r$, the formula for $\Psi$ shows that the identity map corresponds to $\sum_i e_i^* \otimes e_i$. For $r = 2$ this is our impure
+tensor $t$ in another guise.
+
+Both hypotheses on $M$ are needed. If $M$ is not free, there may be too few linear maps $M \to R$. For $R = \mathbb{Z}$ and $M = N = \mathbb{Z}/2$, every
+linear map $\lambda \colon \mathbb{Z}/2 \to \mathbb{Z}$ satisfies $2\lambda(m) = \lambda(2m) = 0$, so $\lambda = 0$. So $M^* \otimes N = 0$, but $\operatorname{Hom}_{\mathbb{Z}}(M, N)$ contains the identity of $\mathbb{Z}/2$. If $M$ is free of
+infinite rank, the sum defining $\Psi$ is infinite and has no meaning. The theorem itself fails then. For a field $F$ and an infinite-dimensional $V$, a finite
+sum of pure tensors gives a linear map whose image is spanned by finitely many vectors, so the identity map of $V$ does not correspond to any element of $V^* \otimes V$.
+
+## Extension of scalars
+
+A real matrix can be applied to complex vectors, and we did so in the proof of the real spectral theorem (<Ref id="01LA" />). An integer matrix can be reduced modulo a prime $p$, and then
+it acts on vectors over $\mathbb{F}_p$. In both cases a map over one ring $R$ is used over another ring $S$, and the two rings are connected by a homomorphism
+$\varphi \colon R \to S$: the inclusion $\mathbb{R} \to \mathbb{C}$, or the reduction $\mathbb{Z} \to \mathbb{F}_p$. With matrices, we simply apply $\varphi$ to the entries. The tensor product does the same thing for a module, without choosing
+a basis.
+
+What we need are elements "$s$ times $m$" with $s \in S$ and $m \in M$, where the product is bilinear and scalars from $R$ may be
+moved between the two factors. That is a description of $S \otimes_R M$.
+
+<Definition id="021W" name="Extension of scalars">
+Let $\varphi \colon R \to S$ be a homomorphism of commutative rings, so that $S$ is an $R$-module by
+$a \cdot s = \varphi(a)s$. For an $R$-module $M$, the $R$-module $S \otimes_R M$ is made into an
+$S$-module by $s(s' \otimes m) = ss' \otimes m$. It is the *extension of scalars* of $M$ to $S$.
+</Definition>
+
+The formula only says what $s$ does to pure tensors. As we saw, such a formula may contradict itself, so we must check that it defines an action. Fix
+$s \in S$. Multiplication by $s$ is an $R$-linear map $\mu_s \colon S \to S$, $s' \mapsto ss'$, because
+$s(\varphi(a)s') = \varphi(a)(ss')$. By part 1 of <Ref id="021Y" /> there is a well-defined $R$-linear map
+$\mu_s \otimes \mathrm{id}$ on $S \otimes_R M$, and it sends $s' \otimes m$ to $ss' \otimes m$. This is multiplication by $s$. The module axioms now follow from the second working rule. For
+example, multiplying by $t$ and then by $s$ sends $s' \otimes m$ to $sts' \otimes m$, and so does multiplying by $st$. The two maps agree on pure tensors, so $s(tx) = (st)x$ for every
+$x \in S \otimes_R M$. In the same way $(s + t)x = sx + tx$ and $1x = x$ hold for all $x$, because they hold for pure tensors, and $s(x + y) = sx + sy$ holds because $\mu_s \otimes \mathrm{id}$ is additive.
+
+A linear map $f \colon M \to M$ gives the map $\mathrm{id}_S \otimes f$ on $S \otimes_R M$, which we write $1 \otimes f$. It sends $s \otimes m$ to $s \otimes f(m)$, and
+it is $S$-linear, because $1 \otimes f$ and multiplication by $t \in S$ can be applied to $s \otimes m$ in either order, with the result $ts \otimes f(m)$. For free modules, everything
+is as simple as it is for matrices.
+
+<Theorem id="0221" name="Extension of scalars of a free module">
+Let $\varphi \colon R \to S$ be a homomorphism of commutative rings and $M$ a free $R$-module with
+basis $e_1, \dots, e_n$. Then $S \otimes_R M$ is a free $S$-module with basis
+$1 \otimes e_1, \dots, 1 \otimes e_n$. If $f \colon M \to M$ has matrix $A$, then the $S$-linear map
+$1 \otimes f$ has matrix $\varphi(A)$, obtained by applying $\varphi$ to each entry. In particular,
+for fields $F \subseteq K$ and a finite-dimensional $F$-vector space $V$,
+$\dim_K(K \otimes_F V) = \dim_F V$.
+</Theorem>
+
+<Proof>
+**The basis.** We compare $S \otimes_R M$ with the free $S$-module $S^n$. The map
+$$
+S \times M \to S^n, \qquad \Bigl(s, \sum_i a_ie_i\Bigr) \mapsto \bigl(\varphi(a_1)s, \dots, \varphi(a_n)s\bigr)
+$$
+is $R$-bilinear, so it induces an $R$-linear map $\alpha \colon S \otimes_R M \to S^n$. In the other direction put
+$$
+\gamma \colon S^n \to S \otimes_R M, \qquad \gamma(s_1, \dots, s_n) = \sum_i s_i(1 \otimes e_i) = \sum_i s_i \otimes e_i ,
+$$
+which is $S$-linear. The two maps are inverse to each other. Since $\alpha(s_i \otimes e_i)$ has $s_i$ in place $i$ and $0$ elsewhere, $\alpha\gamma$ is the identity. On pure
+tensors,
+$$
+\gamma\alpha\Bigl(s \otimes \sum_i a_ie_i\Bigr) = \sum_i \varphi(a_i)s \otimes e_i = \sum_i s \otimes a_ie_i = s \otimes \sum_i a_ie_i ,
+$$
+where the middle step moves the scalar $a_i \in R$ across the tensor sign. So $\gamma\alpha$ is the identity as well. Hence $\gamma$ is a bijective $S$-linear map, that is, an isomorphism of $S$-modules, and it sends
+the standard basis of $S^n$ to $1 \otimes e_1, \dots, 1 \otimes e_n$.
+
+**The matrix.** Let $f(e_k) = \sum_i A_{ik}e_i$. Then
+$$
+(1 \otimes f)(1 \otimes e_k) = 1 \otimes \sum_i A_{ik}e_i = \sum_i \varphi(A_{ik})(1 \otimes e_i),
+$$
+because $1 \otimes ae_i = \varphi(a) \otimes e_i = \varphi(a)(1 \otimes e_i)$ for $a \in R$. So column $k$ of the matrix of $1 \otimes f$ is column $k$ of $\varphi(A)$.
+
+**Fields.** A finite-dimensional $V$ is free with a basis of $\dim_F V$ elements, and we have shown that $K \otimes_F V$ has a basis over $K$ with the same number of elements.
+</Proof>
+
+In words: a basis of $M$ over $R$ gives a basis over $S$, and a map keeps its matrix, now read with
+entries in $S$. For fields, extending scalars enlarges the field but keeps the dimension.
+
+As an illustration, let $f \colon \mathbb{Z}^2 \to \mathbb{Z}^2$ have the matrix $\begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$, of determinant $3$. Over $\mathbb{Z}$ this map is injective but not
+surjective, since $3$ is not a unit. After extending scalars to $\mathbb{Q}$, the same matrix is invertible. After extending scalars to $\mathbb{F}_3$, its determinant is
+$0$, and $(1, 1)$ is in the kernel, because $(3, 3) = (0, 0)$. After extending scalars to $\mathbb{F}_p$ for any other prime $p$ it is invertible. One object over $\mathbb{Z}$ has a version over
+each of these fields, and the versions can behave differently.
+
+## Examples
+
+**Cyclic groups.** Let $m, n \ge 1$ and $d = \gcd(m, n)$. Then
+$\mathbb{Z}/m \otimes_{\mathbb{Z}} \mathbb{Z}/n \cong \mathbb{Z}/d$. To see this, put
+$t = \bar1 \otimes \bar1$. Every pure tensor is $\bar a \otimes \bar b = ab\,t$, and pure tensors
+span, so the group is cyclic, generated by $t$. It remains to find the order of $t$.
+
+First, $mt = \bar m \otimes \bar1 = 0$ and $nt = \bar1 \otimes \bar n = 0$. By Bézout's identity we can write $d = um + vn$ for some integers $u, v$ (<Ref id="019W" number />),
+so $dt = u(mt) + v(nt) = 0$, and the order of $t$ divides $d$. This is an upper bound. For the lower bound we need a map, as in the theorem on free modules. The map
+$\mathbb{Z}/m \times \mathbb{Z}/n \to \mathbb{Z}/d$ sending $(\bar a, \bar b)$ to the class of $ab$ is well defined, because $d$ divides both $m$ and $n$, and it is
+bilinear. So it induces a linear map $\mathbb{Z}/m \otimes \mathbb{Z}/n \to \mathbb{Z}/d$. It sends
+$t$ to $\bar1$, which has order $d$, so the order of $t$ is a multiple of $d$. Hence $t$ has order exactly $d$. For example
+$\mathbb{Z}/4 \otimes \mathbb{Z}/6 \cong \mathbb{Z}/2$, and $\mathbb{Z}/2 \otimes \mathbb{Z}/3 = 0$ as we found before.
+
+**Tensoring with $\mathbb{Q}$ removes torsion.** Let $n \ge 1$. In
+$\mathbb{Q} \otimes_{\mathbb{Z}} \mathbb{Z}/n$ every pure tensor is zero. We may divide $q$ by $n$ in
+$\mathbb{Q}$ and then move the factor $n$ across:
+$$
+q \otimes \bar a = \Bigl(n \cdot \frac qn\Bigr) \otimes \bar a = \frac qn \otimes n\bar a = \frac qn \otimes \bar0 = 0 .
+$$
+Pure tensors span, so the
+whole module is $0$, although neither factor is. Together with parts 2 and 3 of <Ref id="021Y" />, this computes the extension of scalars to $\mathbb{Q}$ of a group such as
+$M = \mathbb{Z}^2 \oplus \mathbb{Z}/6$:
+$$
+\mathbb{Q} \otimes_{\mathbb{Z}} M \cong \mathbb{Q}^2 \oplus 0 \cong \mathbb{Q}^2 .
+$$
+The finite part disappears and the free part becomes a vector space, whose dimension is the rank of the free part.
+
+**Complexification.** Let $V$ be a real vector space with basis $e_1, \dots, e_n$. By <Ref id="0221" />,
+$\mathbb{C} \otimes_{\mathbb{R}} V$ is a complex vector space with basis
+$1 \otimes e_1, \dots, 1 \otimes e_n$. If $f \colon V \to V$ has real matrix $A$, then $1 \otimes f$
+has the same matrix $A$, now acting on vectors with complex coordinates. So a real operator with no
+real eigenvalue can still have eigenvectors in $\mathbb{C} \otimes_{\mathbb{R}} V$. For the quarter turn $e_1 \mapsto e_2$, $e_2 \mapsto -e_1$ of $V = \mathbb{R}^2$, the vector
+$1 \otimes e_1 - i \otimes e_2$ is sent to $1 \otimes e_2 + i \otimes e_1 = i(1 \otimes e_1 - i \otimes e_2)$, so it is an eigenvector for $i$. The proof of the
+real spectral theorem in <Ref id="00NA" /> takes the same step in matrix form.
+
+## Exercises
+
+<Exercise id="036R" difficulty="1">
+Compute $A \otimes B$ for $A = \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}$ and
+$B = \begin{pmatrix} 0 & 1 \\ 1 & 1 \end{pmatrix}$, and check that its trace is
+$\operatorname{tr}A\operatorname{tr}B$.
+
+<Solution>
+
+Replacing each entry $A_{ik}$ by the block $A_{ik}B$,
+$$
+A \otimes B = \begin{pmatrix} 0 & 1 & 0 & 2 \\ 1 & 1 & 2 & 2 \\ 0 & 3 & 0 & 4 \\ 3 & 3 & 4 & 4 \end{pmatrix}.
+$$
+Its trace is $0 + 1 + 0 + 4 = 5$, and $\operatorname{tr}A\operatorname{tr}B = 5 \cdot 1 = 5$. The
+determinant of this $4 \times 4$ matrix is $4$. The next exercise explains why: it is
+$(\det A)^2(\det B)^2 = (-2)^2(-1)^2$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="036S" difficulty="2">
+Let $A \in M_n(R)$ and $B \in M_m(R)$. Show that
+$\det(A \otimes B) = \det(A)^m\det(B)^n$.
+
+<Hint>
+
+Factor $A \otimes B$ through $A \otimes I_m$ and $I_n \otimes B$.
+
+</Hint>
+
+<Solution>
+
+By the composition rule in part 1 of <Ref id="021Y" />, $f \otimes g = (f \otimes \mathrm{id})(\mathrm{id} \otimes g)$. In matrices,
+$A \otimes B = (A \otimes I_m)(I_n \otimes B)$, and the determinant of a product is the product of the determinants (<Ref id="01JG" number />).
+
+The matrix $I_n \otimes B$ is block diagonal with $n$ blocks $B$, so its
+determinant is $\det(B)^n$, by the rule for block triangular matrices (<Ref id="01JG" number />).
+
+For $A \otimes I_m$, reorder the basis $e_k \otimes e'_l$ so that $l$ comes first and then $k$. Reordering a
+basis replaces the matrix by $P^{-1}(A \otimes I_m)P$ for a permutation matrix $P$, and this has the same
+determinant. The map sends $e_k \otimes e'_l$ to $\sum_i A_{ik}\,(e_i \otimes e'_l)$. So for each fixed $l$ it maps the span of
+$e_1 \otimes e'_l, \dots, e_n \otimes e'_l$ into itself, with matrix $A$. In the new order the matrix is block diagonal with $m$ blocks $A$, and its determinant is $\det(A)^m$. Multiplying the two determinants
+gives the formula.
+
+</Solution>
+</Exercise>
+
+<Exercise id="036T" difficulty="2">
+Let $\iota \colon 2\mathbb{Z} \to \mathbb{Z}$ be the inclusion. Show that $2 \otimes \bar1$ is nonzero in
+$2\mathbb{Z} \otimes_{\mathbb{Z}} \mathbb{Z}/2$, but that its image under
+$\iota \otimes \mathrm{id}$ in $\mathbb{Z} \otimes_{\mathbb{Z}} \mathbb{Z}/2$ is zero. What does
+this say about tensoring an injective map?
+
+<Solution>
+
+The map $h \colon \mathbb{Z} \to 2\mathbb{Z}$, $a \mapsto 2a$, is an isomorphism. By part 1 of <Ref id="021Y" />, $h \otimes \mathrm{id}$ is
+an isomorphism $\mathbb{Z} \otimes \mathbb{Z}/2 \to 2\mathbb{Z} \otimes \mathbb{Z}/2$, whose inverse is $h^{-1} \otimes \mathrm{id}$. It sends
+$1 \otimes \bar1$ to $2 \otimes \bar1$. By part 2, $\mathbb{Z} \otimes \mathbb{Z}/2 \cong \mathbb{Z}/2$ with $1 \otimes \bar1 \mapsto \bar1 \ne 0$. So $1 \otimes \bar1 \ne 0$, and hence
+$2 \otimes \bar1 \neq 0$ in $2\mathbb{Z} \otimes \mathbb{Z}/2$.
+
+In
+$\mathbb{Z} \otimes \mathbb{Z}/2$, however, $2 \otimes \bar1 = 1 \otimes \bar2 = 1 \otimes \bar0 = 0$. The
+first step writes $2 = 2 \cdot 1$ and moves the scalar $2$ across the tensor sign. That is allowed in
+$\mathbb{Z} \otimes \mathbb{Z}/2$, because $1 \in \mathbb{Z}$. It is not available in
+$2\mathbb{Z} \otimes \mathbb{Z}/2$, because $1 \notin 2\mathbb{Z}$.
+
+So $\iota$ is injective, but $\iota \otimes \mathrm{id}$ is the zero map between two groups isomorphic to
+$\mathbb{Z}/2$. Tensoring does not preserve injectivity in general. Modules for which it does are
+called *flat*; they are studied in commutative algebra.
+
+</Solution>
+</Exercise>
+
+<Exercise id="036U" difficulty="3">
+Let $I$ and $J$ be ideals of $R$. Show that $R/I \otimes_R R/J \cong R/(I + J)$, by
+$\bar a \otimes \bar b \mapsto \overline{ab}$, where a bar denotes the class of an element of $R$
+in the relevant quotient. Recover the example of cyclic groups.
+
+<Solution>
+
+The map $(\bar a, \bar b) \mapsto \overline{ab}$ from $R/I \times R/J$ to $R/(I + J)$ is well defined: changing $a$ by an element of $I$
+changes $ab$ by an element of $I$, and changing $b$ by an element of $J$ changes $ab$ by an element of $J$. It is bilinear, so it induces a
+linear map $\alpha$ with $\alpha(\bar a \otimes \bar b) = \overline{ab}$.
+
+In the other direction let $\beta \colon R \to R/I \otimes R/J$ be the linear map $\beta(r) = r(\bar1 \otimes \bar1)$.
+For $x \in I$ we have $\beta(x) = \bar x \otimes \bar 1 = 0$, and for $y \in J$ we have
+$\beta(y) = \bar1 \otimes \bar y = 0$. So $\beta$ is zero on $I + J$, and it induces
+$\bar\beta \colon R/(I + J) \to R/I \otimes R/J$. Now
+$$
+\alpha\bar\beta(\bar r) = \alpha(\bar r \otimes \bar 1) = \bar r, \qquad
+\bar\beta\alpha(\bar a \otimes \bar b) = ab(\bar1 \otimes \bar1) = \bar a \otimes \bar b .
+$$
+Pure tensors span, so the two maps are inverse to each other.
+
+For $R = \mathbb{Z}$, $I = m\mathbb{Z}$, $J = n\mathbb{Z}$, the ideal $I + J$ is generated by $m$
+and $n$, so it is $d\mathbb{Z}$ with $d = \gcd(m, n)$ (<Ref id="019W" number />). So
+$\mathbb{Z}/m \otimes \mathbb{Z}/n \cong \mathbb{Z}/d$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="1UTR" difficulty="2">
+Which of the following elements of $\mathbb{Q}^2 \otimes \mathbb{Q}^2$ are pure tensors?
+$$
+s = e_1 \otimes e_1 + 2\,e_1 \otimes e_2 + 3\,e_2 \otimes e_1 + 6\,e_2 \otimes e_2, \qquad
+t = e_1 \otimes e_1 + 2\,e_1 \otimes e_2 + 3\,e_2 \otimes e_1 + 4\,e_2 \otimes e_2 .
+$$
+Write each of them as a sum of as few pure tensors as possible. Then show that every element of $F^m \otimes F^n$, for a field $F$, is a sum of at most $\min(m, n)$ pure tensors.
+
+<Solution>
+
+The corresponding matrices are $\begin{pmatrix} 1 & 2 \\ 3 & 6 \end{pmatrix}$ and $\begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}$. The first has determinant $0$ and rank $1$, so $s$ is pure. All
+rows are multiples of $(1, 2)$, and indeed $s = (e_1 + 3e_2) \otimes (e_1 + 2e_2)$. The second has determinant $4 - 6 = -2$, so its rank is $2$, and $t$ is not pure. Collecting the terms with the same first factor
+writes it as a sum of two pure tensors:
+$$
+t = e_1 \otimes (e_1 + 2e_2) + e_2 \otimes (3e_1 + 4e_2) .
+$$
+
+In general, an element $\sum_{i,j} c_{ij}\,(e_i \otimes e'_j)$ of $F^m \otimes F^n$ equals $\sum_{i=1}^m e_i \otimes \bigl(\sum_j c_{ij}e'_j\bigr)$, a sum of $m$ pure tensors. Collecting the terms by the
+second factor instead gives a sum of $n$ pure tensors. We may use whichever is shorter.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+- <Ref id="00NB" /> applies the same construction to alternating and symmetric multilinear maps.
+  This gives exterior and symmetric powers, and a new view of the determinant.
+- The commutative algebra chapters study tensor products of general modules and of algebras, and
+  the flat modules of the third exercise.
+- Later, the tensor product of two representations is again a representation, and extension of
+  scalars moves Hecke algebras and Galois representations from the $\ell$-adic integers
+  $\mathbb{Z}_\ell$ to their fraction field and to their residue field.

@@ -1,0 +1,968 @@
+---
+id: "07J4"
+title: "Schwartz functions and Fourier inversion"
+summary: "The space of Schwartz functions, preserved by the Fourier transform, with inversion for any nondegenerate pairing and its self-dual measure, on $\\mathbb{R}$, $\\mathbb{C}$ and real vector spaces."
+kind: theorem
+area: analysis
+level: grad
+unit: fourier-analysis
+requires: ["07J3"]
+recommended: ["069A"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "folland-real-analysis Ch. 8 (§8.1, 8.3)"
+  - "stein-shakarchi-fourier Ch. 5-6"
+  - "ramakrishnan-valenza Ch. 7"
+lean:
+  - "SchwartzMap"
+  - "SchwartzMap.instFourierPair"
+  - "FourierTransform.fourierCLE"
+tags: []
+---
+
+The Fourier transform exchanges smoothness and decay. Each integrable derivative of $f$ makes
+$\hat f(\xi)$ smaller by a factor of the size of $\xi$ when $\xi$ is large, and each power of $x$ by which $f$ can be multiplied
+while staying integrable gives $\hat f$ one more derivative. The inversion theorem needs both $f$ and
+$\hat f$ to be integrable, and in practice that has to be checked every time. The indicator function of an interval is integrable, but its
+transform is not. A smooth function with compact support on $\mathbb{R}$ has a rapidly decreasing transform, but by
+<Ref id="07QH" number /> that transform never has compact support unless it is zero. So already
+on the line, neither the space of integrable functions nor the space of smooth functions with compact support is carried to itself.
+
+The exchange suggests a class that should be. Ask for everything at once: all derivatives exist, and each of
+them decays faster than every power of $\lvert x\rvert$. The transform turns the first demand
+into the second and the second into the first, so a function that meets both should have a transform that
+meets both. The functions with this property are called Schwartz functions, after Laurent Schwartz. On
+them the Fourier transform is a bijection, inversion holds at every point, and the integrals and derivatives that occur
+exist without further conditions to check.
+
+Number theory uses this class in a slightly more general setting. A number field embeds in a product of copies of
+$\mathbb{R}$ and $\mathbb{C}$, one for each real embedding and one for each pair of conjugate complex embeddings. This product is a
+real vector space with no preferred basis, but it has a natural bilinear form, the trace form. The second half of the page therefore treats a real vector space with a
+nondegenerate symmetric bilinear form, which need not be positive definite, and finds the one normalisation of Lebesgue
+measure for which inversion holds with no constant.
+
+## The Schwartz space
+
+Throughout, $n \ge 1$, $\lvert x\rvert$ is the Euclidean norm on $\mathbb{R}^n$, and $x^\alpha$,
+$\partial^\alpha$, $\lvert\alpha\rvert$ are the multi-index notations of
+<Ref id="07O7" />. "Smooth" means $C^\infty$, so the order in which partial derivatives are taken does not matter
+(<Ref id="01QD" />). As before, $e(x) = e^{2\pi ix}$ and
+$\hat f(\xi) = \int f(x)e(-x\cdot\xi)\,dx$.
+
+<Definition id="07S0" name="Schwartz function" notation="$\mathcal{S}(\mathbb{R}^n)$ $\lVert f\rVert_{\alpha,\beta}$">
+A smooth function $f \colon \mathbb{R}^n \to \mathbb{C}$ is a *Schwartz function* if for all multi-indices
+$\alpha$ and $\beta$
+$$
+\lVert f\rVert_{\alpha,\beta} = \sup_{x \in \mathbb{R}^n}\lvert x^\alpha\partial^\beta f(x)\rvert \lt \infty .
+$$
+The *Schwartz space* $\mathcal{S}(\mathbb{R}^n)$ is the complex vector space of all Schwartz functions on $\mathbb{R}^n$.
+</Definition>
+
+The Gaussian $e^{-\pi\lvert x\rvert^2}$ is the standard example. Each of its derivatives is a polynomial times
+$e^{-\pi\lvert x\rvert^2}$, by induction on the order, and a polynomial times $e^{-\pi\lvert x\rvert^2}$ is
+bounded.
+
+It is convenient to have a single increasing sequence of norms in place of the doubly indexed family. For
+an integer $N \ge 0$ and a smooth $f$ put
+$$
+\lVert f\rVert_{(N)} = \max_{\lvert\beta\rvert \le N}\ \sup_{x \in \mathbb{R}^n}\,(1 + \lvert x\rvert)^N\lvert\partial^\beta f(x)\rvert \in [0, \infty] .
+$$
+Then $\lVert f\rVert_{(0)} \le \lVert f\rVert_{(1)} \le \cdots$, and by the definition of these norms
+$$
+\lvert\partial^\beta f(x)\rvert \le \lVert f\rVert_{(N)}(1 + \lvert x\rvert)^{-N} \qquad (\lvert\beta\rvert \le N,\ x \in \mathbb{R}^n). \tag{A}
+$$
+
+<Notation id="07S1" symbol="$\lVert f\rVert_{(N)}$" name="the N-th Schwartz norm" />
+
+<Theorem id="07S2" name="Two families of Schwartz norms" label="Lemma">
+Let $f$ be a smooth function on $\mathbb{R}^n$.
+
+1. If $N \ge \max(\lvert\alpha\rvert, \lvert\beta\rvert)$, then $\lVert f\rVert_{\alpha,\beta} \le \lVert f\rVert_{(N)}$.
+2. For every $N \ge 0$, $\lVert f\rVert_{(N)} \le (n + 1)^N\sum\lVert f\rVert_{\alpha,\beta}$, the sum over all
+   $\alpha$, $\beta$ with $\lvert\alpha\rvert, \lvert\beta\rvert \le N$.
+
+So $f$ is a Schwartz function if and only if $\lVert f\rVert_{(N)} \lt \infty$ for every $N$, that is, if and
+only if $(1 + \lvert x\rvert)^N\partial^\beta f$ is bounded for every $N$ and every $\beta$.
+</Theorem>
+
+<Proof>
+(1) Since $\lvert x_j\rvert \le \lvert x\rvert$, we have
+$\lvert x^\alpha\rvert \le \lvert x\rvert^{\lvert\alpha\rvert} \le (1 + \lvert x\rvert)^N$.
+
+(2) Since $\lvert x\rvert \le \lvert x_1\rvert + \cdots + \lvert x_n\rvert$, we have
+$(1 + \lvert x\rvert)^N \le (1 + \lvert x_1\rvert + \cdots + \lvert x_n\rvert)^N$. Expanding the right side
+gives a sum $\sum_{\lvert\alpha\rvert \le N}c_\alpha\lvert x^\alpha\rvert$ with integers $c_\alpha \ge 0$. Putting every
+$\lvert x_j\rvert = 1$ shows that $\sum c_\alpha = (n + 1)^N$, so each $c_\alpha \le (n + 1)^N$. Multiply by
+$\lvert\partial^\beta f(x)\rvert$ and take the supremum over $x$, then the maximum over $\lvert\beta\rvert \le N$.
+
+By (1) and (2), $f$ is a Schwartz function if and only if every $\lVert f\rVert_{(N)}$ is finite. If they are all
+finite, then $(1 + \lvert x\rvert)^N\partial^\beta f$ is bounded for all $N$ and $\beta$: apply (A) with an index that is at least $N$ and
+at least $\lvert\beta\rvert$. Conversely, if all these functions are bounded, then each $\lVert f\rVert_{(N)}$ is a maximum of finitely many finite numbers.
+</Proof>
+
+Decay faster than every power gives integrability, with an explicit bound that we shall use many times.
+
+<Theorem id="07S3" name="Schwartz functions are integrable" label="Lemma">
+1. For real $c \gt n$, the function $(1 + \lvert x\rvert)^{-c}$ is integrable on $\mathbb{R}^n$, with integral at most
+   $\bigl(\tfrac{2n}{c - n}\bigr)^n$.
+2. For $f \in \mathcal{S}(\mathbb{R}^n)$ and $1 \le p \le \infty$, $f \in L^p(\mathbb{R}^n)$ and
+   $\lVert f\rVert_p \le (2n)^n\lVert f\rVert_{(n+1)}$.
+</Theorem>
+
+<Proof>
+(1) Since $\lvert x_j\rvert \le \lvert x\rvert$ for each $j$, we have
+$\prod_{j=1}^n(1 + \lvert x_j\rvert) \le (1 + \lvert x\rvert)^n$. Raise this to the power $-c/n$, which reverses the inequality:
+$(1 + \lvert x\rvert)^{-c} \le \prod_j(1 + \lvert x_j\rvert)^{-c/n}$. By Tonelli's theorem (<Ref id="06OC" />) the integral of
+the right side is the $n$-th power of
+$$
+\int_{-\infty}^\infty(1 + \lvert t\rvert)^{-c/n}\,dt = \frac{2}{c/n - 1} = \frac{2n}{c - n} ,
+$$
+which is finite because $c/n \gt 1$.
+
+(2) By (A) with $N = n + 1$ and $\beta = 0$, $\lvert f(x)\rvert \le \lVert f\rVert_{(n+1)}(1 + \lvert x\rvert)^{-n-1}$. So
+$\lVert f\rVert_\infty \le \lVert f\rVert_{(n+1)}$, and part (1) with $c = n + 1$ gives
+$\lVert f\rVert_1 \le (2n)^n\lVert f\rVert_{(n+1)}$. For $1 \lt p \lt \infty$ integrate
+$\lvert f\rvert^p \le \lVert f\rVert_\infty^{p-1}\lvert f\rvert$ to get
+$\lVert f\rVert_p \le \lVert f\rVert_\infty^{1-1/p}\lVert f\rVert_1^{1/p}$, which is at most
+$(2n)^{n/p}\lVert f\rVert_{(n+1)} \le (2n)^n\lVert f\rVert_{(n+1)}$.
+</Proof>
+
+The definition asks for decay of every derivative, not only of $f$. Rapid decay of $f$ alone
+does not imply it, as the function $f(x) = e^{-x^2}\sin(e^{x^2})$ shows. It lies between $\pm e^{-x^2}$. But it
+oscillates faster and faster, and its derivative
+$$
+f'(x) = 2x\cos(e^{x^2}) - 2xe^{-x^2}\sin(e^{x^2})
+$$
+is not even bounded: at the points where $e^{x^2} = 2\pi k$ with $k \ge 1$ an integer, its value is $2x$. So $f$ is not a Schwartz function.
+
+<Diagram name="07J4-decay-without-decay-of-the-derivative" alt="Left: the graph of exp(-x squared) sin(exp(x squared)) for x from 0 to about 2.15, squeezed between two dashed curves plus and minus exp(-x squared) that close in on the axis. Right: its derivative on the same interval, oscillating ever faster between two dashed lines plus and minus 2x that open out.">
+On the left the function flattens onto the axis as fast as a Gaussian. On the right, over the same interval, its derivative swings between about $-2x$ and $2x$, faster and faster.
+</Diagram>
+
+### Operations on Schwartz functions
+
+A Schwartz function may be multiplied by any smooth function that grows no faster than a polynomial, as long as the same is true
+of each derivative of that function. The power is allowed to depend on the derivative.
+
+<Definition id="07S4" name="Smooth function of polynomial growth">
+A smooth function $h \colon \mathbb{R}^n \to \mathbb{C}$ is of *polynomial growth* if for every multi-index $\gamma$ there are
+$C_\gamma \ge 0$ and an integer $M_\gamma \ge 0$ with $\lvert\partial^\gamma h(x)\rvert \le C_\gamma(1 + \lvert x\rvert)^{M_\gamma}$ for all
+$x \in \mathbb{R}^n$.
+</Definition>
+
+Polynomials are of polynomial growth. So are Schwartz functions, and so is $x \mapsto e(a\cdot x)$ for
+$a \in \mathbb{R}^n$, whose derivatives are bounded. The function $e^{ie^{x}}$ on $\mathbb{R}$ is bounded and smooth
+but is not of polynomial growth, because its derivative has absolute value $e^x$.
+
+<Theorem id="07S5" name="Closure properties of the Schwartz space">
+Let $f, g \in \mathcal{S}(\mathbb{R}^n)$.
+
+1. For every multi-index $\beta$, $\partial^\beta f \in \mathcal{S}(\mathbb{R}^n)$, and
+   $\lVert\partial^\beta f\rVert_{(N)} \le \lVert f\rVert_{(N + \lvert\beta\rvert)}$ for all $N$.
+2. If $h$ is a smooth function of polynomial growth, then $hf \in \mathcal{S}(\mathbb{R}^n)$. In particular
+   $x^\alpha f$, $e(a\cdot x)f$ for $a \in \mathbb{R}^n$, and $fg$ are Schwartz functions. For every $N$ there are $M$ and $C$, depending only on $h$, $N$
+   and $n$, with $\lVert hf\rVert_{(N)} \le C\lVert f\rVert_{(M)}$.
+3. Let $1 \le m \le n$ and let $T \colon \mathbb{R}^m \to \mathbb{R}^n$, $T(x) = Ax + b$, be an injective affine map. Then
+   $f \circ T \in \mathcal{S}(\mathbb{R}^m)$, and for every $N$ there is $C$, depending only on $T$ and $N$, with
+   $\lVert f \circ T\rVert_{(N)} \le C\lVert f\rVert_{(N)}$. In particular translates $f(x - a)$, the functions $f \circ A$ with
+   $A \in \operatorname{GL}_n(\mathbb{R})$, and restrictions of $f$ to affine subspaces of dimension at least $1$ (in affine coordinates) are Schwartz functions.
+4. If $k \in \mathcal{S}(\mathbb{R}^m)$, then $(f \otimes k)(x, y) = f(x)k(y)$ is a Schwartz function on
+   $\mathbb{R}^{n+m}$, and $\lVert f \otimes k\rVert_{(N)} \le \lVert f\rVert_{(N)}\lVert k\rVert_{(N)}$.
+5. The convolution $f * g$ is a Schwartz function, $\partial^\beta(f * g) = (\partial^\beta f) * g$, and
+   $\lVert f * g\rVert_{(N)} \le (2n)^n\lVert f\rVert_{(N)}\lVert g\rVert_{(N+n+1)}$.
+</Theorem>
+
+<Proof>
+(1) If $\lvert\gamma\rvert \le N$ then $\partial^\gamma\partial^\beta f$ is a derivative of $f$ of order at most
+$N + \lvert\beta\rvert$, and $(1 + \lvert x\rvert)^N \le (1 + \lvert x\rvert)^{N + \lvert\beta\rvert}$.
+
+(2) By Leibniz's formula (<Ref id="07O8" number />, part 1), $\partial^\beta(hf)$ is a sum of terms
+$\partial^\gamma h\,\partial^{\beta-\gamma}f$ with positive integer coefficients that depend only on $\beta$ and $\gamma$, where
+$\gamma$ runs over the multi-indices with $\gamma_j \le \beta_j$ for all $j$. Fix $N$, and let $K$ be the largest of the
+$M_\gamma$ with $\lvert\gamma\rvert \le N$. For $\lvert\beta\rvert \le N$ each term satisfies
+$$
+(1 + \lvert x\rvert)^N\lvert\partial^\gamma h(x)\,\partial^{\beta-\gamma}f(x)\rvert \le C_\gamma(1 + \lvert x\rvert)^{N+K}\lvert\partial^{\beta-\gamma}f(x)\rvert \le C_\gamma\lVert f\rVert_{(N+K)} .
+$$
+Adding the terms gives the bound with $M = N + K$.
+
+(3) Let $a_{ij}$ be the entries of $A$. By the chain rule (<Ref id="01QA" />),
+$\partial_j(f \circ T) = \sum_ia_{ij}\,(\partial_if) \circ T$. By induction, $\partial^\beta(f \circ T)$ is a linear combination of the functions
+$(\partial^\gamma f) \circ T$ with $\lvert\gamma\rvert = \lvert\beta\rvert$, with coefficients that depend only on $A$ and $\beta$. Next we compare
+$\lvert x\rvert$ with $\lvert T(x)\rvert$. Since $A$ is injective, there is a linear map $L \colon \mathbb{R}^n \to \mathbb{R}^m$ with
+$LA = 1$, so $x = L(T(x) - b)$ and $\lvert x\rvert \le \lVert L\rVert(\lvert T(x)\rvert + \lvert b\rvert)$. Hence
+$$
+1 + \lvert x\rvert \le C_T(1 + \lvert T(x)\rvert), \qquad C_T = (1 + \lVert L\rVert)(1 + \lvert b\rvert) .
+$$
+So $(1 + \lvert x\rvert)^N\lvert(\partial^\gamma f)(T(x))\rvert \le C_T^N\lVert f\rVert_{(N)}$ for $\lvert\gamma\rvert \le N$, and the bound follows
+by adding the terms.
+
+(4) The function $f \otimes k$ is smooth, and $\partial_x^\beta\partial_y^\gamma(f \otimes k) = \partial^\beta f \otimes \partial^\gamma k$. Now use
+$1 + \lvert(x, y)\rvert \le 1 + \lvert x\rvert + \lvert y\rvert \le (1 + \lvert x\rvert)(1 + \lvert y\rvert)$.
+
+(5) The function $g$ is integrable, and $f$ is smooth with bounded derivatives of every order. So $f * g$ is
+smooth and $\partial^\beta(f * g) = (\partial^\beta f) * g$, by case 2 of <Ref id="07OA" />.
+For $x, y \in \mathbb{R}^n$ we have $1 + \lvert x\rvert \le (1 + \lvert x - y\rvert)(1 + \lvert y\rvert)$. Therefore, for
+$\lvert\beta\rvert \le N$,
+$$
+\begin{aligned}
+&(1 + \lvert x\rvert)^N\lvert\partial^\beta(f * g)(x)\rvert \\
+&\qquad \le \int(1 + \lvert x - y\rvert)^N\lvert\partial^\beta f(x - y)\rvert\,(1 + \lvert y\rvert)^N\lvert g(y)\rvert\,dy .
+\end{aligned}
+$$
+The first factor in the integral is at most $\lVert f\rVert_{(N)}$, and the second is at most
+$\lVert g\rVert_{(N+n+1)}(1 + \lvert y\rvert)^{-n-1}$. The integral of $(1 + \lvert y\rvert)^{-n-1}$ is at most $(2n)^n$ by <Ref id="07S3" number />.
+</Proof>
+
+In part (2) it is not enough that $h$ itself be bounded. The function $f(x) = e^{-\sqrt{1 + x^2}/2}$ is a Schwartz function on $\mathbb{R}$, by
+the method of <Ref id="07SN" number />, part (d), and $h(x) = e^{ie^x}$ is bounded. But $(hf)' = h'f + hf'$ is unbounded, because
+$\lvert h'(x)f(x)\rvert = e^{x - \sqrt{1 + x^2}/2}$ tends to infinity as $x \to \infty$ while $hf'$ is bounded. In part (3), if $A$ were not injective, then $f \circ T$
+would be constant along every line in the direction of a nonzero vector in the kernel of $A$. It could then decay only if it were zero on that line.
+
+A smooth function with compact support is a Schwartz function, since each $x^\alpha\partial^\beta f$ is
+continuous with compact support and so bounded. Hence
+$$
+C_c^\infty(\mathbb{R}^n) \subseteq \mathcal{S}(\mathbb{R}^n) \subseteq L^p(\mathbb{R}^n) \qquad (1 \le p \le \infty).
+$$
+
+<Theorem id="07S6" name="Density of Schwartz functions in Lᵖ" label="Corollary">
+For $1 \le p \lt \infty$, $\mathcal{S}(\mathbb{R}^n)$ is dense in $L^p(\mathbb{R}^n)$.
+</Theorem>
+
+<Proof>
+It contains $C_c^\infty(\mathbb{R}^n)$, which is dense in $L^p(\mathbb{R}^n)$ by
+<Ref id="07OH" />.
+</Proof>
+
+For $p = \infty$ this fails. The constant function $1$ is at distance at least $1$ from every
+Schwartz function, because Schwartz functions tend to $0$ at infinity.
+
+### Convergence in the Schwartz space
+
+Each norm $\lVert\cdot\rVert_{(N)}$ controls only the derivatives of order at most $N$, and only their decay up to the $N$-th power. Two Schwartz functions that
+are close in one of these norms can be far apart in the next. Convergence in the Schwartz space therefore has to refer to all of them together.
+
+<Definition id="07S7" name="Convergence in the Schwartz space">
+A sequence $(f_k)$ in $\mathcal{S}(\mathbb{R}^n)$ *converges in $\mathcal{S}(\mathbb{R}^n)$* to
+$f \in \mathcal{S}(\mathbb{R}^n)$ if $\lVert f_k - f\rVert_{(N)} \to 0$ for every $N \ge 0$. The topology of $\mathcal{S}(\mathbb{R}^n)$ is
+that of the metric
+$$
+d(f, g) = \sum_{N \ge 0}2^{-N}\min\bigl(1, \lVert f - g\rVert_{(N)}\bigr) .
+$$
+</Definition>
+
+By the lemma on the two families of norms (<Ref id="07S2" number />), convergence in $\mathcal{S}(\mathbb{R}^n)$ is the same as
+$\lVert f_k - f\rVert_{\alpha,\beta} \to 0$ for all $\alpha$, $\beta$.
+
+<Theorem id="07S8" name="The Schwartz space is a complete metric space">
+1. The function $d$ is a metric on $\mathcal{S}(\mathbb{R}^n)$, and $d(f_k, f) \to 0$ if and only if $f_k \to f$ in the
+   sense of the definition.
+2. The space $\mathcal{S}(\mathbb{R}^n)$ is complete.
+3. A linear map $T \colon \mathcal{S}(\mathbb{R}^m) \to \mathcal{S}(\mathbb{R}^n)$ is continuous if for every $N$ there are
+   $M$ and $C$ with $\lVert Tf\rVert_{(N)} \le C\lVert f\rVert_{(M)}$ for all $f \in \mathcal{S}(\mathbb{R}^m)$.
+4. The subspace $C_c^\infty(\mathbb{R}^n)$ is dense in $\mathcal{S}(\mathbb{R}^n)$.
+</Theorem>
+
+<Proof>
+(1) If $d(f, g) = 0$ then $\lVert f - g\rVert_{(0)} = 0$ and $f = g$. Symmetry holds since
+$\lVert f - g\rVert_{(N)} = \lVert g - f\rVert_{(N)}$. The triangle inequality holds term by term, because
+$\min(1, s + t) \le \min(1, s) + \min(1, t)$ for $s, t \ge 0$. If $d(f_k, f) \to 0$, then for each $N$ we have
+$\min(1, \lVert f_k - f\rVert_{(N)}) \le 2^Nd(f_k, f) \to 0$, so $\lVert f_k - f\rVert_{(N)} \to 0$. Conversely, suppose that every
+$\lVert f_k - f\rVert_{(N)} \to 0$, and let $\varepsilon \gt 0$. Choose $N_0$ with $2^{-N_0} \lt \varepsilon/2$. The terms with
+$N \gt N_0$ contribute at most $\sum_{N \gt N_0}2^{-N} = 2^{-N_0} \lt \varepsilon/2$, and the finitely many terms with $N \le N_0$ contribute
+less than $\varepsilon/2$ for all large $k$.
+
+(2) Let $(f_k)$ be a Cauchy sequence for $d$. As in (1), it is a Cauchy sequence for each norm
+$\lVert\cdot\rVert_{(N)}$. In particular, for each $\beta$ the bounded continuous functions $\partial^\beta f_k$ form a Cauchy sequence
+in the supremum norm, so they converge uniformly to a continuous function $g_\beta$ (<Ref id="01OG" />). Fix $j$ and let $e_j$ be the
+$j$-th standard basis vector. On each line in the direction $e_j$ the functions $\partial^\beta f_k$ converge uniformly to
+$g_\beta$, and their derivatives $\partial_j\partial^\beta f_k$ converge uniformly to $g_{\beta + e_j}$. By the theorem on limits of derivatives
+(<Ref id="01OL" />), applied to real and imaginary parts, $\partial_jg_\beta$ exists and equals $g_{\beta + e_j}$. So $f = g_0$ is smooth and
+$\partial^\beta f = g_\beta$ for all $\beta$.
+
+Given $N$ and $\varepsilon \gt 0$, choose $K$ with $\lVert f_k - f_l\rVert_{(N)} \le \varepsilon$ for $k, l \ge K$. For $\lvert\beta\rvert \le N$ and every $x$ this
+says $(1 + \lvert x\rvert)^N\lvert\partial^\beta f_k(x) - \partial^\beta f_l(x)\rvert \le \varepsilon$. Letting $l \to \infty$ gives
+$\lVert f_k - f\rVert_{(N)} \le \varepsilon$ for $k \ge K$. So $\lVert f\rVert_{(N)} \le \lVert f_K\rVert_{(N)} + \varepsilon \lt \infty$. As $N$ was arbitrary,
+$f \in \mathcal{S}(\mathbb{R}^n)$, and $f_k \to f$ in $\mathcal{S}(\mathbb{R}^n)$.
+
+(3) If $f_k \to f$ in $\mathcal{S}(\mathbb{R}^m)$, then $\lVert Tf_k - Tf\rVert_{(N)} \le C\lVert f_k - f\rVert_{(M)} \to 0$ for every $N$.
+So $T$ carries convergent sequences to convergent sequences with the corresponding limits, which is continuity for maps between metric spaces.
+
+(4) Choose $\chi \in C_c^\infty(\mathbb{R}^n)$ with $0 \le \chi \le 1$ and $\chi = 1$ on a neighbourhood of the closed unit ball, by
+<Ref id="07OF" />. For
+$R \ge 1$ put $\chi_R(x) = \chi(x/R)$. Let $f \in \mathcal{S}(\mathbb{R}^n)$. Then $\chi_Rf \in C_c^\infty(\mathbb{R}^n)$, and we show that
+$\chi_Rf \to f$ in $\mathcal{S}(\mathbb{R}^n)$ as $R \to \infty$. Fix $N$, and let $K \ge 1$ be a bound for
+$\lvert 1 - \chi\rvert$ and for all $\lvert\partial^\gamma\chi\rvert$ with $1 \le \lvert\gamma\rvert \le N$. Since
+$\partial^\gamma\chi_R(x) = R^{-\lvert\gamma\rvert}(\partial^\gamma\chi)(x/R)$ and $R \ge 1$, the number $K$ also bounds $\lvert\partial^\gamma(1 - \chi_R)\rvert$ for all $R \ge 1$ and
+$\lvert\gamma\rvert \le N$. For $\lvert\beta\rvert \le N$ the function $\partial^\beta((1 - \chi_R)f)$ vanishes where $\lvert x\rvert \lt R$. Where
+$\lvert x\rvert \ge R$, the product rule as in <Ref id="07S5" number />, part (2), gives a constant $C$, depending only on $N$, $n$ and $K$, with
+$$
+(1 + \lvert x\rvert)^N\lvert\partial^\beta((1 - \chi_R)f)(x)\rvert \le C\,(1 + \lvert x\rvert)^{-1}\lVert f\rVert_{(N+1)} \le \frac{C}{1 + R}\,\lVert f\rVert_{(N+1)} .
+$$
+So $\lVert f - \chi_Rf\rVert_{(N)} \le C\lVert f\rVert_{(N+1)}/(1 + R) \to 0$.
+</Proof>
+
+In particular, all the operations in the closure theorem (<Ref id="07S5" number />) are continuous, because the bounds given there are of the kind
+that part (3) asks for. For the operations that involve two Schwartz functions, this refers to each of the two while the other is held fixed. The inclusion $\mathcal{S}(\mathbb{R}^n) \subseteq L^p(\mathbb{R}^n)$ is continuous too, since
+$\lVert f_k - f\rVert_p \le (2n)^n\lVert f_k - f\rVert_{(n+1)}$.
+
+## The Fourier transform on Schwartz functions
+
+We can now prove that the Fourier transform carries the Schwartz space to itself. The proof applies the exchange of smoothness and decay
+repeatedly. Inversion then follows from the general inversion theorem, whose hypotheses hold
+automatically for Schwartz functions.
+
+<Theorem id="07S9" name="The Fourier transform on the Schwartz space" long="The Fourier transform is a bijection of the Schwartz space">
+Let $f, g \in \mathcal{S}(\mathbb{R}^n)$ and let $\alpha$ be a multi-index.
+
+1. The transform $\hat f$ is a Schwartz function, and
+   $$
+   \partial^\alpha\hat f = \widehat{(-2\pi ix)^\alpha f} , \qquad \widehat{\partial^\alpha f}(\xi) = (2\pi i\xi)^\alpha\hat f(\xi) .
+   $$
+2. For every $x \in \mathbb{R}^n$,
+   $$
+   f(x) = \int_{\mathbb{R}^n}\hat f(\xi)e(x\cdot\xi)\,d\xi , \qquad\text{that is,}\qquad \hat{\hat f}(x) = f(-x) .
+   $$
+3. The map $f \mapsto \hat f$ is a linear bijection $\mathcal{S}(\mathbb{R}^n) \to \mathcal{S}(\mathbb{R}^n)$. It is continuous, and its inverse
+   $f \mapsto \check f$, $\check f(x) = \hat f(-x)$, is continuous.
+4. $\widehat{f * g} = \hat f\,\hat g$ and $\widehat{fg} = \hat f * \hat g$.
+</Theorem>
+
+<Proof>
+(1) For every $\alpha$, the functions $x^\alpha f$ and $\partial^\alpha f$ are Schwartz functions, so they are integrable. We may therefore
+apply the rules of <Ref id="07Q4" />
+again and again. The first rule there says that $\partial_j\hat f$ exists, is continuous and is the transform of
+$-2\pi ix_jf$, which is again in $\mathcal{S}(\mathbb{R}^n)$. By induction $\hat f$ is smooth, and the first formula holds. The second rule
+there says that $\widehat{\partial_jf} = 2\pi i\xi_j\hat f$, and induction gives the second formula.
+
+Combine the two, using the second for the Schwartz function $(-2\pi ix)^\beta f$:
+$$
+(2\pi i\xi)^\alpha\,\partial^\beta\hat f(\xi) = \widehat{h}(\xi) , \qquad h = \partial^\alpha\bigl((-2\pi ix)^\beta f\bigr) \in \mathcal{S}(\mathbb{R}^n) .
+$$
+The transform of an integrable function is bounded by its $L^1$ norm (<Ref id="07Q1" number />), so
+$$
+\lVert\hat f\rVert_{\alpha,\beta} \le (2\pi)^{-\lvert\alpha\rvert}\lVert h\rVert_1 \le (2\pi)^{-\lvert\alpha\rvert}(2n)^n\lVert h\rVert_{(n+1)} \lt \infty . \tag{B}
+$$
+Hence $\hat f \in \mathcal{S}(\mathbb{R}^n)$.
+
+(2) By (1), $f$ and $\hat f$ are both integrable, and $f$ is continuous. So the inversion theorem
+(<Ref id="07Q9" number />, part 2)
+applies and gives the first formula at every $x$. Replacing $x$ by $-x$ turns the right side into $\hat{\hat f}(x)$.
+
+(3) Linearity is that of the integral. Write $\mathcal{F}f = \hat f$ and $Rf(x) = f(-x)$. Part (2) says that $\mathcal{F}^2 = R$. Hence
+$R\mathcal{F} = \mathcal{F}^3 = \mathcal{F}R$, and since $R^2 = 1$ we get $\mathcal{F}(R\mathcal{F}) = (R\mathcal{F})\mathcal{F} = R^2 = 1$. So $\mathcal{F}$ is bijective with inverse
+$R\mathcal{F}$, and $R\mathcal{F}f = \check f$. For continuity, return to (B). The bounds of <Ref id="07S5" number /> give
+$\lVert h\rVert_{(n+1)} \le \lVert(-2\pi ix)^\beta f\rVert_{(n+1+\lvert\alpha\rvert)} \le C\lVert f\rVert_{(M)}$, with $M$ and $C$ depending only on $\alpha$, $\beta$ and $n$.
+So every $\lVert\hat f\rVert_{\alpha,\beta}$ is at most a constant times some $\lVert f\rVert_{(M)}$. By <Ref id="07S2" number />, the same is true of
+every $\lVert\hat f\rVert_{(N)}$, and $\mathcal{F}$ is continuous. The reflection $R$ preserves every $\lVert\cdot\rVert_{(N)}$, so $R\mathcal{F}$ is
+continuous.
+
+(4) The first formula holds for all integrable functions
+(<Ref id="07Q2" number />, part 6). Apply it to the
+Schwartz functions $\hat f$ and $\hat g$, and use (2):
+$$
+\widehat{\hat f * \hat g}(x) = \hat{\hat f}(x)\,\hat{\hat g}(x) = f(-x)g(-x) = \widehat{\widehat{fg}}(x) .
+$$
+So $\hat f * \hat g$ and $\widehat{fg}$ are Schwartz functions with the same transform, and by (3) they are equal.
+</Proof>
+
+Since $\mathcal{F}^2 = R$ is the reflection $x \mapsto -x$, we have $\mathcal{F}^4 = 1$: on $\mathcal{S}(\mathbb{R}^n)$ the Fourier transform is an
+operator of order $4$. Its possible eigenvalues are therefore $1$, $-1$, $i$ and $-i$, and all four occur already for $n = 1$, as we show below.
+
+### Transforming some of the variables
+
+For a function of several variables one can transform in some of them and leave the others alone. The result is again a Schwartz function of all the
+variables, and the full transform can be computed in two such steps. Write a point of
+$\mathbb{R}^{m+n}$ as $(x, y)$ with $x \in \mathbb{R}^m$ and $y \in \mathbb{R}^n$, where $m, n \ge 1$. For
+$f \in \mathcal{S}(\mathbb{R}^{m+n})$ put
+$$
+\begin{aligned}
+(\mathcal{F}_1f)(\xi, y) &= \int_{\mathbb{R}^m}f(x, y)e(-x\cdot\xi)\,dx , \\
+(\mathcal{F}_2f)(x, \eta) &= \int_{\mathbb{R}^n}f(x, y)e(-y\cdot\eta)\,dy .
+\end{aligned}
+$$
+For fixed $x$ the function $y \mapsto f(x, y)$ is the composite of $f$ with an injective affine map, so it lies in
+$\mathcal{S}(\mathbb{R}^n)$, and $(\mathcal{F}_2f)(x, \cdot)$ is its Fourier transform.
+
+<Notation id="07SA" symbol="$\mathcal{F}_1$, $\mathcal{F}_2$" name="partial Fourier transforms" />
+
+<Theorem id="07SB" name="Partial Fourier transforms">
+Let $f \in \mathcal{S}(\mathbb{R}^{m+n})$.
+
+1. $\mathcal{F}_2f \in \mathcal{S}(\mathbb{R}^{m+n})$, and $f \mapsto \mathcal{F}_2f$ is a continuous linear bijection of
+   $\mathcal{S}(\mathbb{R}^{m+n})$ with continuous inverse. It satisfies $(\mathcal{F}_2\mathcal{F}_2f)(x, y) = f(x, -y)$.
+2. $\mathcal{F}_2$ commutes with $\partial_x^\alpha$ and with multiplication by $x^\alpha$, and
+   $\partial_\eta^\beta\mathcal{F}_2f = \mathcal{F}_2((-2\pi iy)^\beta f)$, $\mathcal{F}_2(\partial_y^\beta f) = (2\pi i\eta)^\beta\mathcal{F}_2f$.
+3. $\hat f = \mathcal{F}_1\mathcal{F}_2f = \mathcal{F}_2\mathcal{F}_1f$.
+4. The function $x \mapsto \int_{\mathbb{R}^n}f(x, y)\,dy$ lies in $\mathcal{S}(\mathbb{R}^m)$.
+
+Statements (1), (2) and (4) also hold with the roles of the variables exchanged, and with $\mathcal{F}_1$ in place of $\mathcal{F}_2$.
+</Theorem>
+
+<Proof>
+We first prove (2) together with the smoothness of $\mathcal{F}_2f$. For every $g \in \mathcal{S}(\mathbb{R}^{m+n})$, the bound
+$$
+\lvert g(x, y)\rvert \le \lVert g\rVert_{(n+1)}(1 + \lvert y\rvert)^{-n-1} \tag{C}
+$$
+holds for all $x$ and $y$, since $\lvert(x, y)\rvert \ge \lvert y\rvert$. The right side is integrable in $y$ and does not depend on $x$.
+Consequently $\mathcal{F}_2g$ is continuous on $\mathbb{R}^{m+n}$, by continuity of parameter integrals (<Ref id="06K3" />).
+
+The integrand $f(x, y)e(-y\cdot\eta)$ has partial derivatives $\partial_{x_j}f(x, y)e(-y\cdot\eta)$ with respect to $x_j$ and
+$-2\pi iy_jf(x, y)e(-y\cdot\eta)$ with respect to $\eta_j$. Both are Schwartz functions of $(x, y)$ multiplied by a factor of modulus $1$, so (C)
+bounds them by integrable functions of $y$ alone. By differentiation under the integral sign (<Ref id="06K5" />),
+$$
+\partial_{x_j}\mathcal{F}_2f = \mathcal{F}_2(\partial_{x_j}f) , \qquad \partial_{\eta_j}\mathcal{F}_2f = \mathcal{F}_2(-2\pi iy_jf) .
+$$
+The right sides are again $\mathcal{F}_2$ of Schwartz functions, so they are continuous and can be differentiated in the same way. By
+induction $\mathcal{F}_2f$ is smooth, $\mathcal{F}_2$ commutes with $\partial_x^\alpha$, and $\partial_\eta^\beta\mathcal{F}_2f = \mathcal{F}_2((-2\pi iy)^\beta f)$. The factor
+$x^\alpha$ does not involve $y$ and comes out of the integral. The last formula of (2) is the rule for the transform of a derivative on $\mathbb{R}^n$ (<Ref id="07S9" number />), applied to
+$y \mapsto f(x, y)$ for each $x$.
+
+(1) By (2), for all multi-indices $\alpha, \gamma$ in $m$ variables and $\beta, \delta$ in $n$ variables,
+$$
+x^\gamma(2\pi i\eta)^\delta\,\partial_x^\alpha\partial_\eta^\beta\mathcal{F}_2f = \mathcal{F}_2h , \qquad
+h = x^\gamma\,\partial_y^\delta\,\partial_x^\alpha\bigl((-2\pi iy)^\beta f\bigr) \in \mathcal{S}(\mathbb{R}^{m+n}) .
+$$
+By (C) and the integral of $(1 + \lvert y\rvert)^{-n-1}$, $\lvert\mathcal{F}_2h\rvert \le (2n)^n\lVert h\rVert_{(n+1)}$ everywhere, and $\lVert h\rVert_{(n+1)}$ is at most a constant times some
+$\lVert f\rVert_{(M)}$, by <Ref id="07S5" number />. So $\mathcal{F}_2f$ is a Schwartz function and $\mathcal{F}_2$ is continuous. For fixed $x$, inversion on
+$\mathbb{R}^n$ (<Ref id="07S9" number />) gives $(\mathcal{F}_2\mathcal{F}_2f)(x, y) = f(x, -y)$. So $\mathcal{F}_2^4 = 1$, and $\mathcal{F}_2^3$ is a continuous inverse.
+
+(3) Since $f$ is integrable on $\mathbb{R}^{m+n}$ and $\lvert e(-x\cdot\xi - y\cdot\eta)\rvert = 1$, Fubini's theorem (<Ref id="06OC" />) allows us to compute
+$\hat f(\xi, \eta) = \iint f(x, y)e(-x\cdot\xi)e(-y\cdot\eta)\,dx\,dy$ by integrating first over $y$ and then over $x$, which gives $\mathcal{F}_1\mathcal{F}_2f$, or in the other
+order, which gives $\mathcal{F}_2\mathcal{F}_1f$.
+
+(4) This function is $x \mapsto (\mathcal{F}_2f)(x, 0)$, the restriction of a Schwartz function to a linear subspace.
+</Proof>
+
+## Real vector spaces and self-dual measures
+
+Let $V$ be a real vector space of finite dimension $n \ge 1$. A basis $b = (b_1, \dots, b_n)$ of $V$ gives a linear isomorphism
+$$
+c_b \colon \mathbb{R}^n \to V , \qquad c_b(x) = x_1b_1 + \cdots + x_nb_n .
+$$
+If $b'$ is another basis and $P \in \operatorname{GL}_n(\mathbb{R})$ is the matrix with $b'_j = \sum_iP_{ij}b_i$, then
+$c_{b'} = c_b \circ P$. Everything on $\mathbb{R}^n$ that behaves well under $\operatorname{GL}_n(\mathbb{R})$ can therefore be moved to $V$.
+
+<Definition id="07SC" name="Schwartz functions and Haar measures on a real vector space" notation="$\mathcal{S}(V)$ $\lambda_b$">
+Let $V$ and $b$ be as above.
+
+1. A function $f \colon V \to \mathbb{C}$ is a *Schwartz function* if $f \circ c_b \in \mathcal{S}(\mathbb{R}^n)$. The space $\mathcal{S}(V)$ of
+   these functions has the topology carried over from $\mathcal{S}(\mathbb{R}^n)$ by $f \mapsto f \circ c_b$.
+2. *Lebesgue measure in the coordinates of $b$* is the image $\lambda_b$ of Lebesgue measure $\lambda_n$ under $c_b$, that is,
+   $\int_Vf\,d\lambda_b = \int_{\mathbb{R}^n}f(c_b(x))\,dx$.
+3. A *Haar measure* on $V$ is a measure $c\lambda_b$ with $c \gt 0$.
+</Definition>
+
+<Theorem id="07SD" name="Independence of the basis" label="Lemma">
+Neither $\mathcal{S}(V)$, nor its topology, nor the set of Haar measures on $V$ depends on the basis. If
+$b'_j = \sum_iP_{ij}b_i$, then $\lambda_{b'} = \lvert\det P\rvert^{-1}\lambda_b$.
+</Theorem>
+
+<Proof>
+We have $f \circ c_{b'} = (f \circ c_b) \circ P$. By <Ref id="07S5" number />, part (3), composition with $P$ maps $\mathcal{S}(\mathbb{R}^n)$
+continuously to itself, and so does composition with $P^{-1}$. This proves the first two claims. For a Borel set $E \subseteq V$,
+$$
+\lambda_{b'}(E) = \lambda_n(c_{b'}^{-1}(E)) = \lambda_n(P^{-1}c_b^{-1}(E)) = \lvert\det P\rvert^{-1}\lambda_b(E)
+$$
+by <Ref id="06EF" />, so $\lambda_b$ and $\lambda_{b'}$ have the same positive multiples.
+</Proof>
+
+These Haar measures are exactly the nonzero translation-invariant measures on the Borel sets of $V$ that are finite on bounded sets, by
+the uniqueness theorem for $\mathbb{R}^n$ (<Ref id="06ED" />). So the name agrees with the general notion of Haar measure on a locally
+compact group (<Ref id="0740" />). Whether a function is integrable on $V$ does not depend on the choice of Haar measure, and we write
+$L^1(V)$ without naming one.
+
+### The Fourier transform for a pairing
+
+On $\mathbb{R}^n$ the frequency $\xi$ enters through the dot product $x\cdot\xi$. On $V$ we need a bilinear form to play that part. Let
+$\langle\ ,\ \rangle \colon V \times V \to \mathbb{R}$ be a symmetric bilinear form that is nondegenerate: if $\langle x, y\rangle = 0$ for all
+$x \in V$, then $y = 0$. In terms of the basis $b$ this says that the *Gram matrix* $B = (\langle b_i, b_j\rangle)$ is invertible
+(<Ref id="01L0" />). We do not assume that $\langle x, x\rangle \gt 0$ for $x \ne 0$.
+
+<Definition id="07SE" name="Fourier transform for a pairing" notation="$\hat f(y) = \int_V f(x)e^{-2\pi i\langle x, y\rangle}\,dx$">
+Let $dx$ be a Haar measure on $V$. The *Fourier transform* of $f \in L^1(V)$, with respect to $\langle\ ,\ \rangle$ and $dx$, is
+$$
+\hat f(y) = \int_Vf(x)e^{-2\pi i\langle x, y\rangle}\,dx \qquad (y \in V).
+$$
+The measure $dx$ is *self-dual* for $\langle\ ,\ \rangle$ if $\hat{\hat f}(x) = f(-x)$ for every $f \in \mathcal{S}(V)$ and every $x \in V$.
+</Definition>
+
+The double transform in the last sentence makes sense, because $\hat f$ is again in $\mathcal{S}(V)$, and so integrable, when $f$ is. This is part (1) of the next theorem,
+and it holds for every Haar measure.
+
+Replacing $dx$ by $c\,dx$ multiplies $\hat f$ by $c$ and $\hat{\hat f}$ by $c^2$. So at most one Haar measure can be self-dual. The next theorem
+shows that there is one and computes it from a Gram matrix.
+
+<Theorem id="07SF" name="Fourier inversion and the self-dual measure" long="Fourier inversion on a real vector space and the self-dual measure">
+Let $V$ be a real vector space of dimension $n \ge 1$, $\langle\ ,\ \rangle$ a nondegenerate symmetric bilinear form on $V$, $b$ a basis of $V$ and
+$B = (\langle b_i, b_j\rangle)$ its Gram matrix.
+
+1. For every Haar measure on $V$, $f \mapsto \hat f$ is a continuous linear bijection $\mathcal{S}(V) \to \mathcal{S}(V)$ with continuous inverse.
+2. If the Haar measure is $dx = c\lambda_b$, then $\hat{\hat f}(x) = c^2\lvert\det B\rvert^{-1}f(-x)$ for every $f \in \mathcal{S}(V)$ and $x \in V$.
+3. There is exactly one self-dual Haar measure on $V$, namely $\lvert\det B\rvert^{1/2}\lambda_b$.
+4. Let $dx$ be self-dual, and let $f \in L^1(V)$ with $\hat f \in L^1(V)$. Then
+   $$
+   f(x) = \int_V\hat f(y)e^{2\pi i\langle x, y\rangle}\,dy
+   $$
+   for almost every $x \in V$, and for every $x \in V$ if $f$ is continuous.
+</Theorem>
+
+<Proof>
+The idea is to write the transform on $V$ as the transform on $\mathbb{R}^n$ followed by the substitution $\xi \mapsto B\xi$, and to keep track of the
+two determinants that appear when this is done twice.
+
+Let $dx = c\lambda_b$. For $f \in L^1(V)$ put $F = f \circ c_b \in L^1(\mathbb{R}^n)$. Since
+$\langle c_b(x), c_b(\xi)\rangle = \sum_{i,j}x_iB_{ij}\xi_j = x\cdot B\xi$,
+$$
+\begin{gathered}
+\hat f(c_b(\xi)) = c\int_{\mathbb{R}^n}F(x)e(-x\cdot B\xi)\,dx = c\,\hat F(B\xi) , \\
+\text{so} \qquad \hat f \circ c_b = c\,\hat F \circ B .
+\end{gathered} \tag{D}
+$$
+
+(1) By (D), in the coordinates of $b$ the map $f \mapsto \hat f$ is the composite of the Fourier transform on
+$\mathcal{S}(\mathbb{R}^n)$ (<Ref id="07S9" number />), composition with $B \in \operatorname{GL}_n(\mathbb{R})$, and multiplication by $c \ne 0$. Each of these is a continuous linear bijection
+of $\mathcal{S}(\mathbb{R}^n)$ with continuous inverse.
+
+(2) and (4) Let $f \in L^1(V)$ with $\hat f \in L^1(V)$. By (D), $\hat F \circ B$ is integrable, hence so is $\hat F$. Put
+$G = \hat f \circ c_b = c\,\hat F \circ B$. The rule for linear substitutions
+(<Ref id="07Q2" number />, part 3) gives
+$\hat G(\xi) = c\lvert\det B\rvert^{-1}\hat{\hat F}(B^{-\mathsf{T}}\xi)$. Applying (D) to $\hat f$ in place of $f$, we get
+$$
+\hat{\hat f}(c_b(\xi)) = c\,\hat G(B\xi) = c^2\lvert\det B\rvert^{-1}\hat{\hat F}(B^{-\mathsf{T}}B\xi) = c^2\lvert\det B\rvert^{-1}\hat{\hat F}(\xi) ,
+$$
+because $B$ is symmetric. By the inversion theorem on $\mathbb{R}^n$
+(<Ref id="07Q9" number />, part 3),
+$\hat{\hat F}(\xi) = F(-\xi)$ for almost every $\xi$, and for every $\xi$ if $F$ is continuous. So
+$$
+\hat{\hat f}(x) = c^2\lvert\det B\rvert^{-1}f(-x)
+$$
+for almost every $x \in V$, and for every $x$ if $f$ is continuous. For $f \in \mathcal{S}(V)$ the hypothesis $\hat f \in L^1(V)$ holds by part (1), and this is
+part (2) of the theorem. If $c = \lvert\det B\rvert^{1/2}$, replacing $x$ by $-x$ gives part (4).
+
+(3) By (2), the measure $c\lambda_b$ is self-dual if and only if $c^2\lvert\det B\rvert^{-1}f(-x) = f(-x)$ for all $f \in \mathcal{S}(V)$ and all $x$. As
+$\mathcal{S}(V)$ contains a function that is not zero, this means $c^2 = \lvert\det B\rvert$, that is, $c = \lvert\det B\rvert^{1/2}$.
+</Proof>
+
+Only $\lvert\det B\rvert$ enters, so a form and its negative have the same self-dual measure. If the form is multiplied by a real number $t \ne 0$, the self-dual
+measure is multiplied by $\lvert t\rvert^{n/2}$.
+
+Nondegeneracy cannot be dropped. If some $v \ne 0$ had $\langle x, v\rangle = 0$ for all $x \in V$, then $\hat f(y + v) = \hat f(y)$ for all $y$, and $\hat f$ could not be
+a Schwartz function unless it were zero. Symmetry of the form was used at one point, to cancel $B^{-\mathsf{T}}$ against $B$. For alternating forms this step
+produces a sign, and an exercise below works out the consequence (<Ref id="07SQ" number />).
+
+The rules for translations and substitutions take the same shape on $V$ as on $\mathbb{R}^n$. For $T \in \operatorname{GL}(V)$ let
+$T^* \in \operatorname{GL}(V)$ be the *adjoint* for the pairing, the linear map with $\langle Tx, y\rangle = \langle x, T^*y\rangle$ for all $x, y$. It exists and is unique because
+the form is nondegenerate: for each $y$, the linear functional $x \mapsto \langle Tx, y\rangle$ is $\langle\ \cdot\ , z\rangle$ for exactly one $z \in V$ (<Ref id="01L0" />), and $z$ depends linearly on
+$y$. It is injective, since $T^*y = 0$ gives $\langle Tx, y\rangle = 0$ for all $x$, and $T$ is surjective.
+
+<Theorem id="07SG" name="Rules for the transform on a real vector space" label="Proposition">
+Let $dx$ be any Haar measure on $V$, $f \in L^1(V)$, $a \in V$ and $T \in \operatorname{GL}(V)$.
+
+1. The transform of $x \mapsto f(x - a)$ is $e^{-2\pi i\langle a, y\rangle}\hat f(y)$, and the transform of $x \mapsto e^{2\pi i\langle x, a\rangle}f(x)$ is
+   $\hat f(y - a)$.
+2. The transform of $f \circ T$ is $\lvert\det T\rvert^{-1}\hat f((T^*)^{-1}y)$. In particular, for real $t \ne 0$ the transform of $x \mapsto f(tx)$ is
+   $\lvert t\rvert^{-n}\hat f(y/t)$.
+</Theorem>
+
+<Proof>
+(1) Substitute $x + a$ for $x$ in $\int f(x - a)e^{-2\pi i\langle x, y\rangle}\,dx$, using translation invariance. For the second claim,
+$e^{2\pi i\langle x, a\rangle}e^{-2\pi i\langle x, y\rangle} = e^{-2\pi i\langle x, y - a\rangle}$.
+
+(2) For integrable $h$ we have $\int_Vh(Tx)\,dx = \lvert\det T\rvert^{-1}\int_Vh(x)\,dx$: in the coordinates of a basis this is the change of variables formula
+(<Ref id="06M7" />) for the matrix of $T$. Apply it to $h(x) = f(x)e^{-2\pi i\langle T^{-1}x, y\rangle}$ to get
+$$
+\int_Vf(Tx)e^{-2\pi i\langle x, y\rangle}\,dx = \lvert\det T\rvert^{-1}\int_Vf(x)e^{-2\pi i\langle T^{-1}x, y\rangle}\,dx .
+$$
+Finally $\langle T^{-1}x, y\rangle = \langle T^{-1}x, T^*(T^*)^{-1}y\rangle = \langle x, (T^*)^{-1}y\rangle$. For $T = t$ we have $T^* = t$ and
+$\det T = t^n$.
+</Proof>
+
+<Theorem id="07SH" name="Orthogonal sums" label="Proposition">
+Let $V = V_1 \oplus V_2$ with $V_1, V_2 \ne 0$ and $\langle x_1, x_2\rangle = 0$ for all $x_1 \in V_1$, $x_2 \in V_2$. Then the restrictions of $\langle\ ,\ \rangle$ to
+$V_1$ and $V_2$ are nondegenerate, and the self-dual measure on $V$ is the product of those on $V_1$ and $V_2$. For $f_i \in \mathcal{S}(V_i)$ the function
+$f(x_1 + x_2) = f_1(x_1)f_2(x_2)$ is in $\mathcal{S}(V)$, and $\hat f(y_1 + y_2) = \hat f_1(y_1)\hat f_2(y_2)$.
+</Theorem>
+
+<Proof>
+Join a basis $b^{(1)}$ of $V_1$ and a basis $b^{(2)}$ of $V_2$ to a basis $b$ of $V$. Its Gram matrix is block diagonal, with blocks the Gram matrices
+$B_1$ and $B_2$, so $\det B = \det B_1\det B_2$. Since $\det B \ne 0$, both blocks are invertible and both restrictions are nondegenerate. Lebesgue
+measure on $\mathbb{R}^{n_1 + n_2}$ is the product of the Lebesgue measures on the factors (<Ref id="06O9" />), so $\lambda_b$ is the product of $\lambda_{b^{(1)}}$ and
+$\lambda_{b^{(2)}}$. Multiplying by $\lvert\det B\rvert^{1/2} = \lvert\det B_1\rvert^{1/2}\lvert\det B_2\rvert^{1/2}$ gives the statement about measures. The
+function $f$ is a Schwartz function by <Ref id="07S5" number />, part (4). Since $\langle x_1 + x_2, y_1 + y_2\rangle = \langle x_1, y_1\rangle + \langle x_2, y_2\rangle$, its transform is
+the product of two integrals by Fubini's theorem.
+</Proof>
+
+### The real and complex numbers
+
+The two cases used at the infinite places of a number field are one-dimensional over $\mathbb{R}$ and over $\mathbb{C}$. In both, the pairing is the trace to $\mathbb{R}$ of the product.
+
+<Theorem id="07SI" name="Self-dual measures on R and C" label="Corollary">
+1. On $\mathbb{R}$ with $\langle x, y\rangle = xy$ the self-dual measure is Lebesgue measure. So
+   $\hat f(y) = \int_{\mathbb{R}}f(x)e^{-2\pi ixy}\,dx$ maps $\mathcal{S}(\mathbb{R})$ bijectively to itself, and $\hat{\hat f}(x) = f(-x)$.
+2. On $\mathbb{C}$, regarded as a real vector space of dimension $2$, with
+   $\langle z, w\rangle = zw + \overline{zw} = \operatorname{Tr}_{\mathbb{C}/\mathbb{R}}(zw)$, the self-dual measure is $2\,du\,dv$, where $z = u + iv$ and $du\,dv$ is Lebesgue measure. So
+   $$
+   \hat f(w) = \int_{\mathbb{C}}f(z)e^{-2\pi i(zw + \bar z\bar w)}\,2\,du\,dv
+   $$
+   maps $\mathcal{S}(\mathbb{C}) = \mathcal{S}(\mathbb{R}^2)$ bijectively to itself, and $\hat{\hat f}(z) = f(-z)$.
+3. On $\mathbb{R}^r \times \mathbb{C}^s$ with $r + s \ge 1$ and
+   $\langle x, y\rangle = \sum_{j \le r}x_jy_j + \sum_{j \gt r}\operatorname{Tr}_{\mathbb{C}/\mathbb{R}}(x_jy_j)$, the self-dual measure is the product of the measures in (1) and (2).
+</Theorem>
+
+<Proof>
+(1) The Gram matrix of the basis $1$ is $(1)$, so <Ref id="07SF" number /> gives Lebesgue measure.
+
+(2) Take the basis $1, i$, in which $u + iv$ has coordinates $(u, v)$. Since $\langle z, w\rangle = 2\operatorname{Re}(zw)$, we get $\langle 1, 1\rangle = 2$,
+$\langle 1, i\rangle = 2\operatorname{Re}(i) = 0$ and $\langle i, i\rangle = 2\operatorname{Re}(-1) = -2$. So
+$$
+B = \begin{pmatrix} 2 & 0 \\ 0 & -2\end{pmatrix} , \qquad \lvert\det B\rvert^{1/2} = \lvert{-4}\rvert^{1/2} = 2 ,
+$$
+and <Ref id="07SF" number /> gives the claim.
+
+(3) This is <Ref id="07SH" number />, applied repeatedly.
+</Proof>
+
+The form on $\mathbb{C}$ is not positive definite: $\langle i, i\rangle = -2$. This is the reason for allowing indefinite forms.
+In Tate's thesis the transform is written with the characters $\psi_{\mathbb{R}}(x) = e^{-2\pi ix}$ of $\mathbb{R}$ and
+$\psi_{\mathbb{C}}(z) = e^{-2\pi i(z + \bar z)}$ of $\mathbb{C}$, as $\hat f(y) = \int f(x)\psi(xy)\,dx$. These are the transforms of the corollary.
+
+In terms of the ordinary transform on $\mathbb{R}^2$, equation (D) with $c = 2$ reads
+$$
+\hat f(a + ib) = 2\,\hat F(2a, -2b) , \qquad F(u, v) = f(u + iv) . \tag{E}
+$$
+
+## Gaussians and Hermite functions
+
+The Gaussian $e^{-\pi x^2}$ is its own transform on $\mathbb{R}$. With a self-dual measure this is a general fact.
+
+<Theorem id="07SJ" name="The Gaussian of a positive definite form" label="Proposition">
+Suppose that $\langle\ ,\ \rangle$ is positive definite, and let $dx$ be the self-dual measure. Then $g(x) = e^{-\pi\langle x, x\rangle}$ lies in
+$\mathcal{S}(V)$ and $\hat g = g$. More generally, for $t \gt 0$ the transform of $e^{-\pi t\langle x, x\rangle}$ is
+$t^{-n/2}e^{-\pi\langle y, y\rangle/t}$.
+</Theorem>
+
+<Proof>
+Choose a basis $b$ that is orthonormal for $\langle\ ,\ \rangle$. Then $B = 1$, the self-dual measure is $\lambda_b$ by <Ref id="07SF" number />, and in the coordinates of $b$ the pairing is the dot product and
+$g$ is $e^{-\pi\lvert x\rvert^2}$, a Schwartz function. So both statements are the formula for the Gaussian on $\mathbb{R}^n$
+(<Ref id="07Q7" number />, part 1).
+</Proof>
+
+A polynomial times the Gaussian has a transform of the same kind. On $\mathbb{R}$ there is a basis of such functions that consists of
+eigenfunctions. To find it, look for an operator that commutes with $\mathcal{F}$ up to a constant, since such an operator carries eigenfunctions of $\mathcal{F}$ to eigenfunctions or to zero. Multiplication by $x$ and differentiation are exchanged
+by $\mathcal{F}$, so a combination of the two is the natural candidate. For $f \in \mathcal{S}(\mathbb{R})$ put
+$$
+A_+f(x) = 2\pi xf(x) - f'(x) ,
+$$
+which is again in $\mathcal{S}(\mathbb{R})$.
+
+<Definition id="07SK" name="Hermite functions" notation="$h_k$ $A_+$">
+The *Hermite functions* on $\mathbb{R}$ are $h_0(x) = e^{-\pi x^2}$ and $h_k = (A_+)^kh_0$ for $k \ge 1$, where $A_+$ is the operator
+$A_+f = 2\pi xf - f'$ on $\mathcal{S}(\mathbb{R})$.
+</Definition>
+
+<Theorem id="07SL" name="Hermite functions are eigenfunctions of the Fourier transform">
+1. For $f \in \mathcal{S}(\mathbb{R})$, $\widehat{A_+f} = -iA_+\hat f$.
+2. $\hat h_k = (-i)^kh_k$ for every $k \ge 0$.
+3. $h_k(x) = H_k(x)e^{-\pi x^2}$, where $H_0 = 1$ and $H_{k+1} = 4\pi xH_k - H_k'$. The polynomial $H_k$ is real of degree $k$ with leading coefficient
+   $(4\pi)^k$, and $H_k(-x) = (-1)^kH_k(x)$.
+4. For every $K \ge 0$, the functions $h_0, \dots, h_K$ are a basis of the space of functions $P(x)e^{-\pi x^2}$ with $P \in \mathbb{C}[x]$ of degree at most $K$. So
+   this space is carried to itself by the Fourier transform.
+</Theorem>
+
+<Proof>
+(1) The two rules of <Ref id="07S9" number /> say $(\hat f)' = -2\pi i\,\widehat{xf}$ and $\widehat{f'} = 2\pi i\xi\hat f$. The first gives
+$\widehat{2\pi xf} = i(\hat f)'$. So
+$$
+\widehat{A_+f} = i(\hat f)' - 2\pi i\xi\hat f = -i\bigl(2\pi\xi\hat f - (\hat f)'\bigr) = -iA_+\hat f .
+$$
+
+(2) For $k = 0$ this is the transform of the Gaussian (<Ref id="07Q7" number />). If it holds for $k$, then by (1)
+$\hat h_{k+1} = \widehat{A_+h_k} = -iA_+\hat h_k = (-i)^{k+1}A_+h_k = (-i)^{k+1}h_{k+1}$.
+
+(3) If $h_k = H_ke^{-\pi x^2}$, then $h_k' = (H_k' - 2\pi xH_k)e^{-\pi x^2}$, so $A_+h_k = (4\pi xH_k - H_k')e^{-\pi x^2}$. The degree, the leading
+coefficient and the parity follow by induction from the recursion: multiplying by $4\pi x$ raises the degree by one and changes the parity, and
+$H_k'$ has smaller degree and also the opposite parity.
+
+(4) The polynomials $H_0, \dots, H_K$ have degrees $0, 1, \dots, K$, so they form a basis of the space of polynomials of degree at most $K$. By (2) the transform
+multiplies each basis element by a scalar.
+</Proof>
+
+The combination $2\pi xf + f'$ also commutes with $\mathcal{F}$ up to a constant, by the same computation as in (1). It is of no use for raising the degree, because it
+sends $e^{-\pi x^2}$ to $0$.
+
+The first polynomials are
+$$
+H_0 = 1 , \quad H_1 = 4\pi x , \quad H_2 = 16\pi^2x^2 - 4\pi , \quad H_3 = 64\pi^3x^3 - 48\pi^2x ,
+$$
+and all four eigenvalues $1, -i, -1, i$ have appeared by $k = 3$.
+
+<Diagram name="07J4-hermite-functions" alt="Four small graphs of the Hermite functions h_0, h_1, h_2 and h_3, scaled to the same height. They have 0, 1, 2 and 3 zeros. Below them: the transform of h_0 is h_0, that of h_1 is minus i h_1, that of h_2 is minus h_2, that of h_3 is i h_3.">
+The first four Hermite functions, scaled to equal height, with ticks at $x = \pm 1$. Each has one more zero than the one before, and each application of $A_+$ multiplies the eigenvalue by $-i$.
+</Diagram>
+
+There is a similar computation on $\mathbb{C}$, with powers of $z$ or of $\bar z$ in place of the polynomials $H_k$. These are the functions that occur in Tate's local computations
+at a complex place.
+
+<Theorem id="07SM" name="Gaussians times powers on C" label="Proposition">
+On $\mathbb{C}$, with the pairing $\operatorname{Tr}_{\mathbb{C}/\mathbb{R}}(zw)$ and the measure $2\,du\,dv$, and for every $k \ge 0$: the transform of $\bar z^ke^{-2\pi z\bar z}$ is
+$(-i)^kw^ke^{-2\pi w\bar w}$, and the transform of $z^ke^{-2\pi z\bar z}$ is $(-i)^k\bar w^ke^{-2\pi w\bar w}$.
+</Theorem>
+
+<Proof>
+**The case $k = 0$.** Here $F(u, v) = e^{-2\pi(u^2 + v^2)}$ has transform $\hat F(\xi) = \frac12e^{-\pi\lvert\xi\rvert^2/2}$ on $\mathbb{R}^2$, by the formula
+for the Gaussian (<Ref id="07Q7" number />) with $n = 2$ and $t = 2$. By (E),
+$\hat f(a + ib) = 2\cdot\frac12e^{-\pi(4a^2 + 4b^2)/2} = e^{-2\pi(a^2 + b^2)}$.
+
+**A rule for derivatives.** For $f \in \mathcal{S}(\mathbb{C})$ put $\partial_zf = \frac12(\partial_uf - i\,\partial_vf)$. We claim that
+$$
+\widehat{\partial_zf}(w) = 2\pi iw\,\hat f(w) .
+$$
+By (E) and the rule for derivatives on $\mathbb{R}^2$ (<Ref id="07S9" number />), with $w = a + ib$, the transform of $\partial_uf$ at $w$ is $2\pi i\cdot 2a\,\hat f(w)$ and that of $\partial_vf$ is
+$2\pi i\cdot(-2b)\,\hat f(w)$. Hence the transform of $\partial_zf$ is $\frac12\bigl(4\pi ia - i\cdot(-4\pi ib)\bigr)\hat f(w) = 2\pi i(a + ib)\hat f(w)$.
+
+**Induction.** We have $\partial_z\bar z = \frac12(1 - i\cdot(-i)) = 0$ and $\partial_zz = \frac12(1 - i\cdot i) = 1$, and $\partial_z$ obeys the product rule, so
+$\partial_z(\bar z^ke^{-2\pi z\bar z}) = -2\pi\bar z^{k+1}e^{-2\pi z\bar z}$. If the first formula holds for $k$, the rule for $\partial_z$ shows that the transform of
+$\bar z^{k+1}e^{-2\pi z\bar z}$ is
+$$
+-\frac{1}{2\pi}\cdot 2\pi iw\cdot(-i)^kw^ke^{-2\pi w\bar w} = (-i)^{k+1}w^{k+1}e^{-2\pi w\bar w} .
+$$
+
+**The second formula.** Complex conjugation $T(z) = \bar z$ satisfies $\operatorname{Re}(\bar zw) = \operatorname{Re}(z\bar w)$, so $T^* = T$, and $\lvert\det T\rvert = 1$. By the
+rule for substitutions (<Ref id="07SG" number />), the transform of $f(\bar z)$ is $\hat f(\bar w)$. Apply this to $f(z) = \bar z^ke^{-2\pi z\bar z}$.
+</Proof>
+
+The powers $\bar z^k$ and $z^k$ need no lower-order terms, unlike the polynomials $H_2$ and $H_3$ on the line. The induction step shows the reason. On $\mathbb{R}$ the derivative of
+$H_k$ contributes the term $-H_k'$ to $H_{k+1}$, while here $\partial_z$ annihilates $\bar z^k$.
+
+## Examples
+
+**One power of $x$.** Since $h_1 = 4\pi xe^{-\pi x^2}$, the transform of $xe^{-\pi x^2}$ is $-i\xi e^{-\pi\xi^2}$. For $x^2e^{-\pi x^2}$ there are two eigenvalues
+to combine. From $h_2 = (16\pi^2x^2 - 4\pi)e^{-\pi x^2}$ we get $x^2e^{-\pi x^2} = \frac{1}{16\pi^2}(h_2 + 4\pi h_0)$. The transform is
+$$
+\frac{1}{16\pi^2}(-h_2 + 4\pi h_0)(\xi) = \Bigl(\frac{1}{2\pi} - \xi^2\Bigr)e^{-\pi\xi^2} .
+$$
+At $\xi = 0$ this says $\int x^2e^{-\pi x^2}\,dx = \frac{1}{2\pi}$, which agrees with integration by parts.
+
+**Decay that is too slow, or smoothness that is missing.** The function $e^{-2\pi\lvert x\rvert}$ decays faster than every power, but it is not differentiable at $0$. Its transform
+$\frac{1}{\pi(1 + \xi^2)}$ is smooth but decays only like $\xi^{-2}$, so neither function is in $\mathcal{S}(\mathbb{R})$. This is the exchange of smoothness and decay again: the corner on one
+side is the slow decay on the other. The function $e^{-x^2}\sin(e^{x^2})$ from the beginning of the page is smooth and decays faster than every power. Its transform is smooth, since every $x^kf$ is
+integrable. But the transform is not a Schwartz function: if it were, $f$ would be one too, by inversion.
+
+**An indefinite form on the plane.** On $V = \mathbb{R}^2$ take $\langle x, y\rangle = x_1y_2 + x_2y_1$. The Gram matrix of the standard basis is
+$\begin{pmatrix} 0 & 1 \\ 1 & 0\end{pmatrix}$, with determinant $-1$, so the self-dual measure is Lebesgue measure. The transform differs from the usual one by a swap: if
+$f(x_1, x_2) = \varphi(x_1)\psi(x_2)$ with $\varphi, \psi \in \mathcal{S}(\mathbb{R})$, then
+$$
+\hat f(y_1, y_2) = \int\varphi(x_1)e(-x_1y_2)\,dx_1\int\psi(x_2)e(-x_2y_1)\,dx_2 = \hat\varphi(y_2)\,\hat\psi(y_1) .
+$$
+
+**A partial transform.** Let $f(x, y) = e^{-\pi(x^2 + 2axy + (1 + a^2)y^2)}$ on $\mathbb{R}^2$ with $a$ real. The exponent is $-\pi((x + ay)^2 + y^2)$, so $f$ is the
+standard Gaussian composed with an invertible linear map, and it is a Schwartz function. For the transform in $x$ alone, substitute $x - ay$ for $x$:
+$$
+(\mathcal{F}_1f)(\xi, y) = e^{-\pi y^2}\int e^{-\pi(x + ay)^2}e(-x\xi)\,dx = e(ay\xi)\,e^{-\pi(\xi^2 + y^2)} .
+$$
+A shear of the variables before the partial transform has become multiplication by $e(ay\xi)$ after it. At $\xi = 0$ we read off $\int f(x, y)\,dx = e^{-\pi y^2}$, a Schwartz function of $y$ as part (4) of the theorem
+on partial transforms requires.
+
+## Exercises
+
+<Exercise id="07SN" difficulty="1" name="Which functions are Schwartz?">
+Decide which of these functions on $\mathbb{R}$ are Schwartz functions: (a) $e^{-x^4}$; (b) $(1 + x^2)^{-5}$; (c) $1/\cosh(\pi x)$; (d) $e^{-\sqrt{1 + x^2}}$; (e) $e^{-x}$.
+
+<Hint>
+
+For (c), differentiate $f = 1/\cosh(\pi x)$ and express the result through $f$ and $\tanh(\pi x)$. For (d), look at the derivatives of $s = \sqrt{1 + x^2}$.
+
+</Hint>
+
+<Solution>
+
+(a) Yes. By induction every derivative is a polynomial times $e^{-x^4}$, and a polynomial times $e^{-x^4}$ is bounded.
+
+(b) No. It is smooth, but $x^{11}(1 + x^2)^{-5}$ is unbounded: for $x \ge 1$ it is at least $x^{11}/(2x^2)^5 = x/32$.
+
+(c) Yes. Put $\tau = \tanh(\pi x)$. Then $f' = -\pi\tau f$ and $\tau' = \pi(1 - \tau^2)$. By induction, $f^{(k)} = P_k(\tau)f$ with a polynomial $P_k$. Since
+$\lvert\tau\rvert \lt 1$, the factor $P_k(\tau)$ is bounded, and $0 \lt f(x) \le 2e^{-\pi\lvert x\rvert}$ decays faster than every power.
+
+(d) Yes. With $s = \sqrt{1 + x^2}$ we have $s' = x/s$ and $(1/s)' = -x/s^3$. So the set of polynomials in $x$ and $1/s$ is closed under differentiation. If
+$f^{(k)} = Q_kf$ with $Q_k$ in this set, then $f^{(k+1)} = (Q_k' - Q_kx/s)f$, and $Q_k' - Q_kx/s$ is again in the set. Since $0 \lt 1/s \le 1$, each $Q_k$ is at most a constant times a power
+of $1 + \lvert x\rvert$, while $0 \lt f(x) \le e^{-\lvert x\rvert}$.
+
+(e) No. It is unbounded as $x \to -\infty$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="07SO" difficulty="1" name="A cubic times the Gaussian">
+Find the Fourier transform of $x^3e^{-\pi x^2}$ on $\mathbb{R}$ by writing the function as a combination of Hermite functions.
+
+<Solution>
+
+From $H_3 = 64\pi^3x^3 - 48\pi^2x$ and $H_1 = 4\pi x$ we get $H_3 + 12\pi H_1 = 64\pi^3x^3$. So $x^3e^{-\pi x^2} = \frac{1}{64\pi^3}(h_3 + 12\pi h_1)$. Now $\hat h_3 = (-i)^3h_3 = ih_3$ and
+$\hat h_1 = -ih_1$, so the transform is
+$$
+\frac{i}{64\pi^3}(h_3 - 12\pi h_1)(\xi) = \frac{i}{64\pi^3}\bigl(64\pi^3\xi^3 - 96\pi^2\xi\bigr)e^{-\pi\xi^2} = i\Bigl(\xi^3 - \frac{3}{2\pi}\xi\Bigr)e^{-\pi\xi^2} .
+$$
+
+</Solution>
+</Exercise>
+
+<Exercise id="07SP" difficulty="2" name="Rescaling the pairing">
+Let $V$, $\langle\ ,\ \rangle$ and the self-dual measure $dx$ be as in the text, with $\dim V = n$, and let $t \ne 0$ be real.
+
+1. Show that the self-dual measure for the form $\langle x, y\rangle_t = t\langle x, y\rangle$ is $\lvert t\rvert^{n/2}dx$, and that the corresponding transform is
+   $\hat f_t(y) = \lvert t\rvert^{n/2}\hat f(ty)$.
+2. On $\mathbb{R}^2$ find the self-dual measure for $\langle x, y\rangle = 2x_1y_1 + x_1y_2 + x_2y_1 + 3x_2y_2$, and find a function that is its own transform.
+
+<Solution>
+
+(1) The Gram matrix of the new form is $tB$, and $\lvert\det(tB)\rvert^{1/2} = \lvert t\rvert^{n/2}\lvert\det B\rvert^{1/2}$. By the theorem, the self-dual measure is $\lvert t\rvert^{n/2}dx$. Then
+$\hat f_t(y) = \int f(x)e^{-2\pi it\langle x, y\rangle}\lvert t\rvert^{n/2}\,dx = \lvert t\rvert^{n/2}\hat f(ty)$.
+
+(2) The Gram matrix of the standard basis is $\begin{pmatrix} 2 & 1 \\ 1 & 3\end{pmatrix}$, with determinant $5$, so the self-dual measure is $\sqrt5\,dx_1\,dx_2$. The form is positive
+definite, since $\langle x, x\rangle = 2x_1^2 + 2x_1x_2 + 3x_2^2 = x_1^2 + (x_1 + x_2)^2 + 2x_2^2$. By the proposition on Gaussians,
+$e^{-\pi(2x_1^2 + 2x_1x_2 + 3x_2^2)}$ is its own transform.
+
+</Solution>
+</Exercise>
+
+<Exercise id="07SQ" difficulty="2" name="The symplectic Fourier transform">
+Let $V$ be a real vector space of dimension $n \ge 1$ with a nondegenerate *alternating* bilinear form $\omega$, so that $\omega(y, x) = -\omega(x, y)$, and let
+$\hat f(y) = \int_Vf(x)e^{-2\pi i\omega(x, y)}\,dx$ for a Haar measure $dx = c\lambda_b$. Show that $\hat{\hat f} = c^2\lvert\det B\rvert^{-1}f$ for $f \in \mathcal{S}(V)$, where $B = (\omega(b_i, b_j))$. So for $c = \lvert\det B\rvert^{1/2}$
+the transform is its own inverse.
+
+<Hint>
+
+Go through the proof for symmetric forms and find the place where $B^{\mathsf{T}} = B$ was used.
+
+</Hint>
+
+<Solution>
+
+With $F = f \circ c_b$ we again have $\omega(c_b(x), c_b(\xi)) = x\cdot B\xi$, so $\hat f \circ c_b = c\,\hat F \circ B$, and $\hat f \in \mathcal{S}(V)$ as before. Applying this formula twice, with the rule for linear substitutions in between,
+gives
+$$
+\hat{\hat f}(c_b(\xi)) = c^2\lvert\det B\rvert^{-1}\hat{\hat F}(B^{-\mathsf{T}}B\xi) .
+$$
+Now $B^{\mathsf{T}} = -B$, so $B^{-\mathsf{T}}B = -1$, and $\hat{\hat F}(-\xi) = F(\xi)$. Hence $\hat{\hat f} = c^2\lvert\det B\rvert^{-1}f$, which is $f$ when $c = \lvert\det B\rvert^{1/2}$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="07SR" difficulty="2" name="The transform of a smooth function with compact support">
+Let $f \in C_c^\infty(\mathbb{R})$ vanish outside $[-R, R]$.
+
+1. Show that $\hat f$ extends to a holomorphic function $\Phi$ on $\mathbb{C}$, and that for every integer $N \ge 0$ there is a constant $C_N$ with
+   $$
+   \lvert\Phi(w)\rvert \le C_N(1 + \lvert w\rvert)^{-N}e^{2\pi R\lvert\operatorname{Im}w\rvert} \qquad (w \in \mathbb{C}).
+   $$
+2. Deduce that if $f \ne 0$, then $\hat f$ has only finitely many zeros in each bounded interval. So $\hat f$ does not lie in $C_c^\infty(\mathbb{R})$.
+
+<Hint>
+
+Put a complex number $w$ in place of $\xi$ in the integral, and integrate by parts $N$ times.
+
+</Hint>
+
+<Solution>
+
+(1) Put $\Phi(w) = \int_{-R}^Rf(x)e^{-2\pi ixw}\,dx$ for $w \in \mathbb{C}$. For each $x$ the integrand is holomorphic in $w$, and for $\lvert w\rvert \le r$ it is bounded by
+$\lvert f(x)\rvert e^{2\pi Rr}$, which is integrable. By holomorphy of parameter integrals (<Ref id="06K7" />), $\Phi$ is holomorphic on $\mathbb{C}$, and $\Phi = \hat f$ on $\mathbb{R}$.
+
+All derivatives of $f$ vanish at $\pm R$, because they are continuous and vanish outside $[-R, R]$. So integrating by parts $N$ times gives no boundary terms, and
+$$
+(2\pi iw)^N\Phi(w) = \int_{-R}^Rf^{(N)}(x)e^{-2\pi ixw}\,dx .
+$$
+For $\lvert x\rvert \le R$ we have $\lvert e^{-2\pi ixw}\rvert = e^{2\pi x\operatorname{Im}w} \le e^{2\pi R\lvert\operatorname{Im}w\rvert}$. Hence
+$(2\pi\lvert w\rvert)^N\lvert\Phi(w)\rvert \le \lVert f^{(N)}\rVert_1e^{2\pi R\lvert\operatorname{Im}w\rvert}$, and in the same way $\lvert\Phi(w)\rvert \le \lVert f\rVert_1e^{2\pi R\lvert\operatorname{Im}w\rvert}$. Use the
+first bound for $\lvert w\rvert \ge 1$, where $1 + \lvert w\rvert \le 2\lvert w\rvert$, and the second for $\lvert w\rvert \le 1$, where $1 + \lvert w\rvert \le 2$. So $C_N = 2^N\bigl(\lVert f\rVert_1 + (2\pi)^{-N}\lVert f^{(N)}\rVert_1\bigr)$
+serves for all $w$.
+
+(2) If $f \ne 0$, then $\hat f \ne 0$ by inversion (<Ref id="07S9" number />), so $\Phi$ is not the zero function. Infinitely many zeros in a bounded interval would have a limit point, and
+$\Phi$ would be $0$ by the identity theorem (<Ref id="01RZ" />). A function in $C_c^\infty(\mathbb{R})$ has infinitely many zeros in some bounded interval, because it is
+zero on a whole half-line. So $\hat f$ is not such a function.
+
+The Fourier transform therefore does not carry $C_c^\infty(\mathbb{R})$ to itself, which is why the larger space $\mathcal{S}(\mathbb{R})$ is needed. For a function that is only integrable, <Ref id="07QH" number /> proves the weaker
+statement that $f$ and $\hat f$ cannot both vanish outside bounded intervals unless $f = 0$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="07SS" difficulty="3" name="Primitives and division by x">
+1. Let $h \in \mathcal{S}(\mathbb{R})$ with $\int_{\mathbb{R}}h = 0$. Show that $H(x) = \int_{-\infty}^xh(t)\,dt$ is a Schwartz function.
+2. Let $f \in \mathcal{S}(\mathbb{R})$ with $f(0) = 0$. Deduce that $f = xg$ for some $g \in \mathcal{S}(\mathbb{R})$.
+
+<Hint>
+
+In (1), the hypothesis gives a second formula for $H(x)$, better suited to large positive $x$.
+
+</Hint>
+
+<Hint>
+
+In (2), apply (1) to $h = \hat f$.
+
+</Hint>
+
+<Solution>
+
+(1) We have $H' = h$, so $H$ is smooth and all its derivatives of order at least $1$ are derivatives of $h$, which are Schwartz functions. It remains to show that $(1 + \lvert x\rvert)^NH$ is bounded for every
+$N \ge 1$. Let $C$ be such that $\lvert h(t)\rvert \le C(1 + \lvert t\rvert)^{-N-1}$. For $x \le 0$,
+$$
+\lvert H(x)\rvert \le \int_{-\infty}^xC(1 - t)^{-N-1}\,dt = \frac{C}{N}(1 + \lvert x\rvert)^{-N} .
+$$
+For $x \ge 0$ use $\int h = 0$ to write $H(x) = -\int_x^\infty h(t)\,dt$, which is bounded by $\frac{C}{N}(1 + \lvert x\rvert)^{-N}$ in the same way.
+
+(2) The function $h = \hat f$ is a Schwartz function, and $\int h = \hat{\hat f}(0) = f(0) = 0$. By (1), $\hat f = H'$ with $H \in \mathcal{S}(\mathbb{R})$. Since the Fourier transform is a bijection of $\mathcal{S}(\mathbb{R})$, there is
+$k \in \mathcal{S}(\mathbb{R})$ with $\hat k = H$. Then
+$\hat f = (\hat k)' = \widehat{-2\pi ixk}$. By uniqueness $f = -2\pi ixk$, so $g = -2\pi ik$ works.
+
+</Solution>
+</Exercise>
+
+<Exercise id="07ST" difficulty="3" name="Decay of f and boundedness of its derivatives">
+Let $f \colon \mathbb{R} \to \mathbb{C}$ be smooth. Suppose that $x^kf$ is bounded for every $k \ge 0$ and that $f^{(k)}$ is bounded for every $k \ge 0$. Show that $f \in \mathcal{S}(\mathbb{R})$. Where does the argument
+fail for $e^{-x^2}\sin(e^{x^2})$?
+
+<Hint>
+
+Express $f'(x)$ through $f(x + u) - f(x)$ and an integral of $f''$, and choose the step $u$ depending on $x$.
+
+</Hint>
+
+<Solution>
+
+The idea is that a bounded second derivative keeps $f'$ nearly constant over a short step, so a large value of $f'(x)$ would force $f$ to change by a
+visible amount near $x$, which its decay does not allow. Integration by parts gives, for real $x$ and $u$,
+$$
+f(x + u) = f(x) + uf'(x) + \int_0^u(u - t)f''(x + t)\,dt .
+$$
+Let $\lvert f''\rvert \le M$. Then for $u \ne 0$
+$$
+\lvert f'(x)\rvert \le \frac{\lvert f(x + u)\rvert + \lvert f(x)\rvert}{\lvert u\rvert} + \frac{\lvert u\rvert M}{2} .
+$$
+Let $N \ge 0$, and let $C$ be such that $\lvert f(x)\rvert \le C(1 + \lvert x\rvert)^{-2N}$ for all $x$. Take $\lvert u\rvert = (1 + \lvert x\rvert)^{-N}$, with the sign of $x$ (positive if $x = 0$), so that
+$\lvert x + u\rvert \ge \lvert x\rvert$. Then
+$$
+\begin{aligned}
+\lvert f'(x)\rvert &\le 2C(1 + \lvert x\rvert)^{-2N}(1 + \lvert x\rvert)^N + \tfrac12M(1 + \lvert x\rvert)^{-N} \\
+&= \bigl(2C + \tfrac12M\bigr)(1 + \lvert x\rvert)^{-N} .
+\end{aligned}
+$$
+So $x^kf'$ is bounded for every $k$, and all derivatives of $f'$ are bounded. The function $f'$ satisfies the same hypotheses as $f$, and by induction $x^kf^{(m)}$ is bounded for all $k$ and $m$.
+
+For $e^{-x^2}\sin(e^{x^2})$ the first hypothesis holds but the second does not, since $f'$ is unbounded. The argument uses a bound for $f''$, and here $f''$ is not bounded: by the inequality above, if $f''$ were bounded then $f'$ would be bounded too.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The extension of the transform to square-integrable functions (<Ref id="07J5" />) starts from the Schwartz space, which is dense in $L^2$ and on which the inversion formula holds without conditions. The
+Hermite functions return there as an orthonormal basis, after scaling (<Ref id="07U8" number />). Poisson summation (<Ref id="07J6" />) applies to every Schwartz function on a real vector space with a pairing. There the self-dual measure
+is used to measure the volume of a lattice, and the volumes of a lattice and its dual are then inverse to each other.
+
+In Tate's thesis the test functions at the infinite places are the Schwartz functions on $\mathbb{R}$ and $\mathbb{C}$, and their transforms are those of the corollary on self-dual measures (<Ref id="00QR" />). For a number field $K$ the
+trace form on the product of its completions at infinity is the pairing of part (3) of that corollary, and it is the form used in the global functional equation (<Ref id="0039" />).

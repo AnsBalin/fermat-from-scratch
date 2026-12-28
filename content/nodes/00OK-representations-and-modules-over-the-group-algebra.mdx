@@ -1,0 +1,837 @@
+---
+id: "00OK"
+title: 'Representations and modules over the group algebra'
+summary: 'A representation of a group on a vector space is a module over the group algebra; subrepresentations, maps, sums, duals, tensor products and the standard examples.'
+kind: definition
+area: representation-theory
+level: undergrad
+unit: finite-group-representations
+requires: ["00A2", "0122", "00N2"]
+recommended: ["00A8"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "serre-linear-reps Ch. 1"
+  - "fulton-harris Part I, Ch. 1"
+  - "dummit-foote Ch. 18-19"
+lean:
+  - 'Representation'
+  - 'MonoidAlgebra'
+tags: []
+---
+
+The symmetric group $S_3$ acts on the set $\lbrace 1, 2, 3\rbrace$. So it also acts on the space
+$k^3$ of column vectors over a field $k$, by moving coordinates: a permutation $\sigma$ sends the
+standard basis vector $e_i$ to $e_{\sigma(i)}$. For instance the transposition $(1\,2)$ sends
+$(x, y, z)$ to $(y, x, z)$. Each permutation acts by a linear map, that is, by an invertible $3 \times 3$
+matrix, and doing one permutation after another multiplies the two matrices.
+
+Which parts of $k^3$ does this action keep in place? Take the line $L$ spanned by $(1, 1, 1)$.
+Permuting the coordinates of $(t, t, t)$ changes nothing, so every permutation carries $L$ to itself.
+Now take the plane $P = \lbrace (x, y, z) : x + y + z = 0\rbrace$. Permuting the coordinates of a
+vector does not change their sum, so every permutation carries $P$ to itself too. On $P$, though, the
+vectors do move: $(1\,2)$ sends $(1, -1, 0)$ to $(-1, 1, 0)$.
+
+Over the real numbers these two pieces fit together. A vector $(t, t, t)$ has coordinate sum $3t$, which is
+$0$ only when $t = 0$. So $L$ and $P$ meet only in $0$, and since their dimensions add up to $3$ we get
+$\mathbb{R}^3 = L \oplus P$. The action of $S_3$ on $\mathbb{R}^3$ breaks into an action on a line, where nothing
+moves, and an action on a plane. We can even see the second action. Put $c = \tfrac13(1, 1, 1)$. The three
+vectors $e_1 - c$, $e_2 - c$, $e_3 - c$ lie in $P$, any two of them are at distance $\sqrt 2$ from each
+other, and a permutation of the coordinates permutes them. So $S_3$ acts on $P$ as the group of
+symmetries of an equilateral triangle.
+
+<Diagram name="00OK-triangle-in-the-plane" alt="An equilateral triangle with vertices e1 minus c, e2 minus c and e3 minus c. Its centre is labelled L. A dashed mirror line through e3 minus c and the centre is labelled with the transposition (1 2), and a curved arrow around the triangle is labelled with the 3-cycle (1 2 3).">
+The plane $P \subset \mathbb{R}^3$, seen by looking along the line $L$, so that $L$ appears as a point.
+The transposition $(1\,2)$ acts on $P$ as a reflection and the cycle $(1\,2\,3)$ as a rotation through a third of a turn.
+</Diagram>
+
+Over the field $\mathbb{F}_3$ with three elements something different happens. There the vector
+$(1, 1, 1)$ has coordinate sum $1 + 1 + 1 = 0$. So it lies in $P$, and the line $L$ sits inside the plane
+instead of beside it. The group is the same and the permutation matrices are the same, but the space no
+longer breaks up as $L \oplus P$.
+
+Questions of this kind are the subject of this chapter and the next few. Given a group acting by linear
+maps on a vector space, which subspaces does it carry to themselves? Does the space break into smaller
+pieces, and are the pieces determined by the action?
+
+A group acting by linear maps on a vector space is called a *representation* of the group, and
+representations are everywhere in the proof of Fermat's Last Theorem. The most important ones there
+are actions of an infinite group, a Galois group met much later in the book, on a two-dimensional
+vector space over the field $\mathbb{F}_p$ with $p$ elements.
+For this reason we do not assume that the field has characteristic $0$, and we do not assume that
+the group is finite, except where we say so.
+
+This chapter sets up the language. We define representations and the maps between them, and learn how to
+build new representations from old ones. We also show that a representation is the same thing as a
+module over a ring built from the group, which lets us use the methods of algebra on it.
+
+## Representations
+
+Throughout, $k$ is a field and $G$ is a group with identity $e$. Vector spaces are over $k$ unless
+we say otherwise. In this chapter and the next few, $k$ always denotes the field over which a
+representation is defined. (Much later in the book the letter $k$ also names the weight of a modular
+form. No weights appear in these chapters, so there is no clash.) For a vector space $V$ we write
+$\operatorname{GL}(V)$ for the group of
+invertible $k$-linear maps $V \to V$, under composition. When $V = k^n$, this is the matrix group
+$\operatorname{GL}_n(k)$ of <Ref id="00N3" />, with matrices acting on column vectors.
+
+In the opening example we attached to each permutation $\sigma$ an invertible matrix, and products of
+permutations went to products of matrices. In other words we had a homomorphism
+$S_3 \to \operatorname{GL}_3(k)$. This is the general definition.
+
+<Definition id="01Y9" name="Representation">
+A *representation* of $G$ over $k$ is a pair $(V, \rho)$ of a $k$-vector space $V$ and a group
+homomorphism $\rho \colon G \to \operatorname{GL}(V)$. The *dimension* (or *degree*) of the
+representation is $\dim_k V$. A *matrix representation* of degree $n$ is a homomorphism
+$G \to \operatorname{GL}_n(k)$.
+</Definition>
+
+We usually write $gv$ for $\rho(g)v$, and say "the representation $V$" when $\rho$ is clear. In
+this notation a representation is an action of $G$ on the set $V$, in the sense of
+<Ref id="01AM" number />, such that each map $v \mapsto gv$ is linear:
+$$
+ev = v, \qquad g(hv) = (gh)v, \qquad g(v + w) = gv + gw, \qquad g(cv) = c(gv)
+$$
+for $g, h \in G$, $v, w \in V$ and $c \in k$. Conversely, suppose we have an action with these properties, and
+let $\rho(g)$ be the map $v \mapsto gv$. It is linear, it is invertible with inverse $\rho(g^{-1})$, and
+$\rho(gh) = \rho(g)\rho(h)$. So $\rho$ is a representation. We shall move freely between the two descriptions.
+
+If $V$ has finite dimension $n$, a basis $\mathcal{B}$ of $V$ turns a representation into the
+matrix representation $g \mapsto [\rho(g)]_{\mathcal{B}}$ (<Ref id="01IR" number />). This is a homomorphism
+because the matrix of a composite is the product of the matrices (<Ref id="01IV" number />, part 2). For $S_3$
+acting on $k^3$ and the standard basis we get, for example,
+$$
+(1\,2) \mapsto \begin{pmatrix} 0 & 1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{pmatrix}, \qquad
+(1\,2\,3) \mapsto \begin{pmatrix} 0 & 0 & 1 \\ 1 & 0 & 0 \\ 0 & 1 & 0 \end{pmatrix} .
+$$
+The $i$-th column is $e_{\sigma(i)}$. For the plane $P$ we may take the basis $u_1 = e_1 - e_2$,
+$u_2 = e_2 - e_3$. The transposition $(1\,2)$ sends $u_1$ to $e_2 - e_1 = -u_1$ and $u_2$ to
+$e_1 - e_3 = u_1 + u_2$. The cycle $(1\,2\,3)$ sends $u_1$ to $e_2 - e_3 = u_2$ and $u_2$ to
+$e_3 - e_1 = -u_1 - u_2$. So in this basis the action on $P$ is the matrix representation with
+$$
+(1\,2) \mapsto \begin{pmatrix} -1 & 1 \\ 0 & 1 \end{pmatrix}, \qquad
+(1\,2\,3) \mapsto \begin{pmatrix} 0 & -1 \\ 1 & -1 \end{pmatrix} .
+$$
+
+In this book representations are finite-dimensional unless we say otherwise. Most of the definitions of this
+chapter make sense in any dimension, and where a result needs finite dimension its statement says so.
+
+## Maps of representations
+
+When we compare two groups we use homomorphisms, the maps that respect multiplication. To compare two
+representations of the same group $G$ we use the linear maps that respect the action of $G$. It should not
+matter whether we first move a vector by $g$ and then apply the map, or first apply the map and then move
+the result by $g$.
+
+For example, let $\varphi \colon k^3 \to k$ send $(x, y, z)$ to $x + y + z$, and let $S_3$ act on $k$ by
+leaving every scalar where it is. Permuting the coordinates and then adding them up gives the same number as
+adding them up at once. So $\varphi(\sigma v) = \varphi(v) = \sigma\varphi(v)$. The map $(x, y, z) \mapsto x$,
+on the other hand, does not respect the action: applied to $(1\,2)(x, y, z) = (y, x, z)$ it gives $y$ and not $x$.
+
+<Definition id="01YA" name="Maps of representations">
+Let $V$ and $W$ be representations of $G$. A *$G$-map* (or *intertwiner*) is a $k$-linear map
+$\varphi \colon V \to W$ with $\varphi(gv) = g\varphi(v)$ for all $g \in G$, $v \in V$. The
+subspace of $\operatorname{Hom}_k(V, W)$ formed by the $G$-maps is written $\operatorname{Hom}_G(V, W)$, and
+$\operatorname{End}_G(V) = \operatorname{Hom}_G(V, V)$. A bijective $G$-map is an *isomorphism*
+of representations, and we write $V \cong W$ if there is one.
+</Definition>
+
+The $G$-maps do form a subspace, because the condition $\varphi(gv) = g\varphi(v)$ is preserved by sums and
+scalar multiples of $\varphi$. A composite of $G$-maps is a $G$-map. The inverse of a bijective $G$-map
+$\varphi \colon V \to W$ is again a $G$-map: for $w \in W$ we have
+$\varphi(g\varphi^{-1}(w)) = g\varphi(\varphi^{-1}(w)) = gw$, and applying $\varphi^{-1}$ gives
+$g\varphi^{-1}(w) = \varphi^{-1}(gw)$. So isomorphism of representations is an equivalence relation.
+
+In terms of matrices, isomorphism is simultaneous change of basis. Two matrix representations
+$\rho, \rho' \colon G \to \operatorname{GL}_n(k)$ are isomorphic exactly
+when there is a matrix $T \in \operatorname{GL}_n(k)$ with $\rho'(g) = T\rho(g)T^{-1}$ for every $g$.
+Indeed a bijective linear map $k^n \to k^n$ is $x \mapsto Tx$ for an invertible $T$, and it is a $G$-map when
+$T\rho(g) = \rho'(g)T$ for every $g$. The important word is *one*: the same $T$ must work for all $g$ at
+once. It is not enough that $\rho(g)$ and $\rho'(g)$ are similar for each $g$ separately, with a matrix that
+may depend on $g$.
+
+## Subrepresentations, quotients and direct sums
+
+The line $L$ and the plane $P$ in the opening are subspaces that the group carries to themselves. They are
+representations in their own right, and we now name the ways in which representations sit inside each other.
+
+<Definition id="01YB" name="Subrepresentations, quotients and direct sums">
+Let $V$ be a representation of $G$.
+
+1. A subspace $U \subseteq V$ is a *subrepresentation* (or is *$G$-stable*) if $gu \in U$ for all
+   $g \in G$ and $u \in U$. Then $U$ is a representation by restriction, and the quotient space
+   $V/U$ is a representation by $g(v + U) = gv + U$, the *quotient representation*.
+2. The *direct sum* $V \oplus W$ of two representations is the direct sum of vector spaces with
+   $g(v, w) = (gv, gw)$. If $V = U \oplus U'$ as vector spaces with both $U$ and $U'$ stable, we
+   say that $V$ is the (internal) direct sum of the subrepresentations $U$ and $U'$, and that $U'$
+   is a *complement* of $U$. Direct sums of finitely many terms are defined in the same way.
+3. The representation $V$ is *irreducible* if $V \ne 0$ and its only subrepresentations are $0$
+   and $V$.
+</Definition>
+
+The action on $V/U$ does not depend on the chosen representative $v$. If $v + U = v' + U$, then
+$v - v' \in U$, so $gv - gv' = g(v - v') \in U$ because $U$ is stable, and $gv + U = gv' + U$. This is the
+map on the quotient induced by $\rho(g)$ in <Ref id="01IX" number />, part 4. The rules of an action hold in $V/U$
+because they hold in $V$.
+
+In matrices, a subrepresentation is a block of zeros. Extend a basis of $U$ to a basis of $V$. Then every
+$\rho(g)$ has the block triangular shape
+$$
+\begin{pmatrix} \rho_U(g) & * \\ 0 & \rho_{V/U}(g) \end{pmatrix}
+$$
+(<Ref id="01J0" number />), with the action on $U$ in the top left corner and the action on $V/U$ in the bottom right
+one. If $U$ has a complement and we take a basis of $U$ followed by a basis of the complement, then the block $*$ is zero as well.
+So asking for a complement means asking for a basis in which all the blocks $*$ vanish at the same time.
+
+Every subspace has a complement as a subspace. What is special in part 2 is that $U'$ must also be stable, and
+this can fail, as the case of $\mathbb{F}_3$ will show.
+
+Irreducible representations are also called *simple*. Every one-dimensional representation is irreducible,
+since a line has no subspaces except $0$ and itself. The zero space is not
+counted as irreducible, for the same reason that $1$ is not counted as a prime: it would spoil the
+uniqueness of decompositions proved in <Ref id="00OM" />.
+
+**All the subrepresentations of $k^3$.** Let us return to $S_3$ permuting the coordinates of $k^3$, over any field $k$. We claim that
+$0$, $L$, $P$ and $k^3$ are the only subrepresentations.
+
+Let $U$ be a subrepresentation. If $U \subseteq L$, then $U$ is $0$ or $L$. Otherwise $U$ contains a vector
+$v = (v_1, v_2, v_3)$ whose coordinates are not all equal, say $v_i \ne v_j$. The transposition $(i\,j)$ exchanges
+these two coordinates and leaves the third one alone, so
+$$
+v - (i\,j)v = (v_i - v_j)(e_i - e_j) \in U .
+$$
+We may divide by the nonzero scalar $v_i - v_j$, and so $e_i - e_j \in U$. Every permutation $\sigma$ sends $e_i - e_j$
+to $e_{\sigma(i)} - e_{\sigma(j)}$, so $U$ contains all the differences of two standard basis vectors. These span $P$, because a vector
+with $z = -x - y$ is $x(e_1 - e_3) + y(e_2 - e_3)$. So $U \supseteq P$. As $\dim P = 2$, it follows that $U = P$ or $U = k^3$.
+
+How the four subrepresentations are placed depends on the field. The vector $(1, 1, 1)$ has coordinate sum $3$. If
+$\operatorname{char} k \ne 3$, then $L \cap P = 0$, the space is $L \oplus P$, and $P$ is
+irreducible, because the only subrepresentations inside it are $0$ and $P$. If $\operatorname{char} k = 3$, then $L \subseteq P$. In that
+case $L$ has no complement at all: a complement would be a stable plane that does not contain $L$, and the only stable plane is $P$.
+
+<Diagram name="00OK-subrepresentations-of-k3" alt="Two diagrams of the subrepresentations of k^3 ordered by inclusion, with dimensions 0 to 3 marked at the left. When the characteristic is not 3, L and P are on two separate paths from 0 to k^3. When the characteristic is 3, the subrepresentations form a single chain 0, L, P, k^3.">
+The subrepresentations of $k^3$ under $S_3$, with lines marking inclusion. Outside characteristic $3$ there are two
+separate ways up, through $L$ and through $P$. In characteristic $3$ there is only one.
+</Diagram>
+
+Kernels, images and quotients behave for representations as they do for vector spaces. The proofs consist in
+taking the linear statement and noticing that the group action is carried along.
+
+<Theorem id="01YI" name="Kernels, images and the isomorphism theorems">
+Let $\varphi \colon V \to W$ be a $G$-map and $U, U'$ subrepresentations of $V$.
+
+1. $\ker\varphi$ and $\operatorname{im}\varphi$ are subrepresentations, and $v + \ker\varphi \mapsto \varphi(v)$
+   is an isomorphism of representations $V/\ker\varphi \cong \operatorname{im}\varphi$.
+2. $U + U'$ and $U \cap U'$ are subrepresentations, and
+   $u + (U \cap U') \mapsto u + U'$ is an isomorphism $U/(U \cap U') \cong (U + U')/U'$.
+3. The map $X \mapsto X/U$ is a bijection from the subrepresentations $X$ of $V$ containing $U$ to the
+   subrepresentations of $V/U$, preserving inclusions, and $(V/U)/(X/U) \cong V/X$ for such $X$.
+</Theorem>
+
+<Proof>
+**Part 1.** If $\varphi(v) = 0$, then
+$\varphi(gv) = g\varphi(v) = 0$, so the kernel is stable. The image is stable because
+$g\varphi(v) = \varphi(gv)$ is again a value of $\varphi$. The rule $\bar\varphi(v + \ker\varphi) = \varphi(v)$ defines a linear
+isomorphism $\bar\varphi \colon V/\ker\varphi \to \operatorname{im}\varphi$ (<Ref id="01IX" number />, part 3). It satisfies
+$\bar\varphi(g(v + \ker\varphi)) = \varphi(gv) = g\varphi(v) = g\bar\varphi(v + \ker\varphi)$, so it is a $G$-map.
+
+**Part 2.** If $u \in U$ and $u' \in U'$, then $g(u + u') = gu + gu' \in U + U'$. A vector in both $U$ and $U'$ is sent by $g$ into
+both. So $U + U'$ and $U \cap U'$ are stable. The map
+$\psi \colon U \to (U + U')/U'$, $u \mapsto u + U'$, is a $G$-map. It is surjective, since
+$(u + u') + U' = u + U'$. Its kernel is the set of $u \in U$ with $u \in U'$, which is $U \cap U'$. Part 1, applied to $\psi$, gives the isomorphism.
+
+**Part 3.** The quotient map $\pi \colon V \to V/U$ is a $G$-map. If $X \supseteq U$ is a subrepresentation of $V$, then
+$X/U = \pi(X)$ is stable, being the image of $X$ under a $G$-map. If $Y \subseteq V/U$ is stable, then $\pi^{-1}(Y)$ is a subspace
+containing $U$, and it is stable because $\pi(gv) = g\pi(v) \in Y$ whenever $\pi(v) \in Y$. The two operations are mutually
+inverse. On one side $\pi(\pi^{-1}(Y)) = Y$, as $\pi$ is surjective. On the other side $\pi^{-1}(\pi(X)) = X + U = X$, as $U \subseteq X$. Both
+operations preserve inclusions. Finally, the composite $V \to V/U \to (V/U)/(X/U)$ is a surjective $G$-map with
+kernel $\pi^{-1}(X/U) = X$, so part 1 gives $V/X \cong (V/U)/(X/U)$.
+</Proof>
+
+We refer to the three parts as the first isomorphism theorem, the second isomorphism theorem, and the *correspondence theorem* together with
+the third isomorphism theorem. For the example, the coordinate sum
+$k^3 \to k$ is a surjective $G$-map with kernel $P$, where $S_3$ acts on $k$ by leaving everything fixed. So
+$k^3/P$ is a line on which nothing moves, in every characteristic. The correspondence theorem lets us read the subrepresentations of a quotient
+off the figure: those of $k^3/L$ correspond to the subrepresentations of $k^3$ that contain $L$. In characteristic $3$ these are $L$, $P$ and $k^3$, so
+$k^3/L$ has exactly one stable line, namely $P/L$. In other characteristics they are only $L$ and $k^3$, so $k^3/L$ is irreducible. This agrees with
+part 2, which gives $k^3/L = (P + L)/L \cong P/(P \cap L) = P$.
+
+## The group algebra
+
+We have described a representation as a homomorphism and as an action by linear maps. There is a third
+description, which turns the whole subject into the study of modules over a ring.
+
+The idea is simple. If we can apply each $g \in G$ to a vector, and we can form linear combinations of
+vectors, then we can also apply expressions such as $2g - 3h$ to a vector: put $(2g - 3h)v = 2(gv) - 3(hv)$. Applying two such
+expressions one after another amounts to multiplying them out. For instance
+$$
+(e - g)(e + g)v = v + gv - gv - g(gv) = (e - g^2)v .
+$$
+So the expressions form a ring, and this ring acts on $V$. The ring is not commutative in general, because
+$gh$ and $hg$ may differ. In this book rings have been commutative so far, so we first widen the notion.
+
+<Definition id="01YC" name="Rings, algebras and modules">
+A *ring* is a set $A$ with an addition making it an abelian group and an associative
+multiplication with an identity $1$, such that $a(b + c) = ab + ac$ and $(a + b)c = ac + bc$. It
+is *commutative* if $ab = ba$ always. A *$k$-algebra* is a ring $A$ that is also a $k$-vector space,
+such that $c(ab) = (ca)b = a(cb)$ for $c \in k$ and $a, b \in A$. A *left $A$-module* is an abelian
+group $M$ with a map $A \times M \to M$, $(a, m) \mapsto am$, satisfying the four rules of a module
+in <Ref id="01K7" number />: $a(m + m') = am + am'$, $(a + b)m = am + bm$, $(ab)m = a(bm)$ and $1m = m$.
+Submodules, $A$-linear maps, quotients and direct sums are defined by the same words as there.
+</Definition>
+
+For a commutative ring $A$ a left module is the same as a module in the sense of <Ref id="01K7" number />. The matrix ring $M_n(k)$ and the
+ring $\operatorname{End}_k(V)$ of all linear maps $V \to V$ are $k$-algebras, and they are not
+commutative when $n \ge 2$ or $\dim V \ge 2$. The space $k^n$ of column vectors is a left $M_n(k)$-module, and
+$V$ is a left $\operatorname{End}_k(V)$-module. Elsewhere in the book "ring" keeps meaning a commutative ring, unless
+we say otherwise.
+
+Now we define the ring of expressions described above.
+
+<Definition id="01YD" name="The group algebra">
+The *group algebra* $k[G]$ is the $k$-vector space with basis the elements of $G$: its elements are
+the finite formal sums $\sum_{g \in G} a_g g$ with $a_g \in k$, all but finitely many zero. Its
+multiplication is the bilinear extension of the multiplication of $G$:
+$$
+\Bigl(\sum_{g} a_g g\Bigr)\Bigl(\sum_{h} b_h h\Bigr) = \sum_{g, h} a_gb_h\, gh
+= \sum_{x \in G} \Bigl(\sum_{gh = x} a_gb_h\Bigr) x .
+$$
+</Definition>
+
+As a vector space $k[G]$ is the free module $k^{(G)}$ of <Ref id="00N6" />, with the basis vector of
+$g$ written simply as $g$. When $G$ is finite, its dimension is $\#G$.
+
+To calculate in $k[G]$, multiply out the brackets and collect equal group elements. In $k[S_3]$, with $\tau = (1\,2)$, we have
+$$
+(e + \tau)(e + \tau) = e + 2\tau + \tau^2 = 2e + 2\tau, \qquad (e - \tau)(e + \tau) = e - \tau^2 = 0 .
+$$
+The second product shows that $k[G]$ can have zero divisors: neither factor is zero, since $e$ and $\tau$ are different basis vectors.
+
+The square brackets are the same as in the polynomial ring $k[X]$, and the
+two constructions are related. For the infinite cyclic group generated by $t$, the elements of the group algebra are
+the *Laurent polynomials* $\sum_n a_n t^n$, with $n$ ranging over $\mathbb{Z}$, and they are multiplied like polynomials.
+
+The algebra $k[G]$ is commutative exactly when $G$ is abelian. If $G$ is abelian the formula for the product is symmetric in the two factors.
+Conversely, $gh$ and $hg$ are both basis vectors of $k[G]$, and they are equal in $k[G]$ only when they are the same element of $G$.
+
+The following theorem says that representations of $G$ and modules over $k[G]$ are two names for one
+thing. Many facts are proved most easily in one language and used in the other.
+
+<Theorem id="01YH" name="Representations are k[G]-modules">
+1. $k[G]$ is a $k$-algebra with identity $e$.
+2. If $(V, \rho)$ is a representation of $G$, then
+   $$
+   \Bigl(\sum_g a_g g\Bigr) v = \sum_g a_g\, \rho(g)v
+   $$
+   makes $V$ a left $k[G]$-module. Conversely, if $V$ is a left $k[G]$-module, then $V$ is a
+   $k$-vector space by $cv = (ce)v$, and $\rho(g)v = gv$ is a representation. The two
+   constructions are inverse to each other.
+3. For representations $V$ and $W$, a map $\varphi \colon V \to W$ is a $G$-map if and only if it
+   is $k[G]$-linear. A subspace of $V$ is a subrepresentation if and only if it is a
+   $k[G]$-submodule. Quotients and direct sums of representations are the quotients and direct
+   sums of the modules.
+</Theorem>
+
+In every part the method is the same: both sides of the identity to be proved depend linearly on the elements of $k[G]$, so it is enough to
+compare them when these elements are basis vectors, that is, elements of $G$.
+
+<Proof>
+**Part 1.** The multiplication is bilinear by definition, and the
+basis vector $e$ is an identity because $eg = g = ge$. For associativity, both
+$(\alpha\beta)\gamma$ and $\alpha(\beta\gamma)$ are linear in each of $\alpha$, $\beta$, $\gamma$, so it
+suffices to compare them on basis vectors $g, h, l$. There both equal the basis vector $ghl$, because the multiplication of
+$G$ is associative. The distributive laws are part of bilinearity, and so are the rules $c(\alpha\beta) = (c\alpha)\beta =
+\alpha(c\beta)$ for $c \in k$.
+
+**Part 2, from a representation to a module.** Let $(V, \rho)$ be a representation and define $\alpha v$ as in the statement. The rule
+$\alpha(v + v') = \alpha v + \alpha v'$ holds because each $\rho(g)$ is linear. The rule $(\alpha + \beta)v = \alpha v + \beta v$ holds because the
+formula is linear in the coefficients $a_g$. The identity $e$ acts as
+$\rho(e) = \mathrm{id}$. For the rule $(\alpha\beta)v = \alpha(\beta v)$, both sides are linear in $\alpha$ and in $\beta$, so it suffices to take $\alpha = g$ and
+$\beta = h$. There it says $\rho(gh)v = \rho(g)\rho(h)v$, which is the homomorphism property.
+
+**Part 2, from a module to a representation.** Let $V$ be a left
+$k[G]$-module. The rules of a module, applied to the elements $ce$ with $c \in k$, are
+the axioms of a vector space, since $(ce)(c'e) = (cc')e$. Each map $v \mapsto gv$ is additive. It is $k$-linear because $g(ce) = cg = (ce)g$ in $k[G]$, so that
+$g(cv) = (g \cdot ce)v = (ce \cdot g)v = c(gv)$. The module rules also give
+$(gh)v = g(hv)$ and $ev = v$. So $g \mapsto (v \mapsto gv)$ is a homomorphism from $G$ to $\operatorname{GL}(V)$.
+
+**Part 2, the two constructions are inverse.** Start from $\rho$, build the module, and read off the action of $g$: it is $\rho(g)$ again, and $ce$ acts as
+multiplication by $c$. Now start from a module, build $\rho$, and then the new module. In it, $\sum_g a_g g$ sends $v$ to $\sum_g a_g(gv)$. In the original module
+$\bigl(\sum_g a_g g\bigr)v = \sum_g (a_ge)(gv)$ by the module rules, which is the same vector.
+
+**Part 3.** A $k[G]$-linear map is additive and commutes with each $ce$ and each $g$, so it is $k$-linear and is a $G$-map.
+Conversely, a $G$-map $\varphi$ is $k$-linear and commutes with each $g$, so
+$\varphi\bigl(\sum_g a_g gv\bigr) = \sum_g a_g\, g\varphi(v)$, which is $k[G]$-linearity. A subspace
+closed under every $g$ is closed under every combination $\sum_g a_g g$, and conversely. The action of
+$k[G]$ on a quotient or a direct sum of modules is given by the same formulas as for representations.
+</Proof>
+
+So $\operatorname{Hom}_G(V, W) = \operatorname{Hom}_{k[G]}(V, W)$, and an irreducible
+representation is the same as a *simple* module: a nonzero module with no submodules except $0$ and itself.
+
+The gain is that elements of $k[G]$ can do things that no single element of $G$ can do. Take the element
+$\alpha = (1\,2) + (1\,3) + (2\,3)$ of $k[S_3]$, acting on $k^3$. The three transpositions send $(x, y, z)$ to $(y, x, z)$, $(z, y, x)$ and
+$(x, z, y)$. Adding these three vectors gives
+$$
+\alpha(x, y, z) = (x + y + z)\,(1, 1, 1) .
+$$
+So $\alpha$ sends the whole space into the line $L$, and it sends $P$ to $0$. When $3 \ne 0$ in $k$, the element $\tfrac13\alpha$ fixes every vector of
+$L$, so it is the projection onto $L$ along $P$. In characteristic $3$ we are not allowed to divide by $3$, and we have seen that there is
+no such projection. This way of producing projections, by adding up group elements and dividing, is the idea behind <Ref id="00ON" />.
+
+<Exercise id="1UWK" kind="check">
+How does the element $\beta = e + (1\,2\,3) + (1\,3\,2)$ of $k[S_3]$ act on $k^3$? Can the action on $k^3$ tell $\alpha$ and $\beta$ apart?
+
+<Solution>
+
+The three permutations send $(x, y, z)$ to $(x, y, z)$, $(z, x, y)$ and $(y, z, x)$. The sum is again $(x + y + z)(1, 1, 1)$. So $\alpha$ and $\beta$ act on
+$k^3$ in the same way, although they are different elements of $k[S_3]$. On another representation they may act differently.
+
+</Solution>
+</Exercise>
+
+## First examples
+
+The next definition collects the standard examples. The first three are built from small pieces of data, and the last two
+come from actions of $G$ on sets.
+
+<Definition id="01YE" name="First examples">
+1. The *trivial representation* is $k$ itself with $gc = c$ for all $g$. More generally, a
+   representation is *trivial* if every $g$ acts as the identity.
+2. A *one-dimensional representation* is a homomorphism $\chi \colon G \to k^\times =
+   \operatorname{GL}_1(k)$, acting on $k$ by $gc = \chi(g)c$. We also call such a $\chi$ a
+   *character* of $G$ with values in $k$.
+3. For $n \ge 2$ the *sign representation* of $S_n$ is the one-dimensional representation given by
+   $\operatorname{sgn} \colon S_n \to \lbrace \pm 1\rbrace \subseteq k^\times$ (<Ref id="018W" number />).
+4. Let $X$ be a set on which $G$ acts. The *permutation representation* $k[X]$ is the vector space
+   with basis $X$ (finite formal sums $\sum_x a_x x$), with
+   $g\bigl(\sum_x a_x x\bigr) = \sum_x a_x (gx)$.
+5. The *regular representation* is $k[G]$, the permutation representation of $G$ acting on itself
+   by left multiplication: $h\bigl(\sum_g a_g g\bigr) = \sum_g a_g\, hg$.
+</Definition>
+
+In (4) the letter $X$ stands for a set, not for a variable, so $k[X]$ is not a polynomial ring here.
+
+The rule in (4) does define a representation. Each $g$ acts by the linear map that sends the basis
+vector $x$ to the basis vector $gx$. The rules $ev = v$ and $g(hv) = (gh)v$ hold when $v$ is a basis vector, because $G$ acts on
+$X$, and then they hold for every $v$ by linearity. The opening example is the permutation representation of $S_3$ on
+$k[\lbrace 1, 2, 3\rbrace] = k^3$. When $X$ is finite, the matrices of
+$k[X]$ in the basis $X$ are *permutation matrices*: each row and each column has a single entry $1$, and the
+other entries are $0$.
+
+In the regular representation the same space $k[G]$ plays two roles: it is a ring, and it is a module over itself by left
+multiplication. For infinite $G$ it is an infinite-dimensional representation.
+
+In characteristic $2$ we have $-1 = 1$ in $k$, so the sign representation is then the trivial one. In every other characteristic
+the two are different, since a transposition acts by $-1$ on one and by $1$ on the other.
+
+**One-dimensional representations of a cyclic group.** Let $G = \mathbb{Z}/n$. A homomorphism
+$\chi \colon \mathbb{Z}/n \to k^\times$ is determined by $\zeta = \chi(\bar 1)$, which must satisfy
+$\zeta^n = 1$. Conversely, every such $\zeta$ gives a homomorphism by $\chi(\bar a) = \zeta^a$. So the
+one-dimensional representations of $\mathbb{Z}/n$ over $k$ correspond to the $n$-th roots of unity
+in $k$, and how many there are depends on the field.
+
+- Over $\mathbb{C}$ there are $n$ of them.
+- Over $\mathbb{R}$ there is only $\zeta = 1$, and also $\zeta = -1$ when $n$ is even.
+- Over $\mathbb{F}_p$ with $n = p$ there is only $\zeta = 1$, because $\zeta^p - 1 = (\zeta - 1)^p$ in characteristic $p$
+  (<Ref id="018B" />).
+
+One-dimensional representations carry only a little of the group. A homomorphism
+$\chi \colon G \to k^\times$ has values in an abelian group, so
+$\chi(ghg^{-1}h^{-1}) = 1$ for all $g, h \in G$, and $\chi$ is trivial on the commutator subgroup.
+Readers who have met the abelianisation $G^{\mathrm{ab}}$ (<Ref id="01BB" number />) will recognise that
+$\chi$ factors through $G^{\mathrm{ab}}$. We will not need this. To learn more about a non-abelian group we need representations of
+higher dimension.
+
+## New representations from old
+
+Linear algebra builds new vector spaces from old: the dual space, the tensor product, the space of linear maps. When $G$ acts on the
+old spaces it also acts on the new ones. We only have to find the right formula.
+
+Take the dual space first. A linear form $\lambda \colon V \to k$ is a function on $V$, and we want to move it by $g$. The first
+formula that comes to mind is $(g\lambda)(v) = \lambda(gv)$, but it is not an action. With this rule we would get
+$\bigl(g(h\lambda)\bigr)(v) = (h\lambda)(gv) = \lambda(hgv)$, which is $\bigl((hg)\lambda\bigr)(v)$ and not $\bigl((gh)\lambda\bigr)(v)$: the
+two elements come out in the wrong order. Using $g^{-1}$ in place of $g$ corrects the order, because $(gh)^{-1} = h^{-1}g^{-1}$. The same device is needed for linear maps
+$\varphi \colon V \to W$. To move such a map by $g$, we go back by $g^{-1}$ in $V$, apply $\varphi$, and go forward by $g$ in $W$.
+
+The definition also names the subspace of vectors that the group does not move.
+
+<Definition id="01YF" name="Duals, tensor products, homomorphisms and fixed vectors">
+Let $V$ and $W$ be representations of $G$.
+
+1. The *dual representation* is $V^* = \operatorname{Hom}_k(V, k)$ with
+   $(g\lambda)(v) = \lambda(g^{-1}v)$.
+2. The *tensor product* $V \otimes W = V \otimes_k W$ (<Ref id="021V" number />) is a representation with
+   $g(v \otimes w) = gv \otimes gw$; that is, $g$ acts by $\rho_V(g) \otimes \rho_W(g)$.
+3. The space $\operatorname{Hom}_k(V, W)$ of all linear maps is a representation with
+   $(g\varphi)(v) = g\bigl(\varphi(g^{-1}v)\bigr)$.
+4. The *fixed vectors* of $V$ form the subspace $V^G = \lbrace v \in V : gv = v \text{ for all } g \in G\rbrace$.
+</Definition>
+
+The rules in parts 1 to 3 do give representations. We prove this in <Ref id="01YJ" number /> below.
+
+For one-dimensional representations the constructions are easy to follow. Let $V = k$ with $g$ acting by $\chi(g)$. For
+$\lambda \in V^*$ we find $(g\lambda)(c) = \lambda(\chi(g)^{-1}c) = \chi(g)^{-1}\lambda(c)$, so $V^*$ is the character $\chi^{-1}$.
+If $W = k$ with $g$ acting by $\psi(g)$, then $g(1 \otimes 1) = \chi(g) \otimes \psi(g) = \chi(g)\psi(g)(1 \otimes 1)$, so
+$V \otimes W$ is the character $\chi\psi$. For $S_3$ acting on $k^3$, a vector fixed by all transpositions has all its coordinates
+equal, so $(k^3)^{S_3} = L$.
+
+The last construction changes the field. A representation that cannot be broken into smaller
+pieces over $k$ may break up over a larger field. Here is the standard example.
+
+**Rotations of the plane.** Let $n \ge 3$ and let $\mathbb{Z}/n$ act on $\mathbb{R}^2$ by
+letting the class of $1$ act by the rotation matrix
+$$
+R = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}, \qquad \theta = 2\pi/n .
+$$
+Since $R^n = I_2$, the rule $\bar a \mapsto R^a$ is well defined, and it is a representation. A
+one-dimensional subrepresentation would be a line spanned by an eigenvector of $R$. The characteristic polynomial
+$\chi_R = X^2 - 2\cos\theta\, X + 1$ has discriminant $4\cos^2\theta - 4 = -4\sin^2\theta$. This is negative,
+since $0 \lt \theta \lt \pi$. So $R$ has no real eigenvalue (<Ref id="01JR" number />), and the representation
+is irreducible over $\mathbb{R}$.
+
+The same matrix also acts on $\mathbb{C}^2$, and there it has eigenvectors:
+$$
+R\begin{pmatrix} 1 \\ \mp i \end{pmatrix} = \begin{pmatrix} \cos\theta \pm i\sin\theta \\ \sin\theta \mp i\cos\theta \end{pmatrix} = e^{\pm i\theta}\begin{pmatrix} 1 \\ \mp i \end{pmatrix} .
+$$
+Write $\zeta = e^{i\theta}$. Then $\mathbb{C}^2$ is the direct sum of the line through $(1, -i)$, on which $\bar a$ acts by $\zeta^a$, and the
+line through $(1, i)$, on which $\bar a$ acts by $\zeta^{-a}$. Over the larger field the irreducible representation has split into two
+one-dimensional ones.
+
+To pass from $k$ to a larger field without choosing a basis, we use the tensor product.
+
+<Definition id="01YG" name="Extension of scalars">
+Let $k'$ be a field containing $k$ as a subfield, and $V$ a representation of $G$ over $k$. The
+*extension of scalars* of $V$ to $k'$ is the $k'$-vector space $V_{k'} = k' \otimes_k V$
+(<Ref id="021W" number />) with $g$ acting by $1 \otimes \rho(g)$, that is $g(c \otimes v) = c \otimes gv$.
+</Definition>
+
+A basis $v_1, \dots, v_n$ of $V$ over
+$k$ gives the basis $1 \otimes v_1, \dots, 1 \otimes v_n$ of $V_{k'}$ over $k'$, and the map
+$1 \otimes \rho(g)$ has the same matrix as $\rho(g)$, now read as a matrix over $k'$ (<Ref id="0221" number />). So in matrix
+language extension of scalars changes nothing: the matrix representation
+$G \to \operatorname{GL}_n(k)$ is composed with the inclusion
+$\operatorname{GL}_n(k) \subseteq \operatorname{GL}_n(k')$. This is what we did with the rotation matrix. What changes is the supply of subspaces
+and of maps, which may now have coordinates in $k'$.
+
+The next theorem confirms that all these constructions are representations, and gives the facts about them that we use most.
+
+<Theorem id="01YJ" name="The constructions">
+Let $V$ and $W$ be representations of $G$.
+
+1. The rules defining $V^*$, $V \otimes W$, $\operatorname{Hom}_k(V, W)$ and $V_{k'}$ give
+   representations, and $V^G$ is a subrepresentation of $V$ on which $G$ acts trivially.
+2. If $V$ is finite-dimensional with basis $\mathcal{B}$ and dual basis $\mathcal{B}^*$, then
+   $[\rho_{V^*}(g)]_{\mathcal{B}^*} = \bigl([\rho_V(g)]_{\mathcal{B}}^{-1}\bigr)^{\mathsf{T}}$.
+3. $\operatorname{Hom}_k(V, W)^G = \operatorname{Hom}_G(V, W)$.
+4. If $V$ is finite-dimensional, the linear isomorphism
+   $\Theta \colon V^* \otimes W \to \operatorname{Hom}_k(V, W)$ of <Ref id="0220" number />, given by
+   $\Theta(\lambda \otimes w)(v) = \lambda(v)w$, is an isomorphism of representations.
+</Theorem>
+
+<Proof>
+**Part 1.** For $V^*$: each $g$ acts linearly on $V^*$, $e$ acts as the identity, and
+$$
+\bigl(g(h\lambda)\bigr)(v) = (h\lambda)(g^{-1}v) = \lambda(h^{-1}g^{-1}v) = \lambda\bigl((gh)^{-1}v\bigr) = \bigl((gh)\lambda\bigr)(v).
+$$
+For $\operatorname{Hom}_k(V, W)$: each $g\varphi$ is linear, as a composite of linear maps, and it depends linearly on $\varphi$. The element $e$ acts as the identity, and
+$$
+\bigl(g(h\varphi)\bigr)(v) = g\bigl((h\varphi)(g^{-1}v)\bigr) = gh\,\varphi(h^{-1}g^{-1}v) = \bigl((gh)\varphi\bigr)(v) .
+$$
+For $V \otimes W$: the map $g \mapsto \rho_V(g) \otimes \rho_W(g)$
+respects products by the composition rule $(f' \otimes g')(f \otimes g) = f'f \otimes g'g$ of
+<Ref id="021Y" number />, part 1. It sends $e$ to $\mathrm{id} \otimes \mathrm{id}$, which is the identity
+because it fixes every pure tensor. So each of its values is invertible, and it is a homomorphism to $\operatorname{GL}(V \otimes W)$.
+For $V_{k'}$: each $1 \otimes \rho(g)$ is $k'$-linear, and the same composition rule applies.
+
+Finally let $v \in V^G$ and $h \in G$. Then $hv = v \in V^G$. So $V^G$ is stable, and $G$ acts on it trivially.
+
+**Part 2.** Write $\mathcal{B} = (v_1, \dots, v_n)$, $\mathcal{B}^* = (v_1^*, \dots, v_n^*)$, and
+$A = [\rho_V(g^{-1})]_{\mathcal{B}} = [\rho_V(g)]_{\mathcal{B}}^{-1}$. The $(i, j)$ entry of the
+matrix of $g$ on $V^*$ is the $v_i^*$-coordinate of $gv_j^*$. The $v_i^*$-coordinate of a linear form $\mu$ is $\mu(v_i)$ (<Ref id="01J6" number />). So the entry is
+$(gv_j^*)(v_i) = v_j^*(g^{-1}v_i) = A_{ji}$, and the matrix is $A^{\mathsf{T}}$.
+
+**Part 3.** A linear map $\varphi$ is fixed by every $g$ when $g\varphi(g^{-1}v) = \varphi(v)$ for all $g$ and $v$.
+As $v$ runs through $V$, so does $gv$, so we may replace $v$ by $gv$. The condition becomes $g\varphi(v) = \varphi(gv)$ for all $g$ and $v$, which says that $\varphi$ is a $G$-map.
+
+**Part 4.** By <Ref id="0220" number />, with $R = k$, the map $\Theta$ is a linear
+isomorphism. Two linear maps out of $V^* \otimes W$ that agree on pure tensors are equal, so it
+suffices to check that $\Theta(g(\lambda \otimes w)) = g\Theta(\lambda \otimes w)$. Evaluated at $v$,
+the left side is $\Theta(g\lambda \otimes gw)(v) = \lambda(g^{-1}v)\,gw$. The right side is
+$g\bigl(\Theta(\lambda \otimes w)(g^{-1}v)\bigr) = g\bigl(\lambda(g^{-1}v)w\bigr) = \lambda(g^{-1}v)\,gw$.
+</Proof>
+
+Part 3 is the one to remember. It turns a question about maps between two representations into a question about fixed vectors in a single
+one. If we have a method for finding fixed vectors, we also have a method for finding $G$-maps, and this is how character theory
+will work in <Ref id="00OO" />.
+
+Part 4 needs $V$ to be finite-dimensional already as a statement about vector spaces. Each $\Theta(\lambda \otimes w)$ has image inside the line
+$kw$, so every value of $\Theta$, being the sum of finitely many of these, has finite-dimensional image. For infinite-dimensional $V$ and $W = V$, the identity map is therefore not a value of $\Theta$.
+
+Let us apply part 2 to the example. The inverse of a permutation matrix is its transpose, because the columns are the standard basis vectors in some order. So
+the transpose inverse of a permutation matrix is the matrix itself, and for a finite set $X$ the representation $k[X]$ is isomorphic to its
+dual. In general $V$ and $V^*$ are different: the dual of a character $\chi$ is $\chi^{-1}$, and the character $\bar a \mapsto i^a$ of $\mathbb{Z}/4$ over
+$\mathbb{C}$ is not equal to its inverse.
+
+## A line with no complement
+
+The representation of $S_3$ on $\mathbb{F}_3^3$ has a stable line without a complement. Here is the simplest example of this kind. It exists
+over every field, but the group is infinite.
+
+Let $\mathbb{Z}$ act on $k^2$ by letting $m$ act by
+$$
+J^m = \begin{pmatrix} 1 & m \\ 0 & 1 \end{pmatrix}, \qquad J = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix},
+$$
+where the entry $m$ means $m \cdot 1_k$. A stable line is spanned by an eigenvector of
+$J$. The only eigenvalue is $1$, and $J - I_2$ has kernel $k e_1$. So $k e_1$ is the only stable line.
+It is a subrepresentation with no complement, since a complement would be a second stable line.
+
+The group acts trivially on $ke_1$. It also acts trivially on the
+quotient $k^2/ke_1$, since $J e_2 = e_1 + e_2$ differs from $e_2$ by an element of $ke_1$. So this representation is built from
+two copies of the trivial representation, but it is not their direct sum, because $J$ is not the identity. This example returns in
+<Ref id="00OM" /> and <Ref id="00ON" />.
+
+If $\operatorname{char} k = p \gt 0$, then $J^p = I_2$, and the same matrices give a representation of the finite group $\mathbb{Z}/p$ with
+the same property. In characteristic $0$ the matrix $J$ has infinite order. We shall see in <Ref id="00ON" /> that this is no accident:
+over a field of characteristic $0$, stable subspaces for a finite group always have stable complements.
+
+## Maps and extension of scalars
+
+Extending the field can create new subrepresentations, as the rotations showed. Can it also create new $G$-maps? In one sense it must, because
+we can now multiply the old ones by scalars of $k'$. The last theorem of this chapter says that nothing else happens: every $G$-map over $k'$ is
+a combination of $G$-maps defined over $k$. This will be the key to the next chapter, <Ref id="00OL" />.
+
+Behind it is a fact about systems of linear equations. Consider the single equation $x + 2y = 0$. Over $\mathbb{Q}$ its solutions
+are the multiples of $(-2, 1)$. Over $\mathbb{C}$ there are more solutions, but they are the complex multiples of the same vector. This
+depends on the coefficients lying in $\mathbb{Q}$. The equation $x + \sqrt2\, y = 0$ has the solution $(-\sqrt 2, 1)$ over $\mathbb{R}$, but its only solution over
+$\mathbb{Q}$ is $0$, because $\sqrt 2$ is irrational. We isolate the fact as a lemma.
+
+<Theorem id="01YL" name="Linear equations over a larger field" label="Lemma">
+Let $k \subseteq k'$ be fields and $A \in M_{m \times n}(k)$. Write $N = \lbrace x \in k^n : Ax = 0\rbrace$
+and $N' = \lbrace x \in k'^n : Ax = 0\rbrace$. Then every basis of $N$ over $k$ is a basis of $N'$
+over $k'$. In particular $\dim_{k'} N' = \dim_k N$.
+</Theorem>
+
+The idea is to split a solution over $k'$ into solutions over $k$, in the way that a complex solution of a real system splits into its real and
+imaginary parts.
+
+<Proof>
+**Step 1: splitting a solution.** Let $x \in k'^n$. Its $n$ coordinates span a finite-dimensional $k$-subspace of $k'$. Choose a basis
+$c_1, \dots, c_r$ of that subspace (<Ref id="01IJ" number />). Each coordinate of
+$x$ is a $k$-combination of the $c_j$, so we can write $x = \sum_{j} c_j y_j$ with
+$y_j \in k^n$. Then $Ax = \sum_j c_j (Ay_j)$, and the $i$-th coordinate of $Ax$ is
+$\sum_j c_j (Ay_j)_i$. Here $(Ay_j)_i \in k$, because $A$ has entries in $k$. Since the $c_j$ are
+linearly independent over $k$, this coordinate vanishes only if every $(Ay_j)_i = 0$. So $Ax = 0$
+if and only if every $y_j$ lies in $N$.
+
+**Step 2: a basis of $N$ spans $N'$.** Let $u_1, \dots, u_d$ be a basis of $N$. By Step 1 every element of $N'$ is a $k'$-combination of
+elements of $N$, and these are $k$-combinations of $u_1, \dots, u_d$. So $u_1, \dots, u_d$ span $N'$ over $k'$.
+
+**Step 3: it stays independent.** Let $U$ be the
+$n \times d$ matrix with columns $u_1, \dots, u_d$. It has entries in $k$. Independence over $k$
+says that $Uz = 0$ has only the solution $z = 0$ in $k^d$. By Step 1, applied to the matrix $U$,
+the solutions in $k'^d$ are the $k'$-combinations of solutions in $k^d$, so again there is only $z = 0$.
+That is independence over $k'$.
+</Proof>
+
+<Theorem id="01YK" name="Maps and extension of scalars">
+Let $k \subseteq k'$ be fields and $V$, $W$ finite-dimensional representations of $G$ over $k$.
+
+1. If $\varphi \in \operatorname{Hom}_G(V, W)$, then $1 \otimes \varphi \colon V_{k'} \to W_{k'}$ is a $G$-map.
+2. Every $G$-map $V_{k'} \to W_{k'}$ is a $k'$-linear combination of maps $1 \otimes \varphi$ with
+   $\varphi \in \operatorname{Hom}_G(V, W)$, and
+   $$
+   \dim_{k'} \operatorname{Hom}_G(V_{k'}, W_{k'}) = \dim_k \operatorname{Hom}_G(V, W) .
+   $$
+3. In particular $\dim_{k'} (V_{k'})^G = \dim_k V^G$.
+</Theorem>
+
+In bases, a $G$-map is a matrix $Y$ with $S_gY = YR_g$ for all $g$, where $R_g$ and $S_g$ are the matrices of $g$ on $V$ and $W$. This is a system of linear equations for the entries of $Y$ with
+coefficients in $k$, so the lemma should apply. The only obstacle is that an infinite group gives infinitely many equations, and the first step removes it.
+
+<Proof>
+**Part 1.** The map $1 \otimes \varphi$ is $k'$-linear, and
+$(1 \otimes \varphi)(1 \otimes \rho_V(g)) = 1 \otimes \varphi\rho_V(g) = 1 \otimes \rho_W(g)\varphi
+= (1 \otimes \rho_W(g))(1 \otimes \varphi)$ by the composition rule for tensor products of maps.
+
+**Part 2, finitely many equations.** Choose bases $v_1, \dots, v_n$ of $V$ and $w_1, \dots, w_m$ of $W$. Then $V_{k'}$ and $W_{k'}$ get the bases
+$1 \otimes v_i$ and $1 \otimes w_j$. The maps $\rho_V(g)$ and $\rho_W(g)$ keep their matrices $R_g \in
+\operatorname{GL}_n(k)$ and $S_g \in \operatorname{GL}_m(k)$. A linear map $V_{k'} \to W_{k'}$ is given by
+an $m \times n$ matrix $Y$ over $k'$, and it is a $G$-map exactly when $S_gY - YR_g = 0$ for all
+$g \in G$.
+
+Consider the pairs
+$(R_g, S_g)$ in $M_n(k) \times M_m(k)$, a vector space of finite dimension $n^2 + m^2$ over $k$. The
+$k$-span of all of them has a basis consisting of finitely many of them, say those for $g_1, \dots, g_r$. Every
+$(R_g, S_g)$ is then a $k$-combination $\sum_i a_i (R_{g_i}, S_{g_i})$. Since
+$S_gY - YR_g$ is linear in the pair $(R_g, S_g)$, we get
+$$
+S_gY - YR_g = \sum_i a_i (S_{g_i}Y - YR_{g_i}) .
+$$
+So $Y$ gives a $G$-map if and only if
+$S_{g_i}Y - YR_{g_i} = 0$ for $i = 1, \dots, r$. This holds over $k$ and over $k'$ alike.
+
+**Part 2, applying the lemma.** These $r$ matrix equations form one system $Ay = 0$, where $y \in
+k'^{mn}$ lists the entries of $Y$ and $A$ is a matrix with entries in $k$. Its solutions in $k^{mn}$
+are the matrices of the $G$-maps $V \to W$, and its solutions in $k'^{mn}$ are the matrices of the
+$G$-maps $V_{k'} \to W_{k'}$. If $\varphi \colon V \to W$ has matrix $Y$, then $\varphi(v_i) = \sum_j Y_{ji}w_j$, so
+$(1 \otimes \varphi)(1 \otimes v_i) = \sum_j Y_{ji}(1 \otimes w_j)$ and $1 \otimes \varphi$ has the same matrix $Y$. By
+<Ref id="01YL" number />, a basis of the first solution space is a basis of the second. This gives both claims.
+
+**Part 3.** Apply part 2 with $V$ replaced by the trivial representation $k$, whose extension to $k'$ is the trivial
+representation $k'$. A $G$-map $\varphi \colon k \to W$ is determined by $w = \varphi(1)$, and a vector $w \in W$
+occurs exactly when $gw = w$ for all $g$. So $\operatorname{Hom}_G(k, W) \cong W^G$ by $\varphi \mapsto
+\varphi(1)$, and in the same way over $k'$. Renaming $W$ as $V$ gives the claim.
+</Proof>
+
+We test the theorem on the two examples of this chapter. For the rotations, a real matrix commutes with $R$ exactly when it has the form
+$aI_2 + bR$ with $a, b \in \mathbb{R}$. To see this, note that $R = \cos\theta\, I_2 + \sin\theta\, Q$ with
+$Q = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$ and $\sin\theta \ne 0$, so commuting with $R$ is the same as commuting with $Q$. Comparing the entries of
+$MQ$ and $QM$ for $M = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$ gives $d = a$ and $b = -c$, that is, $M = aI_2 + cQ$. So
+$\operatorname{End}_G(\mathbb{R}^2)$ has dimension $2$ over $\mathbb{R}$. Over $\mathbb{C}$ the representation is a sum of two lines on which
+$\bar 1$ acts by the different scalars $\zeta$ and $\zeta^{-1}$. A $G$-map must preserve each of the two eigenspaces of $R$, so it is given by one scalar on each line.
+The dimension over $\mathbb{C}$ is again $2$, as the theorem says, although new subrepresentations have appeared.
+
+For $S_3$ acting on $k^3$, a matrix $Y$ gives a $G$-map when $Y_{\sigma(i)\sigma(j)} = Y_{ij}$ for all $\sigma$, $i$, $j$. Any index can be moved to any other, and any
+pair of different indices to any other such pair. So the condition says that all diagonal entries of $Y$ are equal and all the other entries
+are equal. The space $\operatorname{End}_G(k^3)$ has dimension $2$, whatever the field.
+
+<Exercise id="1UWL" kind="check">
+Let $V$ be a representation of $G$ over $\mathbb{Q}$, and suppose that some nonzero vector of $V_{\mathbb{C}}$ is fixed by $G$. Must $V$ itself contain a nonzero
+fixed vector?
+
+<Solution>
+
+Yes. By part 3 of the theorem, $\dim_{\mathbb{Q}} V^G = \dim_{\mathbb{C}} (V_{\mathbb{C}})^G \ge 1$.
+
+</Solution>
+</Exercise>
+
+## Exercises
+
+<Exercise id="034L" difficulty="1">
+Let $V$ be a representation of $G$. Show that $\varphi \mapsto \varphi(e)$ is a linear isomorphism
+$\operatorname{Hom}_G(k[G], V) \to V$. Show also that $\operatorname{Hom}_G(k, V) \cong V^G$, where
+$k$ is the trivial representation.
+
+<Solution>
+A $G$-map $\varphi \colon k[G] \to V$ satisfies $\varphi(g) = \varphi(ge) = g\varphi(e)$, so it is
+determined by $v = \varphi(e)$, since the $g$ form a basis. The map $\varphi \mapsto \varphi(e)$ is
+linear, and it is injective because $\varphi$ is determined by its value. For surjectivity, given $v \in V$ define
+$\varphi\bigl(\sum_g a_g g\bigr) = \sum_g a_g\, gv$. This is linear, and for $h \in G$
+$$
+\varphi\Bigl(h\sum_g a_g g\Bigr) = \varphi\Bigl(\sum_g a_g\, hg\Bigr) = \sum_g a_g\, hgv = h\varphi\Bigl(\sum_g a_g g\Bigr),
+$$
+so it is a $G$-map with $\varphi(e) = v$. For the trivial representation: a linear map
+$\varphi \colon k \to V$ is $c \mapsto cw$ with $w = \varphi(1)$. It is a $G$-map exactly when
+$\varphi(g \cdot 1) = g\varphi(1)$, that is $w = gw$, for all $g$. So $\varphi \mapsto \varphi(1)$
+is an isomorphism onto $V^G$. (We also used this in the proof of <Ref id="01YK" number />.) The first
+statement says that $k[G]$ is the free $k[G]$-module on one generator; it is behind the count of
+irreducible representations in <Ref id="00OP" />.
+</Solution>
+</Exercise>
+
+<Exercise id="034M" difficulty="1">
+Let $n \ge 2$. Find all one-dimensional representations of $S_n$ over a field $k$. How many are there
+when $\operatorname{char} k = 2$?
+
+<Solution>
+Let $\chi \colon S_n \to k^\times$ be a homomorphism. Every transposition $\tau$ satisfies
+$\tau^2 = e$, so $\chi(\tau)^2 = 1$ and $\chi(\tau) = \pm 1$ (the roots of $X^2 - 1 = (X - 1)(X + 1)$
+in the field $k$). Any two transpositions are conjugate: $(a\,b) = \pi(1\,2)\pi^{-1}$
+for any permutation $\pi$ with
+$\pi(1) = a$ and $\pi(2) = b$. Since $k^\times$ is abelian, $\chi(\pi\tau\pi^{-1}) = \chi(\tau)$, so $\chi$ takes
+one value $\varepsilon \in \lbrace \pm 1\rbrace$ on all transpositions. Every permutation is a product of
+cycles (<Ref id="00A1" />), and a cycle is a product of transpositions,
+$(a_1\,a_2\,\dots\,a_r) = (a_1\,a_2)(a_2\,a_3)\cdots(a_{r-1}\,a_r)$. So every $\sigma$ is a product of some number $t$ of transpositions, and $\chi(\sigma) = \varepsilon^t$.
+If $\varepsilon = 1$, then $\chi$ is trivial. If $\varepsilon = -1$, then $\chi(\sigma) = (-1)^t =
+\operatorname{sgn}(\sigma)$, as the sign of a transposition is $-1$ and $\operatorname{sgn}$ is a
+homomorphism (<Ref id="018W" number />). Both do occur. So the one-dimensional representations are the trivial one and the sign.
+They are different when $-1 \ne 1$ in $k$, that is when $\operatorname{char} k \ne 2$. When
+$\operatorname{char} k = 2$ we have $-1 = 1$, so there is only one, the trivial representation.
+</Solution>
+</Exercise>
+
+<Exercise id="034N" difficulty="2">
+Let $G$ act transitively on a set $X$, let $x_0 \in X$ and $H = \operatorname{Stab}_G(x_0)$. Show
+that the permutation representations $k[X]$ and $k[G/H]$ ($G$ acting on left cosets by
+$g \cdot aH = gaH$) are isomorphic.
+
+<Solution>
+By the orbit-stabiliser theorem (<Ref id="01AP" number />) the map $f \colon G/H \to X$, $aH \mapsto ax_0$, is
+well defined and bijective; it is onto because the action is transitive. It is compatible with the
+actions: $f(g \cdot aH) = f(gaH) = gax_0 = g f(aH)$. Let $\varphi \colon k[G/H] \to k[X]$ be the linear
+map sending the basis vector $aH$ to the basis vector $f(aH)$. It sends a basis bijectively to a basis,
+so it is a linear isomorphism, and $\varphi(g \cdot aH) = f(gaH) = g f(aH) = g\varphi(aH)$ on basis
+vectors, hence everywhere by linearity. So $\varphi$ is an isomorphism of representations. For
+example, $S_3$ acting on $\lbrace 1, 2, 3\rbrace$ gives $k^3 \cong k[S_3/H]$ with $H$ the stabiliser of
+$3$, a subgroup of order $2$.
+</Solution>
+</Exercise>
+
+<Exercise id="034O" difficulty="2">
+Let $V$ and $W$ be finite-dimensional representations of $G$. Show that $(V \otimes W)^* \cong V^*
+\otimes W^*$ as representations.
+
+<Hint>
+
+Use bilinearity to define a map $V^* \otimes W^* \to (V \otimes W)^*$, and count dimensions.
+
+</Hint>
+
+<Solution>
+For $\lambda \in V^*$ and $\mu \in W^*$, the map $V \times W \to k$, $(v, w) \mapsto \lambda(v)\mu(w)$,
+is bilinear, so by <Ref id="021V" number /> it induces a linear map $\lambda \boxtimes \mu \colon V \otimes W \to k$
+with $v \otimes w \mapsto \lambda(v)\mu(w)$. The assignment $(\lambda, \mu) \mapsto \lambda \boxtimes \mu$
+is bilinear, so it induces a linear map $\Phi \colon V^* \otimes W^* \to (V \otimes W)^*$ with
+$\Phi(\lambda \otimes \mu) = \lambda \boxtimes \mu$.
+
+Take bases $v_i$ of $V$ and $w_j$ of $W$, with dual bases $v_i^*$ and $w_j^*$. Then
+$\Phi(v_i^* \otimes w_j^*)$ sends $v_{i'} \otimes w_{j'}$ to $\delta_{ii'}\delta_{jj'}$. By
+<Ref id="021Z" number /> the $v_{i'} \otimes w_{j'}$ form a basis of $V \otimes W$, so the
+$\Phi(v_i^* \otimes w_j^*)$ are its dual basis, and $\Phi$ sends a basis to a basis. It is an
+isomorphism.
+
+It commutes with $G$: both $\Phi(g(\lambda \otimes \mu)) = \Phi(g\lambda \otimes g\mu)$ and
+$g\Phi(\lambda \otimes \mu)$ send $v \otimes w$ to $\lambda(g^{-1}v)\mu(g^{-1}w)$, because
+$g^{-1}(v \otimes w) = g^{-1}v \otimes g^{-1}w$. Linear maps that agree on pure tensors are equal, so the
+two maps $V \otimes W \to k$ agree, and since pure tensors $\lambda \otimes \mu$ span
+$V^* \otimes W^*$, $\Phi$ is a $G$-map.
+</Solution>
+</Exercise>
+
+<Exercise id="034P" difficulty="2">
+Let $V$ be a representation of $G$ and $U \subseteq V$ a subrepresentation with a complement $U'$.
+Show that $U' \cong V/U$. Then show that in the representation $k^2$ of $\mathbb{Z}$ by
+$m \mapsto J^m$ above, the subrepresentation $ke_1$ and the quotient $k^2/ke_1$ are both trivial, so
+that "$V \cong U \oplus V/U$" fails even though the two sides have isomorphic pieces.
+
+<Solution>
+The composite $U' \hookrightarrow V \to V/U$ is a $G$-map. Its kernel is $U' \cap U = 0$, and it is
+surjective because every $v$ is $u + u'$ with $u \in U$, $u' \in U'$, and $v + U = u' + U$. So it is an
+isomorphism $U' \cong V/U$ by part 1 of <Ref id="01YI" number />.
+
+In the example, $J^m e_1 = e_1$, so $\mathbb{Z}$ acts trivially on $ke_1$. In the quotient,
+$J^m e_2 = me_1 + e_2 \equiv e_2$ modulo $ke_1$, so the action on $k^2/ke_1$ is trivial. If $k^2$ were
+isomorphic to $ke_1 \oplus k^2/ke_1$, it would be a trivial representation, but $J \ne I_2$. So $k^2$
+is not isomorphic to the direct sum of its sub and quotient. This gives a second
+proof that $ke_1$ has no complement: if it had a complement $U'$, then $k^2 = ke_1 \oplus U' \cong ke_1 \oplus k^2/ke_1$ by the first part.
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The next chapter, <Ref id="00OL" />, studies the maps between irreducible representations and finds
+that they are very restricted (Schur's lemma). It also asks the question raised by the rotation
+example: when does an irreducible representation stay irreducible after the field is enlarged?
+Then <Ref id="00OM" /> shows how every finite-dimensional representation is built from irreducible
+pieces, and <Ref id="00ON" /> proves that for a finite group whose order is invertible in $k$ the
+pieces always split off as direct summands. After that we turn to characters
+(<Ref id="00OO" />), which determine a representation of a finite group over $\mathbb{C}$ up to isomorphism.
+
+Later in the book, the main objects are representations of the absolute Galois group
+$G_{\mathbb{Q}}$: on the $p$-torsion of an elliptic curve, a two-dimensional space over
+$\mathbb{F}_p$, and on its Tate module, over the $p$-adic numbers. They are representations in exactly
+the sense of this chapter, with one extra condition, continuity, that we add when we get there.

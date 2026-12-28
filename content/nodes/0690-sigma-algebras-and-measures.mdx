@@ -1,0 +1,1040 @@
+---
+id: "0690"
+title: "σ-algebras and measures"
+summary: "σ-algebras, Borel sets and measures, their continuity properties, null sets and completion, and uniqueness of a measure from its values on a π-system."
+kind: definition
+area: analysis
+level: grad
+unit: measure-theory
+requires: ["00NK"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 90
+sources:
+  - "folland-real-analysis Ch. 1 (§1.1-1.4)"
+  - "cohn-measure Ch. 1"
+lean: []
+tags: []
+---
+
+The length of an interval $(a, b]$ is $b - a$. If we cut the interval into finitely many smaller
+intervals, their lengths add up to the length of the whole. Areas of regions in the plane behave in
+the same way. Analysis, however, is built on limits, and a finite cut is not always enough. The
+interval $(0, 1]$ is the union of the disjoint intervals
+$$
+\left(\tfrac12, 1\right], \quad \left(\tfrac14, \tfrac12\right], \quad \left(\tfrac18, \tfrac14\right], \quad \dots ,
+$$
+infinitely many of them, and their lengths $\tfrac12, \tfrac14, \tfrac18, \dots$ add up to $1$, the
+length of $(0, 1]$. A notion of size that respects such countable decompositions is one we can pass
+to the limit with, and the integral of the later chapters is built on exactly this property.
+
+Length is not the only size of this kind. The number of elements of a set is another: if a set is
+cut into countably many disjoint pieces, the numbers of elements of the pieces add up to the number
+of elements of the whole, with the value $\infty$ allowed. Probability is a third. Toss a fair coin
+again and again. The probability that the first head comes at the $n$-th toss is $2^{-n}$. These
+events are disjoint for different $n$, their union is the event that a head comes at some point,
+and the probabilities add up to $\sum_{n \ge 1} 2^{-n} = 1$.
+
+It would be pleasant to give every subset of $\mathbb{R}$ a length, in such a way that lengths add
+up over countable disjoint unions and do not change when a set is translated. This cannot be done:
+in <Ref id="06EH" /> we will meet a subset of $[0, 1]$ to which no such length can be assigned. So
+we do not try to measure every set. We first fix a family of sets that we agree to measure. The
+family must be closed under the countable operations that limits produce (complements, countable
+unions, countable intersections), and it should contain every set we meet in practice. Such a
+family is called a $\sigma$-algebra, and a size function on it that adds up over countable disjoint
+unions is called a measure.
+
+Most of this chapter is the vocabulary of these two notions, with the proofs of their basic
+properties. The last part answers a question that comes up as soon as we try to build a measure:
+how much of a measure do we need to know in order to know all of it? For a measure on the line
+that gives finite values to bounded sets, it is enough to know the values on the intervals
+$(a, b]$. This is what will make Lebesgue measure unique.
+
+## Sigma-algebras
+
+Throughout, $X$ is a set. For subsets $A$ and $B$ of $X$ we write $A \setminus B$ for the set of
+points of $A$ not in $B$, and $X \setminus A$ for the complement of $A$.
+
+<Definition id="06A0" name="Algebras and σ-algebras">
+Let $X$ be a set. A collection $\mathcal{M}$ of subsets of $X$ is an *algebra* on $X$ if
+
+1. $X \in \mathcal{M}$;
+2. if $A \in \mathcal{M}$, then $X \setminus A \in \mathcal{M}$;
+3. if $A, B \in \mathcal{M}$, then $A \cup B \in \mathcal{M}$.
+
+It is a *$\sigma$-algebra* on $X$ if it satisfies 1 and 2 and, in place of 3,
+
+3'. if $A_1, A_2, A_3, \dots \in \mathcal{M}$, then $\bigcup_{n \ge 1} A_n \in \mathcal{M}$.
+
+A *measurable space* is a pair $(X, \mathcal{M})$ of a set and a $\sigma$-algebra on it. The members
+of $\mathcal{M}$ are the *measurable sets*, or the *$\mathcal{M}$-measurable sets* when we need to
+name the $\sigma$-algebra.
+</Definition>
+
+A $\sigma$-algebra is an algebra: given $A, B \in \mathcal{M}$, the sequence $A, B, B, B, \dots$
+has union $A \cup B$. Many further operations follow from the three rules. The empty set is
+$X \setminus X$. A finite union $A_1 \cup \dots \cup A_N$ is the union of the sequence
+$A_1, \dots, A_N, \varnothing, \varnothing, \dots$. A countable intersection is a complement of a
+countable union, by De Morgan's law
+$$
+\bigcap_{n \ge 1} A_n = X \setminus \bigcup_{n \ge 1} (X \setminus A_n) ,
+$$
+and a difference is an intersection, $A \setminus B = A \cap (X \setminus B)$. So any set built from
+countably many measurable sets by complements, unions, intersections and differences is again
+measurable. This is the sense in which a $\sigma$-algebra is closed under the operations of
+analysis.
+
+The largest $\sigma$-algebra on $X$ is the collection $\mathcal{P}(X)$ of all subsets, and the
+smallest is $\lbrace \varnothing, X\rbrace$. The difference between an algebra and a
+$\sigma$-algebra is real. On $\mathbb{Z}_{\ge 1}$, the sets that are finite or have finite
+complement form an algebra: complements swap the two kinds, a union of two finite sets is finite,
+and a union containing a set with finite complement has finite complement. But each $\lbrace 2k\rbrace$
+belongs to it, while the union of all of them, the even numbers, is infinite with infinite
+complement. So this algebra is not a $\sigma$-algebra.
+
+<Exercise id="06A1" kind="check">
+Let $X = \lbrace 1, 2, 3\rbrace$. Is $\lbrace \varnothing, \lbrace 1\rbrace, \lbrace 2, 3\rbrace, X\rbrace$
+a $\sigma$-algebra on $X$? Is $\lbrace \varnothing, \lbrace 1\rbrace, \lbrace 2\rbrace, X\rbrace$?
+
+<Solution>
+The first is: it contains $X$, the complement of each member is a member, and every union of
+members is a member. The second is not: it contains $\lbrace 1\rbrace$ but not its complement
+$\lbrace 2, 3\rbrace$, nor the union $\lbrace 1, 2\rbrace$.
+</Solution>
+</Exercise>
+
+Usually we cannot list the measurable sets. Instead we name a few sets that ought to be measurable
+and take everything that the rules force on us.
+
+<Theorem id="06A2" name="The σ-algebra generated by a family" label="Lemma">
+Let $X$ be a set.
+
+1. The intersection of any nonempty family of $\sigma$-algebras on $X$ is a $\sigma$-algebra on $X$.
+2. For every collection $\mathcal{E}$ of subsets of $X$ there is a smallest $\sigma$-algebra
+   $\sigma(\mathcal{E})$ containing $\mathcal{E}$: it is contained in every $\sigma$-algebra
+   that contains $\mathcal{E}$.
+3. If $\mathcal{E} \subseteq \sigma(\mathcal{F})$ and $\mathcal{F} \subseteq \sigma(\mathcal{E})$, then
+   $\sigma(\mathcal{E}) = \sigma(\mathcal{F})$.
+</Theorem>
+
+<Proof>
+(1) Let $\mathcal{M}_j$, $j \in J$, be $\sigma$-algebras on $X$ with $J \ne \varnothing$, and let
+$\mathcal{M}$ be the collection of sets that lie in every $\mathcal{M}_j$. Each $\mathcal{M}_j$
+contains $X$, so $\mathcal{M}$ does. If $A \in \mathcal{M}$, then $X \setminus A$ lies in every
+$\mathcal{M}_j$ by rule 2 for $\mathcal{M}_j$, so it lies in $\mathcal{M}$. Countable unions are
+handled in the same way with rule 3'.
+
+(2) The collection $\mathcal{P}(X)$ is a $\sigma$-algebra containing $\mathcal{E}$, so the family of
+all $\sigma$-algebras containing $\mathcal{E}$ is nonempty. Let $\sigma(\mathcal{E})$ be the
+intersection of this family. By (1) it is a $\sigma$-algebra. It contains $\mathcal{E}$, since every
+member of the family does, and it is contained in every member of the family by construction.
+
+(3) The $\sigma$-algebra $\sigma(\mathcal{F})$ contains $\mathcal{E}$, so it contains
+$\sigma(\mathcal{E})$ by (2). By symmetry $\sigma(\mathcal{E}) \supseteq \sigma(\mathcal{F})$.
+</Proof>
+
+We call $\sigma(\mathcal{E})$ the *$\sigma$-algebra generated by* $\mathcal{E}$. For a single set
+$A \subseteq X$ it is $\lbrace \varnothing, A, X \setminus A, X\rbrace$: these four sets form a
+$\sigma$-algebra (every union of them is one of them), and any $\sigma$-algebra containing $A$
+contains all four.
+
+Part 2 gives the standard way to prove that every set in $\sigma(\mathcal{E})$ has some property.
+Show that the sets with the property form a $\sigma$-algebra, and that every member of $\mathcal{E}$
+has the property. Then that $\sigma$-algebra contains $\mathcal{E}$, hence contains
+$\sigma(\mathcal{E})$. We use this argument several times below.
+
+## Borel sets
+
+On a topological space (<Ref id="01P3" />) the open sets are the natural sets to measure first.
+
+<Definition id="06A3" name="Borel σ-algebra">
+Let $X$ be a topological space. The *Borel $\sigma$-algebra* $\mathcal{B}(X)$ is the
+$\sigma$-algebra generated by the open subsets of $X$. Its members are the *Borel sets* of $X$.
+</Definition>
+
+Every closed set is Borel, being the complement of an open set. So are countable intersections of
+open sets and countable unions of closed sets. Unless we say otherwise, $\mathbb{R}^n$ carries its
+Euclidean topology and the $\sigma$-algebra $\mathcal{B}(\mathbb{R}^n)$.
+
+The open sets of $\mathbb{R}^n$ are too many and too varied to work with directly. We now show that
+$\mathcal{B}(\mathbb{R}^n)$ is generated by a much more manageable family, the half-open boxes.
+
+<Definition id="06A4" name="Half-open boxes and dyadic cubes">
+A *half-open box* in $\mathbb{R}^n$ is a set
+$$
+\prod_{i=1}^n (a_i, b_i] = \lbrace x \in \mathbb{R}^n : a_i \lt x_i \le b_i \text{ for } i = 1, \dots, n\rbrace
+$$
+with real numbers $a_i \lt b_i$. For an integer $k \ge 0$ and $m = (m_1, \dots, m_n) \in \mathbb{Z}^n$,
+the *dyadic cube* of generation $k$ with index $m$ is the half-open box
+$$
+\prod_{i=1}^n \left(m_i 2^{-k}, (m_i + 1)2^{-k}\right] ,
+$$
+of side $2^{-k}$. A *dyadic rational* is a number $m2^{-k}$ with $m \in \mathbb{Z}$ and $k \ge 0$.
+</Definition>
+
+For $n = 1$ the half-open boxes are the intervals $(a, b]$, and the dyadic cubes of generation $k$
+are the intervals $(m2^{-k}, (m + 1)2^{-k}]$ that cut the line into pieces of length $2^{-k}$. The
+first property we need is that dyadic cubes of different generations fit inside one another without
+overlapping partially.
+
+<Theorem id="06A5" name="Dyadic cubes" label="Lemma">
+1. For each $k \ge 0$, the dyadic cubes of generation $k$ are pairwise disjoint, and their union is
+   $\mathbb{R}^n$.
+2. Any two dyadic cubes are either disjoint, or one of them contains the other.
+3. Every open subset $U$ of $\mathbb{R}^n$ is the union of a countable family of pairwise disjoint
+   dyadic cubes.
+</Theorem>
+
+The idea for part 3 is to take every dyadic cube that fits inside $U$. Small cubes around any point
+of $U$ fit, so these cubes cover $U$. They overlap, but by part 2 we can keep only the largest ones,
+and the largest ones are disjoint.
+
+<Proof>
+(1) Let $y$ be real and $k \ge 0$. An integer $m$ satisfies $m2^{-k} \lt y \le (m + 1)2^{-k}$ exactly
+when $m \lt 2^k y \le m + 1$, that is, when $m + 1$ is the least integer that is $\ge 2^k y$. There is
+exactly one such integer, namely $m + 1 = -\lfloor -2^k y\rfloor$. Applying this to each coordinate of
+a point $x \in \mathbb{R}^n$ shows that $x$ lies in exactly one dyadic cube of generation $k$.
+
+(2) First take $n = 1$. Let $I' = (m'2^{-j}, (m' + 1)2^{-j}]$ have generation $j$, and let $k \le j$.
+By (1) the point $(m' + 1)2^{-j}$ lies in a generation-$k$ interval $(m2^{-k}, (m + 1)2^{-k}]$, so
+$m2^{j-k} \lt m' + 1 \le (m + 1)2^{j-k}$. These are integers, so the first inequality gives
+$m2^{j-k} \le m'$. Dividing by $2^j$,
+$$
+m2^{-k} \le m'2^{-j} \quad\text{and}\quad (m' + 1)2^{-j} \le (m + 1)2^{-k} ,
+$$
+so $I'$ lies inside this generation-$k$ interval. For general $n$, let $Q$ and $Q'$ be dyadic cubes of
+generations $k \le j$. Applying the case $n = 1$ to each factor of $Q'$ shows that $Q'$ lies inside
+some dyadic cube $Q''$ of generation $k$. By (1), either $Q'' = Q$, and then $Q' \subseteq Q$, or
+$Q'' \cap Q = \varnothing$, and then $Q' \cap Q = \varnothing$.
+
+(3) Let $\mathcal{C}$ be the set of dyadic cubes contained in $U$. It is countable, because the
+dyadic cubes are indexed by the countable set of pairs $(k, m)$. We first show that the members of
+$\mathcal{C}$ cover $U$. Let $x \in U$ and choose $r \gt 0$ with $B(x, r) \subseteq U$. Let $Q$ be the
+dyadic cube of generation $k$ containing $x$. For $y \in Q$, both $x_i$ and $y_i$ lie in one
+half-open interval of length $2^{-k}$, so $\lvert x_i - y_i\rvert \lt 2^{-k}$ for each $i$ and
+$\lVert x - y\rVert \lt \sqrt n\, 2^{-k}$. Choosing $k$ with $\sqrt n\, 2^{-k} \le r$ gives
+$Q \subseteq B(x, r) \subseteq U$, so $x$ lies in a member of $\mathcal{C}$.
+
+Call $Q \in \mathcal{C}$ *maximal* if no other member of $\mathcal{C}$ contains it. Let $Q \in \mathcal{C}$
+have generation $k$. By (1) and (2), for each $j \le k$ there is exactly one dyadic cube of
+generation $j$ containing $Q$. Among these finitely many cubes, take the one of smallest generation
+that lies in $U$; call it $Q^\ast$. A dyadic cube containing $Q^\ast$ has generation at most that of
+$Q^\ast$ and contains $Q$, so if it lies in $U$ it is $Q^\ast$ itself. Thus $Q^\ast$ is maximal and
+contains $Q$. Hence the maximal cubes cover $U$. Two different maximal cubes are disjoint: by (2)
+otherwise one would contain the other, against maximality. So $U$ is the union of the countable,
+pairwise disjoint family of maximal cubes.
+</Proof>
+
+<Diagram name="0690-dyadic-squares-in-a-disc" alt="The open disc of radius 1 centred at (1, 1), drawn as a dashed circle, filled by squares: four squares of side one half around the centre, then rings of squares of sides one quarter, one eighth and one sixteenth, each fitting into the gaps left by the larger ones, with a thin uncovered band remaining along the circle.">
+The dyadic squares of sides $\tfrac12$, $\tfrac14$, $\tfrac18$ and $\tfrac1{16}$ that lie in the open
+disc $U$ of radius $1$ about $(1, 1)$ and in no larger dyadic square inside $U$. They are pairwise
+disjoint. Each generation fills part of the band the larger squares leave along the circle, and
+every point of $U$ is reached at some generation, so the countably many squares cover all of $U$.
+</Diagram>
+
+<Theorem id="06A6" name="Generators of the Borel sets of Euclidean space">
+1. The $\sigma$-algebra $\mathcal{B}(\mathbb{R}^n)$ is generated by the half-open boxes. It is also
+   generated by the half-open boxes whose endpoints $a_i, b_i$ are dyadic rationals, by the dyadic
+   cubes, and by the open boxes $\prod_{i=1}^n (a_i, b_i)$ with $a_i \lt b_i$.
+2. The $\sigma$-algebra $\mathcal{B}(\mathbb{R})$ is generated by the open intervals $(a, b)$, by the
+   half-open intervals $(a, b]$, and by the rays $(a, \infty)$ with $a \in \mathbb{R}$.
+</Theorem>
+
+<Proof>
+(1) Write $\mathcal{D}$ for the dyadic cubes, $\mathcal{H}_0$ for the half-open boxes with dyadic
+endpoints, $\mathcal{H}$ for all half-open boxes and $\mathcal{O}$ for the open boxes. Then
+$\mathcal{D} \subseteq \mathcal{H}_0 \subseteq \mathcal{H}$, so
+$\sigma(\mathcal{D}) \subseteq \sigma(\mathcal{H}_0) \subseteq \sigma(\mathcal{H})$.
+
+By the lemma on dyadic cubes, every open set is a countable union of dyadic cubes, so it lies in
+$\sigma(\mathcal{D})$. Hence $\mathcal{B}(\mathbb{R}^n) \subseteq \sigma(\mathcal{D})$.
+
+An open box $P = \prod (a_i, b_i)$ is open: for $x \in P$ put
+$r = \min_i \min(x_i - a_i, b_i - x_i) \gt 0$; if $\lVert y - x\rVert \lt r$, then
+$\lvert y_i - x_i\rvert \lt r$ for every $i$, so $y \in P$. Hence
+$\sigma(\mathcal{O}) \subseteq \mathcal{B}(\mathbb{R}^n)$. Every half-open box is a countable
+intersection of open boxes,
+$$
+\prod_{i=1}^n (a_i, b_i] = \bigcap_{k \ge 1} \prod_{i=1}^n \left(a_i, b_i + \tfrac1k\right) ,
+$$
+because $x_i \le b_i$ holds exactly when $x_i \lt b_i + 1/k$ for every $k \ge 1$. So
+$\mathcal{H} \subseteq \sigma(\mathcal{O})$ and $\sigma(\mathcal{H}) \subseteq \sigma(\mathcal{O})$.
+Putting the inclusions together,
+$$
+\mathcal{B}(\mathbb{R}^n) \subseteq \sigma(\mathcal{D}) \subseteq \sigma(\mathcal{H}_0) \subseteq \sigma(\mathcal{H}) \subseteq \sigma(\mathcal{O}) \subseteq \mathcal{B}(\mathbb{R}^n) ,
+$$
+and all of these $\sigma$-algebras are equal.
+
+(2) For $n = 1$, part 1 covers the open intervals and the intervals $(a, b]$. Each ray $(a, \infty)$
+is open, so the rays generate a $\sigma$-algebra inside $\mathcal{B}(\mathbb{R})$. Conversely
+$(a, b] = (a, \infty) \setminus (b, \infty)$, so every half-open interval lies in the
+$\sigma$-algebra generated by the rays, and therefore so does $\mathcal{B}(\mathbb{R})$.
+</Proof>
+
+Every subset of a measurable space inherits a $\sigma$-algebra, and for Borel sets the inherited
+$\sigma$-algebra is the one that the subspace topology gives.
+
+<Definition id="06A7" name="Trace σ-algebra">
+Let $\mathcal{M}$ be a $\sigma$-algebra on $X$ and $Y \subseteq X$. The *trace* of $\mathcal{M}$ on $Y$
+is the collection $\mathcal{M}_Y = \lbrace A \cap Y : A \in \mathcal{M}\rbrace$ of subsets of $Y$.
+</Definition>
+
+The trace is a $\sigma$-algebra on $Y$: it contains $Y = X \cap Y$, the complement of $A \cap Y$ in
+$Y$ is $(X \setminus A) \cap Y$, and $\bigcup_n (A_n \cap Y) = \left(\bigcup_n A_n\right) \cap Y$. If
+$Y \in \mathcal{M}$, then $\mathcal{M}_Y$ consists exactly of the members of $\mathcal{M}$ contained in
+$Y$, since each $A \cap Y$ is then in $\mathcal{M}$ and each $B \in \mathcal{M}$ with $B \subseteq Y$ is
+$B \cap Y$.
+
+<Theorem id="06A8" name="Borel sets of a subspace" label="Proposition">
+Let $X$ be a topological space and $Y \subseteq X$, with the subspace topology (<Ref id="01P5" />).
+Then $\mathcal{B}(Y) = \mathcal{B}(X)_Y$. In particular, if $Y$ is a Borel set of $X$, the Borel sets
+of $Y$ are the Borel sets of $X$ contained in $Y$.
+</Theorem>
+
+<Proof>
+The trace $\mathcal{B}(X)_Y$ is a $\sigma$-algebra on $Y$, and it contains every open set $U \cap Y$
+of $Y$, with $U$ open in $X$. So it contains $\mathcal{B}(Y)$.
+
+For the other inclusion, let $\mathcal{G}$ be the collection of sets $A \subseteq X$ with
+$A \cap Y \in \mathcal{B}(Y)$. It is a $\sigma$-algebra on $X$: $X \cap Y = Y$ is in $\mathcal{B}(Y)$;
+if $A \in \mathcal{G}$, then $(X \setminus A) \cap Y = Y \setminus (A \cap Y)$ is in $\mathcal{B}(Y)$;
+and $\left(\bigcup_n A_n\right) \cap Y = \bigcup_n (A_n \cap Y)$. Every open $U \subseteq X$ is in
+$\mathcal{G}$, because $U \cap Y$ is open in $Y$. Hence $\mathcal{B}(X) \subseteq \mathcal{G}$, which
+says that $A \cap Y \in \mathcal{B}(Y)$ for every Borel set $A$ of $X$. The last sentence of the
+statement follows from the remark before the proposition.
+</Proof>
+
+So, for example, the Borel sets of $[0, 1]$ are the Borel sets of $\mathbb{R}$ that lie in $[0, 1]$.
+
+## Sums in [0, ∞]
+
+A measure takes values in $[0, \infty]$, and countable additivity is a statement about sums of
+series in $[0, \infty]$. We fix the conventions first.
+
+<Definition id="0720" name="Arithmetic in [0, ∞]">
+The set $[0, \infty]$ is $[0, \infty)$ together with one more element $\infty$, larger than every
+real number. Addition and multiplication extend those of $[0, \infty)$ by
+$$
+a + \infty = \infty + a = \infty, \qquad a \cdot \infty = \infty \cdot a = \begin{cases} \infty & a \gt 0, \\ 0 & a = 0 . \end{cases}
+$$
+</Definition>
+
+The rule $0 \cdot \infty = 0$ will say, in the next chapters, that a function which is zero has
+integral zero even over a set of infinite size. With these rules addition and multiplication remain
+commutative and associative, multiplication distributes over addition, and $a \le b$ implies
+$a + c \le b + c$ and $ac \le bc$. Every subset of $[0, \infty]$ has a least upper bound in
+$[0, \infty]$: it is $\infty$ if the subset contains $\infty$ or is unbounded, its supremum in
+$\mathbb{R}$ if it is a nonempty bounded set of reals, and $0$ if it is empty.
+
+A nondecreasing sequence $(a_n)$ in $[0, \infty]$ has the *limit* $\lim_n a_n = \sup_n a_n$. When every
+$a_n$ is real and the sequence is bounded, this is its limit in $\mathbb{R}$, and when the sequence is
+real and unbounded it tends to $\infty$; both statements are the monotone convergence theorem for
+sequences (<Ref id="01M9" />). In the same way a nonincreasing sequence in $[0, \infty)$ converges to its
+infimum.
+
+<Definition id="06A9" name="Sums of nonnegative families">
+Let $(a_i)_{i \in I}$ be a family in $[0, \infty]$ indexed by a set $I$. Its *sum* is
+$$
+\sum_{i \in I} a_i = \sup \Bigl\lbrace \sum_{i \in F} a_i : F \subseteq I \text{ finite} \Bigr\rbrace \in [0, \infty] .
+$$
+</Definition>
+
+There are no convergence questions: the sum always exists. If every $a_i$ is real and the sum is
+finite, the family is absolutely summable in the sense of <Ref id="01M6" />, and our sum is its sum
+there, by part 1 of <Ref id="01MH" />. The next lemma collects the rules we use for these sums.
+
+<Theorem id="06AA" name="Rules for sums in [0, ∞]" label="Lemma">
+Let $(a_i)_{i \in I}$ and $(b_i)_{i \in I}$ be families in $[0, \infty]$.
+
+1. If $e \colon \mathbb{Z}_{\ge 1} \to I$ is a bijection, then
+   $\sum_{i \in I} a_i = \lim_{N \to \infty} \sum_{n=1}^N a_{e(n)}$.
+2. If $a_i \le b_i$ for every $i$, then $\sum_i a_i \le \sum_i b_i$. Moreover
+   $\sum_i (a_i + b_i) = \sum_i a_i + \sum_i b_i$, and $\sum_i c\,a_i = c\sum_i a_i$ for
+   $c \in [0, \infty]$.
+3. (Grouping) If $I$ is the disjoint union of subsets $I_j$, $j \in J$, then
+   $$
+   \sum_{i \in I} a_i = \sum_{j \in J} \Bigl( \sum_{i \in I_j} a_i \Bigr) .
+   $$
+</Theorem>
+
+Part 1 says that for a sequence $(a_n)_{n \ge 1}$ the sum $\sum_{n \ge 1} a_n$ is the limit of the
+partial sums, whatever the order of the terms. Part 3 lets us cut a sum into pieces in any way, for
+example to swap the order of a double sum. For sums of real numbers with both signs neither is free
+(<Ref id="01MJ" />); for nonnegative terms nothing can go wrong.
+
+<Proof>
+Write $S = \sum_i a_i$ and $a_F = \sum_{i \in F} a_i$ for finite $F$. If $F \subseteq G$ are finite,
+then $a_F \le a_G$, since the extra terms are $\ge 0$.
+
+(1) The partial sums $s_N = a_{e(\lbrace 1, \dots, N\rbrace)}$ are nondecreasing and are sums over
+finite sets, so $\lim_N s_N = \sup_N s_N \le S$. A finite $F \subseteq I$ lies in
+$e(\lbrace 1, \dots, N\rbrace)$ for $N$ the largest element of $e^{-1}(F)$ (or $N = 1$ if $F$ is empty),
+so $a_F \le s_N$. Taking the supremum over $F$ gives $S \le \sup_N s_N$.
+
+(2) If $a_i \le b_i$, every $a_F$ is at most $b_F \le \sum_i b_i$. For the sum, write $A$ and $B$ for
+the sums of the $a_i$ and of the $b_i$. Each finite sum $(a + b)_F = a_F + b_F$ is at most $A + B$. In
+the other direction, for finite $F$ and $G$,
+$$
+a_F + b_G \le a_{F \cup G} + b_{F \cup G} = (a + b)_{F \cup G} \le \sum_i (a_i + b_i) .
+$$
+Taking the supremum over $F$ and then over $G$ gives $A + B \le \sum_i(a_i + b_i)$. For the factor
+$c$: if $c = 0$ both sides are $0$. If $0 \lt c \lt \infty$, then $(ca)_F = c\,a_F$ and multiplying a set
+by $c$ multiplies its supremum by $c$. If $c = \infty$, both sides are $\infty$ when some $a_i \gt 0$ and
+$0$ when every $a_i = 0$.
+
+(3) Write $S_j = \sum_{i \in I_j} a_i$. Let $F \subseteq I$ be finite. It meets only finitely many
+$I_j$, say for $j$ in a finite set $J_F$, and
+$a_F = \sum_{j \in J_F} a_{F \cap I_j} \le \sum_{j \in J_F} S_j \le \sum_{j \in J} S_j$. So
+$S \le \sum_j S_j$.
+
+Conversely, let $G \subseteq J$ be finite and, for each $j \in G$, let $t_j$ be a real number with
+$t_j \lt S_j$. Since $S_j$ is a supremum of finite sums, there is a finite $F_j \subseteq I_j$ with
+$a_{F_j} \gt t_j$. The $F_j$ are disjoint, so $S \ge a_{\bigcup_{j \in G} F_j} = \sum_{j \in G} a_{F_j} \gt \sum_{j \in G} t_j$.
+The supremum of $\sum_{j \in G} t_j$ over all such choices of the $t_j$ is $\sum_{j \in G} S_j$,
+so $S \ge \sum_{j \in G} S_j$, and taking the supremum over $G$ gives $S \ge \sum_j S_j$.
+</Proof>
+
+## Measures
+
+<Definition id="06AB" name="Measure">
+Let $(X, \mathcal{M})$ be a measurable space. A *measure* on $(X, \mathcal{M})$ is a function
+$\mu \colon \mathcal{M} \to [0, \infty]$ such that
+
+1. $\mu(\varnothing) = 0$, and
+2. (countable additivity) for every sequence $E_1, E_2, \dots$ of pairwise disjoint sets in $\mathcal{M}$,
+   $$
+   \mu\Bigl(\bigcup_{n \ge 1} E_n\Bigr) = \sum_{n \ge 1} \mu(E_n) .
+   $$
+
+The triple $(X, \mathcal{M}, \mu)$ is a *measure space*. The measure is *finite* if
+$\mu(X) \lt \infty$, a *probability measure* if $\mu(X) = 1$, and *$\sigma$-finite* if
+$X = \bigcup_{n \ge 1} E_n$ for some sets $E_n \in \mathcal{M}$ with $\mu(E_n) \lt \infty$.
+</Definition>
+
+By part 1 of the rules for sums, the right-hand side of countable additivity does not depend on the
+order in which the $E_n$ are listed. So for any countable index set $K$ and pairwise disjoint
+$E_k \in \mathcal{M}$ we may write $\mu\bigl(\bigcup_{k \in K} E_k\bigr) = \sum_{k \in K} \mu(E_k)$:
+if $K$ is infinite, list it as a sequence, and if it is finite, list it and continue with empty sets.
+
+Condition 1 is not automatic. The function that gives every set, including $\varnothing$, the value
+$\infty$ satisfies countable additivity, and we exclude it on purpose. The most important measure,
+Lebesgue measure on $\mathbb{R}^n$, needs the construction of the next two chapters. Here are the
+measures we can write down at once.
+
+<Theorem id="06AC" name="First examples of measures" label="Proposition">
+Let $(X, \mathcal{M})$ be a measurable space.
+
+1. (Counting measure) On $(X, \mathcal{P}(X))$, the function $\#$ giving a finite set its number of
+   elements and an infinite set the value $\infty$ is a measure.
+2. (Dirac measure) For $x \in X$, the function $\delta_x(E) = 1$ if $x \in E$ and $\delta_x(E) = 0$ if
+   $x \notin E$ is a probability measure on $(X, \mathcal{M})$.
+3. (Sums) If $\mu_k$, $k \in K$, are measures on $(X, \mathcal{M})$, with $K$ countable, and
+   $c_k \in [0, \infty]$, then $E \mapsto \sum_{k \in K} c_k\,\mu_k(E)$ is a measure. In particular,
+   for points $x_k \in X$, $\sum_{k \in K} c_k\delta_{x_k}$ is a measure.
+4. (Restriction) If $\mu$ is a measure on $(X, \mathcal{M})$ and $Y \in \mathcal{M}$, then
+   $\mu|_Y(E) = \mu(E \cap Y)$ is a measure on $(X, \mathcal{M})$, and $\mu$ restricted to
+   $\mathcal{M}_Y$ is a measure on $(Y, \mathcal{M}_Y)$.
+</Theorem>
+
+<Proof>
+(1) For every set $E$, $\#E = \sum_{x \in E} 1$: if $E$ is finite, the largest finite sum is the one over
+$E$ itself, and if $E$ is infinite, the finite subsets of $E$ have arbitrarily many elements. So
+$\#\varnothing = 0$, and if $E = \bigcup_n E_n$ with the $E_n$ pairwise disjoint, grouping (part 3 of the
+rules for sums) gives $\#E = \sum_{x \in E} 1 = \sum_n \sum_{x \in E_n} 1 = \sum_n \#E_n$.
+
+(2) Since $x \notin \varnothing$ and $x \in X$, we have $\delta_x(\varnothing) = 0$ and $\delta_x(X) = 1$. Let $E_n$ be pairwise disjoint. If $x$ lies in
+no $E_n$, both sides of countable additivity are $0$. Otherwise $x$ lies in exactly one $E_m$, and both
+sides are $1$.
+
+(3) Call the function $\nu$. Then $\nu(\varnothing) = \sum_k c_k \cdot 0 = 0$. For pairwise disjoint
+$E_n$, using countable additivity of each $\mu_k$, then part 2 of the rules for sums, then grouping
+twice over the index set $K \times \mathbb{Z}_{\ge 1}$,
+$$
+\nu\Bigl(\bigcup_n E_n\Bigr) = \sum_{k \in K} c_k \sum_{n \ge 1} \mu_k(E_n)
+= \sum_{k \in K} \sum_{n \ge 1} c_k\,\mu_k(E_n) = \sum_{n \ge 1} \sum_{k \in K} c_k\,\mu_k(E_n)
+= \sum_{n \ge 1} \nu(E_n) .
+$$
+
+(4) Since $Y \in \mathcal{M}$, each $E \cap Y$ is in $\mathcal{M}$, so $\mu|_Y$ is defined. It vanishes on
+$\varnothing$, and for pairwise disjoint $E_n$ the sets $E_n \cap Y$ are pairwise disjoint with union
+$\left(\bigcup_n E_n\right) \cap Y$, so countable additivity of $\mu$ gives that of $\mu|_Y$. The members
+of $\mathcal{M}_Y$ are members of $\mathcal{M}$ (as $Y \in \mathcal{M}$), so $\mu$ restricted to them is
+a measure on $(Y, \mathcal{M}_Y)$.
+</Proof>
+
+The counting measure on an infinite set is not finite; on $\mathbb{Z}_{\ge 1}$ it is $\sigma$-finite,
+since $\mathbb{Z}_{\ge 1}$ is the union of the sets $\lbrace n\rbrace$ of measure $1$.
+
+The basic properties of measures all come from cutting sets into disjoint pieces.
+
+<Theorem id="06AD" name="Properties of measures">
+Let $(X, \mathcal{M}, \mu)$ be a measure space, and let all sets below be in $\mathcal{M}$.
+
+1. (Finite additivity) If $E_1, \dots, E_N$ are pairwise disjoint, then
+   $\mu(E_1 \cup \dots \cup E_N) = \mu(E_1) + \dots + \mu(E_N)$.
+2. (Monotonicity) If $E \subseteq F$, then $\mu(E) \le \mu(F)$. If moreover $\mu(E) \lt \infty$, then
+   $\mu(F \setminus E) = \mu(F) - \mu(E)$.
+3. (Countable subadditivity) For any $E_1, E_2, \dots$, $\mu\bigl(\bigcup_n E_n\bigr) \le \sum_n \mu(E_n)$.
+4. (Continuity from below) If $E_1 \subseteq E_2 \subseteq \cdots$, then
+   $\mu\bigl(\bigcup_n E_n\bigr) = \lim_n \mu(E_n)$.
+5. (Continuity from above) If $E_1 \supseteq E_2 \supseteq \cdots$ and $\mu(E_1) \lt \infty$, then
+   $\mu\bigl(\bigcap_n E_n\bigr) = \lim_n \mu(E_n)$.
+6. (Inclusion and exclusion) $\mu(E \cup F) + \mu(E \cap F) = \mu(E) + \mu(F)$. Hence, if
+   $\mu(E \cap F) \lt \infty$, then $\mu(E \cup F) = \mu(E) + \mu(F) - \mu(E \cap F)$.
+</Theorem>
+
+<Proof>
+(1) Apply countable additivity to $E_1, \dots, E_N, \varnothing, \varnothing, \dots$ and use
+$\mu(\varnothing) = 0$.
+
+(2) $F$ is the disjoint union of $E$ and $F \setminus E$, so $\mu(F) = \mu(E) + \mu(F \setminus E) \ge \mu(E)$
+by (1). If $\mu(E)$ is finite we may subtract it from both sides.
+
+(3) Put $D_1 = E_1$ and $D_n = E_n \setminus (E_1 \cup \dots \cup E_{n-1})$ for $n \ge 2$. The $D_n$ are
+measurable, pairwise disjoint (a point of $D_n$ is not in $E_m \supseteq D_m$ for $m \lt n$), and
+$D_n \subseteq E_n$. They have the same union as the $E_n$: a point of $\bigcup_n E_n$ lies in $D_n$
+for the least $n$ with $x \in E_n$. So
+$\mu\bigl(\bigcup_n E_n\bigr) = \sum_n \mu(D_n) \le \sum_n \mu(E_n)$, by (2) and part 2 of the rules for
+sums.
+
+(4) Put $D_1 = E_1$ and $D_n = E_n \setminus E_{n-1}$. These are pairwise disjoint,
+$E_N = D_1 \cup \dots \cup D_N$, and $\bigcup_n E_n = \bigcup_n D_n$. By countable additivity, part 1 of
+the rules for sums, and (1),
+$$
+\mu\Bigl(\bigcup_n E_n\Bigr) = \sum_{n \ge 1} \mu(D_n) = \lim_{N} \sum_{n=1}^N \mu(D_n) = \lim_N \mu(E_N) .
+$$
+
+(5) The sets $F_n = E_1 \setminus E_n$ increase, and their union is $E_1 \setminus \bigcap_n E_n$. All the
+sets involved lie in $E_1$, so they have finite measure, and (2) and (4) give
+$$
+\mu(E_1) - \mu\Bigl(\bigcap_n E_n\Bigr) = \lim_n \bigl( \mu(E_1) - \mu(E_n) \bigr) .
+$$
+The real sequence $\mu(E_n)$ is nonincreasing and bounded below by $0$, so it converges
+(<Ref id="01M9" />), and by the limit rules (<Ref id="01M8" />) the right-hand side is
+$\mu(E_1) - \lim_n \mu(E_n)$. Subtracting the real number $\mu(E_1)$ gives the claim. Here the finiteness
+of $\mu(E_1)$ is used twice: to subtract, and to work with real limits.
+
+(6) Write $E \cup F$ as the disjoint union of $E$ and $F \setminus E$, and $F$ as the disjoint union of
+$E \cap F$ and $F \setminus E$. By (1),
+$$
+\mu(E \cup F) + \mu(E \cap F) = \mu(E) + \mu(F \setminus E) + \mu(E \cap F) = \mu(E) + \mu(F) .
+$$
+If $\mu(E \cap F)$ is finite we may subtract it.
+</Proof>
+
+The hypothesis $\mu(E_1) \lt \infty$ in (5) cannot be dropped. Let $\#$ be counting measure on
+$\mathbb{N} = \lbrace 0, 1, 2, \dots\rbrace$ and $E_n = \lbrace n, n + 1, n + 2, \dots\rbrace$. The sets
+decrease, and their intersection is empty, since a number $m$ is not in $E_{m+1}$. But every $E_n$ is
+infinite, so $\#(E_n) = \infty$ for all $n$, while $\#\bigl(\bigcap_n E_n\bigr) = 0$. In the proof, this
+is exactly where we would have to subtract $\infty$ from $\infty$. On the other hand it is enough that
+some $\mu(E_N)$ is finite: apply (5) to the sequence $E_N \supseteq E_{N+1} \supseteq \cdots$, which has
+the same intersection and the same limit.
+
+## Null sets and completion
+
+Sets of measure zero are invisible to integration, and many statements will hold "except on a set
+of measure zero". The definitions make this precise.
+
+<Definition id="06AE" name="Null sets, almost everywhere, complete measures">
+Let $(X, \mathcal{M}, \mu)$ be a measure space.
+
+1. A *null set* (or *$\mu$-null set*) is a set $N \in \mathcal{M}$ with $\mu(N) = 0$.
+2. A statement about points $x \in X$ holds *$\mu$-almost everywhere* ("$\mu$-a.e.", or "for almost
+   every $x$") if the set of points where it fails is contained in a null set.
+3. The measure space is *complete* if every subset of a null set belongs to $\mathcal{M}$.
+</Definition>
+
+The set where a statement fails need not itself be measurable; it only has to lie inside a null set.
+In a complete measure space this distinction disappears, because every subset of a null set is then
+measurable, and has measure $0$ by monotonicity. A countable union of null sets is null, by
+countable subadditivity, so countably many statements that each hold almost everywhere hold together
+almost everywhere.
+
+Completeness can fail. On $X = \lbrace 1, 2, 3\rbrace$ with
+$\mathcal{M} = \lbrace \varnothing, \lbrace 1\rbrace, \lbrace 2, 3\rbrace, X\rbrace$ and $\mu = \delta_1$, the
+set $\lbrace 2, 3\rbrace$ is null but its subset $\lbrace 2\rbrace$ is not measurable. The fix is to add
+all subsets of null sets, and nothing else.
+
+<Theorem id="06AF" name="Completion of a measure space">
+Let $(X, \mathcal{M}, \mu)$ be a measure space. Let $\overline{\mathcal{M}}$ be the collection of sets
+$E \cup F$ with $E \in \mathcal{M}$ and $F \subseteq N$ for some null set $N$.
+
+1. $\overline{\mathcal{M}}$ is a $\sigma$-algebra containing $\mathcal{M}$.
+2. The formula $\overline{\mu}(E \cup F) = \mu(E)$, for $E$ and $F$ as above, gives a well-defined measure
+   $\overline{\mu}$ on $\overline{\mathcal{M}}$ that agrees with $\mu$ on $\mathcal{M}$.
+3. $(X, \overline{\mathcal{M}}, \overline{\mu})$ is complete.
+4. A set $A \subseteq X$ lies in $\overline{\mathcal{M}}$ if and only if there are $E, G \in \mathcal{M}$
+   with $E \subseteq A \subseteq G$ and $\mu(G \setminus E) = 0$; then $\overline{\mu}(A) = \mu(E) = \mu(G)$.
+5. If $(X, \mathcal{M}', \mu')$ is a complete measure space with $\mathcal{M} \subseteq \mathcal{M}'$ and
+   $\mu'(E) = \mu(E)$ for $E \in \mathcal{M}$, then $\overline{\mathcal{M}} \subseteq \mathcal{M}'$ and
+   $\mu' = \overline{\mu}$ on $\overline{\mathcal{M}}$. Moreover $\overline{\mu}$ is the only measure on
+   $\overline{\mathcal{M}}$ that agrees with $\mu$ on $\mathcal{M}$.
+</Theorem>
+
+We call $(X, \overline{\mathcal{M}}, \overline{\mu})$ the *completion* of $(X, \mathcal{M}, \mu)$. By part 5
+it is the smallest complete measure space extending $(X, \mathcal{M}, \mu)$.
+
+<Proof>
+(1) Taking $F = \varnothing$ shows $\mathcal{M} \subseteq \overline{\mathcal{M}}$, so $X \in \overline{\mathcal{M}}$.
+For countable unions, let $E_n \cup F_n \in \overline{\mathcal{M}}$ with $F_n \subseteq N_n$, $N_n$ null.
+Then $\bigcup_n (E_n \cup F_n) = \bigl(\bigcup_n E_n\bigr) \cup \bigl(\bigcup_n F_n\bigr)$, the first set is
+in $\mathcal{M}$, and the second lies in $\bigcup_n N_n$, which is null by countable subadditivity. For
+complements, let $A = E \cup F$ with $F \subseteq N$. A point outside $A$ either lies outside $N$, and
+then outside $E \cup N$, or lies in $N$. So
+$$
+X \setminus A = \bigl(X \setminus (E \cup N)\bigr) \cup \bigl(N \setminus A\bigr) ,
+$$
+where the first set is in $\mathcal{M}$ and the second is a subset of the null set $N$.
+
+(2) Suppose $E_1 \cup F_1 = E_2 \cup F_2$ with $F_k \subseteq N_k$ null. Then
+$E_1 \subseteq E_2 \cup F_2 \subseteq E_2 \cup N_2$, so $\mu(E_1) \le \mu(E_2) + \mu(N_2) = \mu(E_2)$ by
+monotonicity and subadditivity. By symmetry $\mu(E_1) = \mu(E_2)$, so $\overline{\mu}$ is well defined.
+Taking $F = \varnothing$ shows $\overline{\mu} = \mu$ on $\mathcal{M}$. If the sets $E_n \cup F_n$ are
+pairwise disjoint, so are the $E_n$, and with the description of the union from (1),
+$\overline{\mu}\bigl(\bigcup_n (E_n \cup F_n)\bigr) = \mu\bigl(\bigcup_n E_n\bigr) = \sum_n \mu(E_n) = \sum_n \overline{\mu}(E_n \cup F_n)$.
+
+(3) Let $A \subseteq E \cup F$, where $\overline{\mu}(E \cup F) = \mu(E) = 0$ and $F \subseteq N$ null. Then
+$A \subseteq E \cup N$, which is a null set of $\mathcal{M}$, so $A = \varnothing \cup A$ lies in
+$\overline{\mathcal{M}}$.
+
+(4) If $A = E \cup F$ with $F \subseteq N$, put $G = E \cup N$. Then $E \subseteq A \subseteq G$ and
+$G \setminus E \subseteq N$ is null. Conversely, given $E \subseteq A \subseteq G$ with $G \setminus E$ null,
+$A = E \cup (A \setminus E)$ and $A \setminus E \subseteq G \setminus E$, so $A \in \overline{\mathcal{M}}$
+and $\overline{\mu}(A) = \mu(E)$. Finally $\mu(G) = \mu(E) + \mu(G \setminus E) = \mu(E)$.
+
+(5) Let $A = E \cup F$ with $F \subseteq N$ null. Since $\mu'(N) = \mu(N) = 0$ and $\mathcal{M}'$ is
+complete, $F \in \mathcal{M}'$, so $A \in \mathcal{M}'$. By monotonicity of $\mu'$,
+$\mu(E) = \mu'(E) \le \mu'(A) \le \mu'(E) + \mu'(N) = \mu(E)$, so $\mu'(A) = \overline{\mu}(A)$. The same
+two inequalities apply to any measure $\nu$ on $\overline{\mathcal{M}}$ agreeing with $\mu$ on
+$\mathcal{M}$, because $F \in \overline{\mathcal{M}}$; so $\nu = \overline{\mu}$.
+</Proof>
+
+## Uniqueness of measures
+
+Suppose two measures $\mu$ and $\nu$ on $\mathcal{B}(\mathbb{R})$ give the same value to every interval
+$(a, b]$. Must they agree on every Borel set? A first attempt is to look at the collection of sets on
+which they agree and show that it is a $\sigma$-algebra. If the values are finite, this collection
+has two closure properties for free. If $A \subseteq B$ both lie in it, so does $B \setminus A$,
+because $\mu(B \setminus A) = \mu(B) - \mu(A)$ and likewise for $\nu$. If $A_1 \subseteq A_2 \subseteq \cdots$
+lie in it, so does their union, by continuity from below. But there is no reason for it to be closed
+under intersections or under unions of overlapping sets: knowing $\mu(A) = \nu(A)$ and
+$\mu(B) = \nu(B)$ says nothing about $\mu(A \cap B)$. The way out, due to Dynkin, is to separate the
+two kinds of closure. The intervals are already closed under intersections, the sets of agreement
+have the two closure properties just found, and that combination turns out to be enough. The next
+definition names the two kinds of collection.
+
+<Definition id="06AG" name="π-systems and Dynkin systems">
+Let $X$ be a set.
+
+1. A *$\pi$-system* on $X$ is a nonempty collection $\mathcal{P}$ of subsets of $X$ such that
+   $A \cap B \in \mathcal{P}$ whenever $A, B \in \mathcal{P}$.
+2. A *Dynkin system* on $X$ is a collection $\mathcal{D}$ of subsets of $X$ such that
+   - (a) $X \in \mathcal{D}$;
+   - (b) if $A, B \in \mathcal{D}$ and $A \subseteq B$, then $B \setminus A \in \mathcal{D}$;
+   - (c) if $A_1 \subseteq A_2 \subseteq \cdots$ are in $\mathcal{D}$, then $\bigcup_n A_n \in \mathcal{D}$.
+</Definition>
+
+For example, the half-open boxes in $\mathbb{R}^n$ together with $\varnothing$ form a $\pi$-system: the
+intersection of $\prod(a_i, b_i]$ and $\prod(a_i', b_i']$ is $\prod(\max(a_i, a_i'), \min(b_i, b_i')]$
+when $\max(a_i, a_i') \lt \min(b_i, b_i')$ for every $i$, and empty otherwise. Every $\sigma$-algebra is a
+Dynkin system. A Dynkin system is closed under complements, by (b) with $B = X$. The intersection
+of any nonempty family of Dynkin systems is a Dynkin system, by the same argument as for
+$\sigma$-algebras.
+
+<Theorem id="06AH" name="Dynkin systems closed under intersection" label="Lemma">
+A Dynkin system that is also a $\pi$-system is a $\sigma$-algebra.
+</Theorem>
+
+<Proof>
+Let $\mathcal{D}$ be such a system. It contains $X$ and is closed under complements. For
+$A, B \in \mathcal{D}$, De Morgan's law gives
+$A \cup B = X \setminus \bigl((X \setminus A) \cap (X \setminus B)\bigr) \in \mathcal{D}$, and by induction
+$\mathcal{D}$ is closed under finite unions. For a sequence $A_n \in \mathcal{D}$, the sets
+$B_N = A_1 \cup \dots \cup A_N$ lie in $\mathcal{D}$ and increase, so
+$\bigcup_n A_n = \bigcup_N B_N \in \mathcal{D}$ by (c).
+</Proof>
+
+<Theorem id="06AI" name="Dynkin's π-λ theorem">
+Let $\mathcal{P}$ be a $\pi$-system and $\mathcal{D}$ a Dynkin system on $X$ with
+$\mathcal{P} \subseteq \mathcal{D}$. Then $\sigma(\mathcal{P}) \subseteq \mathcal{D}$.
+</Theorem>
+
+The idea is to show that the smallest Dynkin system containing $\mathcal{P}$ is closed under
+intersections; the lemma then makes it a $\sigma$-algebra. Closure under intersections is proved in
+two rounds, first intersecting with members of $\mathcal{P}$ and then with arbitrary members, each
+time by checking that a suitable collection is a Dynkin system.
+
+<Proof>
+Let $\mathcal{D}_0$ be the intersection of all Dynkin systems containing $\mathcal{P}$. It is a Dynkin
+system, it contains $\mathcal{P}$, and $\mathcal{D}_0 \subseteq \mathcal{D}$. It suffices to show that
+$\mathcal{D}_0$ is a $\pi$-system: then it is a $\sigma$-algebra by the lemma, so
+$\sigma(\mathcal{P}) \subseteq \mathcal{D}_0 \subseteq \mathcal{D}$.
+
+**Step 1.** For $C \in \mathcal{D}_0$, let $\mathcal{D}_C$ be the collection of $A \in \mathcal{D}_0$
+with $A \cap C \in \mathcal{D}_0$. We claim $\mathcal{D}_C$ is a Dynkin system. First,
+$X \in \mathcal{D}_0$ and $X \cap C = C \in \mathcal{D}_0$. If $A \subseteq B$ are in $\mathcal{D}_C$, then
+$B \setminus A \in \mathcal{D}_0$, as $\mathcal{D}_0$ is a Dynkin system, and
+$(B \setminus A) \cap C = (B \cap C) \setminus (A \cap C)$, a difference of two members of
+$\mathcal{D}_0$ with the first containing the second, so it is in $\mathcal{D}_0$. If
+$A_1 \subseteq A_2 \subseteq \cdots$ are in $\mathcal{D}_C$, then $\bigcup_n A_n \in \mathcal{D}_0$ and
+$\bigl(\bigcup_n A_n\bigr) \cap C = \bigcup_n (A_n \cap C)$ is an increasing union of members of
+$\mathcal{D}_0$.
+
+**Step 2.** Let $P \in \mathcal{P}$. For every $Q \in \mathcal{P}$, $Q \cap P \in \mathcal{P} \subseteq \mathcal{D}_0$,
+so $\mathcal{P} \subseteq \mathcal{D}_P$. As $\mathcal{D}_P$ is a Dynkin system, $\mathcal{D}_0 \subseteq \mathcal{D}_P$.
+So $A \cap P \in \mathcal{D}_0$ for every $A \in \mathcal{D}_0$ and $P \in \mathcal{P}$.
+
+**Step 3.** Let $C \in \mathcal{D}_0$. Step 2 says that $P \cap C \in \mathcal{D}_0$ for every
+$P \in \mathcal{P}$, that is, $\mathcal{P} \subseteq \mathcal{D}_C$. As $\mathcal{D}_C$ is a Dynkin system,
+$\mathcal{D}_0 \subseteq \mathcal{D}_C$, so $A \cap C \in \mathcal{D}_0$ for all $A, C \in \mathcal{D}_0$.
+Thus $\mathcal{D}_0$ is a $\pi$-system.
+</Proof>
+
+Now the uniqueness theorem. The hypothesis on the sets $P_n$ is a form of $\sigma$-finiteness, phrased
+inside the $\pi$-system; after the proof we show that it cannot be dropped.
+
+<Theorem id="06AJ" name="Uniqueness of measures">
+Let $\mathcal{P}$ be a $\pi$-system on $X$, and let $\mu$ and $\nu$ be measures on
+$(X, \sigma(\mathcal{P}))$ with $\mu(P) = \nu(P)$ for every $P \in \mathcal{P}$. Suppose there are
+$P_1, P_2, \dots \in \mathcal{P}$ with $\bigcup_n P_n = X$ and $\mu(P_n) \lt \infty$ for every $n$. Then
+$\mu = \nu$.
+</Theorem>
+
+The proof has three steps. Inside a single $P \in \mathcal{P}$ of finite measure all values are
+finite, the sets of agreement form a Dynkin system, and Dynkin's theorem applies. Inclusion and
+exclusion then pass from the single sets $P_n$ to the finite unions $P_1 \cup \dots \cup P_N$, and
+continuity from below passes to all of $X$.
+
+<Proof>
+**Step 1.** Fix $P \in \mathcal{P}$ with $\mu(P) \lt \infty$, and let $\mathcal{D}$ be the collection of
+$A \in \sigma(\mathcal{P})$ with $\mu(A \cap P) = \nu(A \cap P)$. All these values are at most
+$\mu(P) = \nu(P) \lt \infty$. We check that $\mathcal{D}$ is a Dynkin system. It contains $X$, since
+$\mu(P) = \nu(P)$. If $A \subseteq B$ are in $\mathcal{D}$, part 2 of the properties of measures (with finite
+values) gives
+$$
+\mu\bigl((B \setminus A) \cap P\bigr) = \mu(B \cap P) - \mu(A \cap P) = \nu(B \cap P) - \nu(A \cap P) = \nu\bigl((B \setminus A) \cap P\bigr) .
+$$
+If $A_1 \subseteq A_2 \subseteq \cdots$ are in $\mathcal{D}$, continuity from below for $\mu$ and for $\nu$,
+applied to the sets $A_n \cap P$, shows that the union is in $\mathcal{D}$. Finally
+$\mathcal{P} \subseteq \mathcal{D}$, because $Q \cap P \in \mathcal{P}$ for $Q \in \mathcal{P}$. By
+Dynkin's theorem $\mathcal{D} = \sigma(\mathcal{P})$: so $\mu(A \cap P) = \nu(A \cap P)$ for every
+$A \in \sigma(\mathcal{P})$ and every $P \in \mathcal{P}$ of finite measure.
+
+**Step 2.** Put $Q_N = P_1 \cup \dots \cup P_N$. We show by induction on $N$ that
+$\mu(A \cap Q_N) = \nu(A \cap Q_N)$ for every $A \in \sigma(\mathcal{P})$, all values being finite. For
+$N = 1$ this is Step 1. For the inductive step, inclusion and exclusion (part 6 of the properties of
+measures) applied to $A \cap Q_N$ and $A \cap P_{N+1}$ gives
+$$
+\mu(A \cap Q_{N+1}) = \mu(A \cap Q_N) + \mu(A \cap P_{N+1}) - \mu\bigl((A \cap P_{N+1}) \cap Q_N\bigr) ,
+$$
+and the same for $\nu$. The first term agrees for $\mu$ and $\nu$ by induction, the second by Step 1,
+and the third by induction applied to the set $A \cap P_{N+1} \in \sigma(\mathcal{P})$. All are finite.
+
+**Step 3.** For $A \in \sigma(\mathcal{P})$ the sets $A \cap Q_N$ increase with union $A$, because the
+$P_n$ cover $X$. By continuity from below, $\mu(A) = \lim_N \mu(A \cap Q_N) = \lim_N \nu(A \cap Q_N) = \nu(A)$.
+</Proof>
+
+The sets $P_n$ need not be disjoint or nested. Two special cases come up often: members
+$P_1 \subseteq P_2 \subseteq \cdots$ of $\mathcal{P}$ of finite measure that increase to $X$, and a
+finite measure $\mu$ with $X \in \mathcal{P}$ (take every $P_n = X$).
+
+Without the sets $P_n$ the theorem fails, even for a very good $\pi$-system. Let $\mathcal{P}$ be the
+half-open intervals in $\mathbb{R}$ together with $\varnothing$, so that $\sigma(\mathcal{P}) = \mathcal{B}(\mathbb{R})$.
+Let $\mu$ be counting measure restricted to $\mathcal{B}(\mathbb{R})$ and $\nu = 2\mu$. Every interval
+$(a, b]$ is infinite, so $\mu$ and $\nu$ both give it the value $\infty$, and both give $\varnothing$
+the value $0$. They agree on $\mathcal{P}$. But $\mu(\lbrace 0\rbrace) = 1$ and $\nu(\lbrace 0\rbrace) = 2$. The
+proof breaks at Step 1, where we subtracted values that are now infinite. <Ref id="06AN" number /> below
+shows that the condition that $\mathcal{P}$ be a $\pi$-system cannot be dropped
+either.
+
+The case we use most often is the following.
+
+<Theorem id="06AK" name="Measures on Euclidean space are determined by boxes" label="Corollary">
+Let $\mu$ and $\nu$ be measures on $(\mathbb{R}^n, \mathcal{B}(\mathbb{R}^n))$ such that
+$\mu(Q) = \nu(Q) \lt \infty$ for every half-open box $Q$ whose endpoints are dyadic rationals. Then
+$\mu = \nu$. In particular, two measures on $\mathcal{B}(\mathbb{R}^n)$ that are finite on bounded
+Borel sets and agree on half-open boxes are equal.
+</Theorem>
+
+<Proof>
+Let $\mathcal{P}$ consist of $\varnothing$ and the half-open boxes with dyadic rational endpoints. The
+intersection of two such boxes is empty or is again such a box, with endpoints
+$\max(a_i, a_i')$ and $\min(b_i, b_i')$, which are dyadic rationals. So $\mathcal{P}$ is a $\pi$-system.
+By the theorem on generators of the Borel sets, $\sigma(\mathcal{P}) = \mathcal{B}(\mathbb{R}^n)$ (adding
+$\varnothing$ to a generating family changes nothing). The boxes $P_k = (-k, k]^n$, $k \ge 1$, lie in
+$\mathcal{P}$, cover $\mathbb{R}^n$ and have finite measure. Both measures vanish on $\varnothing$, so
+they agree on $\mathcal{P}$, and the uniqueness theorem gives $\mu = \nu$. For the last sentence, a
+half-open box is a bounded Borel set, so the hypothesis of the first sentence holds.
+</Proof>
+
+## Examples
+
+**Countable sets and some sets that are neither open nor closed.** A point $x \in \mathbb{R}^n$ forms a
+closed set $\lbrace x\rbrace$: if $y \ne x$, the ball $B(y, \lVert y - x\rVert)$ misses $x$, so the complement
+is open. A countable set is a countable union of points, so it is a Borel set. For example $\mathbb{Q}$
+is a Borel subset of $\mathbb{R}$. It is not open, because an interval $(q - r, q + r)$ around a rational
+$q$ contains the irrational number $q + \sqrt2/k$ once $k \gt \sqrt 2/r$. It is not closed, because the
+decimal truncations $1, 1.4, 1.41, \dots$ of $\sqrt 2$ are rationals converging to the irrational
+number $\sqrt 2$. The interval $[0, 1)$ is the intersection of the closed set $[0, 1]$ and the open
+set $(-1, 1)$, so it is Borel. It is not open, since no interval around $0$ lies in it, and not closed,
+since $1 - 1/k \to 1 \notin [0, 1)$.
+
+**The countable and co-countable sets.** Let $X$ be an uncountable set, and let $\mathcal{C}$ be the
+collection of subsets $A \subseteq X$ such that $A$ or $X \setminus A$ is countable (finite sets count as
+countable). This is a $\sigma$-algebra. It contains $X$, whose complement is empty. It is closed under
+complements, since the definition is symmetric in $A$ and $X \setminus A$. For a sequence $A_n \in \mathcal{C}$:
+if every $A_n$ is countable, so is the union; if some $A_m$ has countable complement, the complement of
+the union lies in $X \setminus A_m$ and is countable.
+
+No set is both countable and co-countable, for then $X = A \cup (X \setminus A)$ would be countable. So
+we may define $\mu(A) = 0$ for countable $A$ and $\mu(A) = 1$ for co-countable $A$. This is a probability
+measure. Two disjoint sets $E$ and $F$ cannot both be co-countable, since $X = (X \setminus E) \cup (X \setminus F)$
+would be countable. So in a sequence of pairwise disjoint sets of $\mathcal{C}$ at most one is
+co-countable. If none is, the union is countable and both sides of countable additivity are $0$. If
+exactly one is, the union contains it and is co-countable, and both sides are $1$.
+
+For $X = \mathbb{R}$, every member of $\mathcal{C}$ is Borel, since countable sets are Borel and
+complements of Borel sets are Borel. But $\mathcal{C} \ne \mathcal{B}(\mathbb{R})$. The interval
+$(0, 1)$ is uncountable: otherwise each translate $(k, k + 1)$ would be countable, and $\mathbb{R}$,
+the union of $\mathbb{Z}$ and these countably many translates, would be countable, against
+<Ref id="01LX" />. Its complement contains $(1, 2)$, which is uncountable for the same reason. So
+$(0, 1) \notin \mathcal{C}$. The same set $\mathbb{R}$ thus carries two quite different
+$\sigma$-algebras, and the measure $\mu$ on $\mathcal{C}$ says nothing about the length of intervals.
+
+**A weighted counting measure.** On $(\mathbb{Z}_{\ge 1}, \mathcal{P}(\mathbb{Z}_{\ge 1}))$ let
+$\mu = \sum_{n \ge 1} 2^{-n}\delta_n$, so $\mu(E) = \sum_{n \in E} 2^{-n}$. This is the distribution of the
+toss at which the first head appears, from the opening. It is a probability measure, as
+$\sum_{n \ge 1} 2^{-n} = 1$. The even numbers have measure
+$$
+\mu(\lbrace 2, 4, 6, \dots\rbrace) = \sum_{k \ge 1} 4^{-k} = \frac{1/4}{1 - 1/4} = \frac13 ,
+$$
+the probability that the first head comes at an even toss. The tails $E_m = \lbrace m, m + 1, \dots\rbrace$
+have $\mu(E_m) = \sum_{n \ge m} 2^{-n} = 2^{-(m - 1)}$, which tends to $0 = \mu(\varnothing)$, as continuity
+from above predicts for a finite measure. Counting measure gave the same sets the value $\infty$
+throughout.
+
+**A measure that is not $\sigma$-finite.** Counting measure on $(\mathbb{R}, \mathcal{B}(\mathbb{R}))$ is
+not $\sigma$-finite. A set of finite counting measure is finite, a countable union of finite sets is
+countable, and $\mathbb{R}$ is not countable (<Ref id="01LX" />). This is the measure that defeated the
+uniqueness theorem above.
+
+## Exercises
+
+<Exercise id="06AL" difficulty="1">
+Let $X = A_1 \cup \dots \cup A_k$ with $A_1, \dots, A_k$ nonempty and pairwise disjoint. Show that
+$\sigma(\lbrace A_1, \dots, A_k\rbrace)$ consists of the unions $\bigcup_{i \in S} A_i$ for
+$S \subseteq \lbrace 1, \dots, k\rbrace$, and that it has exactly $2^k$ members.
+
+<Solution>
+Let $\mathcal{U}$ be the collection of the sets $A_S = \bigcup_{i \in S} A_i$. Every $\sigma$-algebra
+containing the $A_i$ contains these finite unions, so $\mathcal{U} \subseteq \sigma(\lbrace A_1, \dots, A_k\rbrace)$.
+Conversely $\mathcal{U}$ is a $\sigma$-algebra: $X = A_{\lbrace 1, \dots, k\rbrace}$; since the $A_i$ cut $X$
+into disjoint pieces, the complement of $A_S$ is $A_{S'}$ with $S'$ the complement of $S$ in
+$\lbrace 1, \dots, k\rbrace$; and any union of sets $A_{S_n}$ is $A_S$ with $S = \bigcup_n S_n$. As
+$\mathcal{U}$ contains each $A_i = A_{\lbrace i\rbrace}$, it contains $\sigma(\lbrace A_1, \dots, A_k\rbrace)$.
+
+Different $S$ give different sets: if $i \in S$ and $i \notin T$, the points of the nonempty set $A_i$
+lie in $A_S$ but not in $A_T$, because $A_i$ is disjoint from every $A_j$ with $j \ne i$. So
+$\mathcal{U}$ has as many members as $\lbrace 1, \dots, k\rbrace$ has subsets, namely $2^k$.
+</Solution>
+</Exercise>
+
+<Exercise id="06AM" difficulty="1" about="06AF">
+Let $X = \lbrace 1, 2, 3\rbrace$ and $\mathcal{M} = \lbrace \varnothing, \lbrace 1\rbrace, \lbrace 2, 3\rbrace, X\rbrace$.
+Find the completion of $(X, \mathcal{M}, \delta_1)$ and of $(X, \mathcal{M}, \delta_2)$.
+
+<Solution>
+For $\delta_1$ the null sets in $\mathcal{M}$ are $\varnothing$ and $\lbrace 2, 3\rbrace$. Every $A \subseteq X$ is
+$(A \cap \lbrace 1\rbrace) \cup (A \cap \lbrace 2, 3\rbrace)$, where the first set is $\varnothing$ or $\lbrace 1\rbrace$, both
+in $\mathcal{M}$, and the second lies in the null set $\lbrace 2, 3\rbrace$. So the completion is
+$(X, \mathcal{P}(X), \overline{\delta_1})$, and $\overline{\delta_1}(A) = \delta_1(A \cap \lbrace 1\rbrace)$ is again
+$1$ if $1 \in A$ and $0$ otherwise: the Dirac measure at $1$ on all subsets.
+
+For $\delta_2$ the null sets are $\varnothing$ and $\lbrace 1\rbrace$, whose subsets $\varnothing$ and $\lbrace 1\rbrace$
+are already in $\mathcal{M}$. Every set $E \cup F$ of the completion is then a union of two members of
+$\mathcal{M}$, hence in $\mathcal{M}$. So $(X, \mathcal{M}, \delta_2)$ is already complete. The completion
+depends on the measure, not only on the $\sigma$-algebra.
+</Solution>
+</Exercise>
+
+<Exercise id="06AN" difficulty="1" about="06AJ">
+Let $X = \lbrace 1, 2, 3, 4\rbrace$, $\mu = \delta_1 + \delta_4$ and $\nu = \delta_2 + \delta_3$, both on
+$\mathcal{P}(X)$. Show that $\mu$ and $\nu$ agree on each of the sets $\lbrace 1, 2\rbrace$, $\lbrace 1, 3\rbrace$ and $X$,
+that these three sets generate $\mathcal{P}(X)$, and that $\mu \ne \nu$. Which hypothesis of the
+uniqueness theorem fails?
+
+<Solution>
+We have $\mu(\lbrace 1, 2\rbrace) = 1 = \nu(\lbrace 1, 2\rbrace)$, $\mu(\lbrace 1, 3\rbrace) = 1 = \nu(\lbrace 1, 3\rbrace)$
+and $\mu(X) = 2 = \nu(X)$. The $\sigma$-algebra $\mathcal{G}$ generated by the three sets contains
+$\lbrace 1\rbrace = \lbrace 1, 2\rbrace \cap \lbrace 1, 3\rbrace$, then $\lbrace 2\rbrace = \lbrace 1, 2\rbrace \setminus \lbrace 1\rbrace$,
+$\lbrace 3\rbrace = \lbrace 1, 3\rbrace \setminus \lbrace 1\rbrace$ and
+$\lbrace 4\rbrace = X \setminus \lbrace 1, 2, 3\rbrace$. So it contains every singleton, hence every subset of the
+finite set $X$, and $\mathcal{G} = \mathcal{P}(X)$. But $\mu(\lbrace 1\rbrace) = 1$ and $\nu(\lbrace 1\rbrace) = 0$.
+
+The covering hypothesis holds, with $P_1 = X$ of finite measure. What fails is that
+$\lbrace \lbrace 1, 2\rbrace, \lbrace 1, 3\rbrace, X\rbrace$ is not a $\pi$-system: it does not contain
+$\lbrace 1, 2\rbrace \cap \lbrace 1, 3\rbrace = \lbrace 1\rbrace$. Agreement on a generating family is not enough
+without closure under intersections.
+</Solution>
+</Exercise>
+
+<Exercise id="06AO" difficulty="2">
+On $\mathbb{Z}_{\ge 1}$ let $\mathcal{A}$ be the algebra of sets that are finite or have finite complement
+(see the section on $\sigma$-algebras), and let $m(A) = 0$ for finite $A$ and $m(A) = 1$ for $A$ with finite
+complement. Show that $m$ is finitely additive on $\mathcal{A}$ (if $A, B \in \mathcal{A}$ are disjoint, then
+$m(A \cup B) = m(A) + m(B)$), but that no measure on $\mathcal{P}(\mathbb{Z}_{\ge 1})$ agrees with $m$ on
+$\mathcal{A}$.
+
+<Solution>
+No set is both finite and of finite complement, since $\mathbb{Z}_{\ge 1}$ is infinite, so $m$ is well
+defined. Let $A, B \in \mathcal{A}$ be disjoint. They cannot both have finite complement, because then
+$\mathbb{Z}_{\ge 1} = (\mathbb{Z}_{\ge 1} \setminus A) \cup (\mathbb{Z}_{\ge 1} \setminus B)$ would be finite. If both
+are finite, so is $A \cup B$, and both sides are $0$. If one has finite complement, so does $A \cup B$,
+and both sides are $1$.
+
+Suppose $\nu$ is a measure on $\mathcal{P}(\mathbb{Z}_{\ge 1})$ with $\nu = m$ on $\mathcal{A}$. Each
+$\lbrace n\rbrace$ is finite, so $\nu(\lbrace n\rbrace) = 0$. Countable additivity for the disjoint sets
+$\lbrace n\rbrace$ gives $\nu(\mathbb{Z}_{\ge 1}) = \sum_n 0 = 0$, but $\nu(\mathbb{Z}_{\ge 1}) = m(\mathbb{Z}_{\ge 1}) = 1$.
+So countable additivity is a genuine restriction beyond finite additivity: here the finitely additive
+$m$ assigns all its mass "at infinity", where no single point carries it.
+</Solution>
+</Exercise>
+
+<Exercise id="06AP" difficulty="2" about="06AJ">
+Let $\mu$ be a finite measure on $(\mathbb{R}, \mathcal{B}(\mathbb{R}))$ and put $F(x) = \mu((-\infty, x])$, the
+*distribution function* of $\mu$.
+
+1. Show that $F$ is nondecreasing and right-continuous, that $F(x) \to 0$ as $x \to -\infty$, and
+   $F(x) \to \mu(\mathbb{R})$ as $x \to \infty$.
+2. Show that $\mu((a, b]) = F(b) - F(a)$ for $a \lt b$ and that $\mu(\lbrace x\rbrace) = F(x) - \lim_{t \to x^-} F(t)$.
+3. Show that two finite measures on $\mathcal{B}(\mathbb{R})$ with the same distribution function are
+   equal.
+
+<Hint>
+
+For part 3, the rays $(-\infty, x]$ together with $\varnothing$ form a $\pi$-system.
+
+</Hint>
+
+<Solution>
+(1) If $x \le y$, then $(-\infty, x] \subseteq (-\infty, y]$, so $F(x) \le F(y)$ by monotonicity. For right
+continuity at $x$, the sets $(-\infty, x + 1/k]$ decrease with intersection $(-\infty, x]$ and have finite
+measure, so $F(x + 1/k) \to F(x)$ by continuity from above. Given $\varepsilon \gt 0$, choose $k$ with
+$F(x + 1/k) \lt F(x) + \varepsilon$; for $x \lt t \le x + 1/k$, monotonicity gives
+$F(x) \le F(t) \lt F(x) + \varepsilon$. In the same way the sets $(-\infty, -k]$ decrease to $\varnothing$, so
+$F(-k) \to 0$, and the sets $(-\infty, k]$ increase to $\mathbb{R}$, so $F(k) \to \mu(\mathbb{R})$ by
+continuity from below; monotonicity of $F$ turns these limits along integers into the limits as
+$x \to \mp\infty$.
+
+(2) $(a, b] = (-\infty, b] \setminus (-\infty, a]$, and $F(a)$ is finite, so part 2 of the properties of
+measures gives $\mu((a, b]) = F(b) - F(a)$. The sets $(-\infty, x - 1/k]$ increase to $(-\infty, x)$, so
+$\mu((-\infty, x)) = \lim_k F(x - 1/k)$, which equals $\lim_{t \to x^-} F(t)$ since $F$ is
+nondecreasing (the left limit of a nondecreasing function is its supremum over $t \lt x$, and
+$x - 1/k$ comes arbitrarily close to $x$ from the left). Then
+$\mu(\lbrace x\rbrace) = \mu((-\infty, x]) - \mu((-\infty, x)) = F(x) - \lim_{t \to x^-} F(t)$.
+
+(3) Let $\mathcal{P}$ consist of $\varnothing$ and the rays $(-\infty, x]$, $x \in \mathbb{R}$. It is a
+$\pi$-system, since $(-\infty, x] \cap (-\infty, y] = (-\infty, \min(x, y)]$. It generates
+$\mathcal{B}(\mathbb{R})$: the rays are closed, hence Borel, and conversely $(a, b] = (-\infty, b] \setminus (-\infty, a]$
+lies in $\sigma(\mathcal{P})$, so $\sigma(\mathcal{P})$ contains $\mathcal{B}(\mathbb{R})$ by the theorem on
+generators. If $\mu$ and $\nu$ are finite with the same distribution function, they agree on
+$\mathcal{P}$, and the rays $(-\infty, n]$ cover $\mathbb{R}$ and have finite measure. The uniqueness
+theorem gives $\mu = \nu$. Conversely, every nondecreasing right-continuous $F$ with these limits
+is the distribution function of a finite measure; this is the Lebesgue-Stieltjes construction of the
+next chapter, <Ref id="0691" />.
+</Solution>
+</Exercise>
+
+<Exercise id="06AQ" difficulty="2">
+Let $(X, \mathcal{M}, \mu)$ be a measure space and $E_1, E_2, \dots \in \mathcal{M}$. Put
+$$
+\limsup_n E_n = \bigcap_{N \ge 1} \bigcup_{n \ge N} E_n, \qquad \liminf_n E_n = \bigcup_{N \ge 1} \bigcap_{n \ge N} E_n .
+$$
+
+1. Show that $\limsup_n E_n$ is the set of points lying in infinitely many $E_n$, that $\liminf_n E_n$
+   is the set of points lying in all but finitely many $E_n$, and that both are measurable with
+   $\liminf_n E_n \subseteq \limsup_n E_n$.
+2. (Borel-Cantelli) Show that if $\sum_n \mu(E_n) \lt \infty$, then $\mu(\limsup_n E_n) = 0$: almost
+   every $x$ lies in only finitely many $E_n$.
+
+<Solution>
+(1) A point $x$ lies in $\bigcup_{n \ge N} E_n$ exactly when some $n \ge N$ has $x \in E_n$. So $x$ lies in
+all these unions exactly when for every $N$ there is $n \ge N$ with $x \in E_n$, which says that
+$x \in E_n$ for infinitely many $n$. Similarly $x \in \bigcap_{n \ge N} E_n$ for some $N$ exactly when $x$
+lies in every $E_n$ from some point on, that is, outside at most finitely many $E_n$. Both sets are
+built from the $E_n$ by countable unions and intersections, so they are measurable. A point in all but
+finitely many $E_n$ is in infinitely many of them, so $\liminf_n E_n \subseteq \limsup_n E_n$.
+
+(2) Let $S = \sum_n \mu(E_n) \lt \infty$ and $s_N = \sum_{n \lt N} \mu(E_n)$. Grouping the terms with $n \lt N$
+and those with $n \ge N$ gives $S = s_N + \sum_{n \ge N} \mu(E_n)$, so the tail sum
+$\sum_{n \ge N} \mu(E_n) = S - s_N$ tends to $0$ as $N \to \infty$, since $s_N \to S$ by part 1 of the
+rules for sums. For every $N$, monotonicity and countable subadditivity give
+$$
+\mu\bigl(\limsup_n E_n\bigr) \le \mu\Bigl(\bigcup_{n \ge N} E_n\Bigr) \le \sum_{n \ge N} \mu(E_n) = S - s_N .
+$$
+Letting $N \to \infty$, $\mu(\limsup_n E_n) = 0$. By part 1, the points lying in infinitely many $E_n$
+form a null set, which is the statement about almost every $x$.
+</Solution>
+</Exercise>
+
+<Exercise id="06AR" difficulty="3">
+Show that a $\sigma$-algebra with infinitely many members is uncountable.
+
+<Hint>
+
+First find infinitely many nonempty, pairwise disjoint members. If $E \in \mathcal{M}$ is neither $\varnothing$
+nor $X$, then $F \mapsto (F \cap E, F \setminus E)$ is injective, so at least one of the traces
+$\mathcal{M}_E$ and $\mathcal{M}_{X \setminus E}$ is infinite.
+
+</Hint>
+
+<Hint>
+
+Disjoint nonempty sets $D_1, D_2, \dots$ give an injective map from the subsets of $\mathbb{Z}_{\ge 1}$ into
+$\mathcal{M}$.
+
+</Hint>
+
+<Solution>
+Let $\mathcal{M}$ be an infinite $\sigma$-algebra on $X$.
+
+**Disjoint pieces.** We build nonempty, pairwise disjoint $D_1, D_2, \dots \in \mathcal{M}$, together with
+sets $Y_0 = X \supseteq Y_1 \supseteq Y_2 \supseteq \cdots$ in $\mathcal{M}$ such that each trace
+$\mathcal{M}_{Y_k}$ is infinite and $D_1, \dots, D_k$ are disjoint from $Y_k$. Suppose
+$Y_{k-1}$ is built. The trace $\mathcal{M}_{Y_{k-1}}$ is an infinite $\sigma$-algebra on $Y_{k-1}$, and its
+members are the members of $\mathcal{M}$ inside $Y_{k-1}$. It has a member $E$ other than $\varnothing$ and
+$Y_{k-1}$. Put $E' = Y_{k-1} \setminus E$; both $E$ and $E'$ are nonempty. The map
+$F \mapsto (F \cap E, F \cap E')$ from $\mathcal{M}_{Y_{k-1}}$ to $\mathcal{M}_E \times \mathcal{M}_{E'}$ is
+injective, since $F = (F \cap E) \cup (F \cap E')$. An infinite set cannot inject into a product of two
+finite sets, so $\mathcal{M}_E$ or $\mathcal{M}_{E'}$ is infinite. If $\mathcal{M}_E$ is infinite, let
+$Y_k = E$ and $D_k = E'$; otherwise let $Y_k = E'$ and $D_k = E$. Then $D_k$ is nonempty, lies in
+$Y_{k-1}$ (so is disjoint from $D_1, \dots, D_{k-1}$) and is disjoint from $Y_k$.
+
+**Counting.** For $S \subseteq \mathbb{Z}_{\ge 1}$ put $D_S = \bigcup_{n \in S} D_n \in \mathcal{M}$. If $S \ne T$, say
+$n \in S \setminus T$, then $D_n \ne \varnothing$ lies in $D_S$ and is disjoint from $D_T$. So $S \mapsto D_S$ is
+injective. The set of subsets of $\mathbb{Z}_{\ge 1}$ is uncountable: given any sequence
+$S_1, S_2, \dots$ of subsets, the set $\lbrace n : n \notin S_n\rbrace$ differs from each $S_n$ at $n$
+(Cantor's diagonal argument). Hence $\mathcal{M}$ is uncountable. In particular no $\sigma$-algebra is
+countably infinite, even though the algebra of finite and co-finite subsets of $\mathbb{Z}_{\ge 1}$ is.
+</Solution>
+</Exercise>
+
+## Where this leads
+
+This chapter proves that a measure is determined by few of its values, but it constructs almost no
+measures: the counting and Dirac measures and their combinations are all we have so far. The next
+chapter, <Ref id="0691" />, supplies existence. Starting from a function on a simple family of sets,
+such as the lengths of the intervals $(a, b]$, it builds an outer measure on all subsets and extracts
+a $\sigma$-algebra on which it is a measure. In <Ref id="0692" /> this gives Lebesgue measure on
+$\mathbb{R}^n$; the corollary on boxes above shows that it is the only measure on
+$\mathcal{B}(\mathbb{R}^n)$ giving each box its volume, and the Lebesgue $\sigma$-algebra turns out to be
+the completion of the Borel $\sigma$-algebra in the sense of this chapter.
+
+Measurable spaces are also the setting for the functions we will integrate: <Ref id="0693" /> defines
+measurable functions, using the generators of $\mathcal{B}(\mathbb{R})$ found here to reduce
+measurability to a condition on rays. The uniqueness theorem returns in the construction of product
+measures (<Ref id="0697" />) and in the uniqueness of Haar measure on locally compact groups
+(<Ref id="069A" />), the invariant volume on groups such as the $p$-adic numbers that the later parts
+of the book integrate over.

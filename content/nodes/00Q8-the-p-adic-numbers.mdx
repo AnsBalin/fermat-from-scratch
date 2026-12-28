@@ -1,0 +1,597 @@
+---
+id: "00Q8"
+title: "The p-adic numbers"
+summary: "$\\mathbb{Q}_p$ as the completion of $\\mathbb{Q}$, $\\mathbb{Z}_p$ as the inverse limit of the $\\mathbb{Z}/p^n$, $p$-adic expansions, compactness, the unit group of $\\mathbb{Z}_p$, and congruence subgroups of $\\mathrm{GL}_n(\\mathbb{Z}_p)$."
+kind: construction
+area: algebraic-number-theory
+level: grad
+unit: algebraic-number-theory
+requires: ["00Q7", "00NM"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 75
+sources:
+  - "serre-arithmetic Ch. II"
+  - "neukirch Ch. II §1-2"
+  - "gouvea-padic"
+lean:
+  - "Padic"
+  - "PadicInt"
+tags: []
+---
+
+Which integers $x$ satisfy $x^2 \equiv -7$ modulo a power of $2$? Modulo $2$ and modulo $4$ the
+answers are $x \equiv 1$ and $x \equiv 1, 3$. Modulo $8$ every odd number works, since an odd square
+is $1$ modulo $8$ and $-7 \equiv 1$. From there on the count stays at four:
+$$
+\begin{array}{r|l}
+\text{modulus} & \text{solutions of } x^2 \equiv -7 \\ \hline
+16 & 3,\ 5,\ 11,\ 13 \\
+32 & 5,\ 11,\ 21,\ 27 \\
+64 & 11,\ 21,\ 43,\ 53 \\
+128 & 11,\ 53,\ 75,\ 117
+\end{array}
+$$
+Not every solution continues. The solution $13$ modulo $16$ has two possible
+continuations modulo $32$, namely $13$ and $29$, and neither is a solution. But some solutions do
+continue at every stage: $1, 1, 5, 5, 21, 53, 53, \dots$ modulo $2, 4, 8, 16, 32, 64, 128, \dots$ is a
+sequence of solutions, each reducing to the one before. Such a compatible sequence behaves like a
+square root of $-7$ that we can only ever see to finite precision.
+
+There are two ways to make that into a number, and earlier chapters have built both. On
+<Ref id="00NH" /> the integers $1, 1, 5, 5, 21, \dots$ form a Cauchy sequence for the $2$-adic
+distance, and the completion of $(\mathbb{Q}, d_2)$ supplies a limit. On <Ref id="00NM" /> the
+compatible sequence is itself an element of the ring $\varprojlim_n \mathbb{Z}/2^n$. This chapter
+puts a field structure on the completion, which gives the field $\mathbb{Q}_p$ of $p$-adic numbers, and
+proves that its closed unit ball is the inverse limit, so that the two pictures are one. Along the
+way we get the $p$-adic expansion of a number, which is the infinite path traced out by such a
+compatible sequence, and the topology of the groups $\mathbb{Z}_p^\times$ and
+$\operatorname{GL}_m(\mathbb{Z}_p)$ in which Galois representations will later take their values.
+
+## Completing a field with an absolute value
+
+We do the construction once for every field with an absolute value, since <Ref id="00Q9" /> and
+<Ref id="00QB" /> need it beyond $\mathbb{Q}$. Throughout this section $K$ is a field with an absolute
+value $\lvert\cdot\rvert$ (<Ref id="03L0" />), regarded as a metric space with
+$d(x, y) = \lvert x - y\rvert$, and $\widehat K$ is its completion as a metric space
+(<Ref id="01OA" />). We identify $K$ with its image in $\widehat K$. The construction of
+<Ref id="01OA" /> makes the points of $\widehat K$ classes of Cauchy sequences in $K$, two sequences
+$(x_n)$ and $(y_n)$ being identified when $\lvert x_n - y_n\rvert \to 0$.
+
+<Theorem id="03LF" name="Completion of a field with an absolute value">
+Let $K$ be a field with an absolute value $\lvert\cdot\rvert$ and let $\widehat K$ be its completion.
+
+1. $\widehat K$ has exactly one structure of a field for which $K \to \widehat K$ is a ring homomorphism
+   and addition and multiplication are continuous. The function $\lvert\cdot\rvert$ extends in exactly
+   one way to a continuous function on $\widehat K$; the extension is an absolute value, and its metric
+   is the metric of $\widehat K$. So $\widehat K$ is a complete field with an absolute value, containing
+   $K$ as a dense subfield.
+2. Suppose $\lvert\cdot\rvert$ is non-archimedean, with valuation ring $\mathcal{O}$, maximal ideal
+   $\mathfrak{m}$ and residue field $k$ (<Ref id="03L5" />). Then the extended absolute value is
+   non-archimedean, $\lvert\widehat K^\times\rvert = \lvert K^\times\rvert$, the valuation ring
+   $\widehat{\mathcal{O}}$ of $\widehat K$ is the closure of $\mathcal{O}$ in $\widehat K$, and the
+   inclusion $\mathcal{O} \to \widehat{\mathcal{O}}$ induces an isomorphism of residue fields
+   $k \cong \widehat{\mathcal{O}}/\widehat{\mathfrak{m}}$. If $\lvert\cdot\rvert$ is discrete, so is its
+   extension, and a uniformiser of $\mathcal{O}$ is a uniformiser of $\widehat{\mathcal{O}}$.
+</Theorem>
+
+The proof follows the completion of a normed space (<Ref id="01OB" />) closely. The one new point is
+division: a Cauchy sequence that does not tend to $0$ stays away from $0$, so its terms can be inverted
+and the inverses again form a Cauchy sequence.
+
+<Proof>
+**Step 1: Cauchy sequences form a ring.** Let $C$ be the set of Cauchy sequences in $K$, with
+termwise addition and multiplication. Sums are Cauchy by the triangle inequality. Cauchy sequences are
+bounded (<Ref id="01O5" />, part 2), so if $\lvert x_n\rvert, \lvert y_n\rvert \le B$ for all $n$,
+$$
+\lvert x_my_m - x_ny_n\rvert \le \lvert x_m\rvert\,\lvert y_m - y_n\rvert + \lvert y_n\rvert\,\lvert x_m - x_n\rvert
+\le B\bigl(\lvert y_m - y_n\rvert + \lvert x_m - x_n\rvert\bigr),
+$$
+and products are Cauchy. So $C$ is a commutative ring containing $K$ as the constant sequences. The
+set $N$ of sequences tending to $0$ is an ideal: sums of null sequences are null, and the product of
+a bounded sequence and a null sequence is null.
+
+**Step 2: $C/N$ is a field.** Let $(x_n) \in C \setminus N$. Since $x_n \not\to 0$, there is
+$\varepsilon \gt 0$ with $\lvert x_n\rvert \ge \varepsilon$ for infinitely many $n$. Take $n_0$ with
+$\lvert x_m - x_n\rvert \lt \varepsilon/2$ for $m, n \ge n_0$; choosing $m \ge n_0$ with
+$\lvert x_m\rvert \ge \varepsilon$ shows $\lvert x_n\rvert \ge \delta$ for all $n \ge n_0$, where
+$\delta = \varepsilon/2$. Put $y_n = x_n^{-1}$ for $n \ge n_0$ and $y_n = 0$ for $n \lt n_0$. Then for
+$m, n \ge n_0$,
+$$
+\lvert y_m - y_n\rvert = \frac{\lvert x_n - x_m\rvert}{\lvert x_m\rvert\,\lvert x_n\rvert} \le \delta^{-2}\lvert x_n - x_m\rvert,
+$$
+so $(y_n) \in C$, and $x_ny_n - 1 = 0$ for $n \ge n_0$, so $(x_n)(y_n) - 1 \in N$. Every element of
+$C$ outside $N$ is invertible modulo $N$, so $C/N$ is a field.
+
+**Step 3: the field is the completion.** Two Cauchy sequences are identified in $\widehat K$ exactly
+when their difference lies in $N$, so $\widehat K = C/N$ as sets, and the inclusion of $K$ is the
+ring homomorphism sending $a$ to the class of the constant sequence. For $\xi = [(x_n)]$ the real
+sequence $\lvert x_n\rvert$ is Cauchy, since $\bigl\lvert\lvert x_m\rvert - \lvert x_n\rvert\bigr\rvert \le \lvert x_m - x_n\rvert$
+(<Ref id="03L1" />), and changing $(x_n)$ by a null sequence does not change its limit. Put
+$\lvert\xi\rvert = \lim\lvert x_n\rvert$. The three axioms of an absolute value pass to the limit, and
+$\lvert\xi\rvert = 0$ means $(x_n) \in N$, that is $\xi = 0$. The associated metric is
+$\lvert\xi - \eta\rvert = \lim\lvert x_n - y_n\rvert$, which is the metric of the completion in
+<Ref id="01OA" />. Addition and multiplication are continuous for any absolute value
+(<Ref id="03L1" />, part 3). So $\widehat K$ is a field with an absolute value extending that of
+$K$, it is complete by <Ref id="01OA" />, and $K$ is dense in it.
+
+**Step 4: uniqueness.** Suppose $\widehat K$ carries some field structure with the stated properties.
+Given $\xi, \eta \in \widehat K$, choose $x_n \to \xi$ and $y_n \to \eta$ in $K$. Continuity forces
+$\xi + \eta = \lim(x_n + y_n)$ and $\xi\eta = \lim x_ny_n$, so both operations are determined. A
+continuous extension of $\lvert\cdot\rvert$ must satisfy $\lvert\xi\rvert = \lim\lvert x_n\rvert$, so
+it is determined too.
+
+**Step 5: the non-archimedean case.** The ultrametric inequality passes to limits. Let
+$\xi \in \widehat K^\times$ and $x_n \to \xi$ with $x_n \in K$. For large $n$,
+$\lvert x_n - \xi\rvert \lt \lvert\xi\rvert$, and then $\lvert x_n\rvert = \lvert\xi\rvert$ by part 1 of
+<Ref id="01NZ" />; so $\lvert\xi\rvert \in \lvert K^\times\rvert$. The set $\widehat{\mathcal{O}}$ is
+closed, being the preimage of $[0, 1]$ under the continuous $\lvert\cdot\rvert$, and contains
+$\mathcal{O}$. Conversely, if $\lvert\xi\rvert \le 1$ and $x_n \to \xi$, then for large $n$,
+$\lvert x_n\rvert \le \max(\lvert\xi\rvert, \lvert x_n - \xi\rvert) \le 1$, so $\xi$ is a limit of
+elements of $\mathcal{O}$. Hence $\widehat{\mathcal{O}}$ is the closure of $\mathcal{O}$.
+
+For the residue fields, consider $\mathcal{O} \to \widehat{\mathcal{O}}/\widehat{\mathfrak{m}}$. Its kernel
+is $\mathcal{O} \cap \widehat{\mathfrak{m}} = \mathfrak{m}$. It is surjective: given
+$\xi \in \widehat{\mathcal{O}}$, density gives $x \in K$ with $\lvert x - \xi\rvert \lt 1$, so
+$\lvert x\rvert \le \max(\lvert\xi\rvert, \lvert x - \xi\rvert) \le 1$ and $\xi - x \in \widehat{\mathfrak{m}}$.
+So $k = \mathcal{O}/\mathfrak{m} \cong \widehat{\mathcal{O}}/\widehat{\mathfrak{m}}$. Finally, if
+$\lvert K^\times\rvert$ is cyclic, so is $\lvert\widehat K^\times\rvert$, which is the same group, and an
+element $\pi$ whose absolute value generates it has the same property in both fields.
+</Proof>
+
+For $\lvert\cdot\rvert_\infty$ on $\mathbb{Q}$ this gives back $\mathbb{R}$ with its usual absolute
+value, since $\mathbb{R}$ is complete and $\mathbb{Q}$ is dense in it, and completions are unique. The
+non-archimedean case is the new one.
+
+## The field Q_p and the ring Z_p
+
+Fix a prime $p$.
+
+<Definition id="03LG" name="The p-adic numbers and the p-adic integers" notation="$\mathbb{Q}_p$ $\mathbb{Z}_p$">
+The field $\mathbb{Q}_p$ of *$p$-adic numbers* is the completion of $\mathbb{Q}$ for the $p$-adic
+absolute value $\lvert\cdot\rvert_p$, with the absolute value $\lvert\cdot\rvert_p$ given by
+<Ref id="03LF" />. The ring of *$p$-adic integers* is its valuation ring
+$$
+\mathbb{Z}_p = \lbrace x \in \mathbb{Q}_p : \lvert x\rvert_p \le 1 \rbrace .
+$$
+For $x \in \mathbb{Q}_p^\times$ we write $v_p(x) = -\log_p\lvert x\rvert_p$.
+</Definition>
+
+By part 2 of <Ref id="03LF" />, $\lvert\mathbb{Q}_p^\times\rvert_p = \lvert\mathbb{Q}^\times\rvert_p = p^{\mathbb{Z}}$,
+so $v_p$ takes integer values and is a discrete valuation on $\mathbb{Q}_p$ extending the one on
+$\mathbb{Q}$. Until we have proved that $\mathbb{Z}_p$ agrees with the inverse limit of
+<Ref id="00NM" />, we write the latter as $\varprojlim_n \mathbb{Z}/p^n$.
+
+<Theorem id="03LH" name="The structure of the p-adic integers">
+1. $\mathbb{Z}_p$ is a subring of $\mathbb{Q}_p$ that is both open and closed, and it is the closure
+   of $\mathbb{Z}$ in $\mathbb{Q}_p$.
+2. $\mathbb{Z}_p^\times = \lbrace x : \lvert x\rvert_p = 1 \rbrace$, and every $x \in \mathbb{Q}_p^\times$
+   can be written as $x = p^nu$ with $n \in \mathbb{Z}$ and $u \in \mathbb{Z}_p^\times$ in exactly one
+   way; then $n = v_p(x)$.
+3. $\mathbb{Z}_p$ is a discrete valuation ring with valuation $v_p$ and uniformiser $p$. Its nonzero
+   ideals are the ideals $p^n\mathbb{Z}_p = \lbrace x : \lvert x\rvert_p \le p^{-n} \rbrace$, $n \ge 0$,
+   and its residue field is $\mathbb{Z}_p/p\mathbb{Z}_p \cong \mathbb{F}_p$. Its field of fractions is
+   $\mathbb{Q}_p = \mathbb{Z}_p[1/p]$.
+4. For every $n \ge 1$ the inclusion $\mathbb{Z} \to \mathbb{Z}_p$ induces a ring isomorphism
+   $\mathbb{Z}/p^n\mathbb{Z} \cong \mathbb{Z}_p/p^n\mathbb{Z}_p$.
+</Theorem>
+
+<Proof>
+(1) The valuation ring of $\lvert\cdot\rvert_p$ on $\mathbb{Q}$ is $\mathbb{Z}_{(p)}$, the fractions
+$a/b$ with $p \nmid b$ (<Ref id="03L6" /> and the remark after it). By part 2 of <Ref id="03LF" />,
+$\mathbb{Z}_p$ is the closure of $\mathbb{Z}_{(p)}$; in particular it is closed. It is a subring by
+<Ref id="03L6" />, and it is open because closed balls in an ultrametric space are open
+(<Ref id="01NZ" />, part 4). It remains to see that $\mathbb{Z}$ is dense in $\mathbb{Z}_{(p)}$, for then
+the closure of $\mathbb{Z}$ contains $\mathbb{Z}_{(p)}$ and hence its closure. Let $a/b$ with $p \nmid b$
+and $k \ge 1$. Since $\gcd(b, p^k) = 1$ there is an integer $c$ with $bc \equiv 1 \pmod{p^k}$
+(<Ref id="0185" />), and then
+$$
+\Bigl\lvert \frac ab - ac \Bigr\rvert_p = \frac{\lvert a\rvert_p\,\lvert 1 - bc\rvert_p}{\lvert b\rvert_p} \le p^{-k} .
+$$
+
+(2) and (3) By part 4 of <Ref id="03L6" />, with $c = 1/p$, the valuation ring $\mathbb{Z}_p$ of the
+discrete absolute value $\lvert\cdot\rvert_p$ is the discrete valuation ring of $v_p$, and $p$, of
+valuation $1$, is a uniformiser. The structure theorem for discrete valuation rings,
+<Ref id="02C3" />, gives the unique factorisation $x = p^nu$ with $n = v_p(x)$
+and $u$ a unit, and shows that the nonzero ideals are the $p^n\mathbb{Z}_p = \lbrace v_p \ge n\rbrace$.
+The units are the elements with $v_p = 0$ by <Ref id="03L6" />. The residue field is that of
+$\mathbb{Z}_{(p)}$ by part 2 of <Ref id="03LF" />, which is $\mathbb{F}_p$. Every $x \in \mathbb{Q}_p$ is
+$p^nu$, which lies in $\mathbb{Z}_p[1/p]$, so $\mathbb{Q}_p = \mathbb{Z}_p[1/p]$, and this is the field
+of fractions.
+
+(4) The map $\mathbb{Z} \to \mathbb{Z}_p/p^n\mathbb{Z}_p$ is a ring homomorphism. It is surjective: for
+$\xi \in \mathbb{Z}_p$, the closed ball $\lbrace x : \lvert x - \xi\rvert_p \le p^{-n}\rbrace$ is open,
+so by (1) it contains an integer $a$, and $\xi - a \in p^n\mathbb{Z}_p$ by (3). Its kernel consists of
+the integers $a$ with $\lvert a\rvert_p \le p^{-n}$, that is, with $p^n \mid a$.
+</Proof>
+
+Part 4 is the bridge to the inverse limit. Write
+$\varphi_n \colon \mathbb{Z}_p \to \mathbb{Z}/p^n$ for the composite of the quotient map and the inverse of
+the isomorphism in part 4, so that $\varphi_n(\xi)$ is the class of any integer $a$ with
+$\lvert\xi - a\rvert_p \le p^{-n}$. Reducing such an $a$ modulo $p^m$ for $m \le n$ gives
+$\varphi_m(\xi)$, so the $\varphi_n$ are compatible with the reduction maps.
+
+<Theorem id="03LI" name="The p-adic integers as an inverse limit">
+The map
+$$
+\varphi \colon \mathbb{Z}_p \to \varprojlim_n \mathbb{Z}/p^n, \qquad \xi \mapsto (\varphi_n(\xi))_{n \ge 1},
+$$
+is an isomorphism of rings and a homeomorphism, where $\varprojlim_n \mathbb{Z}/p^n$ carries the topology
+of <Ref id="00NM" />. Consequently $\mathbb{Z}_p$ is compact, every closed bounded subset of
+$\mathbb{Q}_p$ is compact, and $\mathbb{Q}_p$ is locally compact but not compact.
+</Theorem>
+
+<Proof>
+Each $\varphi_n$ is a ring homomorphism and they are compatible, so $\varphi$ is a ring homomorphism into
+the inverse limit, which is a subring of the product (<Ref id="01Q3" />).
+
+*Injective.* If $\varphi(\xi) = 0$, then $\xi \in p^n\mathbb{Z}_p$ for every $n$, so
+$\lvert\xi\rvert_p \le p^{-n}$ for every $n$ and $\xi = 0$.
+
+*Surjective.* Let $(a_n + p^n\mathbb{Z})_n$ be a compatible family, with integers $a_n$. Compatibility
+says $p^n \mid a_m - a_n$ for $m \ge n$, so $\lvert a_m - a_n\rvert_p \le p^{-n}$ and $(a_n)$ is a Cauchy
+sequence. It converges to some $\xi \in \mathbb{Q}_p$, which lies in the closed set $\mathbb{Z}_p$. For
+fixed $n$ and all $m \ge n$, $a_m$ lies in the closed ball of radius $p^{-n}$ about $a_n$, so its limit
+$\xi$ does too, and $\varphi_n(\xi) = a_n + p^n\mathbb{Z}$.
+
+*Homeomorphism.* By <Ref id="01Q2" />, part 5, the sets
+$W_{n,a} = \lbrace x \in \varprojlim \mathbb{Z}/p^m : x_n = a + p^n\mathbb{Z} \rbrace$ form a basis of the
+topology of the inverse limit. Their preimages are the balls
+$\varphi^{-1}(W_{n,a}) = a + p^n\mathbb{Z}_p = \lbrace \xi : \lvert\xi - a\rvert_p \le p^{-n}\rbrace$, which are
+open, so $\varphi$ is continuous. Conversely, every open ball in $\mathbb{Z}_p$ contains a ball
+$\lbrace\lvert\xi - \xi_0\rvert_p \le p^{-n}\rbrace$ about each of its points $\xi_0$, which equals
+$a + p^n\mathbb{Z}_p$ for an integer $a$ with $\varphi_n(\xi_0) = a + p^n\mathbb{Z}$ (by part 2 of
+<Ref id="01NZ" />, any point of a ball is a centre of it). Since $\varphi$ is a bijection mapping
+$a + p^n\mathbb{Z}_p$ onto $W_{n,a}$, it maps open sets to open sets.
+
+*Consequences.* The inverse limit of the finite discrete rings $\mathbb{Z}/p^n$ is compact by
+<Ref id="01Q2" />, part 5, so $\mathbb{Z}_p$ is compact. A bounded subset of $\mathbb{Q}_p$ lies in some
+ball $\lbrace\lvert x\rvert_p \le p^n\rbrace = p^{-n}\mathbb{Z}_p$, the image of $\mathbb{Z}_p$ under the
+continuous map $x \mapsto p^{-n}x$, hence compact (<Ref id="01PU" />, part 4); a closed subset of it is
+compact (part 2 of the same theorem). Every $x \in \mathbb{Q}_p$ has the compact neighbourhood
+$x + \mathbb{Z}_p$, which is open. Finally $\mathbb{Q}_p$ is not compact: a compact metric space is
+bounded, and $\lvert p^{-n}\rvert_p = p^n$ is unbounded.
+</Proof>
+
+From now on we identify $\mathbb{Z}_p$ with $\varprojlim_n \mathbb{Z}/p^n$ through $\varphi$, as
+<Ref id="00NM" />, <Ref id="00OH" /> and <Ref id="00PE" /> anticipated. A $p$-adic integer is then
+at once a limit of integers in $\mathbb{Q}_p$ and a compatible family of residues; a statement proved
+in either picture holds in the other.
+
+The picture of compatible families is a tree. Its vertices at level $n$ are the residue classes
+modulo $p^n$, which by the proof are the closed balls $a + p^n\mathbb{Z}_p$ of radius $p^{-n}$, and each
+class modulo $p^n$ is joined to the $p$ classes modulo $p^{n+1}$ that reduce to it. An element of
+$\mathbb{Z}_p$ is an infinite path down the tree from the top.
+
+<Diagram name="00Q8-tree-of-z2" alt="A binary tree. The top vertex is Z_2. Level n, for n from 1 to 4, shows the residues modulo 2 to the n, each joined to the two residues modulo 2 to the n plus 1 that reduce to it. Residues solving x squared congruent to minus 7 are framed: 1 modulo 2; 1 and 3 modulo 4; 1, 3, 5, 7 modulo 8; 3, 5, 11, 13 modulo 16. A solid path runs 1, 1, 5, 5 and continues to 21 modulo 32; a dashed path runs 1, 3, 3, 11 and continues to 11 modulo 32.">
+The residues modulo $2^n$ for $n \le 4$, as a tree; framed vertices solve $x^2 \equiv -7 \pmod{2^n}$.
+The two square roots of $-7$ in $\mathbb{Z}_2$ are the two infinite paths through framed vertices
+(solid and dashed). The framed vertices $3$ and $13$ modulo $16$ are dead ends: no solution modulo
+$32$ lies below them.
+</Diagram>
+
+Seen this way, compactness of $\mathbb{Z}_p$ is a form of König's lemma: if infinitely many vertices
+of the tree are marked, and the vertex above a marked vertex is always marked, then some infinite
+path runs through marked vertices only. The figure shows such a marking.
+
+## p-adic expansions
+
+The paths in the tree are recorded by digits. In a complete non-archimedean field convergence of
+series is much simpler than over $\mathbb{R}$.
+
+<Theorem id="03LJ" name="Series in a complete non-archimedean field" label="Lemma">
+Let $K$ be a field complete for a non-archimedean absolute value, and $x_0, x_1, \dots \in K$. The series
+$\sum_{i \ge 0} x_i$ converges if and only if $x_i \to 0$, and then
+$\bigl\lvert\sum_i x_i\bigr\rvert \le \max_i\lvert x_i\rvert$.
+</Theorem>
+
+<Proof>
+Let $s_n = x_0 + \dots + x_n$. If the series converges, then $x_n = s_n - s_{n-1} \to 0$. Conversely, for
+$m \gt n$ the ultrametric inequality gives
+$\lvert s_m - s_n\rvert = \lvert x_{n+1} + \dots + x_m\rvert \le \max_{n \lt i \le m}\lvert x_i\rvert$,
+which is small when $n$ is large if $x_i \to 0$. So $(s_n)$ is Cauchy and converges since $K$ is
+complete. Each $\lvert s_n\rvert \le \max_i\lvert x_i\rvert$, and the bound passes to the limit.
+</Proof>
+
+Over $\mathbb{R}$ the harmonic series shows that the "only if" cannot be reversed; here the ultrametric
+inequality prevents many small terms from adding up to something large.
+
+<Theorem id="03LK" name="p-adic expansions">
+Every $\xi \in \mathbb{Q}_p^\times$ has exactly one expansion
+$$
+\xi = \sum_{i \ge v} a_ip^i, \qquad a_i \in \lbrace 0, 1, \dots, p - 1\rbrace, \quad a_v \ne 0,
+$$
+and then $v = v_p(\xi)$. Conversely, for every integer $v$ and all digits $a_i$ with $a_v \ne 0$ the
+series converges, to an element of valuation $v$. For $\xi \in \mathbb{Z}_p$ the digits
+$a_0, \dots, a_{n-1}$ (with $a_i = 0$ for $i \lt v$) are the base-$p$ digits of the integer in
+$[0, p^n)$ representing $\varphi_n(\xi)$.
+</Theorem>
+
+<Proof>
+*Convergence.* The terms $a_ip^i$ have $\lvert a_ip^i\rvert_p \le p^{-i} \to 0$, so the series converges
+by <Ref id="03LJ" />. Its first term has absolute value $p^{-v}$, since $p \nmid a_v$, and the rest of
+the series has absolute value at most $p^{-v-1}$ by the same lemma; by part 1 of <Ref id="01NZ" /> the
+sum has absolute value $p^{-v}$.
+
+*Existence.* Multiplying by $p^{-v_p(\xi)}$ we may assume $\xi \in \mathbb{Z}_p^\times$, and we construct
+digits for any $\xi \in \mathbb{Z}_p$. By part 4 of <Ref id="03LH" /> there is exactly one
+$a_0 \in \lbrace 0, \dots, p - 1\rbrace$ with $\xi - a_0 \in p\mathbb{Z}_p$; put $\xi_1 = (\xi - a_0)/p$,
+which lies in $\mathbb{Z}_p$, and repeat with $\xi_1$. After $n$ steps
+$$
+\xi = a_0 + a_1p + \dots + a_{n-1}p^{n-1} + p^n\xi_n, \qquad \xi_n \in \mathbb{Z}_p,
+$$
+so $\lvert\xi - \sum_{i \lt n} a_ip^i\rvert_p \le p^{-n}$ and the series converges to $\xi$. The
+integer $\sum_{i \lt n} a_ip^i$ lies in $[0, p^n)$ and represents $\varphi_n(\xi)$, which proves the
+last claim. For $\xi$ a unit, $a_0 \ne 0$.
+
+*Uniqueness.* Suppose two expansions with digits $a_i$ and $b_i$ have the same sum, and let $j$ be the
+first index where the digits differ. The difference of the two series is
+$(a_j - b_j)p^j + \sum_{i \gt j}(a_i - b_i)p^i$. Here $0 \lt \lvert a_j - b_j\rvert_\infty \lt p$, so
+$\lvert(a_j - b_j)p^j\rvert_p = p^{-j}$, while the rest has absolute value at most $p^{-j-1}$. So the
+difference has absolute value $p^{-j} \ne 0$, a contradiction. The exponent $v$ is then forced to be
+$v_p(\xi)$ by the convergence part.
+</Proof>
+
+In the tree, the digit $a_{n}$ says which of the $p$ children of the vertex at level $n$ the path
+takes. Arithmetic with expansions is schoolbook arithmetic in base $p$ carried out from the right,
+with carries going on for ever: in $\mathbb{Z}_2$, adding $1$ to $\dots 1111$ produces a carry at every
+place and the answer $0$, which is the expansion $-1 = \sum_{i \ge 0} 2^i$ found below.
+
+## Units and congruence subgroups
+
+Galois representations later in the book are continuous homomorphisms into groups such as
+$\mathbb{Z}_p^\times$ and $\operatorname{GL}_2(\mathbb{Z}_p)$. What matters about these groups is their
+topology: they are compact, and the identity has a basis of neighbourhoods consisting of open subgroups
+defined by congruences.
+
+<Theorem id="03LL" name="The units of Z_p" notation="$U^{(n)}$">
+1. $\mathbb{Z}_p^\times = \mathbb{Z}_p \setminus p\mathbb{Z}_p$ is open and compact, and
+   $\mathbb{Z} \times \mathbb{Z}_p^\times \to \mathbb{Q}_p^\times$, $(n, u) \mapsto p^nu$, is a group
+   isomorphism.
+2. For $n \ge 1$ put $U^{(n)} = 1 + p^n\mathbb{Z}_p$. Reduction is a surjective homomorphism
+   $\mathbb{Z}_p^\times \to (\mathbb{Z}/p^n)^\times$ with kernel $U^{(n)}$. So $U^{(n)}$ is an open
+   subgroup of index $(p - 1)p^{n-1}$, and the $U^{(n)}$ form a basis of neighbourhoods of $1$ in
+   $\mathbb{Q}_p^\times$.
+</Theorem>
+
+<Proof>
+(1) By part 2 of <Ref id="03LH" />, $\mathbb{Z}_p^\times$ is the set where $\lvert x\rvert_p = 1$, which is
+the complement in $\mathbb{Z}_p$ of $p\mathbb{Z}_p = \lbrace\lvert x\rvert_p \lt 1\rbrace$. That set is an
+open ball, hence closed, and also a closed ball, hence open (<Ref id="01NZ" />, part 4); so
+$\mathbb{Z}_p^\times$ is open and closed in the compact $\mathbb{Z}_p$, hence compact. The map
+$(n, u) \mapsto p^nu$ is a homomorphism, and it is bijective by part 2 of <Ref id="03LH" />.
+
+(2) The reduction $\varphi_n \colon \mathbb{Z}_p \to \mathbb{Z}/p^n$ is a ring homomorphism, so it maps
+units to units. It is onto $(\mathbb{Z}/p^n)^\times$: a unit class is represented by an integer $a$ with
+$p \nmid a$, and $\lvert a\rvert_p = 1$, so $a \in \mathbb{Z}_p^\times$. Its kernel is
+$\lbrace u : u - 1 \in p^n\mathbb{Z}_p\rbrace = U^{(n)}$, a closed ball about $1$ and hence open. The index
+is the order $p^n - p^{n-1}$ of $(\mathbb{Z}/p^n)^\times$, the number of residues modulo $p^n$ not
+divisible by $p$. Every neighbourhood of $1$ in $\mathbb{Q}_p^\times$ contains a ball
+$\lbrace\lvert x - 1\rvert_p \lt r\rbrace$, and this contains $U^{(n)}$ once $p^{-n} \lt r$.
+</Proof>
+
+The decomposition $\mathbb{Z}_p^\times \cong \mu_{p-1}(\mathbb{Z}_p) \times U^{(1)}$ was proved with
+inverse limits on <Ref id="00OH" />; <Ref id="00Q9" /> proves it again with Hensel's lemma, for every
+local field.
+
+For matrices we give $M_m(\mathbb{Q}_p)$ the metric $d(A, B) = \max_{i,j}\lvert a_{ij} - b_{ij}\rvert_p$,
+an ultrametric for which a sequence of matrices converges exactly when each entry converges. The entries
+of $AB$ and $\det A$ are polynomials in the entries of $A$ and $B$, so matrix multiplication and the
+determinant are continuous (<Ref id="03L1" />, part 3). We write $\operatorname{GL}_m(R)$ for the
+invertible $m \times m$ matrices over a commutative ring $R$; by <Ref id="01JH" /> these are the
+matrices whose determinant is a unit of $R$.
+
+<Theorem id="03LM" name="Congruence subgroups of GL_m(Z_p)" notation="$\Gamma_m(p^n)$">
+Let $m \ge 1$.
+
+1. $\operatorname{GL}_m(\mathbb{Q}_p)$ is a topological group, and
+   $\operatorname{GL}_m(\mathbb{Z}_p) = \lbrace A \in M_m(\mathbb{Z}_p) : \det A \in \mathbb{Z}_p^\times\rbrace$
+   is an open subgroup of it.
+2. For $n \ge 1$, reduction of entries modulo $p^n$ is a surjective homomorphism
+   $r_n \colon \operatorname{GL}_m(\mathbb{Z}_p) \to \operatorname{GL}_m(\mathbb{Z}/p^n)$. Its kernel
+   $$
+   \Gamma_m(p^n) = \lbrace A \in M_m(\mathbb{Z}_p) : A \equiv I \pmod{p^n}\rbrace
+   = \lbrace A : d(A, I) \le p^{-n}\rbrace
+   $$
+   is an open normal subgroup of finite index $\#\operatorname{GL}_m(\mathbb{Z}/p^n)$, and the
+   $\Gamma_m(p^n)$ form a basis of neighbourhoods of $I$ in $\operatorname{GL}_m(\mathbb{Q}_p)$.
+3. The map $A \mapsto (r_n(A))_n$ is an isomorphism of groups and a homeomorphism
+   $\operatorname{GL}_m(\mathbb{Z}_p) \to \varprojlim_n \operatorname{GL}_m(\mathbb{Z}/p^n)$. In particular
+   $\operatorname{GL}_m(\mathbb{Z}_p)$ is compact.
+</Theorem>
+
+<Proof>
+(1) Multiplication is continuous as noted. By <Ref id="01JH" />,
+$A^{-1} = (\det A)^{-1}\operatorname{adj}(A)$, whose entries are polynomials in the entries of $A$ times
+$(\det A)^{-1}$; inversion in $\mathbb{Q}_p^\times$ is continuous (<Ref id="03L1" />), so inversion of
+matrices is continuous. A matrix over $\mathbb{Z}_p$ with unit determinant has an inverse
+$(\det A)^{-1}\operatorname{adj}(A)$ with entries in $\mathbb{Z}_p$, and $\det$ is multiplicative
+(<Ref id="01JG" />), so $\operatorname{GL}_m(\mathbb{Z}_p)$ is a subgroup. It is open: $M_m(\mathbb{Z}_p)$ is
+the closed ball $\lbrace d(A, 0) \le 1\rbrace$, which is open (<Ref id="01NZ" />, part 4), $\mathbb{Z}_p^\times$ is open in $\mathbb{Q}_p$, and
+$\det$ is continuous.
+
+(2) Reducing entries is a ring homomorphism $M_m(\mathbb{Z}_p) \to M_m(\mathbb{Z}/p^n)$, and it commutes
+with $\det$ (<Ref id="01JG" />, part 4), so it maps $\operatorname{GL}_m(\mathbb{Z}_p)$ into
+$\operatorname{GL}_m(\mathbb{Z}/p^n)$ as a homomorphism. It is surjective: if $B$ is invertible over
+$\mathbb{Z}/p^n$, lift its entries to integers to get $A$; then $\det A$ reduces to the unit $\det B$, so
+$p \nmid \det A$, $\det A \in \mathbb{Z}_p^\times$ and $A \in \operatorname{GL}_m(\mathbb{Z}_p)$. The
+kernel consists of the $A \in \operatorname{GL}_m(\mathbb{Z}_p)$ with $A - I \in p^nM_m(\mathbb{Z}_p)$.
+Conversely every $A \in M_m(\mathbb{Z}_p)$ with $A \equiv I \pmod{p^n}$ has
+$\det A \equiv \det I = 1 \pmod p$, so it is automatically invertible; this gives the two descriptions
+of $\Gamma_m(p^n)$. As a kernel it is normal, its index is $\#\operatorname{GL}_m(\mathbb{Z}/p^n)$ by the
+first isomorphism theorem, and as a closed ball it is open. Every neighbourhood of $I$ contains a ball
+$\lbrace d(A, I) \lt r\rbrace$, hence some $\Gamma_m(p^n)$.
+
+(3) The $r_n$ are compatible, so they define a homomorphism $r$ into the inverse limit. It is injective,
+since $\bigcap_n\Gamma_m(p^n) = \lbrace I\rbrace$. It is surjective: a compatible family $(B_n)$ gives,
+entry by entry, compatible families of residues, hence by <Ref id="03LI" /> a matrix
+$A \in M_m(\mathbb{Z}_p)$ with $A \equiv B_n \pmod{p^n}$ for all $n$; its determinant is a unit modulo
+$p$, so $A \in \operatorname{GL}_m(\mathbb{Z}_p)$. The basic open sets
+$\lbrace x : x_n = B\rbrace$ of the limit (<Ref id="01Q2" />, part 5) correspond under $r$ to the cosets
+$A\,\Gamma_m(p^n) = \lbrace A' : d(A', A) \le p^{-n}\rbrace$, which are open and form a basis of
+$\operatorname{GL}_m(\mathbb{Z}_p)$, exactly as in the proof of <Ref id="03LI" />. So $r$ is a
+homeomorphism, and the limit of the finite discrete groups $\operatorname{GL}_m(\mathbb{Z}/p^n)$ is
+compact.
+</Proof>
+
+For $m = 1$ this is the statement $\mathbb{Z}_p^\times = \varprojlim(\mathbb{Z}/p^n)^\times$ with
+$\Gamma_1(p^n) = U^{(n)}$. The groups $\Gamma_m(p^n)$ play for $\operatorname{GL}_m(\mathbb{Z}_p)$ the
+role that the principal congruence subgroups $\Gamma(N)$ play for $\operatorname{SL}_2(\mathbb{Z})$;
+we add the subscript $m$ to keep the two apart.
+
+## Examples
+
+**Minus one.** In $\mathbb{Z}_p$,
+$$
+-1 = \sum_{i \ge 0} (p - 1)p^i ,
+$$
+because the partial sums are $p^n - 1$, and $\lvert (p^n - 1) - (-1)\rvert_p = p^{-n} \to 0$. Every digit
+of $-1$ is $p - 1$, the largest possible: $-1$ is the path that always takes the last child.
+
+**Geometric series.** The series $\sum_{i \ge 0} p^i$ converges by <Ref id="03LJ" />, and since
+$(1 - p)\sum_{i \lt n}p^i = 1 - p^n \to 1$, its sum is $1/(1 - p)$. Similarly, in $\mathbb{Z}_2$,
+$$
+\tfrac13 = 1 + 2 + 2^3 + 2^5 + 2^7 + \cdots, \qquad -\tfrac13 = 1 + 2^2 + 2^4 + 2^6 + \cdots ,
+$$
+since $1 + 2\sum_{i \ge 0}4^i = 1 + 2/(1 - 4) = 1/3$ and $\sum_{i \ge 0}4^i = 1/(1 - 4) = -1/3$. In
+$\mathbb{Z}_5$, $\tfrac23$ has digits $4, 1, 3, 1, 3, \dots$: indeed
+$4 + 5(1 + 3 \cdot 5)\sum_{i \ge 0} 25^i = 4 + 80/(-24) = 2/3$. The digits of these rationals are eventually periodic, as <Ref id="03LP" /> shows they must be.
+
+**The square root of $-7$ in $\mathbb{Z}_2$.** By <Ref id="03LI" />, the compatible sequence
+$1, 1, 5, 5, 21, 53, 53, 181, \dots$ of the opening is an element $\alpha \in \mathbb{Z}_2$. It satisfies
+$\alpha^2 + 7 \equiv 0 \pmod{2^n}$ for every $n$, that is, $\lvert\alpha^2 + 7\rvert_2 \le 2^{-n}$ for all
+$n$, so $\alpha^2 = -7$. Its digits are those of $181 = 10110101_2$ read from the right:
+$$
+\alpha = 1 + 2^2 + 2^4 + 2^5 + 2^7 + \cdots .
+$$
+The other square root is $-\alpha$, the dashed path in the figure, which runs $1, 3, 3, 11, 11, \dots$.
+We have seen that compatible sequences of solutions exist only by computing them; <Ref id="00Q9" />
+proves that they must exist, with Hensel's lemma. For $p = 2$ this needs care: the root is a simple
+root of $x^2 + 7$, but its derivative $2x$ vanishes modulo $2$, which is why there are four solutions
+modulo $2^n$ and not two.
+
+**$\mathbb{Q}$ inside $\mathbb{Q}_p$.** Since $\mathbb{Z}_p$ is uncountable (its elements correspond to
+the digit sequences) while $\mathbb{Q}$ is countable, most $p$-adic numbers are not rational, just as
+most real numbers are not. <Ref id="03LR" /> shows that the rationals in $\mathbb{Z}_p$ are exactly
+$\mathbb{Z}_{(p)}$.
+
+## Exercises
+
+<Exercise id="03LN" difficulty="1" about="03LK">
+Find the first five digits of the $3$-adic expansions of $\tfrac12$ and $-\tfrac12$, and the
+$5$-adic expansion of $\tfrac1{10}$, and prove your answers.
+
+<Solution>
+In $\mathbb{Z}_3$, $-\tfrac12 = \tfrac{1}{1 - 3} = \sum_{i \ge 0}3^i$, so every digit is $1$:
+$1, 1, 1, 1, 1, \dots$. Then $\tfrac12 = 1 + (-\tfrac12) = 2 + \sum_{i \ge 1}3^i$, with digits
+$2, 1, 1, 1, 1, \dots$ (adding $1$ to the first digit causes no carry since $1 + 1 \lt 3$).
+
+In $\mathbb{Q}_5$, $v_5(\tfrac1{10}) = -1$ and $\tfrac1{10} = 5^{-1} \cdot \tfrac12$. In $\mathbb{Z}_5$,
+$-\tfrac12 = \tfrac{2}{1 - 5} = \sum_{i \ge 0} 2 \cdot 5^i$, and so
+$\tfrac12 = 3 - \tfrac52 = 3 + 5 \cdot (-\tfrac12) = 3 + \sum_{i \ge 1} 2 \cdot 5^i$. Hence
+$$
+\tfrac1{10} = 3 \cdot 5^{-1} + 2 + 2 \cdot 5 + 2 \cdot 5^2 + 2 \cdot 5^3 + \cdots .
+$$
+Check: $3 \cdot 5^{-1} + 2/(1 - 5) = \tfrac35 - \tfrac12 = \tfrac1{10}$.
+</Solution>
+</Exercise>
+
+<Exercise id="03LO" difficulty="2" about="03LJ">
+Show that $\sum_{n \ge 0} n!$ converges in $\mathbb{Q}_p$ for every prime $p$, and that
+$\sum_{n \ge 0} n \cdot n! = -1$ in every $\mathbb{Q}_p$. Why does neither statement make sense in
+$\mathbb{R}$?
+
+<Solution>
+For $n \ge kp$ the factors $p, 2p, \dots, kp$ occur in $n!$, so $p^k \mid n!$ and
+$\lvert n!\rvert_p \le p^{-k}$. Hence $n! \to 0$ in $\mathbb{Q}_p$, and both series converge by
+<Ref id="03LJ" /> (the terms $n \cdot n!$ satisfy $\lvert n \cdot n!\rvert_p \le \lvert n!\rvert_p$).
+Since $n \cdot n! = (n + 1)! - n!$, the partial sums telescope:
+$\sum_{n=0}^{N} n \cdot n! = (N + 1)! - 0! = (N + 1)! - 1$, which tends to $-1$ because
+$(N + 1)! \to 0$. In $\mathbb{R}$ the terms do not tend to $0$, so neither series converges there.
+</Solution>
+</Exercise>
+
+<Exercise id="03LP" difficulty="3" about="03LK">
+Show that $\xi \in \mathbb{Q}_p$ is rational if and only if its $p$-adic digits are eventually periodic.
+
+<Hint>
+
+For "if", sum the periodic tail as a geometric series. For "only if", reduce to $\xi = a/b$ with
+$\gcd(b, p) = 1$, and look at the sequence of remainders $\xi_n$ in the proof of <Ref id="03LK" />.
+
+</Hint>
+
+<Solution>
+*If.* Suppose $a_{i + r} = a_i$ for all $i \ge N$, with $r \ge 1$. Then
+$$
+\sum_{i \ge N} a_ip^i = \Bigl(\sum_{i=N}^{N+r-1} a_ip^i\Bigr)\sum_{j \ge 0}p^{rj}
+= \frac{\sum_{i=N}^{N+r-1} a_ip^i}{1 - p^r},
+$$
+a rational number, and the finitely many earlier terms are rational too.
+
+*Only if.* Multiplying by a power of $p$ shifts the digits, so we may assume
+$\xi = a/b \in \mathbb{Z}_p$ with integers $a, b$, $b \ge 1$, $p \nmid b$. In the proof of
+<Ref id="03LK" />, $\xi_0 = \xi$ and $\xi_{n+1} = (\xi_n - a_n)/p$. By induction each $\xi_n$ has the
+form $c_n/b$ with $c_n \in \mathbb{Z}$: if $\xi_n = c_n/b$ then $\xi_{n+1} = (c_n - a_nb)/(pb)$, and this
+lies in $\mathbb{Z}_p$, so $p \mid c_n - a_nb$ and $c_{n+1} = (c_n - a_nb)/p$ is an integer. These
+integers are bounded: $\lvert c_{n+1}\rvert_\infty \le (\lvert c_n\rvert_\infty + (p - 1)b)/p$, so once
+$\lvert c_n\rvert_\infty \le b$ it stays at most $b$ (since $(b + (p - 1)b)/p = b$), and if
+$\lvert c_n\rvert_\infty \gt b$ then $\lvert c_{n+1}\rvert_\infty \lt \lvert c_n\rvert_\infty$. So from
+some point on, $c_n$ lies in the finite set $[-b, b]$, and some value repeats: $c_n = c_{n+r}$ with
+$r \ge 1$. Each digit $a_n$ is determined by $\xi_n$ (it is the residue of $\xi_n$ modulo $p$), and
+$\xi_{n+1}$ is determined by $\xi_n$. So $\xi_{n+r} = \xi_n$ forces $a_{i+r} = a_i$ for all $i \ge n$.
+</Solution>
+</Exercise>
+
+<Exercise id="03LQ" difficulty="2" about="03LM">
+Let $m \ge 1$ and $n \ge 1$.
+
+1. Show that $I + p^nX \mapsto X \bmod p$ is a well-defined surjective homomorphism from
+   $\Gamma_m(p^n)$ onto the additive group $M_m(\mathbb{F}_p)$, with kernel $\Gamma_m(p^{n+1})$.
+2. Deduce that the index of $\Gamma_m(p^n)$ in $\operatorname{GL}_m(\mathbb{Z}_p)$ is
+   $p^{m^2(n-1)}\,\#\operatorname{GL}_m(\mathbb{F}_p)$, and compute it for $m = 2$, $p = 2$, $n = 2$.
+
+<Solution>
+1. Every $A \in \Gamma_m(p^n)$ is $I + p^nX$ for exactly one $X \in M_m(\mathbb{Z}_p)$, because $p^n$ is
+   not a zero divisor, so the map is well defined. For $A = I + p^nX$ and $B = I + p^nY$,
+   $AB = I + p^n(X + Y + p^nXY)$, and $p^nXY \equiv 0 \pmod p$ as $n \ge 1$; so the map is a
+   homomorphism. It is surjective: for any $X \in M_m(\mathbb{Z}_p)$, $I + p^nX$ lies in $\Gamma_m(p^n)$
+   (its determinant is $\equiv 1 \pmod p$), and every matrix over $\mathbb{F}_p$ lifts to one over
+   $\mathbb{Z}_p$. The kernel consists of the $I + p^nX$ with $X \in pM_m(\mathbb{Z}_p)$, which is
+   $\Gamma_m(p^{n+1})$.
+2. By part 1, $[\Gamma_m(p^j) : \Gamma_m(p^{j+1})] = \#M_m(\mathbb{F}_p) = p^{m^2}$ for $j \ge 1$, and
+   $[\operatorname{GL}_m(\mathbb{Z}_p) : \Gamma_m(p)] = \#\operatorname{GL}_m(\mathbb{F}_p)$ by
+   <Ref id="03LM" />. Multiplying indices along the chain
+   $\operatorname{GL}_m(\mathbb{Z}_p) \supseteq \Gamma_m(p) \supseteq \dots \supseteq \Gamma_m(p^n)$ gives
+   $p^{m^2(n-1)}\,\#\operatorname{GL}_m(\mathbb{F}_p)$. For $m = 2$, $p = 2$, $n = 2$:
+   $\#\operatorname{GL}_2(\mathbb{F}_2) = 6$, so the index is $2^4 \cdot 6 = 96$, which is
+   $\#\operatorname{GL}_2(\mathbb{Z}/4)$ by part 2 of <Ref id="03LM" />.
+</Solution>
+</Exercise>
+
+<Exercise id="03LR" difficulty="2" about="03LH">
+Show that $\mathbb{Z}_p \cap \mathbb{Q} = \mathbb{Z}_{(p)}$, that $\mathbb{Q}$ is dense in $\mathbb{Q}_p$,
+and that $\mathbb{Z}_p \cap \mathbb{Q}$ is not closed in $\mathbb{Q}_p$ although $\mathbb{Z}_p$ is.
+
+<Solution>
+The absolute value of $\mathbb{Q}_p$ extends $\lvert\cdot\rvert_p$ on $\mathbb{Q}$, so a rational $x$ lies in
+$\mathbb{Z}_p$ exactly when $\lvert x\rvert_p \le 1$, that is, when $x \in \mathbb{Z}_{(p)}$. The rationals are
+dense in their completion. If $\mathbb{Z}_{(p)}$ were closed in $\mathbb{Q}_p$, it would contain its closure
+$\mathbb{Z}_p$ (part 1 of <Ref id="03LH" />). But $\mathbb{Z}_p$ contains the sum of the series
+$\sum_{n \ge 0} p^{n^2}$, which converges by <Ref id="03LJ" />. Its digits are $1$ at the positions
+$0, 1, 4, 9, 16, \dots$ and $0$ elsewhere; the gaps between the digits $1$ grow, so the digits are not
+eventually periodic, and the sum is irrational by <Ref id="03LP" />.
+</Solution>
+</Exercise>
+
+## Where this leads
+
+<Ref id="00Q9" /> takes the properties proved here for $\mathbb{Q}_p$ (completeness, a discrete valuation,
+a finite residue field) as the definition of a local field, and proves Hensel's lemma, which turns the
+search for compatible solutions in the opening into a theorem; it also finds the roots of unity and the
+squares in $\mathbb{Q}_p$. The compact groups $\mathbb{Z}_p^\times$ and $\operatorname{GL}_2(\mathbb{Z}_p)$,
+with their bases of open congruence subgroups, are where the $p$-adic Galois representations of
+<Ref id="001T" /> take their values: the Tate module of an elliptic curve is a free $\mathbb{Z}_p$-module of
+rank $2$, and the Galois group acts on it through $\operatorname{GL}_2(\mathbb{Z}_p)$.

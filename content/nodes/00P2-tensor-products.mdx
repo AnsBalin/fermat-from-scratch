@@ -1,0 +1,770 @@
+---
+id: "00P2"
+title: "Tensor products"
+summary: "The tensor product of modules by its universal property, its right exactness, extension of scalars, and tensor products of algebras."
+kind: construction
+area: commutative-algebra
+level: grad
+unit: commutative-algebra
+requires: ["00P0", "0122", "0140"]
+recommended: ["00P1"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 80
+sources:
+  - "atiyah-macdonald Ch. 2 (tensor products)"
+lean:
+  - "TensorProduct"
+  - "Module.Flat"
+  - "Algebra.TensorProduct.instCommRing"
+  - "Algebra.TensorProduct.productMap"
+tags: []
+---
+
+The tensor product $M \otimes_A N$ of two modules was built in <Ref id="0122" />: it is the module
+through which every bilinear map out of $M \times N$ factors, and we computed it when $M$ and $N$
+are free. In commutative algebra we use it mostly in one way. We take a module $M$ over a ring $A$,
+choose another module $N$ (often a quotient ring $A/I$, or a ring of fractions), and pass from $M$
+to $M \otimes_A N$. The question this page answers is how much of the structure of $M$ survives
+the passage.
+
+Here is the example to keep in mind. The sequence of $\mathbb{Z}$-modules
+$$
+0 \to \mathbb{Z} \xrightarrow{\ 2\ } \mathbb{Z} \to \mathbb{Z}/2 \to 0
+$$
+is exact: multiplication by $2$ is injective, and its image $2\mathbb{Z}$ is the kernel of reduction
+modulo $2$. Tensor every term with $\mathbb{Z}/2$. Using $\mathbb{Z} \otimes \mathbb{Z}/2 \cong
+\mathbb{Z}/2$ and $\mathbb{Z}/2 \otimes \mathbb{Z}/2 \cong \mathbb{Z}/2$ (both from
+<Ref id="0122" />), we get
+$$
+\mathbb{Z}/2 \xrightarrow{\ 2\ } \mathbb{Z}/2 \to \mathbb{Z}/2 \to 0 .
+$$
+The first map is multiplication by $2$ on $\mathbb{Z}/2$, which is zero. So the new sequence is
+still exact at the two right-hand places, but the first map is no longer injective. If we tensor
+with $\mathbb{Q}$ instead, the same sequence becomes $\mathbb{Q} \xrightarrow{2} \mathbb{Q} \to 0
+\to 0$, and now multiplication by $2$ is injective as well.
+
+Both halves of this example are general. Tensoring always preserves exactness at the right-hand
+end, and the modules that also preserve injectivity, like $\mathbb{Q}$ here, are called *flat*.
+Proving the first fact needs a link between tensor products and $\operatorname{Hom}$, and we
+establish it first. The page ends with tensor products of rings, which is how a ring is changed
+along a ring homomorphism.
+
+## Canonical isomorphisms
+
+Throughout, $A$ is a commutative ring with $1$, and modules are $A$-modules; <Ref id="0122" />
+wrote $R$ for the ring. We write $\otimes$ for $\otimes_A$ when $A$ is clear. Exact sequences,
+and the module $\operatorname{Hom}_A(M, N)$, are as in <Ref id="00P0" />. We use the results of
+<Ref id="0122" /> freely: the universal property (<Ref id="021V" />), the fact that pure tensors
+span (<Ref id="021X" />), and the basic isomorphisms $A \otimes N \cong N$ and
+$M \otimes N \cong N \otimes M$ together with the maps $f \otimes g$ (<Ref id="021Y" />).
+
+Every proof below follows the pattern of that page. To define a linear map out of a tensor
+product, we write down a bilinear map. To show that two linear maps out of a tensor product agree,
+we check them on pure tensors.
+
+<Theorem id="0260" name="Associativity and direct sums" label="Proposition">
+Let $M$, $N$, $P$ and $(M_i)_{i \in I}$ be $A$-modules, with $I$ any index set.
+
+1. There is a unique isomorphism $(M \otimes N) \otimes P \cong M \otimes (N \otimes P)$ with
+   $(m \otimes n) \otimes p \mapsto m \otimes (n \otimes p)$.
+2. There is a unique isomorphism
+   $\bigl(\bigoplus_{i \in I} M_i\bigr) \otimes N \cong \bigoplus_{i \in I} (M_i \otimes N)$ sending
+   $(m_i)_i \otimes n$ to $(m_i \otimes n)_i$. By commutativity the same holds with the direct sum
+   in the second factor.
+</Theorem>
+
+<Proof>
+(1) Fix $p \in P$. The map $M \times N \to M \otimes (N \otimes P)$,
+$(m, n) \mapsto m \otimes (n \otimes p)$, is bilinear, so it induces a linear map
+$\lambda_p \colon M \otimes N \to M \otimes (N \otimes P)$ with
+$\lambda_p(m \otimes n) = m \otimes (n \otimes p)$. For $p, p' \in P$ and $a \in A$, the linear
+maps $\lambda_{p + p'}$ and $\lambda_p + \lambda_{p'}$ agree on pure tensors, hence everywhere,
+and likewise $\lambda_{ap} = a\lambda_p$. So the map $(x, p) \mapsto \lambda_p(x)$ on
+$(M \otimes N) \times P$ is linear in $p$, and it is linear in $x$ because each $\lambda_p$ is.
+It is therefore bilinear and induces a linear map $\alpha$ with
+$\alpha((m \otimes n) \otimes p) = m \otimes (n \otimes p)$. The same construction with the roles
+of $M$ and $P$ exchanged gives a linear map $\beta$ in the other direction with
+$\beta(m \otimes (n \otimes p)) = (m \otimes n) \otimes p$.
+
+The elements $(m \otimes n) \otimes p$ span $(M \otimes N) \otimes P$: every element is a sum of
+terms $x \otimes p$, and writing $x$ as a sum of pure tensors expands $x \otimes p$ into a sum of
+terms $(m \otimes n) \otimes p$. On these, $\beta\alpha$ is the identity, so $\beta\alpha$ is the
+identity. In the same way $\alpha\beta$ is the identity. Uniqueness holds because the given
+elements span.
+
+(2) Write $M = \bigoplus_i M_i$. The map $M \times N \to \bigoplus_i (M_i \otimes N)$,
+$((m_i)_i, n) \mapsto (m_i \otimes n)_i$, takes values in the direct sum, because $m_i \otimes n = 0$
+whenever $m_i = 0$, which happens for all but finitely many $i$. It is bilinear because each
+coordinate is. Let $\alpha$ be the induced linear map.
+
+For the inverse, let $\iota_i \colon M_i \to M$ be the inclusion of the $i$-th summand and put
+$\gamma((x_i)_i) = \sum_i (\iota_i \otimes \mathrm{id}_N)(x_i)$. Only finitely many $x_i$ are
+nonzero, so the sum is finite, and $\gamma$ is linear. On a pure tensor,
+$$
+\gamma\alpha\bigl((m_i)_i \otimes n\bigr) = \sum_i \iota_i(m_i) \otimes n
+= \Bigl(\sum_i \iota_i(m_i)\Bigr) \otimes n = (m_i)_i \otimes n ,
+$$
+so $\gamma\alpha$ is the identity. The target $\bigoplus_i (M_i \otimes N)$ is spanned by the
+elements $\iota'_j(m_j \otimes n)$ which have $m_j \otimes n$ in place $j$ and $0$ elsewhere. For
+these, $\alpha\gamma(\iota'_j(m_j \otimes n)) = \alpha(\iota_j(m_j) \otimes n) = \iota'_j(m_j \otimes n)$,
+since $\iota_j(m_j)$ has a single nonzero coordinate. So $\alpha\gamma$ is the identity as well.
+Uniqueness holds because the elements $(m_i)_i \otimes n$ span the left side.
+</Proof>
+
+For a free module $A^{(I)} = \bigoplus_{i \in I} A$ the second part, combined with
+$A \otimes N \cong N$, gives $A^{(I)} \otimes N \cong N^{(I)}$. For a finite set $I$ this is in
+<Ref id="0122" />; the point of part 2 is that no finiteness is needed.
+
+The next isomorphism is used on almost every later page. For an ideal $I$ of $A$ and a module $M$,
+$IM$ is the submodule of $M$ generated by the products $am$ with $a \in I$ and $m \in M$; its
+elements are the finite sums $a_1m_1 + \cdots + a_km_k$ with $a_j \in I$ (<Ref id="0241" />).
+
+<Theorem id="0261" name="Tensoring with a quotient ring" label="Proposition">
+Let $I$ be an ideal of $A$ and $M$ an $A$-module. There is a unique isomorphism
+$$
+A/I \otimes_A M \cong M/IM, \qquad (a + I) \otimes m \mapsto am + IM .
+$$
+</Theorem>
+
+<Proof>
+The map $A/I \times M \to M/IM$, $(a + I, m) \mapsto am + IM$, is well defined: if
+$a - a' \in I$ then $am - a'm = (a - a')m$ lies in $IM$. It is bilinear, so it induces a linear
+map $\alpha$ with the stated values. In the other direction, $m \mapsto (1 + I) \otimes m$ is a
+linear map $M \to A/I \otimes M$. It sends a product $am$ with $a \in I$ to
+$(1 + I) \otimes am = (a + I) \otimes m = 0$, since $a + I = 0$; so it vanishes on $IM$ and induces
+a linear map $\beta \colon M/IM \to A/I \otimes M$ (<Ref id="01KE" />). Now
+$\alpha\beta(m + IM) = m + IM$, and
+$\beta\alpha((a + I) \otimes m) = (1 + I) \otimes am = (a + I) \otimes m$. As pure tensors span,
+$\alpha$ and $\beta$ are inverse to each other.
+</Proof>
+
+Taking $M = A/J$ for a second ideal $J$ gives $A/I \otimes A/J \cong (A/J)/I(A/J) \cong A/(I + J)$,
+as in an earlier exercise on quotient rings (<Ref id="036U" />).
+
+## The tensor-Hom adjunction
+
+A bilinear map $f \colon M \times N \to P$ can be read in two ways. It is a linear map
+$M \otimes N \to P$, by the universal property. It is also a rule which assigns to each $m \in M$
+the linear map $f(m, -) \colon N \to P$, and this rule is itself linear in $m$. Comparing the two
+readings gives an isomorphism between two $\operatorname{Hom}$ modules. Recall that
+$\operatorname{Hom}_A(N, P)$ is an $A$-module under pointwise operations (<Ref id="01KD" />).
+
+<Theorem id="0262" name="Tensor-Hom adjunction">
+Let $M$, $N$, $P$ be $A$-modules. The map
+$$
+\Phi \colon \operatorname{Hom}_A(M \otimes N, P) \to \operatorname{Hom}_A\bigl(M, \operatorname{Hom}_A(N, P)\bigr),
+\qquad \Phi(h)(m)(n) = h(m \otimes n),
+$$
+is an isomorphism of $A$-modules. It is compatible with maps in the first variable: if
+$f \colon M' \to M$ is linear, then $\Phi(h \circ (f \otimes \mathrm{id}_N)) = \Phi(h) \circ f$.
+</Theorem>
+
+<Proof>
+First, $\Phi$ is well defined. For fixed $h$ and $m$, the map $n \mapsto h(m \otimes n)$ is linear,
+because $\otimes$ is linear in $n$ and $h$ is linear. The resulting map
+$m \mapsto h(m \otimes -)$ is linear in $m$ for the same reason. And $\Phi$ is itself linear in
+$h$, since $(h + h')(m \otimes n) = h(m \otimes n) + h'(m \otimes n)$ and
+$(ah)(m \otimes n) = a\,h(m \otimes n)$.
+
+For the inverse, let $g \colon M \to \operatorname{Hom}_A(N, P)$ be linear. The map
+$(m, n) \mapsto g(m)(n)$ is linear in $n$ because each $g(m)$ is linear, and linear in $m$ because
+$g$ is linear and the operations on $\operatorname{Hom}_A(N, P)$ are pointwise. So it is bilinear
+and induces a linear $\Psi(g) \colon M \otimes N \to P$ with $\Psi(g)(m \otimes n) = g(m)(n)$.
+Then $\Phi(\Psi(g))(m)(n) = g(m)(n)$, so $\Phi\Psi(g) = g$. And $\Psi(\Phi(h))$ agrees with $h$ on
+every pure tensor $m \otimes n$, hence $\Psi\Phi(h) = h$.
+
+For compatibility, evaluate both sides at $m' \in M'$ and $n \in N$:
+$$
+\Phi\bigl(h \circ (f \otimes \mathrm{id})\bigr)(m')(n) = h\bigl(f(m') \otimes n\bigr) = \Phi(h)\bigl(f(m')\bigr)(n).
+$$
+</Proof>
+
+The word *adjunction* records that $- \otimes N$ on one side and $\operatorname{Hom}_A(N, -)$ on
+the other are tied together by this isomorphism. We use it once, to prove right exactness, but it
+reappears whenever tensor products and $\operatorname{Hom}$ are compared.
+
+## Right exactness
+
+To prove that a sequence is exact, it is enough to test it against every module $P$ through
+$\operatorname{Hom}_A(-, P)$. The left exactness of $\operatorname{Hom}$ (<Ref id="024A" />, part 2) says
+the following. If $M' \xrightarrow{f} M \xrightarrow{g} M'' \to 0$ is exact, then for every module
+$P$ the sequence
+$$
+0 \to \operatorname{Hom}_A(M'', P) \xrightarrow{g^*} \operatorname{Hom}_A(M, P) \xrightarrow{f^*} \operatorname{Hom}_A(M', P)
+$$
+is exact, where $g^*(h) = h \circ g$ and $f^*(h) = h \circ f$. We need the converse.
+
+<Theorem id="0263" name="Exactness tested by Hom" label="Lemma">
+Let $M' \xrightarrow{f} M \xrightarrow{g} M''$ be linear maps. Suppose that for every $A$-module $P$
+the sequence $0 \to \operatorname{Hom}_A(M'', P) \xrightarrow{g^*} \operatorname{Hom}_A(M, P)
+\xrightarrow{f^*} \operatorname{Hom}_A(M', P)$ is exact. Then
+$M' \xrightarrow{f} M \xrightarrow{g} M'' \to 0$ is exact.
+</Theorem>
+
+<Proof>
+We choose $P$ three times, each time to detect one part of exactness.
+
+*$g$ is surjective.* Take $P = M''/g(M)$ and let $\pi \colon M'' \to P$ be the quotient map. Then
+$g^*(\pi) = \pi \circ g = 0 = g^*(0)$, and $g^*$ is injective, so $\pi = 0$. That is, $P = 0$ and
+$g(M) = M''$.
+
+*$g \circ f = 0$.* Take $P = M''$. Exactness at $\operatorname{Hom}_A(M, P)$ gives
+$f^* \circ g^* = 0$, and applying this to $\mathrm{id}_{M''}$ gives $g \circ f = 0$. So
+$f(M') \subseteq \ker g$.
+
+*$\ker g \subseteq f(M')$.* Take $P = M/f(M')$ and let $\pi \colon M \to P$ be the quotient map.
+Then $f^*(\pi) = \pi \circ f = 0$, so by exactness $\pi = g^*(h) = h \circ g$ for some
+$h \colon M'' \to P$. If $g(x) = 0$, then $\pi(x) = h(g(x)) = 0$, that is, $x \in f(M')$.
+</Proof>
+
+<Theorem id="0264" name="Right exactness of the tensor product">
+Let $M' \xrightarrow{f} M \xrightarrow{g} M'' \to 0$ be an exact sequence of $A$-modules and $N$ an
+$A$-module. Then
+$$
+M' \otimes N \xrightarrow{f \otimes \mathrm{id}} M \otimes N \xrightarrow{g \otimes \mathrm{id}} M'' \otimes N \to 0
+$$
+is exact, and so is the sequence $N \otimes M' \to N \otimes M \to N \otimes M'' \to 0$.
+</Theorem>
+
+The idea is to move the problem to the $\operatorname{Hom}$ side, where we know the answer, and
+move it back with the lemma.
+
+<Proof>
+Let $P$ be any module and put $Q = \operatorname{Hom}_A(N, P)$. By left exactness of
+$\operatorname{Hom}_A(-, Q)$ (<Ref id="024A" />, part 2), the sequence
+$$
+0 \to \operatorname{Hom}_A(M'', Q) \xrightarrow{g^*} \operatorname{Hom}_A(M, Q) \xrightarrow{f^*} \operatorname{Hom}_A(M', Q)
+$$
+is exact. The adjunction isomorphisms $\Phi$ identify the three terms with
+$\operatorname{Hom}_A(M'' \otimes N, P)$, $\operatorname{Hom}_A(M \otimes N, P)$ and
+$\operatorname{Hom}_A(M' \otimes N, P)$. Under these identifications the map $g^*$ corresponds to
+$(g \otimes \mathrm{id})^*$, because $\Phi(h \circ (g \otimes \mathrm{id})) = \Phi(h) \circ g$ by the
+compatibility clause of the adjunction, and likewise $f^*$ corresponds to
+$(f \otimes \mathrm{id})^*$. An isomorphism of sequences preserves exactness, so
+$$
+0 \to \operatorname{Hom}_A(M'' \otimes N, P) \to \operatorname{Hom}_A(M \otimes N, P) \to \operatorname{Hom}_A(M' \otimes N, P)
+$$
+is exact for every $P$. By the lemma, the tensored sequence is exact. The second sequence is
+isomorphic to the first through the commutativity isomorphisms $N \otimes X \cong X \otimes N$,
+which turn $\mathrm{id} \otimes f$ into $f \otimes \mathrm{id}$ (check on pure tensors), so it is
+exact too.
+</Proof>
+
+Two consequences are used constantly. First, if $g \colon M \to M''$ is surjective then so is
+$g \otimes \mathrm{id}_N$; this also follows directly, since the image contains every pure tensor
+$g(m) \otimes n$. Second, for a submodule $M_0 \subseteq M$, apply the theorem to
+$M_0 \to M \to M/M_0 \to 0$:
+
+<Theorem id="0265" name="Tensor product of a quotient" label="Corollary">
+For a submodule $M_0$ of $M$ and any module $N$, the map $M \otimes N \to (M/M_0) \otimes N$
+is surjective with kernel the image of $M_0 \otimes N$, the submodule spanned by the $m_0 \otimes n$
+with $m_0 \in M_0$. Hence $(M/M_0) \otimes N \cong (M \otimes N)/\operatorname{im}(M_0 \otimes N)$.
+</Theorem>
+
+<Proof>
+The sequence $M_0 \to M \to M/M_0 \to 0$, made of the inclusion and the quotient map, is exact.
+By right exactness so is $M_0 \otimes N \to M \otimes N \to (M/M_0) \otimes N \to 0$, which is the
+claim; the isomorphism is the first isomorphism theorem (<Ref id="01KE" />). The image of
+$M_0 \otimes N$ is spanned by the images of its pure tensors, which are the $m_0 \otimes n$.
+</Proof>
+
+Right exactness also tells us how to compute a tensor product in practice. Suppose $M$ is the
+cokernel of a map $A^n \to A^m$ given by an $m \times n$ matrix $T$, so that
+$A^n \xrightarrow{T} A^m \to M \to 0$ is exact. Such an exact sequence is called a *presentation*
+of $M$: the standard basis vectors of $A^m$ map to generators of $M$, and the columns of $T$ are the
+relations among them. For a ring homomorphism $\varphi \colon A \to B$, tensoring with $B$ gives
+an exact sequence $B \otimes A^n \to B \otimes A^m \to B \otimes M \to 0$. By
+<Ref id="0221" /> the elements $1 \otimes e_j$ form bases of $B \otimes A^n$ and $B \otimes A^m$
+over $B$, and the first map sends $1 \otimes e_j$ to
+$1 \otimes \sum_i T_{ij}e_i = \sum_i \varphi(T_{ij})(1 \otimes e_i)$, so its matrix is $\varphi(T)$. So
+$B \otimes_A M$ is the cokernel of $\varphi(T) \colon B^n \to B^m$. In words: a presentation of $M$
+tensors to a presentation of $B \otimes_A M$, with the same shape of matrix and $\varphi$ applied
+to its entries. The examples below use this.
+
+## Flat modules
+
+Right exactness is all we can say in general. The opening example shows that tensoring with
+$\mathbb{Z}/2$ turns the injective map $\mathbb{Z} \xrightarrow{2} \mathbb{Z}$ into the zero map
+of $\mathbb{Z}/2$. Modules for which this cannot happen deserve a name.
+
+<Definition id="0266" name="Flat module">
+An $A$-module $N$ is *flat* if for every injective linear map $f \colon M' \to M$ of $A$-modules the
+map $f \otimes \mathrm{id}_N \colon M' \otimes N \to M \otimes N$ is injective.
+</Definition>
+
+<Theorem id="0267" name="Flat modules preserve exactness" label="Proposition">
+An $A$-module $N$ is flat if and only if for every sequence $M' \xrightarrow{f} M \xrightarrow{g} M''$
+that is exact at $M$, the sequence
+$M' \otimes N \to M \otimes N \to M'' \otimes N$ is exact at $M \otimes N$. In particular, if $N$
+is flat then tensoring with $N$ takes short exact sequences to short exact sequences.
+</Theorem>
+
+<Proof>
+If tensoring preserves exactness, apply it to $0 \to M' \xrightarrow{f} M$, which is exact at $M'$
+exactly when $f$ is injective; since $0 \otimes N = 0$, we get that $f \otimes \mathrm{id}$ is
+injective. So $N$ is flat.
+
+Conversely let $N$ be flat, and let $M' \xrightarrow{f} M \xrightarrow{g} M''$ be exact at $M$. Put
+$K = \ker g = f(M')$ and $L = g(M)$, and split the sequence into three pieces:
+$f$ factors as $M' \xrightarrow{f_1} K \xrightarrow{j} M$ with $f_1$ surjective and $j$ the
+inclusion, and $g$ factors as $M \xrightarrow{g_1} L \xrightarrow{k} M''$ with $g_1$ surjective
+and $k$ the inclusion. Tensor with $N$ and write $\bar u$ for $u \otimes \mathrm{id}_N$.
+
+- $\bar f_1$ is surjective, by right exactness (or because its image contains every pure tensor).
+- $K \xrightarrow{j} M \xrightarrow{g_1} L \to 0$ is exact, so by right exactness
+  $\operatorname{im}\bar j = \ker \bar g_1$.
+- $\bar k$ is injective, because $k$ is injective and $N$ is flat.
+
+Now $\bar f = \bar j \bar f_1$ and $\bar g = \bar k \bar g_1$ by the composition rule for
+$f \otimes g$ (<Ref id="021Y" />). So
+$\operatorname{im}\bar f = \operatorname{im}\bar j = \ker\bar g_1 = \ker\bar g$, using in turn
+the surjectivity of $\bar f_1$, right exactness, and the injectivity of $\bar k$. The last
+sentence of the proposition is the case of the sequence $0 \to M' \to M \to M'' \to 0$, which is
+exact at each of its three middle places.
+</Proof>
+
+Notice that we used flatness only once, for $\bar k$. We did not need $\bar j$ to be injective.
+
+<Diagram name="00P2-flat-splitting" alt="Top row: M prime tensor N, M tensor N, M double prime tensor N, joined by the maps f bar and g bar. Below, between them, K tensor N and L tensor N. The map f bar factors as f bar 1, drawn with a double arrowhead, from M prime tensor N down to K tensor N, followed by j bar up to M tensor N. The map g bar factors as g bar 1, with a double arrowhead, down to L tensor N, followed by k bar, drawn thicker with a hooked tail, up to M double prime tensor N. Between K tensor N and L tensor N is written: image of j bar equals kernel of g bar 1.">
+The proof splits $\bar f$ and $\bar g$ through $K = \ker g$ and $L = g(M)$. Double arrowheads mark
+surjections, which right exactness provides, and right exactness also gives
+$\operatorname{im}\bar j = \ker\bar g_1$. Only the hooked map $\bar k$ has to be injective, and
+that is where flatness of $N$ enters.
+</Diagram>
+
+<Theorem id="0268" name="Free modules are flat" label="Proposition">
+1. The module $A$ is flat.
+2. If $(N_i)_{i \in I}$ are flat modules, then $\bigoplus_{i \in I} N_i$ is flat.
+3. Every free $A$-module is flat.
+</Theorem>
+
+<Proof>
+(1) For every module $M$, the map $\mu_M \colon M \otimes A \to M$, $m \otimes a \mapsto am$, is an
+isomorphism (<Ref id="021Y" />, unit and commutativity). For linear $f \colon M' \to M$, the maps
+$\mu_M \circ (f \otimes \mathrm{id}_A)$ and $f \circ \mu_{M'}$ agree on pure tensors, since both send
+$m' \otimes a$ to $af(m')$. So $f \otimes \mathrm{id}_A = \mu_M^{-1} \circ f \circ \mu_{M'}$, which
+is injective when $f$ is.
+
+(2) Put $N = \bigoplus_i N_i$, and for each module $M$ let
+$\alpha_M \colon M \otimes N \to \bigoplus_i (M \otimes N_i)$ be the isomorphism of the
+proposition on direct sums, $m \otimes (n_i)_i \mapsto (m \otimes n_i)_i$. For linear
+$f \colon M' \to M$, the maps $\alpha_M \circ (f \otimes \mathrm{id}_N)$ and
+$\bigl(\bigoplus_i (f \otimes \mathrm{id}_{N_i})\bigr) \circ \alpha_{M'}$ agree on pure tensors: both
+send $m' \otimes (n_i)_i$ to $(f(m') \otimes n_i)_i$. If $f$ is injective, each
+$f \otimes \mathrm{id}_{N_i}$ is injective by flatness of $N_i$, so the map
+$\bigoplus_i (f \otimes \mathrm{id}_{N_i})$, which acts coordinate by coordinate, is injective.
+Hence $f \otimes \mathrm{id}_N = \alpha_M^{-1} \circ \bigl(\bigoplus_i (f \otimes \mathrm{id}_{N_i})\bigr) \circ \alpha_{M'}$
+is injective.
+
+(3) A free module with basis $(e_i)_{i \in I}$ is isomorphic to $A^{(I)} = \bigoplus_{i \in I} A$, by the linear map
+sending $e_i$ to the $i$-th standard basis vector (<Ref id="01KG" />).
+By (1) and (2) this is flat, and flatness passes along an isomorphism $N \cong N'$, because the
+induced isomorphisms $M \otimes N \cong M \otimes N'$ are compatible with every $f \otimes \mathrm{id}$
+(check on pure tensors).
+</Proof>
+
+Not every flat module is free. The rational numbers $\mathbb{Q}$ are a flat $\mathbb{Z}$-module, as
+the opening suggested, but not a free one (<Ref id="00N6" />, Examples). The flatness of $\mathbb{Q}$
+is a case of a general fact about rings of fractions, proved in <Ref id="00P4" /> (<Ref id="026K" />).
+
+## Tensor products of algebras
+
+So far we have changed only modules. To change the ring itself, for instance to pass from a ring
+$B$ over $\mathbb{Z}$ to the ring $B/pB$ over $\mathbb{F}_p$, we tensor two rings together.
+
+<Definition id="0269" name="Algebras over a ring">
+An *$A$-algebra* is a commutative ring $B$ together with a ring homomorphism
+$\varphi_B \colon A \to B$, its *structure map*. It is an $A$-module by $a \cdot b = \varphi_B(a)b$.
+A *homomorphism of $A$-algebras* $u \colon B \to C$ is a ring homomorphism with
+$u \circ \varphi_B = \varphi_C$; it is then $A$-linear.
+</Definition>
+
+For example, every ring is a $\mathbb{Z}$-algebra in exactly one way, $A/I$ and $A[x]$ are
+$A$-algebras, and a ring homomorphism $\varphi \colon A \to B$ is the same thing as an $A$-algebra
+structure on $B$. The last clause of the definition holds because
+$u(a \cdot b) = u(\varphi_B(a)b) = \varphi_C(a)u(b) = a \cdot u(b)$.
+
+<Theorem id="026A" name="Tensor product of algebras">
+Let $B$ and $C$ be $A$-algebras. There is a unique multiplication on the $A$-module
+$B \otimes_A C$ that is bilinear and satisfies
+$$
+(b \otimes c)(b' \otimes c') = bb' \otimes cc' .
+$$
+With it, $B \otimes_A C$ is a commutative ring with identity $1 \otimes 1$, and an $A$-algebra with
+structure map $a \mapsto \varphi_B(a) \otimes 1 = 1 \otimes \varphi_C(a)$. The maps
+$i_B \colon B \to B \otimes_A C$, $b \mapsto b \otimes 1$, and $i_C \colon C \to B \otimes_A C$,
+$c \mapsto 1 \otimes c$, are homomorphisms of $A$-algebras.
+</Theorem>
+
+<Proof>
+Write $T = B \otimes_A C$. *Construction.* Fix $b' \in B$ and $c' \in C$. The map
+$B \times C \to T$, $(b, c) \mapsto bb' \otimes cc'$, is bilinear, so it induces a linear map
+$\rho_{b', c'} \colon T \to T$, an element of $\operatorname{End}_A(T)$. The map
+$(b', c') \mapsto \rho_{b', c'}$ from $B \times C$ to the $A$-module $\operatorname{End}_A(T)$ is
+bilinear: for instance $\rho_{b' + b'', c'}$ and $\rho_{b', c'} + \rho_{b'', c'}$ agree on pure
+tensors, hence are equal, and the other three rules are checked the same way. So there is a linear
+map $\rho \colon T \to \operatorname{End}_A(T)$ with $\rho(b' \otimes c') = \rho_{b', c'}$. Define
+$xy = \rho(y)(x)$ for $x, y \in T$. This is linear in $x$ because $\rho(y)$ is linear, and linear in
+$y$ because $\rho$ is, and $(b \otimes c)(b' \otimes c') = bb' \otimes cc'$. Uniqueness: a bilinear
+multiplication is determined by its values on pairs of pure tensors, since these span.
+
+*Ring axioms.* Each of the identities $(xy)z = x(yz)$, $xy = yx$, $x(y + z) = xy + xz$ and
+$(1 \otimes 1)x = x$ has both sides additive in each of $x$, $y$, $z$ separately. So it is enough
+to check it when $x$, $y$, $z$ are pure tensors, where it follows from the same identity in $B$ and
+in $C$. For instance
+$\bigl((b \otimes c)(b' \otimes c')\bigr)(b'' \otimes c'') = bb'b'' \otimes cc'c''$, and the other
+bracketing gives the same.
+
+*Structure maps.* The two descriptions of the structure map agree:
+$\varphi_B(a) \otimes 1 = a(1 \otimes 1) = 1 \otimes \varphi_C(a)$, by moving the scalar $a$ across
+the tensor sign. The map $i_B$ is additive, sends $1$ to $1 \otimes 1$, and
+$i_B(bb') = bb' \otimes 1 = (b \otimes 1)(b' \otimes 1)$, so it is a ring homomorphism; and
+$i_B(\varphi_B(a)) = \varphi_B(a) \otimes 1$ is the structure map of $T$. The same holds for
+$i_C$. Finally the module structure of $T$ given by its structure map is the one it already had:
+$(\varphi_B(a) \otimes 1)(b \otimes c) = \varphi_B(a)b \otimes c = a(b \otimes c)$.
+</Proof>
+
+When $C$ is an $A$-algebra, extension of scalars (<Ref id="021W" />) makes $B \otimes_A C$ a
+$B$-module by $b(b' \otimes c) = bb' \otimes c$. This is multiplication by $i_B(b) = b \otimes 1$ in
+the ring $B \otimes_A C$. So the ring $B \otimes_A C$ is a $B$-algebra through $i_B$, and its
+module structure is the extension of scalars of $C$; symmetrically it is a $C$-algebra through
+$i_C$.
+
+The ring $B \otimes_A C$ is the smallest place in which $B$ and $C$ can both be mapped compatibly
+with $A$. Precisely:
+
+<Theorem id="026B" name="Universal property of the tensor product of algebras">
+Let $B$ and $C$ be $A$-algebras, $D$ a ring, and $u \colon B \to D$, $v \colon C \to D$ ring
+homomorphisms with $u \circ \varphi_B = v \circ \varphi_C$. There is exactly one ring homomorphism
+$w \colon B \otimes_A C \to D$ with $w \circ i_B = u$ and $w \circ i_C = v$. It is given by
+$w(b \otimes c) = u(b)v(c)$.
+</Theorem>
+
+<Proof>
+Make $D$ an $A$-module through $\psi = u \circ \varphi_B = v \circ \varphi_C$. Then $u$ and $v$ are
+$A$-linear, and $(b, c) \mapsto u(b)v(c)$ is $A$-bilinear: for example
+$u(\varphi_B(a)b)v(c) = \psi(a)u(b)v(c)$, and similarly in $c$ using $\psi = v \circ \varphi_C$. So
+there is a linear $w$ with $w(b \otimes c) = u(b)v(c)$. It satisfies $w(1 \otimes 1) = 1$, and it
+is multiplicative on pure tensors:
+$$
+w\bigl((b \otimes c)(b' \otimes c')\bigr) = u(bb')v(cc') = u(b)v(c)\,u(b')v(c') .
+$$
+Both $w(xy)$ and $w(x)w(y)$ are additive in $x$ and in $y$, so $w(xy) = w(x)w(y)$ for all $x, y$.
+Hence $w$ is a ring homomorphism, and $w(b \otimes 1) = u(b)$, $w(1 \otimes c) = v(c)$.
+
+For uniqueness, let $w'$ be any ring homomorphism with $w' \circ i_B = u$ and $w' \circ i_C = v$.
+Since $b \otimes c = (b \otimes 1)(1 \otimes c)$, we get $w'(b \otimes c) = u(b)v(c)$. So $w'$ and
+$w$ are additive maps that agree on pure tensors, hence equal.
+</Proof>
+
+In the language of categories, $B \otimes_A C$ with $i_B$ and $i_C$ is the *pushout* of
+$\varphi_B$ and $\varphi_C$ in the category of commutative rings. We will not need the language.
+
+The two most common base changes are by a quotient and by a polynomial ring. For an $A$-algebra
+$B$ and an ideal $I$ of $A$, we write $IB$ for the ideal of $B$ generated by $\varphi_B(I)$; it is
+the same as the submodule $IB$ defined above for the $A$-module $B$. For a polynomial
+$f = \sum_j a_jx^j \in A[x]$ we write $f^\varphi = \sum_j \varphi_B(a_j)x^j \in B[x]$.
+
+<Theorem id="026C" name="Base change of quotients and polynomial rings" label="Proposition">
+Let $B$ be an $A$-algebra and $I$ an ideal of $A$.
+
+1. $A/I \otimes_A B \cong B/IB$ as rings, by $(a + I) \otimes b \mapsto \varphi_B(a)b + IB$.
+2. $A[x] \otimes_A B \cong B[x]$ as rings, by $f \otimes b \mapsto f^\varphi b$.
+</Theorem>
+
+<Proof>
+(1) The map is the isomorphism of $A$-modules of the proposition on quotient rings (<Ref id="0261" number />), with $M = B$.
+It is the map $w$ of the universal property for $u \colon A/I \to B/IB$,
+$a + I \mapsto \varphi_B(a) + IB$, and the quotient map $v \colon B \to B/IB$; these are ring
+homomorphisms with $u \circ \varphi_{A/I} = v \circ \varphi_B$, and $w$ agrees with our map on pure
+tensors. So it is a bijective ring homomorphism.
+
+(2) The map $u \colon A[x] \to B[x]$, $f \mapsto f^\varphi$, is a ring homomorphism by
+<Ref id="022A" />, applied to the composite $A \to B \to B[x]$ and $\beta = x$, and so is the inclusion
+$v \colon B \to B[x]$ of constants. They agree on $A$, so the universal property gives a ring
+homomorphism $w$ with $w(f \otimes b) = f^\varphi b$. To see that $w$ is bijective, note that
+$A[x] = \bigoplus_{j \ge 0} Ax^j$ is free with basis $(x^j)_{j \ge 0}$. By the proposition on
+direct sums and $A \otimes B \cong B$, every element of $A[x] \otimes B$ is uniquely a finite sum
+$\sum_j x^j \otimes b_j$. Its image under $w$ is $\sum_j b_jx^j$, and every polynomial in $B[x]$ is
+of this form for exactly one family $(b_j)$.
+</Proof>
+
+## Examples
+
+**Computing with a presentation.** Let $M$ be the quotient of $\mathbb{Z}^2$ by the subgroup
+generated by $(2, 4)$ and $(0, 6)$, the cokernel of
+$T = \begin{pmatrix} 2 & 0 \\ 4 & 6 \end{pmatrix}$. In the basis $e'_1 = (1, 2)$, $e'_2 = (0, 1)$ of
+$\mathbb{Z}^2$ (a basis, as the matrix with these columns has determinant $1$) the generators are
+$2e'_1$ and $6e'_2$, so $M \cong \mathbb{Z}/2 \oplus \mathbb{Z}/6$. We compute $M \otimes \mathbb{F}_3$
+in two ways. Through the presentation, $M \otimes \mathbb{F}_3$ is the cokernel of $T$ reduced
+modulo $3$, which is $\begin{pmatrix} 2 & 0 \\ 1 & 0 \end{pmatrix}$, of rank $1$ over
+$\mathbb{F}_3$. So $M \otimes \mathbb{F}_3 \cong \mathbb{F}_3^2/(\text{a line}) \cong \mathbb{F}_3$.
+Through the decomposition, $M \otimes \mathbb{F}_3 \cong (\mathbb{Z}/2 \otimes \mathbb{Z}/3) \oplus
+(\mathbb{Z}/6 \otimes \mathbb{Z}/3) \cong 0 \oplus \mathbb{Z}/3$, using
+$\mathbb{Z}/m \otimes \mathbb{Z}/n \cong \mathbb{Z}/\gcd(m, n)$ from <Ref id="0122" />. The answers
+agree. Modulo $2$ the matrix becomes zero, and both methods give $(\mathbb{Z}/2)^2$. Over
+$\mathbb{Q}$ the matrix is invertible ($\det T = 12$), so $M \otimes \mathbb{Q} = 0$.
+
+**The $p$-adic integers modulo $p$.** Let $p$ be a prime and $\mathbb{Z}_p = \varprojlim_n
+\mathbb{Z}/p^n$ as in <Ref id="00NM" />. By the proposition on quotient rings (<Ref id="0261" number />),
+$\mathbb{Z}_p \otimes_{\mathbb{Z}} \mathbb{F}_p \cong \mathbb{Z}_p/p\mathbb{Z}_p$. We show this is
+$\mathbb{F}_p$. The projection $\mathrm{pr}_1 \colon \mathbb{Z}_p \to \mathbb{Z}/p$ is a surjective
+ring homomorphism (<Ref id="00NM" />), and it kills $p\mathbb{Z}_p$. Conversely let
+$x = (x_n)_n$ have $x_1 = 0$. For each $n$, the element $x_{n+1} \in \mathbb{Z}/p^{n+1}$ reduces to
+$x_1 = 0$ modulo $p$, so $x_{n+1} = p\tilde y_n$ for some $\tilde y_n \in \mathbb{Z}/p^{n+1}$. The
+class $y_n$ of $\tilde y_n$ modulo $p^n$ is well defined, since $p\tilde y_n$ determines $\tilde y_n$
+modulo $p^n$. Reducing $x_{n+2}$ to $x_{n+1}$ shows $p\tilde y_{n+1} \equiv p\tilde y_n \pmod{p^{n+1}}$,
+so $y_{n+1}$ reduces to $y_n$, and $y = (y_n)_n$ lies in $\mathbb{Z}_p$. Finally
+$(py)_n = py_n = x_{n+1} \bmod p^n = x_n$. So $x = py$, the kernel of $\mathrm{pr}_1$ is
+$p\mathbb{Z}_p$, and $\mathbb{Z}_p \otimes_{\mathbb{Z}} \mathbb{F}_p \cong \mathbb{F}_p$. Compare
+$\mathbb{Z}_p \otimes_{\mathbb{Z}} \mathbb{F}_\ell = 0$ for a prime $\ell \ne p$: there $\ell$ is a
+unit in $\mathbb{Z}_p$, since it is a unit in every $\mathbb{Z}/p^n$, so $\ell\mathbb{Z}_p = \mathbb{Z}_p$.
+
+**$\mathbb{C} \otimes_{\mathbb{R}} \mathbb{C} \cong \mathbb{C} \times \mathbb{C}$.** Let $u, v \colon
+\mathbb{C} \to \mathbb{C} \times \mathbb{C}$ be $u(z) = (z, \bar z)$ and $v(w) = (w, w)$. Both are
+ring homomorphisms and they agree on $\mathbb{R}$, so the universal property gives a ring
+homomorphism $w_0 \colon \mathbb{C} \otimes_{\mathbb{R}} \mathbb{C} \to \mathbb{C} \times \mathbb{C}$
+with $z \otimes w \mapsto (zw, \bar zw)$. Regard both sides as complex vector spaces through the
+second factor, that is, through $i_{\mathbb{C}}$ and $v$; then $w_0$ is $\mathbb{C}$-linear. By
+<Ref id="0221" /> (with the factors exchanged), the left side has basis $1 \otimes 1$, $i \otimes 1$,
+which $w_0$ sends to $(1, 1)$ and $(i, -i)$. These are independent over $\mathbb{C}$: from
+$a(1, 1) + b(i, -i) = 0$ we get $a + bi = 0 = a - bi$, so $a = b = 0$. So $w_0$ is an isomorphism of
+rings. The tensor product of two fields need not be a field, nor even a domain: the element
+$(1, 0)$, which is $\tfrac12(1 \otimes 1 - i \otimes i)$, is a zero-divisor.
+
+**Polynomial rings.** By <Ref id="026C" number />, $\mathbb{Z}[x] \otimes_{\mathbb{Z}} \mathbb{F}_p
+\cong \mathbb{F}_p[x]$ and $\mathbb{Z}[x] \otimes_{\mathbb{Z}} \mathbb{Q} \cong \mathbb{Q}[x]$:
+base change of a polynomial ring reduces or enlarges the coefficients and keeps the variable.
+
+**A module that is not flat.** For $n \ge 2$ the $\mathbb{Z}$-module $\mathbb{Z}/n$ is not flat.
+Multiplication by $n$ on $\mathbb{Z}$ is injective, but after tensoring with $\mathbb{Z}/n$ it
+becomes multiplication by $n$ on $\mathbb{Z} \otimes \mathbb{Z}/n \cong \mathbb{Z}/n$, which is zero
+on a nonzero module. The opening example was the case $n = 2$.
+
+## Exercises
+
+<Exercise id="037G" difficulty="1" about="0260 0261">
+Let $M = \mathbb{Z} \oplus \mathbb{Z}/4 \oplus \mathbb{Z}/9$. Compute $M \otimes_{\mathbb{Z}}
+\mathbb{Z}/6$ and its order.
+
+<Solution>
+
+By the proposition on direct sums (<Ref id="0260" number />),
+$M \otimes \mathbb{Z}/6 \cong (\mathbb{Z} \otimes \mathbb{Z}/6) \oplus (\mathbb{Z}/4 \otimes \mathbb{Z}/6)
+\oplus (\mathbb{Z}/9 \otimes \mathbb{Z}/6)$. The first summand is $\mathbb{Z}/6$ by the unit
+isomorphism. By $\mathbb{Z}/m \otimes \mathbb{Z}/n \cong \mathbb{Z}/\gcd(m, n)$, the second is
+$\mathbb{Z}/2$ and the third $\mathbb{Z}/3$. So
+$M \otimes \mathbb{Z}/6 \cong \mathbb{Z}/6 \oplus \mathbb{Z}/2 \oplus \mathbb{Z}/3$, of order
+$6 \cdot 2 \cdot 3 = 36$. Equivalently, by the proposition on quotient rings (<Ref id="0261" number />) it is $M/6M$, and
+$6M = 6\mathbb{Z} \oplus 2\mathbb{Z}/4 \oplus 3\mathbb{Z}/9$, which gives the same answer.
+
+</Solution>
+</Exercise>
+
+<Exercise id="037H" difficulty="1" about="026B">
+Let $k$ be a field. Show that $k[x] \otimes_k k[y] \cong k[x, y]$ as $k$-algebras, by
+$f \otimes g \mapsto fg$.
+
+<Solution>
+
+The inclusions $u \colon k[x] \to k[x, y]$ and $v \colon k[y] \to k[x, y]$ are ring homomorphisms
+that agree on $k$, so the universal property gives a ring homomorphism $w$ with
+$w(f \otimes g) = fg$. It is $k$-linear. The monomials $x^i$ form a basis of $k[x]$ and the $y^j$ a
+basis of $k[y]$, so the $x^i \otimes y^j$ form a basis of $k[x] \otimes_k k[y]$ (<Ref id="021Z" />,
+which allows bases of any size). Now $w(x^i \otimes y^j) = x^iy^j$, and the
+monomials $x^iy^j$ form a basis of $k[x, y]$. A linear map that sends a basis bijectively to a basis
+is an isomorphism.
+
+</Solution>
+</Exercise>
+
+<Exercise id="037I" difficulty="2" about="0268">
+Let $(N_i)_{i \in I}$ be $A$-modules. Show that if $\bigoplus_i N_i$ is flat then every $N_i$ is
+flat. Deduce that a direct summand of a free module is flat.
+
+<Solution>
+
+Put $N = \bigoplus_i N_i$ and let $f \colon M' \to M$ be injective. As in the proof that free
+modules are flat, the isomorphisms $\alpha_{M'}$ and $\alpha_M$ turn $f \otimes \mathrm{id}_N$ into
+the map $\bigoplus_i (f \otimes \mathrm{id}_{N_i})$, which acts coordinate by coordinate. If
+$f \otimes \mathrm{id}_N$ is injective, so is this coordinatewise map. Restricting it to the $j$-th
+summand $M' \otimes N_j$ (the elements with all other coordinates zero) shows that
+$f \otimes \mathrm{id}_{N_j}$ is injective. So $N_j$ is flat.
+
+If $F = N \oplus N'$ is free, then $F$ is flat by the proposition on free modules (<Ref id="0268" number />), so $N$ is flat by
+what we just proved. (A direct summand of a free module is called *projective*; these appear in
+<Ref id="00PJ" />.)
+
+</Solution>
+</Exercise>
+
+<Exercise id="037J" difficulty="2" about="0266">
+Let $I$ be an ideal of $A$ and $N$ an $A$-module, and let $\mu \colon I \otimes N \to N$ be
+$a \otimes n \mapsto an$.
+
+1. Show that the image of $\mu$ is $IN$, and that $\mu$ is injective when $N$ is flat.
+2. Let $k$ be a field, $A = k[x]$, $I = (x)$ and $N = A/I$. Show that $I \otimes_A N \ne 0$ but
+   $\mu = 0$. Which hypothesis of part 1 fails?
+
+<Solution>
+
+(1) The map $\mu$ is induced by the bilinear map $(a, n) \mapsto an$. Its image is spanned by the
+products $an$ with $a \in I$, which is $IN$. If $N$ is flat, apply the definition to the injective
+inclusion $j \colon I \to A$: the map $j \otimes \mathrm{id} \colon I \otimes N \to A \otimes N$ is
+injective, and composing with the isomorphism $A \otimes N \to N$, $a \otimes n \mapsto an$, gives
+$\mu$. So $\mu$ is injective and $I \otimes N \cong IN$.
+
+(2) By the proposition on quotient rings (<Ref id="0261" number />) (with the factors exchanged),
+$I \otimes_A A/I \cong I/I \cdot I = I/I^2 = (x)/(x^2)$. This is a nonzero module: $x \notin (x^2)$
+because every multiple of $x^2$ has degree at least $2$ or is zero. But
+$\mu(a \otimes n) = an$ with $a \in I$ and $n \in A/I$, and $I$ kills $A/I$, so $\mu = 0$. The
+module $N = A/I$ is not flat: this example shows that tensoring the injective map $I \to A$ with
+$A/I$ gives a map that is not injective.
+
+</Solution>
+</Exercise>
+
+<Exercise id="037K" difficulty="2" about="026C">
+Let $p$ be a prime. Using $\mathbb{Z}[i] \cong \mathbb{Z}[x]/(x^2 + 1)$, show that
+$\mathbb{F}_p \otimes_{\mathbb{Z}} \mathbb{Z}[i] \cong \mathbb{F}_p[x]/(x^2 + 1)$. Show that this
+ring is $\mathbb{F}_5 \times \mathbb{F}_5$ for $p = 5$, a field for $p = 3$, and has a nonzero
+nilpotent element for $p = 2$. Also show $\mathbb{Q} \otimes_{\mathbb{Z}} \mathbb{Z}[i] \cong
+\mathbb{Q}(i)$.
+
+<Hint>
+
+For $p = 5$, evaluate at the roots of $x^2 + 1$ in $\mathbb{F}_5$.
+
+</Hint>
+
+<Solution>
+
+By part 1 of <Ref id="026C" number /> with $A = \mathbb{Z}$, $I = (p)$ and $B = \mathbb{Z}[i]$,
+$\mathbb{F}_p \otimes \mathbb{Z}[i] \cong \mathbb{Z}[i]/p\mathbb{Z}[i]$. Under
+$\mathbb{Z}[i] \cong \mathbb{Z}[x]/(x^2 + 1)$ this is $\mathbb{Z}[x]/(x^2 + 1, p)$, which is
+$\mathbb{F}_p[x]/(x^2 + 1)$: the reduction map $\mathbb{Z}[x] \to \mathbb{F}_p[x]$ is surjective with
+kernel $p\mathbb{Z}[x]$, so it induces a surjection $\mathbb{Z}[x] \to \mathbb{F}_p[x]/(x^2 + 1)$
+whose kernel is $(p, x^2 + 1)$. Every element of $R_p = \mathbb{F}_p[x]/(x^2 + 1)$ is uniquely
+$a + b\bar x$ with $a, b \in \mathbb{F}_p$, by division with remainder by the monic $x^2 + 1$.
+
+$p = 5$: here $2^2 + 1 = 5 = 0$ and $3^2 + 1 = 10 = 0$, so $x^2 + 1 = (x - 2)(x - 3)$ in
+$\mathbb{F}_5[x]$. The map $g \mapsto (g(2), g(3))$ from $\mathbb{F}_5[x]$ to
+$\mathbb{F}_5 \times \mathbb{F}_5$ is a ring homomorphism which kills $x^2 + 1$, so it induces
+$R_5 \to \mathbb{F}_5 \times \mathbb{F}_5$, $a + b\bar x \mapsto (a + 2b, a + 3b)$. If both
+coordinates vanish then $b = (a + 3b) - (a + 2b) = 0$ and then $a = 0$; so it is injective, and as
+both sides have $25$ elements, bijective.
+
+$p = 3$: for $(a, b) \ne (0, 0)$ in $\mathbb{F}_3^2$, $(a + b\bar x)(a - b\bar x) = a^2 + b^2$. The
+squares in $\mathbb{F}_3$ are $0$ and $1$, so $a^2 + b^2 \in \lbrace 1, 2 \rbrace$ is nonzero, and
+$a + b\bar x$ has inverse $(a^2 + b^2)^{-1}(a - b\bar x)$. So $R_3$ is a field, with $9$ elements.
+
+$p = 2$: $(\bar x + 1)^2 = \bar x^2 + 2\bar x + 1 = \bar x^2 + 1 = 0$, and $\bar x + 1 \ne 0$.
+
+For $\mathbb{Q}$: $\mathbb{Z}[i]$ is free over $\mathbb{Z}$ with basis $1, i$, so
+$\mathbb{Q} \otimes \mathbb{Z}[i]$ is a $2$-dimensional $\mathbb{Q}$-vector space with basis
+$1 \otimes 1$, $1 \otimes i$ (<Ref id="0221" />). The universal property applied to the inclusions
+$\mathbb{Q} \to \mathbb{Q}(i)$ and $\mathbb{Z}[i] \to \mathbb{Q}(i)$ gives a ring homomorphism
+sending this basis to $1, i$, a basis of $\mathbb{Q}(i)$ over $\mathbb{Q}$; it is $\mathbb{Q}$-linear,
+hence an isomorphism. In the language of number theory: $5$ splits, $3$ stays prime and $2$
+ramifies in $\mathbb{Z}[i]$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="037L" difficulty="2">
+Let $A \to B \to C$ be ring homomorphisms and $M$ an $A$-module. Show that
+$C \otimes_B (B \otimes_A M) \cong C \otimes_A M$ as $C$-modules, by
+$c \otimes (b \otimes m) \mapsto cb \otimes m$.
+
+<Hint>
+
+Show first that for every $C$-module $Q$, a $C$-linear map out of either side is the same
+as an $A$-linear map $M \to Q$.
+
+</Hint>
+
+<Solution>
+
+We build the maps directly. *Left to right.* For fixed $c \in C$, the map
+$B \times M \to C \otimes_A M$, $(b, m) \mapsto cb \otimes m$, is $A$-bilinear, giving an $A$-linear
+$\lambda_c \colon B \otimes_A M \to C \otimes_A M$. It is even $B$-linear:
+$\lambda_c(b'(b \otimes m)) = cb'b \otimes m = b'\lambda_c(b \otimes m)$, where $b'$ acts on
+$C \otimes_A M$ through $B \to C$. The map $(c, x) \mapsto \lambda_c(x)$ is then $B$-bilinear (in
+$c$, check on pure tensors), so it induces a $B$-linear
+$\alpha \colon C \otimes_B (B \otimes_A M) \to C \otimes_A M$ with the stated values. It is
+$C$-linear, as one checks on pure tensors.
+
+*Right to left.* The map $C \times M \to C \otimes_B (B \otimes_A M)$,
+$(c, m) \mapsto c \otimes (1 \otimes m)$, is $A$-bilinear: for $a \in A$ with image $a_B \in B$,
+$c \otimes (1 \otimes am) = c \otimes a_B(1 \otimes m) = ca_B \otimes (1 \otimes m)$. It induces
+$\beta$ with $\beta(c \otimes m) = c \otimes (1 \otimes m)$.
+
+On pure tensors $\alpha\beta(c \otimes m) = c \otimes m$, and
+$\beta\alpha(c \otimes (b \otimes m)) = cb \otimes (1 \otimes m) = c \otimes (b \otimes m)$, by
+moving $b$ across the outer tensor sign. Elements $c \otimes (b \otimes m)$ span the left side, as
+every element of $B \otimes_A M$ is a sum of pure tensors. So $\alpha$ and $\beta$ are inverse. We
+use this whenever a module is base-changed in two steps, for instance from $\mathbb{Z}$ to
+$\mathbb{Z}_\ell$ and then to $\mathbb{F}_\ell$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="037M" difficulty="3">
+This exercise uses local rings and Nakayama's lemma, from <Ref id="00P1" />. Let
+$(A, \mathfrak m, k)$ be a local ring and $M$, $N$ finitely generated $A$-modules with
+$M \otimes_A N = 0$. Show that $M = 0$ or $N = 0$. Give an example over $\mathbb{Z}$ (which is not
+local) where this fails.
+
+<Hint>
+
+Use Nakayama's lemma (<Ref id="00P1" />) to show that $M/\mathfrak mM$ and $N/\mathfrak mN$
+are nonzero if $M$ and $N$ are.
+
+</Hint>
+
+<Hint>
+
+Build a nonzero bilinear map on $M \times N$ with values in $k$.
+
+</Hint>
+
+<Solution>
+
+Suppose $M \ne 0$ and $N \ne 0$. Nakayama's lemma (<Ref id="00P1" />) says, in its second part, that a finitely
+generated module $M$ over a local ring with $\mathfrak mM = M$ is zero. So $\mathfrak mM \ne M$, and
+$V = M/\mathfrak mM$ is a nonzero $k$-vector space: $\mathfrak m$ kills it, so $A$ acts through
+$A/\mathfrak m = k$. Likewise $W = N/\mathfrak mN \ne 0$. Choose nonzero $k$-linear maps
+$\lambda \colon V \to k$ and $\mu \colon W \to k$ (extend a nonzero vector to a basis and take a
+coordinate). The map
+$$
+M \times N \to k, \qquad (m, n) \mapsto \lambda(m + \mathfrak mM)\,\mu(n + \mathfrak mN),
+$$
+is $A$-bilinear, since $A$ acts on $V$, $W$ and $k$ through $k$. It is not zero: pick $m$, $n$ with
+$\lambda(m + \mathfrak mM) = 1 = \mu(n + \mathfrak mN)$. The induced linear map
+$M \otimes_A N \to k$ is therefore nonzero, so $M \otimes_A N \ne 0$.
+
+Over $\mathbb{Z}$, $\mathbb{Z}/2 \otimes \mathbb{Z}/3 \cong \mathbb{Z}/\gcd(2, 3) = 0$ with both
+factors nonzero. The argument fails because there is no single residue field: $\mathbb{Z}/2$ is
+nonzero only modulo $2$, and $\mathbb{Z}/3$ only modulo $3$.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+- <Ref id="00P4" /> builds rings and modules of fractions and shows $S^{-1}M \cong S^{-1}A \otimes_A M$;
+  the exactness of localisation then says that $S^{-1}A$ is flat. In particular $\mathbb{Q}$ is flat
+  over $\mathbb{Z}$.
+- <Ref id="00PL" /> measures the failure of left exactness: $\operatorname{Tor}_1^A(M, N)$ is the
+  correction term that extends the right exact sequence one step to the left, and $N$ is flat
+  exactly when it vanishes.
+- <Ref id="00PF" /> shows that for a Noetherian ring the completion of a finitely generated module is
+  $\widehat A \otimes_A M$, so that completion is exact on such modules.
+- <Ref id="00NB" /> and its sequel for modules treat exterior powers, which are built by the same
+  method from alternating maps.
+- Later, Hecke algebras and Galois representations defined over the ring of integers $\mathcal O$ of
+  an $\ell$-adic field are base-changed to its residue field $\mathbb F$ and its fraction field, by
+  $- \otimes_{\mathcal O} \mathbb F$ and $- \otimes_{\mathcal O} \operatorname{Frac}(\mathcal O)$;
+  the base change proposition and right exactness are what make those computations work.

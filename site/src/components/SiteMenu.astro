@@ -1,0 +1,56 @@
+---
+// The menu button at the end of the header, and the list it opens: every main page, and the dark mode switch.
+import { withBase } from '../lib/graph';
+
+const path = Astro.url.pathname;
+const links = [
+  { href: '/', label: 'Home' },
+  { href: '/introduction/', label: 'Introduction' },
+  { href: '/units/', label: 'Units' },
+  { href: '/map/', label: 'Map' },
+  { href: '/nodes/0000/', label: 'Outline of the proof' },
+  { href: '/history/', label: 'History' },
+  { href: '/about/', label: 'About' },
+].map(({ href, label }) => {
+  const url = withBase(href);
+  return { url, label, current: href === '/' ? path === url : path.startsWith(url.replace(/\/$/, '')) };
+});
+---
+
+<button class="menu-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-menu" title="Menu">
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+</button>
+<div class="site-menu" id="site-menu" hidden>
+  <ul>
+    {links.map(({ url, label, current }) => <li><a href={url} aria-current={current ? 'page' : undefined}>{label}</a></li>)}
+  </ul>
+  <button class="theme-toggle" type="button">
+    <span class="theme-toggle__to-dark">Dark mode</span>
+    <span class="theme-toggle__to-light">Light mode</span>
+    <svg class="theme-toggle__to-light" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>
+    <svg class="theme-toggle__to-dark" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</div>
+
+<script>
+  const opener = document.querySelector<HTMLButtonElement>('.menu-open')!;
+  const menu = document.querySelector<HTMLElement>('#site-menu')!;
+  const set = (open: boolean) => {
+    menu.hidden = !open;
+    opener.setAttribute('aria-expanded', String(open));
+  };
+  const outside = (target: EventTarget | null) => !menu.contains(target as Node) && !opener.contains(target as Node);
+
+  opener.addEventListener('click', () => set(menu.hidden));
+  // A followed link closes it too: the browser may bring this page back as it was left.
+  menu.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('a') && !e.ctrlKey && !e.metaKey && !e.shiftKey) set(false);
+  });
+  document.addEventListener('click', (e) => outside(e.target) && set(false), true);
+  document.addEventListener('focusin', (e) => outside(e.target) && set(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || menu.hidden) return;
+    set(false);
+    opener.focus();
+  });
+</script>

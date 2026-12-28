@@ -1,0 +1,883 @@
+---
+id: "07J3"
+title: "The Fourier transform of an integrable function"
+summary: "The Fourier transform on $L^1(\\mathbb{R}^n)$: continuity and decay, its rules for translations, convolutions and derivatives, the Gaussian, and the inversion theorem."
+kind: theorem
+area: analysis
+level: grad
+unit: fourier-analysis
+requires: ["07J2", "0025"]
+recommended: ["07J1"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "folland-real-analysis Ch. 8 (§8.3)"
+  - "rudin-rca Ch. 9"
+  - "stein-shakarchi-fourier Ch. 5-6"
+lean:
+  - "Real.fourier_eq"
+  - "MeasureTheory.Integrable.fourierInv_fourier_eq"
+tags: []
+---
+
+A periodic function is a superposition of waves $e(nx)$, where $e(t) = e^{2\pi it}$ and $n$ runs through
+the integers: this is what Fourier series do (<Ref id="07J1" />). A function on the line that does not
+repeat cannot be built from waves that all repeat with a common period. It needs waves of every
+real frequency, and the sum over $n$ has to become an integral.
+
+A heuristic computation shows what the integral should be. Take a function $f$ on $\mathbb{R}$ that is
+negligible outside a bounded interval, choose a large number $T$, and repeat the piece of $f$ on
+$(-T/2, T/2]$ with period $T$. The waves with period $T$ are $e(kx/T)$ for $k \in \mathbb{Z}$, and the
+Fourier series of the repeated function is
+$$
+\begin{gathered}
+\sum_{k \in \mathbb{Z}}\Bigl(\frac1T\int_{-T/2}^{T/2}f(y)\,e(-ky/T)\,dy\Bigr)e(kx/T) \approx \sum_{k \in \mathbb{Z}}\frac1T\,\hat f(k/T)\,e(kx/T), \\
+\hat f(\xi) = \int_{-\infty}^{\infty}f(y)\,e(-y\xi)\,dy .
+\end{gathered}
+$$
+The frequencies $k/T$ are spaced $1/T$ apart, so the sum on the right is a Riemann sum for an integral
+over all frequencies. As $T$ grows we are led to expect
+$$
+f(x) = \int_{-\infty}^{\infty}\hat f(\xi)\,e(x\xi)\,d\xi .
+$$
+None of this is a proof. We ignored the difference between $f$ and its repetition, the convergence of
+the series, and the passage to the limit. But it tells us which transform to study, and which formula to
+hope for.
+
+The formula cannot hold for every integrable function as it stands: we shall see that for the indicator
+function of an interval, $\hat f$ is not integrable, so that the second integral has no meaning as a
+Lebesgue integral. This page studies the transform $\hat f$ of an integrable function, then proves
+that $f$ can always be recovered from $\hat f$ if the high frequencies are first damped by a smooth
+weight, and that the formula above is right whenever $\hat f$ is itself integrable.
+
+## The transform and its size
+
+Throughout, $n \ge 1$, functions are complex-valued, and $L^p(\mathbb{R}^n)$ is taken for Lebesgue
+measure (<Ref id="06Q3" />). For $x, \xi \in \mathbb{R}^n$ we write
+$x\cdot\xi = x_1\xi_1 + \cdots + x_n\xi_n$, and $\lvert x\rvert = (x\cdot x)^{1/2}$ is the Euclidean norm.
+As above, $e(t) = e^{2\pi it}$ for $t \in \mathbb{R}$, so $\lvert e(t)\rvert = 1$ and
+$e(s + t) = e(s)e(t)$.
+
+<Definition id="07Q0" name="The Fourier transform" notation="$\hat f$ $\check f$">
+Let $f \in L^1(\mathbb{R}^n)$. The *Fourier transform* of $f$ is the function
+$\hat f \colon \mathbb{R}^n \to \mathbb{C}$ given by
+$$
+\hat f(\xi) = \int_{\mathbb{R}^n}f(x)\,e(-x\cdot\xi)\,dx = \int_{\mathbb{R}^n}f(x)\,e^{-2\pi ix\cdot\xi}\,dx .
+$$
+The *inverse Fourier transform* of $f$ is $\check f(x) = \hat f(-x) = \int_{\mathbb{R}^n}f(\xi)\,e(x\cdot\xi)\,d\xi$.
+</Definition>
+
+The integral makes sense for every single $\xi$, because $\lvert f(x)e(-x\cdot\xi)\rvert = \lvert f(x)\rvert$ and
+$f$ is integrable. Changing $f$ on a null set does not change $\hat f$ at all. So the transform is defined on
+classes of functions, but $\hat f$ is an honest function with a value at each point. The name of
+$\check f$ will be justified by the inversion theorem. For long expressions we write
+$(\cdots)^{\wedge}$ instead of a wide hat.
+
+<Aside kind="note">
+
+There are other conventions. Some authors put $e^{-ix\cdot\xi}$ in the integral, which replaces our
+$\xi$ by $\xi/2\pi$; then a factor $(2\pi)^{-n}$ appears in the inversion formula, or a factor
+$(2\pi)^{-n/2}$ is placed in front of both integrals. With $2\pi$ in the exponent there is no constant in
+either formula, and the integer frequencies are those of functions with period $1$. This is the
+convention that suits number theory, and we use no other.
+
+</Aside>
+
+<Theorem id="07Q1" name="First properties of the Fourier transform" long="First properties of the Fourier transform (with the Riemann-Lebesgue lemma)">
+Let $f \in L^1(\mathbb{R}^n)$.
+
+1. The map $f \mapsto \hat f$ is linear, and $\lvert\hat f(\xi)\rvert \le \lVert f\rVert_1$ for every $\xi \in \mathbb{R}^n$.
+2. The function $\hat f$ is uniformly continuous on $\mathbb{R}^n$.
+3. (Riemann-Lebesgue lemma) $\hat f(\xi) \to 0$ as $\lvert\xi\rvert \to \infty$.
+</Theorem>
+
+For the third part, note that the wave $e(-x\cdot\xi)$ has wavelength $1/\lvert\xi\rvert$ in the direction of
+$\xi$, so moving $x$ by half a wavelength in that direction changes its sign. When $\lvert\xi\rvert$ is large
+this is a short way to move, and the same translation hardly changes $f$ in the $L^1$ sense. The idea is
+to translate by half a wavelength inside the integral and to compare the result with the original
+integral: the two nearly cancel.
+
+<Proof>
+(1) Linearity is the linearity of the integral, and
+$\lvert\hat f(\xi)\rvert \le \int\lvert f(x)e(-x\cdot\xi)\rvert\,dx = \lVert f\rVert_1$ (<Ref id="06IC" />).
+
+(2) For $\xi, \eta \in \mathbb{R}^n$ we have
+$$
+\begin{aligned}
+\lvert\hat f(\xi + \eta) - \hat f(\xi)\rvert &= \Bigl\lvert\int f(x)\,e(-x\cdot\xi)\bigl(e(-x\cdot\eta) - 1\bigr)\,dx\Bigr\rvert \\
+&\le \int\lvert f(x)\rvert\,\lvert e(-x\cdot\eta) - 1\rvert\,dx .
+\end{aligned}
+$$
+The right side does not depend on $\xi$. Along any sequence $\eta_k \to 0$ the integrand tends to $0$
+at every $x$ and is at most $2\lvert f(x)\rvert$, so the integral tends to $0$ by dominated convergence
+(<Ref id="06K0" />). Hence $\sup_\xi\lvert\hat f(\xi + \eta) - \hat f(\xi)\rvert \to 0$ as $\eta \to 0$, which
+is uniform continuity.
+
+(3) Let $\xi \ne 0$ and put $h = \xi/(2\lvert\xi\rvert^2)$, so that $h\cdot\xi = \frac12$ and $e(-h\cdot\xi) = -1$.
+Replacing $x$ by $x - h$, which does not change Lebesgue integrals, gives
+$$
+\hat f(\xi) = \int f(x - h)\,e(-x\cdot\xi)\,e(h\cdot\xi)\,dx = -\int f(x - h)\,e(-x\cdot\xi)\,dx .
+$$
+Averaging this with the definition,
+$$
+\begin{gathered}
+\hat f(\xi) = \frac12\int\bigl(f(x) - f(x - h)\bigr)\,e(-x\cdot\xi)\,dx, \\
+\text{so} \qquad \lvert\hat f(\xi)\rvert \le \frac12\,\lVert f - f(\cdot - h)\rVert_1 .
+\end{gathered}
+$$
+Since $\lvert h\rvert = 1/(2\lvert\xi\rvert) \to 0$ as $\lvert\xi\rvert \to \infty$, the right side tends to $0$ by the
+continuity of translation in $L^1$ (<Ref id="06QF" />).
+</Proof>
+
+The bound in (1) cannot be improved: if $f \ge 0$ then $\hat f(0) = \int f = \lVert f\rVert_1$. The
+Riemann-Lebesgue lemma gives no speed of decay, and none can be given for a general integrable function:
+an example follows once we know the transform of a Gaussian. For smooth functions there is a speed, and
+the rules below will show how it depends on the number of derivatives.
+
+## Rules of calculation
+
+Few transforms are computed from the definition. One starts from a handful of known pairs and applies
+the following rules. For $A \in \operatorname{GL}_n(\mathbb{R})$ we write
+$A^{-\mathsf{T}} = (A^{-1})^{\mathsf{T}}$ for the inverse transpose, so that
+$(A^{-1}y)\cdot\xi = y\cdot(A^{-\mathsf{T}}\xi)$ for $y, \xi \in \mathbb{R}^n$.
+
+<Theorem id="07Q2" name="Rules for the Fourier transform">
+Let $f, g \in L^1(\mathbb{R}^n)$, $a \in \mathbb{R}^n$ and $A \in \operatorname{GL}_n(\mathbb{R})$. In each case the
+function on the left is integrable, and its Fourier transform at $\xi$ is as stated.
+
+1. (Translation) $x \mapsto f(x - a)$ has transform $e(-a\cdot\xi)\,\hat f(\xi)$.
+2. (Modulation) $x \mapsto e(a\cdot x)f(x)$ has transform $\hat f(\xi - a)$.
+3. (Linear substitution) $x \mapsto f(Ax)$ has transform $\lvert\det A\rvert^{-1}\,\hat f(A^{-\mathsf{T}}\xi)$. In
+   particular, for real $c \ne 0$, $x \mapsto f(cx)$ has transform $\lvert c\rvert^{-n}\hat f(\xi/c)$, and
+   $x \mapsto f(-x)$ has transform $\hat f(-\xi)$.
+4. (Conjugation) $x \mapsto \overline{f(x)}$ has transform $\overline{\hat f(-\xi)}$, and
+   $x \mapsto \overline{f(-x)}$ has transform $\overline{\hat f(\xi)}$.
+5. (Separate variables) If $n = l + m$, $f_1 \in L^1(\mathbb{R}^l)$ and $f_2 \in L^1(\mathbb{R}^m)$, then
+   $(x', x'') \mapsto f_1(x')f_2(x'')$ on $\mathbb{R}^l \times \mathbb{R}^m = \mathbb{R}^n$ has transform
+   $\hat f_1(\xi')\,\hat f_2(\xi'')$.
+6. (Convolution) $f * g$ has transform $\hat f(\xi)\,\hat g(\xi)$.
+</Theorem>
+
+<Proof>
+(1) Substituting $x + a$ for $x$,
+$\int f(x - a)e(-x\cdot\xi)\,dx = \int f(x)e(-x\cdot\xi)e(-a\cdot\xi)\,dx = e(-a\cdot\xi)\hat f(\xi)$.
+
+(2) $\int e(a\cdot x)f(x)e(-x\cdot\xi)\,dx = \int f(x)e(-x\cdot(\xi - a))\,dx = \hat f(\xi - a)$.
+
+(3) The change of variables $y = Ax$ (<Ref id="06M7" number />, part 3) shows that $f \circ A$ is integrable
+and
+$$
+\begin{aligned}
+\int f(Ax)\,e(-x\cdot\xi)\,dx &= \lvert\det A\rvert^{-1}\int f(y)\,e(-(A^{-1}y)\cdot\xi)\,dy \\
+&= \lvert\det A\rvert^{-1}\int f(y)\,e(-y\cdot(A^{-\mathsf{T}}\xi))\,dy .
+\end{aligned}
+$$
+The last integral is $\hat f(A^{-\mathsf{T}}\xi)$. For $A = cI$ we have $\lvert\det A\rvert = \lvert c\rvert^n$ and
+$A^{-\mathsf{T}} = c^{-1}I$.
+
+(4) Since $\overline{e(t)} = e(-t)$, we get
+$\int\overline{f(x)}\,e(-x\cdot\xi)\,dx = \overline{\int f(x)\,e(x\cdot\xi)\,dx} = \overline{\hat f(-\xi)}$. Combining
+this with the last case of (3) gives the second statement.
+
+(5) The function $F(x', x'') = f_1(x')f_2(x'')$ is Lebesgue measurable on $\mathbb{R}^n$, being a product of two
+functions measurable for $\mathcal{L}_l \otimes \mathcal{L}_m \subseteq \mathcal{L}_n$
+(<Ref id="06OA" number />, part 1). By Tonelli's theorem (<Ref id="06OC" />)
+$\int\lvert F\rvert = \lVert f_1\rVert_1\lVert f_2\rVert_1 \lt \infty$. Now Fubini's theorem, with
+$e(-x\cdot\xi) = e(-x'\cdot\xi')e(-x''\cdot\xi'')$, gives
+$\hat F(\xi) = \hat f_1(\xi')\hat f_2(\xi'')$.
+
+(6) The convolution $(f * g)(x) = \int f(x - y)g(y)\,dy$ is integrable, and more precisely
+$(x, y) \mapsto f(x - y)g(y)$ is integrable on $\mathbb{R}^{2n}$, with
+$\int\int\lvert f(x - y)g(y)\rvert\,dx\,dy = \lVert f\rVert_1\lVert g\rVert_1$
+(<Ref id="07O2" />).
+Multiplying by $e(-x\cdot\xi)$, which has absolute value $1$, does not affect integrability, so by Fubini's
+theorem
+$$
+\begin{aligned}
+(f * g)^{\wedge}(\xi) &= \int\Bigl(\int f(x - y)\,e(-(x - y)\cdot\xi)\,dx\Bigr)g(y)\,e(-y\cdot\xi)\,dy \\
+&= \hat f(\xi)\int g(y)\,e(-y\cdot\xi)\,dy .
+\end{aligned}
+$$
+Here the inner integral equals $\hat f(\xi)$ for every $y$, by translation invariance.
+</Proof>
+
+Rule (6) is the reason the transform is so useful. The value of $f * g$ at a single point is an integral
+that involves $f$ and $g$ everywhere, and it is hard to recover $f$ from $f * g$ and $g$ directly. The value
+of its transform at $\xi$ is just the product of the two numbers $\hat f(\xi)$ and $\hat g(\xi)$. Rule (3) with $A = cI$ says that squeezing a function by the factor $c \gt 1$ stretches its transform
+by the same factor.
+
+<Exercise id="07Q3" kind="check">
+Rule (3) says in particular what happens to a rotation. If $A$ is an orthogonal matrix, what is the transform of
+$x \mapsto f(Ax)$? What follows for a function $f$ that depends only on $\lvert x\rvert$?
+<Solution>
+For orthogonal $A$ we have $A^{-\mathsf{T}} = A$ and $\lvert\det A\rvert = 1$, so the transform is
+$\hat f(A\xi)$. If $f$ depends only on $\lvert x\rvert$, then $f(Ax) = f(x)$ for every orthogonal $A$, so
+$\hat f(A\xi) = \hat f(\xi)$ for every orthogonal $A$. Any two vectors of the same length are related by an
+orthogonal matrix, so $\hat f$ depends only on $\lvert\xi\rvert$.
+</Solution>
+</Exercise>
+
+Next come derivatives. We write $\partial_j$ for the partial derivative in the $j$-th variable, of a
+function of $x$ or of $\xi$ as the case may be, and $x_jf$ for the function $x \mapsto x_jf(x)$.
+
+<Theorem id="07Q4" name="Derivatives and multiplication by coordinates" long="The Fourier transform exchanges derivatives and multiplication by coordinates">
+Let $f \in L^1(\mathbb{R}^n)$ and $1 \le j \le n$.
+
+1. If $x_jf \in L^1(\mathbb{R}^n)$, then $\partial_j\hat f$ exists at every point, is continuous, and is the Fourier
+   transform of $-2\pi ix_jf$.
+2. If $f$ is continuous, and $\partial_jf$ exists everywhere, is continuous and lies in $L^1(\mathbb{R}^n)$, then
+   $$
+   (\partial_jf)^{\wedge}(\xi) = 2\pi i\xi_j\,\hat f(\xi) \qquad \text{for every } \xi \in \mathbb{R}^n .
+   $$
+   In particular this holds if $f$ is $C^1$ and $\partial_jf \in L^1(\mathbb{R}^n)$.
+</Theorem>
+
+Part (1) is differentiation under the integral sign. Part (2) is integration by parts in the variable
+$x_j$, and the work lies in showing that the boundary terms at $\pm\infty$ vanish.
+
+<Proof>
+(1) For fixed $x$ the function $\xi \mapsto f(x)e(-x\cdot\xi)$ has the partial derivative
+$-2\pi ix_jf(x)e(-x\cdot\xi)$ in $\xi_j$. Its absolute value is $2\pi\lvert x_jf(x)\rvert$ for every $\xi$, an
+integrable function of $x$. So we may differentiate under the integral sign (<Ref id="06K5" number />, part 1),
+and
+$$
+\partial_j\hat f(\xi) = \int -2\pi ix_jf(x)\,e(-x\cdot\xi)\,dx .
+$$
+This is the transform of an integrable function, hence continuous.
+
+(2) Write $x = (x', t)$, where $t = x_j$ and $x' \in \mathbb{R}^{n-1}$ collects the other coordinates (for
+$n = 1$ there is no $x'$, and the argument is the same with this variable left out). By Fubini's theorem
+(<Ref id="06OC" />), for almost every $x'$ both $t \mapsto f(x', t)$ and $t \mapsto \partial_jf(x', t)$ are
+integrable on $\mathbb{R}$. Fix such an $x'$ and put $\varphi(t) = f(x', t)$. Then $\varphi$ is $C^1$ with
+$\varphi, \varphi' \in L^1(\mathbb{R})$.
+
+We claim that $\varphi(t) \to 0$ as $t \to \pm\infty$. By the fundamental theorem of calculus
+(<Ref id="01NI" number />, part 3), $\varphi(t) = \varphi(0) + \int_0^t\varphi'$. Since $\varphi'$ is integrable, this
+has a limit $L$ as $t \to \infty$, by dominated convergence. If $L \ne 0$, then
+$\lvert\varphi(t)\rvert \ge \lvert L\rvert/2$ for all large $t$, and $\varphi$ is not integrable. So $L = 0$, and the same
+argument works at $-\infty$.
+
+Let $s = \xi_j$ and $R \gt 0$. The function $\varphi(t)e(-ts)$ has derivative
+$\varphi'(t)e(-ts) - 2\pi is\,\varphi(t)e(-ts)$, so by the fundamental theorem again
+$$
+\begin{aligned}
+\int_{-R}^R\varphi'(t)\,e(-ts)\,dt &= \varphi(R)\,e(-Rs) - \varphi(-R)\,e(Rs) \\
+&\qquad + 2\pi is\int_{-R}^R\varphi(t)\,e(-ts)\,dt .
+\end{aligned}
+$$
+Let $R \to \infty$. The boundary terms tend to $0$ and the integrals converge to those over $\mathbb{R}$, so
+$$
+\begin{gathered}
+\int_{\mathbb{R}}\partial_jf(x', t)\,e(-t\xi_j)\,dt = 2\pi i\xi_j\int_{\mathbb{R}}f(x', t)\,e(-t\xi_j)\,dt \\
+\text{for almost every } x' .
+\end{gathered}
+$$
+Multiplying by $e(-x'\cdot\xi')$, where $\xi'$ collects the coordinates of $\xi$ other than $\xi_j$, and
+integrating over $x'$ gives the statement, by Fubini's theorem for the integrable functions
+$\partial_jf(x)e(-x\cdot\xi)$ and $f(x)e(-x\cdot\xi)$.
+</Proof>
+
+In (2) it is not enough that the derivative exists almost everywhere. The function
+$f = \mathbf{1}_{[-1/2, 1/2]}$ on $\mathbb{R}$ has derivative $0$ except at the two points $\pm\frac12$, but
+$2\pi i\xi\hat f(\xi)$ is not identically $0$, because $\hat f$ is continuous and $\hat f(0) = 1$. The proof
+breaks down where the fundamental theorem of calculus is applied, since the integral of $f'$ does not
+record the jumps of $f$.
+
+We use the multi-index notation of <Ref id="07O7" />:
+for $\alpha = (\alpha_1, \dots, \alpha_n)$ with integers $\alpha_j \ge 0$,
+$\lvert\alpha\rvert = \alpha_1 + \cdots + \alpha_n$, $x^\alpha = x_1^{\alpha_1}\cdots x_n^{\alpha_n}$ and
+$\partial^\alpha = \partial_1^{\alpha_1}\cdots\partial_n^{\alpha_n}$. In the same way
+$(2\pi i\xi)^\alpha = (2\pi i\xi_1)^{\alpha_1}\cdots(2\pi i\xi_n)^{\alpha_n} = (2\pi i)^{\lvert\alpha\rvert}\xi^\alpha$.
+
+<Theorem id="07Q5" name="Smoothness and decay" label="Corollary" long="Smoothness of a function is decay of its Fourier transform, and conversely">
+Let $f \in L^1(\mathbb{R}^n)$ and let $k \ge 0$ be an integer.
+
+1. If $x^\alpha f \in L^1(\mathbb{R}^n)$ for all $\lvert\alpha\rvert \le k$, then $\hat f$ is $C^k$, and for
+   $\lvert\alpha\rvert \le k$ the derivative $\partial^\alpha\hat f$ is the Fourier transform of $(-2\pi ix)^\alpha f$.
+2. If $f$ is $C^k$ and $\partial^\alpha f \in L^1(\mathbb{R}^n)$ for all $\lvert\alpha\rvert \le k$, then
+   $(\partial^\alpha f)^{\wedge}(\xi) = (2\pi i\xi)^\alpha\hat f(\xi)$ for $\lvert\alpha\rvert \le k$. Moreover
+   $(1 + \lvert\xi\rvert)^k\,\hat f(\xi)$ is bounded and tends to $0$ as $\lvert\xi\rvert \to \infty$.
+3. If the hypothesis of (2) holds with $k = n + 1$, then $\hat f \in L^1(\mathbb{R}^n)$.
+</Theorem>
+
+<Proof>
+(1) We use induction on $\lvert\alpha\rvert$. For $\alpha = 0$ there is nothing to prove beyond the continuity of $\hat f$. If $\lvert\alpha\rvert \lt k$ and
+$\partial^\alpha\hat f$ is the transform of $h = (-2\pi ix)^\alpha f$, then $x_jh$ is a constant times
+$x_jx^\alpha f$, which is integrable. So part 1 of <Ref id="07Q4" number /> gives that $\partial_j\partial^\alpha\hat f$ exists,
+is continuous, and is the transform of $-2\pi ix_jh$. Thus all partial derivatives of $\hat f$ up to order $k$
+exist and are continuous.
+
+(2) The formula follows by induction in the same way: if $\lvert\alpha\rvert \lt k$, then $\partial^\alpha f$ is an
+integrable $C^1$ function whose partial derivatives are integrable, so
+$(\partial_j\partial^\alpha f)^{\wedge} = 2\pi i\xi_j(\partial^\alpha f)^{\wedge}$ by part 2 of <Ref id="07Q4" number />. For the
+decay, $\lvert\xi\rvert \le \sqrt n\max_j\lvert\xi_j\rvert$ gives
+$$
+(2\pi)^k\lvert\xi\rvert^k\lvert\hat f(\xi)\rvert \le n^{k/2}\sum_{j=1}^n\lvert(2\pi i\xi_j)^k\hat f(\xi)\rvert
+= n^{k/2}\sum_{j=1}^n\lvert(\partial_j^kf)^{\wedge}(\xi)\rvert .
+$$
+The right side tends to $0$ as $\lvert\xi\rvert \to \infty$ by the Riemann-Lebesgue lemma (<Ref id="07Q1" number />, part 3). For
+$\lvert\xi\rvert \ge 1$ we have $(1 + \lvert\xi\rvert)^k \le 2^k\lvert\xi\rvert^k$, so $(1 + \lvert\xi\rvert)^k\hat f(\xi)$ tends to $0$
+too. Being continuous, it is then bounded.
+
+(3) By (2) there is a constant $C$ with $\lvert\hat f(\xi)\rvert \le C(1 + \lvert\xi\rvert)^{-(n+1)}$. Since
+$1 + \lvert\xi\rvert \ge 1 + \lvert\xi_j\rvert$ for each $j$,
+$$
+(1 + \lvert\xi\rvert)^{-(n+1)} \le \prod_{j=1}^n(1 + \lvert\xi_j\rvert)^{-(n+1)/n} .
+$$
+By Tonelli's theorem the integral of the right side over $\mathbb{R}^n$ is the $n$-th power of
+$2\int_0^\infty(1 + t)^{-(1 + 1/n)}\,dt = 2n$, which is finite.
+</Proof>
+
+So a function with many integrable derivatives has a rapidly decaying transform, and a rapidly decaying
+function has a smooth transform. The explicit transforms computed later on this page illustrate both statements.
+
+The last rule moves the hat from one function to another inside an integral. It is short, and the
+inversion theorem rests on it.
+
+<Theorem id="07Q6" name="Multiplication formula">
+Let $f, g \in L^1(\mathbb{R}^n)$. Then $\hat fg$ and $f\hat g$ are integrable, and
+$$
+\int_{\mathbb{R}^n}\hat f(\xi)\,g(\xi)\,d\xi = \int_{\mathbb{R}^n}f(x)\,\hat g(x)\,dx .
+$$
+</Theorem>
+
+<Proof>
+Both products are measurable, and integrable because $\hat f$ and $\hat g$ are bounded. The function
+$(x, \xi) \mapsto f(x)g(\xi)e(-x\cdot\xi)$ is measurable on $\mathbb{R}^{2n}$, and its absolute value has
+integral $\lVert f\rVert_1\lVert g\rVert_1 \lt \infty$, as in rule (5) of <Ref id="07Q2" number />. By Fubini's theorem (<Ref id="06OC" />) we may
+integrate over $x$ first, which gives the left side, or over $\xi$ first, which gives the right side.
+</Proof>
+
+## The Gaussian
+
+One function is transformed into a function of the same kind, and its transform can be written down
+completely. For $t \gt 0$ let
+$$
+g_t(x) = e^{-\pi t\lvert x\rvert^2} \qquad (x \in \mathbb{R}^n) .
+$$
+
+<Theorem id="07Q7" name="The Fourier transform of a Gaussian in n variables" long="The Fourier transform of a Gaussian on Rⁿ">
+1. For $t \gt 0$ the function $g_t$ is integrable on $\mathbb{R}^n$, and
+   $$
+   \hat g_t(\xi) = t^{-n/2}\,e^{-\pi\lvert\xi\rvert^2/t} .
+   $$
+   In particular $\hat g_1 = g_1$, and $\int_{\mathbb{R}^n}e^{-\pi\lvert x\rvert^2}\,dx = 1$.
+2. Let $A \in M_n(\mathbb{R})$ be symmetric and positive definite, that is, $x^{\mathsf{T}}Ax \gt 0$ for every
+   $x \ne 0$. Then $x \mapsto e^{-\pi x^{\mathsf{T}}Ax}$ is integrable, and its Fourier transform is
+   $$
+   \xi \mapsto (\det A)^{-1/2}\,e^{-\pi\xi^{\mathsf{T}}A^{-1}\xi} .
+   $$
+</Theorem>
+
+<Proof>
+(1) For $n = 1$ this is <Ref id="03TB" /> with $w = \xi$ real; the improper integral there converges
+absolutely, so it is a Lebesgue integral (<Ref id="06M4" />). For general $n$,
+$g_t(x) = \prod_{j=1}^ne^{-\pi tx_j^2}$, and rule (5) of <Ref id="07Q2" number />, applied $n - 1$ times, gives
+$\hat g_t(\xi) = \prod_{j=1}^nt^{-1/2}e^{-\pi\xi_j^2/t}$. The integral of $g_1$ is $\hat g_1(0) = 1$.
+
+(2) A linear substitution reduces this to $g_1$. The form $(x, y) \mapsto x^{\mathsf{T}}Ay$ is a positive definite symmetric bilinear form on
+$\mathbb{R}^n$, so $\mathbb{R}^n$ has a basis $v_1, \dots, v_n$ that is orthonormal for it
+(<Ref id="021O" />). Let $P$ be the matrix with columns $v_1, \dots, v_n$. The
+entries of $P^{\mathsf{T}}AP$ are the numbers $v_i^{\mathsf{T}}Av_j$, so $P^{\mathsf{T}}AP = I$, and with $B = P^{-1}$ we have $A = B^{\mathsf{T}}B$. Hence
+$x^{\mathsf{T}}Ax = \lvert Bx\rvert^2$, our function is $g_1 \circ B$, and by (1) and rule (3) its transform is
+$\lvert\det B\rvert^{-1}g_1(B^{-\mathsf{T}}\xi)$. Finally $(\det B)^2 = \det A$, and
+$$
+\lvert B^{-\mathsf{T}}\xi\rvert^2 = \xi^{\mathsf{T}}B^{-1}B^{-\mathsf{T}}\xi = \xi^{\mathsf{T}}(B^{\mathsf{T}}B)^{-1}\xi
+= \xi^{\mathsf{T}}A^{-1}\xi .
+$$
+</Proof>
+
+The one-variable formula was proved earlier with complex analysis. The rules of the last section give
+another way to see it. Let $n = 1$ and $g = g_1$, so that $g'(x) = -2\pi xg(x)$. Both $g$ and $xg$ are
+integrable, so
+$$
+(\hat g)'(\xi) = (-2\pi ixg)^{\wedge}(\xi) = i\,(g')^{\wedge}(\xi) = i\cdot2\pi i\xi\,\hat g(\xi) = -2\pi\xi\,\hat g(\xi) .
+$$
+This is the differential equation that $g$ itself satisfies. It follows that
+$e^{\pi\xi^2}\hat g(\xi)$ has derivative $0$, so it is constant, equal to its value $\hat g(0) = \int g$ at
+$\xi = 0$. This integral is $1$ (<Ref id="06MC" />), and so $\hat g = g$. Since $g_t(x) = g(\sqrt t\,x)$, the
+scaling rule then gives $\hat g_t$ for every $t$.
+
+<Diagram name="07J3-gaussian-pairs" alt="Two panels. On the left the functions: a narrow Gaussian g with parameter 4, drawn solid, inside a wide Gaussian with parameter 1/4, drawn dashed, both of height 1 at the origin. On the right their transforms: the transform of the narrow one is wide and has height 1/2, and the transform of the wide one is narrow and has height 2.">
+The narrow Gaussian $g_4$ (solid) has a wide and low transform, and the wide Gaussian $g_{1/4}$ (dashed)
+has a narrow and high one. The height of $\hat g_t$ at $0$ is the area under $g_t$, and the other way round.
+</Diagram>
+
+With Gaussians we can also show that the Riemann-Lebesgue lemma gives no speed of decay. Let
+$\omega \colon [0, \infty) \to (0, \infty)$ be any function with $\omega(r) \to 0$ as $r \to \infty$, however slowly.
+For each $k \ge 1$ choose $a_k \in \mathbb{R}^n$ with $\lvert a_k\rvert \ge k$ and $\omega(\lvert a_k\rvert) \le 4^{-k}$, and put
+$$
+f(x) = \sum_{k \ge 1}2^{-k}\,e(a_k\cdot x)\,g_1(x) .
+$$
+The $k$-th term has $L^1$ norm $2^{-k}$, so the series converges in $L^1(\mathbb{R}^n)$. By part 1 of
+<Ref id="07Q1" number /> the transforms of the partial sums converge to $\hat f$ at every point, so the modulation
+rule gives $\hat f(\xi) = \sum_{k \ge 1}2^{-k}g_1(\xi - a_k)$. All terms are positive, and $g_1(0) = 1$. Hence
+$\hat f(a_k) \ge 2^{-k} \ge 2^k\omega(\lvert a_k\rvert)$ for every $k$, and no constant $C$ satisfies
+$\lvert\hat f(\xi)\rvert \le C\omega(\lvert\xi\rvert)$ for all $\xi$.
+
+## Inversion
+
+We want to recover $f$ from $\hat f$ by integrating $\hat f(\xi)e(x\cdot\xi)$ over all $\xi$, but
+$\hat f$ need not be integrable. The first idea is to integrate over $\lvert\xi\rvert \le R$ and let
+$R \to \infty$. This sharp cut-off works badly: the resulting approximations oscillate, and near a jump of
+$f$ they overshoot by an amount that does not shrink to $0$ as $R$ grows. A smooth weight behaves much better. We multiply $\hat f(\xi)$ by
+the Gaussian $e^{-\pi t^2\lvert\xi\rvert^2}$, which makes the integral converge absolutely, and let $t \to 0$, so
+that the weight tends to $1$ at every point.
+
+<Diagram name="07J3-two-ways-to-sum" alt="Two graphs of approximations to the indicator function of the interval from -1/2 to 1/2, which is drawn dashed. On the left the approximation with frequencies cut off at 4 oscillates inside and outside the interval and overshoots the value 1 next to the jumps. On the right the approximation with a Gaussian weight, t = 0.15, is a smooth plateau that stays between 0 and 1 and rounds off the jumps.">
+Two ways to rebuild $f = \mathbf{1}_{[-1/2, 1/2]}$ (dashed) from $\hat f$. Left:
+$\int_{-4}^{4}\hat f(\xi)e(x\xi)\,d\xi$, which oscillates and rises above $1.1$ near the jumps. Right:
+$\int\hat f(\xi)e^{-\pi t^2\xi^2}e(x\xi)\,d\xi$ with $t = 0.15$, which stays between $0$ and $1$.
+</Diagram>
+
+The reason for the good behaviour is that the weighted integral is an average of $f$. For $t \gt 0$ put
+$$
+\varphi_t(x) = t^{-n}e^{-\pi\lvert x\rvert^2/t^2} \qquad (x \in \mathbb{R}^n) .
+$$
+In terms of $\varphi = g_1$ this is $\varphi_t(x) = t^{-n}\varphi(x/t)$, and $\int\varphi = 1$, so the family
+$(\varphi_t)$ is an approximate identity
+(<Ref id="07OC" />); on the page on convolution it was written $(\gamma_t)$.
+By <Ref id="07Q7" number />, applied with $t^2$ in place of $t$, $\varphi_t$ is the Fourier transform of $\xi \mapsto e^{-\pi t^2\lvert\xi\rvert^2}$.
+
+<Theorem id="07Q8" name="Gaussian summation" long="Gaussian summation of the Fourier integral">
+Let $f \in L^1(\mathbb{R}^n)$.
+
+1. For every $x \in \mathbb{R}^n$ and $t \gt 0$,
+   $$
+   \int_{\mathbb{R}^n}\hat f(\xi)\,e^{-\pi t^2\lvert\xi\rvert^2}\,e(x\cdot\xi)\,d\xi = (f * \varphi_t)(x) .
+   $$
+2. As $t \to 0$, $f * \varphi_t \to f$ in $L^1(\mathbb{R}^n)$.
+3. If $f$ is continuous at $x$, then $(f * \varphi_t)(x) \to f(x)$ as $t \to 0$.
+4. If $\lvert f\rvert \le M$ almost everywhere on some ball around $x$, then
+   $\limsup_{t \to 0}\lvert(f * \varphi_t)(x)\rvert \le M$.
+</Theorem>
+
+The formula in (1) is the multiplication formula, applied to a Gaussian wave. In (3) and (4) the function $f$ is
+controlled only near $x$ and may be unbounded elsewhere, so the pointwise statement for bounded functions
+(<Ref id="07OD" number />, part 3) does not apply. We use a further property of the Gaussian: away from the origin not
+only the integral of $\varphi_t$ tends to $0$, but also its supremum.
+
+<Proof>
+(1) Fix $x$ and $t$ and let $g(\xi) = e(x\cdot\xi)e^{-\pi t^2\lvert\xi\rvert^2}$, an integrable function. By rule (2) of <Ref id="07Q2" number />,
+$\hat g(y) = \varphi_t(y - x) = \varphi_t(x - y)$. The multiplication formula (<Ref id="07Q6" number />) gives
+$$
+\int\hat f(\xi)\,g(\xi)\,d\xi = \int f(y)\,\varphi_t(x - y)\,dy = (f * \varphi_t)(x) .
+$$
+
+(2) This is the convergence theorem for approximate identities in $L^1$
+(<Ref id="07OD" number />, part 1).
+
+(3) and (4). Let $\delta \gt 0$. Outside the ball of radius $\delta$ around $0$ the function $\varphi_t$ is at most
+$m_t = t^{-n}e^{-\pi\delta^2/t^2}$, and substituting $y = tu$,
+$$
+\int_{\lvert y\rvert \ge \delta}\varphi_t(y)\,dy = \int_{\lvert u\rvert \ge \delta/t}\varphi(u)\,du .
+$$
+Both $m_t$ and this integral tend to $0$ as $t \to 0$: the first because the exponential decays faster than
+any power of $1/t$ grows, the second by dominated convergence. Moreover
+$$
+\Bigl\lvert\int_{\lvert y\rvert \ge \delta}f(x - y)\,\varphi_t(y)\,dy\Bigr\rvert \le m_t\lVert f\rVert_1 \to 0 .
+$$
+
+For (4), choose $\delta$ with $\lvert f\rvert \le M$ almost everywhere on the ball of radius $\delta$ around $x$.
+The part of the convolution integral over $\lvert y\rvert \lt \delta$ is at most
+$M\int\varphi_t = M$ in absolute value, and the rest tends to $0$.
+
+For (3), let $\varepsilon \gt 0$ and choose $\delta$ with $\lvert f(x - y) - f(x)\rvert \le \varepsilon$ for
+$\lvert y\rvert \lt \delta$. Since $\int\varphi_t = 1$,
+$$
+\begin{aligned}
+(f * \varphi_t)(x) - f(x) &= \int_{\lvert y\rvert \lt \delta}\bigl(f(x - y) - f(x)\bigr)\varphi_t(y)\,dy \\
+&\qquad + \int_{\lvert y\rvert \ge \delta}f(x - y)\,\varphi_t(y)\,dy - f(x)\int_{\lvert y\rvert \ge \delta}\varphi_t(y)\,dy .
+\end{aligned}
+$$
+The first term is at most $\varepsilon$ in absolute value, and the other two tend to $0$ with $t$. So
+$\limsup_{t \to 0}\lvert(f * \varphi_t)(x) - f(x)\rvert \le \varepsilon$ for every $\varepsilon \gt 0$.
+</Proof>
+
+This already recovers $f$ from $\hat f$ for every $f \in L^1(\mathbb{R}^n)$, as an $L^1$ limit. When $\hat f$ is
+integrable, the Gaussian weight can be removed.
+
+<Theorem id="07Q9" name="Fourier inversion">
+Let $f \in L^1(\mathbb{R}^n)$ and suppose that $\hat f \in L^1(\mathbb{R}^n)$. Put
+$$
+f_0(x) = \int_{\mathbb{R}^n}\hat f(\xi)\,e(x\cdot\xi)\,d\xi \qquad (x \in \mathbb{R}^n) .
+$$
+
+1. The function $f_0$ is bounded, uniformly continuous and tends to $0$ at infinity, and $f = f_0$ almost everywhere.
+2. If $f$ is continuous at $x$, then $f(x) = f_0(x)$. In particular, if $f$ is continuous, then
+   $$
+   f(x) = \int_{\mathbb{R}^n}\hat f(\xi)\,e(x\cdot\xi)\,d\xi \qquad\text{for every } x \in \mathbb{R}^n .
+   $$
+3. $\hat{\hat f}(x) = f(-x)$, and $f$ is the Fourier transform of $\check f$. Both equalities hold for almost every
+   $x$, and for every $x$ if $f$ is continuous.
+</Theorem>
+
+The proof lets $t \to 0$ in the Gaussian summation formula. The side with $\hat f$ converges to $f_0(x)$, which is
+where the integrability of $\hat f$ is used, and the other side converges to $f$.
+
+<Proof>
+(1) We have $f_0(x) = \hat{\hat f}(-x)$, the transform of an integrable function reflected in $0$. So $f_0$ is
+bounded, uniformly continuous, and tends to $0$ at infinity by <Ref id="07Q1" number />. As $t \to 0$, the integrand
+in the Gaussian summation formula (<Ref id="07Q8" number />, part 1)
+$$
+(f * \varphi_t)(x) = \int\hat f(\xi)\,e^{-\pi t^2\lvert\xi\rvert^2}\,e(x\cdot\xi)\,d\xi
+$$
+tends to $\hat f(\xi)e(x\cdot\xi)$ for every $\xi$, and is bounded in absolute value by the integrable function
+$\lvert\hat f\rvert$. By dominated convergence $(f * \varphi_t)(x) \to f_0(x)$ for every $x$. On the other
+hand $f * \varphi_{1/k} \to f$ in $L^1$ as $k \to \infty$, so a subsequence converges to $f$ almost everywhere
+(<Ref id="06Q9" />). Hence $f = f_0$ almost everywhere.
+
+(2) If $f$ is continuous at $x$, then $(f * \varphi_t)(x)$ tends to $f(x)$ by part 3 of <Ref id="07Q8" number />, and
+to $f_0(x)$ by what was just said.
+
+(3) By definition $\hat{\hat f}(x) = f_0(-x)$, and by (1) and (2) this is $f(-x)$ for almost every $x$, and for every $x$
+if $f$ is continuous. The function
+$\check f(\xi) = \hat f(-\xi)$ is integrable, and its transform at $x$ is
+$\int\hat f(-\xi)e(-x\cdot\xi)\,d\xi = \int\hat f(\xi)e(x\cdot\xi)\,d\xi = f_0(x)$,
+which is $f(x)$ for the same reason.
+</Proof>
+
+So an integrable function whose transform is integrable is, after a change on a null set, continuous.
+This is a real restriction on $f$, and it explains why the theorem cannot apply to
+$\mathbf{1}_{[-1/2, 1/2]}$.
+
+<Theorem id="07QA" name="Uniqueness of the Fourier transform" label="Corollary">
+Let $f, g \in L^1(\mathbb{R}^n)$ with $\hat f = \hat g$. Then $f = g$ almost everywhere. In particular, if
+$\hat f = 0$, then $f = 0$ almost everywhere.
+</Theorem>
+
+<Proof>
+The transform of $h = f - g$ is $0$, which is integrable. The inversion theorem (<Ref id="07Q9" number />) gives
+$h(x) = \int0\,d\xi = 0$ for almost every $x$.
+</Proof>
+
+The hypothesis $\hat f \in L^1$ can be hard to check directly. When $\hat f$ takes only
+nonnegative values, it is enough to know that $f$ is bounded near the origin.
+
+<Theorem id="07QB" name="Nonnegative transforms are integrable" label="Corollary">
+Let $f \in L^1(\mathbb{R}^n)$ with $\hat f(\xi) \ge 0$ for every $\xi$, and suppose that $\lvert f\rvert \le M$ almost
+everywhere on some ball around $0$. Then $\hat f \in L^1(\mathbb{R}^n)$ and $\int\hat f \le M$, so the inversion
+theorem applies to $f$. If $f$ is continuous at $0$, the bound near $0$ is automatic, and $\int\hat f = f(0)$.
+</Theorem>
+
+<Proof>
+By Gaussian summation (<Ref id="07Q8" number />, parts 1 and 4) at $x = 0$,
+$$
+\int\hat f(\xi)\,e^{-\pi t^2\lvert\xi\rvert^2}\,d\xi = (f * \varphi_t)(0), \qquad
+\limsup_{t \to 0}\,(f * \varphi_t)(0) \le M .
+$$
+Along $t = 1/k$ with $k \to \infty$ the integrands on the left are nonnegative and increase to $\hat f(\xi)$. By monotone
+convergence (<Ref id="06I4" />), $\int\hat f = \lim_k(f * \varphi_{1/k})(0) \le M$. If $f$ is continuous at $0$, it is
+bounded on a ball around $0$, and the limit is $f(0)$ by part 3 of the summation theorem.
+</Proof>
+
+A bound near $0$ is needed. The series $f = \sum_{k \ge 1}2^{-k}\varphi_{4^{-k}}$ converges in $L^1(\mathbb{R}^n)$, because
+$\lVert\varphi_t\rVert_1 = 1$ for every $t$. By part 1 of <Ref id="07Q1" number /> its transform is the sum of the transforms,
+$\hat f(\xi) = \sum_{k \ge 1}2^{-k}e^{-\pi16^{-k}\lvert\xi\rvert^2} \gt 0$. The $k$-th term alone has integral
+$2^{-k}\varphi_{4^{-k}}(0) = 2^{-k}4^{kn} \ge 2^k$. So $\int\hat f \ge 2^k$ for every $k$, and $\hat f$ is not integrable.
+Here $f$ is unbounded near $0$, although $\hat f$ is positive.
+
+## Explicit transforms
+
+We collect the pairs that are used most often. The first four come from direct integration and the rules. The last two
+are integrals that are awkward to compute directly, and we obtain them by applying the inversion theorem to
+(3) and (4). Let $\mathbb{H} = \lbrace\tau \in \mathbb{C} : \operatorname{Im}\tau \gt 0\rbrace$.
+
+<Theorem id="07QC" name="Explicit Fourier transforms in one variable" label="Proposition">
+The following functions on $\mathbb{R}$ are integrable, with the Fourier transforms stated. In 1, 2, 3 and 5,
+$a \gt 0$ is real.
+
+1. $\mathbf{1}_{[-a, a]}$ has transform $\dfrac{\sin 2\pi a\xi}{\pi\xi}$, with the value $2a$ at $\xi = 0$.
+2. The tent $x \mapsto \max\bigl(0, 1 - \lvert x\rvert/a\bigr)$ has transform
+   $a\Bigl(\dfrac{\sin\pi a\xi}{\pi a\xi}\Bigr)^2$, with the value $a$ at $\xi = 0$.
+3. $e^{-2\pi a\lvert x\rvert}$ has transform $\dfrac{a}{\pi(a^2 + \xi^2)}$.
+4. For an integer $k \ge 1$ and $a \in \mathbb{C}$ with $\operatorname{Re}a \gt 0$, the function
+   $x \mapsto \mathbf{1}_{[0, \infty)}(x)\,x^{k-1}e^{-2\pi ax}$ has transform
+   $\dfrac{(k - 1)!}{\bigl(2\pi(a + i\xi)\bigr)^k}$.
+5. $\dfrac{a}{\pi(a^2 + x^2)}$ has transform $e^{-2\pi a\lvert\xi\rvert}$.
+6. For an integer $k \ge 2$ and $\tau \in \mathbb{H}$, the function $x \mapsto (\tau + x)^{-k}$ has transform
+   $$
+   \xi \mapsto \begin{cases}\dfrac{(-2\pi i)^k}{(k - 1)!}\,\xi^{k-1}e^{2\pi i\tau\xi} & \text{if } \xi \gt 0, \\[2ex] 0 & \text{if } \xi \le 0.\end{cases}
+   $$
+</Theorem>
+
+<Proof>
+(1) For $\xi \ne 0$,
+$\int_{-a}^ae^{-2\pi ix\xi}\,dx = \dfrac{e^{-2\pi ia\xi} - e^{2\pi ia\xi}}{-2\pi i\xi} = \dfrac{\sin 2\pi a\xi}{\pi\xi}$,
+and for $\xi = 0$ the integral is $2a$.
+
+(2) Let $u = \mathbf{1}_{[-a/2, a/2]}$. Then $(u * u)(x)$ is the length of the intersection of the intervals $[-a/2, a/2]$ and
+$[x - a/2, x + a/2]$, which is $\max(0, a - \lvert x\rvert)$. So the tent is $\frac1a\,u * u$. By (1) and the convolution rule (<Ref id="07Q2" number />, part 6) its transform is $\frac1a\bigl(\frac{\sin\pi a\xi}{\pi\xi}\bigr)^2 = a\bigl(\frac{\sin\pi a\xi}{\pi a\xi}\bigr)^2$.
+
+We prove (4) before (3), which follows from it.
+
+(4) The absolute value of the function is $x^{k-1}e^{-2\pi x\operatorname{Re}a}$ for $x \ge 0$, which is bounded on $[0, 1]$ and
+integrable on $[1, \infty)$ (<Ref id="06K8" number />, part 2). Let $b = 2\pi(a + i\xi)$, so $\operatorname{Re}b \gt 0$, and
+$I_k = \int_0^\infty x^{k-1}e^{-bx}\,dx$, which is the transform we want. Since $e^{-bx} \to 0$ as $x \to \infty$, we have $I_1 = 1/b$.
+The function $x^ke^{-bx}$ is $0$ at $x = 0$ for $k \ge 1$, tends to $0$ as $x \to \infty$, and has derivative
+$kx^{k-1}e^{-bx} - bx^ke^{-bx}$. Integrating this derivative over $[0, \infty)$ gives $0 = kI_k - bI_{k+1}$, that is
+$I_{k+1} = (k/b)I_k$. By induction $I_k = (k - 1)!/b^k$.
+
+(3) Split the integral at $0$. The part over $[0, \infty)$ is $\frac{1}{2\pi(a + i\xi)}$ by (4) with $k = 1$, and the part over
+$(-\infty, 0]$ becomes, on replacing $x$ by $-x$, the same integral with $-\xi$ for $\xi$. The sum is
+$$
+\frac{1}{2\pi}\Bigl(\frac{1}{a + i\xi} + \frac{1}{a - i\xi}\Bigr) = \frac{a}{\pi(a^2 + \xi^2)} .
+$$
+
+(5) The function $f(x) = e^{-2\pi a\lvert x\rvert}$ is integrable and continuous. By (3) its transform is the function whose
+transform we now want, and it is positive. So
+$\hat f$ is integrable, by the corollary on nonnegative transforms (<Ref id="07QB" number />), and the inversion theorem (<Ref id="07Q9" number />) gives
+$\hat{\hat f}(\xi) = f(-\xi) = f(\xi)$ for every $\xi$.
+
+(6) Put $a = -i\tau$. Then $\operatorname{Re}a = \operatorname{Im}\tau \gt 0$. Let $f$ be the function in (4) for this
+$a$, so $f(x) = x^{k-1}e^{2\pi i\tau x}$ for $x \ge 0$ and $f(x) = 0$ for $x \lt 0$. Since $k \ge 2$, $f$ is
+continuous, also at $0$. As $a + i\xi = i(\xi - \tau)$,
+$$
+\hat f(\xi) = \frac{(k - 1)!}{(2\pi i)^k}\,(\xi - \tau)^{-k}, \qquad\text{so}\qquad
+\hat f(-x) = \frac{(k - 1)!}{(-2\pi i)^k}\,(\tau + x)^{-k} .
+$$
+Writing $\tau = u + iv$, we have $\lvert\tau + x\rvert^2 = (x + u)^2 + v^2 \ge v^2$, so
+$\lvert\tau + x\rvert^{-k} \le v^{2-k}\bigl((x + u)^2 + v^2\bigr)^{-1}$, which is integrable by (5). So $\check f(x) = \hat f(-x)$ is integrable, and by
+part 3 of the inversion theorem its transform is the continuous function $f$. Multiplying by
+$(-2\pi i)^k/(k - 1)!$ gives the statement.
+</Proof>
+
+For $k = 1$ the function in (6) is not integrable, since $\lvert\tau + x\rvert^{-1}$ decays only like $1/\lvert x\rvert$. This agrees
+with the inversion theorem, because for $k = 1$ the function in (4) has a jump at $0$.
+
+These pairs show how smoothness corresponds to decay. The box $\mathbf{1}_{[-a, a]}$ has jumps, and its transform decays only like
+$1/\lvert\xi\rvert$. The tent and $e^{-2\pi a\lvert x\rvert}$ are continuous but have corners, and their transforms decay like
+$1/\xi^2$. The function in (4) has $k - 2$ continuous derivatives at $0$ when $k \ge 2$, and its transform
+decays exactly like $\lvert\xi\rvert^{-k}$.
+
+<Diagram name="07J3-smoothness-and-decay" alt="Four graphs in two columns. Left column: the indicator function of the interval from -1/2 to 1/2, with two jumps, above its transform sin(pi xi)/(pi xi), an oscillating curve that touches the dotted envelopes plus and minus 1/(pi |xi|). Right column: the tent function on the interval from -1 to 1, with three corners, above its transform, the square of the previous one, which is nonnegative and lies under the dotted envelope 1/(pi xi) squared, so close to the axis that its side bumps are barely visible.">
+Convolving the box with itself turns two jumps into three corners and squares the transform. The dotted
+envelopes are $\pm1/\pi\lvert\xi\rvert$ on the left and $1/(\pi\xi)^2$ on the right.
+</Diagram>
+
+## Examples
+
+**The box, and the hypothesis of the inversion theorem.** Let $f = \mathbf{1}_{[-1/2, 1/2]}$, so
+$\hat f(\xi) = \frac{\sin\pi\xi}{\pi\xi}$. This is not integrable. Indeed on each interval $[k, k + 1]$ with $k \ge 0$ the integral of
+$\lvert\sin\pi\xi\rvert$ is $2/\pi$, so
+$$
+\int_0^\infty\frac{\lvert\sin\pi\xi\rvert}{\pi\xi}\,d\xi \ge \sum_{k=0}^\infty\frac{1}{\pi(k + 1)}\cdot\frac2\pi = \infty .
+$$
+The inversion theorem gives a second reason, with no computation. If $\hat f$ were integrable, $f$ would
+agree almost everywhere with a continuous function, and no continuous function equals $1$ almost everywhere on $(-\frac12, \frac12)$ and $0$ almost
+everywhere outside. Nevertheless $\int_{-R}^R\hat f(\xi)e(x\xi)\,d\xi$ does converge for each $x$ as $R \to \infty$. The
+last exercise determines the limits, including the values at the two jumps.
+
+**Integrals read off from inversion.** The tent with $a = 1$ is continuous, and its transform
+$\bigl(\frac{\sin\pi\xi}{\pi\xi}\bigr)^2$ is nonnegative. So by <Ref id="07QB" number /> the integral of the transform is the value of the tent at $0$:
+$$
+\int_{-\infty}^\infty\Bigl(\frac{\sin\pi\xi}{\pi\xi}\Bigr)^2d\xi = 1 .
+$$
+In the same way part 5 of the proposition says, after taking real parts, that for $a \gt 0$ and real $x$
+$$
+\int_{-\infty}^\infty\frac{\cos 2\pi x\xi}{a^2 + \xi^2}\,d\xi = \frac\pi a\,e^{-2\pi a\lvert x\rvert} .
+$$
+For $x = 0$ this is the elementary integral $\pi/a$. For other $x$ it is usually computed by residues.
+
+**Convolving two Gaussians.** For $s, t \gt 0$ the functions $\varphi_s$ and $\varphi_t$ on $\mathbb{R}^n$ have transforms
+$e^{-\pi s^2\lvert\xi\rvert^2}$ and $e^{-\pi t^2\lvert\xi\rvert^2}$, by the theorem on the Gaussian. The transform of
+$\varphi_s * \varphi_t$ is the product, $e^{-\pi(s^2 + t^2)\lvert\xi\rvert^2}$, which is also the transform of
+$\varphi_{\sqrt{s^2 + t^2}}$. By uniqueness
+$$
+\varphi_s * \varphi_t = \varphi_{\sqrt{s^2 + t^2}}
+$$
+almost everywhere, and so everywhere: the right side is continuous, and so is the left, because
+$\varphi_s * \varphi_t$ is the convolution of an integrable function with a bounded one
+(<Ref id="07O3" number />, part 2). The direct computation
+requires completing a square; here only exponents are added.
+
+**A quadratic form in two variables.** Let $A = \begin{pmatrix}2 & \frac12 \\ \frac12 & 1\end{pmatrix}$, so
+$x^{\mathsf{T}}Ax = 2x_1^2 + x_1x_2 + x_2^2$. Then $\det A = \frac74$ and
+$A^{-1} = \frac47\begin{pmatrix}1 & -\frac12 \\ -\frac12 & 2\end{pmatrix}$, and
+$$
+e^{-\pi(2x_1^2 + x_1x_2 + x_2^2)} \quad\text{has transform}\quad
+\frac{2}{\sqrt7}\,e^{-\frac{4\pi}{7}(\xi_1^2 - \xi_1\xi_2 + 2\xi_2^2)} .
+$$
+The level curves of the function are ellipses, and so are those of its transform. The matrices $A$ and $A^{-1}$ have the
+same eigenvectors, with inverse eigenvalues, so the long axis of the ellipses for the transform points along the
+short axis of the ellipses for the function.
+
+## Exercises
+
+<Exercise id="07QD" difficulty="1">
+Compute the Fourier transforms of the following functions on $\mathbb{R}$, using the rules and the transform of
+$e^{-\pi x^2}$:
+
+(a) $e^{-\pi x^2}\cos(2\pi bx)$ with $b$ real; (b) $e^{-\pi(x-1)^2}e(3x)$; (c) $x^2e^{-\pi x^2}$.
+
+<Solution>
+Let $g(x) = e^{-\pi x^2}$, so $\hat g = g$.
+
+(a) Since $\cos(2\pi bx) = \frac12(e(bx) + e(-bx))$, the modulation rule gives
+$\frac12\bigl(e^{-\pi(\xi - b)^2} + e^{-\pi(\xi + b)^2}\bigr)$.
+
+(b) The function $g(x - 1)$ has transform $e(-\xi)e^{-\pi\xi^2}$ by the translation rule. Multiplying by
+$e(3x)$ replaces $\xi$ by $\xi - 3$, so the transform is
+$e(-(\xi - 3))\,e^{-\pi(\xi - 3)^2} = e(-\xi)\,e^{-\pi(\xi - 3)^2}$, because $e(3) = 1$.
+
+(c) The function $x^kg$ is integrable for every $k \ge 0$. So $(\hat g)''$ is the transform of $(-2\pi ix)^2g = -4\pi^2x^2g$, and
+the transform of $x^2g$ is
+$$
+-\frac{1}{4\pi^2}\,\frac{d^2}{d\xi^2}e^{-\pi\xi^2} = -\frac{1}{4\pi^2}(4\pi^2\xi^2 - 2\pi)\,e^{-\pi\xi^2}
+= \Bigl(\frac{1}{2\pi} - \xi^2\Bigr)e^{-\pi\xi^2} .
+$$
+</Solution>
+</Exercise>
+
+<Exercise id="07QE" difficulty="1">
+We know from <Ref id="07OL" number /> that there is no function $\delta \in L^1(\mathbb{R}^n)$ with $\delta * f = f$ almost
+everywhere for every $f \in L^1(\mathbb{R}^n)$. Give a second proof with the Fourier transform. How does the approximate identity $(\varphi_t)$ fit with this?
+
+<Solution>
+Suppose $\delta$ exists, and take $f = g_1$, whose transform $e^{-\pi\lvert\xi\rvert^2}$ is never $0$. Then $\delta * g_1 = g_1$ almost everywhere, and the convolution rule gives
+$\hat\delta\,\hat g_1 = \hat g_1$, so $\hat\delta(\xi) = 1$ for every $\xi$. This contradicts the Riemann-Lebesgue lemma,
+by which $\hat\delta(\xi) \to 0$ as $\lvert\xi\rvert \to \infty$.
+
+The transform of $\varphi_t$ is $e^{-\pi t^2\lvert\xi\rvert^2}$. It tends to $1$ at every fixed $\xi$ as $t \to 0$, and yet
+for each $t$ it tends to $0$ at infinity. The functions $\varphi_t$ approximate an identity for convolution, but
+they have no limit in $L^1$: a limit $\delta$ would satisfy
+$\lvert\hat\delta(\xi) - \hat\varphi_t(\xi)\rvert \le \lVert\delta - \varphi_t\rVert_1 \to 0$, so $\hat\delta = 1$.
+</Solution>
+</Exercise>
+
+<Exercise id="07QF" difficulty="2">
+For $a \gt 0$ let $p_a(x) = \dfrac{a}{\pi(a^2 + x^2)}$ on $\mathbb{R}$. Show that $p_a * p_b = p_{a+b}$ at every point for all
+$a, b \gt 0$, and deduce the value of $\displaystyle\int_{-\infty}^\infty\frac{dx}{(1 + x^2)(4 + x^2)}$.
+
+<Hint>
+Compare the transforms of the two sides.
+</Hint>
+
+<Solution>
+By part 5 of the proposition on explicit transforms, $\hat p_a(\xi) = e^{-2\pi a\lvert\xi\rvert}$. So $p_a * p_b$ has transform
+$e^{-2\pi a\lvert\xi\rvert}e^{-2\pi b\lvert\xi\rvert} = e^{-2\pi(a+b)\lvert\xi\rvert} = \hat p_{a+b}(\xi)$, and by uniqueness
+$p_a * p_b = p_{a+b}$ almost everywhere. The right side is continuous. So is the left: if $x_k \to x$, then
+$p_a(x_k - y)p_b(y) \to p_a(x - y)p_b(y)$ for every $y$, and these functions of $y$ are at most
+$\frac{1}{\pi a}p_b(y)$, so dominated convergence applies. Two continuous functions on $\mathbb{R}$ that agree
+almost everywhere agree everywhere, since the complement of a null set is dense.
+
+At $x = 0$, since $p_a$ is even, the identity says
+$$
+\int_{-\infty}^\infty\frac{ab}{\pi^2(a^2 + y^2)(b^2 + y^2)}\,dy = \frac{1}{\pi(a + b)} .
+$$
+For $a = 1$, $b = 2$ this gives $\int_{-\infty}^\infty\frac{dy}{(1 + y^2)(4 + y^2)} = \frac{\pi^2}{2}\cdot\frac{1}{3\pi} = \frac{\pi}{6}$.
+</Solution>
+</Exercise>
+
+<Exercise id="07QG" difficulty="2">
+Let $f, g \in L^1(\mathbb{R}^n)$ and suppose that $\hat f \in L^1(\mathbb{R}^n)$. Show that $fg \in L^1(\mathbb{R}^n)$ and that
+$(fg)^{\wedge} = \hat f * \hat g$ at every point.
+
+<Solution>
+By the inversion theorem $f(x) = \int\hat f(\eta)e(x\cdot\eta)\,d\eta$ for almost every $x$. In particular
+$\lvert f\rvert \le \lVert\hat f\rVert_1$ almost everywhere, so $fg \in L^1(\mathbb{R}^n)$. For every $\xi$,
+$$
+(fg)^{\wedge}(\xi) = \int\Bigl(\int\hat f(\eta)\,e(x\cdot\eta)\,d\eta\Bigr)g(x)\,e(-x\cdot\xi)\,dx .
+$$
+The function $(x, \eta) \mapsto \hat f(\eta)g(x)$ is integrable on $\mathbb{R}^{2n}$, so Fubini's theorem allows us to integrate over
+$x$ first:
+$$
+\begin{aligned}
+(fg)^{\wedge}(\xi) &= \int\hat f(\eta)\Bigl(\int g(x)\,e(-x\cdot(\xi - \eta))\,dx\Bigr)d\eta = \int\hat f(\eta)\,\hat g(\xi - \eta)\,d\eta \\
+&= (\hat f * \hat g)(\xi) .
+\end{aligned}
+$$
+The last integral converges absolutely for every $\xi$ because $\hat g$ is bounded.
+</Solution>
+</Exercise>
+
+<Exercise id="07QH" difficulty="2">
+Let $f \in L^1(\mathbb{R})$ vanish almost everywhere outside $[-R, R]$, and suppose that $\hat f$ also vanishes outside a
+bounded interval. Show that $f = 0$ almost everywhere.
+
+<Hint>
+For $f$ of this kind the integral defining $\hat f(\xi)$ makes sense for complex $\xi$.
+</Hint>
+
+<Solution>
+For $z \in \mathbb{C}$ put $F(z) = \int_{-R}^Rf(x)e^{-2\pi ixz}\,dx$. For fixed $x$ the integrand is an entire function of $z$, and for
+$\lvert\operatorname{Im}z\rvert \le c$ its absolute value is at most $\lvert f(x)\rvert e^{2\pi Rc}$, an integrable
+function of $x$. By the theorem on holomorphic parameter integrals (<Ref id="06K7" />), $F$ is entire. On the real line
+$F = \hat f$, which vanishes on a half-line $(c', \infty)$. That set has limit points in $\mathbb{C}$, so $F = 0$ by the identity
+theorem (<Ref id="01RZ" />). Hence $\hat f = 0$, and $f = 0$ almost everywhere by the uniqueness of the Fourier transform.
+
+So a nonzero function and its transform cannot both vanish outside bounded sets. A smooth function with compact support has a rapidly
+decreasing transform, but never one with compact support unless it is $0$.
+</Solution>
+</Exercise>
+
+<Exercise id="07QI" difficulty="3">
+Let $f \in L^1(\mathbb{R})$ and for $R \gt 0$ put $S_Rf(x) = \int_{-R}^R\hat f(\xi)e(x\xi)\,d\xi$.
+
+(a) Show that $S_Rf(x) = \displaystyle\int_{-\infty}^\infty f(x - y)\,\frac{\sin 2\pi Ry}{\pi y}\,dy$.
+
+(b) Let $x \in \mathbb{R}$ and $\ell \in \mathbb{C}$ be such that
+$\displaystyle\int_0^1\frac{\lvert f(x + y) + f(x - y) - 2\ell\rvert}{y}\,dy \lt \infty$. Show that $S_Rf(x) \to \ell$ as $R \to \infty$.
+
+(c) Find $\lim_{R \to \infty}S_Rf(x)$ for $f = \mathbf{1}_{[-1/2, 1/2]}$ and every real $x$, and deduce that
+$\displaystyle\lim_{R \to \infty}\int_{-R}^R\frac{\sin u}{u}\,du = \pi$.
+
+<Hint>
+For (a), use the multiplication formula with $g(\xi) = \mathbf{1}_{[-R, R]}(\xi)e(x\xi)$.
+</Hint>
+
+<Hint>
+For (b), compare $y \mapsto f(x - y)$ with $y \mapsto \ell e^{-\pi y^2}$, for which the limit is known, and apply the Riemann-Lebesgue lemma
+to the difference divided by $y$.
+</Hint>
+
+<Solution>
+(a) By part 1 of the proposition on explicit transforms and the modulation rule, $g(\xi) = \mathbf{1}_{[-R, R]}(\xi)e(x\xi)$ has transform
+$\hat g(y) = D_R(y - x)$, where $D_R(y) = \frac{\sin 2\pi Ry}{\pi y}$ and $D_R(0) = 2R$. The multiplication formula gives
+$S_Rf(x) = \int\hat fg = \int f(y)D_R(y - x)\,dy$. Since $D_R$ is even, replacing $y$ by $x - y$ gives (a).
+
+(b) Let $h(y) = f(x - y) - \ell e^{-\pi y^2}$, an integrable function. By (a) for $f$ at $x$, and by (a) for the Gaussian $g_1$ at $0$,
+$$
+\begin{aligned}
+S_Rf(x) &= \int h(y)\,D_R(y)\,dy + \ell\int e^{-\pi y^2}D_R(y)\,dy \\
+&= \int h(y)\,D_R(y)\,dy + \ell\int_{-R}^Re^{-\pi\xi^2}\,d\xi .
+\end{aligned}
+$$
+The last integral tends to $1$ as $R \to \infty$, so we must show that the first term tends to $0$. As $D_R$ is even, we may replace $h$ by its even part
+$H(y) = \frac12(h(y) + h(-y))$ without changing the integral. For $0 \lt \lvert y\rvert \le 1$,
+$$
+\frac{\lvert H(y)\rvert}{\lvert y\rvert} \le \frac{\lvert f(x - y) + f(x + y) - 2\ell\rvert}{2\lvert y\rvert} + \lvert\ell\rvert\,\frac{1 - e^{-\pi y^2}}{\lvert y\rvert} .
+$$
+The first term is integrable on $[-1, 1]$ by hypothesis. The second is at most $\pi\lvert\ell\rvert\lvert y\rvert$, since
+$1 - e^{-u} \le u$ for $u \ge 0$. For $\lvert y\rvert \gt 1$ we have $\lvert H(y)/y\rvert \le \lvert H(y)\rvert$. So
+$K(y) = H(y)/(\pi y)$ is integrable on $\mathbb{R}$, and
+$$
+\int H(y)\,D_R(y)\,dy = \int K(y)\,\sin(2\pi Ry)\,dy = \frac{\hat K(-R) - \hat K(R)}{2i} \to 0
+$$
+by the Riemann-Lebesgue lemma.
+
+(c) If $\lvert x\rvert \lt \frac12$ then $f = 1$ near $x$. So with $\ell = 1$ the numerator in (b) is $0$ for small $y$. It is bounded for the other $y$ in
+$(0, 1)$, where $1/y$ is bounded too, so the integral in (b) is finite and the limit is $1$. If $\lvert x\rvert \gt \frac12$, the same argument with $\ell = 0$ gives the limit $0$. If $x = \frac12$ and $0 \lt y \lt 1$, then
+$f(x - y) = 1$ and $f(x + y) = 0$, so with $\ell = \frac12$ the numerator is $0$ on $(0, 1)$, and the limit is $\frac12$. By symmetry the
+limit at $-\frac12$ is also $\frac12$. Finally at $x = 0$ the substitution $u = \pi\xi$ gives
+$$
+S_Rf(0) = \int_{-R}^R\frac{\sin\pi\xi}{\pi\xi}\,d\xi = \frac1\pi\int_{-\pi R}^{\pi R}\frac{\sin u}{u}\,du ,
+$$
+and this tends to $1$.
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The hypotheses $f \in L^1$ and $\hat f \in L^1$ have to be checked each time the inversion theorem is used. The next step is a space of functions
+on which no such care is needed. The Schwartz functions of <Ref id="07J4" /> are smooth, and they decay faster than any power of
+$1/\lvert x\rvert$ together with all their derivatives. On them the transform is a bijection. The rules, the Gaussian and the multiplication formula of this page are the tools there. In <Ref id="07J5" /> the
+Gaussian summation theorem (<Ref id="07Q8" number />) is used again to show that $\lVert\hat f\rVert_2 = \lVert f\rVert_2$, which extends the transform to $L^2$.
+
+Two applications return to number theory. Poisson summation (<Ref id="07J6" />) equates a sum of $f$ over a lattice with a sum of
+$\hat f$ over the dual lattice. For the Gaussian this is the transformation formula of theta functions, and for the function
+$(\tau + x)^{-k}$ computed above it is the Lipschitz formula (<Ref id="01T9" />), which produces the $q$-expansions of Eisenstein
+series. In <Ref id="07J7" /> the substitution $y = e^u$ turns the inversion theorem into Mellin inversion on
+the positive half-line, the tool that passes between a modular form and its $L$-function.

@@ -1,0 +1,959 @@
+---
+id: "00QH"
+title: "Ray class groups, ideal counting and the Dedekind zeta function"
+summary: "Ray class groups, the number of ideals of bounded norm in a ray class, and the continuation of $\\zeta_K$ and ray class L-functions past $s = 1$."
+kind: theorem
+area: algebraic-number-theory
+level: grad
+unit: algebraic-number-theory
+requires: ["00Q6", "00QG"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 90
+sources:
+  - "lang-ant Ch. VI"
+  - "neukirch Ch. VI §1, Ch. VII §5"
+lean: []
+tags:
+  - "split-me"
+  - "needs-split"
+---
+
+How many ideals of $\mathbb{Z}[i]$ have norm at most $x$? Every nonzero ideal is principal, generated
+by some $a + bi$ with norm $a^2 + b^2$, and the four generators $\pm(a + bi)$, $\pm i(a + bi)$ give
+the same ideal. So the answer is a quarter of the number of nonzero points $(a, b) \in \mathbb{Z}^2$
+in the disc $a^2 + b^2 \le x$. That disc has area $\pi x$, and each lattice point owns a unit square,
+so we expect about $\pi x/4$ ideals. The squares that straddle the boundary circle cause an error, but
+there are only about as many of them as the circumference, a constant times $\sqrt x$. For
+$x = 10^6$ the count is $785387$, against $\pi x/4 \approx 785398.2$.
+
+This estimate says something about the series $\sum_\mathfrak{a} N\mathfrak{a}^{-s}$ over all nonzero
+ideals. If exactly $\pi/4$ ideals had each norm $k$, the series would be $(\pi/4)\zeta(s)$. The true
+counts differ from this by amounts whose running total is only of size $\sqrt x$, and such a small
+discrepancy produces a Dirichlet series that converges, and is holomorphic, a little to the left of
+$\operatorname{Re} s = 1$. So the series over ideals continues past the line $\operatorname{Re} s = 1$, with a
+simple pole at $s = 1$ of residue $\pi/4$.
+
+This chapter does the same for every number field $K$. Two things change. The disc becomes a region
+in $\mathbb{R}^n$ shaped by the units of $K$, a cone cut off at a fixed norm, whose boundary we must
+control; and we want to count not all ideals but those in a given class, in the way that Dirichlet
+counted primes in a given residue class modulo $m$ (<Ref id="00QG" />). The classes that make this
+work are the ray classes: ideal classes refined by congruence and sign conditions on generators. Once
+the counting is done, the zeta function of $K$ and the $L$-functions of ray class characters continue
+to $\operatorname{Re} s \gt 1 - 1/[K:\mathbb{Q}]$, which is exactly what density theorems for primes of
+$K$ need.
+
+## Moduli and ray class groups
+
+Throughout, $K$ is a number field of degree $n$ with ring of integers $\mathcal{O}_K$, discriminant
+$d_K$, class group $\mathrm{Cl}_K$ of order $h_K$, and $w_K$ roots of unity. Fractional ideals,
+their factorisation into primes and the valuations $v_\mathfrak{p}$ are as in <Ref id="00Q2" />, where
+$\mathcal{O}_K$ is shown to be a Dedekind domain (<Ref id="03FQ" />), so that the results of <Ref id="02CE" />
+apply: the fractional ideals form a free abelian group on the nonzero primes,
+$v_\mathfrak{p}(\mathfrak{a}\mathfrak{b}) = v_\mathfrak{p}(\mathfrak{a}) + v_\mathfrak{p}(\mathfrak{b})$, and
+$\mathfrak{a} \subseteq \mathfrak{b}$ if and only if $v_\mathfrak{p}(\mathfrak{a}) \ge v_\mathfrak{p}(\mathfrak{b})$ for every
+$\mathfrak{p}$. We also use that $v_\mathfrak{p}(\mathfrak{a} + \mathfrak{b}) = \min(v_\mathfrak{p}(\mathfrak{a}), v_\mathfrak{p}(\mathfrak{b}))$
+(<Ref id="02CF" />, part 2, stated there for integral ideals; for fractional ideals multiply both by
+a nonzero integer that makes them integral, which adds the same amount to all three valuations). For $x \in K^\times$ we write $v_\mathfrak{p}(x) = v_\mathfrak{p}(x\mathcal{O}_K)$, and
+$v_\mathfrak{p}(0) = \infty$. Two ideals are *coprime* if no prime divides both; for integral ideals
+this means $\mathfrak{a} + \mathfrak{b} = \mathcal{O}_K$, by the formula for $v_\mathfrak{p}(\mathfrak{a} + \mathfrak{b})$.
+
+The norm of a nonzero ideal $\mathfrak{a} \subseteq \mathcal{O}_K$ is $N\mathfrak{a} = \#(\mathcal{O}_K/\mathfrak{a})$. By
+<Ref id="03H1" /> it is multiplicative, $N(\alpha\mathcal{O}_K) = \lvert N_{K/\mathbb{Q}}(\alpha)\rvert$ for
+$\alpha \in \mathcal{O}_K \setminus \lbrace 0\rbrace$, and a nonzero prime $\mathfrak{p}$ lying over the rational prime $p$
+has $N\mathfrak{p} = p^f$ with $f \ge 1$; at most $n$ primes lie over each $p$, since $\sum_i e_if_i = n$
+(<Ref id="03H4" />).
+One more small fact will be used repeatedly: $N\mathfrak{a} \in \mathfrak{a}$ (<Ref id="03H1" />, part 2).
+
+A *real place* of $K$ is an embedding $\sigma_v \colon K \to \mathbb{R}$, and a *complex place* is a pair of
+complex conjugate embeddings $K \to \mathbb{C}$, of which we fix one, $\sigma_v$. There are $r_1$ real and
+$r_2$ complex places, and $n = r_1 + 2r_2$.
+
+Over $\mathbb{Q}$, Dirichlet's theorem sorts the primes by their residue modulo $m$, and the classes
+that appear are the elements of $(\mathbb{Z}/m)^\times$. In a general number field the primes are ideals,
+which have no residue, but a principal ideal $\alpha\mathcal{O}_K$ does have one through its generator,
+well defined up to the residues of units. Combining this with the class group gives the following
+construction. It also allows conditions on the signs of generators at real places, and these are
+needed already over $\mathbb{Q}$. The ideal $(p)$ has the two generators $p$ and $-p$, whose
+residues modulo $m$ are negatives of each other, so the ideal alone cannot tell $p \equiv a$ from
+$p \equiv -a \pmod m$. Asking for a positive generator removes the ambiguity.
+
+<Definition id="03V0" name="Modulus and ray class group" notation="$\mathfrak{m}$ $K_{\mathfrak{m},1}$ $I^\mathfrak{m}$ $P^{\mathfrak{m},1}$ $\mathrm{Cl}_\mathfrak{m}$ $U_{\mathfrak{m},1}$">
+A *modulus* of $K$ is a pair $\mathfrak{m} = (\mathfrak{m}_0, \mathfrak{m}_\infty)$ of a nonzero ideal
+$\mathfrak{m}_0 \subseteq \mathcal{O}_K$ and a set $\mathfrak{m}_\infty$ of real places of $K$; we write it as a
+formal product $\mathfrak{m} = \mathfrak{m}_0\mathfrak{m}_\infty$ and put $r_\mathfrak{m} = \#\mathfrak{m}_\infty$. For
+$\alpha \in K^\times$ we write $\alpha \equiv 1 \bmod^\times \mathfrak{m}$ if
+$$
+v_\mathfrak{p}(\alpha - 1) \ge v_\mathfrak{p}(\mathfrak{m}_0) \text{ for every prime } \mathfrak{p} \mid \mathfrak{m}_0,
+\qquad \sigma_v(\alpha) \gt 0 \text{ for every } v \in \mathfrak{m}_\infty .
+$$
+Let $K_{\mathfrak{m},1}$ be the set of such $\alpha$, and $U_{\mathfrak{m},1} = \mathcal{O}_K^\times \cap K_{\mathfrak{m},1}$.
+Let $I^\mathfrak{m}$ be the group of fractional ideals $\mathfrak{a}$ with $v_\mathfrak{p}(\mathfrak{a}) = 0$ for every
+$\mathfrak{p} \mid \mathfrak{m}_0$, and $P^{\mathfrak{m},1} = \lbrace \alpha\mathcal{O}_K : \alpha \in K_{\mathfrak{m},1}\rbrace$. The
+*ray class group* modulo $\mathfrak{m}$ is $\mathrm{Cl}_\mathfrak{m} = I^\mathfrak{m}/P^{\mathfrak{m},1}$, and
+$h_\mathfrak{m} = \#\mathrm{Cl}_\mathfrak{m}$. Finally $\varphi(\mathfrak{m}_0) = \#(\mathcal{O}_K/\mathfrak{m}_0)^\times$.
+</Definition>
+
+Some checks are needed for this to make sense. If $\alpha \equiv 1 \bmod^\times \mathfrak{m}$ and
+$\mathfrak{p} \mid \mathfrak{m}_0$, then $v_\mathfrak{p}(\alpha - 1) \ge 1 \gt 0 = v_\mathfrak{p}(1)$, so
+$v_\mathfrak{p}(\alpha) = 0$: in a sum of two elements of different valuations, the valuation of the sum is
+the smaller one (apply the formula for $v_\mathfrak{p}(\mathfrak{a} + \mathfrak{b})$ to $\alpha = (\alpha - 1) + 1$
+and to $1 = \alpha - (\alpha - 1)$). Hence $P^{\mathfrak{m},1} \subseteq I^\mathfrak{m}$. The set $K_{\mathfrak{m},1}$ is a
+subgroup of $K^\times$, because $\alpha\beta - 1 = \alpha(\beta - 1) + (\alpha - 1)$ and
+$\alpha^{-1} - 1 = -\alpha^{-1}(\alpha - 1)$, while signs multiply. So $P^{\mathfrak{m},1}$ is a subgroup of
+$I^\mathfrak{m}$.
+
+When $\mathfrak{m}_0 = \mathcal{O}_K$ and $\mathfrak{m}_\infty = \varnothing$ every $\alpha$ qualifies, and
+$\mathrm{Cl}_\mathfrak{m}$ is the class group $\mathrm{Cl}_K$. When $\mathfrak{m}_0 = \mathcal{O}_K$ and $\mathfrak{m}_\infty$ is
+the set of all real places, $\mathrm{Cl}_\mathfrak{m}$ is called the *narrow class group*: ideals are identified
+when their quotient has a totally positive generator.
+
+### Residues and signs
+
+To compare $\mathrm{Cl}_\mathfrak{m}$ with $\mathrm{Cl}_K$ we need two lemmas. The first lets us prescribe the
+signs of an element at real places without changing it modulo a given ideal. The second gives a
+residue modulo $\mathfrak{m}_0$ to elements of $K$ that are not integral but have no denominator at the
+primes of $\mathfrak{m}_0$.
+
+<Theorem id="03V1" name="Prescribing signs" label="Lemma">
+Let $J \subseteq \mathcal{O}_K$ be a nonzero ideal, $\beta \in \mathcal{O}_K$, and $\varepsilon_v \in \lbrace \pm1\rbrace$
+for each real place $v$ in a set $T$. Then there is $\alpha \in \beta + J$ with $\alpha \ne 0$ and
+$\operatorname{sgn}\sigma_v(\alpha) = \varepsilon_v$ for every $v \in T$.
+</Theorem>
+
+<Proof>
+The idea is to add to $\beta$ a large multiple of an element with the right signs, taken from $J$.
+
+Let $\omega_1, \dots, \omega_n$ be a $\mathbb{Z}$-basis of $\mathcal{O}_K$ (<Ref id="03FF" />). By
+<Ref id="03JA" />,
+the vectors $(\sigma_v(\omega_i))_v$, read in $\mathbb{R}^{r_1} \times \mathbb{C}^{r_2} \cong \mathbb{R}^n$, form a basis
+of $\mathbb{R}^n$. Choose the vector $z$ whose real coordinates are $\varepsilon_v$ (with $\varepsilon_v = 1$
+for real $v \notin T$) and whose complex coordinates are $0$, and write $z = \sum_i t_i(\sigma_v(\omega_i))_v$
+with $t_i \in \mathbb{R}$. Replacing each $t_i$ by a rational number $q_i$ close to it moves the point by
+less than $\tfrac12$ in each coordinate, so $y_0 = \sum_i q_i\omega_i \in K$ satisfies
+$\lvert\sigma_v(y_0) - \varepsilon_v\rvert \lt \tfrac12$, hence $\varepsilon_v\sigma_v(y_0) \gt \tfrac12$, for every
+$v \in T$. Let $d \ge 1$ be a common denominator of the $q_i$; then $y = dy_0 \in \mathcal{O}_K$ and
+$\varepsilon_v\sigma_v(y) \gt 0$ for $v \in T$. If $T = \varnothing$ we take $y = 1$ instead. In every
+case $y \ne 0$.
+
+Put $N = NJ$, which lies in $J$ as noted above, and choose an integer $k \ge 1$ with
+$kN\varepsilon_v\sigma_v(y) \gt \lvert\sigma_v(\beta)\rvert$ for every $v \in T$ and $\beta + kNy \ne 0$
+(possible because $Ny \ne 0$, so at most one $k$ makes $\beta + kNy$ vanish). Then $\alpha = \beta + kNy$
+lies in $\beta + J$, because $kNy \in N\mathcal{O}_K \subseteq J$, and
+$\varepsilon_v\sigma_v(\alpha) \ge kN\varepsilon_v\sigma_v(y) - \lvert\sigma_v(\beta)\rvert \gt 0$.
+</Proof>
+
+<Theorem id="03V2" name="Residues of elements prime to an ideal" label="Lemma">
+Let $\mathfrak{m}_0 \subseteq \mathcal{O}_K$ be a nonzero ideal and $\alpha \in K^\times$ with
+$v_\mathfrak{p}(\alpha) \ge 0$ for every $\mathfrak{p} \mid \mathfrak{m}_0$. Then there is $\delta \in \mathcal{O}_K$ with
+$\delta - 1 \in \mathfrak{m}_0$ and $\delta\alpha \in \mathcal{O}_K$, and the class
+$\bar\alpha = \delta\alpha + \mathfrak{m}_0 \in \mathcal{O}_K/\mathfrak{m}_0$ does not depend on the choice of $\delta$.
+Moreover:
+
+1. if $\alpha \in \mathcal{O}_K$ then $\bar\alpha = \alpha + \mathfrak{m}_0$, and $\overline{\alpha\beta} = \bar\alpha\bar\beta$
+   whenever $\alpha$ and $\beta$ satisfy the hypothesis;
+2. if $v_\mathfrak{p}(\alpha) = 0$ for every $\mathfrak{p} \mid \mathfrak{m}_0$, then $\bar\alpha \in (\mathcal{O}_K/\mathfrak{m}_0)^\times$;
+3. $\bar\alpha = 1$ if and only if $v_\mathfrak{p}(\alpha - 1) \ge v_\mathfrak{p}(\mathfrak{m}_0)$ for every $\mathfrak{p} \mid \mathfrak{m}_0$.
+</Theorem>
+
+<Proof>
+*Existence of $\delta$.* Factor $\alpha\mathcal{O}_K = \mathfrak{c}\mathfrak{e}^{-1}$ with $\mathfrak{c}$, $\mathfrak{e}$ integral
+and coprime, by collecting the primes with positive and with negative valuation. No prime of
+$\mathfrak{m}_0$ divides $\mathfrak{e}$, since $v_\mathfrak{p}(\alpha) \ge 0$ there; so $\mathfrak{e} + \mathfrak{m}_0 = \mathcal{O}_K$, and
+we can write $1 = \delta + \mu$ with $\delta \in \mathfrak{e}$ and $\mu \in \mathfrak{m}_0$. Then $\delta - 1 \in \mathfrak{m}_0$
+and $\delta\alpha\mathcal{O}_K \subseteq \mathfrak{e}\cdot\mathfrak{c}\mathfrak{e}^{-1} = \mathfrak{c} \subseteq \mathcal{O}_K$.
+
+*Independence.* If $\delta'$ is another choice, then $x = (\delta - \delta')\alpha$ lies in $\mathcal{O}_K$, and
+for $\mathfrak{p} \mid \mathfrak{m}_0$ we have $v_\mathfrak{p}(x) = v_\mathfrak{p}(\delta - \delta') + v_\mathfrak{p}(\alpha) \ge v_\mathfrak{p}(\mathfrak{m}_0)$,
+because $\delta - \delta' = (\delta - 1) - (\delta' - 1) \in \mathfrak{m}_0$. An element of $\mathcal{O}_K$ whose
+valuation at each prime of $\mathfrak{m}_0$ is at least that of $\mathfrak{m}_0$ lies in $\mathfrak{m}_0$, so
+$\delta\alpha$ and $\delta'\alpha$ have the same class.
+
+(1) For $\alpha \in \mathcal{O}_K$ take $\delta = 1$. If $\delta_1, \delta_2$ serve for $\alpha, \beta$, then
+$\delta_1\delta_2$ serves for $\alpha\beta$: it is $\equiv 1$ modulo $\mathfrak{m}_0$, and
+$\delta_1\delta_2\alpha\beta = (\delta_1\alpha)(\delta_2\beta) \in \mathcal{O}_K$.
+
+(2) Since $\delta \equiv 1$ modulo $\mathfrak{m}_0$, $\delta$ lies in no prime $\mathfrak{p} \mid \mathfrak{m}_0$, so
+$v_\mathfrak{p}(\delta) = 0$ and $v_\mathfrak{p}(\delta\alpha) = 0$ for these $\mathfrak{p}$. Hence the ideal
+$\delta\alpha\mathcal{O}_K + \mathfrak{m}_0$ has valuation $0$ at every prime, so it is $\mathcal{O}_K$, and
+$\delta\alpha$ is invertible modulo $\mathfrak{m}_0$.
+
+(3) We have $\delta\alpha - 1 = \delta(\alpha - 1) + (\delta - 1)$ with $\delta - 1 \in \mathfrak{m}_0$, so
+$\bar\alpha = 1$ exactly when $\delta(\alpha - 1) \in \mathfrak{m}_0$. This element lies in $\mathcal{O}_K$, and its
+valuation at $\mathfrak{p} \mid \mathfrak{m}_0$ is $v_\mathfrak{p}(\alpha - 1)$, as $v_\mathfrak{p}(\delta) = 0$. So it lies in
+$\mathfrak{m}_0$ exactly when $v_\mathfrak{p}(\alpha - 1) \ge v_\mathfrak{p}(\mathfrak{m}_0)$ for every $\mathfrak{p} \mid \mathfrak{m}_0$.
+</Proof>
+
+### The ray class group is finite
+
+Let $K^{(\mathfrak{m})}$ be the group of $\alpha \in K^\times$ with $v_\mathfrak{p}(\alpha) = 0$ for every
+$\mathfrak{p} \mid \mathfrak{m}_0$. By the last lemma, $\alpha \mapsto \bar\alpha$ is a homomorphism
+$K^{(\mathfrak{m})} \to (\mathcal{O}_K/\mathfrak{m}_0)^\times$.
+
+<Theorem id="03V3" name="The ray class group">
+Let $\mathfrak{m}$ be a modulus of $K$.
+
+1. The map $\theta \colon K^{(\mathfrak{m})} \to (\mathcal{O}_K/\mathfrak{m}_0)^\times \times \lbrace \pm 1\rbrace^{\mathfrak{m}_\infty}$,
+   $\alpha \mapsto \bigl(\bar\alpha, (\operatorname{sgn}\sigma_v(\alpha))_{v \in \mathfrak{m}_\infty}\bigr)$, is a surjective
+   homomorphism with kernel $K_{\mathfrak{m},1}$.
+2. The sequence
+   $$
+   \mathcal{O}_K^\times \xrightarrow{\ \theta\ } (\mathcal{O}_K/\mathfrak{m}_0)^\times \times \lbrace \pm 1\rbrace^{\mathfrak{m}_\infty}
+   \xrightarrow{\ \iota\ } \mathrm{Cl}_\mathfrak{m} \xrightarrow{\ \pi\ } \mathrm{Cl}_K \longrightarrow 1
+   $$
+   is exact, where $\iota(\theta(\alpha))$ is the class of $\alpha\mathcal{O}_K$ and $\pi$ sends the class of
+   $\mathfrak{a} \in I^\mathfrak{m}$ modulo $P^{\mathfrak{m},1}$ to its class in $\mathrm{Cl}_K$.
+3. $\mathrm{Cl}_\mathfrak{m}$ is finite, of order
+   $$
+   h_\mathfrak{m} = \frac{h_K\,\varphi(\mathfrak{m}_0)\,2^{r_\mathfrak{m}}}{[\mathcal{O}_K^\times : U_{\mathfrak{m},1}]} .
+   $$
+</Theorem>
+
+<Proof>
+(1) The map is a homomorphism because $\alpha \mapsto \bar\alpha$ is one and signs multiply. Its kernel
+consists of the $\alpha$ with $\bar\alpha = 1$ and $\sigma_v(\alpha) \gt 0$ for $v \in \mathfrak{m}_\infty$, which by
+part 3 of the lemma on residues is $K_{\mathfrak{m},1}$. For surjectivity, let $(x + \mathfrak{m}_0, \varepsilon)$ be
+given, with $x \in \mathcal{O}_K$ invertible modulo $\mathfrak{m}_0$. By the lemma on signs there is
+$\alpha \in x + \mathfrak{m}_0$ with $\operatorname{sgn}\sigma_v(\alpha) = \varepsilon_v$ for $v \in \mathfrak{m}_\infty$. This
+$\alpha$ is integral with $\bar\alpha = x + \mathfrak{m}_0$, a unit modulo $\mathfrak{m}_0$, so $\alpha$ lies in no
+prime $\mathfrak{p} \mid \mathfrak{m}_0$; hence $\alpha \in K^{(\mathfrak{m})}$ and $\theta(\alpha) = (x + \mathfrak{m}_0, \varepsilon)$.
+
+(2) *$\iota$ is well defined.* By (1), every element of the middle group is $\theta(\alpha)$ for some
+$\alpha \in K^{(\mathfrak{m})}$, and $\alpha\mathcal{O}_K \in I^\mathfrak{m}$. If $\theta(\alpha) = \theta(\alpha')$ then
+$\alpha/\alpha' \in K_{\mathfrak{m},1}$, so $\alpha\mathcal{O}_K$ and $\alpha'\mathcal{O}_K$ differ by an element of
+$P^{\mathfrak{m},1}$. So $\iota$ is a well-defined homomorphism.
+
+*Exactness at the middle group.* Since $\mathcal{O}_K^\times \subseteq K^{(\mathfrak{m})}$, $\iota(\theta(u))$ is the class
+of $u\mathcal{O}_K = \mathcal{O}_K$, which is trivial. Conversely, if $\iota(\theta(\alpha))$ is trivial, then
+$\alpha\mathcal{O}_K = \beta\mathcal{O}_K$ with $\beta \in K_{\mathfrak{m},1}$, so $\alpha = u\beta$ with
+$u \in \mathcal{O}_K^\times$, and $\theta(\alpha) = \theta(u)\theta(\beta) = \theta(u)$.
+
+*Exactness at $\mathrm{Cl}_\mathfrak{m}$.* The image of $\iota$ consists of the classes of principal ideals
+$\alpha\mathcal{O}_K$ with $\alpha \in K^{(\mathfrak{m})}$, which $\pi$ kills. Conversely, if
+$\mathfrak{a} \in I^\mathfrak{m}$ is principal, $\mathfrak{a} = \alpha\mathcal{O}_K$, then $v_\mathfrak{p}(\alpha) = v_\mathfrak{p}(\mathfrak{a}) = 0$ for
+$\mathfrak{p} \mid \mathfrak{m}_0$, so $\alpha \in K^{(\mathfrak{m})}$ and the class of $\mathfrak{a}$ is $\iota(\theta(\alpha))$.
+
+*$\pi$ is surjective.* Let $\mathfrak{a}$ be a fractional ideal and $\mathfrak{p}_1, \dots, \mathfrak{p}_k$ the primes
+dividing $\mathfrak{m}_0$. Choose an integer $M \ge \lvert v_{\mathfrak{p}_i}(\mathfrak{a})\rvert$ for all $i$. By the
+approximation theorem of <Ref id="02CJ" /> there are $b, c \in \mathcal{O}_K$ with
+$v_{\mathfrak{p}_i}(b) = M + v_{\mathfrak{p}_i}(\mathfrak{a})$ and $v_{\mathfrak{p}_i}(c) = M$ for all $i$ (both exponents are
+$\ge 0$). Then $\gamma = c/b$ has $v_{\mathfrak{p}_i}(\gamma\mathfrak{a}) = 0$, so $\gamma\mathfrak{a} \in I^\mathfrak{m}$ lies in the
+same class of $\mathrm{Cl}_K$ as $\mathfrak{a}$.
+
+(3) The group $\mathcal{O}_K/\mathfrak{m}_0$ has $N\mathfrak{m}_0$ elements, so the middle group of (2) is finite, of
+order $\varphi(\mathfrak{m}_0)2^{r_\mathfrak{m}}$, and $\mathrm{Cl}_K$ is finite by <Ref id="03JG" />. By (2),
+$h_\mathfrak{m} = h_K \cdot \#\operatorname{im} \iota$ and $\#\operatorname{im} \iota = \varphi(\mathfrak{m}_0)2^{r_\mathfrak{m}}/\#\theta(\mathcal{O}_K^\times)$.
+The kernel of $\theta$ on $\mathcal{O}_K^\times$ is $\mathcal{O}_K^\times \cap K_{\mathfrak{m},1} = U_{\mathfrak{m},1}$, so
+$\#\theta(\mathcal{O}_K^\times) = [\mathcal{O}_K^\times : U_{\mathfrak{m},1}]$.
+</Proof>
+
+In particular $U_{\mathfrak{m},1}$ has finite index in $\mathcal{O}_K^\times$, as the kernel of a homomorphism
+to a finite group. For counting we need one more fact: every ray class contains integral ideals.
+
+<Theorem id="03V4" name="Integral ideals in a ray class" label="Lemma">
+Every class of $\mathrm{Cl}_\mathfrak{m}$ contains an integral ideal.
+</Theorem>
+
+<Proof>
+Let $\mathfrak{a} \in I^\mathfrak{m}$ and write $\mathfrak{a} = \mathfrak{c}\mathfrak{e}^{-1}$ with $\mathfrak{c}$, $\mathfrak{e}$ integral and
+coprime. Since $v_\mathfrak{p}(\mathfrak{a}) = 0$ for $\mathfrak{p} \mid \mathfrak{m}_0$, neither $\mathfrak{c}$ nor $\mathfrak{e}$ is divisible
+by such a $\mathfrak{p}$, so $\mathfrak{e} + \mathfrak{m}_0 = \mathcal{O}_K$. Write $1 = \beta + \mu$ with $\beta \in \mathfrak{e}$,
+$\mu \in \mathfrak{m}_0$. By the lemma on signs, applied to $J = \mathfrak{e}\mathfrak{m}_0$, there is
+$\alpha \in \beta + \mathfrak{e}\mathfrak{m}_0$ with $\sigma_v(\alpha) \gt 0$ for every $v \in \mathfrak{m}_\infty$. Then
+$\alpha \in \mathfrak{e}$, and $\alpha - 1 = (\beta - 1) + (\alpha - \beta) \in \mathfrak{m}_0$, which gives
+$v_\mathfrak{p}(\alpha - 1) \ge v_\mathfrak{p}(\mathfrak{m}_0)$ for $\mathfrak{p} \mid \mathfrak{m}_0$. So $\alpha \in K_{\mathfrak{m},1}$, and
+$\alpha\mathfrak{a} = (\alpha\mathcal{O}_K\,\mathfrak{e}^{-1})\mathfrak{c}$ is integral because $\alpha\mathcal{O}_K \subseteq \mathfrak{e}$
+means that $\mathfrak{e}$ divides $\alpha\mathcal{O}_K$. It lies in the class of $\mathfrak{a}$.
+</Proof>
+
+## Counting lattice points
+
+We now leave number fields for a while and count lattice points in a region of $\mathbb{R}^n$. Volumes
+are those of <Ref id="01QL" />: for an open set $V \subseteq \mathbb{R}^n$, $\operatorname{vol}(V) = \int_V 1$.
+The properties we use are collected in <Ref id="01QT" />: monotonicity in $V$, additivity over
+disjoint open sets, and the fact that removing a closed set whose compact subsets have content zero
+(<Ref id="01QJ" />) does not change the volume. A *lattice* in $\mathbb{R}^n$ is a subgroup
+$\Lambda = \mathbb{Z}v_1 + \cdots + \mathbb{Z}v_n$ with $v_1, \dots, v_n$ a basis of $\mathbb{R}^n$; its covolume is
+$\operatorname{covol}(\Lambda) = \lvert\det(v_1, \dots, v_n)\rvert$. A map $\psi$ between subsets of
+Euclidean spaces is *Lipschitz* if there is $L$ with $\lVert\psi(a) - \psi(b)\rVert \le L\lVert a - b\rVert$ for
+all $a, b$.
+
+In the disc example the error came from the boundary circle, which is a curve: it can be covered by
+about $\sqrt x$ boxes of bounded size. In $\mathbb{R}^n$ the role of the circle is played by a set
+covered by finitely many Lipschitz images of the cube $[0, 1]^{n-1}$, and the first lemma says such a
+set is small in the two senses we need. Here $[0, 1]^0$ is a single point.
+
+<Theorem id="03V5" name="Lipschitz images of a cube" label="Lemma">
+Let $n \ge 1$ and $\psi \colon [0, 1]^{n-1} \to \mathbb{R}^n$ be Lipschitz with constant $L$. For every
+integer $M \ge 1$ the cube $[0, 1]^{n-1}$ is a union of $M^{n-1}$ closed cubes whose images under
+$\psi$ have diameter at most $L\sqrt{n-1}/M$. In particular $\psi([0, 1]^{n-1})$ has content zero.
+</Theorem>
+
+<Proof>
+Cut each side of $[0, 1]^{n-1}$ into $M$ intervals of length $1/M$. This gives $M^{n-1}$ closed cubes,
+each of diameter $\sqrt{n-1}/M$, so each image has diameter at most $L\sqrt{n-1}/M$. Put
+$c = \max(3L\sqrt{n-1}, 1)$. Each image lies in a ball of radius $L\sqrt{n-1}/M$ around one of its
+points, hence in the interior of the box of side $c/M$ centred there. These $M^{n-1}$ boxes have total
+volume $M^{n-1}(c/M)^n = c^n/M$, which is less than any given $\varepsilon \gt 0$ once $M$ is large.
+</Proof>
+
+<Theorem id="03V6" name="Counting lattice points">
+Let $X \subseteq \mathbb{R}^n$ be bounded, and suppose its boundary $\partial X$ is contained in
+$\psi_1([0, 1]^{n-1}) \cup \cdots \cup \psi_k([0, 1]^{n-1})$ for Lipschitz maps $\psi_i$ into
+$\mathbb{R}^n$. Put $\operatorname{vol}(X) = \operatorname{vol}(\operatorname{int} X)$. Let $\Lambda \subseteq \mathbb{R}^n$
+be a lattice. There is a constant $C$, depending on $\Lambda$, $k$ and the Lipschitz constants, such
+that for every $a \in \mathbb{R}^n$ and every real $t \ge 1$
+$$
+\Bigl\lvert\, \#\bigl((a + \Lambda) \cap tX\bigr) - \frac{\operatorname{vol}(X)}{\operatorname{covol}(\Lambda)}\,t^n \Bigr\rvert \le C\,t^{n-1} .
+$$
+</Theorem>
+
+The idea is to tile $\mathbb{R}^n$ by copies of a parallelotope, one for each point of $a + \Lambda$. Tiles
+inside $tX$ contribute both a point and a volume $\operatorname{covol}(\Lambda)$; tiles outside contribute
+neither; only the tiles that meet the boundary of $tX$ can spoil the comparison, and the lemma counts
+them.
+
+<Proof>
+Let $A$ be the linear map $x \mapsto \sum_i x_iv_i$, so that $\lvert\det A\rvert = \operatorname{covol}(\Lambda)$, and
+let $P = A([0, 1]^n)$, a closed parallelotope of diameter at most $\delta = \sum_i \lVert v_i\rVert$. For
+$\lambda \in a + \Lambda$ put $P_\lambda = \lambda + P$.
+
+**Step 1: the tiles.** Every $z \in \mathbb{R}^n$ lies in some $P_\lambda$: write $A^{-1}(z - a) = x$ and take
+$\lambda = a + A(\lfloor x\rfloor)$, with $\lfloor x\rfloor$ taken coordinatewise. The interiors
+$\lambda + A((0, 1)^n)$ are pairwise disjoint, since $a + A(k + x) = a + A(k' + x')$ with
+$k, k' \in \mathbb{Z}^n$ and $x, x' \in (0, 1)^n$ forces $k = k'$. Each interior has volume
+$\operatorname{covol}(\Lambda)$: the map $x \mapsto \lambda + Ax$ is a $C^1$ bijection from the open cube
+$(0, 1)^n$ onto it with Jacobian determinant $\det A$, so by change of variables (<Ref id="01QU" />)
+its volume is $\lvert\det A\rvert\operatorname{vol}((0, 1)^n) = \lvert\det A\rvert$ (the cube has volume $1$ by
+<Ref id="01QT" number />(2)). The boundary of $P_\lambda$ is the image under $x \mapsto \lambda + Ax$ of the
+$2n$ faces of $[0, 1]^n$, each an affine image of $[0, 1]^{n-1}$, so it has content zero by the lemma.
+
+**Step 2: tiles near a small set.** Let $S \subseteq \mathbb{R}^n$ be nonempty of diameter at most $D$ and
+fix $s_0 \in S$. If $P_\lambda$ meets $S$, then $P_\lambda$ lies in the ball of radius $D + \delta$ about
+$s_0$, hence in the open box of side $2(D + 2\delta)$ centred at $s_0$. The interiors of these tiles are
+disjoint, so by monotonicity and additivity of volume
+$$
+\#\lbrace \lambda : P_\lambda \cap S \ne \varnothing\rbrace \le N_0(D) = \frac{(2D + 4\delta)^n}{\operatorname{covol}(\Lambda)} .
+$$
+
+**Step 3: sorting the tiles.** Write $Y = tX$, and let $I$ be the set of $\lambda$ with
+$P_\lambda \subseteq \operatorname{int} Y$ and $B$ the set of $\lambda$ with $P_\lambda \cap \partial Y \ne \varnothing$.
+A tile $P_\lambda$ not meeting $\partial Y$ lies either in $\operatorname{int} Y$ or outside the closure
+$\overline{Y}$. Indeed $P_\lambda$ is connected, being the union of the segments from $\lambda$ to its points,
+each connected (<Ref id="01PF" />, <Ref id="01PG" />), and it is the disjoint union of the relatively open
+sets $P_\lambda \cap \operatorname{int} Y$ and $P_\lambda \setminus \overline{Y}$, so one of them is empty.
+
+*Points.* If $\lambda \in I$ then $\lambda \in P_\lambda \subseteq Y$. If $\lambda \in Y$ and $\lambda \notin I$,
+then $P_\lambda$ meets $Y$ but does not lie in $\operatorname{int} Y$, so $\lambda \in B$. Hence
+$\#I \le \#((a + \Lambda) \cap Y) \le \#I + \#B$.
+
+*Volume.* The interiors of the tiles $P_\lambda$, $\lambda \in I$, are disjoint open subsets of
+$\operatorname{int} Y$, so $\#I\operatorname{covol}(\Lambda) \le \operatorname{vol}(\operatorname{int} Y)$. Conversely every point of
+$\operatorname{int} Y$ lies in a tile that meets $\operatorname{int} Y$, hence in some $P_\lambda$ with
+$\lambda \in I \cup B$; this set is finite by Step 2, as $Y$ is bounded. Let $Z$ be the union of the
+boundaries of these finitely many tiles, a compact set of content zero. Then
+$\operatorname{int} Y \setminus Z$ is covered by the disjoint open interiors of the tiles with
+$\lambda \in I \cup B$, and removing $Z$ does not change the volume (<Ref id="01QT" number />(5)), so
+$\operatorname{vol}(\operatorname{int} Y) \le (\#I + \#B)\operatorname{covol}(\Lambda)$. Together,
+$$
+\Bigl\lvert\, \#\bigl((a + \Lambda) \cap Y\bigr) - \frac{\operatorname{vol}(\operatorname{int} Y)}{\operatorname{covol}(\Lambda)} \Bigr\rvert \le \#B .
+$$
+
+**Step 4: scaling.** The map $x \mapsto tx$ carries $\operatorname{int} X$ onto $\operatorname{int} Y$ with Jacobian
+determinant $t^n$, so $\operatorname{vol}(\operatorname{int} Y) = t^n\operatorname{vol}(X)$ by <Ref id="01QU" />, and
+$\partial Y = t\,\partial X$.
+
+**Step 5: counting $B$.** Let $L$ bound the Lipschitz constants of the $\psi_i$, and let $M = \lceil t\rceil$,
+so $t \le M \le 2t$. By the lemma, each $t\psi_i([0, 1]^{n-1})$ is covered by $M^{n-1}$ sets of diameter
+at most $tL\sqrt{n-1}/M \le L\sqrt{n-1} = D$. By Step 2 each of these meets at most $N_0(D)$ tiles, so
+$$
+\#B \le k\,M^{n-1}N_0(D) \le k\,2^{n-1}N_0(D)\,t^{n-1} .
+$$
+This is the claim with $C = k2^{n-1}N_0(D)$, which does not depend on $a$ or $t$.
+</Proof>
+
+The exponent $n - 1$ is the dimension of the boundary, and it is what the error term in the counting
+of ideals below inherits. The hypothesis on the boundary cannot be dropped entirely: <Ref id="03VL" /> gives a
+bounded set of volume $0$ containing about $t^2$ lattice points of $tX$.
+
+## A fundamental domain for the units
+
+Let $K_\mathbb{R} = \mathbb{R}^{r_1} \times \mathbb{C}^{r_2}$, with coordinates $y = (y_v)$ indexed by the
+places, identified with $\mathbb{R}^n$ by splitting each complex coordinate into its real and imaginary
+parts, and let $j \colon K \to K_\mathbb{R}$, $j(\alpha) = (\sigma_v(\alpha))_v$, be the Minkowski embedding
+(<Ref id="03J8" />). By <Ref id="03JA" />,
+the image $j(\mathfrak{a})$ of a nonzero ideal is a lattice of covolume
+$2^{-r_2}\sqrt{\lvert d_K\rvert}\,N\mathfrak{a}$. Put $n_v = 1$ for real and $n_v = 2$ for complex places, and
+on the open set $K_\mathbb{R}^\ast$ of points with all coordinates nonzero define
+$$
+\nu(y) = \prod_v \lvert y_v\rvert^{n_v}, \qquad \ell(y) = \bigl(n_v\log\lvert y_v\rvert\bigr)_v \in \mathbb{R}^{r_1 + r_2} .
+$$
+For $\alpha \in K^\times$ the norm $N_{K/\mathbb{Q}}(\alpha)$ is the product of the $n$ embeddings of $\alpha$
+(<Ref id="00Q1" />), and the two embeddings at a complex place are conjugate, so
+$\nu(j(\alpha)) = \lvert N_{K/\mathbb{Q}}(\alpha)\rvert$, which for integral $\alpha$ is $N(\alpha\mathcal{O}_K)$.
+Multiplication in $K_\mathbb{R}$ is coordinatewise, and $\ell(yz) = \ell(y) + \ell(z)$.
+
+On units, $\ell \circ j$ is the logarithmic embedding of <Ref id="03JP" />, where the weights $n_v$
+are written $e_v$.
+We use from there that $\ell(j(\mathcal{O}_K^\times))$ is a lattice of rank $r = r_1 + r_2 - 1$ that spans
+the hyperplane $H = \lbrace x : \sum_v x_v = 0\rbrace$ (<Ref id="03JT" />), that the kernel of $\ell \circ j$ on
+$\mathcal{O}_K^\times$ is the group $\mu(K)$ of roots of unity (<Ref id="03JQ" />), and that the regulator $R_K$ is
+$\lvert\det(\ell(j(\varepsilon_j))_v)\rvert$, the rows indexed by the places $v \ne v_0$ for one omitted
+place $v_0$, the columns by a $\mathbb{Z}$-basis $\ell(j(\varepsilon_1)), \dots, \ell(j(\varepsilon_r))$
+of that lattice (<Ref id="03JU" />). From now on we write $\ell(u)$ for $\ell(j(u))$.
+
+We shall need the same objects for a subgroup of finite index in place of $\mathcal{O}_K^\times$. Let
+$U \subseteq \mathcal{O}_K^\times$ be a subgroup of finite index, and $w_U = \#(U \cap \mu(K))$. The image
+$\ell(U)$ has finite index in $\ell(\mathcal{O}_K^\times)$, so it is again a lattice of rank $r$ spanning
+$H$ (a subgroup of $\mathbb{Z}^r$ is free of rank at most $r$, <Ref id="01KL" />, and finite index forces
+rank $r$). Choose $\eta_1, \dots, \eta_r \in U$ whose images form a basis of $\ell(U)$, and define
+$$
+R(U) = \bigl\lvert \det\bigl(\ell(\eta_j)_v\bigr)_{v \ne v_0,\ 1 \le j \le r} \bigr\rvert ,
+$$
+with $R(U) = 1$ when $r = 0$. Then $U = (U \cap \mu(K)) \times \langle \eta_1, \dots, \eta_r\rangle$: every
+$u \in U$ has $\ell(u) = \sum_j k_j\ell(\eta_j)$ with $k_j \in \mathbb{Z}$, and $u\prod_j\eta_j^{-k_j}$ lies in
+the kernel $\mu(K)$.
+
+<Theorem id="03V7" name="Regulators of subgroups" label="Lemma">
+Let $e = (n_v)_v \in \mathbb{R}^{r_1 + r_2}$. Then $e, \ell(\eta_1), \dots, \ell(\eta_r)$ is a basis of
+$\mathbb{R}^{r_1 + r_2}$, and $\lvert\det(e, \ell(\eta_1), \dots, \ell(\eta_r))\rvert = n\,R(U)$. In particular
+$R(U)$ does not depend on $v_0$ or on the choice of the $\eta_j$. Moreover
+$$
+\frac{R(U)}{w_U} = \frac{R_K\,[\mathcal{O}_K^\times : U]}{w_K} .
+$$
+</Theorem>
+
+<Proof>
+In the matrix with columns $e, \ell(\eta_1), \dots, \ell(\eta_r)$, add every row to the row of $v_0$.
+That row becomes $(n, 0, \dots, 0)$, since $\sum_v n_v = n$ and each $\ell(\eta_j)$ lies in $H$. Expanding
+along it, the determinant is $\pm n$ times the minor obtained by deleting the row of $v_0$ and the first
+column, whose absolute value is $R(U)$. This minor is not zero: a vector of $H$ is determined by its
+coordinates at the places $v \ne v_0$, since the remaining one is minus their sum, so dropping the row of
+$v_0$ keeps the independent vectors $\ell(\eta_j)$ independent. Hence the determinant is not zero and the
+columns form a basis. The left side does not involve $v_0$,
+and replacing the basis $\eta_j$ by another multiplies the matrix on the right by an integer matrix of
+determinant $\pm 1$.
+
+For the last formula apply this to $U$ and to $\mathcal{O}_K^\times$, whose regulator is $R_K$. If
+$\varepsilon_1, \dots, \varepsilon_r$ give a basis of $\ell(\mathcal{O}_K^\times)$, then $\ell(\eta_j) = \sum_i m_{ij}\ell(\varepsilon_i)$
+with an integer matrix $(m_{ij})$, so $R(U) = \lvert\det(m_{ij})\rvert R_K$. By the Smith normal form
+(<Ref id="01KK" />) the quotient $\mathbb{Z}^r/(m_{ij})\mathbb{Z}^r$ is a product of cyclic groups
+$\mathbb{Z}/d_i$ with $\prod_i \lvert d_i\rvert = \lvert\det(m_{ij})\rvert$, so
+$\lvert\det(m_{ij})\rvert = [\ell(\mathcal{O}_K^\times) : \ell(U)]$. Finally,
+$[\mathcal{O}_K^\times : U] = [\mathcal{O}_K^\times : U\mu(K)][U\mu(K) : U]$. The first factor is
+$[\ell(\mathcal{O}_K^\times) : \ell(U)]$, because $U\mu(K)$ is the full preimage of $\ell(U)$; the second is
+$[\mu(K) : \mu(K) \cap U] = w_K/w_U$. Combining, $R(U) = R_K[\mathcal{O}_K^\times : U]\,w_U/w_K$.
+</Proof>
+
+By the lemma, every $y \in K_\mathbb{R}^\ast$ has a unique expansion
+$$
+\ell(y) = c(y)\,e + \sum_{j=1}^r c_j(y)\,\ell(\eta_j), \qquad c(y), c_j(y) \in \mathbb{R},
+$$
+and $c$, $c_j$ are continuous, being linear functions of $\ell(y)$. Summing coordinates gives
+$\log\nu(y) = n\,c(y)$. Multiplying by $j(u)$ for $u \in U$ shifts $\ell(y)$ by $\ell(u)$; multiplying
+by a real $t \gt 0$ shifts it by $(\log t)e$. In the first case the $c_j$ move by integers, in the second
+they do not move at all. So the set
+$$
+D_U = \lbrace y \in K_\mathbb{R}^\ast : 0 \le c_j(y) \lt 1 \text{ for } j = 1, \dots, r\rbrace
+$$
+is a cone, stable under positive scaling, and the next lemma says that it is a fundamental domain for
+$U$ up to the roots of unity in $U$. Fix a set $\mathfrak{m}_\infty$ of real places, suppose that
+$\sigma_v(u) \gt 0$ for every $u \in U$ and $v \in \mathfrak{m}_\infty$, and let
+$K_\mathbb{R}^{\ast +}$ be the set of $y \in K_\mathbb{R}^\ast$ with $y_v \gt 0$ for every $v \in \mathfrak{m}_\infty$.
+It is stable under multiplication by $j(U)$.
+
+<Theorem id="03V8" name="A fundamental domain" label="Lemma">
+Every orbit of $U$ acting on $K_\mathbb{R}^{\ast +}$ by $y \mapsto j(u)y$ meets $D_U$ in exactly $w_U$
+points.
+</Theorem>
+
+<Proof>
+Let $y \in K_\mathbb{R}^{\ast +}$ and $u = \zeta\prod_j\eta_j^{k_j}$ with $\zeta \in U \cap \mu(K)$, $k_j \in \mathbb{Z}$.
+Then $c_j(j(u)y) = c_j(y) + k_j$, so $j(u)y \in D_U$ exactly when $k_j = -\lfloor c_j(y)\rfloor$ for
+every $j$. The orbit therefore meets $D_U$ in the points $j(\zeta u_0)y$, $\zeta \in U \cap \mu(K)$,
+for the one $u_0 = \prod_j \eta_j^{-\lfloor c_j(y)\rfloor}$. These $w_U$ points are distinct: if
+$\sigma_v(\zeta)y_v = \sigma_v(\zeta')y_v$ for some $v$, then $\sigma_v(\zeta) = \sigma_v(\zeta')$ because $y_v \ne 0$,
+and $\zeta = \zeta'$ because $\sigma_v$ is injective.
+</Proof>
+
+Now cut the cone off at norm $1$:
+$$
+X = \lbrace y \in D_U \cap K_\mathbb{R}^{\ast +} : \nu(y) \le 1 \rbrace .
+$$
+For $K = \mathbb{Q}(i)$ and $U = \mathcal{O}_K^\times$ we have $r = 0$, $D_U = \mathbb{C}^\times$, and $X$ is the closed
+unit disc without its centre, which is the disc of the opening. For a real quadratic field with
+$\mathfrak{m}_\infty = \varnothing$, $X$ consists of four curvilinear triangles, one in each quadrant of
+$\mathbb{R}^2$, each bounded by two rays from $0$ and an arc of one of the hyperbolas $y_1y_2 = \pm 1$; a
+place in $\mathfrak{m}_\infty$ removes the quadrants where that coordinate is negative.
+
+<Diagram name="00QH-cone-q-sqrt2" alt="Four shaded curvilinear triangles, one per quadrant, each between the diagonal and a flatter dashed ray, closed off by a hyperbola arc; fourteen large dots inside, smaller grey lattice points outside.">
+The region $3X$ for $K = \mathbb{Q}(\sqrt2)$ and $U = \mathcal{O}_K^\times$, with $\eta_1 = 1 + \sqrt2$: the points $y$
+with $1 \le \lvert y_1/y_2\rvert \lt (1 + \sqrt2)^2$ and $\lvert y_1y_2\rvert \le 9$. The dashed rays are not part of it.
+The dots are the images $(a + b\sqrt2, a - b\sqrt2)$ of elements of $\mathbb{Z}[\sqrt2]$; the $14$ large ones inside
+come in pairs $\pm\alpha$, one pair for each of the $7$ ideals of norm at most $9$.
+</Diagram>
+
+<Theorem id="03V9" name="The truncated cone" label="Lemma">
+The set $X$ is bounded, its boundary is covered by $2n \cdot 2^{r_1 - r_\mathfrak{m}}$ Lipschitz images of
+$[0, 1]^{n-1}$, where $r_\mathfrak{m} = \#\mathfrak{m}_\infty$, and
+$$
+\operatorname{vol}(X) = 2^{r_1 - r_\mathfrak{m}}\pi^{r_2}R(U) .
+$$
+</Theorem>
+
+The proof parametrises $X$ by the size $s = \nu(y)^{1/n}$, the coordinates $c_j$ and the angles of the
+complex coordinates. Write $E_v(c) = \exp\bigl(\tfrac{1}{n_v}\sum_j c_j\ell(\eta_j)_v\bigr)$ for
+$c \in \mathbb{R}^r$; then $\prod_v E_v(c)^{n_v} = 1$, because each $\ell(\eta_j)$ lies in $H$.
+
+<Proof>
+Let $\varepsilon$ run over the sign vectors on the real places with $\varepsilon_v = 1$ for $v \in \mathfrak{m}_\infty$;
+there are $2^{r_1 - r_\mathfrak{m}}$ of them. For each, define $\Psi_\varepsilon \colon \mathbb{R} \times \mathbb{R}^r \times \mathbb{R}^{r_2} \to K_\mathbb{R}$ by
+$$
+\Psi_\varepsilon(s, c, \theta)_v = \begin{cases} \varepsilon_v\,s\,E_v(c) & v \text{ real}, \\ s\,E_v(c)\,(\cos\theta_v + i\sin\theta_v) & v \text{ complex}. \end{cases}
+$$
+There are $1 + r + r_2 = n$ variables. Let $Q = [0, 1] \times [0, 1]^r \times [0, 2\pi]^{r_2}$ and
+$Q^\circ$ its interior.
+
+*Reading off the parameters.* If $s \gt 0$ and $y = \Psi_\varepsilon(s, c, \theta)$, then
+$\lvert y_v\rvert = sE_v(c)$, so $\ell(y) = (\log s)e + \sum_j c_j\ell(\eta_j)$; that is, $c(y) = \log s$,
+$c_j(y) = c_j$, and $\nu(y) = s^n$. Consequently $X$ is the union over $\varepsilon$ of the images
+$\Psi_\varepsilon\bigl((0, 1] \times [0, 1)^r \times [0, 2\pi)^{r_2}\bigr)$: given $y \in X$, take $\varepsilon_v$ the
+sign of $y_v$ at real places outside $\mathfrak{m}_\infty$, $s = \nu(y)^{1/n}$, $c_j = c_j(y)$, and $\theta_v$
+the angle of $y_v$. In particular $X \subseteq \bigcup_\varepsilon \Psi_\varepsilon(Q)$, a compact set, so $X$ is
+bounded and $\overline{X} \subseteq \bigcup_\varepsilon\Psi_\varepsilon(Q)$.
+
+*The open pieces.* Let $V_\varepsilon$ be the set of $y \in K_\mathbb{R}^\ast$ with $\varepsilon_vy_v \gt 0$ at every
+real place, $y_v \notin [0, \infty)$ at every complex place, $0 \lt c_j(y) \lt 1$ for all $j$, and
+$\nu(y) \lt 1$. It is open, being cut out of the open set $K_\mathbb{R}^\ast$ by strict inequalities between
+continuous functions, and $V_\varepsilon \subseteq X$, so $V_\varepsilon \subseteq \operatorname{int} X$. The map
+$\Psi_\varepsilon$ is a bijection from $Q^\circ$ onto $V_\varepsilon$: the parameters of a point
+$y \in V_\varepsilon$ are forced to be $s = \nu(y)^{1/n}$, $c_j = c_j(y)$ and the unique angles
+$\theta_v \in (0, 2\pi)$ of the polar coordinates of <Ref id="00NO" />, which is a bijection from
+$(0, \infty) \times (0, 2\pi)$ onto $\mathbb{C} \setminus [0, \infty)$; and these parameters do map to $y$.
+The sets $V_\varepsilon$ for different $\varepsilon$ are disjoint.
+
+*The boundary.* We have $\partial X = \overline{X} \setminus \operatorname{int} X \subseteq \bigcup_\varepsilon\Psi_\varepsilon(Q) \setminus \bigcup_\varepsilon\Psi_\varepsilon(Q^\circ) \subseteq \bigcup_\varepsilon\Psi_\varepsilon(Q \setminus Q^\circ)$.
+The set $Q \setminus Q^\circ$ is the union of the $2n$ faces of $Q$, each the image of $[0, 1]^{n-1}$
+under an affine map. The map $\Psi_\varepsilon$ is $C^1$ on $\mathbb{R}^n$, so its derivative is bounded on a
+slightly larger open box, which is convex, and $\Psi_\varepsilon$ is Lipschitz there by the mean value
+inequality (<Ref id="01QC" />). Composites of Lipschitz maps are Lipschitz, which gives the
+$2n \cdot 2^{r_1 - r_\mathfrak{m}}$ Lipschitz images.
+
+*The Jacobian.* Write $\Psi_\varepsilon$ as $(s, c, \theta) \mapsto (\rho, \theta) \mapsto y$, where
+$\rho_v = sE_v(c)$ and the second map sends $\rho_v$ to $\varepsilon_v\rho_v$ at real places and
+$(\rho_v, \theta_v)$ to $\rho_v(\cos\theta_v + i\sin\theta_v)$ at complex places. The second map has Jacobian
+determinant $\pm\prod_{v \text{ complex}}\rho_v$ (polar coordinates at each complex place, up to the sign of
+a reordering of coordinates). The first leaves $\theta$ alone, and on $(s, c)$ its matrix has row
+$v$ equal to $E_v(c)\bigl(1,\ s\,\ell(\eta_1)_v/n_v,\ \dots,\ s\,\ell(\eta_r)_v/n_v\bigr)$. Taking out the
+factor $E_v(c)$ from each row, $s$ from each of the last $r$ columns and $1/n_v$ from each row,
+its determinant is
+$$
+\prod_v E_v(c)\cdot s^r\cdot 2^{-r_2}\det\bigl(e, \ell(\eta_1), \dots, \ell(\eta_r)\bigr)
+= \pm\,2^{-r_2}\,n\,R(U)\,s^r\prod_v E_v(c) ,
+$$
+by the lemma on regulators. Multiplying, and using $\prod_{v \text{ complex}}\rho_v = s^{r_2}\prod_{v \text{ complex}}E_v(c)$
+and $\prod_v E_v(c)^{n_v} = 1$,
+$$
+\lvert\det J_{\Psi_\varepsilon}(s, c, \theta)\rvert = 2^{-r_2}\,n\,R(U)\,s^{r + r_2} = 2^{-r_2}\,n\,R(U)\,s^{n-1} .
+$$
+This is nonzero on $Q^\circ$.
+
+*The volume.* Let $Z = \bigcup_\varepsilon\Psi_\varepsilon(Q \setminus Q^\circ)$, compact and of content zero by
+the lemma on Lipschitz images. Then $\operatorname{int} X \setminus Z \subseteq \bigcup_\varepsilon V_\varepsilon \subseteq \operatorname{int} X$,
+so by <Ref id="01QT" number />(3)-(5),
+$\operatorname{vol}(X) = \sum_\varepsilon\operatorname{vol}(V_\varepsilon)$. By change of variables (<Ref id="01QU" />)
+and Fubini's theorem on the box $Q$ (<Ref id="01QO" />, with <Ref id="01QT" number />(2)),
+$$
+\operatorname{vol}(V_\varepsilon) = \int_{Q^\circ} 2^{-r_2}nR(U)s^{n-1} = 2^{-r_2}nR(U)\cdot\frac1n\cdot 1\cdot(2\pi)^{r_2} = \pi^{r_2}R(U) .
+$$
+Summing over the $2^{r_1 - r_\mathfrak{m}}$ sign vectors gives the volume.
+</Proof>
+
+## Counting ideals in a ray class
+
+We can now count the integral ideals in a ray class. Notice that the leading constant
+$\kappa_\mathfrak{m}$ in the next theorem is the same for every class of $\mathrm{Cl}_\mathfrak{m}$. This
+will matter in the next section, where the counts for different classes are added up with complex
+weights that cancel.
+
+<Theorem id="03VA" name="Counting ideals in a ray class" long="Weber's theorem on ideals in a ray class">
+Let $K$ be a number field of degree $n$ and $\mathfrak{m}$ a modulus of $K$, and put
+$$
+\kappa_\mathfrak{m} = \frac{2^{r_1 - r_\mathfrak{m}}(2\pi)^{r_2}R_K\,[\mathcal{O}_K^\times : U_{\mathfrak{m},1}]}{w_K\sqrt{\lvert d_K\rvert}\,N\mathfrak{m}_0} .
+$$
+For each class $C \in \mathrm{Cl}_\mathfrak{m}$ let $N_C(x)$ be the number of integral ideals $\mathfrak{a} \in C$
+with $N\mathfrak{a} \le x$. There is a constant $c_C$ such that for all real $x \ge 1$
+$$
+\lvert N_C(x) - \kappa_\mathfrak{m}x\rvert \le c_C\,x^{1 - 1/n} .
+$$
+</Theorem>
+
+<Proof>
+Let $U = U_{\mathfrak{m},1}$. It has finite index in $\mathcal{O}_K^\times$ and is positive at the places of
+$\mathfrak{m}_\infty$, so the results of the previous section apply to it.
+
+**Step 1: from ideals to elements.** By the lemma on integral ideals, the class $C^{-1}$ contains an
+integral ideal $\mathfrak{b}$. If $\mathfrak{a} \in C$ is integral, then $\mathfrak{a}\mathfrak{b} \in P^{\mathfrak{m},1}$, so
+$\mathfrak{a}\mathfrak{b} = \alpha\mathcal{O}_K$ with $\alpha \in K_{\mathfrak{m},1}$, and $\alpha \in \mathfrak{a}\mathfrak{b} \subseteq \mathfrak{b}$.
+Conversely, for $\alpha \in \mathfrak{b} \cap K_{\mathfrak{m},1}$ the ideal $\mathfrak{a} = \alpha\mathfrak{b}^{-1}$ is integral
+(as $\mathfrak{b} \supseteq \alpha\mathcal{O}_K$, $\mathfrak{b}$ divides $\alpha\mathcal{O}_K$), lies in $I^\mathfrak{m}$, and lies in
+$C$. Two elements give the same $\mathfrak{a}$ exactly when they differ by a unit, which then lies in
+$K_{\mathfrak{m},1}$, that is, in $U$. And $N\mathfrak{a} = N(\alpha\mathcal{O}_K)/N\mathfrak{b} = \nu(j(\alpha))/N\mathfrak{b}$. So
+$N_C(x)$ is the number of $U$-orbits in $\lbrace \alpha \in \mathfrak{b} \cap K_{\mathfrak{m},1} : \nu(j(\alpha)) \le xN\mathfrak{b}\rbrace$.
+
+**Step 2: a coset of a lattice.** Since $\mathfrak{b}$ and $\mathfrak{m}_0$ are coprime, $\mathfrak{b} + \mathfrak{m}_0 = \mathcal{O}_K$;
+choose $\beta \in \mathfrak{b}$ with $\beta - 1 \in \mathfrak{m}_0$. For $\alpha \in \mathfrak{b}$, an element of $\mathcal{O}_K$,
+the condition $v_\mathfrak{p}(\alpha - 1) \ge v_\mathfrak{p}(\mathfrak{m}_0)$ for $\mathfrak{p} \mid \mathfrak{m}_0$ says $\alpha - 1 \in \mathfrak{m}_0$,
+that is, $\alpha - \beta \in \mathfrak{b} \cap \mathfrak{m}_0$. Comparing valuations, $\mathfrak{b} \cap \mathfrak{m}_0 = \mathfrak{b}\mathfrak{m}_0$
+(at each prime one of the two valuations is $0$, so the larger is the sum). So
+$\mathfrak{b} \cap K_{\mathfrak{m},1}$ is the set of nonzero $\alpha \in \beta + \mathfrak{b}\mathfrak{m}_0$ with $\sigma_v(\alpha) \gt 0$
+for $v \in \mathfrak{m}_\infty$.
+
+**Step 3: the fundamental domain.** The set of Step 2 is stable under multiplication by $U$, as
+$U \subseteq K_{\mathfrak{m},1}$ and $\mathfrak{b}$ is an ideal, and $j$ maps it injectively into
+$K_\mathbb{R}^{\ast +}$. By the lemma on fundamental domains each $U$-orbit in it has
+exactly $w_U$ elements with $j(\alpha) \in D_U$. Put $t = (xN\mathfrak{b})^{1/n} \ge 1$ and
+$\Lambda = j(\mathfrak{b}\mathfrak{m}_0)$. Since $c_j(ty) = c_j(y)$ and $\nu(ty) = t^n\nu(y)$, the set $tX$
+consists of the $y \in D_U \cap K_\mathbb{R}^{\ast +}$ with $\nu(y) \le t^n$. Points of $tX$ have all
+coordinates nonzero, so the points of $(j(\beta) + \Lambda) \cap tX$ are exactly the
+$j(\alpha)$ for the $\alpha$ counted in Step 2 with $j(\alpha) \in D_U$ and $\nu(j(\alpha)) \le xN\mathfrak{b}$.
+Hence
+$$
+N_C(x) = \frac{1}{w_U}\,\#\bigl((j(\beta) + \Lambda) \cap tX\bigr) .
+$$
+
+**Step 4: counting.** By the lemma on the truncated cone, $X$ satisfies the hypotheses of the theorem
+on lattice points, and $\operatorname{covol}(\Lambda) = 2^{-r_2}\sqrt{\lvert d_K\rvert}\,N\mathfrak{b}\,N\mathfrak{m}_0$. So
+$$
+N_C(x) = \frac{1}{w_U}\cdot\frac{2^{r_1 - r_\mathfrak{m}}\pi^{r_2}R(U)}{2^{-r_2}\sqrt{\lvert d_K\rvert}\,N\mathfrak{b}\,N\mathfrak{m}_0}\cdot xN\mathfrak{b} + E(x),
+\qquad \lvert E(x)\rvert \le \frac{C}{w_U}(xN\mathfrak{b})^{(n-1)/n} .
+$$
+The main term is $\kappa_\mathfrak{m}x$, by the formula $R(U)/w_U = R_K[\mathcal{O}_K^\times : U]/w_K$.
+</Proof>
+
+Summing over the $h_\mathfrak{m}$ classes and using the formula for $h_\mathfrak{m}$, the integral ideals prime to
+$\mathfrak{m}_0$ number $h_\mathfrak{m}\kappa_\mathfrak{m}x + O(x^{1 - 1/n})$, and
+$$
+h_\mathfrak{m}\kappa_\mathfrak{m} = \rho_K\,\frac{\varphi(\mathfrak{m}_0)}{N\mathfrak{m}_0}, \qquad
+\rho_K = \frac{2^{r_1}(2\pi)^{r_2}h_KR_K}{w_K\sqrt{\lvert d_K\rvert}} . \tag{1}
+$$
+For $\mathfrak{m} = (\mathcal{O}_K, \varnothing)$ this says that $K$ has $\rho_Kx + O(x^{1 - 1/n})$ nonzero integral
+ideals of norm at most $x$.
+
+## Dirichlet series and the zeta function
+
+The passage from counting to analytic continuation rests on summation by parts. In this section
+$s = \sigma + it$ is a complex variable, $k^{-s} = e^{-s\log k}$, and holomorphic functions are as in
+<Ref id="00NU" />.
+
+<Theorem id="03VB" name="Dirichlet series with small partial sums" label="Lemma">
+Let $(a_k)_{k \ge 1}$ be complex numbers and $\vartheta \ge 0$, and suppose that
+$\bigl\lvert\sum_{k \le x}a_k\bigr\rvert \le Ax^\vartheta$ for all real $x \ge 1$. Then $\sum_{k \ge 1}a_kk^{-s}$
+converges for every $s$ with $\operatorname{Re} s \gt \vartheta$, and its sum is holomorphic there.
+</Theorem>
+
+<Proof>
+Let $S(N) = \sum_{k \le N}a_k$ and $S(0) = 0$. Writing $a_k = S(k) - S(k - 1)$ and regrouping,
+$$
+\sum_{k=1}^N a_kk^{-s} = S(N)N^{-s} + \sum_{k=1}^{N-1}S(k)\bigl(k^{-s} - (k + 1)^{-s}\bigr) .
+$$
+Since $\frac{d}{du}u^{-s} = -su^{-s-1}$, the fundamental theorem of calculus (applied to real and imaginary
+parts) gives $k^{-s} - (k + 1)^{-s} = s\int_k^{k+1}u^{-s-1}\,du$, so
+$\lvert k^{-s} - (k + 1)^{-s}\rvert \le \lvert s\rvert k^{-\sigma - 1}$. Let $K'$ be a compact subset of the
+half-plane $\operatorname{Re} s \gt \vartheta$; on it $\sigma \ge \vartheta + \epsilon$ and $\lvert s\rvert \le b$ for
+some $\epsilon, b \gt 0$. There the $k$-th term of the last sum is at most $Ak^\vartheta\cdot bk^{-\vartheta - \epsilon - 1} = Abk^{-1-\epsilon}$,
+and these bounds have a finite sum. Each term is an entire function of $s$, so by
+<Ref id="01S5" /> the series converges uniformly on $K'$ to a holomorphic function. Finally
+$\lvert S(N)N^{-s}\rvert \le AN^{\vartheta - \sigma} \to 0$.
+</Proof>
+
+<Definition id="03VD" name="Dedekind zeta function and ray class L-functions" notation="$\zeta_K(s)$ $L(s, \chi)$">
+The *Dedekind zeta function* of $K$ is $\zeta_K(s) = \sum_\mathfrak{a}N\mathfrak{a}^{-s}$, the sum over the nonzero
+ideals $\mathfrak{a} \subseteq \mathcal{O}_K$. A *ray class character* modulo $\mathfrak{m}$ is a homomorphism
+$\chi \colon \mathrm{Cl}_\mathfrak{m} \to \mathbb{C}^\times$. For a nonzero integral ideal $\mathfrak{a}$ we put
+$\chi(\mathfrak{a}) = \chi(\text{class of }\mathfrak{a})$ if $\mathfrak{a} \in I^\mathfrak{m}$ and $\chi(\mathfrak{a}) = 0$ otherwise, and
+define $L(s, \chi) = \sum_\mathfrak{a}\chi(\mathfrak{a})N\mathfrak{a}^{-s}$. The trivial character is written $\chi_0$.
+</Definition>
+
+The values of $\chi$ are roots of unity, by <Ref id="01C5" />, so $\lvert\chi(\mathfrak{a})\rvert \le 1$, and
+$\chi(\mathfrak{a}\mathfrak{b}) = \chi(\mathfrak{a})\chi(\mathfrak{b})$ for all integral $\mathfrak{a}$, $\mathfrak{b}$ (both sides vanish unless both
+ideals are prime to $\mathfrak{m}_0$). For $\mathfrak{m} = (\mathcal{O}_K, \varnothing)$ and $\chi = \chi_0$, $L(s, \chi)$ is $\zeta_K(s)$.
+
+<Theorem id="03VE" name="Continuation of the zeta function and of L-functions">
+Let $K$ be a number field of degree $n$, $\mathfrak{m}$ a modulus and $\chi$ a ray class character modulo $\mathfrak{m}$.
+
+1. For $\operatorname{Re} s \gt 1$ the series $\zeta_K(s)$ and $L(s, \chi)$ converge absolutely, and
+   $$
+   L(s, \chi) = \lim_{y \to \infty}\prod_{N\mathfrak{p} \le y}\bigl(1 - \chi(\mathfrak{p})N\mathfrak{p}^{-s}\bigr)^{-1},
+   $$
+   the product over the nonzero primes of norm at most $y$; in particular $\zeta_K(s) = \lim_y\prod_{N\mathfrak{p} \le y}(1 - N\mathfrak{p}^{-s})^{-1}$.
+2. The function $\zeta_K(s) - \rho_K/(s - 1)$ extends to a holomorphic function on $\operatorname{Re} s \gt 1 - 1/n$.
+   So $\zeta_K$ extends meromorphically to this half-plane, with a single pole, at $s = 1$, which is simple
+   with residue $\rho_K$. Likewise $L(s, \chi_0) - \rho_K\varphi(\mathfrak{m}_0)/(N\mathfrak{m}_0(s - 1))$ extends holomorphically.
+3. If $\chi \ne \chi_0$, then $L(s, \chi)$ extends to a holomorphic function on $\operatorname{Re} s \gt 1 - 1/n$.
+</Theorem>
+
+By the identity theorem (<Ref id="01RZ" />) the extensions are unique, and we use the same names for them.
+
+<Proof>
+For $C \in \mathrm{Cl}_\mathfrak{m}$ let $a_k(C)$ be the number of integral ideals in $C$ of norm $k$, finite by
+Weber's theorem, and $\zeta_C(s) = \sum_k a_k(C)k^{-s}$.
+
+(1) By formula (1) the number of ideals of norm at most $x$ is at most $Ax$ for some $A$. The lemma on Dirichlet
+series, with $\vartheta = 1$, shows that $\sum_\mathfrak{a}N\mathfrak{a}^{-\sigma}$ converges for real $\sigma \gt 1$; its
+terms are positive, so $\zeta_K(s)$ and $L(s, \chi)$ converge absolutely for $\operatorname{Re} s \gt 1$. Fix such
+$s$ and $y \ge 2$. The primes with $N\mathfrak{p} \le y$ lie over rational primes $p \le y$, at most $n$ over each,
+so there are finitely many. For each, $\lvert\chi(\mathfrak{p})N\mathfrak{p}^{-s}\rvert \le 2^{-\sigma} \lt 1$, so
+$(1 - \chi(\mathfrak{p})N\mathfrak{p}^{-s})^{-1} = \sum_{k \ge 0}\chi(\mathfrak{p})^kN\mathfrak{p}^{-ks}$, absolutely. Multiplying these
+finitely many series and using unique factorisation and the multiplicativity of $N$ and $\chi$, the
+product is $\sum_{\mathfrak{a}}\chi(\mathfrak{a})N\mathfrak{a}^{-s}$ over the integral ideals all of whose prime factors have
+norm at most $y$. Every $\mathfrak{a}$ with $N\mathfrak{a} \le y$ is among them, as $N\mathfrak{p} \le N\mathfrak{a}$ for each prime
+factor. Hence the product differs from $L(s, \chi)$ by at most $\sum_{N\mathfrak{a} \gt y}N\mathfrak{a}^{-\sigma}$, which
+tends to $0$.
+
+(2), (3) Let $C \in \mathrm{Cl}_\mathfrak{m}$. For $x \ge 1$, by Weber's theorem,
+$$
+\Bigl\lvert\sum_{k \le x}\bigl(a_k(C) - \kappa_\mathfrak{m}\bigr)\Bigr\rvert = \bigl\lvert N_C(x) - \kappa_\mathfrak{m}\lfloor x\rfloor\bigr\rvert
+\le c_Cx^{1 - 1/n} + \kappa_\mathfrak{m} \le (c_C + \kappa_\mathfrak{m})x^{1 - 1/n} .
+$$
+By the lemma on Dirichlet series, $G_C(s) = \sum_k(a_k(C) - \kappa_\mathfrak{m})k^{-s}$ is holomorphic on
+$\operatorname{Re} s \gt 1 - 1/n$, and $\zeta_C(s) = \kappa_\mathfrak{m}\zeta(s) + G_C(s)$ for $\operatorname{Re} s \gt 1$. By
+<Ref id="03TA" />, part 2, the Riemann zeta function satisfies $\zeta(s) = 1/(s - 1) + H(s)$ with $H$
+holomorphic on $\operatorname{Re} s \gt 0$. Since
+$L(s, \chi) = \sum_C\chi(C)\zeta_C(s)$,
+$$
+L(s, \chi) = \Bigl(\sum_C\chi(C)\Bigr)\kappa_\mathfrak{m}\Bigl(\frac{1}{s - 1} + H(s)\Bigr) + \sum_C\chi(C)G_C(s) .
+$$
+By the orthogonality relations (<Ref id="01C6" />), $\sum_C\chi(C)$ is $0$ for $\chi \ne \chi_0$, which
+proves (3), and $h_\mathfrak{m}$ for $\chi_0$; then the coefficient of $1/(s - 1)$ is $h_\mathfrak{m}\kappa_\mathfrak{m}$,
+which is given by (1). For $\zeta_K$ take $\mathfrak{m} = (\mathcal{O}_K, \varnothing)$, where $h_\mathfrak{m}\kappa_\mathfrak{m} = \rho_K$.
+</Proof>
+
+## Dirichlet density
+
+Over $\mathbb{Q}$, a set of primes has Dirichlet density $\delta$ when its share of the divergent sum
+$\sum_p p^{-s}$ near $s = 1$ is $\delta$ (<Ref id="03TQ" />). Over $K$ we make the same definition with
+$N\mathfrak{p}$ in place of $p$; for $K = \mathbb{Q}$ it is the definition of <Ref id="03TQ" />.
+
+<Definition id="03VF" name="Dirichlet density over a number field">
+A set $\mathcal{P}$ of nonzero primes of $K$ has *Dirichlet density* $\delta$ if
+$$
+\lim_{s \to 1^+}\ \frac{\sum_{\mathfrak{p} \in \mathcal{P}}N\mathfrak{p}^{-s}}{\log\frac{1}{s - 1}} = \delta ,
+$$
+the limit over real $s \gt 1$. A prime $\mathfrak{p}$ has *degree one* if $N\mathfrak{p}$ is a prime number.
+</Definition>
+
+The sum over $\mathcal{P}$ converges for real $s \gt 1$, since it is at most $\zeta_K(s)$.
+
+<Theorem id="03VG" name="Sums over primes">
+Let $K$ be a number field of degree $n$.
+
+1. $\sum_\mathfrak{p}N\mathfrak{p}^{-s} - \log\frac{1}{s - 1}$ stays bounded for real $s \in (1, 2]$. Hence the set of all
+   primes has density $1$, every finite set and the set of primes not of degree one have density $0$,
+   and the primes of degree one have density $1$.
+2. Let $\chi \ne \chi_0$ be a ray class character modulo some $\mathfrak{m}$ with $L(1, \chi) \ne 0$. Then
+   $\sum_\mathfrak{p}\chi(\mathfrak{p})N\mathfrak{p}^{-s}$ stays bounded for real $s \in (1, 2]$.
+</Theorem>
+
+The link between primes and $L$-functions is a logarithm of the Euler product. For $\operatorname{Re} s \gt 1$
+and any ray class character $\chi$ (allowing $\chi_0$, and $\zeta_K$ as the case of the trivial modulus) put
+$$
+g_\chi(s) = \sum_\mathfrak{p}\sum_{k \ge 1}\frac{\chi(\mathfrak{p})^kN\mathfrak{p}^{-ks}}{k} .
+$$
+
+<Proof>
+*The logarithm.* For real $\sigma \gt 1$ the double series is dominated by
+$\sum_\mathfrak{p}\sum_kN\mathfrak{p}^{-k\sigma} \le 2\sum_\mathfrak{p}N\mathfrak{p}^{-\sigma} \lt \infty$ (as $N\mathfrak{p}^{-\sigma} \le \tfrac12$), so
+$g_\chi$ converges absolutely, uniformly on $\operatorname{Re} s \ge \sigma_0$ for each $\sigma_0 \gt 1$, and is
+continuous there. By <Ref id="03TN" />, $\exp\bigl(\sum_kz^k/k\bigr) = (1 - z)^{-1}$ for $\lvert z\rvert \lt 1$.
+Grouping the primes of norm at most $y$ and letting $y \to \infty$, part 1 of the previous theorem gives
+$\exp(g_\chi(s)) = L(s, \chi)$. Moreover, for real $s \gt 1$, the terms with $k \ge 2$ contribute at
+most
+$$
+\sum_\mathfrak{p}\sum_{k \ge 2}N\mathfrak{p}^{-k} \le 2\sum_\mathfrak{p}N\mathfrak{p}^{-2} \le 2n\sum_p p^{-2} \lt \infty ,
+$$
+using again that at most $n$ primes lie over each $p$ and $N\mathfrak{p} \ge p$. So
+$g_\chi(s) - \sum_\mathfrak{p}\chi(\mathfrak{p})N\mathfrak{p}^{-s}$ is bounded for real $s \gt 1$.
+
+(1) For $\chi = \chi_0$ and the trivial modulus, $g_\chi(s)$ is real for real $s$ and
+$\exp(g_\chi(s)) = \zeta_K(s)$, so $g_\chi(s) = \log\zeta_K(s)$. By the continuation theorem,
+$(s - 1)\zeta_K(s)$ extends continuously to $[1, 2]$ with the value $\rho_K \gt 0$ at $s = 1$, and it is
+positive on $(1, 2]$. So $\log\zeta_K(s) - \log\frac{1}{s - 1} = \log((s - 1)\zeta_K(s))$ is the restriction of a
+continuous function on the compact interval $[1, 2]$, hence bounded. This is the first
+claim, and the density of all primes follows on dividing by $\log\frac{1}{s - 1} \to \infty$; a finite set
+has a bounded sum, hence density $0$. A prime not of degree one has $N\mathfrak{p} = p^f$ with $f \ge 2$, so the
+sum over such primes is at most $n\sum_pp^{-2}$, bounded, and their density is $0$; the primes of degree
+one have density $1 - 0$.
+
+(2) The function $L(s, \chi)$ is holomorphic, hence continuous, on a neighbourhood of $s = 1$, and
+$L(1, \chi) \ne 0$. Choose $\delta \in (0, 1]$ with $\lvert L(s, \chi) - L(1, \chi)\rvert \lt \tfrac12\lvert L(1, \chi)\rvert$ for
+$s \in [1, 1 + \delta]$, and a branch $\lambda$ of the logarithm on the disc of radius $\tfrac12\lvert L(1, \chi)\rvert$
+about $L(1, \chi)$ (<Ref id="01RC" />, part 4). On $(1, 1 + \delta]$ the functions $g_\chi(s)$ and
+$\lambda(L(s, \chi))$ are continuous and both exponentiate to $L(s, \chi)$, so their difference is a continuous
+function with values in $2\pi i\mathbb{Z}$ on an interval, hence constant. As $\lambda(L(s, \chi))$ is bounded
+there, so is $g_\chi$; on $[1 + \delta, 2]$ it is bounded by continuity. By the bound on the terms with
+$k \ge 2$, $\sum_\mathfrak{p}\chi(\mathfrak{p})N\mathfrak{p}^{-s}$ is bounded on $(1, 2]$.
+</Proof>
+
+Part 2 is where a density theorem gets its information: if a family of characters has
+$L(1, \chi) \ne 0$ for all $\chi \ne \chi_0$, orthogonality distributes the primes equally among the
+classes. Proving $L(1, \chi) \ne 0$ is a separate matter, done for the characters that come from
+cyclotomic extensions in <Ref id="00QI" />.
+
+## Examples
+
+**The rational numbers.** Let $K = \mathbb{Q}$ and $\mathfrak{m} = (m)\infty$, with $m \ge 1$ and $\infty$ the real
+place. A fractional ideal prime to $m$ has a unique positive generator $a/b$ with $a, b$ positive
+integers prime to $m$, and the theorem on the ray class group, with $h_\mathbb{Q} = 1$, $\mathcal{O}^\times = \lbrace\pm1\rbrace$,
+$U_{\mathfrak{m},1} = \lbrace 1\rbrace$ (the unit $-1$ is negative) and $\theta(-1) = (-1, -1)$, gives
+$$
+\mathrm{Cl}_{(m)\infty} \cong \bigl((\mathbb{Z}/m)^\times \times \lbrace\pm1\rbrace\bigr)/\langle(-1, -1)\rangle \cong (\mathbb{Z}/m)^\times,
+$$
+the class of $(a/b)$ going to $ab^{-1} \bmod m$. The ray class characters are the Dirichlet characters
+modulo $m$, and $L(s, \chi)$ is the Dirichlet $L$-function of <Ref id="0025" />. Here $n = 1$, so the
+continuation theorem says only that $L(s, \chi)$ is holomorphic on $\operatorname{Re} s \gt 0$ for $\chi \ne \chi_0$.
+The constant is $\kappa_\mathfrak{m} = 2^0 \cdot 1 \cdot 2/(2 \cdot 1 \cdot m) = 1/m$: among the positive integers
+up to $x$, about $x/m$ lie in each class prime to $m$, with an error at most $1$.
+
+**The Gaussian integers.** For $K = \mathbb{Q}(i)$ we have $r_1 = 0$, $r_2 = 1$, $h_K = 1$, $R_K = 1$,
+$w_K = 4$ and $d_K = -4$, so $\rho_K = 2\pi/(4 \cdot 2) = \pi/4$, as in the opening. Take the modulus
+$\mathfrak{m} = (3)$. The prime $3$ stays prime in $\mathbb{Z}[i]$, so $\mathcal{O}_K/(3)$ is the field with $9$
+elements and $\varphi((3)) = 8$. The four units $\pm1, \pm i$ are distinct modulo $3$, so
+$U_{\mathfrak{m},1} = \lbrace 1\rbrace$ and $h_\mathfrak{m} = 1 \cdot 8/4 = 2$. Which class is an ideal
+$(a + bi)$ prime to $3$ in? The norm map from $(\mathcal{O}_K/3)^\times$, of order $8$, onto $\mathbb{F}_3^\times$ has
+kernel of order $4$, and the four units have norm $1$, so the kernel is exactly the image of the units.
+Hence $(a + bi)$ lies in $P^{\mathfrak{m},1}$ if and only if $a^2 + b^2 \equiv 1 \pmod 3$: the class of an
+ideal is read off from its norm modulo $3$. Weber's theorem predicts
+$$
+\kappa_\mathfrak{m} = \frac{(2\pi)\cdot 1 \cdot 4}{4 \cdot 2 \cdot 9} = \frac{\pi}{9} \approx 0.34907
+$$
+for each class. A count of the ideals prime to $3$ with norm at most $4 \times 10^5$ finds $139634$ with
+norm $\equiv 1$ and $139626$ with norm $\equiv 2 \pmod 3$, against $\kappa_\mathfrak{m}x \approx 139626.3$.
+
+**A narrow class group.** Let $K = \mathbb{Q}(\sqrt3)$, with $\mathcal{O}_K = \mathbb{Z}[\sqrt3]$, $d_K = 12$,
+$h_K = 1$, $w_K = 2$, and fundamental unit $\varepsilon = 2 + \sqrt3$ of norm $1$, so $R_K = \log(2 + \sqrt3)$.
+Take $\mathfrak{m}$ with $\mathfrak{m}_0 = \mathcal{O}_K$ and $\mathfrak{m}_\infty$ both real places. Both embeddings of $\varepsilon$ are
+positive, so the units $\pm\varepsilon^k$ realise only the sign vectors $(+, +)$ and $(-, -)$; no unit has
+norm $-1$, since $a^2 - 3b^2 = -1$ has no solution modulo $3$. So $U_{\mathfrak{m},1} = \langle\varepsilon\rangle$ has
+index $2$ and the narrow class group has order $1 \cdot 1 \cdot 4/2 = 2$. Each narrow class has
+$\kappa_\mathfrak{m} = \log(2 + \sqrt3)/\sqrt{12} \approx 0.38017$; a count of the ideals of norm at most
+$2 \times 10^5$ gives $0.380205x$ and $0.380210x$ in the two classes.
+
+All three counts were made by computer, enumerating generators in a fundamental domain for the units.
+
+## Exercises
+
+<Exercise id="03VH" difficulty="1">
+The field $K = \mathbb{Q}(\sqrt{-5})$ has $h_K = 2$, $w_K = 2$ and $d_K = -20$. Compute the residue of
+$\zeta_K$ at $s = 1$, and say how many nonzero ideals of $\mathbb{Z}[\sqrt{-5}]$ have norm at most $x$, up to
+an error $O(\sqrt x)$.
+
+<Solution>
+
+Here $r_1 = 0$, $r_2 = 1$ and $r = 0$, so $R_K = 1$. Formula (1) gives
+$$
+\rho_K = \frac{2^0(2\pi)^1\cdot 2\cdot 1}{2\sqrt{20}} = \frac{2\pi}{\sqrt{20}} = \frac{\pi}{\sqrt5} \approx 1.40496 .
+$$
+By the continuation theorem this is the residue of $\zeta_K$ at $s = 1$, and by Weber's theorem
+(with $n = 2$, summed over the two ideal classes) the number of ideals of norm at most $x$ is
+$\pi x/\sqrt5 + O(\sqrt x)$. A computer count up to $x = 2 \times 10^5$ gives $1.4049x$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="03VI" difficulty="2">
+Let $m \ge 1$ and let $\mathfrak{m} = (m)$, with no infinite place, as a modulus of $\mathbb{Q}$. Show that
+$\mathrm{Cl}_\mathfrak{m} \cong (\mathbb{Z}/m)^\times/\lbrace\pm1\rbrace$. What is $h_\mathfrak{m}$ for $m = 1, 2$, and for $m \ge 3$?
+
+<Solution>
+
+In the exact sequence of the theorem on the ray class group, $\mathfrak{m}_\infty = \varnothing$, so the middle
+group is $(\mathbb{Z}/m)^\times$, and $\mathrm{Cl}_\mathbb{Q} = 1$. Hence $\iota$ is surjective with kernel the image
+of $\mathbb{Z}^\times = \lbrace\pm1\rbrace$, which is $\lbrace\pm1 \bmod m\rbrace$, and
+$\mathrm{Cl}_\mathfrak{m} \cong (\mathbb{Z}/m)^\times/\lbrace\pm1\rbrace$. Concretely, the class of $(a/b)$ is
+$\pm ab^{-1} \bmod m$: without the infinite place, $p$ and $-p$ generate the same ideal and cannot be
+told apart. For $m = 1, 2$ the group $(\mathbb{Z}/m)^\times$ is trivial and $h_\mathfrak{m} = 1$. For $m \ge 3$,
+$-1 \not\equiv 1 \pmod m$, so $h_\mathfrak{m} = \varphi(m)/2$. The formula of the theorem agrees: $U_{\mathfrak{m},1}$
+is $\lbrace\pm1\rbrace$ for $m \le 2$ and $\lbrace 1\rbrace$ for $m \ge 3$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="03VJ" difficulty="2">
+In $K = \mathbb{Q}(\sqrt3)$, show that the principal ideal $\sqrt3\,\mathcal{O}_K$ is not trivial in the narrow
+class group. Why does this not contradict $h_K = 1$?
+
+<Solution>
+
+The ideal is trivial in the narrow class group exactly when it has a totally positive generator. Every
+generator is $u\sqrt3$ with $u$ a unit. As in the examples, the units have sign vectors $(+, +)$ or
+$(-, -)$ under the two embeddings $\sqrt3 \mapsto \pm\sqrt3$, while $\sqrt3$ has sign vector $(+, -)$. So
+$u\sqrt3$ has sign vector $(+, -)$ or $(-, +)$ and is never totally positive. There is no contradiction:
+the class group ignores signs, and $\sqrt3\,\mathcal{O}_K$ is principal. The narrow class group sees the
+extra information that no generator has positive norm; here $N_{K/\mathbb{Q}}(u\sqrt3) = -3$ for every unit $u$.
+Since the narrow class group has order $2$, the class of $\sqrt3\,\mathcal{O}_K$ generates it.
+
+</Solution>
+</Exercise>
+
+<Exercise id="03VK" difficulty="2">
+Let $K = \mathbb{Q}(i)$. Compute the order of the ray class group modulo $(2)$ and modulo $(4)$.
+
+<Hint>
+
+The ring $\mathbb{Z}[i]/(4)$ has $16$ elements; an element is a unit exactly when it is not in the prime
+$(1 + i)$.
+
+</Hint>
+
+<Solution>
+
+Here $h_K = 1$ and $K$ has no real places, so $h_\mathfrak{m} = \varphi(\mathfrak{m}_0)/[\mathcal{O}_K^\times : U_{\mathfrak{m},1}]$. The
+only prime over $2$ is $(1 + i)$, of norm $2$, with $(2) = (1 + i)^2$.
+
+Modulo $(2)$: the ring $\mathbb{Z}[i]/(2)$ has $4$ elements, and the units are those outside $(1 + i)/(2)$,
+which has $2$ elements; so $\varphi((2)) = 2$, the units being the classes of $1$ and $i$. The units
+$\pm1$ are $\equiv 1 \pmod 2$ and $\pm i$ are not, so $U_{\mathfrak{m},1} = \lbrace\pm1\rbrace$ of index $2$, and
+$h_\mathfrak{m} = 2/2 = 1$.
+
+Modulo $(4)$: $\mathbb{Z}[i]/(4)$ has $16$ elements, of which the $8$ in $(1 + i)/(4)$ are not units, so
+$\varphi((4)) = 8$. The differences of distinct units, $2$, $1 \pm i$, $2i$, $\dots$, are not divisible by
+$4$, so $\pm1, \pm i$ are distinct modulo $4$ and $U_{\mathfrak{m},1} = \lbrace 1\rbrace$. Hence $h_\mathfrak{m} = 8/4 = 2$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="03VL" difficulty="2">
+Let $X \subseteq [0, 1]^2$ be the set of points with both coordinates rational. Show that
+$\operatorname{vol}(\operatorname{int} X) = 0$, but that for every integer $t \ge 1$ the set $tX$ contains
+$(t + 1)^2$ points of $\mathbb{Z}^2$. Which hypothesis of the theorem on counting lattice points fails?
+
+<Solution>
+
+The set $X$ has empty interior, since every open ball contains points with an irrational coordinate;
+so $\operatorname{vol}(\operatorname{int} X) = \operatorname{vol}(\varnothing) = 0$. For an integer $t$, the set $tX$
+consists of the points of $[0, t]^2$ with rational coordinates, which include the $(t + 1)^2$ points of
+$\mathbb{Z}^2 \cap [0, t]^2$. So the count grows like $t^2$, while $\operatorname{vol}(X)t^2 = 0$. The theorem fails
+because the boundary of $X$ is all of $[0, 1]^2$ (every point is a limit of points in $X$ and of points
+outside it), and $[0, 1]^2$ is not covered by finitely many Lipschitz images of $[0, 1]$: each such image
+has content zero by the lemma on Lipschitz images, and so does a finite union. But $[0, 1]^2$ does not
+have content zero. If it lay in the interiors of boxes $R_1, \dots, R_k$ of total volume $\varepsilon$, a
+partition of unity (<Ref id="01QR" />) would give a continuous $h$ with $0 \le h \le 1$, equal to $1$ on
+$[0, 1]^2$ and vanishing outside the $R_j$; on a box containing everything, the lemma on small sets
+(<Ref id="01QN" />) gives $1 \le \int h \le \varepsilon$, so $\varepsilon \ge 1$.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The next step is <Ref id="00QI" />. There the characters of the Galois group of $K(\zeta_m)/K$ are
+turned into ray class characters modulo $m$ times the real places, $\zeta_{K(\zeta_m)}$ factors as a
+product of the corresponding $L(s, \chi)$, and comparing the simple poles of $\zeta_{K(\zeta_m)}$ and
+$\zeta_K$ gives $L(1, \chi) \ne 0$. The theorem on sums over primes then gives the density of primes
+with a given Frobenius. Through <Ref id="00QJ" /> this becomes the Chebotarev density theorem
+(<Ref id="0021" />). In class field theory (<Ref id="0DI0" />) the same zeta functions give the
+second inequality $[C_K : N_{L/K}C_L] \le [L : K]$ by an analytic argument, and ray class groups
+reappear as the Galois groups of ray class fields.

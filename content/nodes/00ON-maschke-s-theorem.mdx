@@ -1,0 +1,561 @@
+---
+id: "00ON"
+title: 'Maschke''s theorem'
+summary: "Maschke's theorem on semisimplicity, and the case where the characteristic divides the order of the group."
+kind: theorem
+area: representation-theory
+level: undergrad
+unit: finite-group-representations
+requires: ["00OM"]
+recommended: ["0121"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 75
+sources:
+  - "serre-linear-reps Ch. 1"
+  - "fulton-harris Part I, Ch. 1"
+  - "dummit-foote Ch. 18-19"
+lean:
+  - 'MonoidAlgebra.Submodule.exists_isCompl'
+tags: []
+---
+
+Let the symmetric group $S_3$ permute the coordinates of $k^3$, where $k$ is a field. The line $L$ spanned
+by $(1, 1, 1)$ is carried to itself by every permutation. Suppose we want to split $L$ off, that is, to
+find a plane $W$ with $k^3 = L \oplus W$ that is also carried to itself by every permutation.
+
+Without the group this would be easy. Any plane that does not contain $(1, 1, 1)$ will do, for instance the
+plane $x = 0$. But the permutation $(1\,2)$ carries the plane $x = 0$ to the plane $y = 0$, so
+this choice is not stable under the group. The planes $x = 0$, $y = 0$ and $z = 0$ are permuted among
+themselves, and there is no reason to prefer one of them to the others. We would like to take their average.
+
+It is not obvious what the average of three planes should be. The average of three linear maps, on the
+other hand, makes perfect sense, and a complement of $L$ can be encoded in a linear map. The plane $x = 0$
+corresponds to the projection onto $L$ that sends every vector of this plane to $0$ and fixes $(1, 1, 1)$. Explicitly,
+it is
+$$
+\pi(x, y, z) = x\,(1, 1, 1) = (x, x, x).
+$$
+It is linear, it is the identity on $L$, and its kernel is the plane $x = 0$. The planes $y = 0$ and
+$z = 0$ correspond in the same way to $(x, y, z) \mapsto (y, y, y)$ and $(x, y, z) \mapsto (z, z, z)$. If $3 \ne 0$ in $k$,
+we can divide by $3$, and the average of these three maps is
+$$
+\pi'(x, y, z) = \frac{x + y + z}{3}\,(1, 1, 1) .
+$$
+This map is again the identity on $L$, because $\frac{1 + 1 + 1}{3} = 1$. It treats all three coordinates
+alike, so permuting the coordinates of a vector does not change its image. And its kernel is the plane $P$
+of vectors with $x + y + z = 0$, which is carried to itself by every permutation. We have found the complement:
+$k^3 = L \oplus P$.
+
+The method did not depend on a clever choice of the first plane, and it used very little about $S_3$. We
+took any projection onto the subspace, moved it around by the group, and averaged the results. In this
+chapter we show that this works for every subrepresentation of every representation of a finite group, on
+one condition. To form an average we must divide by the number of terms, so this number has to be nonzero in the field
+$k$. That is Maschke's theorem. We then study what happens when the condition fails.
+
+## Projections and complements
+
+Throughout, $k$ is a field, and representations are finite-dimensional, as in <Ref id="00OM" />. From the
+next section on, $G$ is a finite group; in this section it may be any group.
+
+Let $U$ be a subspace of a vector space $V$. By a *projection of $V$ onto $U$* we mean a linear map
+$\pi \colon V \to V$ with $\pi(V) \subseteq U$ and $\pi(u) = u$ for every $u \in U$. Each subspace $W$ with $V = U \oplus W$
+gives one, the projection onto $U$ along $W$, which sends $u + w$ to $u$ for $u \in U$ and $w \in W$. In the opening we used the
+kernel of a projection to find a complement. The following lemma says that stable complements and
+projections that commute with the group are two views of the same thing. So the problem of finding a stable
+subspace becomes the problem of finding a $G$-map.
+
+<Theorem id="1UWO" name="Stable complements and projections" label="Lemma">
+Let $V$ be a representation of a group $G$ and $U \subseteq V$ a subrepresentation.
+
+1. If $\pi$ is a projection of $V$ onto $U$ and $\pi$ is a $G$-map, then $\ker\pi$ is a
+   subrepresentation and $V = U \oplus \ker\pi$.
+2. If $W$ is a subrepresentation with $V = U \oplus W$, then the projection of $V$ onto $U$ along $W$ is a $G$-map.
+</Theorem>
+
+<Proof>
+(1) The kernel of a $G$-map is a subrepresentation (<Ref id="01YI" number />). For $v \in V$ write
+$$
+v = \pi(v) + \bigl(v - \pi(v)\bigr) .
+$$
+The first term lies in $U$. Since $\pi$ fixes the element $\pi(v)$ of $U$, we have
+$\pi(v - \pi(v)) = \pi(v) - \pi(v) = 0$, so the second term lies in $\ker\pi$. Hence $V = U + \ker\pi$. If $u$ lies in both $U$ and
+$\ker\pi$, then $u = \pi(u) = 0$. So the sum is direct.
+
+(2) Let $u \in U$, $w \in W$ and $g \in G$. Then $g(u + w) = gu + gw$ with $gu \in U$ and $gw \in W$, because both
+subspaces are stable. So $\pi\bigl(g(u + w)\bigr) = gu = g\,\pi(u + w)$.
+</Proof>
+
+## Averaging a projection
+
+From now on $G$ is finite. Let $\rho \colon G \to \operatorname{GL}(V)$ be a representation, $U$ a
+subrepresentation, and $\pi$ any projection of $V$ onto $U$. For $g \in G$ consider the map
+$$
+\rho(g)\,\pi\,\rho(g)^{-1} ,
+$$
+which moves a vector by $g^{-1}$, applies $\pi$, and moves the result back by $g$. Two facts about it
+explain the averaging.
+
+First, it is again a projection onto $U$, and its kernel is $g(\ker\pi)$. We check the first part in the proof
+below; for the second, $\pi(g^{-1}v) = 0$ means $g^{-1}v \in \ker\pi$, that is, $v \in g(\ker\pi)$. In the
+opening, the six permutations $g \in S_3$ turn the projection with kernel $x = 0$ into the projections with
+kernels $x = 0$, $y = 0$ and $z = 0$, each occurring for two of the six permutations. Averaging over the
+group therefore gives $\frac{2}{6}\bigl((x, x, x) + (y, y, y) + (z, z, z)\bigr)$, which is the average over the
+three planes that we wrote down.
+
+Second, $\pi$ is a $G$-map exactly when $\rho(g)\pi\rho(g)^{-1} = \pi$ for every $g$. So the obstacle to $\pi$ being a $G$-map is that it has several different conjugates. The average of all of
+them has only one.
+
+To divide by the number of terms we need $\#G \cdot 1_k \ne 0$ in $k$. This is the condition
+$\operatorname{char} k \nmid \#G$: it holds always in characteristic $0$, and in characteristic $p$ it
+holds when $p$ does not divide $\#G$. We then write $\frac{1}{\#G}$ for the inverse of $\#G \cdot 1_k$ in $k$.
+
+<Theorem id="01Z6" name="Averaging a projection" label="Lemma">
+Let $G$ be finite with $\operatorname{char} k \nmid \#G$, let $V$ be a representation and
+$U \subseteq V$ a subrepresentation. Let $\pi \colon V \to V$ be a linear map with $\pi(V) \subseteq U$
+and $\pi(u) = u$ for all $u \in U$. Then
+$$
+\pi' = \frac{1}{\#G}\sum_{g \in G} \rho(g)\,\pi\,\rho(g)^{-1}
+$$
+is a $G$-map with $\pi'(V) \subseteq U$ and $\pi'(u) = u$ for all $u \in U$.
+</Theorem>
+
+<Proof>
+**The image lies in $U$.** Let $v \in V$ and $g \in G$. The vector $\pi(\rho(g)^{-1}v)$ lies in $U$, and $U$ is
+stable, so $\rho(g)\pi(\rho(g)^{-1}v)$ lies in $U$. A linear combination of elements of $U$ lies in $U$, so
+$\pi'(v) \in U$.
+
+**The restriction to $U$ is the identity.** Let $u \in U$. Then $\rho(g)^{-1}u \in U$, because $U$ is stable. So $\pi$ fixes this vector, and
+$$
+\rho(g)\,\pi\,\rho(g)^{-1}u = \rho(g)\rho(g)^{-1}u = u .
+$$
+Each of the $\#G$ terms of the sum sends $u$ to $u$, so $\pi'(u) = \frac{1}{\#G}(\#G \cdot u) = u$. This is the step
+in which it matters that we divide by the number of terms. Without the division the sum would send $u$ to $\#G \cdot u$.
+
+**The average is a $G$-map.** Let $h \in G$. Then
+$$
+\rho(h)\,\pi'\,\rho(h)^{-1} = \frac{1}{\#G}\sum_{g \in G} \rho(hg)\,\pi\,\rho(hg)^{-1} .
+$$
+The map $g \mapsto hg$ is a bijection from $G$ to itself, so the right-hand side has the same terms as the sum
+defining $\pi'$, in a different order. Hence $\rho(h)\pi'\rho(h)^{-1} = \pi'$, that is, $\rho(h)\pi' = \pi'\rho(h)$.
+</Proof>
+
+The smallest case can be drawn. Let $G = \lbrace e, g\rbrace$ have order $2$, and let $g$ act on $\mathbb{R}^2$ by
+exchanging the coordinates. The diagonal $U = \lbrace (x, x)\rbrace$ is a subrepresentation. Start with
+$\pi(x, y) = (x, x)$, which moves each point vertically until it meets the diagonal. Its conjugate is
+$$
+g\pi g^{-1}(x, y) = g\pi(y, x) = g(y, y) = (y, y),
+$$
+which moves each point horizontally. The average is
+$$
+\pi'(x, y) = \Bigl(\frac{x + y}{2}, \frac{x + y}{2}\Bigr),
+$$
+and its kernel is the line $W = \lbrace (x, -x)\rbrace$, which $g$ carries to itself.
+
+<Diagram name="00ON-averaging-projections" alt="The plane with coordinate axes and the diagonal line U. From the point v = (3, 1) a vertical arrow leads up to the point pi(v) = (3, 3) on U and a horizontal arrow leads left to the point (1, 1) on U, labelled g pi g inverse of v. A third arrow leads to the midpoint (2, 2) of these two points, labelled pi prime of v. A dashed line W through the origin is parallel to the third arrow.">
+The reflection in $U$ exchanges the vertical and the horizontal projection, so neither commutes with it. The
+midpoint of their two values gives the projection along $W$, which the reflection carries to itself.
+</Diagram>
+
+## Maschke's theorem
+
+The work is done, and we only have to put the pieces together.
+
+<Theorem id="01Z2" name="Maschke's theorem">
+Let $G$ be a finite group and $k$ a field with $\operatorname{char} k \nmid \#G$. Then every
+subrepresentation of a representation of $G$ over $k$ has a complement. Equivalently, every
+representation of $G$ over $k$ is semisimple.
+</Theorem>
+
+<Proof>
+Let $V$ be a representation of $G$ over $k$ and $U \subseteq V$ a subrepresentation. As a subspace, $U$
+has a complement $W_0$ in $V$ (<Ref id="01IM" number />), which need not be stable. Let $\pi$ be the projection onto $U$ along
+$W_0$, and let $\pi'$ be its average, as in <Ref id="01Z6" number />. Then $\pi'$ is a projection of $V$ onto $U$ and a
+$G$-map. By part 1 of the lemma on stable complements and projections, $\ker\pi'$ is a subrepresentation and
+$V = U \oplus \ker\pi'$. So $U$ has a complement.
+
+A representation is semisimple if and only if each of its subrepresentations has a complement
+(<Ref id="01YY" number />, the equivalence of (b) and (c)). So the two forms of the statement are equivalent.
+</Proof>
+
+The theorem changes what it takes to understand the representations of $G$ over such a field $k$. Every representation is a direct
+sum of irreducible ones, and by <Ref id="01YZ" number /> it is determined up to isomorphism by how often each
+irreducible representation occurs. So there are only two things left to find: a list of the irreducible
+representations, and a way to compute the multiplicities. For $k = \mathbb{C}$ the next two chapters provide tools for both.
+
+The theorem does not say that every representation is a sum of lines. Let $\mathbb{Z}/3$ act on
+$\mathbb{F}_2^3$ by rotating the three coordinates. The characteristic $2$ does not divide $3$, so the
+theorem applies. The line $L$ spanned by $(1, 1, 1)$ is stable. Since $3 = 1$ in $\mathbb{F}_2$, the averaged projection onto it is
+$(x, y, z) \mapsto (x + y + z)(1, 1, 1)$, and the complement it gives is
+$$
+P = \lbrace (0,0,0),\ (1,1,0),\ (0,1,1),\ (1,0,1)\rbrace .
+$$
+The three nonzero vectors of $P$ are permuted in a cycle by the rotation. So no line in $P$ is stable, and
+$P$ is irreducible of dimension $2$. Thus $\mathbb{F}_2^3 = L \oplus P$ is a sum of two irreducible
+representations.
+
+<Exercise id="1UWP" kind="check">
+Over which of the fields $\mathbb{Q}$, $\mathbb{F}_2$, $\mathbb{F}_3$, $\mathbb{F}_5$, $\mathbb{F}_{49}$ does Maschke's
+theorem apply to the group $S_4$?
+
+<Solution>
+
+The order is $\#S_4 = 24 = 2^3 \cdot 3$. The theorem applies when the characteristic is neither $2$ nor $3$,
+so it applies over $\mathbb{Q}$, over $\mathbb{F}_5$, and over $\mathbb{F}_{49}$, which has characteristic $7$.
+
+</Solution>
+</Exercise>
+
+<Aside kind="note">
+Maschke's theorem also holds for infinite-dimensional representations of a finite group, with the same
+proof, once we know that the subspace $U$ has some linear complement in $V$. That every subspace of every vector
+space has one is true, but in infinite dimensions the proof uses Zorn's lemma. We only
+use finite-dimensional representations.
+</Aside>
+
+## The averaging idempotent
+
+So far we have averaged linear maps. We can also average vectors, again when $\operatorname{char} k \nmid \#G$. If $V$ is a representation of $G$ and
+$v \in V$, then the average $\frac{1}{\#G}\sum_g gv$ of the vectors $gv$ is fixed by every element of $G$, because
+applying $h \in G$ only permutes the terms. In the representation of $S_3$ on $k^3$, for instance, each coordinate of
+$(x, y, z)$ is moved to each position by two of the six permutations, and so
+$$
+\frac16\sum_{g \in S_3} g(x, y, z) = \frac{x + y + z}{3}\,(1, 1, 1) .
+$$
+This is the projection $\pi'$ of the opening.
+
+The averaging of vectors is the action of a single element of the group algebra $k[G]$ (<Ref id="01YD" number />). An
+element $\varepsilon$ of a ring with $\varepsilon^2 = \varepsilon$ is called an *idempotent*.
+
+<Theorem id="01Z3" name="The averaging idempotent" label="Proposition">
+Let $G$ be finite with $\operatorname{char} k \nmid \#G$, and put
+$$
+\varepsilon = \frac{1}{\#G}\sum_{g \in G} g \in k[G] .
+$$
+Then $g\varepsilon = \varepsilon g = \varepsilon$ for every $g \in G$, and $\varepsilon^2 = \varepsilon$.
+For every representation $V$, the map $v \mapsto \varepsilon v$ is a $G$-map and a projection of $V$
+onto the fixed vectors $V^G$, and $V = V^G \oplus \ker \varepsilon$ as representations.
+</Theorem>
+
+<Proof>
+For $h \in G$ we have $h\varepsilon = \frac{1}{\#G}\sum_g hg$. As $g$ runs over $G$, so does $hg$, and therefore
+$h\varepsilon = \varepsilon$. In the same way $\varepsilon h = \varepsilon$, because $gh$ runs over $G$. Then
+$$
+\varepsilon^2 = \frac{1}{\#G}\sum_{h \in G} h\varepsilon = \frac{1}{\#G}\sum_{h \in G} \varepsilon = \varepsilon .
+$$
+Now let $V$ be a representation, regarded as a $k[G]$-module (<Ref id="01YH" number />). The map
+$v \mapsto \varepsilon v$ is linear. It is a $G$-map because $g(\varepsilon v) = (g\varepsilon)v = (\varepsilon g)v = \varepsilon(gv)$.
+
+For every $v \in V$ and $g \in G$ we have $g(\varepsilon v) = (g\varepsilon)v = \varepsilon v$, so $\varepsilon v \in V^G$. If $v \in V^G$, then
+$$
+\varepsilon v = \frac{1}{\#G}\sum_g gv = \frac{1}{\#G}(\#G \cdot v) = v .
+$$
+So $v \mapsto \varepsilon v$ is a projection of $V$ onto $V^G$. Since it is a $G$-map, part 1 of the lemma on stable complements and
+projections, with $U = V^G$, gives $V = V^G \oplus \ker\varepsilon$ as representations.
+</Proof>
+
+This proposition contains the averaging of projections as a special case. The linear maps $V \to V$ themselves form a
+representation of $G$, in which $g$ sends $\varphi$ to $\rho(g)\varphi\rho(g)^{-1}$
+(<Ref id="01YF" number />). In this representation the averaged projection $\pi'$ is $\varepsilon\pi$. The fixed vectors are the
+linear maps that commute with every $\rho(g)$, that is, the $G$-maps (<Ref id="01YJ" number />, part 3). So $\pi'$ is a $G$-map because $\varepsilon$ always produces fixed vectors.
+
+## When the characteristic divides the order
+
+The proof of Maschke's theorem divides by $\#G$. If $\operatorname{char} k$ divides $\#G$, this is impossible.
+That alone does not show that the conclusion fails, since there might be another proof. So let us look
+at the smallest case.
+
+Let $g$ generate $\mathbb{Z}/2$ and act on $k^2$ by exchanging the coordinates, as in the figure, but now let $k$
+have characteristic $2$. The line $U$ spanned by $(1, 1)$ is stable. A complement would be a stable line spanned by some $(a, b) \notin U$,
+with $g(a, b) = (b, a) = c(a, b)$ for some $c \in k$. Then $b = ca$ and $a = cb = c^2a$. Here $a \ne 0$, since
+otherwise $b = 0$ too. So $c^2 = 1$, that is, $(c - 1)^2 = 0$ in characteristic $2$, and $c = 1$. But then $b = a$, and
+$(a, b)$ lies in $U$ after all. So $U$ has no complement. In the figure, $W$ was the line spanned by $(1, -1)$, and in characteristic $2$ this
+is the line $U$ itself.
+
+This representation is the regular representation of $\mathbb{Z}/2$, with $(a, b)$ standing for $ae + bg$, and $U$ is
+spanned by the sum $e + g$ of the group elements. In this form the example works for every finite group whose order is
+divisible by the characteristic.
+
+<Theorem id="01Z4" name="Failure when the characteristic divides the order">
+Let $G$ be a finite group and $k$ a field of characteristic $p$ with $p \mid \#G$. Let
+$N = \sum_{g \in G} g \in k[G]$. Then the line $kN$ is a subrepresentation of the regular
+representation $k[G]$ with no complement. In particular $k[G]$ is not semisimple.
+</Theorem>
+
+The idea is that a $G$-map out of $k[G]$ is known as soon as we know its value at $e$, because $g = g \cdot e$. A
+$G$-map from $k[G]$ to $kN$ sends every $g$ to the same multiple of $N$. It therefore sends $N$, a sum of $\#G$ group elements, to $\#G$ times
+that multiple, and this is $0$.
+
+<Proof>
+**The line $kN$ is stable.** For $h \in G$ we have $hN = \sum_g hg = N$, because $g \mapsto hg$ permutes $G$. So every
+element of $G$ fixes $N$, and $kN$ is a subrepresentation. The vector $N$ is not $0$, since its coefficients are all $1$.
+
+**There is no complement.** Suppose $k[G] = kN \oplus W$ for a subrepresentation $W$. By part 2 of the lemma on stable
+complements and projections, the projection $\pi$ onto $kN$ along $W$ is a $G$-map. Write $\pi(e) = cN$ with $c \in k$. For every $g \in G$,
+$$
+\pi(g) = \pi(g \cdot e) = g\,\pi(e) = c\,gN = cN .
+$$
+Adding these equations over all $g \in G$ gives
+$$
+\pi(N) = \sum_{g \in G}\pi(g) = \#G \cdot cN = 0,
+$$
+because $p \mid \#G$ and $k$ has characteristic $p$. But $\pi$ is the identity on $kN$, so $\pi(N) = N \ne 0$. This contradiction shows that
+$kN$ has no complement. By <Ref id="01YY" number />, a semisimple representation has a complement for each subrepresentation, so $k[G]$ is not semisimple.
+</Proof>
+
+Together with Maschke's theorem this gives a clean dichotomy for a finite group $G$. If $\operatorname{char} k$ does not divide $\#G$, every
+representation of $G$ over $k$ is semisimple. If $\operatorname{char} k$ divides $\#G$, at least one representation, the regular one, is
+not. In the second case some representations are still semisimple, for example every irreducible one. For the
+others we have to work with composition factors and the Jordan-Hölder theorem (<Ref id="01YX" number />).
+
+## Infinite groups
+
+The averaging argument also needs the group to be finite, because otherwise there is no sum to form. Again the
+conclusion itself can fail.
+
+<Theorem id="01Z5" name="Finiteness is needed" label="Proposition">
+Over every field $k$, the representation of the infinite group $\mathbb{Z}$ on $k^2$ in which $m$ acts
+by $\begin{pmatrix} 1 & m \\ 0 & 1 \end{pmatrix}$ is not semisimple.
+</Theorem>
+
+<Proof>
+Let $J = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ be the matrix by which $1$ acts. It sends $(x, y)$ to $(x + y, y)$. The line $ke_1$ is
+stable, since every $m$ fixes $e_1$. Suppose that $(x, y)$ with $y \ne 0$ spans a stable line. Then $(x + y, y) = c(x, y)$ for some
+$c \in k$. The second coordinate gives $c = 1$, and then the first gives $y = 0$, a contradiction. So $ke_1$ is the only stable line. A complement of $ke_1$
+would be another one. So $ke_1$ has no complement, and the representation is not semisimple (<Ref id="01YY" number />).
+</Proof>
+
+This happens in characteristic $0$ too, so for infinite groups no condition on the characteristic
+rescues the theorem. If $k$ has characteristic $p$, the matrix of $m$ depends only on $m$ modulo $p$. The same matrices then define a
+representation of the finite group $\mathbb{Z}/p$ on $k^2$, with the same stable lines. It is not semisimple either. This does not contradict
+Maschke's theorem, because $p$ divides $\#(\mathbb{Z}/p)$.
+
+## Examples
+
+**The permutation representation of $S_3$ in every characteristic.** The group $S_3$ has order $6$, so
+Maschke's theorem covers $k^3$ in every characteristic except $2$ and $3$. The two exceptions behave differently.
+
+In characteristic $3$ the line $L$ lies inside the plane $P$, because $1 + 1 + 1 = 0$. We saw in <Ref id="00OM" /> that over $\mathbb{F}_3$ the only
+subrepresentations are $0 \subset L \subset P \subset \mathbb{F}_3^3$. So $L$ has no complement.
+
+In characteristic $2$ the sum of the coordinates of $(1, 1, 1)$ is $3 = 1$. So $L \cap P = 0$ and $k^3 = L \oplus P$, even though $2$ divides
+$6$. The averaging over six permutations fails here, but the formula of the opening makes sense, since it divides only by $3$. The reason
+is that the projection $\pi(x, y, z) = (x, x, x)$ already commutes with the two permutations that fix the first coordinate. So the six
+conjugates of $\pi$ are only three different maps, and it is enough to average these three. The third and the fifth exercise develop this observation in
+two directions.
+
+So when $\operatorname{char} k$ divides $\#G$, Maschke's theorem gives no information about a particular representation. For $S_3$ in
+characteristic $2$, the permutation representation $k^3$ splits off $L$, while the regular representation $k[S_3]$ is not semisimple.
+
+**The complement of a plane.** Averaging works just as well for the plane $P$ in $k^3$, when $\operatorname{char} k$ is not $2$ or $3$. Start from the projection onto $P$ with
+kernel $ke_3$. It subtracts from $(x, y, z)$ the multiple of $e_3$ that brings the coordinate sum to $0$:
+$$
+\pi(v) = v - s\,e_3, \qquad v = (x, y, z), \quad s = x + y + z .
+$$
+A permutation $g$ does not change the coordinate sum, so $g\pi(g^{-1}v) = g(g^{-1}v - s\,e_3) = v - s\,e_{g(3)}$. As $g$ runs over $S_3$, each of $e_1$, $e_2$, $e_3$ occurs
+twice, and
+$$
+\pi'(v) = v - \frac{s}{3}(e_1 + e_2 + e_3) .
+$$
+The kernel of $\pi'$ consists of the vectors with $v = \frac s3(1, 1, 1)$, which is the line $L$. So the complement that averaging finds for $P$ is
+$L$.
+
+**The regular representation of $\mathbb{Z}/2$.** Let $k$ have characteristic other than $2$, and let $g$ be the
+generator. Then
+$$
+k[\mathbb{Z}/2] = k(e + g) \oplus k(e - g) .
+$$
+The element $g$ fixes $e + g$ and sends $e - g$ to its negative, and the two vectors are linearly independent because $2 \ne 0$. The averaging
+idempotent is $\varepsilon = \frac{1}{2}(e + g)$. The complementary element $e - \varepsilon = \frac{1}{2}(e - g)$ is also an
+idempotent, and multiplication by it is the projection onto $k(e - g)$. In characteristic $2$ we have $e - g = e + g$, the two lines coincide, and nothing takes
+the place of the second one.
+
+## Exercises
+
+<Exercise id="034Y" difficulty="1">
+Find all subrepresentations of the regular representation $\mathbb{F}_2[\mathbb{Z}/2]$, and check the
+theorem on the failure of semisimplicity directly in this case.
+
+<Solution>
+
+Write $\mathbb{Z}/2 = \lbrace e, g\rbrace$. The representation is $\mathbb{F}_2^2$ with basis $e, g$,
+and $g$ exchanges the two basis vectors. A subrepresentation is $0$, the whole space, or a stable line.
+A line over $\mathbb{F}_2$ contains exactly one nonzero vector, so there are three lines, spanned by $e$, by $g$ and by $e + g$. The first two are exchanged by $g$, so
+they are not stable. The third is fixed. So the subrepresentations are $0$, $\mathbb{F}_2(e + g)$ and
+$\mathbb{F}_2[\mathbb{Z}/2]$.
+
+The line $\mathbb{F}_2N$ with $N = e + g$ has no complement, since a complement would be a second stable line. This agrees with the theorem, as
+$2 \mid \#G$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="034Z" difficulty="1">
+Let $k$ have characteristic $0$, let $G$ be finite and $V$ a representation. Show that
+$$
+\dim_k V^G = \frac{1}{\#G}\sum_{g \in G} \operatorname{tr}\rho(g)
+$$
+as elements of $k$. Check the formula for $S_3$ acting on $\mathbb{C}^3$ by permuting coordinates.
+What does the formula give in characteristic $p \nmid \#G$?
+
+<Solution>
+
+By the proposition on the averaging idempotent, $\varepsilon$ acts on $V$ as a projection with image $V^G$, and $V = V^G \oplus
+\ker\varepsilon$. Take a basis of $V^G$ followed by a basis of $\ker\varepsilon$. In this basis the
+matrix of $\varepsilon$ is diagonal, with $d = \dim V^G$ entries $1$ and all other entries $0$, so its trace is $d \cdot 1_k$.
+On the other hand the trace is linear, so the trace of $\varepsilon$ on $V$ is $\frac{1}{\#G}\sum_g \operatorname{tr}\rho(g)$. This is the formula. In characteristic
+$0$ the map $\mathbb{Z} \to k$ is injective, so $d \cdot 1_k$ determines the integer $d$.
+
+For $S_3$ on $\mathbb{C}^3$, the identity has trace $3$. Each of the three transpositions fixes one
+coordinate and exchanges the other two, so its permutation matrix has trace $1$. The two $3$-cycles move every
+coordinate, so they have trace $0$. The formula gives $(3 + 1 + 1 + 1 + 0 + 0)/6 = 1$. Indeed $V^G$ is the line
+$L$, because a vector fixed by all permutations has all its coordinates equal.
+
+In characteristic $p \nmid \#G$ the same computation shows that $\frac{1}{\#G}\sum_g
+\operatorname{tr}\rho(g) = d \cdot 1_k$, which determines $d$ only modulo $p$. For example, the trivial
+representation of dimension $p$ has $\dim V^G = p$, but the formula gives $0$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0350" difficulty="2">
+Let $G$ be a group, not necessarily finite, $H \le G$ a subgroup of finite index $r = [G : H]$ with
+$r \cdot 1_k \ne 0$, and $V$ a representation of $G$ whose restriction $V|_H$ to $H$ is semisimple.
+Show that $V$ is semisimple. Deduce Maschke's theorem by taking $H = \lbrace e\rbrace$.
+
+<Hint>
+
+Average an $H$-map over a set of representatives of the left cosets of $H$.
+
+</Hint>
+
+<Solution>
+
+Let $U \subseteq V$ be a $G$-subrepresentation. It is also stable under $H$, and $V|_H$ is
+semisimple, so $U$ has an $H$-stable complement $W_0$ (<Ref id="01YY" number />). By part 2 of the lemma on stable complements and
+projections, applied to the group $H$, the projection $\pi$ onto $U$ along $W_0$ is an $H$-map. Let
+$g_1, \dots, g_r$ be representatives of the left cosets of $H$ in $G$, and put
+$$
+\pi' = \frac{1}{r}\sum_{i=1}^r \rho(g_i)\,\pi\,\rho(g_i)^{-1} .
+$$
+*Independence of choices.* If $g_i$ is replaced by $g_ih$ with $h \in H$, the term becomes
+$\rho(g_i)\rho(h)\pi\rho(h)^{-1}\rho(g_i)^{-1} = \rho(g_i)\pi\rho(g_i)^{-1}$, since $\pi$ commutes with
+$\rho(h)$. So each term depends only on the coset $g_iH$.
+
+*Equivariance.* For $x \in G$, the elements $xg_1, \dots, xg_r$ again represent each left coset once,
+because $gH \mapsto xgH$ is a bijection of $G/H$. So
+$\rho(x)\pi'\rho(x)^{-1} = \frac1r\sum_i \rho(xg_i)\pi\rho(xg_i)^{-1} = \pi'$ by the previous step, and $\pi'$ is a $G$-map.
+
+*Projection onto $U$.* Exactly as in the averaging lemma, each term maps $V$ into $U$ and is the
+identity on $U$. So $\pi'$ maps $V$ into $U$, and for $u \in U$ we get $\pi'(u) = \frac1r(r \cdot u) = u$. Here we use $r \cdot 1_k \ne 0$.
+
+By part 1 of the lemma on stable complements and projections, $\ker\pi'$ is a $G$-stable complement of $U$. So $V$ is
+semisimple. For $H = \lbrace e\rbrace$ and $G$ finite, $V|_H$ is a vector space with trivial action,
+which is semisimple, and $r = \#G$. So we recover Maschke's theorem. The exercise in <Ref id="00OM" />
+on restriction to the trivial subgroup shows that the condition on $r$ cannot be dropped.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0351" difficulty="2">
+Let $G$ be finite and $V$ a finite-dimensional representation over $\mathbb{C}$, and let
+$\langle\ ,\ \rangle$ be any inner product on $V$ (<Ref id="0121" />). Show that
+$$
+\langle v, w\rangle_G = \frac{1}{\#G}\sum_{g \in G} \langle gv, gw\rangle
+$$
+is an inner product for which every $\rho(g)$ is unitary, that is
+$\langle gv, gw\rangle_G = \langle v, w\rangle_G$. Deduce a second proof of Maschke's theorem over
+$\mathbb{C}$.
+
+<Solution>
+
+*Inner product.* Each term $(v, w) \mapsto \langle gv, gw\rangle$ is linear in $v$, because $\rho(g)$ is linear, and it satisfies
+$\langle gw, gv\rangle = \overline{\langle gv, gw\rangle}$. An average of such forms has the same
+two properties. For positivity, if $v \ne 0$ then $gv \ne 0$ for every $g$, as $\rho(g)$ is invertible. So
+every term $\langle gv, gv\rangle$ is a positive real number, and so is their average.
+
+*Invariance.* For $h \in G$, $\langle hv, hw\rangle_G = \frac{1}{\#G}\sum_g \langle ghv, ghw\rangle$,
+and $g \mapsto gh$ permutes $G$, so this is $\langle v, w\rangle_G$.
+
+*Maschke.* Let $U \subseteq V$ be a subrepresentation and $U^\perp$ its orthogonal complement for
+$\langle\ ,\ \rangle_G$. Then $V = U \oplus U^\perp$, by the theorem on orthogonal projection in <Ref id="0121" />. If
+$w \in U^\perp$ and $g \in G$, then for every $u \in U$,
+$$
+\langle u, gw\rangle_G = \langle g^{-1}u, g^{-1}gw\rangle_G = \langle g^{-1}u, w\rangle_G = 0,
+$$
+since $g^{-1}u \in U$. So $gw \in U^\perp$. Hence $U^\perp$ is a complement of $U$ that is a subrepresentation, and Maschke's theorem over $\mathbb{C}$ follows. The
+same argument works over $\mathbb{R}$. It also shows that in a suitable basis (orthonormal for
+$\langle\ ,\ \rangle_G$) a finite group of complex matrices consists of unitary matrices.
+
+</Solution>
+</Exercise>
+
+<Exercise id="1UWQ" difficulty="2" about="01Z4">
+Let a finite group $G$ act transitively on a nonempty finite set $X$, and let $k$ be a field. In the permutation representation $k[X]$ put $N_X = \sum_{x \in X}x$.
+
+(a) Show that $kN_X$ is a subrepresentation, and that it has a complement if and only if $\#X \cdot 1_k \ne 0$.
+
+(b) Explain with (a) what happened for $S_3$ acting on $k^3$ in characteristic $2$ and in characteristic $3$, and recover the theorem on the
+failure of semisimplicity.
+
+<Hint>
+
+For a $G$-map $\pi$ from $k[X]$ to $kN_X$, compare $\pi(gx)$ with $\pi(x)$.
+
+</Hint>
+
+<Solution>
+
+(a) Each $g \in G$ permutes $X$, so $gN_X = N_X$, and the line $kN_X$ is stable.
+
+Suppose $\#X \cdot 1_k \ne 0$. Define $\pi(\sum_x a_x x) = \frac{1}{\#X}\bigl(\sum_x a_x\bigr)N_X$. This is linear with image in $kN_X$. It sends $N_X$ to
+$\frac{\#X}{\#X}N_X = N_X$. It is a $G$-map, because permuting the basis vectors does not change the sum of the coefficients and $g$ fixes $N_X$. By part 1 of the
+lemma on stable complements and projections, $\ker\pi$ is a complement.
+
+Conversely, suppose $kN_X$ has a complement. By part 2 of the same lemma there is a $G$-map $\pi$ that is a projection of $k[X]$ onto $kN_X$. Write
+$\pi(x) = c_xN_X$ with $c_x \in k$. For $g \in G$ we get $c_{gx}N_X = \pi(gx) = g\pi(x) = c_xN_X$, so $c_{gx} = c_x$. The action is transitive, so all $c_x$ are equal to one
+element $c$. Then $N_X = \pi(N_X) = \#X \cdot c\,N_X$, so $\#X \cdot c = 1$ in $k$, and $\#X \cdot 1_k \ne 0$.
+
+(b) Here $X = \lbrace 1, 2, 3\rbrace$ and $kN_X = L$. The number $\#X = 3$ is nonzero in characteristic $2$, so $L$ has a complement there, and it is zero in
+characteristic $3$, so $L$ has none. What counts is the size of the set and not the order $6$ of the group. For $X = G$ with left multiplication, which is a transitive action, $\#X = \#G$,
+and (a) says that $kN$ has a complement in $k[G]$ exactly when $\operatorname{char} k \nmid \#G$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="1UWR" difficulty="1" about="01Z6">
+Let $k$ be a field with $\operatorname{char} k \ne 2$, and let the generator $g$ of $\mathbb{Z}/2$ act on $k^2$ by $A = \begin{pmatrix} 1 & 1 \\ 0 & -1 \end{pmatrix}$.
+Check that this is a representation. Then use averaging, starting from the projection $\pi(x, y) = (x, 0)$, to find a complement of the subrepresentation $ke_1$. What happens in characteristic $2$?
+
+<Solution>
+
+We have $A^2 = \begin{pmatrix} 1 & 1 - 1 \\ 0 & 1 \end{pmatrix} = I$, so $g \mapsto A$ defines a representation of $\mathbb{Z}/2$, and $A^{-1} = A$. The line $ke_1$ is stable since
+$Ae_1 = e_1$. The projection $\pi$ has matrix $\begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}$, and
+$$
+A\pi A^{-1} = \begin{pmatrix} 1 & 1 \\ 0 & -1 \end{pmatrix}\begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}\begin{pmatrix} 1 & 1 \\ 0 & -1 \end{pmatrix} = \begin{pmatrix} 1 & 1 \\ 0 & 0 \end{pmatrix}, \qquad
+\pi' = \frac12(\pi + A\pi A^{-1}) = \begin{pmatrix} 1 & \frac12 \\ 0 & 0 \end{pmatrix} .
+$$
+The kernel of $\pi'$ is given by $x + \frac12y = 0$, so it is spanned by $(1, -2)$. As a check, $A(1, -2) = (-1, 2)$, so $g$ acts on this line by $-1$.
+
+In characteristic $2$ we have $-1 = 1$, so $A = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$. As in the proof for the group $\mathbb{Z}$, the line $ke_1$ is then the only stable line, and it has no complement.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+Over $\mathbb{C}$ every representation of a finite group is now a direct sum of irreducible ones.
+<Ref id="00OO" /> shows how to find the summands from the traces $\operatorname{tr}\rho(g)$. It uses the averaging idempotent to
+count fixed vectors, as in the second exercise. In <Ref id="00OP" /> the decomposition of the regular representation
+$\mathbb{C}[G]$ then counts the irreducible representations.
+
+In the arithmetic part of the book the coefficient fields have characteristic $p$, and the groups
+often have order divisible by $p$. Maschke's theorem is then not available, and representations that are not semisimple do occur. One
+instance concerns elliptic curves, and we only state it here, since its terms are defined and its proof is given much later in the
+book. For an elliptic curve over $\mathbb{Q}$ with multiplicative reduction at a prime
+$\ell \ne p$, a certain group, the inertia group at $\ell$, acts on the points of order $p$ through matrices of the form
+$\begin{pmatrix} 1 & * \\ 0 & 1 \end{pmatrix}$, as the theory of the Tate curve
+(<Ref id="00G2" />) shows. When this action is not trivial, it is not semisimple. It is trivial exactly when $p$ divides the
+exponent of $\ell$ in the minimal discriminant of the curve (<Ref id="09E3" />). For the Frey curve, $p$ does divide this exponent at every odd
+prime $\ell \ne p$ of multiplicative reduction, so there the inertia group acts trivially (<Ref id="0AFB" />). Ribet's level lowering starts from this fact.

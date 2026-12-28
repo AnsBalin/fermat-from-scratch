@@ -1,0 +1,745 @@
+---
+id: "00NA"
+title: "The spectral theorem"
+summary: "Self-adjoint, unitary and normal operators, and the spectral theorem: orthonormal eigenbases for normal operators over C and self-adjoint ones over R, also for commuting families."
+kind: theorem
+area: linear-algebra
+level: undergrad
+unit: linear-algebra
+requires: ["0121"]
+recommended: ["00N5", "00NS", "0072"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 85
+sources:
+  - "axler Ch. 7"
+  - "halmos Ch. III"
+lean:
+  - "LinearMap.IsSymmetric.eigenvectorBasis"
+  - "Matrix.IsHermitian.spectral_theorem"
+tags: ["needs-split"]
+---
+
+Compare two matrices that look much alike:
+$$
+A = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}, \qquad
+B = \begin{pmatrix} 2 & 1 \\ 0 & 1 \end{pmatrix}.
+$$
+Both can be diagonalised. The characteristic polynomial of $A$ is
+$(X - 2)^2 - 1 = (X - 3)(X - 1)$, so its eigenvalues are $3$ and $1$. Solving $(A - 3I)x = 0$ gives
+the eigenvector $(1, 1)$, and solving $(A - I)x = 0$ gives $(1, -1)$. The matrix $B$ is upper
+triangular, so its eigenvalues are its diagonal entries $2$ and $1$. Here $(1, 0)$ is an
+eigenvector for $2$, and $(1, -1)$ is one for $1$.
+
+There is a difference, though, and it is a matter of angles. The two eigenvectors of $A$ have dot
+product $1 \cdot 1 + 1 \cdot (-1) = 0$, so they are perpendicular. The two eigenvectors of $B$ have
+dot product $1$, and the angle between them is $45^\circ$. No other choice of eigenvectors would help:
+each eigenspace is a line, so an eigenvector can be rescaled but not turned.
+
+<Diagram name="00NA-circle-to-ellipse" alt="Two pictures side by side. Each shows a dashed unit circle, the ellipse that is its image under a matrix, the two eigenlines, and an arrow along each eigenline from the centre to the ellipse. On the left, for the matrix A with rows 2, 1 and 1, 2, the eigenlines are perpendicular, along (1, 1) and (1, minus 1), and they are the long and the short axis of the ellipse, with arrows of length 3 and 1. On the right, for the matrix B with rows 2, 1 and 0, 1, the eigenlines are the horizontal axis and the line along (1, minus 1); they meet at 45 degrees and are not the axes of the ellipse.">
+The unit circle (dashed) and its image under $A$ and under $B$, with the lines through the
+eigenvectors. For $A$ those lines are perpendicular, and they are the axes of the ellipse. For $B$
+they meet at $45^\circ$ and miss the axes.
+</Diagram>
+
+For $A$ the picture explains itself. The matrix stretches the plane by the factor $3$ along one
+line and by the factor $1$ along the line perpendicular to it. If we turn our coordinate axes to
+point along these two lines, and keep the same unit of length, then $A$ becomes the diagonal matrix
+with entries $3$ and $1$. Nothing has been distorted on the way: the change of coordinates is a rigid
+motion that fixes the origin. For $B$, the coordinates in which it becomes diagonal have axes at $45^\circ$
+to each other. Lengths and angles cannot be read off from such coordinates in the usual way.
+
+What does $A$ have that $B$ lacks? It is symmetric: it equals its own transpose. We will prove that
+every real symmetric matrix behaves like $A$, whatever its size. It has a basis of eigenvectors
+that are perpendicular to one another and have length $1$. Such a basis is *orthonormal*
+(<Ref id="021P" />).
+
+Symmetry cannot simply be dropped, as $B$ shows. Things can go wrong in a second way too. The
+rotation of the plane by a quarter turn,
+$$
+J = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix},
+$$
+moves every nonzero vector off the line through it, so it has no real eigenvector at all. Over
+$\mathbb{C}$ the situation improves. There $J(1, -i) = (i, 1) = i\,(1, -i)$ and
+$J(1, i) = (-i, 1) = -i\,(1, i)$, so $J$ has two eigenvectors, and for the inner product of $\mathbb{C}^2$ they are
+orthogonal:
+$$
+\langle (1, -i), (1, i)\rangle = 1 \cdot \overline{1} + (-i) \cdot \overline{i} = 1 + (-i)(-i) = 1 - 1 = 0 .
+$$
+So over $\mathbb{C}$ some matrices that are not symmetric also have orthonormal bases of
+eigenvectors. In this chapter we find out exactly which ones do. We keep $A$, $B$ and $J$ at
+hand as test cases.
+
+## Normal operators
+
+Throughout, $\mathbb{K}$ is $\mathbb{R}$ or $\mathbb{C}$, and $V$ is a finite-dimensional inner product
+space over $\mathbb{K}$. The adjoint of an operator $T \in \operatorname{End}(V)$ is the operator $T^*$
+characterised by $\langle Tv, w\rangle = \langle v, T^*w\rangle$ for all $v, w \in V$
+(<Ref id="021U" number />). For a matrix, $A^*$ is the conjugate transpose, which for a real matrix is just
+the transpose $A^{\mathsf{T}}$.
+
+To find the right condition, let us work backwards from what we want. Suppose $V$ has an
+orthonormal basis $e_1, \dots, e_n$ with $Te_i = \lambda_ie_i$. The matrix of $T$ in this basis is
+the diagonal matrix $D$ with entries $\lambda_1, \dots, \lambda_n$. In an orthonormal basis, the matrix
+of the adjoint is the conjugate transpose (part 3 of <Ref id="021U" />). So $T^*$ has the matrix $D^*$, which is
+diagonal with entries $\bar\lambda_1, \dots, \bar\lambda_n$. Two consequences can be read off.
+
+- If the scalars are real, then $D^* = D$, so $T^* = T$.
+- In general $D^* \ne D$, but two diagonal matrices always commute, so $T^*T = TT^*$.
+
+These are therefore *necessary* conditions for an orthonormal basis of eigenvectors: the first over
+$\mathbb{R}$, the second over $\mathbb{C}$. We give them names. We also name the operators that
+preserve the inner product, such as rotations.
+
+<Definition id="01L6" name="Self-adjoint, unitary and normal operators">
+An operator $T \in \operatorname{End}(V)$ is
+- *self-adjoint* if $T^* = T$;
+- *unitary* if $T^*T = I$, equivalently $\langle Tv, Tw\rangle = \langle v, w\rangle$ for all $v, w$
+  (over $\mathbb{R}$ the word is *orthogonal*);
+- *normal* if $TT^* = T^*T$.
+
+A matrix $A \in M_n(\mathbb{C})$ is *Hermitian* if $A^* = A$ and *unitary* if $A^*A = I$; a real
+matrix is *symmetric* if $A^{\mathsf{T}} = A$ and *orthogonal* if $A^{\mathsf{T}}A = I$.
+</Definition>
+
+The definition gives two descriptions of unitary operators, and we must check that they agree. By
+the definition of the adjoint, applied to the vectors $w$ and $Tv$, and by conjugate symmetry,
+$$
+\langle T^*Tv, w\rangle = \overline{\langle w, T^*(Tv)\rangle} = \overline{\langle Tw, Tv\rangle} = \langle Tv, Tw\rangle .
+$$
+So $\langle Tv, Tw\rangle = \langle v, w\rangle$ holds for all $w$ exactly when
+$\langle T^*Tv - v, w\rangle = 0$ for all $w$. Taking $w = T^*Tv - v$, we see that this happens
+exactly when $T^*Tv = v$. A unitary operator is thus one that preserves inner products, and with them
+lengths and angles.
+
+Now the test cases.
+
+- The matrix $A$ is symmetric, so it is self-adjoint as an operator on $\mathbb{R}^2$.
+- The matrix $J$ is orthogonal, because its columns $(0, 1)$ and $(-1, 0)$ are perpendicular
+  unit vectors. It is not symmetric.
+
+For $B$ we compute
+$$
+BB^{\mathsf{T}} = \begin{pmatrix} 5 & 1 \\ 1 & 1 \end{pmatrix}, \qquad
+B^{\mathsf{T}}B = \begin{pmatrix} 4 & 2 \\ 2 & 2 \end{pmatrix},
+$$
+so $B$ is not even normal. By what we have just seen, this alone proves that $B$ has no orthonormal basis
+of eigenvectors, over $\mathbb{R}$ or over $\mathbb{C}$.
+
+Both self-adjoint and unitary operators are normal. If $T^* = T$, then $TT^*$ and $T^*T$ are both
+$T^2$. If $T^*T = I$, then also $TT^* = I$, because on a finite-dimensional space a one-sided inverse
+of an operator is two-sided (<Ref id="01IZ" number />). So normality is a condition wide enough to
+include both the symmetric matrix $A$ and the rotation $J$. It includes more besides: the diagonal
+matrix with entries $1$ and $2i$ is normal, but it is neither Hermitian nor unitary.
+
+The definitions for operators and for matrices match. In an orthonormal basis, if $T$ has the matrix
+$M$ then $T^*$ has the matrix $M^*$, and products of operators correspond to products of matrices. So $T$ is self-adjoint,
+unitary or normal exactly when $M$ is Hermitian, unitary, or satisfies $MM^* = M^*M$. The basis must be orthonormal for
+this. In the basis $(1, 0), (1, -1)$ of its eigenvectors the operator $x \mapsto Bx$ has a diagonal
+matrix, but the operator is not normal.
+
+Finally, a matrix $U$ is unitary exactly when its columns are orthonormal. Indeed the $(i, j)$ entry
+of $U^*U$ is $\sum_k \overline{U_{ki}}\,U_{kj}$, which is the standard inner product of column $j$
+with column $i$. So $U^*U = I$ says that this inner product is $1$ for $i = j$ and $0$ otherwise.
+
+<Exercise id="1UT6" kind="check">
+Is $\begin{pmatrix} 1 & -1 \\ 1 & 1 \end{pmatrix}$ self-adjoint, orthogonal or normal, as an operator
+on $\mathbb{R}^2$?
+
+<Solution>
+
+Call it $M$. It is not symmetric, and its columns have length $\sqrt2$, so it is neither
+self-adjoint nor orthogonal. But $MM^{\mathsf{T}}$ and $M^{\mathsf{T}}M$ are both $2I$, so it is
+normal. It is $\sqrt2$ times the rotation by $45^\circ$.
+
+</Solution>
+</Exercise>
+
+## The hypothesis on the characteristic polynomial
+
+To diagonalise an operator we need eigenvalues to start from, and $J$ has shown that over
+$\mathbb{R}$ there may be none. Over $\mathbb{C}$ every nonconstant polynomial has a root. This is
+the fundamental theorem of algebra, and it implies that every operator on a nonzero
+finite-dimensional complex vector space has an eigenvalue. But that theorem is proved with complex
+analysis (<Ref id="00NS" />), in a later course which itself uses linear algebra.
+
+So as not to argue in a circle, in this chapter we carry the conclusion we need as a hypothesis. We assume
+that the characteristic polynomial splits over $\mathbb{C}$ (<Ref id="01JN" number />), which means
+$$
+\chi_T = (X - \lambda_1)\cdots(X - \lambda_n) \quad \text{with every } \lambda_i \in \mathbb{C} .
+$$
+Once the fundamental theorem of algebra is available, this holds for every operator, and the
+hypothesis can be deleted from every statement below.
+
+In any given example the hypothesis is checked by factoring the polynomial. For a real symmetric
+$2 \times 2$ matrix no theorem is needed even in general. The characteristic polynomial of
+$\begin{pmatrix} a & b \\ b & d \end{pmatrix}$ is $X^2 - (a + d)X + (ad - b^2)$, with discriminant
+$$
+(a + d)^2 - 4(ad - b^2) = (a - d)^2 + 4b^2 \ge 0 ,
+$$
+so the quadratic formula gives two real roots, possibly equal. Notice where symmetry entered: with entries
+$b$ and $c$ off the diagonal, the last term would be $4bc$, which can be negative. For $J$ it is
+$-4$.
+
+## Eigenvectors of normal operators
+
+We now look at what normality says about eigenvectors. The key fact is the first one below: a
+normal operator and its adjoint have the same eigenvectors.
+
+<Theorem id="01L7" name="Eigenvectors of normal operators" label="Lemma">
+Let $T \in \operatorname{End}(V)$ be normal.
+1. $\lVert Tv\rVert = \lVert T^*v\rVert$ for all $v$, and if $Tv = \lambda v$ then
+   $T^*v = \bar\lambda v$.
+2. Eigenvectors of $T$ for distinct eigenvalues are orthogonal.
+3. If $T$ is self-adjoint, its eigenvalues are real; if $T$ is unitary, they have absolute value $1$.
+
+For any $T \in \operatorname{End}(V)$, if a subspace $U$ is $T$-stable then $U^\perp$ is
+$T^*$-stable.
+</Theorem>
+
+Recall that $U$ is *$T$-stable* if $T(U) \subseteq U$. The idea for part 1 is that the equation
+$Tv = \lambda v$ says that the vector $(T - \lambda I)v$ has length $0$, and for a normal operator that
+length does not change when the operator is replaced by its adjoint. The other parts then follow by moving an
+operator from one side of the inner product to the other.
+
+<Proof>
+**(1)** We use the defining property of the adjoint twice, for $T$ and for $T^*$ (whose adjoint is
+$T$), with normality in between:
+$$
+\lVert Tv\rVert^2 = \langle Tv, Tv\rangle = \langle v, T^*Tv\rangle = \langle v, TT^*v\rangle
+= \langle T^*v, T^*v\rangle = \lVert T^*v\rVert^2 .
+$$
+Now let $\lambda$ be a scalar and put $S = T - \lambda I$. Its adjoint is $S^* = T^* - \bar\lambda I$
+(part 2 of <Ref id="021U" />). The operators $S$ and $S^*$ commute, because $T$ and $T^*$
+commute and multiples of $I$ commute with everything. So $S$ is normal, and what we have just proved applies to it:
+$\lVert Sv\rVert = \lVert S^*v\rVert$. If $Tv = \lambda v$, the left side is $0$, so the right side
+is $0$, which says $T^*v = \bar\lambda v$.
+
+**(2)** Let $Tv = \lambda v$ and $Tw = \mu w$ with $\lambda \neq \mu$. By part 1, $T^*w = \bar\mu w$. So
+$$
+\lambda\langle v, w\rangle = \langle Tv, w\rangle = \langle v, T^*w\rangle = \langle v, \bar\mu w\rangle = \mu\langle v, w\rangle .
+$$
+The last step pulls the scalar $\bar\mu$ out of the second variable, which conjugates it. Hence
+$(\lambda - \mu)\langle v, w\rangle = 0$, and since $\lambda - \mu \ne 0$ we get $\langle v, w\rangle = 0$.
+
+**(3)** Let $v \neq 0$ with $Tv = \lambda v$. If $T$ is self-adjoint, then by part 1
+$\lambda v = Tv = T^*v = \bar\lambda v$. As $v \ne 0$, this gives $\lambda = \bar\lambda$, so $\lambda$
+is real. If $T$ is unitary, it preserves lengths, so
+$\lVert v\rVert = \lVert Tv\rVert = \lvert\lambda\rvert\lVert v\rVert$ and $\lvert\lambda\rvert = 1$.
+
+**Stable subspaces.** Let $U$ be $T$-stable, $w \in U^\perp$ and $u \in U$. Then
+$\langle u, T^*w\rangle = \langle Tu, w\rangle = 0$, because $Tu \in U$. This holds for every
+$u \in U$, so $T^*w \in U^\perp$.
+</Proof>
+
+Part 2 explains the right angle in the picture of $A$. We found the eigenvectors $(1, 1)$ and $(1, -1)$
+by solving two separate systems of equations, and nothing in that calculation mentioned
+perpendicularity. The lemma says that they had no choice. The same goes for the two eigenvectors of
+$J$ over $\mathbb{C}$, whose eigenvalues $i$ and $-i$ have absolute value $1$, as part 3 requires. For
+$B$, which is not normal, part 1 fails already: $B(1, 0) = 2\,(1, 0)$, but
+$B^{\mathsf{T}}(1, 0) = (2, 1)$ is not a multiple of $(1, 0)$.
+
+## Splitting on stable summands
+
+The proofs of the spectral theorems take one eigenvector $e$ of length $1$, set aside the line
+$\mathbb{K}e$, and apply induction to its orthogonal complement. For the induction to run, the
+restriction of the operator to the complement must again have a characteristic polynomial that
+splits. The next lemma says that it does. It has nothing to do with inner products, and holds over
+any field.
+
+<Theorem id="01L8" name="Splitting on stable summands" label="Lemma">
+Let $F$ be a field, $T$ an operator on a finite-dimensional $F$-vector space $V$, and
+$V = W \oplus W'$ with $W$ and $W'$ both $T$-stable. Then
+$\chi_T = \chi_{T|_W}\,\chi_{T|_{W'}}$ (the characteristic polynomial of the operator on the zero
+space being $1$). If $\chi_T$ splits over $F$, so do $\chi_{T|_W}$ and $\chi_{T|_{W'}}$.
+</Theorem>
+
+<Proof>
+**The product formula.** If $W$ or $W'$ is $0$, one factor is $1$ and the other is $\chi_T$, so there is nothing to
+prove. Otherwise choose bases of $W$ and of $W'$. Together they form a basis of $V$ (<Ref id="01IN" number />).
+Since $T$ maps each summand into itself, the matrix of $T$ in this basis is block diagonal, with blocks
+the matrix $M$ of $T|_W$ and the matrix $M'$ of $T|_{W'}$. So $XI - [T]$ is block diagonal too, with
+entries in the commutative ring $F[X]$. The rule for block triangular determinants
+(<Ref id="01JG" number />, part 5) gives
+$$
+\chi_T = \det(XI - M)\det(XI - M') = \chi_{T|_W}\,\chi_{T|_{W'}} .
+$$
+
+**Splitting.** We show: if $g, h \in F[X]$ are monic and
+$gh = (X - \lambda_1)\cdots(X - \lambda_d)$ with every $\lambda_i \in F$, then $g$ and $h$ are products of
+factors $X - \lambda$ with $\lambda \in F$. Characteristic polynomials are monic, so this applies to the
+product above. We use induction on $d$. If $d = 0$, then $gh = 1$, so $g$ and $h$ are constants, and being monic they are $1$. Let
+$d \ge 1$. Putting $X = \lambda_1$ gives $g(\lambda_1)h(\lambda_1) = 0$ in the field $F$, so one of the
+two factors is $0$. We may exchange the names of $g$ and $h$, so say $g(\lambda_1) = 0$. By the
+factor theorem (<Ref id="01A6" number />), $g = (X - \lambda_1)g_1$ for some polynomial $g_1$, which is again monic. We cancel
+$X - \lambda_1$, which is allowed because $F[X]$ is a domain, and get
+$g_1h = (X - \lambda_2)\cdots(X - \lambda_d)$. By induction $g_1$ and $h$ are products of linear factors, and
+hence so is $g$.
+</Proof>
+
+## The spectral theorems
+
+We saw that normality is necessary for an orthonormal basis of eigenvectors over $\mathbb{C}$. The
+first main theorem says that it is also sufficient.
+
+<Theorem id="01L9" name="The complex spectral theorem">
+Let $V$ be a finite-dimensional complex inner product space and $T \in \operatorname{End}(V)$. If
+$V$ has an orthonormal basis of eigenvectors of $T$, then $T$ is normal. Conversely, if $T$ is
+normal and $\chi_T$ splits over $\mathbb{C}$, then $V$ has an orthonormal basis of eigenvectors of
+$T$. In matrix terms: a matrix $A = UDU^*$ with $U$ unitary and $D$ diagonal satisfies
+$AA^* = A^*A$, and conversely every $A \in M_n(\mathbb{C})$ with $AA^* = A^*A$ and $\chi_A$ split
+over $\mathbb{C}$ is of this form.
+</Theorem>
+
+The idea for the converse is to split off one eigenvector at a time. Take a unit eigenvector $e$. If the
+orthogonal complement of the line $\mathbb{C}e$ is stable under $T$, then we can forget about $e$, and
+look for the remaining eigenvectors inside the complement, a space of smaller dimension. This is the
+step that fails for the matrix $B$: the complement of the line through $(1, 0)$ is the line
+through $(0, 1)$, and $B(0, 1) = (1, 1)$ is not on it. Normality is what makes the complement stable.
+
+<Proof>
+**An orthonormal eigenbasis implies normality.** Let $e_1, \dots, e_n$ be an orthonormal basis of
+eigenvectors. The matrix $D$ of $T$ in it is diagonal, and the matrix of $T^*$ is $D^*$, which is also
+diagonal. Diagonal matrices commute, so $T$ and $T^*$ commute.
+
+**The converse.** We use induction on $\dim V$, proving the statement for all normal operators whose
+characteristic polynomial splits. If $V = 0$, the empty basis works. Let $\dim V \ge 1$.
+
+*Step 1: an eigenvector.* The polynomial $\chi_T$ has degree $\dim V \ge 1$ and splits, so it has a root
+$\lambda \in \mathbb{C}$, and this root is an eigenvalue of $T$ (<Ref id="01JR" number />). Choose an eigenvector for
+$\lambda$, divide it by its norm to get an eigenvector $e$ with $\lVert e\rVert = 1$, and put $U = \mathbb{C}e$.
+
+*Step 2: the complement is stable under $T$ and $T^*$.* Since $T$ is normal, $T^*e = \bar\lambda e$ by part 1 of
+<Ref id="01L7" />. So the line $U$ is stable under both $T$ and $T^*$. Now we use the last
+part of that lemma twice. Since $U$ is $T$-stable, $U^\perp$ is $T^*$-stable. Since $U$ is
+$T^*$-stable, and the adjoint of $T^*$ is $T$, the space $U^\perp$ is $T$-stable.
+
+*Step 3: the restriction satisfies the hypotheses again.* Let $T'$ be the restriction of $T$ to
+$U^\perp$, which is an inner product space with the inner product of $V$. For $v, w \in U^\perp$ we have
+$\langle T'v, w\rangle = \langle v, T^*w\rangle$ with $T^*w \in U^\perp$. So the restriction of $T^*$ to
+$U^\perp$ is the adjoint of $T'$. The two restrictions commute because $T$ and $T^*$ do, so $T'$ is
+normal. Moreover $V = U \oplus U^\perp$ (<Ref id="021T" number />) with both summands $T$-stable. So
+$\chi_{T'}$ splits, by <Ref id="01L8" />.
+
+*Step 4: induction.* Since $\dim U^\perp = \dim V - 1$, by induction $U^\perp$ has an
+orthonormal basis of eigenvectors of $T'$. These are eigenvectors of $T$, and $e$ is orthogonal to all of
+them. Adding $e$ gives $\dim V$ orthonormal vectors. Orthonormal vectors are linearly
+independent, so this is a basis of $V$ of the kind we want.
+
+**The matrix form.** Let $A \in M_n(\mathbb{C})$ satisfy $AA^* = A^*A$, with $\chi_A$ split. The operator $x \mapsto Ax$ on $\mathbb{C}^n$, with the
+standard inner product, has adjoint $x \mapsto A^*x$, so it is normal, and its characteristic
+polynomial is $\chi_A$. By what we have proved there is an orthonormal basis $u_1, \dots, u_n$ of $\mathbb{C}^n$ with
+$Au_i = \lambda_iu_i$. Let $U$ be the matrix with columns $u_1, \dots, u_n$ and $D$ the diagonal
+matrix with entries $\lambda_1, \dots, \lambda_n$. Then $U$ is unitary. Column $i$ of $AU$ is $Au_i$, and column $i$ of
+$UD$ is $\lambda_iu_i$, so $AU = UD$. Multiplying on the right by $U^* = U^{-1}$ gives $A = UDU^*$.
+
+Conversely, let $A = UDU^*$ with $U$ unitary and $D$ diagonal. Then $A^* = UD^*U^*$, and since $U^*U = I$,
+$$
+AA^* = UDD^*U^* = UD^*DU^* = A^*A .
+$$
+</Proof>
+
+For the quarter turn $J$ this says that $J = UDU^*$ with
+$$
+U = \frac{1}{\sqrt2}\begin{pmatrix} 1 & 1 \\ -i & i \end{pmatrix}, \qquad
+D = \begin{pmatrix} i & 0 \\ 0 & -i \end{pmatrix},
+$$
+where the columns of $U$ are the two eigenvectors of the opening divided by their length $\sqrt2$.
+
+Over $\mathbb{R}$ the necessary condition was stronger, namely $T^* = T$. It too is sufficient.
+
+<Theorem id="01LA" name="The real spectral theorem">
+Let $V$ be a finite-dimensional real inner product space and $T \in \operatorname{End}(V)$. If $V$
+has an orthonormal basis of eigenvectors of $T$, then $T$ is self-adjoint. Conversely, if $T$ is
+self-adjoint and $\chi_T$ splits over $\mathbb{C}$, then $\chi_T$ splits over $\mathbb{R}$ and $V$
+has an orthonormal basis of eigenvectors of $T$. In matrix terms: $PDP^{\mathsf{T}}$ with $P$
+orthogonal and $D$ real diagonal is symmetric, and conversely every symmetric
+$A \in M_n(\mathbb{R})$ with $\chi_A$ split over $\mathbb{C}$ is of this form.
+</Theorem>
+
+The induction will be the same as before, and even a little simpler, since $T^* = T$. The new point is to start
+it: we need a *real* eigenvalue. We know only that $\chi_T$ has complex roots. To show that
+these are real, we let the matrix of $T$ act on complex vectors for a moment. There it is a Hermitian matrix, and
+part 3 of <Ref id="01L7" /> applies.
+
+<Proof>
+**An orthonormal eigenbasis implies self-adjointness.** The matrix of $T$ in such a basis is diagonal with
+real entries. It equals its transpose, so $T^* = T$.
+
+**The roots of $\chi_T$ are real.** Let $T$ be self-adjoint, with
+$\chi_T = (X - \lambda_1)\cdots(X - \lambda_n)$ and $\lambda_i \in \mathbb{C}$. Let $M$ be the matrix
+of $T$ in an orthonormal basis of $V$. It is a real symmetric matrix (part 3 of <Ref id="021U" />). We view it as a matrix with
+complex entries. Conjugation does not change its entries, so
+$M^* = \overline{M}^{\mathsf{T}} = M^{\mathsf{T}} = M$. So $x \mapsto Mx$ is a self-adjoint operator on
+$\mathbb{C}^n$ with its standard inner product. Its characteristic polynomial is $\det(XI - M)$, the same polynomial
+$\chi_T$ as before. Each $\lambda_i$ is a root of it, so it is an eigenvalue of
+$x \mapsto Mx$ on $\mathbb{C}^n$ (<Ref id="01JR" number />). By part 3 of <Ref id="01L7" />,
+$\lambda_i$ is real. So $\chi_T$ splits over $\mathbb{R}$.
+
+**The eigenbasis.** We show by induction on $\dim V$ that a self-adjoint operator $T$ on a real inner
+product space $V$, with $\chi_T$ split over $\mathbb{R}$, has an orthonormal basis of eigenvectors. For $V = 0$ the empty
+basis works. Otherwise $\chi_T$ has a real root $\lambda$, which is an eigenvalue of $T$. Let $e$ be
+an eigenvector for $\lambda$ with $\lVert e\rVert = 1$, and put $U = \mathbb{R}e$. Since $U$ is $T$-stable, $U^\perp$ is stable
+under $T^* = T$ by the last part of <Ref id="01L7" />. The restriction $T'$ of $T$ to $U^\perp$ is
+self-adjoint, because $\langle T'v, w\rangle = \langle v, T'w\rangle$ for $v, w \in U^\perp$ is a special case of the
+same identity for $T$. We have $V = U \oplus U^\perp$, so $\chi_{T'}$ splits over $\mathbb{R}$ by <Ref id="01L8" />.
+By induction $U^\perp$ has an orthonormal basis of eigenvectors of $T'$, and adding $e$ gives one for $V$.
+
+**The matrix form.** Let $A$ be symmetric with $\chi_A$ split over $\mathbb{C}$. Apply the above to $x \mapsto Ax$ on $\mathbb{R}^n$, and let $P$ be
+the matrix whose columns are the orthonormal eigenvectors. Then $P$ is orthogonal and $AP = PD$, so
+$A = PDP^{\mathsf{T}}$. Conversely, $(PDP^{\mathsf{T}})^{\mathsf{T}} = PD^{\mathsf{T}}P^{\mathsf{T}} = PDP^{\mathsf{T}}$.
+</Proof>
+
+This answers the question of the opening. Once the characteristic polynomial splits, the operators with an
+orthonormal basis of eigenvectors are the normal ones over $\mathbb{C}$, and the self-adjoint ones over $\mathbb{R}$.
+
+In the real theorem "self-adjoint" cannot be weakened to "normal". The quarter turn $J$ is normal, and its
+characteristic polynomial $X^2 + 1$ splits over $\mathbb{C}$, but it has no real eigenvector. In the complex
+theorem, on the other hand, we must be careful about what symmetry means. The matrix
+$K = \begin{pmatrix} 1 & i \\ i & -1 \end{pmatrix}$ equals its transpose, but not its conjugate
+transpose. It satisfies $K^2 = 0$, so $0$ is its only eigenvalue. If it were diagonalisable it would be the zero matrix, which it is not. For complex matrices the condition to look for
+is $A^* = A$, not $A^{\mathsf{T}} = A$.
+
+Both theorems can also be stated without choosing a basis. Suppose that $V$ has an orthonormal basis of eigenvectors of $T$. Let $\lambda_1, \dots, \lambda_k$ be the *distinct* eigenvalues of
+$T$, and let $P_j$ be the orthogonal projection onto the eigenspace $\ker(T - \lambda_jI)$
+(<Ref id="021T" />). The eigenspaces are orthogonal to one another, and together they span $V$. So every $v \in V$ is the sum of its projections $P_jv$, and applying $T$ gives
+$$
+T = \lambda_1P_1 + \dots + \lambda_kP_k .
+$$
+In words, $T$ projects a vector onto each eigenspace, scales each projection, and adds the results. For the matrix $A$ of the opening
+the projections onto the lines through $(1, 1)$ and $(1, -1)$ have the matrices on the right of
+$$
+\begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}
+= 3 \cdot \frac12\begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}
++ 1 \cdot \frac12\begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix} .
+$$
+
+## Commuting families
+
+The spectral theorem has a stronger form for a whole family of operators that commute with one
+another. A single orthonormal basis then consists of eigenvectors of all of them at once. This is
+the form that the proof of Fermat's Last Theorem uses, much later, for a family of commuting
+operators on a space of modular forms.
+
+A small example shows what there is to prove. On $\mathbb{R}^3$ consider the symmetric matrices
+$$
+T = \begin{pmatrix} 2 & 1 & 1 \\ 1 & 2 & 1 \\ 1 & 1 & 2 \end{pmatrix}, \qquad
+S = \begin{pmatrix} 0 & 1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{pmatrix}.
+$$
+The matrix $S$ swaps the first two coordinates. It commutes with $T$, because the entries of $T$ do not change
+when its first two rows are swapped and its first two columns are swapped. The vector $(1, 1, 1)$ is an eigenvector of $T$ for
+$4$. If $x_1 + x_2 + x_3 = 0$, then the $i$-th entry of $Tx$ is
+$x_i + (x_1 + x_2 + x_3) = x_i$. So the whole plane $x_1 + x_2 + x_3 = 0$ is the eigenspace of $T$ for the eigenvalue $1$. In
+that plane *every* orthonormal basis consists of eigenvectors of $T$, and most of
+them are useless for $S$. But $S$ maps the plane into itself, and so we can diagonalise $S$ inside the plane. There
+$S(1, -1, 0) = -(1, -1, 0)$ and $S(1, 1, -2) = (1, 1, -2)$, and these two vectors are perpendicular. After dividing by the lengths,
+$$
+\tfrac{1}{\sqrt3}(1, 1, 1), \qquad \tfrac{1}{\sqrt2}(1, -1, 0), \qquad \tfrac{1}{\sqrt6}(1, 1, -2)
+$$
+is an orthonormal basis of eigenvectors of both $T$ and $S$. The proof of the general theorem follows the same path: split $V$ into the eigenspaces of
+one operator, and continue inside each of them.
+
+To carry this out over $\mathbb{C}$ we need one more fact. We will restrict the operators of the family to a
+subspace that is stable under each operator $S$. For the restriction of $S$ to be normal again, the subspace should also be stable under
+$S^*$. For a normal operator this comes for free, because the adjoint is a polynomial in the operator.
+
+<Theorem id="01LC" name="The adjoint as a polynomial" label="Lemma">
+If $S$ is a normal operator on a finite-dimensional complex inner product space and $\chi_S$
+splits over $\mathbb{C}$, there is
+$p \in \mathbb{C}[X]$ with $S^* = p(S)$. Every $S$-stable subspace is then $S^*$-stable.
+</Theorem>
+
+In an orthonormal eigenbasis, $S$ multiplies the basis vectors by eigenvalues $\mu$, and $S^*$ multiplies them
+by the conjugates $\bar\mu$. So we want a polynomial $p$ with $p(\mu) = \bar\mu$ at each of the finitely many
+eigenvalues. No polynomial does this for all complex numbers $\mu$ at once, but at finitely many points
+a polynomial can be given any values we like.
+
+<Proof>
+By <Ref id="01L9" />, $S$ has an orthonormal eigenbasis $e_1, \dots, e_n$, with
+$Se_i = \mu_ie_i$. By part 1 of <Ref id="01L7" />, $S^*e_i = \bar\mu_ie_i$. Let $\nu_1, \dots, \nu_k$ be
+the distinct numbers among the $\mu_i$, and put
+$$
+p(X) = \sum_{j=1}^k \bar\nu_j \prod_{l \neq j} \frac{X - \nu_l}{\nu_j - \nu_l} .
+$$
+Substitute $X = \nu_m$. In the summand with $j = m$ every factor of the product is $1$, so that summand is
+$\bar\nu_m$. In a summand with $j \ne m$ the factor with $l = m$ is $0$. So $p(\nu_m) = \bar\nu_m$ for each
+$m$. Therefore $p(S)e_i = p(\mu_i)e_i = \bar\mu_ie_i = S^*e_i$ for every $i$, and two linear maps that agree on a basis are
+equal: $p(S) = S^*$.
+
+If $U$ is $S$-stable, then it is stable under every power of $S$, and so under every polynomial
+in $S$. In particular it is stable under $p(S) = S^*$.
+</Proof>
+
+<Theorem id="01LB" name="Commuting families">
+Let $\mathcal{S} \subseteq \operatorname{End}(V)$ be a set, possibly infinite, of pairwise commuting
+operators, all normal if $\mathbb{K} = \mathbb{C}$ and all self-adjoint if $\mathbb{K} = \mathbb{R}$,
+and each with characteristic polynomial split over $\mathbb{C}$. Then $V$ has an orthonormal basis consisting of vectors that are eigenvectors of every $S \in \mathcal{S}$.
+</Theorem>
+
+<Proof>
+We use induction on $\dim V$, for all such families at once.
+
+**The easy case.** Suppose that every $S \in \mathcal{S}$ is a scalar multiple of the identity. Then every nonzero
+vector is an eigenvector of every $S$, and any orthonormal basis works. This covers $\dim V \le 1$.
+
+**Splitting $V$.** Otherwise choose $T \in \mathcal{S}$ that is not a scalar multiple of $I$. By
+the spectral theorems (<Ref id="01L9" number />, <Ref id="01LA" number />), $T$ has an orthonormal basis of eigenvectors. They cannot all have the same
+eigenvalue $\lambda$, since then $T$ would be $\lambda I$. So $T$ has at least two distinct eigenvalues, and $V$ is the direct
+sum of the eigenspaces $V_\lambda = \ker(T - \lambda I)$ (<Ref id="01JT" number />). Each of them has smaller dimension than $V$. They are
+orthogonal to one another by part 2 of <Ref id="01L7" />.
+
+**The family acts on each eigenspace.** Let $S \in \mathcal{S}$ and $v \in V_\lambda$. Since $S$ and $T$
+commute, $T(Sv) = S(Tv) = \lambda Sv$, so $Sv \in V_\lambda$. So $V_\lambda$ is $S$-stable. It is also
+$S^*$-stable: over $\mathbb{R}$ because $S^* = S$, and over $\mathbb{C}$ by <Ref id="01LC" />.
+
+**The hypotheses hold on $V_\lambda$.** As in the proof of the complex spectral theorem, the restriction of $S^*$ to
+$V_\lambda$ is the adjoint of the restriction of $S$. So the restriction of $S$ is normal over
+$\mathbb{C}$, and self-adjoint over $\mathbb{R}$. The restrictions of the members of $\mathcal{S}$ still commute with one another. It remains to see that
+their characteristic polynomials split. The polynomial $\chi_S$ splits over $\mathbb{K}$; over $\mathbb{R}$ this
+is the first conclusion of the real spectral theorem. Let $W'$ be the sum of the
+eigenspaces of $T$ other than $V_\lambda$. Both $V_\lambda$ and $W'$ are $S$-stable, and $V = V_\lambda \oplus W'$. So the
+characteristic polynomial of the restriction of $S$ to $V_\lambda$ splits over $\mathbb{K}$, by <Ref id="01L8" />.
+
+**Conclusion.** By induction each $V_\lambda$ has an orthonormal basis of common eigenvectors of all
+$S \in \mathcal{S}$. Put these bases together. The result is orthonormal, because different $V_\lambda$ are
+orthogonal, and it spans $V$, because $V$ is the sum of the $V_\lambda$. It is the basis we want.
+</Proof>
+
+Compare the diagonalisation of commuting families in <Ref id="01K4" />. That result works over any
+field, but there is no inner product, so it says nothing about angles between the basis vectors.
+Here the common eigenbasis can be chosen orthonormal.
+
+The operators must commute. The symmetric matrices $A$ and $\begin{pmatrix} 1 & 0 \\ 0 & 2 \end{pmatrix}$ each
+have an orthonormal eigenbasis. The eigenvectors of $A$ are the nonzero multiples of $(1, 1)$ and $(1, -1)$, and those of
+the second matrix are the nonzero multiples of $(1, 0)$ and $(0, 1)$. They have no eigenvector in common.
+In general, operators with a common basis of eigenvectors are all diagonal in that basis, so they do commute.
+
+## Examples
+
+**Diagonalising a symmetric matrix in practice.** For the matrix $A$ of the opening, dividing the eigenvectors by their
+length $\sqrt2$ gives
+$$
+P = \frac{1}{\sqrt2}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}, \qquad
+P^{\mathsf{T}}AP = \begin{pmatrix} 3 & 0 \\ 0 & 1 \end{pmatrix}.
+$$
+When all eigenvalues are distinct there is nothing more to do than this, because eigenvectors for different eigenvalues are
+automatically orthogonal. When an eigenspace has dimension greater than $1$, a basis of it found by solving equations
+need not be orthogonal, and we apply Gram-Schmidt (<Ref id="021S" number />) inside that eigenspace. For the
+$3 \times 3$ matrix $T$ of the last section, solving $x_1 + x_2 + x_3 = 0$ might give the basis $(1, -1, 0)$,
+$(1, 0, -1)$ of the eigenspace for $1$, whose dot product is $1$. Subtracting from the second vector its projection onto the
+first gives $(1, 0, -1) - \tfrac12(1, -1, 0) = (\tfrac12, \tfrac12, -1)$, which is half of
+the vector $(1, 1, -2)$ we used.
+
+**Quadratic forms.** The change of coordinates also simplifies the quadratic form
+$Q(x) = x^{\mathsf{T}}Ax = 2x_1^2 + 2x_1x_2 + 2x_2^2$ (<Ref id="0120" />). Put $x = Py$. Then
+$Q(x) = y^{\mathsf{T}}(P^{\mathsf{T}}AP)y = 3y_1^2 + y_2^2$. Completing the square also removes the cross term from a quadratic form.
+What the spectral theorem adds is that the new coordinates can be chosen perpendicular, with
+the same unit of length. So the curve $Q(x) = 1$ is the ellipse $3y_1^2 + y_2^2 = 1$, in coordinates $y$ that
+measure distances correctly. Its semi-axes have lengths $1/\sqrt3$ and $1$.
+
+**Rotations.** The rotation $R_\theta = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}$
+is orthogonal, so normal. It is symmetric only when $\sin\theta = 0$. Its characteristic polynomial is
+$X^2 - (2\cos\theta)X + 1$, with discriminant $4\cos^2\theta - 4 = -4\sin^2\theta$. So for $\sin\theta \ne 0$ there is no real
+eigenvalue. Over $\mathbb{C}$ the eigenvectors of $J$ serve for every $\theta$. Indeed
+$$
+R_\theta\begin{pmatrix} 1 \\ -i \end{pmatrix}
+= \begin{pmatrix} \cos\theta + i\sin\theta \\ \sin\theta - i\cos\theta \end{pmatrix}
+= (\cos\theta + i\sin\theta)\begin{pmatrix} 1 \\ -i \end{pmatrix},
+$$
+because $-i(\cos\theta + i\sin\theta) = \sin\theta - i\cos\theta$. Taking complex conjugates gives
+$R_\theta(1, i) = (\cos\theta - i\sin\theta)(1, i)$. The eigenvalues $e^{\pm i\theta} = \cos\theta \pm i\sin\theta$ lie on the unit circle, as part 3
+of <Ref id="01L7" /> requires of a unitary operator. All the rotations commute with one another, and here we see the common orthonormal eigenbasis that the theorem on commuting
+families promises.
+
+**A non-normal matrix.** The matrix $B$ is not normal, but it is diagonalisable. A matrix can also fail to be
+diagonalisable at all. For $N = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$ we have
+$$
+NN^* = \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}, \qquad
+N^*N = \begin{pmatrix} 0 & 0 \\ 0 & 1 \end{pmatrix},
+$$
+so $N$ is not normal. Its characteristic polynomial is $X^2$, so its only eigenvalue is $0$. A basis of eigenvectors for the
+eigenvalue $0$ would make $N$ the zero map, and $N$ is not zero. By the spectral theorem, this kind of
+failure never happens for a normal matrix whose characteristic polynomial splits.
+
+**Averaging over a finite group.** Let $G$ be a finite group and $\rho \colon G \to \operatorname{GL}_n(\mathbb{C})$
+a homomorphism. The matrices $\rho(g)$ need not be unitary for the standard inner product. We now build another inner product on
+$\mathbb{C}^n$ for which they all are. The idea is to take the average of the inner products
+$\langle \rho(g)v, \rho(g)w\rangle$ over all $g$; dividing by the size of $G$ makes no difference, so we take the sum:
+$$
+\langle v, w\rangle_G = \sum_{g \in G}\langle \rho(g)v, \rho(g)w\rangle.
+$$
+This is an inner product. Each term is linear in $v$, and exchanging $v$ and $w$ conjugates it. For $v \neq 0$, every term of
+$\langle v, v\rangle_G$ is at least $0$, and the term for the identity element is $\lVert v\rVert^2 > 0$.
+
+For $h \in G$ we have
+$$
+\langle\rho(h)v, \rho(h)w\rangle_G = \sum_{g \in G} \langle\rho(gh)v, \rho(gh)w\rangle .
+$$
+As $g$ runs over $G$, so does $gh$, so this is the sum $\langle v, w\rangle_G$ with its terms in another order. Every $\rho(h)$ is
+therefore unitary for $\langle\cdot, \cdot\rangle_G$. Its characteristic polynomial splits over
+$\mathbb{C}$, by the fundamental theorem of algebra, or by a direct argument that we give in Exercise 4. So the complex spectral
+theorem gives each $\rho(h)$ a basis of eigenvectors that is orthonormal for
+$\langle\cdot, \cdot\rangle_G$, with eigenvalues of absolute value $1$.
+
+## Exercises
+
+<Exercise id="02Y9" difficulty="1">
+Find an orthogonal matrix $P$ with $P^{\mathsf{T}}AP$ diagonal for
+$A = \begin{pmatrix} 1 & 2 \\ 2 & -2 \end{pmatrix}$.
+
+<Solution>
+
+The characteristic polynomial is $X^2 - (\operatorname{tr}A)X + \det A = X^2 + X - 6 = (X - 2)(X + 3)$.
+For the eigenvalue $2$, the system $(A - 2I)x = 0$ reduces to $-x_1 + 2x_2 = 0$, with solution $(2, 1)$. For $-3$, the
+system $(A + 3I)x = 0$ reduces to $2x_1 + x_2 = 0$, with solution $(1, -2)$. These two vectors are orthogonal, as
+part 2 of <Ref id="01L7" /> says they must be, which is a useful check on the arithmetic. Both have length $\sqrt5$. So
+$$
+P = \frac{1}{\sqrt5}\begin{pmatrix} 2 & 1 \\ 1 & -2 \end{pmatrix}, \qquad
+P^{\mathsf{T}}AP = \begin{pmatrix} 2 & 0 \\ 0 & -3 \end{pmatrix}.
+$$
+
+</Solution>
+</Exercise>
+
+<Exercise id="02YA" difficulty="2">
+Let $V$ be a finite-dimensional complex inner product space. Show that a self-adjoint $S$ with
+$\langle Sv, v\rangle = 0$ for all $v$ is zero. Deduce that $T$ is normal if and only if
+$\lVert Tv\rVert = \lVert T^*v\rVert$ for all $v$.
+
+<Hint>
+
+Expand $\langle S(v + cw), v + cw\rangle$ for the scalars $c = 1, i, -1, -i$, and combine the results as in the
+polarisation identity of <Ref id="0121" />.
+
+</Hint>
+
+<Solution>
+
+For $v, w \in V$ and a scalar $c$,
+$$
+\langle S(v + cw), v + cw\rangle = \langle Sv, v\rangle + \bar c\langle Sv, w\rangle + c\langle Sw, v\rangle + \lvert c\rvert^2\langle Sw, w\rangle .
+$$
+Take $c = i^k$, multiply by $i^k$, and add over $k = 0, 1, 2, 3$. The first and last terms are multiplied by
+$1 + i + i^2 + i^3 = 0$. The second is multiplied by $i^k\,\overline{i^k} = 1$ each time, and gives $4\langle Sv, w\rangle$. The third is
+multiplied by $i^{2k} = (-1)^k$, and these factors add up to $0$. So
+$$
+\langle Sv, w\rangle = \tfrac14\sum_{k=0}^{3} i^k\langle S(v + i^kw), v + i^kw\rangle = 0
+$$
+for all $v, w$. Taking $w = Sv$ gives $\lVert Sv\rVert^2 = 0$, so $Sv = 0$ for every $v$.
+
+If $T$ is normal, then $\lVert Tv\rVert = \lVert T^*v\rVert$ by part 1 of <Ref id="01L7" />. Conversely, suppose
+$\lVert Tv\rVert = \lVert T^*v\rVert$ for all $v$, and put $S = T^*T - TT^*$. It is self-adjoint, because $(T^*T)^* = T^*T$ and
+$(TT^*)^* = TT^*$ (<Ref id="021U" number />). Moreover
+$$
+\langle Sv, v\rangle = \langle T^*Tv, v\rangle - \langle TT^*v, v\rangle = \lVert Tv\rVert^2 - \lVert T^*v\rVert^2 = 0
+$$
+for all $v$. So $S = 0$, and $T$ is normal.
+
+Over $\mathbb{C}$ this argument does not even use that $S$ is self-adjoint. Over $\mathbb{R}$ the first statement is still true for
+self-adjoint $S$: the expansion with $c = 1$ gives $0 = \langle Sv, w\rangle + \langle Sw, v\rangle$, and the two terms are equal by self-adjointness and
+symmetry. But there it fails without that hypothesis. The quarter turn $J$ on $\mathbb{R}^2$ has $\langle Jv, v\rangle = 0$
+for every $v$ and is not zero.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02YB" difficulty="2">
+Call a self-adjoint $T$ *positive* if $\langle Tv, v\rangle \ge 0$ for all $v$. Let $T$ be
+self-adjoint with $\chi_T$ split over $\mathbb{C}$. Show that $T$ is positive if and only if all its
+eigenvalues are $\ge 0$, and that if $T$ is positive it has a positive square root: a positive $R$
+with $R^2 = T$.
+
+<Solution>
+
+By the spectral theorems there is an orthonormal basis $e_1, \dots, e_n$ with $Te_i = \lambda_ie_i$, and every
+$\lambda_i$ is real by part 3 of <Ref id="01L7" />. For $v = \sum_i a_ie_i$ we compute
+$$
+\langle Tv, v\rangle = \sum_{i,j} \lambda_ia_i\bar a_j\langle e_i, e_j\rangle = \sum_i \lambda_i\lvert a_i\rvert^2 .
+$$
+If every $\lambda_i \ge 0$, this is at least $0$ for all $v$, so $T$ is positive. If $T$ is positive, taking $v = e_i$ gives
+$\lambda_i \ge 0$. Every eigenvalue of $T$ is among the $\lambda_i$, since these are the roots of $\chi_T$.
+
+Now let $T$ be positive, and let $R$ be the linear map with $Re_i = \sqrt{\lambda_i}\,e_i$. Its matrix in the orthonormal basis is
+diagonal with real entries, so $R$ is self-adjoint. Its eigenvalues are the numbers $\sqrt{\lambda_i} \ge 0$, so
+$\langle Rv, v\rangle = \sum_i \sqrt{\lambda_i}\,\lvert a_i\rvert^2 \ge 0$ by the same computation, and $R$ is positive. Finally
+$R^2e_i = \lambda_ie_i = Te_i$ for every $i$, so $R^2 = T$.
+
+For the matrix $A$ of the opening, $R$ multiplies $(1, 1)$ by $\sqrt3$ and $(1, -1)$ by $1$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02YC" difficulty="3">
+Let $G$ be a finite abelian group and $\rho \colon G \to \operatorname{GL}_n(\mathbb{C})$ a
+homomorphism. Show that there is a basis of $\mathbb{C}^n$ in which every $\rho(g)$ is diagonal, with
+diagonal entries that are $m$-th roots of unity, where $m = \#G$.
+
+<Hint>
+
+Use the inner product $\langle\cdot, \cdot\rangle_G$ of the last example, and check the hypotheses of the
+theorem on commuting families. For the hypothesis on characteristic polynomials, use $\rho(g)^m = I$.
+
+</Hint>
+
+<Solution>
+
+**The characteristic polynomials split.** By Lagrange's theorem (<Ref id="018Q" number />), $g^m = e$ for every $g \in G$, so $\rho(g)^m = \rho(g^m) = I$. The field
+$\mathbb{C}$ contains the $m$ distinct $m$-th roots of unity $e^{2\pi ik/m}$, $0 \le k \lt m$. So
+by the corollary on matrices of finite order (<Ref id="01K6" number />) each $\rho(g)$ is diagonalisable
+over $\mathbb{C}$, and therefore $\chi_{\rho(g)}$ splits over $\mathbb{C}$ (<Ref id="01JT" number />).
+
+**The operators are normal and commute.** For the inner product $\langle\cdot, \cdot\rangle_G$ every $\rho(g)$ is
+unitary, hence normal. Since $G$ is abelian, $\rho(g)\rho(h) = \rho(gh) = \rho(hg) = \rho(h)\rho(g)$. So the theorem on commuting families applies
+to the set of all $\rho(g)$, and gives a basis of common eigenvectors, orthonormal for
+$\langle\cdot, \cdot\rangle_G$. In this basis every $\rho(g)$ is diagonal.
+
+**The diagonal entries.** They are eigenvalues. If $\rho(g)v = \lambda v$ with $v \neq 0$, then
+$v = \rho(g)^mv = \lambda^mv$, so $\lambda^m = 1$.
+
+For each $i$, the function sending $g$ to the $i$-th diagonal entry of $\rho(g)$ is a homomorphism
+$G \to \mathbb{C}^\times$, because diagonal matrices multiply entry by entry. Homomorphisms from
+$G$ to $\mathbb{C}^\times$ are called the *characters* of $G$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="1UT7" difficulty="2">
+Let $Z = \begin{pmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ 1 & 0 & 0 \end{pmatrix}$ and let
+$\omega = e^{2\pi i/3}$, so that $\omega^3 = 1$ and $1 + \omega + \omega^2 = 0$. Explain, before computing any eigenvector, which of
+the two spectral theorems applies to $Z$. Then find an orthonormal basis of $\mathbb{C}^3$ consisting of
+eigenvectors of $Z$.
+
+<Solution>
+
+The columns of $Z$ are the standard basis vectors in a different order, so they are orthonormal, and $Z$ is orthogonal.
+Viewed as a complex matrix it is unitary, hence normal. It is not symmetric. Its characteristic polynomial is
+$X^3 - 1 = (X - 1)(X - \omega)(X - \omega^2)$, which splits over $\mathbb{C}$. So the complex spectral theorem applies, and there is
+an orthonormal eigenbasis of $\mathbb{C}^3$. The real theorem does not apply, and in fact there is no orthonormal eigenbasis of
+$\mathbb{R}^3$, since such a basis would make $Z$ symmetric.
+
+The matrix acts by $Z(x_1, x_2, x_3) = (x_2, x_3, x_1)$. Let $\zeta$ be one of $1, \omega, \omega^2$, so that $\zeta^3 = 1$. Then
+$$
+Z(1, \zeta, \zeta^2) = (\zeta, \zeta^2, 1) = \zeta\,(1, \zeta, \zeta^2),
+$$
+so $(1, \zeta, \zeta^2)$ is an eigenvector for $\zeta$. The three vectors belong to distinct eigenvalues, so they are
+orthogonal by part 2 of <Ref id="01L7" />. For instance, the inner product of
+$(1, \omega, \omega^2)$ with $(1, 1, 1)$ is $1 + \omega + \omega^2 = 0$. Each has norm $\sqrt3$, because its entries have absolute value $1$. So
+$$
+\tfrac{1}{\sqrt3}(1, 1, 1), \qquad \tfrac{1}{\sqrt3}(1, \omega, \omega^2), \qquad \tfrac{1}{\sqrt3}(1, \omega^2, \omega)
+$$
+is an orthonormal basis of eigenvectors, where we have used $\omega^4 = \omega$.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+- Much later, the proof works with spaces of cusp forms of a fixed level $N$ (for the group $\Gamma_0(N)$). These carry an inner
+  product, the Petersson inner product, and a family of operators, the Hecke operators $T_\ell$ for
+  primes $\ell \nmid N$. These operators commute with one another and are self-adjoint for the
+  Petersson inner product. The theorem on commuting families then gives a basis of cusp forms that
+  are eigenvectors of every $T_\ell$ at once, the Hecke eigenforms.
+- The averaging argument in the examples is the start of the theory of unitary representations of
+  finite and compact groups. It leads to Maschke's theorem and, much later, to the representation
+  theory of $\operatorname{GL}_2(\mathbb{R})$.

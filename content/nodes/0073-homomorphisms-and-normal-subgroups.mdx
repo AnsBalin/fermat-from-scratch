@@ -1,0 +1,780 @@
+---
+id: "0073"
+title: "Homomorphisms, kernels and normal subgroups"
+summary: "Maps between groups that respect the operation, their kernels and images, isomorphisms, normal subgroups, and the sign of a permutation."
+kind: definition
+area: group-theory
+level: undergrad
+unit: groups
+requires: ["0072", "00A6"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 70
+sources:
+  - "armstrong Ch. 10, 14"
+  - "dummit-foote §§1.6, 3.1, 3.5"
+  - "artin-algebra §§1.5, 2.5-2.6"
+lean:
+  - "MonoidHom"
+  - "MulEquiv"
+  - "MonoidHom.ker"
+  - "MonoidHom.range"
+  - "MonoidHom.ker_eq_bot_iff"
+  - "Subgroup.Normal"
+  - "Subgroup.normal_of_index_eq_two"
+  - "Equiv.Perm.sign"
+  - "alternatingGroup"
+tags: ["groups", "homomorphisms", "normal-subgroups", "sign"]
+---
+
+Here are two small groups, each with four elements. On the left is $\mathbb{Z}/4$ under addition;
+on the right is $(\mathbb{Z}/5)^\times$ under multiplication. We drop the bars on residue classes
+inside the tables.
+$$
+\begin{array}{c|cccc}
++ & 0 & 1 & 2 & 3 \\ \hline
+0 & 0 & 1 & 2 & 3 \\
+1 & 1 & 2 & 3 & 0 \\
+2 & 2 & 3 & 0 & 1 \\
+3 & 3 & 0 & 1 & 2
+\end{array}
+\qquad\qquad
+\begin{array}{c|cccc}
+\times & 1 & 2 & 4 & 3 \\ \hline
+1 & 1 & 2 & 4 & 3 \\
+2 & 2 & 4 & 3 & 1 \\
+4 & 4 & 3 & 1 & 2 \\
+3 & 3 & 1 & 2 & 4
+\end{array}
+$$
+The second table lists the units in the unusual order $1, 2, 4, 3$. That order is the list of
+powers $2^0, 2^1, 2^2, 2^3$ reduced modulo $5$. Now rename the entries of the first table by the
+rule $0 \mapsto 1$, $1 \mapsto 2$, $2 \mapsto 4$, $3 \mapsto 3$, that is $k \mapsto 2^k$. Every
+entry of the first table turns into the entry in the same place of the second. For example, the
+row of $2$ and the column of $3$ in the first table hold $2 + 3 = 1$, and the renamed entries
+$4 \cdot 3 = 12 \equiv 2$ and $2^1 = 2$ agree.
+
+So the two tables are one table written in two notations. The reason is the exponent law
+$2^{a + b} = 2^a \cdot 2^b$: renaming a sum gives the product of the renamed terms. A renaming of
+this kind tells us that two groups are the same for every purpose that only involves the
+operation, however different their elements look.
+
+Not every map that respects the operation is a renaming. Take the triangle group
+$\operatorname{Dih}_3 = \{e, r, r^2, s, rs, r^2s\}$ of <Ref id="00A1" />, and send each rotation
+($e$, $r$, $r^2$) to the number $+1$ and each flip ($s$, $rs$, $r^2s$) to $-1$. Two rotations
+compose to a rotation, a rotation and a flip compose to a flip, and two flips compose to a
+rotation. In numbers: $(+1)(+1) = +1$, $(+1)(-1) = -1$ and $(-1)(-1) = +1$. So this map, too,
+turns the operation of one group into the operation of another. But it forgets a great deal.
+Three different elements go to $+1$, and three go to $-1$.
+
+What exactly does such a map forget? The elements sent to $+1$, the identity of $\{\pm 1\}$, are
+the rotations $\{e, r, r^2\}$, which form a subgroup. The elements sent to $-1$ are the flips,
+which form the other coset of that subgroup (<Ref id="0072" />). On this page we show that this
+always happens: the elements with a given image form one coset of the subgroup of elements sent to
+the identity. That subgroup measures exactly what the map forgets. We will also find that it has a
+property which most subgroups lack, and this property will single out the subgroups that can be
+used to build new groups in <Ref id="0074" />.
+
+## Homomorphisms
+
+Throughout, $G$ and $H$ are groups with identities $e_G$ and $e_H$. We write the operation of both
+as multiplication, unless one of them is a group of numbers under addition, when we write $+$.
+
+<Definition id="018R" name="Homomorphism">
+A *homomorphism* is a map $\phi \colon G \to H$ such that
+$$
+\phi(gg') = \phi(g)\,\phi(g') \qquad \text{for all } g, g' \in G .
+$$
+An *isomorphism* is a homomorphism that is a bijection. If there is an isomorphism from $G$ to $H$,
+we say that $G$ and $H$ are *isomorphic* and write $G \cong H$. An isomorphism from $G$ to itself is
+an *automorphism* of $G$.
+</Definition>
+
+On the left of the defining equation the product $gg'$ is taken in $G$. On the right the product
+of $\phi(g)$ and $\phi(g')$ is taken in $H$. So the condition says that we may multiply first and
+then apply $\phi$, or apply $\phi$ first and then multiply, and get the same answer.
+
+Let us check the definition on the maps we have met.
+
+- **The renaming $\mathbb{Z}/4 \to (\mathbb{Z}/5)^\times$, $\bar k \mapsto \bar 2^k$.** First, the rule
+  is stated in terms of a representative $k$, so we must check that it does not depend on the
+  choice. In $(\mathbb{Z}/5)^\times$ the class $\bar 2$ has order $4$, since
+  $2^1, 2^2, 2^3, 2^4$ are $2, 4, 3, 1$ modulo $5$. So $\bar 2^a = \bar 2^b$ whenever
+  $a \equiv b \pmod 4$ (<Ref id="018L" />, part 2), and the rule is well defined. It is a
+  homomorphism because $\bar 2^{a + b} = \bar 2^a \bar 2^b$, by the laws of exponents
+  (<Ref id="01AL" />). The four values $\bar 1, \bar 2, \bar 4, \bar 3$ are different, so it is a
+  bijection, and therefore an isomorphism: $\mathbb{Z}/4 \cong (\mathbb{Z}/5)^\times$.
+- **The orientation map $\operatorname{Dih}_3 \to \{\pm 1\}$.** Every element of
+  $\operatorname{Dih}_3$ can be written as $r^i s^j$ with $i \in \{0, 1, 2\}$ and $j \in \{0, 1\}$,
+  and the map sends $r^i s^j$ to $(-1)^j$. To multiply $r^i s^j$ by $r^k s^l$ we move $s^j$ past
+  $r^k$. If $j = 0$ nothing happens. If $j = 1$ the relation $sr = r^{-1}s$ of <Ref id="00A1" />,
+  used $k$ times, gives $sr^k = r^{-k}s$. Either way the product is
+  $r^{i \pm k} s^{j + l}$ for one of the two signs, and it is sent to $(-1)^{j + l} = (-1)^j(-1)^l$.
+  So the map is a homomorphism. It is not injective.
+- **Reduction modulo $n$, $\mathbb{Z} \to \mathbb{Z}/n$, $a \mapsto \bar a$.** This is a
+  homomorphism by the definition of addition in $\mathbb{Z}/n$, which is
+  $\bar a + \bar b = \overline{a + b}$ (<Ref id="0182" />).
+- **The determinant $\det \colon \operatorname{GL}_2(F) \to F^\times$**, for $F$ one of
+  $\mathbb{Q}, \mathbb{R}, \mathbb{C}, \mathbb{F}_p$. The rule $\det(AB) = \det(A)\det(B)$, checked
+  in <Ref id="00A1" />, is exactly the homomorphism condition.
+- **The exponential $(\mathbb{R}, +) \to (\mathbb{R}_{>0}, \times)$, $x \mapsto e^x$.** The rule
+  $e^{x + y} = e^x e^y$ is the homomorphism condition. The exponential is a bijection, with inverse
+  the natural logarithm, so it is an isomorphism.
+
+For every pair of groups there is at least one homomorphism, the *trivial homomorphism*
+$g \mapsto e_H$. It satisfies the condition because $e_H = e_H e_H$.
+
+<Exercise id="04FC" kind="check">
+Which of these maps $\mathbb{Z} \to \mathbb{Z}$ are homomorphisms: $x \mapsto -x$, $x \mapsto x^2$?
+
+<Solution>
+
+The first is, since $-(x + y) = (-x) + (-y)$. It is even an automorphism, being its own inverse.
+The second is not: $1 + 1 = 2$ goes to $4$, but $1^2 + 1^2 = 2$.
+
+</Solution>
+</Exercise>
+
+## Kernels, images and normal subgroups
+
+The orientation map sends the three rotations to $+1$. To describe what a homomorphism forgets, we
+give the set of elements sent to the identity a name.
+
+<Definition id="018S" name="Kernel and image">
+Let $\phi \colon G \to H$ be a homomorphism. Its *kernel* is
+$$
+\ker\phi = \{g \in G : \phi(g) = e_H\} ,
+$$
+and its *image* is $\operatorname{im}\phi = \{\phi(g) : g \in G\}$.
+</Definition>
+
+For our examples:
+
+- the orientation map has kernel the rotation subgroup $\langle r\rangle = \{e, r, r^2\}$ and image
+  $\{\pm 1\}$;
+- reduction modulo $n$ has kernel $n\mathbb{Z}$, since $\bar a = \bar 0$ exactly when $n \mid a$,
+  and image all of $\mathbb{Z}/n$;
+- the determinant has kernel $\operatorname{SL}_2(F)$, the matrices of determinant $1$. Its image is
+  all of $F^\times$, because for $a \in F^\times$ the matrix
+  $\begin{pmatrix} a & 0 \\ 0 & 1 \end{pmatrix}$ has determinant $a$;
+- the renaming $\mathbb{Z}/4 \to (\mathbb{Z}/5)^\times$ and the exponential have kernels $\{\bar 0\}$
+  and $\{0\}$, consisting of the identity alone.
+
+Each of these kernels is a subgroup. They share a second property as well. Let us find it in the
+triangle group. Take a rotation $x$ and any element $g$, and look at $gxg^{-1}$. Because the
+orientation map $\phi$ is a homomorphism,
+$$
+\phi(gxg^{-1}) = \phi(g)\,\phi(x)\,\phi(g^{-1}) = \phi(g) \cdot 1 \cdot \phi(g^{-1}) = \phi(gg^{-1}) = \phi(e) = 1 ,
+$$
+using that the orientation of $e$ is $+1$. So $gxg^{-1}$ is again a rotation. For instance, the
+Cayley table in <Ref id="00A1" /> gives $sr = r^2 s$, so $srs^{-1} = r^2 s s = r^2$, using
+$s^{-1} = s$.
+
+The subgroup $\langle s\rangle = \{e, s\}$ does not behave like this. From the Cayley table,
+$sr^2 = rs$, so
+$$
+r s r^{-1} = r s r^2 = r(sr^2) = r \cdot rs = r^2 s ,
+$$
+which is not in $\{e, s\}$. The computation we just made for the rotations works for the kernel
+of any homomorphism (part 3 of the theorem below proves this). Since every kernel passes the test
+that $\langle s\rangle$ fails, we can conclude that $\langle s\rangle$ is not the kernel of any homomorphism out of
+$\operatorname{Dih}_3$. The test deserves names.
+
+<Definition id="018T" name="Conjugation and normal subgroups">
+Let $g, x \in G$. The *conjugate* of $x$ by $g$ is the element $gxg^{-1}$. A subgroup $N$ of $G$ is
+*normal* in $G$, written $N \trianglelefteq G$, if
+$$
+gng^{-1} \in N \qquad \text{for all } g \in G \text{ and all } n \in N .
+$$
+</Definition>
+
+So $\langle r\rangle \trianglelefteq \operatorname{Dih}_3$, while $\langle s\rangle$ is not normal
+in $\operatorname{Dih}_3$. Normality is a property of the pair: $\langle s\rangle$ is a perfectly
+good normal subgroup of itself, since it is abelian, and the failure above comes from conjugating
+by $r$, an element outside it.
+
+In an abelian group, $gng^{-1} = n g g^{-1} = n$, so every subgroup of an abelian group is normal.
+Normality only has content when the group is not abelian.
+
+## What a homomorphism preserves
+
+We now collect the basic properties of homomorphisms in one theorem. Part 4 is the answer to the
+question in the opening: two elements have the same image exactly when they lie in the same coset
+of the kernel.
+
+<Theorem id="018U" name="Homomorphisms">
+Let $\phi \colon G \to H$ and $\psi \colon H \to K$ be homomorphisms, and let $g, g' \in G$.
+
+1. $\phi(e_G) = e_H$, $\phi(g^{-1}) = \phi(g)^{-1}$, and $\phi(g^n) = \phi(g)^n$ for every
+   $n \in \mathbb{Z}$. If $g$ has finite order, then $\operatorname{ord}(\phi(g))$ divides
+   $\operatorname{ord}(g)$.
+2. The composite $\psi \circ \phi \colon G \to K$ is a homomorphism. If $\phi$ is an isomorphism,
+   then so is the inverse map $\phi^{-1} \colon H \to G$.
+3. The image $\operatorname{im}\phi$ is a subgroup of $H$, and the kernel $\ker\phi$ is a normal
+   subgroup of $G$.
+4. $\phi(g) = \phi(g')$ if and only if $g' \in g\ker\phi$. In particular, $\phi$ is injective if and
+   only if $\ker\phi = \{e_G\}$.
+5. If $G$ is finite, then $\#G = \#\ker\phi \cdot \#\operatorname{im}\phi$.
+</Theorem>
+
+Parts 1 and 2 are bookkeeping, and we do them first.
+
+<Proof>
+**Part 1.** Since $e_G e_G = e_G$, applying $\phi$ gives
+$$
+\phi(e_G)\,\phi(e_G) = \phi(e_G e_G) = \phi(e_G) .
+$$
+Multiplying both sides on the left by $\phi(e_G)^{-1}$ leaves $\phi(e_G) = e_H$.
+
+Next, $\phi(g)\,\phi(g^{-1}) = \phi(gg^{-1}) = \phi(e_G) = e_H$. The equation $\phi(g)\,y = e_H$ has
+exactly one solution $y$ in $H$, namely $y = \phi(g)^{-1}$ (<Ref id="01AK" />, part 3). So
+$\phi(g^{-1}) = \phi(g)^{-1}$.
+
+For powers, recall that $g^0 = e$, $g^{n + 1} = g^n g$ for $n \ge 0$, and $g^{-n} = (g^{-1})^n$
+for $n \ge 1$ (<Ref id="00A0" />). For $n = 0$ the claim is $\phi(e_G) = e_H$, just proved. If
+$\phi(g^n) = \phi(g)^n$ for some $n \ge 0$, then
+$$
+\phi(g^{n + 1}) = \phi(g^n g) = \phi(g^n)\,\phi(g) = \phi(g)^n \phi(g) = \phi(g)^{n + 1} ,
+$$
+so the claim holds for all $n \ge 0$ by induction. For $n \ge 1$, the case already proved, applied
+to the element $g^{-1}$, gives
+$$
+\phi(g^{-n}) = \phi\bigl((g^{-1})^n\bigr) = \phi(g^{-1})^n = \bigl(\phi(g)^{-1}\bigr)^n = \phi(g)^{-n} .
+$$
+
+Finally, suppose $\operatorname{ord}(g) = m$ is finite. Then
+$\phi(g)^m = \phi(g^m) = \phi(e_G) = e_H$. So $\phi(g)$ has finite order, and that order divides $m$,
+because a power of an element of finite order $d$ is the identity only when $d$ divides the exponent
+(<Ref id="018L" />, part 2).
+
+**Part 2.** For $g, g' \in G$, using first that $\phi$ and then that $\psi$ is a homomorphism,
+$$
+(\psi \circ \phi)(gg') = \psi\bigl(\phi(g)\,\phi(g')\bigr) = \psi(\phi(g))\,\psi(\phi(g')) .
+$$
+Now let $\phi$ be an isomorphism, and let $h, h' \in H$. Since $\phi$ is a bijection there are
+unique $g, g' \in G$ with $\phi(g) = h$ and $\phi(g') = h'$, namely $g = \phi^{-1}(h)$ and
+$g' = \phi^{-1}(h')$. Then $\phi(gg') = \phi(g)\,\phi(g') = hh'$, which says
+$\phi^{-1}(hh') = gg' = \phi^{-1}(h)\,\phi^{-1}(h')$. So $\phi^{-1}$ is a homomorphism, and it is a
+bijection because it has the inverse $\phi$.
+</Proof>
+
+Part 2 shows that "is isomorphic to" behaves like an equality. Every group is isomorphic to itself
+by the identity map. If $G \cong H$ then $H \cong G$, using $\phi^{-1}$. If $G \cong H$ and
+$H \cong K$ then $G \cong K$, using the composite.
+
+Part 1 has a useful consequence. An isomorphism $\phi$ preserves the order of every element. Part 1
+shows that the order of $\phi(g)$ divides the order of $g$. The same statement for $\phi^{-1}$,
+which is also an isomorphism by part 2, shows that the order of $g = \phi^{-1}(\phi(g))$ divides the
+order of $\phi(g)$. So the two orders are equal. The examples below use this to show that two
+groups are not isomorphic.
+
+The remaining three parts are about kernels and images. Part 3 is where normal subgroups enter.
+
+<Proof part="continued">
+**Part 3.** We use the subgroup test (<Ref id="018K" />, part 1): a nonempty subset closed under
+$(x, y) \mapsto xy^{-1}$ is a subgroup.
+
+The image contains $e_H = \phi(e_G)$, so it is nonempty. Two of its elements have the form
+$\phi(g)$ and $\phi(g')$, and by part 1
+$$
+\phi(g)\,\phi(g')^{-1} = \phi(g)\,\phi(g'^{-1}) = \phi(gg'^{-1}) ,
+$$
+which is again in the image. So $\operatorname{im}\phi$ is a subgroup of $H$.
+
+The kernel contains $e_G$ by part 1. If $g$ and $g'$ are in the kernel, then
+$$
+\phi(gg'^{-1}) = \phi(g)\,\phi(g')^{-1} = e_H\, e_H^{-1} = e_H ,
+$$
+so $gg'^{-1}$ is in the kernel. So $\ker\phi$ is a subgroup of $G$. It is normal: if $n \in \ker\phi$
+and $g \in G$, then
+$$
+\phi(gng^{-1}) = \phi(g)\,\phi(n)\,\phi(g)^{-1} = \phi(g)\,e_H\,\phi(g)^{-1} = e_H ,
+$$
+so $gng^{-1} \in \ker\phi$. This is the computation we made for the triangle group, now in general.
+
+**Part 4.** Write $K = \ker\phi$. Multiplying the equation $\phi(g) = \phi(g')$ on the left by
+$\phi(g)^{-1} = \phi(g^{-1})$ turns it into $\phi(g^{-1}g') = e_H$, and multiplying by $\phi(g)$
+turns it back. So
+$$
+\phi(g) = \phi(g') \iff g^{-1}g' \in K .
+$$
+If $g^{-1}g' = k \in K$ then $g' = gk \in gK$. Conversely, if $g' = gk$ with $k \in K$ then
+$g^{-1}g' = k \in K$. So $\phi(g) = \phi(g')$ exactly when $g' \in gK$.
+
+For the second statement, suppose first that $K = \{e_G\}$. Then $gK = \{g\}$, so
+$\phi(g) = \phi(g')$ forces $g' = g$, and $\phi$ is injective. Conversely, suppose $\phi$ is
+injective. If $k \in K$ then $\phi(k) = e_H = \phi(e_G)$, so $k = e_G$. Hence $K = \{e_G\}$.
+
+**Part 5.** Let $G$ be finite and $K = \ker\phi$. We match the left cosets of $K$ with the elements
+of the image, by the rule $gK \mapsto \phi(g)$. By part 4, two representatives $g, g'$ of the same
+coset have the same image, so the rule is well defined. Also by part 4, two cosets with the same
+image are equal, so the rule is injective. Every element of the image is some $\phi(g)$, the image
+of the coset $gK$, so the rule is surjective. Hence the number of left cosets of $K$ is
+$[G : K] = \#\operatorname{im}\phi$. Lagrange's theorem (<Ref id="018P" />) gives
+$\#G = [G : K] \cdot \#K = \#\operatorname{im}\phi \cdot \#\ker\phi$.
+</Proof>
+
+Back in the triangle group, part 4 says that the elements with orientation $-1$ form the coset
+$s\langle r\rangle = \{s, rs, r^2s\}$, and part 5 says $6 = 3 \cdot 2$. Here is a larger example,
+where the picture is more informative. Let $\phi \colon \mathbb{Z}/12 \to \mathbb{Z}/12$ be
+$\phi(\bar x) = \overline{3x}$. It is well defined because $x \equiv x' \pmod{12}$ implies
+$3x \equiv 3x' \pmod{12}$, and it is a homomorphism because $3(x + y) = 3x + 3y$. Its kernel
+consists of the $\bar x$ with $12 \mid 3x$, that is $4 \mid x$, so
+$\ker\phi = \{\bar 0, \bar 4, \bar 8\}$. Its image is $\{\bar 0, \bar 3, \bar 6, \bar 9\}$.
+
+<Diagram name="0073-fibres-times-three" alt="The twelve elements of Z/12 arranged in four columns of three, the cosets of the kernel {0, 4, 8}. An arrow runs from each column to one of the four elements 0, 3, 6, 9 of the image.">
+The elements of $\mathbb{Z}/12$ with a common image under $\bar x \mapsto \overline{3x}$ form a
+column, and each column is a coset $\bar a + \ker\phi$. Four cosets of three elements each give
+$12 = 3 \cdot 4$.
+</Diagram>
+
+## Recognising normal subgroups
+
+The definition of a normal subgroup is a statement about conjugates. The next theorem restates it
+in terms of cosets, which is often the easier form to check, and gives two situations in which
+normality comes for free. For a subset $S$ of $G$ and $g \in G$ we write
+$gSg^{-1} = \{gsg^{-1} : s \in S\}$.
+
+<Theorem id="018V" name="Normal subgroups">
+Let $N$ be a subgroup of $G$. The following are equivalent:
+
+- (a) $N \trianglelefteq G$;
+- (b) $gNg^{-1} = N$ for every $g \in G$;
+- (c) $gN = Ng$ for every $g \in G$.
+
+Moreover:
+
+1. every subgroup of an abelian group is normal;
+2. every subgroup of index $2$ is normal.
+</Theorem>
+
+Condition (a) only asks that $gNg^{-1}$ lie inside $N$. Condition (b) asks for equality, which
+looks stronger. The point of the first step of the proof is that the inclusion for $g^{-1}$ gives
+the reverse inclusion for $g$. Condition (c) says that the left coset of $g$ equals the right coset
+of $g$. It does not say that $gn = ng$ for each $n$: only the two sets must agree.
+
+<Proof>
+We prove (a) $\Rightarrow$ (b) $\Rightarrow$ (c) $\Rightarrow$ (a).
+
+**(a) implies (b).** Let $g \in G$. By (a), $gNg^{-1} \subseteq N$. For the reverse inclusion, let
+$n \in N$. Condition (a) applied to the element $g^{-1}$ gives $m = g^{-1}ng \in N$, using that the
+inverse of $g^{-1}$ is $g$. Then
+$$
+gmg^{-1} = g(g^{-1}ng)g^{-1} = n ,
+$$
+so $n \in gNg^{-1}$. Hence $gNg^{-1} = N$.
+
+**(b) implies (c).** Let $g \in G$. An element of $gN$ has the form $gn$ with $n \in N$, and
+$$
+gn = (gng^{-1})\,g .
+$$
+By (b), $gng^{-1} \in N$, so $gn \in Ng$. This proves $gN \subseteq Ng$. For the other inclusion,
+an element of $Ng$ has the form $ng$, and $ng = g\,(g^{-1}ng)$. By (b) applied to $g^{-1}$, the
+element $g^{-1}ng$ lies in $g^{-1}N(g^{-1})^{-1} = N$, so $ng \in gN$.
+
+**(c) implies (a).** Let $g \in G$ and $n \in N$. Then $gn \in gN = Ng$, so $gn = n'g$ for some
+$n' \in N$. Multiplying on the right by $g^{-1}$ gives $gng^{-1} = n' \in N$.
+
+**Part 1.** If $G$ is abelian, then $gng^{-1} = ngg^{-1} = n \in N$.
+
+**Part 2.** Suppose $[G : N] = 2$. Let $g \in G$ and $n \in N$; we show $gng^{-1} \in N$. If
+$g \in N$, this holds because $N$ is closed under products and inverses. So let $g \notin N$. The
+left cosets of $N$ partition $G$ (<Ref id="018O" />). One of them is $N$ itself. Another is $gN$,
+which contains $g$ and so is not $N$. Since there are only two, $G$ is the disjoint union of $N$
+and $gN$. Suppose now that $gng^{-1} \notin N$. Then $gng^{-1} \in gN$, say $gng^{-1} = gm$ with
+$m \in N$. Cancelling $g$ on the left gives $ng^{-1} = m$, so $g^{-1} = n^{-1}m \in N$, and then
+$g \in N$. This contradicts $g \notin N$. So $gng^{-1} \in N$.
+</Proof>
+
+The triangle group shows all of this at work. The rotation subgroup $\langle r\rangle$ has
+$3$ elements in a group of $6$, so by Lagrange's theorem it has index $2$, and part 2 gives a second
+proof that it is normal. The subgroup $\langle s\rangle$ has index $3$. In <Ref id="0072" /> we
+found its left and right cosets of $r$:
+$$
+r\langle s\rangle = \{r, rs\}, \qquad \langle s\rangle r = \{r, r^2 s\} .
+$$
+They differ, so condition (c) fails, which is a third way of seeing that $\langle s\rangle$ is not
+normal.
+
+Part 2 needs the index to be exactly $2$. A subgroup of index $3$ may be normal or not. The
+subgroup $\langle \bar 2\rangle$ of $\mathbb{Z}/6$ has index $3$ and is normal, because
+$\mathbb{Z}/6$ is abelian, while $\langle s\rangle$ in $\operatorname{Dih}_3$ has index $3$ and is
+not.
+
+## The sign of a permutation
+
+The orientation map of the opening sorted the symmetries of a triangle into those that keep it
+face up and those that turn it over. A symmetry of the triangle is a permutation of its corners.
+Is there a similar map on all permutations of $n$ objects, one that sends every transposition to
+$-1$?
+
+If there is, it must be computed like this. Every permutation is a product of transpositions
+(<Ref id="01B0" />, part 2). If $\sigma = t_1 t_2 \cdots t_m$ with each $t_i$ a transposition, a
+homomorphism to $\{\pm 1\}$ that sends each $t_i$ to $-1$ must send $\sigma$ to $(-1)^m$. The
+difficulty is that $\sigma$ has many such expressions, and their lengths differ. In $S_3$, for
+example,
+$$
+(1\,2\,3) = (1\,2)(2\,3) = (1\,3)(1\,2) = (1\,2)(2\,3)(1\,2)(1\,2) ,
+$$
+with $2$, $2$ and $4$ factors. The first equation is from <Ref id="00A1" />. The second is the
+formula of <Ref id="01B0" />, part 1. In the third we multiplied by $(1\,2)(1\,2) = e$. Here the
+lengths are all even, but we need a reason why the parity of the length can never change. Rather
+than study the expressions, we give a formula for the sign that does not mention transpositions,
+and then prove that it has the properties we want.
+
+For $\sigma \in S_n$, with $n \ge 1$, define the *sign* of $\sigma$ to be the rational number
+$$
+\operatorname{sgn}(\sigma) = \prod_{1 \le i < j \le n} \frac{\sigma(j) - \sigma(i)}{j - i} .
+$$
+For $n = 1$ the product is empty and equals $1$. Before proving anything, let us compute it in
+$S_3$. For $\sigma = (1\,2\,3)$ we have $\sigma(1) = 2$, $\sigma(2) = 3$, $\sigma(3) = 1$, and the
+three pairs $(i, j) = (1, 2), (1, 3), (2, 3)$ contribute
+$$
+\frac{3 - 2}{2 - 1} = 1, \qquad \frac{1 - 2}{3 - 1} = -\frac{1}{2}, \qquad \frac{1 - 3}{3 - 2} = -2 ,
+$$
+with product $\operatorname{sgn}(1\,2\,3) = 1$. For $\tau = (1\,2)$ we have $\tau(1) = 2$,
+$\tau(2) = 1$, $\tau(3) = 3$, and the three factors are $-1$, $\tfrac{1}{2}$ and $2$, so
+$\operatorname{sgn}(1\,2) = -1$.
+
+In both cases the denominators $1, 2, 1$ reappear among the numerators, up to sign. That is the
+reason the sign is always $\pm 1$. A permutation $\sigma$ sends each pair $\{i, j\}$ to the pair
+$\{\sigma(i), \sigma(j)\}$, and every pair is reached exactly once. So the numerators are the same
+differences as the denominators, taken in another order and with some signs changed.
+
+<Theorem id="018W" name="The sign of a permutation">
+Let $n \ge 2$.
+
+1. For every $\sigma \in S_n$, $\operatorname{sgn}(\sigma)$ is $1$ or $-1$, and
+   $\operatorname{sgn} \colon S_n \to \{\pm 1\}$ is a homomorphism.
+2. Every transposition has sign $-1$. More generally, a $k$-cycle has sign $(-1)^{k-1}$.
+3. The kernel of $\operatorname{sgn}$, written $A_n$ and called the *alternating group*, is a normal
+   subgroup of $S_n$ of order $n!/2$.
+</Theorem>
+
+The proof makes the idea above precise. The one notational step is to label each factor by the
+unordered pair $\{i, j\}$ rather than by the ordered pair $(i, j)$, so that we can follow pairs as
+$\sigma$ moves them.
+
+<Proof>
+For a $2$-element subset $P = \{a, b\}$ of $\{1, \dots, n\}$ and $\sigma \in S_n$, put
+$$
+q_\sigma(P) = \frac{\sigma(b) - \sigma(a)}{b - a} .
+$$
+Exchanging $a$ and $b$ changes the sign of both the numerator and the denominator, so $q_\sigma(P)$
+depends only on the set $P$ and not on the order in which we list its elements. Each $2$-element
+subset is $\{i, j\}$ for exactly one pair $i < j$, so
+$$
+\operatorname{sgn}(\sigma) = \prod_P q_\sigma(P) ,
+$$
+the product over all $2$-element subsets $P$. Write $\sigma(P) = \{\sigma(a), \sigma(b)\}$, which is
+again a $2$-element subset because $\sigma$ is injective. The rule $P \mapsto \sigma(P)$ is a
+bijection on the set of $2$-element subsets, with inverse $P \mapsto \sigma^{-1}(P)$.
+
+**Part 1: the value is $\pm 1$.** Put $D = \prod_P \lvert b - a\rvert$, a product of positive
+integers, where $P = \{a, b\}$. Then
+$$
+\lvert \operatorname{sgn}(\sigma)\rvert = \frac{\prod_P \lvert \sigma(b) - \sigma(a)\rvert}{D} .
+$$
+The numerator is the product of $\lvert y - x\rvert$ over the subsets $\{x, y\} = \sigma(P)$. As
+$P$ runs over all $2$-element subsets once, so does $\sigma(P)$. So the numerator is the product of
+$\lvert y - x\rvert$ over all $2$-element subsets $\{x, y\}$, which is $D$. Hence
+$\lvert\operatorname{sgn}(\sigma)\rvert = 1$, and since $\operatorname{sgn}(\sigma)$ is a real
+number, it is $1$ or $-1$.
+
+**Part 1: the homomorphism property.** Let $\sigma, \tau \in S_n$ and $P = \{a, b\}$. Because
+$\tau$ is injective, $\tau(b) - \tau(a) \ne 0$, so we may multiply and divide by it:
+$$
+q_{\sigma\tau}(P) = \frac{\sigma(\tau(b)) - \sigma(\tau(a))}{\tau(b) - \tau(a)} \cdot \frac{\tau(b) - \tau(a)}{b - a} = q_\sigma(\tau(P))\; q_\tau(P) .
+$$
+The first factor is $q_\sigma$ evaluated at the subset $\tau(P) = \{\tau(a), \tau(b)\}$. Take the
+product over all $P$. The second factors multiply to $\operatorname{sgn}(\tau)$. In the first
+factors, $\tau(P)$ runs over all $2$-element subsets once, so they multiply to
+$\operatorname{sgn}(\sigma)$. Hence
+$\operatorname{sgn}(\sigma\tau) = \operatorname{sgn}(\sigma)\operatorname{sgn}(\tau)$.
+
+**Part 2.** First take the transposition $(1\,2)$, which swaps $1$ and $2$ and fixes the rest. The
+subset $\{1, 2\}$ gives $q = (1 - 2)/(2 - 1) = -1$. For each $j \ge 3$, the subsets $\{1, j\}$ and
+$\{2, j\}$ give
+$$
+\frac{j - 2}{j - 1} \qquad\text{and}\qquad \frac{j - 1}{j - 2} ,
+$$
+whose product is $1$. A subset inside $\{3, \dots, n\}$ is fixed pointwise and gives $1$. So
+$\operatorname{sgn}(1\,2) = -1$.
+
+Now let $(a\,b)$ be any transposition. Choose $\pi \in S_n$ with $\pi(1) = a$ and $\pi(2) = b$: send
+$1$ to $a$, $2$ to $b$, and the remaining $n - 2$ numbers bijectively onto the remaining $n - 2$
+numbers in any way. By the relabelling lemma (<Ref id="01B2" />),
+$\pi\,(1\,2)\,\pi^{-1} = (\pi(1)\;\pi(2)) = (a\,b)$. Since $\operatorname{sgn}$ is a homomorphism
+into the abelian group $\{\pm 1\}$, and by part 1 of the theorem on homomorphisms,
+$$
+\operatorname{sgn}(a\,b) = \operatorname{sgn}(\pi)\,\operatorname{sgn}(1\,2)\,\operatorname{sgn}(\pi)^{-1} = \operatorname{sgn}(1\,2) = -1 .
+$$
+A $k$-cycle is a product of $k - 1$ transpositions (<Ref id="01B0" />, part 1), so its sign is
+$(-1)^{k-1}$.
+
+**Part 3.** The alternating group $A_n = \ker\operatorname{sgn}$ is a normal subgroup by part 3 of
+the theorem on homomorphisms. Since $n \ge 2$, the transposition $(1\,2)$ exists and has sign $-1$,
+so the image of $\operatorname{sgn}$ is all of $\{\pm 1\}$. Part 5 of the theorem on homomorphisms
+gives $n! = \#S_n = \#A_n \cdot 2$, so $\#A_n = n!/2$.
+</Proof>
+
+Now the question about lengths is settled. If $\sigma = t_1 \cdots t_m$ with transpositions $t_i$,
+then $\operatorname{sgn}(\sigma) = (-1)^m$ by parts 1 and 2. So every expression of $\sigma$ as a
+product of transpositions has a length of the same parity. A permutation is called *even* if its
+sign is $1$ and *odd* if its sign is $-1$. The alternating group $A_n$ consists of the even
+permutations.
+
+The formula also gives a quick way to compute signs. The factor for the pair $i < j$ is negative
+exactly when $\sigma(j) < \sigma(i)$, that is, when $\sigma$ puts the pair in the wrong order. Such
+a pair is called an *inversion* of $\sigma$. Since the absolute value of the product is $1$,
+$$
+\operatorname{sgn}(\sigma) = (-1)^{\text{number of inversions of } \sigma} .
+$$
+For $\sigma = (1\,2\,3)$ the inversions are the pairs $(1, 3)$ and $(2, 3)$, two of them, matching
+$\operatorname{sgn}(1\,2\,3) = 1$.
+
+Finally, the opening map is a sign. Number the corners of the triangle $1, 2, 3$ instead of
+$0, 1, 2$. Then the rotation $r$, which moves each corner one step on, is the $3$-cycle
+$(1\,2\,3)$, and the flip $s$, which fixes the first corner and swaps the other two, is the
+transposition $(2\,3)$. So $\operatorname{sgn}(r) = 1$ and $\operatorname{sgn}(s) = -1$, and since
+both maps are homomorphisms, $\operatorname{sgn}(r^i s^j) = (-1)^j$: the sign is the orientation
+map. In this picture $\langle r\rangle$ is the alternating group $A_3$.
+
+## Examples
+
+**Same order, different groups.** The groups $\mathbb{Z}/4$ and $(\mathbb{Z}/8)^\times$ both have
+four elements, but they are not isomorphic. An isomorphism preserves the order of each element, as
+we saw after the proof of the theorem on homomorphisms. The class $\bar 1$ has order $4$ in
+$\mathbb{Z}/4$. In $(\mathbb{Z}/8)^\times = \{\bar 1, \bar 3, \bar 5, \bar 7\}$, every element
+satisfies $\bar a^2 = \bar 1$, since $1, 9, 25, 49$ are all $1$ modulo $8$; so no element has
+order $4$. An isomorphism $\mathbb{Z}/4 \to (\mathbb{Z}/8)^\times$ would have to send $\bar 1$ to
+an element of order $4$, and there is none. Together with the opening, this shows that
+$(\mathbb{Z}/5)^\times$ and $(\mathbb{Z}/8)^\times$ are not isomorphic either, although both are
+unit groups with four elements.
+
+**Conjugation is an automorphism.** Fix $g \in G$ and define $c_g \colon G \to G$ by
+$c_g(x) = gxg^{-1}$. It is a homomorphism:
+$$
+c_g(x)\,c_g(y) = gxg^{-1}\,gyg^{-1} = gx\,(g^{-1}g)\,yg^{-1} = gxyg^{-1} = c_g(xy) .
+$$
+It is a bijection, because $c_{g^{-1}}$ undoes it:
+$c_{g^{-1}}(c_g(x)) = g^{-1}gxg^{-1}g = x$, and in the same way $c_g(c_{g^{-1}}(x)) = x$. So $c_g$
+is an automorphism of $G$. Since isomorphisms preserve orders, $gxg^{-1}$ always has the same order
+as $x$. In the triangle group, the conjugate $rsr^{-1} = r^2s$ that we computed earlier is a flip,
+of order $2$, like $s$. In $S_n$ the relabelling lemma (<Ref id="01B2" />) says more: a conjugate of
+a $k$-cycle is again a $k$-cycle.
+
+**Images need not be normal.** Kernels are always normal, but images are not. The inclusion map
+$\iota \colon \langle s\rangle \to \operatorname{Dih}_3$, $\iota(x) = x$, is a homomorphism, since
+it does not change products. Its image is $\langle s\rangle$, which we showed is not normal in
+$\operatorname{Dih}_3$. This is the difference between the two halves of part 3 of the theorem on
+homomorphisms. The image is a subgroup of the target, and nothing more can be said in general.
+
+**A matrix group that is a permutation group.** Over $\mathbb{F}_2$ there are exactly three nonzero
+column vectors,
+$$
+v_1 = \begin{pmatrix} 1 \\ 0 \end{pmatrix}, \qquad v_2 = \begin{pmatrix} 0 \\ 1 \end{pmatrix}, \qquad v_3 = \begin{pmatrix} 1 \\ 1 \end{pmatrix} .
+$$
+Let $A \in \operatorname{GL}_2(\mathbb{F}_2)$. If $Av = 0$ then $v = A^{-1}(Av) = 0$, so $A$ sends
+nonzero vectors to nonzero vectors. It is injective on them, since $Av = Aw$ gives
+$v = A^{-1}Av = A^{-1}Aw = w$. An injective map from a three-element set to itself is a bijection, so
+$A$ permutes $\{v_1, v_2, v_3\}$. Write $\rho(A) \in S_3$ for the permutation with
+$Av_i = v_{\rho(A)(i)}$.
+
+The map $\rho \colon \operatorname{GL}_2(\mathbb{F}_2) \to S_3$ is a homomorphism. Indeed
+$(AB)v = A(Bv)$, because matrix multiplication is associative, so applying $AB$ to the vectors is
+the same as applying $B$ and then $A$. In terms of permutations, $\rho(AB) = \rho(A)\rho(B)$, with
+the right factor applied first as always. The kernel of $\rho$ is trivial: a matrix with
+$Av_1 = v_1$ and $Av_2 = v_2$ has first column $v_1$ and second column $v_2$, so it is the identity
+matrix. The group $\operatorname{GL}_2(\mathbb{F}_2)$ has $(2^2 - 1)(2^2 - 2) = 6$ elements
+(<Ref id="02R7" />). By part 5 of the theorem on homomorphisms its image has $6/1 = 6$ elements,
+which is all of $S_3$. So $\rho$ is an isomorphism, and
+$\operatorname{GL}_2(\mathbb{F}_2) \cong S_3$.
+
+For example, the matrix $\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ swaps $v_1$ and $v_2$ and
+fixes $v_3$, so it goes to the transposition $(1\,2)$. The matrix
+$\begin{pmatrix} 0 & 1 \\ 1 & 1 \end{pmatrix}$ sends $v_1 \mapsto v_2$, $v_2 \mapsto v_3$ and
+$v_3 \mapsto v_1$, so it goes to $(1\,2\,3)$.
+
+## Exercises
+
+<Exercise id="02PU" difficulty="1">
+Which of the following are homomorphisms? For those that are, find the kernel.
+
+(a) $\mathbb{Z} \to \mathbb{Z}$, $x \mapsto 2x$. (b) $\mathbb{Z} \to \mathbb{Z}$, $x \mapsto x + 1$.
+(c) $\mathbb{R}^\times \to \mathbb{R}^\times$, $x \mapsto x^2$. (d) $S_4 \to \{\pm 1\}$,
+$\sigma \mapsto \operatorname{sgn}(\sigma)$; for this one, also find its values at $(1\,2\,3\,4)$ and
+$(1\,2)(3\,4)$.
+
+<Solution>
+
+(a) Yes, since $2(x + y) = 2x + 2y$. The kernel is $\{x : 2x = 0\} = \{0\}$, so the map is
+injective. It is not onto, since $1$ is not even.
+
+(b) No. By part 1 of the theorem on homomorphisms, a homomorphism sends the identity $0$ to the
+identity $0$, but this map sends $0$ to $1$.
+
+(c) Yes, since $(xy)^2 = xyxy = x^2y^2$ in the abelian group $\mathbb{R}^\times$. The kernel is
+$\{x : x^2 = 1\} = \{1, -1\}$.
+
+(d) Yes: this is the sign homomorphism, and its kernel is $A_4$. The $4$-cycle has sign
+$(-1)^{4-1} = -1$ by part 2 of the theorem on the sign. The product $(1\,2)(3\,4)$ has sign
+$(-1)(-1) = 1$, because the sign is a homomorphism and each transposition has sign $-1$. As a check
+by inversions: $(1\,2\,3\,4)$ sends $1, 2, 3, 4$ to $2, 3, 4, 1$, and the inversions are the three
+pairs $(1, 4)$, $(2, 4)$, $(3, 4)$, an odd number.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02PV" difficulty="1">
+Use part 1 of the theorem on homomorphisms to show that the only homomorphism
+$\mathbb{Z}/3 \to \mathbb{Z}/4$ is the trivial one, which sends everything to $\bar 0$.
+
+<Solution>
+
+Let $\phi \colon \mathbb{Z}/3 \to \mathbb{Z}/4$ be a homomorphism. By part 1, the order of
+$\phi(\bar 1)$ divides $\operatorname{ord}(\bar 1) = 3$. By Lagrange's theorem (<Ref id="018Q" />,
+part 1) it also divides $\#(\mathbb{Z}/4) = 4$. The only positive integer dividing both $3$ and $4$
+is $1$, so $\phi(\bar 1)$ has order $1$, that is $\phi(\bar 1) = \bar 0$. Every element of
+$\mathbb{Z}/3$ is $\bar k = k \cdot \bar 1$ for some $k \ge 0$, and part 1 (in additive notation)
+gives $\phi(\bar k) = k\,\phi(\bar 1) = \bar 0$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02PW" difficulty="2">
+Show that $g \mapsto g^{-1}$ is a homomorphism $G \to G$ if and only if $G$ is abelian. Do the same
+for $g \mapsto g^2$.
+
+<Hint>
+
+Write out what the homomorphism property says for a pair $g, h$, and compare it with
+the rule for the inverse of a product in <Ref id="01AK" />.
+
+</Hint>
+
+<Solution>
+
+*Inversion.* The map is a homomorphism exactly when $(gh)^{-1} = g^{-1}h^{-1}$ for all
+$g, h \in G$. The left side is $h^{-1}g^{-1}$ (<Ref id="01AK" />, part 4). So the condition is
+$$
+h^{-1}g^{-1} = g^{-1}h^{-1} \qquad \text{for all } g, h \in G .
+$$
+If $G$ is abelian this holds. Conversely, suppose it holds, and let $x, y \in G$. Apply the
+condition to $g = x^{-1}$ and $h = y^{-1}$. Since the inverse of $x^{-1}$ is $x$, it reads
+$yx = xy$. So $G$ is abelian.
+
+*Squaring.* The map is a homomorphism exactly when $(gh)^2 = g^2h^2$, that is $ghgh = gghh$, for all
+$g, h$. If $G$ is abelian this holds, since we may move the middle $h$ past $g$. Conversely, if
+$ghgh = gghh$, cancelling $g$ on the left and $h$ on the right (<Ref id="01AK" />, part 2) leaves
+$hg = gh$. So $G$ is abelian.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02PX" difficulty="2">
+Let $p$ be prime. Using $\#\operatorname{GL}_2(\mathbb{F}_p) = (p^2 - 1)(p^2 - p)$
+(<Ref id="02R7" />), show that $\#\operatorname{SL}_2(\mathbb{F}_p) = p(p^2 - 1)$. Check the cases
+$p = 2$ and $p = 3$.
+
+<Solution>
+
+The determinant $\operatorname{GL}_2(\mathbb{F}_p) \to \mathbb{F}_p^\times$ is a homomorphism with
+kernel $\operatorname{SL}_2(\mathbb{F}_p)$, and it is onto, as we saw in the section on kernels: the
+matrix with diagonal entries $a, 1$ and zeros elsewhere has determinant $a$. The group
+$\mathbb{F}_p^\times$ has $p - 1$ elements. By part 5 of the theorem on homomorphisms,
+$$
+\#\operatorname{SL}_2(\mathbb{F}_p) = \frac{(p^2 - 1)(p^2 - p)}{p - 1} = (p^2 - 1)\,p ,
+$$
+since $p^2 - p = p(p - 1)$.
+
+For $p = 2$ this gives $2 \cdot 3 = 6$, the whole of $\operatorname{GL}_2(\mathbb{F}_2)$. That is
+right: the only nonzero element of $\mathbb{F}_2$ is $1$, so every invertible matrix over
+$\mathbb{F}_2$ has determinant $1$. For $p = 3$ it gives $3 \cdot 8 = 24$, half of
+$\#\operatorname{GL}_2(\mathbb{F}_3) = 8 \cdot 6 = 48$; the other half has determinant $-1$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="04FD" difficulty="2" about="018W">
+For $\sigma \in S_n$, let $c(\sigma)$ be the number of cycles of $\sigma$, counting fixed points as
+cycles of length $1$ (so $c(\sigma)$ is the length of the cycle type, <Ref id="01AY" />). Show that
+$$
+\operatorname{sgn}(\sigma) = (-1)^{n - c(\sigma)} .
+$$
+Use this to find the sign of $(1\,2\,3)(4\,5)$ in $S_6$, and check it by counting inversions.
+
+<Solution>
+
+Write $\sigma$ as a product $\gamma_1 \cdots \gamma_r$ of disjoint cycles of lengths
+$k_1, \dots, k_r \ge 2$ (<Ref id="01AZ" />). The points not in any $\gamma_i$ are fixed, and there
+are $n - (k_1 + \dots + k_r)$ of them. So
+$$
+c(\sigma) = r + n - (k_1 + \dots + k_r) , \qquad\text{that is}\qquad n - c(\sigma) = \sum_{i=1}^r (k_i - 1) .
+$$
+By parts 1 and 2 of the theorem on the sign,
+$$
+\operatorname{sgn}(\sigma) = \prod_{i=1}^r \operatorname{sgn}(\gamma_i) = \prod_{i=1}^r (-1)^{k_i - 1} = (-1)^{\sum_i (k_i - 1)} = (-1)^{n - c(\sigma)} .
+$$
+
+For $\sigma = (1\,2\,3)(4\,5)$ in $S_6$ the cycles are $\{1, 2, 3\}$, $\{4, 5\}$ and $\{6\}$, so
+$c(\sigma) = 3$ and $\operatorname{sgn}(\sigma) = (-1)^{6 - 3} = -1$. Check: $\sigma$ sends
+$1, 2, 3, 4, 5, 6$ to $2, 3, 1, 5, 4, 6$. The pairs in the wrong order are $(1, 3)$, $(2, 3)$ and
+$(4, 5)$, three inversions, so the sign is $(-1)^3 = -1$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02PY" difficulty="3">
+The group $A_4$ has order $12$. Show that it has no subgroup of order $6$. So the converse of
+Lagrange's theorem is false: a divisor of the order of a group need not be the order of a
+subgroup.
+
+<Hint>
+
+A subgroup of order $6$ would have index $2$. Show that it would contain the square of every
+element of $A_4$.
+
+</Hint>
+
+<Hint>
+
+A $3$-cycle $c$ satisfies $c = (c^2)^2$. How many $3$-cycles are there in $A_4$?
+
+</Hint>
+
+<Solution>
+
+Suppose $H \le A_4$ with $\#H = 6$. By Lagrange's theorem $[A_4 : H] = 12/6 = 2$, so the left
+cosets of $H$ are $H$ and its complement $A_4 \setminus H$.
+
+*Squares lie in $H$.* Let $g \in A_4$. If $g \in H$ then $g^2 \in H$. Suppose $g \notin H$, and
+suppose also that $g^2 \notin H$. Then $g$ and $g^2$ both lie in $A_4 \setminus H$, which is the
+coset $gH$ because it is the coset containing $g$. So $g^2 = gh$ for some $h \in H$, and cancelling
+$g$ gives $g = h \in H$, a contradiction. So $g^2 \in H$ in every case.
+
+*Counting.* Let $c$ be a $3$-cycle in $S_4$. Its sign is $(-1)^{3-1} = 1$, so $c \in A_4$. Its
+order is $3$, so $c^4 = c^3 c = c$, that is $c = (c^2)^2$. Applying the previous step to the element
+$c^2$ of $A_4$ gives $c \in H$. There are $8$ three-cycles in $S_4$ (<Ref id="00A6" />, the count
+of $S_4$ by cycle type). So $H$ has at least $8$ elements, which contradicts $\#H = 6$.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+We now have the maps that compare groups, and we know that each such map forgets exactly its
+kernel, a normal subgroup.
+
+- <Ref id="0074" /> turns this around. For a normal subgroup $N$ of $G$ it makes the cosets of $N$
+  into a group $G/N$, and shows that every homomorphism $\phi$ identifies $G/\ker\phi$ with
+  $\operatorname{im}\phi$.
+- <Ref id="00AC" /> describes all the normal subgroups of the dihedral groups.
+- A homomorphism from $G$ to the group of permutations of a set $X$ is the same thing as an action
+  of $G$ on $X$ (<Ref id="00A2" />).
+- Representations (<Ref id="001H" />) are homomorphisms into groups of matrices. The sign of a
+  permutation is the simplest one that is not trivial. Much of the proof of Fermat's Last Theorem
+  is about one homomorphism into $\operatorname{GL}_2(\mathbb{F}_p)$, attached to the Frey curve
+  (<Ref id="002B" />), and about its kernel.

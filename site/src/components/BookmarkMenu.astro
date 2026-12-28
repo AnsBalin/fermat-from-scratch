@@ -1,0 +1,167 @@
+---
+// "Bookmarks" in the header: a button that opens the reader's list, newest first. The list is in the
+// reader's browser, so the script writes it, with names and addresses from the search index.
+import { nodeUrl, withBase } from '../lib/graph';
+---
+
+<button class="nav-bookmarks" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="bookmark-menu" title="Bookmarks">
+  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 2h8v12l-4-3.2L4 14z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+  <span class="nav-bookmarks__label">Bookmarks</span>
+</button>
+<div
+  class="bookmark-menu"
+  id="bookmark-menu"
+  role="dialog"
+  aria-label="Bookmarks"
+  tabindex="-1"
+  data-index={withBase('/search-index.json')}
+  data-page-url={nodeUrl('0000')}
+  data-link={withBase('/bookmarks/')}
+  hidden
+>
+  <ul></ul>
+  <p class="bookmark-menu__status" hidden><span role="status"></span> <button type="button" data-do="undo">Undo</button></p>
+  <input class="bookmark-menu__link" type="text" readonly aria-label="Link to your bookmarks" hidden />
+  <div class="bookmark-menu__foot">
+    <button type="button" data-do="copy" title="A link that opens these bookmarks on another device">Copy link to these bookmarks</button>
+    <button type="button" data-do="clear">Clear all</button>
+  </div>
+</div>
+
+<script>
+  import { onChange, readBookmarks, refused, writeBookmarks } from '../lib/bookmark-store';
+  import { keyOf, merge, pack, toRows, type Bookmark, type Row } from '../lib/bookmarks';
+  import type { SearchRecord } from '../lib/search';
+
+  const opener = document.querySelector<HTMLButtonElement>('.nav-bookmarks')!;
+  const menu = document.querySelector<HTMLElement>('#bookmark-menu')!;
+  const find = <T extends HTMLElement>(selector: string) => menu.querySelector<T>(selector)!;
+  const listBox = find('ul');
+  const status = find('.bookmark-menu__status');
+  const undo = find('[data-do="undo"]');
+  const linkBox = find<HTMLInputElement>('.bookmark-menu__link');
+  const foot = find('.bookmark-menu__foot');
+  const pageUrl = (id: string) => menu.dataset.pageUrl!.replace('0000', id);
+  const count = (n: number) => `${n} ${n === 1 ? 'bookmark' : 'bookmarks'}`;
+
+  let known: SearchRecord[] | undefined;
+  let loading: Promise<void> | undefined;
+  const load = () =>
+    (loading ??= fetch(menu.dataset.index!)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((records) => void (known = records))
+      .catch(() => void (loading = undefined))); // the next opening tries again
+
+  function say(text: string, canUndo = false) {
+    status.querySelector('span')!.textContent = text;
+    status.hidden = !text;
+    undo.hidden = !canUndo;
+    linkBox.hidden = true;
+  }
+
+  /** The list before the last clearing. */
+  let before: Bookmark[] = [];
+  function keepOnly(list: Bookmark[], text: string) {
+    const was = readBookmarks();
+    if (!writeBookmarks(list)) return refused();
+    before = was;
+    say(text, true);
+  }
+
+  const span = (part: string, text: string) => Object.assign(document.createElement('span'), { className: `bookmark-menu__${part}`, textContent: text });
+  function item({ bookmark, url, label, name, place }: Row) {
+    const li = document.createElement('li');
+    const a = Object.assign(document.createElement('a'), { href: url });
+    a.append(span('label', label), ' ', span('name', name));
+    if (place) a.append(' ', span('place', `in ${place}`));
+    const clear = Object.assign(document.createElement('button'), { type: 'button', title: 'Clear' });
+    clear.setAttribute('aria-label', `Clear ${name}`);
+    clear.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3.5 3.5 9 9m0-9-9 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+    clear.addEventListener('click', () => {
+      const at = [...listBox.children].indexOf(li);
+      keepOnly(readBookmarks().filter((b) => keyOf(b) !== keyOf(bookmark)), 'Bookmark cleared.');
+      // The button is gone: go on to the one that took its place.
+      ((listBox.children[at] ?? listBox.lastElementChild)?.querySelector('button') ?? undo).focus();
+    });
+    li.append(a, clear);
+    return li;
+  }
+
+  function draw() {
+    if (menu.hidden) return;
+    const list = readBookmarks();
+    const top = listBox.scrollTop;
+    foot.hidden = !list.length;
+    listBox.replaceChildren(...toRows(list, known ?? [], pageUrl).map(item));
+    listBox.scrollTop = top;
+  }
+
+  async function open() {
+    menu.hidden = false;
+    opener.setAttribute('aria-expanded', 'true');
+    say('');
+    menu.focus({ preventScroll: true });
+    if (!known) {
+      listBox.replaceChildren();
+      foot.hidden = true;
+      say('Loading…');
+      await load();
+      say(known ? '' : 'Names could not load, but the links still work.');
+    }
+    draw();
+  }
+  function close(refocus = false) {
+    if (menu.hidden) return;
+    menu.hidden = true;
+    if (refocus) opener.focus();
+    opener.setAttribute('aria-expanded', 'false');
+  }
+
+  opener.addEventListener('pointerenter', () => void load());
+  opener.addEventListener('click', () => (menu.hidden ? open() : close()));
+  listBox.addEventListener('click', (e) => {
+    // A link to a place on this very page leaves the page loaded.
+    if ((e.target as Element).closest('a') && !e.ctrlKey && !e.metaKey && !e.shiftKey) close();
+  });
+  // Capture: a button that clears its own row has left the menu by the time the click arrives here.
+  document.addEventListener(
+    'click',
+    (e) => {
+      if (!menu.contains(e.target as Node) && !opener.contains(e.target as Node)) close();
+    },
+    true,
+  );
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') close(true);
+  });
+  menu.addEventListener('focusout', (e) => {
+    const to = e.relatedTarget as Node | null;
+    if (to && !menu.contains(to) && !opener.contains(to)) close();
+  });
+
+  find('[data-do="clear"]').addEventListener('click', () => {
+    const n = readBookmarks().length;
+    keepOnly([], `${count(n)} cleared.`);
+    undo.focus();
+  });
+  undo.addEventListener('click', () => {
+    if (!writeBookmarks(merge(before, readBookmarks()))) return refused();
+    say('');
+    menu.focus({ preventScroll: true });
+  });
+  find('[data-do="copy"]').addEventListener('click', async () => {
+    const list = readBookmarks();
+    const link = `${location.origin}${menu.dataset.link}#list=${pack(list)}`;
+    try {
+      await navigator.clipboard.writeText(link);
+      say('Link copied. Open it on your other device.');
+    } catch {
+      say('Copy this link:');
+      linkBox.value = link;
+      linkBox.hidden = false;
+      linkBox.focus();
+      linkBox.select();
+    }
+  });
+  onChange(draw);
+</script>

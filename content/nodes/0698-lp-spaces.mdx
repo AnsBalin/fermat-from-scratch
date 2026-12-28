@@ -1,0 +1,941 @@
+---
+id: "0698"
+title: "Lᵖ spaces"
+summary: "The spaces $L^p$, the inequalities of Hölder and Minkowski, completeness, the Hilbert space $L^2$, and density of continuous compactly supported functions in $L^p(\\mathbb{R}^n)$."
+kind: definition
+area: analysis
+level: grad
+unit: measure-theory
+requires: ["0695","0121"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 90
+sources:
+  - "folland-real-analysis Ch. 6 (§6.1)"
+  - "rudin-rca Ch. 3"
+lean:
+  - "MeasureTheory.Lp"
+tags: []
+---
+
+Two functions on $[0, 1]$ can be close in more than one sense. The uniform distance
+$\sup_x \lvert f(x) - g(x)\rvert$ asks that they be close at every single point. For integration
+that is far too strict. Take $f = 0$ and let $g$ be $1$ on a tiny interval of length $10^{-6}$ and
+$0$ elsewhere. Their uniform distance is $1$, the largest it can be for functions with values in
+$[0, 1]$. Yet any integral we compute with $g$ is within $10^{-6}$ of the same integral computed
+with $f$. For the purposes of integration the two functions are almost the same.
+
+A distance that sees this is the area between the graphs,
+$$
+d(f, g) = \int \lvert f - g\rvert\,d\mu .
+$$
+In the example it equals $10^{-6}$. But this distance has a defect: it can be $0$ when $f \ne g$.
+If $g$ differs from $f$ only at the rational points of $[0, 1]$, which form a null set, then
+$\int \lvert f - g\rvert\,d\lambda = 0$. A distance that is $0$ between two different points is not
+a metric. The cure is to stop distinguishing such functions: we agree to regard two functions as
+the same when they are equal almost everywhere. Once we have paid that price, the integrable
+functions become the points of a vector space with a genuine norm, and the language of metric
+spaces (limits, Cauchy sequences, closures, dense subsets) applies to them.
+
+There are other ways to weigh the gap between two functions. Raising $\lvert f - g\rvert$ to a
+power $p \ge 1$ before integrating, and taking the $p$-th root afterwards, gives
+$$
+\Bigl(\int \lvert f - g\rvert^p\,d\mu\Bigr)^{1/p} .
+$$
+For large $p$ this punishes tall spikes more than long low tails; for $p$ near $1$ it is the other
+way round. Two values of $p$ stand out. For $p = 2$ the distance comes from an inner product,
+$\int f\bar g\,d\mu$, so that angles, orthogonality and Pythagoras make sense for functions; this
+is the setting of Fourier series and, much later in the book, of the inner product on modular forms.
+And as $p \to \infty$ we recover the uniform distance, but in a form that ignores null sets.
+
+The work of this chapter is to show that each of these recipes gives a norm, that the resulting
+normed spaces are complete, and that every function in them can be approximated by very simple
+ones: by simple functions in general, and by continuous functions with compact support on
+$\mathbb{R}^n$.
+
+## The spaces Lᵖ
+
+Throughout, $(X, \mathcal{M}, \mu)$ is a measure space and $F$ is $\mathbb{R}$ or $\mathbb{C}$.
+"Measurable function" means a measurable function $f \colon X \to F$; in particular it takes
+finite values everywhere. For such $f$ and $0 \lt p \lt \infty$ the function $\lvert f\rvert^p$ is
+measurable, being the composite of $f$ with the continuous map $t \mapsto \lvert t\rvert^p$
+(<Ref id="06G2" />), so its integral
+is defined in $[0, \infty]$ (<Ref id="06I3" />).
+
+<Definition id="06Q0" name="The p-norm and the essential supremum" notation="$\lVert f\rVert_p$ $\lVert f\rVert_\infty$">
+Let $f$ be a measurable function on $X$. For $1 \le p \lt \infty$ put
+$$
+\lVert f\rVert_p = \Bigl(\int_X \lvert f\rvert^p\,d\mu\Bigr)^{1/p} \in [0, \infty],
+$$
+with $\infty^{1/p} = \infty$. The *essential supremum* of $\lvert f\rvert$ is
+$$
+\lVert f\rVert_\infty = \inf\bigl\lbrace M \in [0, \infty) : \mu(\lbrace x : \lvert f(x)\rvert \gt M\rbrace) = 0 \bigr\rbrace \in [0, \infty],
+$$
+with $\inf\varnothing = \infty$. A number $M$ with $\lvert f\rvert \le M$ almost everywhere is an
+*essential bound* for $f$.
+</Definition>
+
+So $\lVert f\rVert_\infty$ is the least number that $\lvert f\rvert$ exceeds only on a null set.
+It is not the supremum of $\lvert f\rvert$. The indicator $\mathbf{1}_{\mathbb{Q}}$ on $\mathbb{R}$
+has supremum $1$, but $\lbrace \mathbf{1}_{\mathbb{Q}} \gt 0\rbrace = \mathbb{Q}$ is null for
+Lebesgue measure (<Ref id="06E7" number />, part 3), so
+$\lVert \mathbf{1}_{\mathbb{Q}}\rVert_\infty = 0$. When $\mu$ is counting measure on a set, the
+only null set is $\varnothing$, and $\lVert f\rVert_\infty$ is the ordinary supremum
+$\sup_x \lvert f(x)\rvert$, as in the space $\ell^\infty(S)$ of <Ref id="01NO" />.
+
+The infimum in the definition is attained, which makes the essential supremum pleasant to use.
+
+<Theorem id="06Q1" name="The essential bound is attained" label="Lemma">
+For every measurable $f$, $\lvert f\rvert \le \lVert f\rVert_\infty$ almost everywhere.
+</Theorem>
+
+<Proof>
+If $\lVert f\rVert_\infty = \infty$ there is nothing to prove. Otherwise write $m = \lVert f\rVert_\infty$.
+For each $k \ge 1$ the number $m + 1/k$ is larger than the infimum, so some essential bound $M$
+satisfies $M \lt m + 1/k$, and then
+$\lbrace \lvert f\rvert \gt m + 1/k\rbrace \subseteq \lbrace \lvert f\rvert \gt M\rbrace$ is null.
+The set where $\lvert f\rvert \gt m$ is the union over $k$ of these sets, and a countable union of
+null sets is null by countable subadditivity (<Ref id="06AD" number />, part 3).
+</Proof>
+
+Next we collect the functions of finite norm and check that they form a vector space.
+
+<Theorem id="06Q2" name="Functions of finite p-norm" label="Lemma">
+Let $1 \le p \le \infty$, and let $\mathcal{L}^p(\mu)$ be the set of measurable $f$ with
+$\lVert f\rVert_p \lt \infty$.
+
+1. $\mathcal{L}^p(\mu)$ is a vector space over $F$, and
+   $\lVert cf\rVert_p = \lvert c\rvert\,\lVert f\rVert_p$ for $c \in F$.
+2. For measurable $f$ we have $\lVert f\rVert_p = 0$ if and only if $f = 0$ almost everywhere.
+3. If $f = g$ almost everywhere, then $\lVert f\rVert_p = \lVert g\rVert_p$.
+</Theorem>
+
+<Proof>
+Take $p \lt \infty$ first. Homogeneity holds because $\lvert cf\rvert^p = \lvert c\rvert^p\lvert f\rvert^p$
+and the integral is homogeneous (the scaling rule noted after <Ref id="06I3" />).
+For sums, at each point $\lvert f + g\rvert \le 2\max(\lvert f\rvert, \lvert g\rvert)$, so
+$$
+\lvert f + g\rvert^p \le 2^p\max(\lvert f\rvert^p, \lvert g\rvert^p) \le 2^p\bigl(\lvert f\rvert^p + \lvert g\rvert^p\bigr),
+$$
+and integrating shows $\lVert f + g\rVert_p \lt \infty$ when $\lVert f\rVert_p$ and $\lVert g\rVert_p$
+are finite. The zero function has norm $0$, so (1) holds. For (2), $\int \lvert f\rvert^p = 0$ holds
+if and only if $\lvert f\rvert^p = 0$ almost everywhere (<Ref id="06I8" number />, part 2),
+that is, if and only if $f = 0$ almost everywhere. For (3), $\lvert f\rvert^p = \lvert g\rvert^p$
+almost everywhere, and changing a nonnegative function on a null set does not change its integral
+(<Ref id="06I8" number />, part 4).
+
+Now take $p = \infty$. For $c \ne 0$, the bounds $\lvert f\rvert \le M$ and $\lvert cf\rvert \le \lvert c\rvert M$
+hold on the same points, which gives homogeneity; for $c = 0$ both sides are $0$. If
+$\lvert f\rvert \le \lVert f\rVert_\infty$ off a null set $N_1$ and
+$\lvert g\rvert \le \lVert g\rVert_\infty$ off a null set $N_2$ (by the previous lemma), then
+$\lvert f + g\rvert \le \lVert f\rVert_\infty + \lVert g\rVert_\infty$ off the null set
+$N_1 \cup N_2$; this proves (1) and also the inequality
+$\lVert f + g\rVert_\infty \le \lVert f\rVert_\infty + \lVert g\rVert_\infty$. For (2), if
+$\lVert f\rVert_\infty = 0$ then $\lvert f\rvert \le 0$ almost everywhere by the previous lemma,
+and conversely if $f = 0$ almost everywhere then $0$ is an essential bound. For (3), if $f = g$
+off a null set $N$, then for each $M$ the sets $\lbrace \lvert f\rvert \gt M\rbrace$ and
+$\lbrace \lvert g\rvert \gt M\rbrace$ differ only inside $N$, so one is null exactly when the other
+is; $f$ and $g$ have the same essential bounds.
+</Proof>
+
+Part (2) is the defect from the opening, now stated precisely: a nonzero function can have norm
+$0$. Part (3) says that the norm cannot tell apart functions that agree almost everywhere. So we
+pass to classes.
+
+<Definition id="06Q3" name="The spaces Lᵖ" notation="$L^p(\mu)$ $\ell^p(S)$">
+Let $1 \le p \le \infty$, and let $\mathcal{N}$ be the subspace of the functions in $\mathcal{L}^p(\mu)$ that
+vanish almost everywhere. The space $L^p(\mu)$ is the quotient
+vector space $\mathcal{L}^p(\mu)/\mathcal{N}$: its elements are the classes of functions in
+$\mathcal{L}^p(\mu)$ under the relation "equal almost everywhere". The norm of a class is
+$\lVert f\rVert_p$ for any function $f$ in it.
+
+We also write $L^p(X)$ when the measure is understood. On $\mathbb{R}^n$ it is Lebesgue measure
+$\lambda_n$, and for a Lebesgue measurable $Y \subseteq \mathbb{R}^n$ we write $L^p(Y)$ for $L^p$ of
+the restriction of $\lambda_n$ to the Lebesgue measurable subsets of $Y$. For a set $S$ with counting
+measure we write $\ell^p(S)$, and $\ell^p$ when $S = \mathbb{Z}_{\ge 1}$.
+</Definition>
+
+By parts (1) and (2) of the lemma $\mathcal{N}$ is a subspace, and by part (3) the norm of a class is well
+defined.
+
+We shall abuse language in the way every analyst does. We speak of "a function $f \in L^p(\mu)$"
+and mean either a function in $\mathcal{L}^p(\mu)$ or its class, and we write $f = g$ in
+$L^p(\mu)$ to mean that $f = g$ almost everywhere. This is safe as long as everything we say about
+$f$ is unchanged when $f$ is altered on a null set; integrals, norms and almost-everywhere
+statements are. What is not safe is to speak of the value $f(x)$ at one point $x$, unless $\lbrace x\rbrace$
+has positive measure: the value can be changed at will. In $\ell^p(S)$ there is no ambiguity at all,
+since the only null set is empty, so its elements really are functions on $S$. Integrals against
+counting measure $\#$ (<Ref id="06AC" />) are sums, so $\lVert f\rVert_p = \bigl(\sum_{s \in S} \lvert f(s)\rvert^p\bigr)^{1/p}$
+there, with sums in $[0, \infty]$ as in <Ref id="06A9" />: this is part 1 of <Ref id="06IF" number />,
+which holds for counting measure on any set $S$, applied to $u = \lvert f\rvert^p$.
+
+When $F = \mathbb{C}$ we have the complex $L^p$, and when $F = \mathbb{R}$ the real one. Every
+statement of this chapter holds for both, with the same proof, unless we say otherwise.
+
+<Exercise id="06Q4" kind="check">
+On $\mathbb{R}$ with Lebesgue measure, let $f = 3\cdot\mathbf{1}_{[0, 1]} + 5\cdot\mathbf{1}_{\mathbb{Q}}$.
+What are $\lVert f\rVert_1$ and $\lVert f\rVert_\infty$?
+<Solution>
+Since $\mathbb{Q}$ is null, $f = 3\cdot\mathbf{1}_{[0, 1]}$ almost everywhere. So
+$\lVert f\rVert_1 = 3\lambda([0, 1]) = 3$ and $\lVert f\rVert_\infty = 3$, although $f$ takes the
+value $8$ at rational points of $[0, 1]$.
+</Solution>
+</Exercise>
+
+### The unit balls in the plane
+
+The smallest interesting case already shows a good deal. Let $S = \lbrace 1, 2\rbrace$ with counting
+measure. A function on $S$ is a pair $(x, y) \in \mathbb{R}^2$, and
+$$
+\lVert (x, y)\rVert_p = \bigl(\lvert x\rvert^p + \lvert y\rvert^p\bigr)^{1/p}, \qquad
+\lVert (x, y)\rVert_\infty = \max(\lvert x\rvert, \lvert y\rvert).
+$$
+The unit ball $\lbrace \lVert (x, y)\rVert_p \le 1\rbrace$ is a diamond for $p = 1$, the round
+disc for $p = 2$ and a square for $p = \infty$. In between, it is a rounded square that swells from
+the diamond to the square as $p$ grows: on the diagonal it reaches the point $(t, t)$ with
+$2t^p = 1$, that is $t = 2^{-1/p}$, which increases from $1/2$ to $1$.
+
+<Diagram name="0698-unit-balls" alt="The unit balls of four norms on the plane, centred at the origin and nested. Innermost is the diamond with vertices (1, 0), (0, 1), (-1, 0), (0, -1), labelled p = 1. Next is the round disc of radius 1, labelled p = 2. Then a rounded square through the same four axis points, labelled p = 4. Outermost is the square with corners (1, 1), (-1, 1), (-1, -1), (1, -1), labelled p = infinity. All four meet the axes at the same four points. Along the diagonal they cross it at 1/2, about 0.71, about 0.84 and 1.">
+All four unit balls are convex and meet the axes at the same points. They grow with $p$, which is
+the inequality $\lVert x\rVert_q \le \lVert x\rVert_p$ for $p \le q$ proved later in this chapter.
+</Diagram>
+
+Each of these balls is convex, and that is no accident: convexity of the unit ball is the triangle
+inequality in disguise, which we prove for every $p \ge 1$ in the next section. Indeed, if $\lVert u\rVert \le 1$
+and $\lVert v\rVert \le 1$, then $\lVert tu + (1 - t)v\rVert \le t\lVert u\rVert + (1 - t)\lVert v\rVert \le 1$
+for $0 \le t \le 1$. For $p \lt 1$ the same formula gives a star-shaped region with its sides bent
+inwards, which is not convex, and the triangle inequality fails (Exercise below). This is why
+$L^p$ spaces are only normed spaces for $p \ge 1$.
+
+## The inequalities of Hölder and Minkowski
+
+To prove the triangle inequality for $\lVert\cdot\rVert_p$ we need a way to bound the integral of a
+product. Two exponents $p, q \in [1, \infty]$ are *conjugate* if
+$$
+\frac1p + \frac1q = 1,
+$$
+with the convention $1/\infty = 0$. So $1$ and $\infty$ are conjugate, $2$ is conjugate to itself,
+and for $1 \lt p \lt \infty$ the conjugate is $q = p/(p - 1)$. Two identities about conjugate
+exponents with $1 \lt p \lt \infty$ are used repeatedly:
+$$
+q - 1 = \frac{1}{p - 1}, \qquad (p - 1)q = p .
+$$
+Both follow from $q = p/(p - 1)$ by direct computation.
+
+Everything rests on an inequality between two nonnegative numbers.
+
+<Theorem id="06Q5" name="Young's inequality" label="Lemma">
+Let $1 \lt p \lt \infty$ with conjugate exponent $q$, and let $a, b \ge 0$. Then
+$$
+ab \le \frac{a^p}{p} + \frac{b^q}{q},
+$$
+with equality if and only if $a^p = b^q$.
+</Theorem>
+
+The idea is to fix $b$ and minimise the difference between the two sides over $a$; the minimum is
+$0$, attained exactly at $a^p = b^q$.
+
+<Proof>
+If $b = 0$ the inequality reads $0 \le a^p/p$, with equality exactly when $a = 0$, that is, when
+$a^p = b^q$. So let $b \gt 0$ and define, for $t \ge 0$,
+$$
+\varphi(t) = \frac{t^p}{p} + \frac{b^q}{q} - tb .
+$$
+Here $t^p = \exp(p\log t)$ for $t \gt 0$ and $0^p = 0$. As $t \to 0^+$ we have $p\log t \to -\infty$,
+so $t^p \to 0$, and $\varphi$ is continuous on $[0, \infty)$. On $(0, \infty)$ it is differentiable,
+and the chain rule with $\exp' = \exp$ and $\log' t = 1/t$ (<Ref id="01MZ" />, <Ref id="01OQ" />)
+gives $\frac{d}{dt}t^p = pt^p/t = pt^{p-1}$, so
+$$
+\varphi'(t) = t^{p-1} - b .
+$$
+Since $p - 1 \gt 0$, the function $t \mapsto t^{p-1}$ is strictly increasing on $(0, \infty)$, and
+it equals $b$ exactly at $t_0 = b^{1/(p-1)} = b^{q-1}$. So $\varphi' \lt 0$ on $(0, t_0)$ and
+$\varphi' \gt 0$ on $(t_0, \infty)$. By the sign of the derivative (<Ref id="01N2" />), $\varphi$ is
+strictly decreasing on $[0, t_0]$ and strictly increasing on $[t_0, \infty)$, so $\varphi(t) \gt \varphi(t_0)$
+for every $t \ne t_0$. Finally, using $(q - 1)p = q$,
+$$
+\varphi(t_0) = \frac{b^{(q-1)p}}{p} + \frac{b^q}{q} - b^{q-1}b = b^q\Bigl(\frac1p + \frac1q - 1\Bigr) = 0 .
+$$
+So $\varphi \ge 0$ on $[0, \infty)$, which is the inequality with $t = a$, and $\varphi(a) = 0$
+exactly when $a = t_0$. Since $t \mapsto t^p$ is injective on $[0, \infty)$, the condition $a = b^{q-1}$
+is equivalent to $a^p = b^{(q-1)p} = b^q$.
+</Proof>
+
+<Theorem id="06Q6" name="Hölder's inequality">
+Let $p, q \in [1, \infty]$ be conjugate exponents and let $f, g$ be measurable functions on $X$. Then
+$$
+\lVert fg\rVert_1 \le \lVert f\rVert_p\,\lVert g\rVert_q ,
+$$
+in $[0, \infty]$ with the convention $0 \cdot \infty = 0$. In particular, if $f \in L^p(\mu)$ and
+$g \in L^q(\mu)$, then $fg \in L^1(\mu)$ and $\lvert\int fg\,d\mu\rvert \le \lVert f\rVert_p\lVert g\rVert_q$.
+If $1 \lt p \lt \infty$ and $0 \lt \lVert f\rVert_p, \lVert g\rVert_q \lt \infty$, equality holds if
+and only if
+$$
+\frac{\lvert f\rvert^p}{\lVert f\rVert_p^p} = \frac{\lvert g\rvert^q}{\lVert g\rVert_q^q} \quad \text{almost everywhere.}
+$$
+</Theorem>
+
+For $1 \lt p \lt \infty$ the idea is to normalise $f$ and $g$ to have norm $1$, apply Young's
+inequality at each point, and integrate.
+
+<Proof>
+**The case $p = 1$, $q = \infty$.** By the lemma on essential bounds,
+$\lvert f(x)g(x)\rvert \le \lvert f(x)\rvert\,\lVert g\rVert_\infty$ for almost every $x$, if
+$\lVert g\rVert_\infty \lt \infty$. Integrating (the integral ignores null sets and is homogeneous)
+gives $\lVert fg\rVert_1 \le \lVert f\rVert_1\lVert g\rVert_\infty$. If $\lVert g\rVert_\infty = \infty$,
+the right-hand side is $\infty$ unless $\lVert f\rVert_1 = 0$; and then $f = 0$ almost everywhere,
+so $fg = 0$ almost everywhere and the left-hand side is $0$. The case $p = \infty$, $q = 1$ is the
+same with the roles of $f$ and $g$ exchanged.
+
+**The case $1 \lt p \lt \infty$.** First the degenerate cases. If $\lVert f\rVert_p = 0$, then
+$f = 0$ almost everywhere, so $fg = 0$ almost everywhere and both sides are $0$; similarly if
+$\lVert g\rVert_q = 0$. If neither is $0$ and one of them is $\infty$, the right-hand side is
+$\infty$ and there is nothing to prove. So assume $0 \lt \lVert f\rVert_p, \lVert g\rVert_q \lt \infty$
+and put
+$$
+A = \frac{\lvert f\rvert}{\lVert f\rVert_p}, \qquad B = \frac{\lvert g\rvert}{\lVert g\rVert_q} .
+$$
+These are nonnegative measurable functions with $\int A^p\,d\mu = 1$ and $\int B^q\,d\mu = 1$.
+Young's inequality at each point $x$ gives
+$$
+A(x)B(x) \le \frac{A(x)^p}{p} + \frac{B(x)^q}{q} . \tag{1}
+$$
+Integrating, by monotonicity and additivity of the integral of nonnegative functions,
+$$
+\frac{\lVert fg\rVert_1}{\lVert f\rVert_p\lVert g\rVert_q} = \int AB\,d\mu \le \frac1p + \frac1q = 1 ,
+$$
+which is Hölder's inequality. If $fg \in L^1(\mu)$ then $\lvert\int fg\rvert \le \int \lvert fg\rvert$
+(<Ref id="06IC" />), which gives the second statement.
+
+For the equality case, let $D = A^p/p + B^q/q - AB$, a nonnegative measurable function by (1),
+with $\int D\,d\mu = 1 - \int AB\,d\mu$ (all three integrals are finite, so we may subtract).
+Equality in Hölder's inequality means $\int AB = 1$, that is $\int D = 0$, which holds if and only if
+$D = 0$ almost everywhere. By the equality case of Young's inequality, $D(x) = 0$ exactly when
+$A(x)^p = B(x)^q$. And $A^p = B^q$ is the condition in the statement.
+</Proof>
+
+With $p = q = 2$, Hölder's inequality reads
+$\int \lvert fg\rvert\,d\mu \le \lVert f\rVert_2\lVert g\rVert_2$. This is the Cauchy-Schwarz
+inequality for the inner product we shall put on $L^2(\mu)$.
+
+<Theorem id="06Q7" name="Minkowski's inequality">
+Let $1 \le p \le \infty$ and $f, g \in L^p(\mu)$. Then
+$$
+\lVert f + g\rVert_p \le \lVert f\rVert_p + \lVert g\rVert_p .
+$$
+</Theorem>
+
+For $p = 1$ and $p = \infty$ this is the triangle inequality for numbers, integrated. For
+$1 \lt p \lt \infty$ we split $\lvert f + g\rvert^p$ as $\lvert f + g\rvert\cdot\lvert f + g\rvert^{p-1}$
+and apply Hölder to each half.
+
+<Proof>
+For $p = 1$, integrate the pointwise inequality $\lvert f + g\rvert \le \lvert f\rvert + \lvert g\rvert$.
+For $p = \infty$ the inequality was proved along with the lemma on functions of finite $p$-norm.
+
+Let $1 \lt p \lt \infty$, with conjugate exponent $q$. We know $f + g \in L^p(\mu)$ from that lemma,
+so $\lVert f + g\rVert_p \lt \infty$. At each point,
+$$
+\lvert f + g\rvert^p = \lvert f + g\rvert\,\lvert f + g\rvert^{p-1} \le \lvert f\rvert\,\lvert f + g\rvert^{p-1} + \lvert g\rvert\,\lvert f + g\rvert^{p-1} .
+$$
+The function $h = \lvert f + g\rvert^{p-1}$ satisfies $h^q = \lvert f + g\rvert^{(p-1)q} = \lvert f + g\rvert^p$,
+so $\lVert h\rVert_q = \bigl(\int \lvert f + g\rvert^p\bigr)^{1/q} = \lVert f + g\rVert_p^{p/q}$.
+Integrating the display and applying Hölder's inequality to $\lvert f\rvert h$ and to $\lvert g\rvert h$,
+$$
+\lVert f + g\rVert_p^p \le \bigl(\lVert f\rVert_p + \lVert g\rVert_p\bigr)\lVert f + g\rVert_p^{p/q} .
+$$
+If $\lVert f + g\rVert_p = 0$ the inequality to be proved is true. Otherwise divide by the finite
+positive number $\lVert f + g\rVert_p^{p/q}$; since $p - p/q = p(1 - 1/q) = 1$, what remains is
+$\lVert f + g\rVert_p \le \lVert f\rVert_p + \lVert g\rVert_p$.
+</Proof>
+
+<Theorem id="06Q8" name="Lᵖ is a normed space" label="Corollary">
+For $1 \le p \le \infty$, $\lVert\cdot\rVert_p$ is a norm on $L^p(\mu)$ in the sense of <Ref id="01NN" />.
+</Theorem>
+
+<Proof>
+The norm of a class is well defined, nonnegative and finite. It is $0$ only on the class of functions
+vanishing almost everywhere, which is the zero of $L^p(\mu)$, by part (2) of the lemma on functions
+of finite $p$-norm. Homogeneity is part (1) of that lemma, and the triangle inequality is
+Minkowski's inequality.
+</Proof>
+
+## Completeness
+
+A normed space is useful for analysis when it is complete: then a sequence whose terms get close to
+each other has a limit in the space, and we can construct elements as limits without knowing them in
+advance. The functions on $[0, 1]$ that are continuous do not form a complete space for the distance
+$\int_0^1 \lvert f - g\rvert$: continuous functions rising ever more steeply from $0$ to $1$ near
+$x = 1/2$ get close to each other in this distance, but their only candidate limit is a step function.
+The point of the next theorem is that once we allow all measurable functions, nothing is missing.
+
+<Theorem id="06Q9" name="Completeness of Lᵖ" long="Completeness of Lᵖ (Riesz-Fischer)">
+Let $1 \le p \le \infty$. Then $L^p(\mu)$ is complete, so it is a Banach space (<Ref id="01O4" />).
+Moreover, if $1 \le p \lt \infty$ and $f_n \to f$ in $L^p(\mu)$, then some subsequence
+$(f_{n_k})$ converges to $f$ almost everywhere.
+</Theorem>
+
+For $p \lt \infty$ the idea is to pass to a subsequence whose consecutive differences have norms
+$2^{-k}$, so small that the telescoping series converges absolutely at almost every point. The
+pointwise sum is then the limit, and Minkowski's inequality with monotone convergence controls its
+norm.
+
+<Proof>
+**Step 1: a fast subsequence.** Let $1 \le p \lt \infty$ and let $(f_n)$ be a Cauchy sequence in
+$L^p(\mu)$; fix a measurable function representing each $f_n$. Choose
+$n_1 \lt n_2 \lt \cdots$ such that $\lVert f_m - f_n\rVert_p \lt 2^{-k}$ for all $m, n \ge n_k$, and
+put $g_k = f_{n_k}$. Then $\lVert g_{k+1} - g_k\rVert_p \lt 2^{-k}$ for every $k$. For $k \ge 1$ define
+$$
+H_k = \sum_{j \ge k} \lvert g_{j+1} - g_j\rvert \colon X \to [0, \infty] .
+$$
+It is measurable, as the pointwise limit of its partial sums (<Ref id="06G8" />).
+
+**Step 2: $\int H_k^p\,d\mu \le 2^{(1-k)p}$.** The partial sum $H_{k,J} = \sum_{j=k}^{J}\lvert g_{j+1} - g_j\rvert$
+lies in $L^p(\mu)$, and by Minkowski's inequality
+$\lVert H_{k,J}\rVert_p \le \sum_{j=k}^{J} 2^{-j} \lt 2^{1-k}$. As $J \to \infty$ the functions
+$H_{k,J}^p$ increase pointwise to $H_k^p$ (the map $t \mapsto t^p$ is increasing and continuous on
+$[0, \infty]$), so by monotone convergence (<Ref id="06I4" />)
+$\int H_k^p\,d\mu = \lim_J \int H_{k,J}^p\,d\mu \le 2^{(1-k)p}$.
+
+**Step 3: the limit function.** Since $\int H_1^p \lt \infty$, the function $H_1^p$ is finite almost
+everywhere (<Ref id="06I8" number />, part 3),
+so the set $E = \lbrace H_1 \lt \infty\rbrace$ is measurable with null complement. For $x \in E$ the
+series $\sum_j (g_{j+1}(x) - g_j(x))$ converges absolutely in $F$, hence converges, and its partial
+sums are $g_{k+1}(x) - g_1(x)$; so $g_k(x)$ has a limit. Define $f(x) = \lim_k g_k(x)$ for $x \in E$
+and $f(x) = 0$ for $x \notin E$. Then $f$ is the pointwise limit of the measurable functions
+$g_k\mathbf{1}_E$, so it is measurable, and $g_k \to f$ almost everywhere.
+
+**Step 4: convergence in norm.** For $x \in E$ and every $k$,
+$$
+\lvert f(x) - g_k(x)\rvert = \Bigl\lvert \sum_{j \ge k}\bigl(g_{j+1}(x) - g_j(x)\bigr)\Bigr\rvert \le H_k(x) .
+$$
+Since $E$ has null complement, $\int \lvert f - g_k\rvert^p \le \int H_k^p \le 2^{(1-k)p}$. So
+$f - g_k \in \mathcal{L}^p(\mu)$, hence $f = g_k + (f - g_k) \in \mathcal{L}^p(\mu)$, and
+$\lVert f - g_k\rVert_p \le 2^{1-k} \to 0$. The Cauchy sequence $(f_n)$ has a subsequence converging
+to $f$ in $L^p(\mu)$, so it converges to $f$ (<Ref id="01O5" />, part 3). This proves completeness
+for $p \lt \infty$.
+
+**Step 5: the subsequence statement.** If $f_n \to f$ in $L^p(\mu)$, then $(f_n)$ is Cauchy
+(<Ref id="01O5" />, part 1). Steps 1 to 4 give a subsequence $(g_k)$ and a function $f'$ with
+$g_k \to f'$ almost everywhere and $f_n \to f'$ in $L^p(\mu)$. Limits in a metric space are unique
+(<Ref id="01O1" />), so $f' = f$ in $L^p(\mu)$, that is $f' = f$ almost everywhere, and $g_k \to f$
+almost everywhere.
+
+**Step 6: the case $p = \infty$.** Let $(f_n)$ be Cauchy in $L^\infty(\mu)$. By the lemma on
+essential bounds, each set $A_{m,n} = \lbrace \lvert f_m - f_n\rvert \gt \lVert f_m - f_n\rVert_\infty\rbrace$
+is null, and so is their countable union $A$. For $x \notin A$ and all $m, n$ we have
+$\lvert f_m(x) - f_n(x)\rvert \le \lVert f_m - f_n\rVert_\infty$. Given $\varepsilon \gt 0$, choose $N$
+with $\lVert f_m - f_n\rVert_\infty \lt \varepsilon$ for $m, n \ge N$. For each $x \notin A$ the
+sequence $(f_n(x))$ is then Cauchy in $F$, so it converges (<Ref id="01O6" />); define $f(x)$ as
+its limit for $x \notin A$ and $f(x) = 0$ for $x \in A$. As before $f$ is measurable. Letting
+$m \to \infty$ in $\lvert f_m(x) - f_n(x)\rvert \lt \varepsilon$ gives $\lvert f(x) - f_n(x)\rvert \le \varepsilon$
+for all $x \notin A$ and $n \ge N$. So $\lVert f - f_n\rVert_\infty \le \varepsilon$ for $n \ge N$;
+in particular $f - f_N \in \mathcal{L}^\infty(\mu)$, so $f \in \mathcal{L}^\infty(\mu)$, and
+$f_n \to f$ in $L^\infty(\mu)$.
+</Proof>
+
+Step 6 shows what convergence in $L^\infty$ means: $f_n \to f$ in $L^\infty(\mu)$ if and only if
+$f_n \to f$ uniformly off some null set. For $p \lt \infty$ the theorem only promises almost
+everywhere convergence along a subsequence, and that is the truth: the whole sequence can fail to
+converge at every single point. The typewriter sequence in the Examples shows this.
+
+### The Hilbert space L²
+
+For $p = 2$ the norm comes from an inner product, and completeness gives that inner product space
+the property that makes infinite-dimensional geometry work. We use the inner products of
+<Ref id="021P" />, over $\mathbb{K} = F$.
+
+<Definition id="06QA" name="Hilbert space">
+A *Hilbert space* is an inner product space over $\mathbb{R}$ or $\mathbb{C}$ that is complete for
+the metric $d(v, w) = \lVert v - w\rVert$ given by its norm $\lVert v\rVert = \sqrt{\langle v, v\rangle}$.
+</Definition>
+
+<Theorem id="06QB" name="L² is a Hilbert space">
+For $f, g \in L^2(\mu)$ put
+$$
+\langle f, g\rangle = \int_X f\,\bar g\,d\mu
+$$
+(for $F = \mathbb{R}$ the bar may be omitted). This is a well-defined inner product on $L^2(\mu)$,
+its norm is $\lVert\cdot\rVert_2$, and $L^2(\mu)$ is a Hilbert space.
+</Theorem>
+
+<Proof>
+By Hölder's inequality with $p = q = 2$, $\int \lvert f\bar g\rvert \le \lVert f\rVert_2\lVert g\rVert_2 \lt \infty$,
+so $f\bar g$ is integrable and the integral is defined. Changing $f$ or $g$ on a null set changes
+$f\bar g$ only on a null set, which does not change the integral, so $\langle f, g\rangle$ depends
+only on the classes. Linearity in the first variable is linearity of the integral of integrable
+functions (<Ref id="06IC" />). For
+conjugate symmetry, $\overline{\int h\,d\mu} = \int \bar h\,d\mu$ for integrable complex $h$, because the
+integral of $h$ is defined as $\int \operatorname{Re} h + i\int \operatorname{Im} h$; apply this to $h = g\bar f$.
+Finally $\langle f, f\rangle = \int \lvert f\rvert^2 = \lVert f\rVert_2^2$, which is positive for
+$f \ne 0$ in $L^2(\mu)$ because $\lVert\cdot\rVert_2$ is a norm. So the three axioms of
+<Ref id="021P" /> hold, the associated norm is $\lVert\cdot\rVert_2$, and completeness is the case
+$p = 2$ of the completeness theorem.
+</Proof>
+
+For $f, g \in L^2(\mu)$ the Cauchy-Schwarz inequality of <Ref id="021R" /> says
+$\lvert\langle f, g\rangle\rvert \le \lVert f\rVert_2\lVert g\rVert_2$, which we also got from
+Hölder's inequality. For $p \ne 2$ the norm $\lVert\cdot\rVert_p$ is not the norm of any inner
+product as soon as there are two disjoint sets of finite positive measure, as an exercise below shows
+for $\ell^p$ of a two-point set and for $L^p(\mathbb{R})$. (When $L^p(\mu)$ has dimension at most $1$
+every norm on it comes from an inner product, so some such hypothesis is needed.) So among the spaces
+that matter to us, $L^2$ is the only one where we can talk about angles.
+
+### Inclusions between the spaces
+
+Whether $L^p(\mu)$ contains $L^q(\mu)$ depends on the measure. On a space of finite measure, large
+values are the only obstruction to integrability, and raising to a higher power makes large values
+worse; so the spaces shrink as $p$ grows. For counting measure, a function in $\ell^p$ has small
+values except at finitely many points, and raising small values to a higher power makes them
+smaller; so the spaces grow with $p$.
+
+<Theorem id="06QC" name="Inclusions between Lᵖ spaces" label="Proposition">
+Let $1 \le p \lt q \le \infty$.
+
+1. If $\mu(X) \lt \infty$, then $L^q(\mu) \subseteq L^p(\mu)$, and for every measurable $f$
+   $$
+   \lVert f\rVert_p \le \mu(X)^{1/p - 1/q}\lVert f\rVert_q .
+   $$
+2. For counting measure on a set $S$, $\ell^p(S) \subseteq \ell^q(S)$, and
+   $\lVert f\rVert_q \le \lVert f\rVert_p$ for every $f \colon S \to F$.
+</Theorem>
+
+<Proof>
+(1) If $q = \infty$, then $\lvert f\rvert^p \le \lVert f\rVert_\infty^p$ almost everywhere, so
+$\int \lvert f\rvert^p \le \lVert f\rVert_\infty^p\,\mu(X)$; take $p$-th roots. If $q \lt \infty$, put
+$r = q/p \gt 1$, whose conjugate exponent is $r' = q/(q - p)$. Hölder's inequality applied to
+$\lvert f\rvert^p$ and the constant function $1$, with exponents $r$ and $r'$, gives
+$$
+\int \lvert f\rvert^p\,d\mu \le \Bigl(\int \lvert f\rvert^{pr}\,d\mu\Bigr)^{1/r}\mu(X)^{1/r'} = \lVert f\rVert_q^{p}\,\mu(X)^{1 - p/q} .
+$$
+Taking $p$-th roots gives the inequality, since $(1 - p/q)/p = 1/p - 1/q$. If $f \in L^q(\mu)$ the
+right-hand side is finite, so $f \in L^p(\mu)$.
+
+(2) Both sides of the inequality are homogeneous in $f$ of degree $1$. If $\lVert f\rVert_p = \infty$
+there is nothing to prove, and if $\lVert f\rVert_p = 0$ then $f = 0$. So we may divide $f$ by
+$\lVert f\rVert_p$ and assume $\lVert f\rVert_p = 1$. Then $\lvert f(s)\rvert^p \le \sum_{t \in S}\lvert f(t)\rvert^p = 1$
+for each $s$, so $\lvert f(s)\rvert \le 1$; this gives $\lVert f\rVert_\infty \le 1$, which is the case
+$q = \infty$. If $q \lt \infty$, then $\lvert f(s)\rvert \le 1$ gives
+$\lvert f(s)\rvert^q \le \lvert f(s)\rvert^p$, and summing over $s$ gives $\lVert f\rVert_q^q \le 1$.
+</Proof>
+
+On $\mathbb{R}$ with Lebesgue measure, which has infinite measure but also arbitrarily small sets,
+neither inclusion holds; the Examples give a function in $L^1(\mathbb{R})$ that is not in
+$L^2(\mathbb{R})$ and one in $L^2(\mathbb{R})$ that is not in $L^1(\mathbb{R})$.
+
+## Dense subspaces
+
+To prove a statement about every function in $L^p$, it is often enough to prove it for a smaller
+class of well-behaved functions and then pass to limits. For this the smaller class must be dense:
+every function in $L^p$ must be a limit, in the norm, of functions from the class. We give two such
+classes.
+
+A *simple function* is a measurable function with finitely many values
+(<Ref id="06GA" />). A simple function $\phi$ with
+$\mu(\lbrace \phi \ne 0\rbrace) \lt \infty$ lies in every $L^p(\mu)$: if $c$ is the largest of the
+finitely many values of $\lvert\phi\rvert$, then $\int\lvert\phi\rvert^p \le c^p\mu(\lbrace\phi \ne 0\rbrace)$.
+
+<Theorem id="06QD" name="Density of simple functions">
+Let $1 \le p \lt \infty$. The simple functions $\phi$ with $\mu(\lbrace \phi \ne 0\rbrace) \lt \infty$
+are dense in $L^p(\mu)$.
+</Theorem>
+
+<Proof>
+Let $f \in L^p(\mu)$. There are simple functions $\phi_n$ with $\phi_n \to f$ pointwise and
+$\lvert\phi_n\rvert \le \lvert f\rvert$ for every $n$ (<Ref id="06GC" />).
+Each $\phi_n$ has finite-measure support: a nonzero value $c$ of $\phi_n$ is taken on a set $E$ with
+$\lvert c\rvert^p\mu(E) \le \int \lvert\phi_n\rvert^p \le \int\lvert f\rvert^p \lt \infty$, so
+$\mu(E) \lt \infty$, and there are finitely many such values. Next,
+$\lvert\phi_n - f\rvert^p \le (2\lvert f\rvert)^p = 2^p\lvert f\rvert^p$, an integrable function, and
+$\lvert\phi_n - f\rvert^p \to 0$ pointwise. By dominated convergence
+(<Ref id="06K0" />),
+$\int \lvert\phi_n - f\rvert^p\,d\mu \to 0$, that is, $\lVert\phi_n - f\rVert_p \to 0$.
+</Proof>
+
+The theorem fails for $p = \infty$ if $\mu(X) = \infty$: the constant function $1$ on $\mathbb{R}$ is
+at distance at least $1$ in $L^\infty$ from every function vanishing outside a set of finite
+measure. Without the condition on the support, simple functions are dense in $L^\infty(\mu)$ too:
+if $\lvert f\rvert \le \lVert f\rVert_\infty$ off a null set $N$, the function $f\mathbf{1}_{X \setminus N}$
+is bounded and equals $f$ almost everywhere, and simple functions converge to it uniformly
+(<Ref id="06GC" />).
+
+On $\mathbb{R}^n$ we can do better and approximate by continuous functions. Recall from
+<Ref id="01QK" /> that for an open $V \subseteq \mathbb{R}^n$, $C_c(V)$ is the space of continuous
+real functions on $V$ whose support is a compact subset of $V$. When $F = \mathbb{C}$ we use the same
+symbol for the complex functions $u + iv$ with $u, v$ in the real $C_c(V)$. A function
+$g \in C_c(V)$ lies in every $L^p(V)$: it is continuous, hence Borel measurable; it is bounded, by
+the extreme value theorem applied to $\lvert g\rvert$ on its compact support (<Ref id="01P1" />);
+and it vanishes outside a compact set, which has finite Lebesgue measure because it lies in a box.
+
+The construction uses distance functions. For a nonempty set $K \subseteq \mathbb{R}^n$ put
+$d(x, K) = \inf_{y \in K}\lVert x - y\rVert$. For $x, x' \in \mathbb{R}^n$ and $y \in K$ we have
+$d(x, K) \le \lVert x - y\rVert \le \lVert x - x'\rVert + \lVert x' - y\rVert$; taking the infimum
+over $y$ gives $d(x, K) \le \lVert x - x'\rVert + d(x', K)$, and by symmetry
+$$
+\lvert d(x, K) - d(x', K)\rvert \le \lVert x - x'\rVert .
+$$
+So $x \mapsto d(x, K)$ is continuous. It vanishes on $K$.
+
+<Theorem id="06QE" name="Density of continuous functions with compact support">
+Let $V \subseteq \mathbb{R}^n$ be open and $1 \le p \lt \infty$. Then $C_c(V)$ is dense in $L^p(V)$.
+</Theorem>
+
+The idea is that the indicator of a set of finite measure is squeezed between a compact set $K$
+inside it and an open set $W$ around it, with $W \setminus K$ of small measure. A continuous function
+that is $1$ on $K$, $0$ outside $W$ and between $0$ and $1$ in the gap then differs from the
+indicator only on $W \setminus K$.
+
+<Proof>
+**Step 1: reduction to indicators.** By the density of simple functions, every $f \in L^p(V)$ is
+within any given distance of some $\phi = \sum_{i=1}^m c_i\mathbf{1}_{E_i}$ with $c_i \in F$ and
+$E_i \subseteq V$ Lebesgue measurable of finite measure. If for each $i$ we find $g_i \in C_c(V)$ with
+$\lVert \mathbf{1}_{E_i} - g_i\rVert_p \lt \eta$, then $g = \sum_i c_ig_i \in C_c(V)$ and, by
+Minkowski's inequality, $\lVert\phi - g\rVert_p \le \eta\sum_i\lvert c_i\rvert$, which is as small as we
+like. So it suffices to approximate $\mathbf{1}_E$ for $E \subseteq V$ Lebesgue measurable with
+$\lambda_n(E) \lt \infty$, by real functions in $C_c(V)$.
+
+**Step 2: squeezing $E$.** Let $\varepsilon \gt 0$. By regularity of Lebesgue measure
+(<Ref id="06E9" />)
+there are a compact $K \subseteq E$ with $\lambda_n(K) \gt \lambda_n(E) - \varepsilon$ and an open
+$U \supseteq E$ with $\lambda_n(U) \lt \lambda_n(E) + \varepsilon$. Since $\lambda_n(E)$ is finite we
+may subtract: $\lambda_n(E \setminus K) \lt \varepsilon$ and $\lambda_n(U \setminus E) \lt \varepsilon$.
+Put $W = U \cap V$, an open set with $K \subseteq E \subseteq W \subseteq V$ and
+$\lambda_n(W \setminus K) \le \lambda_n(U \setminus E) + \lambda_n(E \setminus K) \lt 2\varepsilon$.
+If $K = \varnothing$, then $\lVert\mathbf{1}_E - 0\rVert_p = \lambda_n(E)^{1/p} \lt \varepsilon^{1/p}$ and
+the function $0 \in C_c(V)$ will do; so assume $K \ne \varnothing$.
+
+**Step 3: a margin around $K$.** We choose $\delta \gt 0$ such that every point within distance
+$2\delta$ of $K$ lies in $W$. If $W = \mathbb{R}^n$, take $\delta = 1$. Otherwise $C = \mathbb{R}^n \setminus W$
+is closed and nonempty, and $y \mapsto d(y, C)$ is continuous and positive on $K$ (a point $y \in K$
+lies in the open set $W$, so a ball around $y$ misses $C$). By the extreme value theorem
+(<Ref id="01P1" />) it has a positive minimum on the compact set $K$; let $2\delta$ be that minimum.
+Now if $d(x, K) \lt 2\delta$, there is $y \in K$ with $\lVert x - y\rVert \lt 2\delta \le d(y, C)$, so
+$x \notin C$, that is, $x \in W$.
+
+**Step 4: the cut-off function.** Define
+$$
+g(x) = \max\Bigl(0,\ 1 - \frac{d(x, K)}{\delta}\Bigr) \qquad (x \in \mathbb{R}^n).
+$$
+It is continuous, takes values in $[0, 1]$, equals $1$ on $K$ and vanishes where $d(x, K) \ge \delta$.
+So $\lbrace g \ne 0\rbrace$ lies in $K_\delta = \lbrace x : d(x, K) \le \delta\rbrace$. This set is closed,
+as the preimage of a closed set under a continuous map; it is bounded, since $K$ is; so it is compact
+by Heine-Borel (<Ref id="01P0" />). By Step 3 it lies in $W \subseteq V$. Hence the closure of
+$\lbrace g \ne 0\rbrace$ lies in $K_\delta$, is compact and is contained in $V$, so the restriction
+of $g$ to $V$ belongs to $C_c(V)$.
+
+**Step 5: the estimate.** On $K$, both $g$ and $\mathbf{1}_E$ equal $1$. Outside $W$, both vanish.
+Everywhere both lie in $[0, 1]$. So $\lvert g - \mathbf{1}_E\rvert \le \mathbf{1}_{W \setminus K}$, and
+$$
+\lVert g - \mathbf{1}_E\rVert_p^p \le \lambda_n(W \setminus K) \lt 2\varepsilon .
+$$
+Since $\varepsilon$ was arbitrary, this completes the proof.
+</Proof>
+
+The theorem fails for $p = \infty$. Take $V = \mathbb{R}$ and $f = \mathbf{1}_{[0, 1]}$, and suppose
+$g$ is continuous with $\lVert f - g\rVert_\infty = m \lt 1/2$. Then $\lvert g - 1\rvert \le m$ almost
+everywhere on $(0, 1)$. The points of $(0, 1)$ where this holds come arbitrarily close to $0$, because
+the exceptional set is null and so contains no interval $(0, t)$; by continuity $g(0) \ge 1 - m \gt 1/2$.
+In the same way $\lvert g\rvert \le m$ almost everywhere on $(-1, 0)$ gives $g(0) \le m \lt 1/2$, a
+contradiction. So $f$ is at distance at least $1/2$ from every continuous function, and in particular
+from $C_c(\mathbb{R})$.
+
+### Continuity of translation
+
+Here is a first use of density. Shifting the graph of a function a little changes it only a little,
+in the $L^p$ sense, for every $f \in L^p(\mathbb{R}^n)$, however wild. For continuous functions with
+compact support this is uniform continuity; density does the rest.
+
+To make sense of the shifted function we need two facts about translations. Fix $h \in \mathbb{R}^n$
+and let $t_h(x) = x + h$. Lebesgue measure is translation invariant
+(<Ref id="06EB" />): for
+$E \in \mathcal{L}_n$, the set $t_h^{-1}(E) = E - h$ is Lebesgue measurable with the same measure. So
+$t_h$ is measurable from $(\mathbb{R}^n, \mathcal{L}_n)$ to itself and $(t_h)_*\lambda_n = \lambda_n$.
+Consequently, for $f$ Lebesgue measurable the function $f(\cdot + h) = f \circ t_h$ is Lebesgue
+measurable; if $f = g$ off a null set $N$ then $f(\cdot + h) = g(\cdot + h)$ off the null set $N - h$;
+and by the integral against an image measure
+(<Ref id="06IE" />),
+$$
+\int \lvert f(x + h)\rvert^p\,dx = \int \lvert f\rvert^p\,d(t_h)_*\lambda_n = \int \lvert f(x)\rvert^p\,dx .
+$$
+So $f \mapsto f(\cdot + h)$ is a well-defined linear map of $L^p(\mathbb{R}^n)$ to itself that preserves
+the norm, for every $1 \le p \le \infty$ (for $p = \infty$ because $\lbrace \lvert f(\cdot + h)\rvert \gt M\rbrace = \lbrace\lvert f\rvert \gt M\rbrace - h$).
+
+<Theorem id="06QF" name="Continuity of translation in Lᵖ" label="Corollary">
+Let $1 \le p \lt \infty$ and $f \in L^p(\mathbb{R}^n)$. Then
+$$
+\lim_{h \to 0}\lVert f(\cdot + h) - f\rVert_p = 0 ,
+$$
+and the map $\mathbb{R}^n \to L^p(\mathbb{R}^n)$, $h \mapsto f(\cdot + h)$, is continuous.
+</Theorem>
+
+<Proof>
+First let $g \in C_c(\mathbb{R}^n)$, with support in the closed ball $\bar B(0, R)$. For $\lVert h\rVert \le 1$
+the function $g(\cdot + h) - g$ vanishes outside $\bar B(0, R + 1)$. The function $g$ is uniformly
+continuous on the compact set $\bar B(0, R + 2)$ (<Ref id="01P1" />, part 3), so
+$s(h) = \sup_{x \in \bar B(0, R+1)}\lvert g(x + h) - g(x)\rvert \to 0$ as $h \to 0$. Hence
+$$
+\lVert g(\cdot + h) - g\rVert_p^p \le s(h)^p\,\lambda_n\bigl(\bar B(0, R + 1)\bigr) \to 0 .
+$$
+Now let $f \in L^p(\mathbb{R}^n)$ and $\varepsilon \gt 0$. By density choose $g \in C_c(\mathbb{R}^n)$
+with $\lVert f - g\rVert_p \lt \varepsilon$. Translation preserves the norm, so
+$\lVert f(\cdot + h) - g(\cdot + h)\rVert_p = \lVert f - g\rVert_p$, and by Minkowski's inequality
+$$
+\lVert f(\cdot + h) - f\rVert_p \le \lVert f(\cdot + h) - g(\cdot + h)\rVert_p + \lVert g(\cdot + h) - g\rVert_p + \lVert g - f\rVert_p \lt 2\varepsilon + \lVert g(\cdot + h) - g\rVert_p ,
+$$
+which is less than $3\varepsilon$ for all small $h$. For continuity at an arbitrary $h_0$, apply this to
+$f(\cdot + h_0)$, which lies in $L^p(\mathbb{R}^n)$: $\lVert f(\cdot + h) - f(\cdot + h_0)\rVert_p = \lVert f(\cdot + h_0 + (h - h_0)) - f(\cdot + h_0)\rVert_p \to 0$ as $h \to h_0$.
+</Proof>
+
+This fails for $p = \infty$. For $f = \mathbf{1}_{[0, 1]}$ on $\mathbb{R}$ and $0 \lt h \lt 1$, the
+function $f(\cdot + h) - f$ equals $1$ on $[-h, 0)$, a set of positive measure, so
+$\lVert f(\cdot + h) - f\rVert_\infty = 1$ however small $h$ is (and the same for $-1 \lt h \lt 0$).
+
+## Examples
+
+**Powers on an interval and on a half-line.** Let $a \gt 0$ and $1 \le p \lt \infty$, and consider
+$x^{-a}$ on $(0, 1]$ and on $(1, \infty)$. We decide integrability of $x^{-ap}$ by cutting into dyadic
+pieces, on each of which the function lies between two constants.
+
+On $(0, 1]$, use the intervals $I_k = (2^{-k-1}, 2^{-k}]$ for $k \ge 0$, which partition $(0, 1]$ and
+have $\lambda(I_k) = 2^{-k-1}$. On $I_k$ we have $2^{kap} \le x^{-ap} \lt 2^{(k+1)ap}$. By monotone
+convergence, the integral over $(0, 1]$ is the sum of the integrals over the $I_k$, so
+$$
+\sum_{k \ge 0} 2^{kap}2^{-k-1} \le \int_{(0,1]} x^{-ap}\,dx \le \sum_{k \ge 0} 2^{(k+1)ap}2^{-k-1} = 2^{ap}\sum_{k \ge 0} 2^{kap}2^{-k-1} .
+$$
+The series on the left is $\tfrac12\sum_k (2^{ap - 1})^k$, a geometric series that converges if and only if
+$ap \lt 1$. Hence $x^{-a} \in L^p((0, 1])$ if and only if $p \lt 1/a$. It is never in
+$L^\infty((0, 1])$, since it exceeds every $M$ on the interval $(0, M^{-1/a})$ of positive length.
+
+On $(1, \infty)$, use $J_k = (2^k, 2^{k+1}]$ for $k \ge 0$, with $\lambda(J_k) = 2^k$ and
+$2^{-(k+1)ap} \le x^{-ap} \lt 2^{-kap}$ on $J_k$. The same argument bounds the integral above and below
+by multiples of $\sum_k (2^{1 - ap})^k$, which converges if and only if $ap \gt 1$. Hence
+$x^{-a} \in L^p((1, \infty))$ if and only if $p \gt 1/a$, and it is in $L^\infty((1, \infty))$, being
+bounded by $1$.
+
+On $(0, 1]$, which has finite measure, the set of $p$ with $x^{-a} \in L^p$ is an initial segment
+$[1, 1/a)$, as the inclusion theorem predicts. Extending by $0$ to $\mathbb{R}$, we get:
+
+- $f(x) = x^{-1/2}$ for $0 \lt x \le 1$, and $0$ otherwise, is in $L^1(\mathbb{R})$ (since $1 \lt 2$) but not in $L^2(\mathbb{R})$ (since $2 \not\lt 2$);
+- $g(x) = x^{-1}$ for $x \gt 1$, and $0$ otherwise, is in $L^2(\mathbb{R})$ (since $2 \gt 1$) but not in $L^1(\mathbb{R})$ (since $1 \not\gt 1$).
+
+And $x^{-a}$ on all of $(0, \infty)$ lies in no $L^p$ with $p \lt \infty$, since that would need both
+$p \lt 1/a$ and $p \gt 1/a$.
+
+**The typewriter sequence.** On $[0, 1]$ with Lebesgue measure, write each $n \ge 1$ uniquely as
+$n = 2^k + j$ with $k \ge 0$ and $0 \le j \lt 2^k$, and let $f_n$ be the indicator of
+$[j2^{-k}, (j+1)2^{-k}]$. As $n$ runs from $2^k$ to $2^{k+1} - 1$, the interval sweeps across $[0, 1]$
+in steps of length $2^{-k}$, like the carriage of a typewriter; then the next sweep begins with
+intervals half as long.
+
+<Diagram name="0698-typewriter" alt="Four rows, for k = 0, 1, 2, 3, each showing the interval from 0 to 1 cut into 2 to the k equal blocks. The blocks are labelled f_1; f_2, f_3; f_4 to f_7; f_8 to f_15. A dashed vertical line at x = 0.6 crosses one block in each row: f_1, f_3, f_6 and f_12, which are drawn shaded with a thick frame.">
+Each row is one sweep of the typewriter sequence. The blocks shrink, so $\lVert f_n\rVert_p \to 0$; but
+the dashed line at any point $x$ crosses a block in every row, so $f_n(x) = 1$ for infinitely many $n$.
+</Diagram>
+
+For $1 \le p \lt \infty$ we have $\lVert f_n\rVert_p = 2^{-k/p}$, which tends to $0$ as $n \to \infty$
+(since $k \to \infty$). So $f_n \to 0$ in $L^p([0, 1])$. But fix any $x \in [0, 1]$. In each sweep, the
+intervals cover $[0, 1]$, so $f_n(x) = 1$ for at least one $n$ in each block $2^k \le n \lt 2^{k+1}$. And
+for $k \ge 2$, $x$ lies in at most two of the $2^k \ge 4$ intervals of the sweep, so $f_n(x) = 0$ for
+some $n$ in the block too. Hence $(f_n(x))$ takes both values $0$ and $1$ infinitely often and does not
+converge, at any point of $[0, 1]$. The completeness theorem only promises a subsequence converging
+almost everywhere, and here one is easy to see: $f_{2^k} = \mathbf{1}_{[0, 2^{-k}]}$ tends to $0$ at every
+$x \in (0, 1]$.
+
+**Escaping to a spike.** Conversely, convergence almost everywhere does not imply convergence in $L^p$.
+On $(0, 1)$ let $f_n = n^{1/p}\mathbf{1}_{(0, 1/n)}$. Then $f_n(x) \to 0$ for every $x$, since
+$f_n(x) = 0$ once $n \gt 1/x$, but $\lVert f_n\rVert_p^p = n\cdot\frac1n = 1$ for every $n$. The mass
+concentrates on shrinking intervals instead of disappearing. An exercise below shows that domination by a single
+function in $L^p$ rules this out.
+
+## Exercises
+
+<Exercise id="06QG" difficulty="1">
+On $\mathbb{R}$ with Lebesgue measure let $f = 2\cdot\mathbf{1}_{[0, 1)} + \mathbf{1}_{[1, 3)}$.
+
+1. Compute $\lVert f\rVert_p$ for $1 \le p \lt \infty$, and $\lVert f\rVert_\infty$.
+2. Show that $\lVert f\rVert_p \to \lVert f\rVert_\infty$ as $p \to \infty$.
+
+<Solution>
+1. We have $\lvert f\rvert^p = 2^p\mathbf{1}_{[0, 1)} + \mathbf{1}_{[1, 3)}$, a simple function, so
+   $\int \lvert f\rvert^p = 2^p\cdot 1 + 1\cdot 2 = 2^p + 2$ and $\lVert f\rVert_p = (2^p + 2)^{1/p}$.
+   The set $\lbrace \lvert f\rvert \gt M\rbrace$ is $[0, 1)$ for $1 \le M \lt 2$, which is not null, and empty
+   for $M \ge 2$; so $\lVert f\rVert_\infty = 2$. For instance $\lVert f\rVert_1 = 4$ and
+   $\lVert f\rVert_2 = \sqrt 6$.
+2. Since $2^p \le 2^p + 2 \le 2^p\cdot 2$ for $p \ge 1$, we get $2 \le \lVert f\rVert_p \le 2\cdot 2^{1/p}$.
+   As $p \to \infty$, $2^{1/p} = \exp(\log 2/p) \to \exp 0 = 1$ by continuity of $\exp$, so
+   $\lVert f\rVert_p \to 2 = \lVert f\rVert_\infty$.
+</Solution>
+</Exercise>
+
+<Exercise id="06QH" difficulty="1">
+Let $f \in L^p(\mu)$ with $1 \le p \lt \infty$, and $t \gt 0$.
+
+1. Show that $\mu(\lbrace \lvert f\rvert \ge t\rbrace) \le t^{-p}\lVert f\rVert_p^p$.
+2. Deduce that if $f_n \to f$ in $L^p(\mu)$, then for every $t \gt 0$,
+   $\mu(\lbrace \lvert f_n - f\rvert \ge t\rbrace) \to 0$.
+
+<Solution>
+1. Let $E = \lbrace \lvert f\rvert \ge t\rbrace$, a measurable set. At every point,
+   $t^p\mathbf{1}_E \le \lvert f\rvert^p$: on $E$ because $\lvert f\rvert \ge t$, and off $E$ because the
+   left side is $0$. Integrating, $t^p\mu(E) \le \int \lvert f\rvert^p = \lVert f\rVert_p^p$. (This is
+   Markov's inequality from <Ref id="06I7" /> applied to $\lvert f\rvert^p$ and the level $t^p$.)
+2. Apply (1) to $f_n - f$: $\mu(\lbrace \lvert f_n - f\rvert \ge t\rbrace) \le t^{-p}\lVert f_n - f\rVert_p^p \to 0$.
+   This property of $(f_n)$ is called *convergence in measure*. The typewriter sequence shows that it
+   does not imply convergence at any point.
+</Solution>
+</Exercise>
+
+<Exercise id="06QI" difficulty="2">
+Let $S = \lbrace 1, 2\rbrace$ with counting measure, so that $\ell^p(S) = \mathbb{R}^2$ with
+$\lVert (x, y)\rVert_p = (\lvert x\rvert^p + \lvert y\rvert^p)^{1/p}$.
+
+1. For $0 \lt p \lt 1$ the same formula defines a function on $\mathbb{R}^2$. Show that it is not a norm.
+2. Show that in any real inner product space,
+   $\lVert u + v\rVert^2 + \lVert u - v\rVert^2 = 2\lVert u\rVert^2 + 2\lVert v\rVert^2$ (the
+   *parallelogram law*).
+3. Show that for $1 \le p \le \infty$ with $p \ne 2$, the norm $\lVert\cdot\rVert_p$ on $\mathbb{R}^2$
+   is not the norm of any inner product.
+
+<Hint>
+
+Try $u = (1, 0)$ and $v = (0, 1)$ in each part.
+
+</Hint>
+
+<Solution>
+1. Take $u = (1, 0)$ and $v = (0, 1)$. Then $\lVert u\rVert_p = \lVert v\rVert_p = 1$, while
+   $\lVert u + v\rVert_p = 2^{1/p}$. For $0 \lt p \lt 1$ we have $1/p \gt 1$, so $2^{1/p} \gt 2 = \lVert u\rVert_p + \lVert v\rVert_p$,
+   and the triangle inequality fails. (For $p = 1/2$, $\lVert u + v\rVert_{1/2} = 4$.)
+2. Expanding with bilinearity and symmetry,
+   $\lVert u \pm v\rVert^2 = \langle u \pm v, u \pm v\rangle = \lVert u\rVert^2 \pm 2\langle u, v\rangle + \lVert v\rVert^2$.
+   Adding the two cases, the cross terms cancel and we get $2\lVert u\rVert^2 + 2\lVert v\rVert^2$.
+3. With $u = (1, 0)$, $v = (0, 1)$: for $p \lt \infty$, $\lVert u + v\rVert_p = \lVert u - v\rVert_p = 2^{1/p}$,
+   so the left side of the parallelogram law is $2\cdot 2^{2/p}$ while the right side is $4$. These are
+   equal if and only if $2^{2/p} = 2$, that is $p = 2$. For $p = \infty$ the left side is $1 + 1 = 2 \ne 4$.
+   So for $p \ne 2$ the parallelogram law fails, and by (2) the norm does not come from an inner product.
+   The same pair of functions, placed on two disjoint sets of measure $1$, shows that
+   $\lVert\cdot\rVert_p$ on $L^p(\lambda)$ does not come from an inner product either.
+</Solution>
+</Exercise>
+
+<Exercise id="06QJ" difficulty="2">
+Let $1 \le p \lt q \lt \infty$. Show that the sequence $a_n = n^{-1/p}$ lies in $\ell^q$ but not in
+$\ell^p$, so the inclusion $\ell^p \subseteq \ell^q$ is strict.
+
+<Hint>
+
+Group the terms with $2^k \le n \lt 2^{k+1}$.
+
+</Hint>
+
+<Solution>
+We have $\sum_n a_n^p = \sum_n 1/n = \infty$ (<Ref id="01MG" />), so $(a_n) \notin \ell^p$. For $\ell^q$
+put $s = q/p \gt 1$, so that $a_n^q = n^{-s}$. The block $2^k \le n \lt 2^{k+1}$ has $2^k$ terms,
+each at most $2^{-ks}$, so its sum is at most $2^{k(1 - s)}$. Summing over $k \ge 0$, the partial sums
+of $\sum_n n^{-s}$ are bounded by the geometric series $\sum_k (2^{1-s})^k = 1/(1 - 2^{1-s})$, which
+converges because $1 - s \lt 0$. A series of nonnegative terms with bounded partial sums converges, so
+$\sum_n a_n^q \lt \infty$ and $(a_n) \in \ell^q$.
+</Solution>
+</Exercise>
+
+<Exercise id="06QK" difficulty="2">
+Let $1 \le p \lt \infty$. Suppose $f_n \to f$ almost everywhere and $\lvert f_n\rvert \le g$ almost
+everywhere for every $n$, with $g \in L^p(\mu)$ and $f$ measurable. Show that $f \in L^p(\mu)$ and
+$f_n \to f$ in $L^p(\mu)$. Explain how the sequence $n^{1/p}\mathbf{1}_{(0, 1/n)}$ of the Examples
+escapes this conclusion.
+
+<Solution>
+Off a null set we have $f_n \to f$ and $\lvert f_n\rvert \le g$ for all $n$ (a countable union of null
+sets is null), so $\lvert f\rvert \le g$ almost everywhere and $\int\lvert f\rvert^p \le \int g^p \lt \infty$.
+Off the same null set, $\lvert f_n - f\rvert^p \le (2g)^p = 2^pg^p$, which is integrable, and
+$\lvert f_n - f\rvert^p \to 0$. By dominated convergence (<Ref id="06K0" />),
+$\int\lvert f_n - f\rvert^p \to 0$, that is, $\lVert f_n - f\rVert_p \to 0$.
+
+For $f_n = n^{1/p}\mathbf{1}_{(0, 1/n)}$, any $g$ with $g \ge f_n$ almost everywhere for all $n$ satisfies
+$g \ge n^{1/p}$ almost everywhere on $[\frac1{n+1}, \frac1n)$, so
+$$
+\int_{(0,1)} g^p\,d\lambda \ge \sum_{n \ge 1} n\Bigl(\frac1n - \frac1{n+1}\Bigr) = \sum_{n \ge 1}\frac{1}{n + 1} = \infty .
+$$
+So no dominating function lies in $L^p$, and indeed $\lVert f_n\rVert_p = 1$ does not tend to $0$.
+</Solution>
+</Exercise>
+
+<Exercise id="06QL" difficulty="2">
+Let $p, q \in [1, \infty)$ and define $r$ by $\frac1r = \frac1p + \frac1q$. Show that for measurable $f, g$,
+$$
+\Bigl(\int\lvert fg\rvert^r\,d\mu\Bigr)^{1/r} \le \lVert f\rVert_p\lVert g\rVert_q .
+$$
+
+<Hint>
+
+Apply Hölder's inequality to $\lvert f\rvert^r$ and $\lvert g\rvert^r$.
+
+</Hint>
+
+<Solution>
+Put $P = p/r$ and $Q = q/r$. Then $\frac1P + \frac1Q = r\bigl(\frac1p + \frac1q\bigr) = 1$, and
+$P, Q \gt 1$ because $\frac1P = \frac rp = 1 - \frac rq \lt 1$, and similarly for $Q$. So $P$ and $Q$ are
+conjugate exponents in $(1, \infty)$. Hölder's inequality for $\lvert f\rvert^r$ and $\lvert g\rvert^r$ gives
+$$
+\int\lvert f\rvert^r\lvert g\rvert^r\,d\mu \le \Bigl(\int\lvert f\rvert^{rP}\Bigr)^{1/P}\Bigl(\int\lvert g\rvert^{rQ}\Bigr)^{1/Q} = \Bigl(\int\lvert f\rvert^p\Bigr)^{r/p}\Bigl(\int\lvert g\rvert^q\Bigr)^{r/q} = \lVert f\rVert_p^r\lVert g\rVert_q^r ,
+$$
+in $[0, \infty]$ with $0\cdot\infty = 0$. Taking $r$-th roots gives the claim. (Here $r$ may be less than
+$1$, in which case the left side is not a norm, but the inequality still holds.)
+</Solution>
+</Exercise>
+
+<Exercise id="06QM" difficulty="3">
+Let $f$ be measurable with $f \in L^{r}(\mu)$ for some $1 \le r \lt \infty$. Show that
+$\lVert f\rVert_p \to \lVert f\rVert_\infty$ as $p \to \infty$ (the limit may be $\infty$).
+
+<Hint>
+
+For the lower bound, apply the Chebyshev bound of an earlier exercise to the set where
+$\lvert f\rvert \gt M$ with $M \lt \lVert f\rVert_\infty$. For the upper bound, write
+$\lvert f\rvert^p \le \lVert f\rVert_\infty^{p - r}\lvert f\rvert^r$.
+
+</Hint>
+
+<Solution>
+Write $m = \lVert f\rVert_\infty$. If $m = 0$ then $f = 0$ almost everywhere and every $\lVert f\rVert_p = 0$.
+Assume $m \gt 0$.
+
+**Lower bound.** Let $0 \lt M \lt m$. The set $E = \lbrace\lvert f\rvert \gt M\rbrace$ is not null, since
+$M$ is not an essential bound. It has finite measure: $\mu(E) \le M^{-r}\lVert f\rVert_r^r$ by the
+Chebyshev bound of the earlier exercise. On $E$, $\lvert f\rvert^p \ge M^p$, so
+$\lVert f\rVert_p \ge M\mu(E)^{1/p}$. Since $0 \lt \mu(E) \lt \infty$, we have
+$\mu(E)^{1/p} = \exp(\log\mu(E)/p) \to 1$ as $p \to \infty$, so $\liminf_{p\to\infty}\lVert f\rVert_p \ge M$.
+As $M \lt m$ was arbitrary, $\liminf_p \lVert f\rVert_p \ge m$. This already proves the claim when $m = \infty$.
+
+**Upper bound.** Let $m \lt \infty$ and $p \gt r$. Almost everywhere $\lvert f\rvert \le m$, so
+$\lvert f\rvert^p = \lvert f\rvert^{p - r}\lvert f\rvert^r \le m^{p - r}\lvert f\rvert^r$. Integrating,
+$\lVert f\rVert_p^p \le m^{p-r}\lVert f\rVert_r^r$, so
+$$
+\lVert f\rVert_p \le m^{1 - r/p}\lVert f\rVert_r^{r/p} .
+$$
+As $p \to \infty$, $r/p \to 0$; since $m$ and $\lVert f\rVert_r$ are positive and finite (the latter is
+positive because $f$ is not $0$ almost everywhere), the right-hand side tends to $m$. So
+$\limsup_p\lVert f\rVert_p \le m$, and with the lower bound, $\lVert f\rVert_p \to m$.
+
+Without the hypothesis $f \in L^r$ for some finite $r$ the statement can fail: on $\mathbb{R}$, the constant
+function $1$ has $\lVert 1\rVert_\infty = 1$ but $\lVert 1\rVert_p = \infty$ for every $p \lt \infty$.
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The completeness and density theorems are the tools used most often. On a locally compact space with
+a Radon measure, <Ref id="0699" /> proves the analogue of the density of $C_c$ in $L^p$, starting from
+the density of simple functions proved here, and identifies positive linear functionals on $C_c$ with
+measures. Haar measure on a locally compact group (<Ref id="069A" />) is characterised by invariance of
+integrals of functions in $C_c(G)$, and the invariance passes to all of $L^1$ by the density and
+continuity arguments of this chapter.
+
+The Hilbert space $L^2$ is where harmonic analysis takes place. The Petersson inner product on cusp forms
+(<Ref id="002M" />) is an $L^2$ inner product over a fundamental domain, and with it the Hecke operators
+at primes not dividing the level become normal operators on a finite-dimensional Hilbert space, which is
+why they can be simultaneously diagonalised. Tate's thesis (<Ref id="0039" />) uses $L^1$ functions on local fields and on the ideles,
+their translates, and the continuity of translation, which on a locally compact group is proved by the
+same density argument as here.

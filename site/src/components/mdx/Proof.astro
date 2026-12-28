@@ -1,0 +1,28 @@
+---
+import { getResults } from '../../lib/results';
+// <Proof> ... </Proof> ; the tombstone is added automatically.
+// A proof belongs to the statement right above it (no ## heading between). Elsewhere, name it:
+// <Proof of="0190">, which renders "Proof of Theorem 4." A further proof or a continuation says
+// so: <Proof part="second proof">. For depth: sketch nodes, pass sketch: <Proof sketch>.
+interface Props {
+  sketch?: boolean;
+  of?: string;
+  part?: string;
+  uses?: string;
+}
+
+const { sketch = false, part, of } = Astro.props;
+const target = of ? (await getResults(Astro.locals.rewrites)).get(of) : undefined;
+// Within the page a result is "Theorem 4"; from another page, its full reference.
+const label = target
+  ? /\d$/.test(target.kind) || target.pos === undefined
+    ? target.kind
+    : `${target.kind} ${target.number && !target.number.includes(' ') ? target.number : target.pos}`
+  : undefined;
+const head = `${sketch ? 'Proof sketch' : 'Proof'}${label ? ` of ${label}` : ''}${part ? ` (${part})` : ''}.`;
+---
+
+<div class:list={['proof', { 'proof--sketch': sketch }]} style={`--proof-head: ${JSON.stringify(`${head} `)}`}>
+  <span class="proof__head">{head}</span>
+  <div class="proof__body"><slot /></div>
+</div>

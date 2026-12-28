@@ -1,0 +1,744 @@
+---
+id: "0080"
+title: "Rings: definitions and first examples"
+summary: "Commutative rings, subrings, ring homomorphisms, integral domains and fields, with the integers, $\\mathbb{Z}/n$, polynomials, $\\mathbb{Z}[i]$ and $\\mathbb{Z}[\\omega]$ as running examples."
+kind: definition
+area: ring-theory
+level: undergrad
+unit: rings
+requires: ["00A0", "0013"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 60
+sources:
+  - "dummit-foote Ch. 7"
+  - "artin-algebra Ch. 11"
+  - "ireland-rosen Ch. 1 §4 and Ch. 9 §1"
+lean:
+  - "CommRing"
+  - "IsDomain"
+  - "Field"
+  - "RingHom"
+  - "Polynomial"
+  - "GaussianInt"
+tags: ["rings", "integral-domains", "gaussian-integers", "eisenstein-integers"]
+---
+
+We already know several number systems in which we can add, subtract and multiply. There are the
+integers $\mathbb{Z}$, the rationals $\mathbb{Q}$, the real numbers and the complex numbers
+$\mathbb{C}$, and the residues $\mathbb{Z}/n$ modulo a positive integer $n$ (<Ref id="0055" />).
+In all of them the same rules of calculation hold. We may add in any order, multiply in any order,
+and multiply out brackets: $a(b + c) = ab + ac$. These rules are so familiar that we use them
+without noticing.
+
+Where the systems differ is division. In $\mathbb{Q}$ we can divide by any number except $0$. In
+$\mathbb{Z}$ we can divide $7$ by $1$ or by $-1$, but not by $2$: there is no integer $x$ with
+$2x = 7$. And $\mathbb{Z}/6$ has a feature that none of the others has. There,
+$$
+\bar 2 \cdot \bar 3 = \bar 6 = \bar 0 ,
+$$
+so a product of two nonzero elements is zero.
+
+Here is a new system. The *Gaussian integers* are the complex numbers $a + bi$ with $a$ and $b$
+integers. Drawn in the plane, they are the corners of a grid of unit squares. Adding two of them
+is adding vectors, so the sum of two grid points is again a grid point. Products stay in the grid
+as well, because the rule $i^2 = -1$ removes every power of $i$ beyond the first. For example,
+$$
+\begin{aligned}
+(2 + i)(2 - i) &= 4 - 2i + 2i - i^2 = 5, \\
+(1 + i)^2 &= 1 + 2i + i^2 = 2i .
+\end{aligned}
+$$
+The first line shows something new. The prime number $5$, which cannot be broken down in
+$\mathbb{Z}$, is a product of two smaller pieces among the Gaussian integers. The second line,
+multiplied by $-i$, gives $2 = -i(1 + i)^2$, so $2$ is almost a square there.
+
+A second system of the same kind matters even more for us. Let $\omega = e^{2\pi i/3}$, the cube
+root of $1$ that lies a third of a turn round the unit circle from $1$. The *Eisenstein integers*
+are the numbers $a + b\omega$ with $a$ and $b$ integers. Since $\omega^3 = 1$ and $\omega \ne 1$,
+and
+$$
+x^3 - 1 = (x - 1)(x^2 + x + 1),
+$$
+the number $\omega$ is a root of $x^2 + x + 1$. That is,
+$$
+\omega^2 = -1 - \omega .
+$$
+This rule plays the part that $i^2 = -1$ played for the Gaussian integers: it turns every product
+back into the form $a + b\omega$. For instance
+$$
+(2 + \omega)(1 - \omega) = 2 - 2\omega + \omega - \omega^2 = 2 - \omega - (-1 - \omega) = 3 .
+$$
+
+The Eisenstein integers are where the classical proof of Fermat's Last Theorem for the exponent
+$3$ (<Ref id="0004" />) does its work. That proof starts from the factorisation
+$$
+a^3 + b^3 = (a + b)(a + \omega b)(a + \omega^2 b),
+$$
+whose last two factors are Eisenstein integers rather than ordinary integers, and then argues with
+divisibility and prime factors in this larger system. To argue like that, we need to know which of
+the familiar rules of arithmetic still hold there.
+
+So in this chapter we write down the rules that all these systems share, and call any system that
+obeys them a *ring*. We deliberately do not ask for division. Which elements of a ring can be
+divided by, and how far its elements can be broken into prime factors, are the questions for the
+rest of the course. Here we set up the language and meet the examples that we will use throughout:
+$\mathbb{Z}/n$, the Gaussian and Eisenstein integers, and rings of polynomials.
+
+## Rings
+
+There is more than one convention for the word "ring". Some books allow rings in which $ab$ and
+$ba$ can differ, such as rings of matrices, and some allow rings without an element $1$. Every ring
+we need for arithmetic has $ab = ba$ and has a $1$. So in this chapter, and in the rest of the book
+unless we say otherwise, "ring" means a commutative ring with $1$ in the following sense. We write
+$A$ and $B$ for rings.
+
+<Definition id="0193" name="Commutative ring">
+A *commutative ring* is a set $A$ with two operations, addition $(a, b) \mapsto a + b$ and
+multiplication $(a, b) \mapsto ab$, and two elements $0$ and $1$ of $A$, such that for all
+$a, b, c \in A$:
+
+1. (addition) $a + b = b + a$, $\;(a + b) + c = a + (b + c)$, $\;a + 0 = a$, and there is an
+   element $-a \in A$ with $a + (-a) = 0$;
+2. (multiplication) $ab = ba$, $\;(ab)c = a(bc)$ and $1 \cdot a = a$;
+3. (distributivity) $a(b + c) = ab + ac$.
+</Definition>
+
+In the language of groups (<Ref id="01AI" />), condition 1 says that $A$ with its addition is an
+abelian group with identity $0$. So everything proved about groups applies to it. In particular
+the element $-a$ is the only one with $a + (-a) = 0$, and $a + c = b + c$ implies $a = b$ (the
+first consequences of the group axioms, <Ref id="01AK" />, parts 1 and 2). We write $a - b$ for
+$a + (-b)$, and $a^n$ for the product of $n$ copies of $a$ when $n \ge 1$, with $a^0 = 1$.
+
+Condition 2 asks for multiplication to be commutative and associative and to have $1$ as a neutral
+element. Because $ab = ba$, the rules $1 \cdot a = a$ and $a(b + c) = ab + ac$ also give
+$a \cdot 1 = a$ and $(b + c)a = ba + ca$, so we only need to state them once. What condition 2
+does not ask for is an inverse: there need be no $x$ with $ax = 1$.
+
+Each of the systems from the opening is a ring. For $\mathbb{Z}$, $\mathbb{Q}$ and $\mathbb{C}$ the
+conditions are the ordinary laws of arithmetic. For $\mathbb{Z}/n$ they were checked in
+<Ref id="0184" />, part 3: addition and multiplication of residue classes are well defined and obey
+the usual rules, with $\bar 0$ and $\bar 1$ as neutral elements. When $n = 1$ the ring
+$\mathbb{Z}/1$ has only one element, since every integer is congruent to $0$ modulo $1$. We return
+to this degenerate ring in a moment. For the Gaussian and Eisenstein integers we have to check one
+thing, that sums and products stay inside the set. We do that below.
+
+## Domains and fields
+
+The rings from the opening behave differently when it comes to division and to products that are
+zero. We give names to the two good behaviours.
+
+<Definition id="0195" name="Integral domain and field">
+A nonzero element $a$ of a ring $A$ is a *zero divisor* if $ab = 0$ for some nonzero $b \in A$.
+
+A ring $A$ is an *integral domain* (or just a *domain*) if $1 \ne 0$ in $A$ and $A$ has no zero
+divisors. That is, whenever $ab = 0$ in $A$, then $a = 0$ or $b = 0$.
+
+A ring $A$ is a *field* if $1 \ne 0$ in $A$ and every $a \ne 0$ in $A$ has an inverse: some
+$x \in A$ with $ax = 1$.
+</Definition>
+
+The integers form a domain, because a product of two nonzero integers is nonzero. They do not form
+a field, since $2$ has no inverse in $\mathbb{Z}$. The rationals, the real numbers and the complex
+numbers are fields. The ring $\mathbb{Z}/6$ is not a domain, because $\bar 2$ and $\bar 3$ are
+zero divisors. It is not a field either, because a zero divisor cannot have an inverse: if
+$\bar 2 \bar x = \bar 1$, then
+$$
+\bar 3 = \bar 3 \cdot \bar 1 = \bar 3 \cdot \bar 2 \bar x = \bar 0 \cdot \bar x = \bar 0 ,
+$$
+which is false. The last step used the rule $0 \cdot x = 0$. It is true in every ring, but it is
+not one of the conditions in the definition, so it needs a proof. The lemma below gives one, and
+then turns this argument about $\mathbb{Z}/6$ into a general fact.
+
+<Theorem id="0198" name="Consequences of the axioms" label="Lemma">
+Let $A$ be a ring and let $a, b, c \in A$.
+
+1. $0 \cdot a = 0$, $\;(-a)b = -(ab)$, and $(-a)(-b) = ab$.
+2. (cancellation) If $A$ is a domain, $c \ne 0$ and $ac = bc$, then $a = b$.
+3. Every field is a domain.
+</Theorem>
+
+<Proof>
+**Part 1.** By distributivity,
+$$
+0 \cdot a = (0 + 0) \cdot a = 0 \cdot a + 0 \cdot a .
+$$
+Adding $-(0 \cdot a)$ to both sides leaves $0 = 0 \cdot a$. Next,
+$$
+ab + (-a)b = \bigl(a + (-a)\bigr)b = 0 \cdot b = 0 ,
+$$
+so $(-a)b$ is an additive inverse of $ab$. Additive inverses are unique (<Ref id="01AK" />,
+part 1, in the group $A$ under addition), so $(-a)b = -(ab)$. Applying this twice,
+$(-a)(-b) = -\bigl(a(-b)\bigr) = -\bigl(-(ab)\bigr)$, and $-(-x) = x$ for every $x$ (<Ref id="01AK" />,
+part 4). So $(-a)(-b) = ab$.
+
+**Part 2.** From $ac = bc$ we get $ac - bc = 0$. By part 1 and distributivity,
+$ac - bc = ac + (-b)c = (a - b)c$. So $(a - b)c = 0$. Since $c \ne 0$ and a domain has no zero
+divisors, $a - b = 0$, that is, $a = b$.
+
+**Part 3.** Let $A$ be a field. It has $1 \ne 0$ by definition. Suppose $ab = 0$ and $a \ne 0$; we
+show $b = 0$. Let $x$ be an inverse of $a$. Then
+$$
+b = 1 \cdot b = (xa)b = x(ab) = x \cdot 0 = 0 ,
+$$
+using part 1 in the last step. So a field has no zero divisors.
+</Proof>
+
+Cancellation is the rule that fails in $\mathbb{Z}/6$: there $\bar 2 \cdot \bar 3 = \bar 4 \cdot \bar 3$,
+since both are $\bar 0$, but $\bar 2 \ne \bar 4$. Part 2 says that in a domain this cannot happen.
+In a field cancellation is simply multiplication by an inverse. In a domain such as $\mathbb{Z}$ we
+can still cancel, even though we cannot divide.
+
+Both definitions insist that $1 \ne 0$. Suppose instead that $1 = 0$ in a ring $A$. For every
+$a \in A$, part 1 of the lemma gives
+$$
+a = 1 \cdot a = 0 \cdot a = 0 ,
+$$
+so $A = \{0\}$. This one-element ring is the *zero ring*, and $\mathbb{Z}/1$ is an example of it.
+It satisfies every condition in the definition of a ring. Without the condition $1 \ne 0$ it would
+also count as a field, for the empty reason that it has no nonzero elements to invert. It behaves
+like none of our number systems, and the condition is there to exclude it.
+
+<Exercise id="1URI" kind="check">
+Is $\mathbb{Z}/5$ a domain? Is $\mathbb{Z}/8$? Find a zero divisor if there is one.
+
+<Solution>
+
+In $\mathbb{Z}/5$ the products $\bar a \bar b$ with $\bar a, \bar b \ne \bar 0$ are never $\bar 0$,
+since $5$ is prime and does not divide $ab$ when it divides neither $a$ nor $b$ (Euclid's lemma,
+<Ref id="017V" />).
+So $\mathbb{Z}/5$ is a domain. In $\mathbb{Z}/8$ we have $\bar 2 \cdot \bar 4 = \bar 8 = \bar 0$,
+so $\bar 2$ and $\bar 4$ are zero divisors, and so is $\bar 6$, since $\bar 6 \cdot \bar 4 = \overline{24} = \bar 0$.
+
+</Solution>
+</Exercise>
+
+## Which rings Z/n are domains
+
+The check question has a general answer. It repeats in the new language a fact from
+<Ref id="0055" />.
+
+<Theorem id="019A" name="Which Z/n are domains" label="Proposition">
+Let $n \ge 2$. The ring $\mathbb{Z}/n$ is a domain if and only if $n$ is prime. When $n = p$ is
+prime, $\mathbb{Z}/p$ is a field, written $\mathbb{F}_p$.
+</Theorem>
+
+<Proof>
+Suppose first that $n = p$ is prime. Every nonzero class in $\mathbb{Z}/p$ has an inverse and
+$\bar 0 \ne \bar 1$, so $\mathbb{Z}/p$ is a field (arithmetic modulo a prime, <Ref id="0186" />).
+By part 3 of the lemma it is a domain.
+
+Suppose now that $n$ is not prime. Since $n \ge 2$, it has a divisor $a$ with $1 < a < n$, and
+then $n = ab$ with $1 < b < n$ as well. Neither $a$ nor $b$ is divisible by $n$, because both lie
+strictly between $0$ and $n$, so $\bar a \ne \bar 0$ and $\bar b \ne \bar 0$. But
+$\bar a \bar b = \bar n = \bar 0$. So $\bar a$ is a zero divisor and $\mathbb{Z}/n$ is not a domain.
+</Proof>
+
+The hypothesis $n \ge 2$ leaves out only $n = 1$, where $\mathbb{Z}/1$ is the zero ring. It is
+neither a domain nor a field, because $1 = 0$ in it, and $1$ is not a prime. So the statement would
+remain true for $n = 1$, but there is nothing to be gained from including it.
+
+## Subrings and homomorphisms
+
+Most of the rings in this course sit inside a larger ring that we already understand: the Gaussian
+integers inside $\mathbb{C}$, the integers inside $\mathbb{Q}$. And most of the maps between rings
+that we care about respect both operations, as reduction modulo $n$ does. We name both ideas.
+
+<Definition id="0194" name="Subring and ring homomorphism">
+A *subring* of a ring $A$ is a subset $S \subseteq A$ that contains $0$ and $1$ and is closed
+under addition, negation and multiplication: if $a, b \in S$ then $a + b$, $-a$ and $ab$ lie in
+$S$.
+
+A *ring homomorphism* $f \colon A \to B$ is a map such that, for all $a, b \in A$,
+$$
+f(a + b) = f(a) + f(b), \qquad f(ab) = f(a)f(b), \qquad f(1) = 1 .
+$$
+A bijective ring homomorphism is an *isomorphism*, and we then write $A \cong B$.
+</Definition>
+
+A subring $S$ is a ring in its own right, with the operations of $A$. The closure conditions say
+that sums, negatives and products of elements of $S$ stay in $S$, and $0$ and $1$ are in $S$. Every
+condition in the definition of a ring is an equation, such as $a(b + c) = ab + ac$, which holds for
+all elements of $A$, so in particular for all elements of $S$.
+
+The definition asks for $1 \in S$, and this is not automatic. The even integers $2\mathbb{Z}$ are
+closed under addition, negation and multiplication and contain $0$, but they contain no $1$, so
+they are not a subring of $\mathbb{Z}$. They are not a ring at all in our sense, since no even
+integer $e$ has $e \cdot 2 = 2$.
+
+For a ring homomorphism, the conditions $f(0) = 0$ and $f(-a) = -f(a)$ are not listed because they
+follow from the others. From $f(0) = f(0 + 0) = f(0) + f(0)$, cancelling $f(0)$ in the additive
+group of $B$ (<Ref id="01AK" />, part 2) gives $f(0) = 0$. Then
+$f(a) + f(-a) = f\bigl(a + (-a)\bigr) = f(0) = 0$, so $f(-a) = -f(a)$ by uniqueness of additive
+inverses. The condition $f(1) = 1$, by contrast, does not follow from the others, as an example
+below shows.
+
+Here are the first examples.
+
+- **Reduction modulo $n$.** The map $\mathbb{Z} \to \mathbb{Z}/n$, $a \mapsto \bar a$, is a ring
+  homomorphism. The equations $\overline{a + b} = \bar a + \bar b$ and
+  $\overline{ab} = \bar a\,\bar b$ are exactly how the operations of $\mathbb{Z}/n$ were defined
+  (<Ref id="0182" />), and $1 \mapsto \bar 1$.
+- **Complex conjugation.** The map $\mathbb{C} \to \mathbb{C}$, $z \mapsto \bar z$, satisfies
+  $\overline{z + w} = \bar z + \bar w$, $\overline{zw} = \bar z\,\bar w$ and $\bar 1 = 1$. For the
+  product, write $z = x + yi$ and $w = u + vi$. Then $zw = (xu - yv) + (xv + yu)i$, and
+  $$
+  \bar z\,\bar w = (x - yi)(u - vi) = (xu - yv) - (xv + yu)i = \overline{zw} .
+  $$
+  Conjugating twice gives back $z$, so conjugation is its own inverse. It is therefore a bijection,
+  and an isomorphism from $\mathbb{C}$ to itself.
+- **Inclusions.** If $S$ is a subring of $A$, the inclusion $S \to A$, $s \mapsto s$, is a ring
+  homomorphism. This is the content of the requirement $1 \in S$: the $1$ of $S$ is the $1$ of $A$.
+
+## Gaussian and Eisenstein integers
+
+We now make the two systems from the opening precise, together with a third that will serve as a
+warning.
+
+<Definition id="0196" name="Gaussian, Eisenstein and related integers">
+Let $\omega = e^{2\pi i/3} = \tfrac{-1 + \sqrt{-3}}{2}$, where for a positive integer $d$ we write
+$\sqrt{-d}$ for the complex number $i\sqrt d$. Inside $\mathbb{C}$ we define
+$$
+\begin{aligned}
+\mathbb{Z}[i] &= \{a + bi : a, b \in \mathbb{Z}\}, \\
+\mathbb{Z}[\omega] &= \{a + b\omega : a, b \in \mathbb{Z}\}, \\
+\mathbb{Z}[\sqrt{-5}] &= \{a + b\sqrt{-5} : a, b \in \mathbb{Z}\}.
+\end{aligned}
+$$
+The elements of $\mathbb{Z}[i]$ are the *Gaussian integers*, and those of $\mathbb{Z}[\omega]$ the
+*Eisenstein integers*.
+</Definition>
+
+The third set will show what can go wrong. We shall see in <Ref id="0085" /> that in it the number
+$6$ can be broken into unbreakable factors in two genuinely different ways. The proposition below
+shows that all three sets are rings.
+
+Before proving it, here is the reason in a picture. Multiplying a complex number by $i$ turns it a
+quarter turn about $0$, and a quarter turn carries the square grid of Gaussian integers onto
+itself. Multiplying by $\omega$ turns a number a third of a turn about $0$, which carries the
+triangular grid of Eisenstein integers onto itself. So $i\beta$ is a Gaussian integer whenever
+$\beta$ is, and $\omega\beta$ is an Eisenstein integer whenever $\beta$ is. Since
+$(a + bi)\beta = a\beta + b(i\beta)$ is then a sum of multiples of grid points, it is again a grid
+point.
+
+<Diagram name="0080-two-grids" alt="Left: the Gaussian integers drawn as the corners of a square grid, with 0, 1 and i marked; an arrow turns the point 2 + i a quarter turn about 0 to the point -1 + 2i, which is also on the grid. Right: the Eisenstein integers drawn as the corners of a grid of equilateral triangles, with 0, 1, omega and omega squared marked; an arrow turns the point 2 + omega a third of a turn about 0 to the point -1 + omega, also on the grid.">
+Multiplying by $i$ turns the square grid of $\mathbb{Z}[i]$ a quarter turn about $0$, and
+multiplying by $\omega$ turns the triangular grid of $\mathbb{Z}[\omega]$ a third of a turn. Each
+grid lands on itself: $i(2 + i) = -1 + 2i$ and $\omega(2 + \omega) = -1 + \omega$.
+</Diagram>
+
+The proof does the same thing with formulas, which also gives the rule for multiplying in each
+ring.
+
+<Theorem id="0199" name="The three rings are subrings of C" label="Proposition">
+The sets $\mathbb{Z}[i]$, $\mathbb{Z}[\omega]$ and $\mathbb{Z}[\sqrt{-5}]$ are subrings of
+$\mathbb{C}$, and they are domains. Complex conjugation $\alpha \mapsto \bar\alpha$ maps each of them
+onto itself, and is a ring isomorphism from each of them to itself. Explicitly,
+$\overline{a + bi} = a - bi$, $\;\overline{a + b\sqrt{-5}} = a - b\sqrt{-5}$, and
+$$
+\overline{a + b\omega} = (a - b) - b\omega .
+$$
+</Theorem>
+
+<Proof>
+**Subrings.** Each set contains $0 = 0 + 0 \cdot i$ and $1 = 1 + 0 \cdot i$, and similarly with
+$\omega$ or $\sqrt{-5}$ in place of $i$. Sums and negatives are computed coordinate by coordinate,
+for instance $(a + bi) + (c + di) = (a + c) + (b + d)i$ and $-(a + bi) = (-a) + (-b)i$, so they
+stay in each set. For products we multiply out and use $i^2 = -1$, $(\sqrt{-5})^2 = -5$ and
+$\omega^2 = -1 - \omega$:
+$$
+\begin{aligned}
+(a + bi)(c + di) &= ac + (ad + bc)i + bd\,i^2 \\
+&= (ac - bd) + (ad + bc)i, \\[4pt]
+(a + b\sqrt{-5})(c + d\sqrt{-5}) &= ac + (ad + bc)\sqrt{-5} + bd\,(\sqrt{-5})^2 \\
+&= (ac - 5bd) + (ad + bc)\sqrt{-5}, \\[4pt]
+(a + b\omega)(c + d\omega) &= ac + (ad + bc)\omega + bd\,\omega^2 \\
+&= ac + (ad + bc)\omega - bd - bd\,\omega \\
+&= (ac - bd) + (ad + bc - bd)\omega .
+\end{aligned}
+$$
+In each case the coefficients on the right are integers, so the product lies in the set. So each of
+the three sets is a subring of $\mathbb{C}$.
+
+**Domains.** Let $S$ be one of the three. It has $1 \ne 0$, since this holds in $\mathbb{C}$. If
+$\alpha, \beta \in S$ and $\alpha\beta = 0$, then the same equation holds in $\mathbb{C}$, which is a
+field and hence a domain by part 3 of the lemma. So $\alpha = 0$ or $\beta = 0$. Thus $S$ has no
+zero divisors.
+
+**Conjugation.** We saw that conjugation is a ring isomorphism from $\mathbb{C}$ to itself. The
+conjugate of $a + bi$ is $a - bi$, and the conjugate of $a + b\sqrt{-5} = a + bi\sqrt 5$ is
+$a - bi\sqrt5 = a - b\sqrt{-5}$. For $\omega$, note that $\omega\bar\omega = |\omega|^2 = 1$, so
+$\bar\omega = \omega^{-1} = \omega^2$, because $\omega^3 = 1$. Hence
+$$
+\overline{a + b\omega} = a + b\omega^2 = a + b(-1 - \omega) = (a - b) - b\omega .
+$$
+In all three cases the conjugate has integer coefficients, so conjugation maps each set into
+itself. It is its own inverse, so it maps each set onto itself bijectively. It respects sums,
+products and $1$ because it does so on all of $\mathbb{C}$. So it is a ring isomorphism from each
+of the three rings to itself.
+</Proof>
+
+The domain argument used only that the three rings sit inside a field. The same argument shows that
+every subring of a field is a domain. We use this again in <Ref id="0140" />, which goes the other
+way and shows that every domain sits inside a field.
+
+As an example of the multiplication rule in $\mathbb{Z}[\omega]$, take $a + b\omega = 2 + 3\omega$
+and $c + d\omega = 1 - \omega$. The formula gives
+$$
+(2 + 3\omega)(1 - \omega) = (2 + 3) + (-2 + 3 + 3)\omega = 5 + 4\omega .
+$$
+Multiplying out directly instead, $2 - 2\omega + 3\omega - 3\omega^2 = 2 + \omega + 3 + 3\omega$,
+which is the same.
+
+## Polynomial rings
+
+The last family of examples is the polynomials. At school a polynomial is something like
+$3x^2 - x + 2$, which we add and multiply by collecting powers of $x$. We want to allow coefficients
+in any ring, for instance $\mathbb{Z}/p$, and then a polynomial can no longer be thought of as a
+function. Over $\mathbb{Z}/2$ the polynomial $x^2 + x$ takes the value $\bar 0$ at both elements of
+$\mathbb{Z}/2$, since $0^2 + 0 = 0$ and $1^2 + 1 = 2$, yet we want it to be a nonzero polynomial,
+of degree $2$. So we define a polynomial by its list of coefficients.
+
+<Definition id="0197" name="Polynomial ring">
+Let $A$ be a ring. A *polynomial* over $A$ is a sequence $(a_0, a_1, a_2, \dots)$ of elements of $A$
+in which only finitely many terms are nonzero. We write it as
+$$
+f = a_0 + a_1 x + \dots + a_n x^n = \sum_j a_j x^j ,
+$$
+where $n$ is any index beyond which all the $a_j$ are zero, and call $a_j$ the *coefficient* of
+$x^j$. Polynomials are added coefficient by coefficient and multiplied by the rule
+$$
+\Bigl(\sum_j a_j x^j\Bigr)\Bigl(\sum_k b_k x^k\Bigr) = \sum_m \Bigl(\sum_{j + k = m} a_j b_k\Bigr) x^m ,
+$$
+where the inner sum runs over the pairs $(j, k)$ of non-negative integers with $j + k = m$. The set
+of polynomials over $A$, with these operations, is the *polynomial ring* $A[x]$. Its zero is the sequence
+$(0, 0, \dots)$ and its identity is $(1, 0, 0, \dots)$.
+
+If $f \ne 0$, its *degree* $\deg f$ is the largest $n$ with $a_n \ne 0$, and $a_n$ is its
+*leading coefficient*; $f$ is *monic* if its leading coefficient is $1$. The zero polynomial has no
+degree.
+</Definition>
+
+The multiplication rule is the one we would get by multiplying out the brackets and collecting
+powers of $x$, using $x^j x^k = x^{j + k}$. A product of two polynomials is again a polynomial: if
+$a_j = 0$ for $j > m$ and $b_k = 0$ for $k > n$, then every term $a_j b_k$ with $j + k > m + n$ has
+$j > m$ or $k > n$, so is zero, and the product has only finitely many nonzero coefficients. We
+identify an element $a \in A$ with the constant polynomial $(a, 0, 0, \dots)$, so that $A$ becomes a
+subring of $A[x]$.
+
+We must check that $A[x]$ is a ring. We go through the conditions, since this is the one ring
+in the chapter that is not given to us inside a ring we already know.
+
+- **Addition.** Polynomials are added coefficient by coefficient, so each condition on addition
+  holds because it holds for the coefficients in $A$. The negative of $\sum a_j x^j$ is
+  $\sum (-a_j)x^j$.
+- **Commutativity.** The coefficient of $x^m$ in $fg$ is $\sum_{j + k = m} a_j b_k$. In $gf$ it is
+  $\sum_{k + j = m} b_k a_j$. These are the same sum, since $a_j b_k = b_k a_j$ in $A$.
+- **Identity.** If $e = (1, 0, 0, \dots)$, the coefficient of $x^m$ in $ef$ is
+  $\sum_{j + k = m} e_j a_k$. The only nonzero $e_j$ is $e_0 = 1$, so the sum is $1 \cdot a_m = a_m$.
+  Hence $ef = f$.
+- **Distributivity.** The coefficient of $x^m$ in $f(g + h)$ is
+  $\sum_{j + k = m} a_j(b_k + c_k) = \sum_{j + k = m} a_j b_k + \sum_{j + k = m} a_j c_k$, by
+  distributivity in $A$. That is the coefficient of $x^m$ in $fg + fh$.
+- **Associativity.** Write $h = \sum_l c_l x^l$. The coefficient of $x^p$ in $(fg)h$ is
+  $$
+  \sum_{i + l = p} \Bigl(\sum_{j + k = i} a_j b_k\Bigr) c_l = \sum_{j + k + l = p} (a_j b_k) c_l ,
+  $$
+  a sum over all triples $(j, k, l)$ of non-negative integers with $j + k + l = p$. The same
+  expansion of $f(gh)$ gives $\sum_{j + k + l = p} a_j (b_k c_l)$. The terms agree by associativity
+  in $A$, so $(fg)h = f(gh)$.
+
+In $\mathbb{Z}$ the size of a product is controlled by the sizes of the factors. For polynomials
+the degree plays this part, as long as the coefficients come from a domain.
+
+<Theorem id="019B" name="Degrees multiply well over a domain" label="Proposition">
+Let $A$ be a domain and let $f, g \in A[x]$ be nonzero. Then $fg \ne 0$ and
+$$
+\deg(fg) = \deg f + \deg g .
+$$
+In particular $A[x]$ is a domain.
+</Theorem>
+
+<Proof>
+The idea is that the top coefficient of $fg$ is the product of the top coefficients of $f$ and
+$g$, and in a domain that product is nonzero.
+
+Write $f = a_0 + \dots + a_m x^m$ and $g = b_0 + \dots + b_n x^n$ with $a_m \ne 0$ and $b_n \ne 0$,
+so $\deg f = m$ and $\deg g = n$. Let $k > m + n$. The coefficient of $x^k$ in $fg$ is a sum of
+products $a_j b_{k - j}$, and in each of them $j > m$ or $k - j > n$, since otherwise
+$k = j + (k - j) \le m + n$. So each product has a zero factor and is $0$ by part 1 of the lemma.
+The coefficient of $x^{m + n}$ is a sum of products $a_j b_{m + n - j}$, and by the same reasoning
+the only one that need not vanish is the one with $j = m$. So that coefficient is $a_m b_n$. It is
+nonzero because $A$ is a domain. Hence $fg \ne 0$, and its degree is exactly $m + n$.
+
+For the last statement: $A[x]$ has $1 \ne 0$ because the constant polynomials $1$ and $0$ differ in
+their first coefficient, and $1 \ne 0$ in $A$. We have just shown that it has no zero divisors.
+</Proof>
+
+The domain hypothesis is needed. Over $\mathbb{Z}/4$,
+$$
+(\bar 2 x + \bar 1)(\bar 2 x + \bar 1) = \bar 4 x^2 + \bar 4 x + \bar 1 = \bar 1 ,
+$$
+so two polynomials of degree $1$ multiply to a polynomial of degree $0$. The top coefficient of
+the product should have been $\bar 2 \cdot \bar 2$, and in $\mathbb{Z}/4$ that is $\bar 0$.
+
+## Examples
+
+**Substitution.** Let $A$ be a subring of a ring $B$ and fix $\beta \in B$. The map
+$$
+A[x] \to B, \qquad f = \sum_j a_j x^j \mapsto f(\beta) = \sum_j a_j \beta^j ,
+$$
+is a ring homomorphism. It sends $1$ to $1$ and respects sums, since both sides are added term by
+term. For products, multiply out $f(\beta)g(\beta)$ using distributivity in $B$ and
+$\beta^j\beta^k = \beta^{j + k}$:
+$$
+f(\beta)g(\beta) = \sum_{j, k} a_j b_k \beta^{j + k} = \sum_m \Bigl(\sum_{j + k = m} a_j b_k\Bigr)\beta^m
+= (fg)(\beta).
+$$
+The middle step only groups the terms by the value of $j + k$. Commutativity of $B$ was used
+when we moved $b_k$ past $\beta^j$.
+
+Take $A = \mathbb{Z}$, $B = \mathbb{C}$ and $\beta = i$. The image of the substitution map is the
+set of all values $f(i)$. Since $i^2 = -1$, $i^3 = -i$ and $i^4 = 1$, every power of $i$ is $\pm 1$
+or $\pm i$, so every $f(i)$ has the form $a + bi$ with $a, b \in \mathbb{Z}$. Conversely $a + bi$ is
+the value at $i$ of $a + bx$. So the values $f(i)$ are exactly the Gaussian integers. The same holds
+for $\omega$, using $\omega^2 = -1 - \omega$ to lower every power. In general the set of values
+$f(\beta)$ with $f \in \mathbb{Z}[x]$ is written $\mathbb{Z}[\beta]$. This explains the notation
+$\mathbb{Z}[i]$ and $\mathbb{Z}[\omega]$: they consist of the integer polynomial expressions in $i$
+and in $\omega$.
+
+**Polynomials are not functions.** Substitution sends the polynomial $x^2 + x$ over $\mathbb{Z}/2$
+to the function $\mathbb{Z}/2 \to \mathbb{Z}/2$, $t \mapsto t^2 + t$, and we computed that this
+function is zero. So different polynomials, here $x^2 + x$ and $0$, can give the same function.
+Over any finite ring other than the zero ring this must happen. There are only finitely many
+functions from the ring to itself, but infinitely many polynomials, since $1, x, x^2, x^3, \dots$
+are all different. For $\mathbb{Z}/2$ there are just four functions.
+
+**A product of rings.** Let $A$ and $B$ be rings. The set $A \times B$ of pairs, with
+$$
+(a, b) + (a', b') = (a + a', b + b'), \qquad (a, b)(a', b') = (aa', bb'),
+$$
+is a ring with zero $(0, 0)$ and identity $(1, 1)$. Each condition holds because it holds in each
+coordinate. If $A$ and $B$ are both nonzero, $A \times B$ is not a domain, because
+$$
+(1, 0)(0, 1) = (0, 0) .
+$$
+So $\mathbb{Z} \times \mathbb{Z}$ is a ring made of two domains that is not itself a domain.
+
+**A homomorphism must send 1 to 1.** The map $\mathbb{Z} \to \mathbb{Z} \times \mathbb{Z}$,
+$n \mapsto (n, 0)$, respects sums and products. It is not a ring homomorphism, because it sends $1$
+to $(1, 0)$ rather than to the identity $(1, 1)$. The same example shows a subset that is a ring with
+the same operations but is not a subring. The set $\{(n, 0) : n \in \mathbb{Z}\}$ is closed under the
+operations and is a ring with identity $(1, 0)$. It is not a subring of $\mathbb{Z} \times \mathbb{Z}$,
+because it does not contain $(1, 1)$. Our definitions insist on $f(1) = 1$ and $1 \in S$ so that the
+$1$ of a ring is never ambiguous.
+
+**A subring of $\mathbb{Z}[\omega]$.** The set $\mathbb{Z}[\sqrt{-3}]$ of numbers $a + b\sqrt{-3}$
+with $a, b \in \mathbb{Z}$ is a subring of $\mathbb{C}$, by the same computation as for
+$\mathbb{Z}[\sqrt{-5}]$ with $3$ in place of $5$. Since $\sqrt{-3} = 1 + 2\omega$, it lies inside
+$\mathbb{Z}[\omega]$: $a + b\sqrt{-3} = (a + b) + 2b\omega$. It is strictly smaller, because
+$\omega = \tfrac{-1 + \sqrt{-3}}{2}$ has half-integer coordinates. In <Ref id="0084" /> we shall
+see that the larger ring has unique factorisation, and in <Ref id="0085" /> that the smaller one
+does not. This is one reason the classical proof for the exponent $3$ works with $\omega$ rather than $\sqrt{-3}$.
+
+## Exercises
+
+<Exercise id="02Q3" difficulty="1">
+(a) Show that $\omega^3 = 1$ and $1 + \omega + \omega^2 = 0$ using only the rule
+$\omega^2 = -1 - \omega$.
+
+(b) Write $\omega^2$, $(1 - \omega)^2$ and $(1 + 2\omega)^2$ in the form $a + b\omega$.
+
+<Solution>
+
+(a) Using the rule twice,
+$$
+\omega^3 = \omega \cdot \omega^2 = \omega(-1 - \omega) = -\omega - \omega^2 = -\omega - (-1 - \omega) = 1 ,
+$$
+and $1 + \omega + \omega^2 = 1 + \omega + (-1 - \omega) = 0$.
+
+(b) The first is the rule itself: $\omega^2 = -1 - \omega$. Next,
+$$
+(1 - \omega)^2 = 1 - 2\omega + \omega^2 = 1 - 2\omega - 1 - \omega = -3\omega .
+$$
+Finally,
+$$
+(1 + 2\omega)^2 = 1 + 4\omega + 4\omega^2 = 1 + 4\omega - 4 - 4\omega = -3 .
+$$
+So $1 + 2\omega$ is a square root of $-3$. Indeed $1 + 2\omega = 1 + (-1 + \sqrt{-3}) = \sqrt{-3}$.
+The identity $(1 - \omega)^2 = -3\omega$ is the starting point for how the prime $3$ behaves in
+$\mathbb{Z}[\omega]$, in <Ref id="0087" />.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02Q4" difficulty="2">
+Show that every finite domain is a field. Deduce again that $\mathbb{Z}/p$ is a field for every
+prime $p$.
+
+<Hint>
+
+For $a \ne 0$, look at the map $x \mapsto ax$ from the ring to itself.
+
+</Hint>
+
+<Solution>
+
+Let $A$ be a finite domain and let $a \ne 0$ in $A$. Consider the map $m_a \colon A \to A$,
+$x \mapsto ax$. It is injective: if $ax = ay$, then $xa = ya$, and cancellation (part 2 of the
+lemma, with $c = a \ne 0$) gives $x = y$. An injective map from a finite set to itself is also
+surjective, since its image has as many elements as the set. So $1$ is in the image: some $x$ has
+$ax = 1$. Hence every nonzero element of $A$ has an inverse. Also $1 \ne 0$ in $A$, because $A$ is a
+domain. So $A$ is a field.
+
+Now let $p$ be prime. The ring $\mathbb{Z}/p$ is finite, with $p$ elements, and $\bar 1 \ne \bar 0$
+since $p \nmid 1$. It has no zero divisors by Euclid's lemma (<Ref id="017V" />): if
+$\bar a\,\bar b = \bar 0$, then $p \mid ab$, so $p \mid a$ or $p \mid b$, that is, $\bar a = \bar 0$
+or $\bar b = \bar 0$. So $\mathbb{Z}/p$ is a finite domain, and hence a field. This argument never
+writes down an inverse. The proof in <Ref id="0055" /> found inverses explicitly, using Bézout's
+identity.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02Q5" difficulty="2">
+Let $n, m \ge 1$. Show that there is a ring homomorphism $\mathbb{Z}/n \to \mathbb{Z}/m$ if and only
+if $m \mid n$, and that it is then unique. (Here we write $\bar k$ for a class modulo $n$ or
+modulo $m$; which one is meant will be clear from where it lives.)
+
+<Solution>
+
+Suppose $f \colon \mathbb{Z}/n \to \mathbb{Z}/m$ is a ring homomorphism. Then $f(\bar 0) = \bar 0$
+(as for every ring homomorphism) and $f(\bar 1) = \bar 1$. For $k \ge 1$ the class $\bar k$ is the
+sum of $k$ copies of $\bar 1$, so
+$$
+f(\bar k) = f(\bar 1) + \dots + f(\bar 1) = \bar 1 + \dots + \bar 1 = \bar k .
+$$
+So $f(\bar k) = \bar k$ for every $k \ge 0$. Every class modulo $n$ is $\bar k$ for some
+$0 \le k \le n - 1$, so this determines $f$ completely: $f$ is unique if it exists. Taking $k = n$,
+we get $\bar 0 = f(\bar 0) = f(\bar n) = \bar n$ in $\mathbb{Z}/m$, which says that $m \mid n$.
+
+Conversely, suppose $m \mid n$, and define $f(a \bmod n) = a \bmod m$. This is well defined: if
+$a \equiv a' \pmod n$, then $n \mid a - a'$, and as $m \mid n$ also $m \mid a - a'$, so
+$a \equiv a' \pmod m$. It respects sums and products because $\overline{a + b} = \bar a + \bar b$ and
+$\overline{ab} = \bar a\,\bar b$ hold in both rings, and $f(\bar 1) = \bar 1$.
+
+For example, there is no ring homomorphism $\mathbb{Z}/3 \to \mathbb{Z}/2$, and the only one
+$\mathbb{Z}/6 \to \mathbb{Z}/3$ is reduction modulo $3$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02Q6" difficulty="3">
+Let $A$ be a domain. Show that a polynomial $f \in A[x]$ has an inverse in $A[x]$ if and only if it
+is a constant $c$ that has an inverse in $A$. Then find a polynomial of degree $1$ in
+$(\mathbb{Z}/4)[x]$ that has an inverse, and say which hypothesis fails.
+
+<Solution>
+
+If $f = c$ is a constant and $cd = 1$ in $A$, then the constant polynomial $d$ is an inverse of
+$f$ in $A[x]$.
+
+Conversely, suppose $fg = 1$ in $A[x]$. Then $f \ne 0$ and $g \ne 0$, since $0 \cdot g = 0 \ne 1$.
+As $A$ is a domain, the proposition on degrees gives
+$$
+\deg f + \deg g = \deg(fg) = \deg 1 = 0 .
+$$
+Degrees are non-negative, so $\deg f = \deg g = 0$. That is, $f = c$ and $g = d$ are nonzero
+constants, and $fg = 1$ says $cd = 1$ in $A$.
+
+In $(\mathbb{Z}/4)[x]$ we computed $(\bar 2 x + \bar 1)^2 = \bar 1$. So $\bar 2 x + \bar 1$ has
+degree $1$ and is its own inverse. What fails is that $\mathbb{Z}/4$ is not a domain:
+$\bar 2 \cdot \bar 2 = \bar 0$, which is why the degree of the product dropped.
+
+</Solution>
+</Exercise>
+
+<Exercise id="1URJ" difficulty="2">
+(a) Show that the map $f \colon \mathbb{Z}[i] \to \mathbb{Z}/2$, $f(a + bi) = \overline{a + b}$, is a
+ring homomorphism. Which Gaussian integers does it send to $\bar 0$?
+
+(b) Show that there is no ring homomorphism $\mathbb{Z}[i] \to \mathbb{Z}/3$.
+
+<Hint>
+
+For (b), a ring homomorphism $g$ must satisfy $g(i)^2 = g(i^2) = g(-1)$.
+
+</Hint>
+
+<Solution>
+
+(a) First, $f$ is well defined, because a complex number $a + bi$ with $a, b$ real determines $a$
+and $b$ (its real and imaginary parts). From the formula, $f(1) = f(1 + 0i) = \bar 1$. For sums,
+$$
+f\bigl((a + bi) + (c + di)\bigr) = \overline{a + c + b + d} = \overline{a + b} + \overline{c + d} .
+$$
+For products, $(a + bi)(c + di) = (ac - bd) + (ad + bc)i$, so
+$$
+f\bigl((a + bi)(c + di)\bigr) = \overline{ac - bd + ad + bc} ,
+$$
+while
+$$
+f(a + bi)\,f(c + di) = \overline{(a + b)(c + d)} = \overline{ac + ad + bc + bd} .
+$$
+The two integers inside the bars differ by $2bd$, which is even, so the classes are equal. So $f$ is
+a ring homomorphism. It sends $a + bi$ to $\bar 0$ exactly when $a + b$ is even, that is, when $a$
+and $b$ have the same parity: for example $2$, $1 + i$ and $3 - 5i$.
+
+(b) Suppose $g \colon \mathbb{Z}[i] \to \mathbb{Z}/3$ is a ring homomorphism, and let $t = g(i)$.
+Since $g(1) = \bar 1$ and $g(-a) = -g(a)$, we get $g(-1) = -\bar 1 = \bar 2$. So
+$$
+t^2 = g(i)^2 = g(i^2) = g(-1) = \bar 2 .
+$$
+But the squares in $\mathbb{Z}/3$ are $\bar 0^2 = \bar 0$, $\bar 1^2 = \bar 1$ and
+$\bar 2^2 = \bar 4 = \bar 1$. None of them is $\bar 2$. So no such $g$ exists. The same argument
+shows more generally that a ring homomorphism $\mathbb{Z}[i] \to \mathbb{Z}/p$ needs a square root of
+$-1$ modulo $p$. Which primes have one is the question behind the primes of $\mathbb{Z}[i]$, in
+<Ref id="0081" /> and <Ref id="0084" />.
+
+</Solution>
+</Exercise>
+
+<Exercise id="1URK" difficulty="2">
+Show that
+$$
+\mathbb{Z}[\omega] = \Bigl\{ \tfrac{a + b\sqrt{-3}}{2} : a, b \in \mathbb{Z},\ a \equiv b \pmod 2 \Bigr\}.
+$$
+Which elements of this set lie in the subring $\mathbb{Z}[\sqrt{-3}]$?
+
+<Solution>
+
+Since $\omega = \tfrac{-1 + \sqrt{-3}}{2}$, for integers $x, y$ we have
+$$
+x + y\omega = \frac{2x - y + y\sqrt{-3}}{2} .
+$$
+Put $a = 2x - y$ and $b = y$. Then $a - b = 2x - 2y$ is even, so every Eisenstein integer lies in the
+set on the right. Conversely, let $a \equiv b \pmod 2$. Put $y = b$ and $x = (a + b)/2$, which is an
+integer because $a + b = (a - b) + 2b$ is even. Then $2x - y = a$, so the displayed formula shows
+that $\tfrac{a + b\sqrt{-3}}{2} = x + y\omega$ is an Eisenstein integer.
+
+An element $\tfrac{a + b\sqrt{-3}}{2}$ lies in $\mathbb{Z}[\sqrt{-3}]$ exactly when $a/2$ and $b/2$
+are integers, that is, when $a$ and $b$ are both even. (A complex number determines its real part
+$a/2$ and its imaginary part $b\sqrt3/2$.) So $\mathbb{Z}[\sqrt{-3}]$ is the part of
+$\mathbb{Z}[\omega]$ with $a$ and $b$ even, and the elements with $a$ and $b$ both odd, such as
+$\omega$ itself, are the ones it misses.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+We now have the language of rings and a stock of examples: $\mathbb{Z}/n$, the Gaussian and
+Eisenstein integers, $\mathbb{Z}[\sqrt{-5}]$, and polynomial rings. We also have the two
+behaviours, being a domain and being a field, that the rest of the course refines.
+
+- <Ref id="0081" /> studies divisibility in a domain: which elements have inverses, which cannot be
+  broken down, and which behave like primes. Its main tool for $\mathbb{Z}[i]$, $\mathbb{Z}[\omega]$
+  and $\mathbb{Z}[\sqrt{-5}]$ is the norm $\alpha\bar\alpha$, built from the conjugation of this
+  page.
+- <Ref id="0082" /> builds new rings as quotients of old ones, with $\mathbb{Z}/n$ as the first case.
+- <Ref id="0140" /> shows that every domain sits inside a field, as $\mathbb{Z}$ sits inside
+  $\mathbb{Q}$.
+- Polynomial rings over fields return in <Ref id="0086" /> and underlie all of field theory
+  (<Ref id="0018" />).

@@ -1,0 +1,710 @@
+---
+id: "0DJM"
+title: "The complex that computes cohomology in a family"
+summary: "One finite complex of projective modules computes the cohomology of every fibre of a flat projective family, and linear algebra on it decides when base change maps are surjective."
+kind: theorem
+area: algebraic-geometry
+level: grad
+unit: schemes
+requires: ["0DJK"]
+depth: full
+status: reviewed
+written_by: claude-fable-5-2
+est_minutes: 65
+tags: []
+sources:
+  - "mumford-av §5"
+  - "hartshorne III.12"
+---
+
+Take the complex of abelian groups with two terms $\mathbb{Z} \to \mathbb{Z}$, the map being
+multiplication by a prime $p$. Over $\mathbb{Z}$ it has almost no cohomology: the kernel is $0$ and the
+cokernel is $\mathbb{Z}/p$. Now reduce it modulo a prime $\ell$, that is, tensor it with
+$\mathbb{F}_\ell$. For $\ell \ne p$ the map $\mathbb{F}_\ell \to \mathbb{F}_\ell$ is an isomorphism, and
+there is no cohomology at all; the same happens over $\mathbb{Q}$. For $\ell = p$ the map is zero, and
+both cohomology groups have dimension $1$ over $\mathbb{F}_p$.
+
+Three things can be read off from this small computation. The cohomology of the reduced complexes is
+not obtained by reducing the cohomology of the original one: in degree $0$ the integral cohomology
+is $0$, yet a class appears modulo $p$. The dimensions jump at a single closed point of
+$\operatorname{Spec}\mathbb{Z}$, and they jump upwards there. Finally, the jump happens in two
+neighbouring degrees at once, so that the alternating sum of the dimensions is the same at every
+point.
+
+The cohomology of the fibres of a projective family behaves in exactly this
+way, for the reason that it is computed by such a complex. Let $X$ be projective over a Noetherian
+ring $A$, for example a curve given by homogeneous equations with coefficients in $\mathbb{Z}$, and let
+$\mathcal{F}$ be a coherent sheaf on $X$ that is flat over $A$. For each point $s$ of
+$\operatorname{Spec} A$ there is a fibre $X_s$ over the field $\kappa(s)$, and the groups
+$H^i(X_s, \mathcal{F}_s)$ are finite-dimensional vector spaces over $\kappa(s)$
+(<Ref id="0D63" />). We shall find one
+finite complex of finitely generated projective $A$-modules whose reduction at $s$ computes
+$H^i(X_s, \mathcal{F}_s)$ for every $s$ at once. After that, a question about how the cohomology of the
+fibres varies is a question of linear algebra about this complex, and the last section prepares the
+answers.
+
+## Sheaves that are flat over the base
+
+The only hypothesis on $\mathcal{F}$ beyond coherence is flatness over the base. For modules this
+notion is the subject of <Ref id="0BV3" />; for sheaves it is imposed stalk by stalk.
+
+<Definition id="0D80" name="Sheaf flat over the base">
+
+Let $f \colon X \to S$ be a morphism of schemes and $\mathcal{F}$ a quasi-coherent $\mathcal{O}_X$-module.
+The sheaf $\mathcal{F}$ is *flat over $S$* if for every $x \in X$ the stalk $\mathcal{F}_x$ is a flat
+module over $\mathcal{O}_{S, f(x)}$, on which $\mathcal{O}_{S, f(x)}$ acts through
+$f^\sharp_x \colon \mathcal{O}_{S, f(x)} \to \mathcal{O}_{X, x}$. When $S = \operatorname{Spec} A$ we also say
+that $\mathcal{F}$ is *flat over $A$*.
+
+</Definition>
+
+So $f$ is a flat morphism (<Ref id="0CO0" />) exactly when $\mathcal{O}_X$ is flat over $S$. For an $A$-algebra $B$ we
+write $X_B = X \times_{\operatorname{Spec} A} \operatorname{Spec} B$, with projection
+$p \colon X_B \to X$, and $\mathcal{F}_B = p^*\mathcal{F}$. For a point $s \in \operatorname{Spec} A$ we write
+$X_s = X_{\kappa(s)}$ and $\mathcal{F}_s = \mathcal{F}_{\kappa(s)}$; so $X_s$ is the fibre of <Ref id="0CKB" />.
+This is the notation $X_{A'}$, $\mathcal{F}_{A'}$ of <Ref id="0CYF" />.
+
+<Theorem id="0D81" label="Lemma" name="Flatness on affine opens and under base change">
+
+Let $X$ be a scheme over a ring $A$ and $\mathcal{F}$ a quasi-coherent $\mathcal{O}_X$-module.
+
+1. The sheaf $\mathcal{F}$ is flat over $A$ if and only if $\mathcal{F}(U)$ is a flat $A$-module for every
+   affine open $U \subseteq X$, and it is enough to check this for the members of one affine open
+   cover of $X$.
+2. Let $B$ be an $A$-algebra and $U \subseteq X$ an affine open. Then $U_B = p^{-1}(U)$ is an affine
+   open of $X_B$, and $\mathcal{F}_B(U_B) = \mathcal{F}(U) \otimes_A B$. If $\mathcal{F}$ is flat over $A$,
+   then $\mathcal{F}_B$ is flat over $B$.
+3. If $\mathcal{F}$ is flat over $A$ and $\mathcal{E}$ is a locally free $\mathcal{O}_X$-module of finite
+   rank, then $\mathcal{F} \otimes_{\mathcal{O}_X} \mathcal{E}$ is flat over $A$.
+
+</Theorem>
+
+<Proof>
+
+(1) Let $U = \operatorname{Spec} R$ be an affine open of $X$ and $M = \mathcal{F}(U)$, so that
+$\mathcal{F}\vert_U = \widetilde{M}$ (<Ref id="0CSA" />).
+A point $x \in U$ is a prime $\mathfrak{q}$ of $R$; its image in $\operatorname{Spec} A$ is
+$\mathfrak{p} = \mathfrak{q} \cap A$, the stalk $\mathcal{F}_x$ is $M_{\mathfrak{q}}$
+(<Ref id="0CGY" />), and
+$\mathcal{O}_{S, f(x)} = A_{\mathfrak{p}}$. By <Ref id="0C08" />, the $R$-module $M$ is flat over $A$ if
+and only if $M_{\mathfrak{q}}$ is flat over $A_{\mathfrak{q} \cap A}$ for every prime $\mathfrak{q}$ of
+$R$. So $\mathcal{F}(U)$ is flat over $A$ if and only if $\mathcal{F}_x$ is flat over
+$\mathcal{O}_{S, f(x)}$ for all $x \in U$. Both assertions of (1) follow, since the stalks at all
+points of $X$ are reached from the members of any affine open cover.
+
+(2) The open subscheme $p^{-1}(U)$ of $X_B$ is a fibre product of $U$ and $\operatorname{Spec} B$ over
+$\operatorname{Spec} A$ (<Ref id="0CK2" />), so
+$p^{-1}(U) = U \times_{\operatorname{Spec} A} \operatorname{Spec} B = \operatorname{Spec}(R \otimes_A B)$
+(<Ref id="0CK1" />). The restriction of $\mathcal{F}_B = p^*\mathcal{F}$ to $p^{-1}(U)$ is the pull-back of
+$\mathcal{F}\vert_U = \widetilde{M}$ along $p^{-1}(U) \to U$ (<Ref id="0CS5" />, parts 4 and 5). The
+pull-back of $\widetilde{M}$ along $\operatorname{Spec}(R \otimes_A B) \to \operatorname{Spec} R$ is the
+sheaf of the module $M \otimes_R (R \otimes_A B)$
+(<Ref id="0CS7" />, part 5),
+and $M \otimes_R (R \otimes_A B) \cong M \otimes_A B$ by <Ref id="0C05" />. If $M$ is flat over $A$,
+then $M \otimes_A B$ is flat over $B$ by <Ref id="0C07" />, part 1. The opens $U_B$ cover $X_B$, so
+$\mathcal{F}_B$ is flat over $B$ by (1).
+
+(3) Every point has an affine open neighbourhood $U$ on which $\mathcal{E}$ is free, say of rank
+$r$. Then $(\mathcal{F} \otimes \mathcal{E})(U) \cong \mathcal{F}(U)^r$, which is flat over $A$ by
+<Ref id="0C07" />, part 4. These opens cover $X$, and (1) applies.
+
+</Proof>
+
+In particular, if $X$ is flat over $A$, then every locally free sheaf of finite rank on $X$, and so
+every line bundle, is flat over $A$.
+
+Over $\mathbb{Z}_p$ the condition is easy to test. A module over a discrete valuation ring is flat if
+and only if multiplication by a uniformiser is injective on it (<Ref id="0C0C" />, part 3). So by
+part 1 of the lemma, a quasi-coherent sheaf $\mathcal{F}$ on a $\mathbb{Z}_p$-scheme is flat over
+$\mathbb{Z}_p$ exactly when no nonzero section of $\mathcal{F}$ over an affine open is annihilated by
+$p$. The affine curve $\operatorname{Spec}\mathbb{Z}_p[x, y]/(xy - p)$ is flat over $\mathbb{Z}_p$: the
+polynomial $xy - p$ is irreducible, because it has degree $1$ in $y$ and its coefficients $x$ and
+$-p$ have no common factor, so the ring is a domain, and $p$ is not zero in it. The scheme
+$\operatorname{Spec}\mathbb{Z}_p[x]/(px)$ is not flat, since $x \ne 0$ and $px = 0$ in its ring. This
+second scheme is the line $x = 0$ together with the whole fibre over the closed point, and the
+part that lives over the closed point alone is what the torsion detects.
+
+Flatness cannot be dropped from what follows. A later exercise (<Ref id="0D8P" />) takes up the
+projective version of the second scheme, a closed subscheme of $\mathbb{P}^1_{\mathbb{Z}_p}$ that is not flat over
+$\mathbb{Z}_p$, and finds that its two fibres have different Hilbert polynomials.
+
+## Complexes of flat modules
+
+We collect the homological algebra that is needed. Complexes are cochain complexes of modules over
+a ring $A$ (<Ref id="02I1" />), written $C^\bullet$ or simply $C$, with differentials
+$d^i \colon C^i \to C^{i+1}$, cocycles $Z^i(C) = \ker d^i$ and coboundaries
+$B^i(C) = \operatorname{im} d^{i-1}$. The results of <Ref id="00PI" /> are stated there for chain
+complexes; they apply to a cochain complex $C$ through the chain complex $C_n = C^{-n}$. In
+particular a homomorphism of complexes $u \colon L \to C$ has a *mapping cone*
+(<Ref id="02ID" />), which in cochain notation is the complex
+$$
+\operatorname{cone}(u)^n = L^{n+1} \oplus C^n, \qquad d(l, c) = \bigl(-d(l),\; u(l) + d(c)\bigr),
+$$
+and $u$ is a quasi-isomorphism if and only if $\operatorname{cone}(u)$ is exact (<Ref id="02IE" />).
+A complex $C$ is *bounded above* if $C^i = 0$ for all large $i$, and *bounded* if $C^i = 0$ for all
+but finitely many $i$. For an $A$-module $M$ we write $C \otimes_A M$ for the complex with terms
+$C^i \otimes_A M$ and differentials $d^i \otimes \mathrm{id}_M$.
+
+Tensoring a complex with a module does not commute with taking cohomology, as the complex
+$\mathbb{Z} \xrightarrow{p} \mathbb{Z}$ showed. For exact complexes of flat modules that are bounded
+above, however, exactness survives every tensor product.
+
+<Theorem id="0D82" label="Lemma" name="Exact complexes of flat modules">
+
+Let $E$ be an exact complex of flat $A$-modules that is bounded above. Then $Z^i(E)$ is a flat
+$A$-module for every $i$, and $E \otimes_A M$ is exact for every $A$-module $M$.
+
+</Theorem>
+
+<Proof>
+
+Say $E^i = 0$ for $i \gt N$. We show by descending induction on $i$ that $Z^i = Z^i(E)$ is flat. For
+$i \gt N$ it is zero. Because $E$ is exact, the image of $d^i$ is $Z^{i+1}$, so there is a short
+exact sequence
+$$
+0 \to Z^i \to E^i \xrightarrow{\;d^i\;} Z^{i+1} \to 0. \tag{1}
+$$
+If $Z^{i+1}$ is flat, then <Ref id="0C04" />, part 2, shows that $Z^i$ is flat because $E^i$ is.
+This completes the induction.
+
+Now let $M$ be an $A$-module. By <Ref id="0C04" />, part 1, applied to (1), whose last term is
+flat, the sequence
+$$
+0 \to Z^i \otimes_A M \to E^i \otimes_A M \to Z^{i+1} \otimes_A M \to 0
+$$
+is exact for every $i$. The differential $d^i \otimes \mathrm{id}_M$ of $E \otimes_A M$ is the
+composite of the surjection $E^i \otimes_A M \to Z^{i+1} \otimes_A M$ with the map
+$Z^{i+1} \otimes_A M \to E^{i+1} \otimes_A M$, and the latter is injective by the same sequence one
+degree higher. So the kernel of $d^i \otimes \mathrm{id}_M$ is the image of $Z^i \otimes_A M$. That
+image is also the image of $d^{i-1} \otimes \mathrm{id}_M$, because
+$E^{i-1} \otimes_A M \to Z^i \otimes_A M$ is surjective. Hence $E \otimes_A M$ is exact.
+
+</Proof>
+
+<Theorem id="0D83" label="Lemma" name="Tensor products preserve quasi-isomorphisms of flat complexes">
+
+Let $u \colon L \to C$ be a quasi-isomorphism between complexes of flat $A$-modules that are bounded
+above. Then $u \otimes \mathrm{id}_M \colon L \otimes_A M \to C \otimes_A M$ is a quasi-isomorphism for
+every $A$-module $M$.
+
+</Theorem>
+
+<Proof>
+
+The cone of $u$ has terms $L^{n+1} \oplus C^n$, which are flat by <Ref id="0C07" />, part 4, and it
+is bounded above. It is exact because $u$ is a quasi-isomorphism (<Ref id="02IE" />). By
+<Ref id="0D82" />, $\operatorname{cone}(u) \otimes_A M$ is exact. Tensor products commute with direct
+sums, and the formula for the differential of the cone shows that
+$\operatorname{cone}(u) \otimes_A M = \operatorname{cone}(u \otimes \mathrm{id}_M)$. So the cone of
+$u \otimes \mathrm{id}_M$ is exact, and $u \otimes \mathrm{id}_M$ is a quasi-isomorphism, again by
+<Ref id="02IE" />.
+
+</Proof>
+
+The next proposition is the algebraic heart of the page. A bounded complex of flat modules may have
+terms that are enormous, as a Čech complex does. If its cohomology is finitely generated, it can be
+replaced by a complex whose terms are finitely generated, without changing the cohomology of any of
+its tensor products.
+
+<Theorem id="0D84" label="Proposition" name="Approximation by a finite complex of projective modules">
+
+Let $A$ be a Noetherian ring and $N \ge 0$ an integer. Let $C$ be a complex of flat $A$-modules with
+$C^i = 0$ unless $0 \le i \le N$, and suppose that $H^i(C)$ is a finitely generated $A$-module for
+every $i$. Then there are a complex $K$ of finitely generated projective $A$-modules, with
+$K^i = 0$ unless $0 \le i \le N$ and with $K^i$ free for $i \ge 1$, and a homomorphism of complexes
+$u \colon K \to C$ such that
+$$
+u \otimes \mathrm{id}_M \colon K \otimes_A M \to C \otimes_A M
+$$
+is a quasi-isomorphism for every $A$-module $M$.
+
+</Theorem>
+
+The proof has three steps. First we build, from the top degree downwards, a complex $L$ of
+finitely generated free modules with a quasi-isomorphism to $C$; it may extend infinitely far to
+the left. Then we cut $L$ off in degree $0$, replacing $L^0$ by a quotient, and check that the cut
+complex still maps quasi-isomorphically to $C$. The last step shows that the module at the cut is
+projective, and this is where the flatness of the terms of $C$ is used.
+
+<Proof>
+
+**Step 1: a complex of finitely generated free modules.** We construct finitely generated free
+modules $L^m$, maps $d^m \colon L^m \to L^{m+1}$ and $u^m \colon L^m \to C^m$ for all $m \in \mathbb{Z}$,
+by descending induction on $m$, with $L^m = 0$ for $m \gt N$. Suppose that for some $m$ these have
+been constructed in all degrees $\gt m$, such that $d \circ d = 0$ and $d \circ u = u \circ d$
+wherever defined, and such that
+
+- (a) $H^j(L) \to H^j(C)$ is an isomorphism for every $j \gt m + 1$, and
+- (b) the map $\ker(d^{m+1} \colon L^{m+1} \to L^{m+2}) \to H^{m+1}(C)$ induced by $u^{m+1}$ is
+  surjective.
+
+For $m = N$ this holds with all modules zero. We construct $L^m$. Since $H^m(C)$ is finitely
+generated, we can choose cocycles $z_1, \dots, z_a \in Z^m(C)$ whose classes generate it. Let
+$Q \subseteq \ker d^{m+1}$ be the kernel of the map in (b). It is a submodule of the finitely
+generated module $L^{m+1}$ over the Noetherian ring $A$, so it is generated by finitely many
+elements $q_1, \dots, q_b$. Each $u^{m+1}(q_k)$ is a cocycle of $C$ with class zero, so
+$u^{m+1}(q_k) = d(c_k)$ for some $c_k \in C^m$. Let $L^m$ be free with basis
+$e_1, \dots, e_a, e'_1, \dots, e'_b$, and put
+$$
+d^m(e_j) = 0, \quad d^m(e'_k) = q_k, \qquad u^m(e_j) = z_j, \quad u^m(e'_k) = c_k.
+$$
+Then $d^{m+1} \circ d^m = 0$ because $q_k \in \ker d^{m+1}$, and $d \circ u^m = u^{m+1} \circ d^m$
+because $d(z_j) = 0$ and $d(c_k) = u^{m+1}(q_k)$. The image of $d^m$ is $Q$, so
+$H^{m+1}(L) = \ker d^{m+1}/Q$ maps injectively to $H^{m+1}(C)$ by the definition of $Q$, and
+surjectively by (b): this is (a) for $j = m + 1$. The elements $e_j$ lie in $\ker d^m$ and map to the
+generators $[z_j]$ of $H^m(C)$, which is (b) in degree $m$. The induction continues, and it produces a
+complex $L$ of finitely generated free modules with $L^m = 0$ for $m \gt N$, and a quasi-isomorphism
+$u \colon L \to C$.
+
+**Step 2: cutting off in degree $0$.** Define a complex $K$ by $K^i = L^i$ for $i \ge 1$,
+$K^0 = L^0/d(L^{-1})$ and $K^i = 0$ for $i \lt 0$; the differential $K^0 \to K^1$ is induced by $d^0$,
+which vanishes on $d(L^{-1})$. Let $q \colon L \to K$ be the quotient map in degree $0$, the identity
+in positive degrees and zero in negative degrees; it is a homomorphism of complexes. Since
+$C^{-1} = 0$ we have $u^0 \circ d^{-1} = d \circ u^{-1} = 0$, so $u^0$ factors through $K^0$, and
+$u = \bar{u} \circ q$ for a homomorphism of complexes $\bar{u} \colon K \to C$.
+
+The map $q$ induces isomorphisms on cohomology in degrees $\ge 0$: in degrees $\ge 1$ the cocycles
+and coboundaries of $K$ and of $L$ are the same submodules of $L^i$, and
+$H^0(K) = \ker(L^0/d(L^{-1}) \to L^1) = Z^0(L)/B^0(L) = H^0(L)$. Since $H^i(u)$ is an isomorphism, so
+is $H^i(\bar{u})$ for $i \ge 0$. For $i \lt 0$ both $H^i(K)$ and $H^i(C)$ are zero. So $\bar{u}$ is a
+quasi-isomorphism.
+
+**Step 3: $K^0$ is projective.** Let $E = \operatorname{cone}(u)$, an exact complex of flat modules
+that is bounded above (<Ref id="02IE" />). Because $C^n = 0$ for $n \lt 0$, we have $E^n = L^{n+1}$ for $n \le -1$, with
+differential $-d$ in degrees $\le -2$. So $Z^{-1}(E) = \operatorname{im}(d_E^{-2}) = d(L^{-1})$ by
+exactness, and
+$$
+K^0 = L^0/d(L^{-1}) = E^{-1}/Z^{-1}(E) \cong Z^0(E),
+$$
+the isomorphism being induced by the differential of $E$. By <Ref id="0D82" />, $Z^0(E)$ is flat. So $K^0$ is a finitely generated flat module over a Noetherian ring, hence
+projective by <Ref id="0C0J" />, part 1.
+
+Now $\bar{u} \colon K \to C$ is a quasi-isomorphism of bounded complexes of flat modules, projective
+modules being flat (<Ref id="02KD" />). By <Ref id="0D83" />, $\bar{u} \otimes \mathrm{id}_M$ is a
+quasi-isomorphism for every $M$. The pair $(K, \bar{u})$ has all the properties required.
+
+</Proof>
+
+## The complex that computes the cohomology of every fibre
+
+**Setting.** For the rest of the page $A$ is a Noetherian ring, $S = \operatorname{Spec} A$, $f \colon X \to S$ is a projective morphism, and
+$\mathcal{F}$ is a coherent $\mathcal{O}_X$-module that is flat over $A$. A point $s \in S$ is a prime
+$\mathfrak{p}$ of $A$, with residue field $\kappa(s) = \kappa(\mathfrak{p})$.
+
+The scheme $X$ is quasi-compact and separated, being proper over the affine scheme
+$\operatorname{Spec} A$ (<Ref id="0D2E" />, part 1), and so is $X_B$ for every $A$-algebra $B$, since
+$X_B$ is projective over $B$ (<Ref id="0D2E" />, part 3). So the cohomology groups
+$H^i(X_B, \mathcal{F}_B)$ are defined (<Ref id="0CY9" />); we recall how. Choose a
+finite cover $\mathcal{U} = (U_1, \dots, U_r)$ of $X$ by affine opens. All finite intersections
+$U_{j_0 \dots j_n} = U_{j_0} \cap \dots \cap U_{j_n}$ are affine because $X$ is separated
+(<Ref id="0CMI" />, part 1), and the Čech
+complex $C^\bullet = C^\bullet(\mathcal{U}, \mathcal{F})$ of <Ref id="0CY0" /> has the terms
+$$
+C^n = \prod_{j_0 \lt \dots \lt j_n} \mathcal{F}(U_{j_0 \dots j_n}),
+$$
+so that $C^n = 0$ unless $0 \le n \le r - 1$. A class $c \in H^i(X, \mathcal{F})$ is represented on
+$\mathcal{U}$ by a class $c_{\mathcal{U}} \in H^i(C^\bullet)$, and $c \mapsto c_{\mathcal{U}}$ is an
+isomorphism; in this sense $H^i(X, \mathcal{F}) = H^i(C^\bullet)$.
+
+For an $A$-algebra $B$, the opens $p^{-1}(U_j)$ form a finite affine open cover
+$\mathcal{U}_B = p^{-1}\mathcal{U}$ of $X_B$, and its Čech complex is
+$$
+C^\bullet(\mathcal{U}_B, \mathcal{F}_B) = C^\bullet \otimes_A B, \qquad\text{so}\qquad
+H^i(X_B, \mathcal{F}_B) = H^i(C^\bullet \otimes_A B) .
+$$
+Precisely, by <Ref id="0CYF" />, parts 1 and 2, the $B$-linear maps
+$C^n \otimes_A B \to C^n(\mathcal{U}_B, \mathcal{F}_B)$ that send $\gamma \otimes b$ to $b$ times the family
+of the pull-backs of the components of the cochain $\gamma$ form an isomorphism of complexes; on each component this
+is the identification $\mathcal{F}(U) \otimes_A B = \mathcal{F}_B(U_B)$ of <Ref id="0D81" />, part 2. All
+identifications of $H^i(X_B, \mathcal{F}_B)$ with $H^i(C^\bullet \otimes_A B)$ on this page are made
+through this isomorphism and the cover $\mathcal{U}_B$.
+
+So a single complex $C^\bullet$ of $A$-modules already computes the cohomology after every base change. Its terms are
+far from finitely generated, and that is what <Ref id="0D84" /> repairs.
+
+<Theorem id="0D85" name="The complex computing cohomology after base change" long="A finite complex of projective modules computing cohomology after every base change">
+
+Let $A$ be a Noetherian ring, $f \colon X \to \operatorname{Spec} A$ a projective morphism and
+$\mathcal{F}$ a coherent $\mathcal{O}_X$-module that is flat over $A$. Let $\mathcal{U}$ be a cover of
+$X$ by $r$ affine opens, with Čech complex $C^\bullet = C^\bullet(\mathcal{U}, \mathcal{F})$. Then there
+are a complex $K^\bullet$ of finitely generated projective $A$-modules, with $K^i = 0$ unless
+$0 \le i \le r - 1$ and with $K^i$ free for $i \ge 1$, and a homomorphism of complexes
+$u \colon K^\bullet \to C^\bullet$, such that for every $A$-algebra $B$ and every $i$ the map
+$$
+H^i(u \otimes \mathrm{id}_B) \colon H^i(K^\bullet \otimes_A B) \to H^i(C^\bullet \otimes_A B) = H^i(X_B, \mathcal{F}_B)
+$$
+is an isomorphism of $B$-modules. These isomorphisms are natural in $B$: for a homomorphism of
+$A$-algebras $B \to B'$ they commute with the maps induced by $K^\bullet \otimes_A B \to K^\bullet \otimes_A B'$
+and by $C^\bullet \otimes_A B \to C^\bullet \otimes_A B'$.
+
+</Theorem>
+
+<Proof>
+
+If $r = 0$, then $X$ is empty, all the cohomology groups are zero, and $K^\bullet = 0$ has the
+required properties; so let $r \ge 1$. The terms of $C^\bullet$ are finite products of modules $\mathcal{F}(U)$ with $U$ affine, and these
+are flat over $A$ by <Ref id="0D81" />. The cohomology modules $H^i(C^\bullet) = H^i(X, \mathcal{F})$
+are finitely generated over $A$, by the finiteness theorem for projective morphisms
+(<Ref id="0D63" />, part 1).
+So <Ref id="0D84" /> applies with $N = r - 1$ and gives $K^\bullet$ and $u$ such that
+$u \otimes \mathrm{id}_M$ is a quasi-isomorphism for every $A$-module $M$, in particular for $M = B$.
+The map $H^i(u \otimes \mathrm{id}_B)$ is $B$-linear because $u \otimes \mathrm{id}_B$ is. Naturality
+holds because the square of complexes formed by $u \otimes \mathrm{id}_B$, $u \otimes \mathrm{id}_{B'}$
+and the two maps induced by $B \to B'$ commutes.
+
+</Proof>
+
+The map $H^i(X_B, \mathcal{F}_B) \to H^i(X_{B'}, \mathcal{F}_{B'})$ induced by
+$C^\bullet \otimes_A B \to C^\bullet \otimes_A B'$ is the pull-back of cohomology classes along
+$h \colon X_{B'} \to X_B$, that is, the map $(h, \varphi)^*$ of <Ref id="0CYD" /> for the canonical
+morphism $\varphi \colon \mathcal{F}_B \to h_*h^*\mathcal{F}_B = h_*\mathcal{F}_{B'}$. Indeed, by that
+theorem $(h, \varphi)^*$ is computed on the covers $\mathcal{U}_B$ and $\mathcal{U}_{B'} = h^{-1}\mathcal{U}_B$
+by the map of covers $\tau^*$ with $\tau$ the identity of the index set, which pulls back each
+component of a cochain. The projection $p' \colon X_{B'} \to X$ is $p \circ h$, we have
+$p'^*\mathcal{F} \cong h^*p^*\mathcal{F}$ (<Ref id="0CS5" />, part 4), and under this isomorphism the
+canonical morphism $\mathcal{F} \to p'_*p'^*\mathcal{F}$ is the composite of
+$\mathcal{F} \to p_*\mathcal{F}_B$ with $p_*\varphi$. Hence pulling a cochain back along $p'$ is pulling
+it back along $p$ and then along $h$, by the composition rule of <Ref id="0CY2" />. So $\tau^*$ sends the image of
+$\gamma \otimes b$, which is $b$ times the pull-back of $\gamma$ along $p$, to $b$ times the pull-back of $\gamma$
+along $p'$, which is the image of $\gamma \otimes b$ in $C^\bullet \otimes_A B'$.
+In degree $0$ this is visible directly: an element of $C^0 \otimes_A B = \prod_j \mathcal{F}_B(p^{-1}U_j)$
+goes to its pull-back.
+
+The complex $K^\bullet$ is not unique, and nothing below depends on which one is chosen. The proof
+shows slightly more than the statement: $H^i(K^\bullet \otimes_A M) \cong H^i(C^\bullet \otimes_A M)$ for
+every $A$-module $M$, naturally in $M$. We shall use this for modules such as $\kappa(s)$, which are
+algebras anyway, so the statement for algebras suffices.
+
+<Definition id="0D86" name="Base change maps" notation="$\varphi^i_B$ $\varphi^i(s)$ $h^i(s)$">
+
+In the setting above, let $B$ be an $A$-algebra and $i$ an integer. The *base change map* in degree
+$i$ is the $B$-linear map
+$$
+\varphi^i_B \colon H^i(X, \mathcal{F}) \otimes_A B \to H^i(X_B, \mathcal{F}_B), \qquad [z] \otimes b \mapsto [z \otimes b],
+$$
+where $z$ is a cocycle of the Čech complex $C^\bullet$ of a finite affine open cover and $z \otimes b$
+is its image in $C^\bullet \otimes_A B$. For a point $s \in \operatorname{Spec} A$ we write
+$\varphi^i(s) = \varphi^i_{\kappa(s)}$ and
+$$
+h^i(s) = \dim_{\kappa(s)} H^i(X_s, \mathcal{F}_s).
+$$
+We say that the formation of $H^i(X, \mathcal{F})$ *commutes with base change* if $\varphi^i_B$ is an
+isomorphism for every $A$-algebra $B$.
+
+</Definition>
+
+Here $H^i(X, \mathcal{F})$ and $H^i(X_B, \mathcal{F}_B)$ are identified with $H^i(C^\bullet)$ and
+$H^i(C^\bullet \otimes_A B)$ as explained above. The map does not depend on the cover. Indeed, let
+$p^* \colon H^i(X, \mathcal{F}) \to H^i(X_B, \mathcal{F}_B)$ be the map induced by $p$ and the canonical
+morphism $\mathcal{F} \to p_*p^*\mathcal{F}$ (<Ref id="0CYD" />). By that theorem, applied to the covers
+$\mathcal{U}$ and $\mathcal{U}_B$ and the identity of the index set, $p^*[z]$ is the class of the family
+of the pull-backs of the components of $z$, which is $[z \otimes 1]$ under the isomorphism of
+<Ref id="0CYF" />, part 2. So
+$$
+\varphi^i_B(\xi \otimes b) = b \cdot p^*\xi \qquad (\xi \in H^i(X, \mathcal{F}),\ b \in B),
+$$
+and the right-hand side does not mention a cover. This is the base change map of <Ref id="0CYF" />,
+part 3.
+
+The dimension $h^i(s)$ is finite: $X_s$ is projective over the field $\kappa(s)$ and
+$\mathcal{F}_s$ is coherent, so the finiteness theorem (<Ref id="0D63" />) applies; alternatively $h^i(s)$ is the
+dimension of a cohomology space of the complex $K^\bullet \otimes_A \kappa(s)$ of finite-dimensional
+spaces.
+
+When $B$ is flat over $A$, the map $\varphi^i_B$ is an isomorphism for every quasi-coherent
+sheaf, flat or not (<Ref id="0CYF" />, part 3), because tensoring with
+a flat module commutes with cohomology of complexes (<Ref id="0CY5" />). The interest is in base changes that are not
+flat, above all $A \to \kappa(s)$.
+
+Under the isomorphisms of the theorem, $\varphi^i_B$ becomes the map
+$$
+H^i(K^\bullet) \otimes_A B \to H^i(K^\bullet \otimes_A B), \qquad [z] \otimes b \mapsto [z \otimes b],
+$$
+because $u$ maps cocycles to cocycles and commutes with $- \otimes b$. So every question about the
+base change maps is a question about the complex $K^\bullet$.
+
+## Linear algebra of a finite complex of projective modules
+
+In this section $A$ is a Noetherian ring and $K = K^\bullet$ is a bounded complex of finitely generated
+projective $A$-modules; no geometry is involved. For an $A$-module $M$ we write
+$$
+\varphi^i_M \colon H^i(K) \otimes_A M \to H^i(K \otimes_A M), \qquad [z] \otimes m \mapsto [z \otimes m].
+$$
+The behaviour of these maps is governed by the cokernels of the differentials. We write
+$$
+W^i = \operatorname{coker}(d^{i-1} \colon K^{i-1} \to K^i) = K^i/B^i(K).
+$$
+The differential $d^i$ vanishes on $B^i(K)$ and so induces a map $\bar{d}^i \colon W^i \to K^{i+1}$. Its
+kernel is $Z^i(K)/B^i(K) = H^i(K)$, its image is $B^{i+1}(K)$, and its cokernel is $W^{i+1}$. We
+record this as two short exact sequences:
+$$
+0 \to H^i(K) \to W^i \xrightarrow{\;\bar{d}^i\;} B^{i+1}(K) \to 0, \tag{2}
+$$
+$$
+0 \to B^{i+1}(K) \xrightarrow{\;j\;} K^{i+1} \to W^{i+1} \to 0. \tag{3}
+$$
+The reason for working with cokernels rather than kernels is that cokernels commute with tensor
+products.
+
+<Theorem id="0D87" label="Lemma" name="Cohomology of a tensor product through cokernels">
+
+Let $M$ be an $A$-module. Then $W^i \otimes_A M$ is the cokernel of
+$d^{i-1} \otimes \mathrm{id}_M$, and there is an exact sequence
+$$
+0 \to H^i(K \otimes_A M) \to W^i \otimes_A M \xrightarrow{\;\bar{d}^i \otimes \mathrm{id}_M\;} K^{i+1} \otimes_A M \to W^{i+1} \otimes_A M \to 0, \tag{4}
+$$
+in which the first map sends the class of a cocycle $y \in K^i \otimes_A M$ to the image of $y$ in
+$W^i \otimes_A M$.
+
+</Theorem>
+
+<Proof>
+
+The functor $- \otimes_A M$ is right exact, so applying it to
+$K^{i-1} \to K^i \to W^i \to 0$ shows that $W^i \otimes_A M$ is the cokernel of
+$d^{i-1} \otimes \mathrm{id}_M$. The same statement one degree higher gives exactness of (4) at its
+last two terms, because $\bar{d}^i \otimes \mathrm{id}_M$ and $d^i \otimes \mathrm{id}_M$ have the
+same image. Finally, the kernel of the map induced by $d^i \otimes \mathrm{id}_M$ on the cokernel of
+$d^{i-1} \otimes \mathrm{id}_M$ is the module of cocycles of $K \otimes_A M$ in degree $i$ modulo
+coboundaries, which is $H^i(K \otimes_A M)$.
+
+</Proof>
+
+For a point $s \in \operatorname{Spec} A$ put
+$$
+\begin{gathered}
+h^i(s) = \dim_{\kappa(s)} H^i(K \otimes_A \kappa(s)), \qquad w^i(s) = \dim_{\kappa(s)} W^i \otimes_A \kappa(s), \\
+n_i(s) = \dim_{\kappa(s)} K^i \otimes_A \kappa(s).
+\end{gathered}
+$$
+For the complex of the previous section this $h^i(s)$ is the one defined there. The number $n_i(s)$
+is the rank of $K^i$ at $s$, and it is a locally constant function of $s$ (<Ref id="0C0I" />, part
+1). Taking dimensions in the exact sequence (4) for $M = \kappa(s)$ gives
+$$
+h^i(s) = w^i(s) + w^{i+1}(s) - n_{i+1}(s). \tag{5}
+$$
+
+So the dimensions $h^i(s)$ are controlled by the fibre dimensions $w^i(s)$ of the finitely
+generated modules $W^i$. For the complex $\mathbb{Z} \xrightarrow{p} \mathbb{Z}$ of the opening,
+$W^1 = \mathbb{Z}/p$, and $w^1$ takes the value $1$ at the closed point $(p)$ and the value $0$ at
+every other point of $\operatorname{Spec}\mathbb{Z}$. The fibre dimension of a finitely generated
+module always behaves in this way, and the following notion describes the behaviour.
+
+<Definition id="0D88" name="Upper semicontinuous function">
+
+A function $h \colon T \to \mathbb{Z}$ on a topological space $T$ is *upper semicontinuous* if for every
+integer $n$ the set $\lbrace t \in T : h(t) \ge n \rbrace$ is closed in $T$.
+
+</Definition>
+
+Equivalently, every point $t$ has a neighbourhood on which $h \le h(t)$. Indeed, if the sets
+$\lbrace h \ge n\rbrace$ are closed, then $\lbrace h \lt h(t) + 1\rbrace$ is an open neighbourhood of $t$ of
+this kind; conversely, if such neighbourhoods exist, then every point of $\lbrace h \lt n\rbrace$ has
+a neighbourhood inside $\lbrace h \lt n\rbrace$, which is therefore open. From this form one sees that a
+sum of two upper semicontinuous functions is upper semicontinuous. A function $h$ is locally
+constant if and only if both $h$ and $-h$ are upper semicontinuous.
+
+In words: such a function may jump up at special points, on closed subsets, but it never jumps down.
+
+<Theorem id="0D89" label="Lemma" name="Fibre dimensions of a finitely generated module">
+
+Let $W$ be a finitely generated module over a ring $A$. The function
+$s \mapsto \dim_{\kappa(s)} W \otimes_A \kappa(s)$ on $\operatorname{Spec} A$ is upper semicontinuous.
+
+</Theorem>
+
+<Proof>
+
+Let $s$ correspond to the prime $\mathfrak{p}$ and let $n = \dim_{\kappa(s)} W \otimes_A \kappa(s)$. The
+space $W \otimes_A \kappa(s) = W_{\mathfrak{p}}/\mathfrak{p}W_{\mathfrak{p}}$ is spanned by the images of
+elements of $W$, so we can choose $w_1, \dots, w_n \in W$ whose images form a basis of it. Let
+$v \colon A^n \to W$ send the basis vectors to $w_1, \dots, w_n$. The image $N$ of $v_{\mathfrak{p}}$
+satisfies $W_{\mathfrak{p}} = N + \mathfrak{p}W_{\mathfrak{p}}$, so $N = W_{\mathfrak{p}}$ by Nakayama's lemma
+(<Ref id="024H" />); that is, $v_{\mathfrak{p}}$ is surjective. By <Ref id="0C02" />, part 1, there is
+$g \in A \setminus \mathfrak{p}$ with $v_g \colon A_g^n \to W_g$ surjective. For every point $s'$ of the
+open neighbourhood $D(g)$ of $s$, the space $W \otimes_A \kappa(s') = W_g \otimes_{A_g} \kappa(s')$ is
+then spanned by $n$ elements. So the function is at most $n$ on $D(g)$.
+
+</Proof>
+
+The next lemma describes the failure of $\varphi^i_M$ to be surjective. It is the only place where
+$\operatorname{Tor}$ (<Ref id="02KC" />) enters.
+
+<Theorem id="0D8A" label="Lemma" name="The cokernel of the base change map">
+
+Let $M$ be an $A$-module and $i$ an integer.
+
+1. The cokernel of $\varphi^i_M \colon H^i(K) \otimes_A M \to H^i(K \otimes_A M)$ is isomorphic to
+   $\operatorname{Tor}_1^A(W^{i+1}, M)$.
+2. If $W^{i+1}$ is projective, then $\varphi^i_M$ is an isomorphism, the sequences (2) and (3) split,
+   and $W^i \cong H^i(K) \oplus B^{i+1}(K)$ with $B^{i+1}(K)$ finitely generated and projective.
+
+</Theorem>
+
+<Proof>
+
+(1) Tensor (2) with $M$. By right exactness the sequence
+$$
+H^i(K) \otimes_A M \xrightarrow{\;\alpha\;} W^i \otimes_A M \xrightarrow{\;\bar{d}^i \otimes \mathrm{id}_M\;} B^{i+1}(K) \otimes_A M \to 0
+$$
+is exact. Tensor (3) with $M$. Since $K^{i+1}$ is projective,
+$\operatorname{Tor}_1^A(K^{i+1}, M) = 0$ (<Ref id="02KE" />, part 2), and the long exact sequence of
+$\operatorname{Tor}$ in the first variable (<Ref id="02KL" />) gives an exact sequence
+$$
+0 \to \operatorname{Tor}_1^A(W^{i+1}, M) \to B^{i+1}(K) \otimes_A M \xrightarrow{\;j_M\;} K^{i+1} \otimes_A M,
+$$
+where $j_M = j \otimes \mathrm{id}_M$. By the exact sequence (4), $H^i(K \otimes_A M)$ is the kernel of
+the composite $j_M \circ (\bar{d}^i \otimes \mathrm{id}_M)$, as a submodule of $W^i \otimes_A M$; and
+under this identification $\varphi^i_M$ is the map $\alpha$, since both send $[z] \otimes m$ to the
+image of $z \otimes m$. Now $\bar{d}^i \otimes \mathrm{id}_M$ is surjective, so it maps the kernel of
+the composite onto $\ker j_M$, and the kernel of this restricted map is
+$\ker(\bar{d}^i \otimes \mathrm{id}_M) = \operatorname{im}\alpha$. Therefore
+$$
+\operatorname{coker}\varphi^i_M = H^i(K \otimes_A M)/\operatorname{im}\alpha \cong \ker j_M \cong \operatorname{Tor}_1^A(W^{i+1}, M).
+$$
+
+(2) If $W^{i+1}$ is projective, the surjection $K^{i+1} \to W^{i+1}$ has a section
+(<Ref id="02IH" />), so (3) splits (<Ref id="0248" />). Then $B^{i+1}(K)$ is isomorphic to a direct
+summand of the finitely generated projective module $K^{i+1}$; so it is finitely generated and
+projective, and $j_M$ is injective for every $M$. Because $B^{i+1}(K)$ is projective, (2) splits as
+well, so $W^i \cong H^i(K) \oplus B^{i+1}(K)$ and $\alpha$ is injective. By (1) and its proof,
+$\varphi^i_M$ is injective with cokernel $\ker j_M = 0$.
+
+</Proof>
+
+Applied at a point, the lemma turns the surjectivity of a base change map into a statement about
+one module.
+
+<Theorem id="0D8B" label="Proposition" name="Criterion for surjectivity of the base change map at a point">
+
+Let $s \in \operatorname{Spec} A$ correspond to the prime $\mathfrak{p}$, and let $i$ be an integer. The
+following are equivalent:
+
+1. $\varphi^i_{\kappa(s)} \colon H^i(K) \otimes_A \kappa(s) \to H^i(K \otimes_A \kappa(s))$ is surjective;
+2. $(W^{i+1})_{\mathfrak{p}}$ is a free $A_{\mathfrak{p}}$-module;
+3. there is $g \in A \setminus \mathfrak{p}$ such that $(W^{i+1})_g$ is a free $A_g$-module.
+
+If they hold, with $g$ as in (3), then $\varphi^i_M$ is an isomorphism for every $A_g$-module $M$; in
+particular $\varphi^i_{\kappa(s)}$ is an isomorphism.
+
+</Theorem>
+
+<Proof>
+
+Localisation is exact (<Ref id="026K" />), so the complex $K_{\mathfrak{p}} = K \otimes_A A_{\mathfrak{p}}$
+of finitely generated projective $A_{\mathfrak{p}}$-modules has cohomology $H^i(K)_{\mathfrak{p}}$ and
+cokernels $(W^i)_{\mathfrak{p}}$. Moreover $H^i(K)_{\mathfrak{p}} \otimes_{A_{\mathfrak{p}}} \kappa(s) = H^i(K) \otimes_A \kappa(s)$
+and $K_{\mathfrak{p}} \otimes_{A_{\mathfrak{p}}} \kappa(s) = K \otimes_A \kappa(s)$. So the map in (1) is also the
+base change map of the complex $K_{\mathfrak{p}}$ over $A_{\mathfrak{p}}$ for the module $\kappa(s)$, and by
+<Ref id="0D8A" />, part 1, its cokernel is
+$\operatorname{Tor}_1^{A_{\mathfrak{p}}}((W^{i+1})_{\mathfrak{p}}, \kappa(s))$. The module
+$(W^{i+1})_{\mathfrak{p}}$ is finitely presented over the Noetherian local ring $A_{\mathfrak{p}}$, whose
+residue field is $\kappa(s)$. By <Ref id="0C0E" /> and the symmetry of $\operatorname{Tor}$
+(<Ref id="02KJ" />), this $\operatorname{Tor}$ module vanishes if and only if $(W^{i+1})_{\mathfrak{p}}$ is
+free. So (1) and (2) are equivalent.
+
+(2) implies (3) by <Ref id="0C02" />, part 3, since $W^{i+1}$ is finitely presented; and (3) implies
+(2) by localising further.
+
+Assume (3). The complex $K_g$ over the Noetherian ring $A_g$ has $(W^{i+1})_g$ as its cokernel in
+degree $i + 1$, and this is projective. For an $A_g$-module $M$ we have
+$H^i(K_g) \otimes_{A_g} M = H^i(K) \otimes_A M$ and $K_g \otimes_{A_g} M = K \otimes_A M$, so $\varphi^i_M$ is
+the base change map of $K_g$ for $M$. It is an isomorphism by <Ref id="0D8A" />, part 2. The
+field $\kappa(s)$ is an $A_g$-module because $g \notin \mathfrak{p}$.
+
+</Proof>
+
+Two cases of the criterion hold for free. If $K^j = 0$ for $j \gt i$, then $W^{i+1} = 0$, so in the
+top degree $\varphi^i_M$ is always an isomorphism. And $W^0 = K^0$ is projective when $K^j = 0$ for
+$j \lt 0$, which will say something about degree $0$ in the exchange theorem (<Ref id="0D8F" />).
+
+## Exercises
+
+<Exercise id="0D8M" difficulty="1">
+
+Let $K^\bullet$ be the complex of $\mathbb{Z}$-modules $\mathbb{Z}^2 \to \mathbb{Z}^2$, in degrees $0$ and $1$,
+given by the matrix $\begin{pmatrix} 4 & 2 \\ 2 & 4 \end{pmatrix}$. Compute
+$h^i(s) = \dim_{\kappa(s)} H^i(K^\bullet \otimes \kappa(s))$ for $i = 0, 1$ and every point $s$ of
+$\operatorname{Spec}\mathbb{Z}$, compute $H^0(K^\bullet)$ and $H^1(K^\bullet)$, and determine the points $s$ at
+which the base change map $H^0(K^\bullet) \otimes \kappa(s) \to H^0(K^\bullet \otimes \kappa(s))$ is surjective.
+Compare with <Ref id="0D8B" />.
+
+<Solution>
+
+The determinant of the matrix is $12$. Over $\mathbb{Q}$ and over $\mathbb{F}_\ell$ with
+$\ell \ne 2, 3$ the matrix is invertible, so $h^0(s) = h^1(s) = 0$ there. Modulo $3$ the matrix is
+$\begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix}$, of rank $1$, so $h^0 = h^1 = 1$ at $(3)$. Modulo $2$
+the matrix is zero, so $h^0 = h^1 = 2$ at $(2)$. In every case $h^0 - h^1 = 0$.
+
+Over $\mathbb{Z}$ the matrix is injective, so $H^0(K^\bullet) = 0$. The matrix is twice
+$\begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$, whose entries have greatest common divisor $1$ and
+whose determinant is $3$; so its Smith normal form is
+$\operatorname{diag}(1, 3)$, that of the original matrix is $\operatorname{diag}(2, 6)$, and
+$H^1(K^\bullet) = W^1 \cong \mathbb{Z}/2 \oplus \mathbb{Z}/6$.
+
+Since $H^0(K^\bullet) = 0$, the base change map in degree $0$ is surjective exactly where
+$h^0(s) = 0$, that is, at all points except $(2)$ and $(3)$. The criterion says the same: the
+localisation of $W^1 = \mathbb{Z}/2 \oplus \mathbb{Z}/6$ at a prime is zero, hence free, except at $(2)$ and
+$(3)$, where it is a nonzero torsion module. In degree $1$, the top degree, the base change map is
+always an isomorphism; indeed $W^1 \otimes \mathbb{F}_2$ has dimension $2$ and $W^1 \otimes \mathbb{F}_3$ has
+dimension $1$, in agreement with $h^1$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0D8R" difficulty="3">
+
+Let $R$ be a discrete valuation ring with uniformiser $\pi$, fraction field $K$ and residue field
+$k$, let $f \colon X \to \operatorname{Spec} R$ be projective and $\mathcal{F}$ coherent on $X$ and flat
+over $R$. By the structure theorem for finitely generated modules over a principal ideal domain,
+$$
+H^i(X, \mathcal{F}) \cong R^{r_i} \oplus R/(\pi^{e_{i,1}}) \oplus \dots \oplus R/(\pi^{e_{i,\tau_i}})
+$$
+with all $e_{i,j} \ge 1$. Show that
+$$
+\dim_K H^i(X_K, \mathcal{F}_K) = r_i, \qquad \dim_k H^i(X_k, \mathcal{F}_k) = r_i + \tau_i + \tau_{i+1}.
+$$
+
+<Hint>
+
+Over a discrete valuation ring the sequence (2) always splits. Compute
+$\operatorname{Tor}_1^R(W, k)$ as the kernel of multiplication by $\pi$ on $W$.
+
+</Hint>
+
+<Solution>
+
+The field $K$ is flat over $R$, so $H^i(X_K, \mathcal{F}_K) = H^i(X, \mathcal{F}) \otimes_R K$ by flat base
+change, and this has dimension $r_i$, the torsion summands being killed.
+
+For the special fibre, fix a complex $K^\bullet$ as in <Ref id="0D85" /> and write $H^i = H^i(K^\bullet)$,
+$B^i = B^i(K^\bullet)$. The module $B^{i+1}$ is a finitely generated submodule of the projective, hence
+torsion-free, module $K^{i+1}$, so it is free (<Ref id="0C0J" />, part 3). Therefore the sequence
+(2) splits: $W^i \cong H^i \oplus B^{i+1}$ for every $i$, and
+$\alpha \colon H^i \otimes_R k \to W^i \otimes_R k$ is injective. By the proof of <Ref id="0D8A" />, $\varphi^i_k$ is then injective with cokernel
+$\operatorname{Tor}_1^R(W^{i+1}, k)$, so
+$$
+\dim_k H^i(X_k, \mathcal{F}_k) = \dim_k (H^i \otimes_R k) + \dim_k \operatorname{Tor}_1^R(W^{i+1}, k).
+$$
+The first term is $r_i + \tau_i$, since $R \otimes_R k = k$ and $R/(\pi^e) \otimes_R k = k$ for
+$e \ge 1$. For the second, tensor the exact sequence $0 \to R \xrightarrow{\pi} R \to k \to 0$ with a
+module $W$: the long exact sequence in the second variable (<Ref id="02KF" />), with
+$\operatorname{Tor}_1^R(W, R) = 0$, identifies $\operatorname{Tor}_1^R(W, k)$ with the kernel $W[\pi]$ of
+multiplication by $\pi$ on $W$. Now $W^{i+1} \cong H^{i+1} \oplus B^{i+2}$ with $B^{i+2}$ free, so
+$W^{i+1}[\pi] = H^{i+1}[\pi]$. The free part of $H^{i+1}$ has no $\pi$-torsion, and
+$(R/(\pi^e))[\pi] = \pi^{e-1}R/\pi^eR \cong k$. So the second term is $\tau_{i+1}$.
+
+In words: the cohomology of the special fibre exceeds that of the generic fibre by exactly the
+number of cyclic torsion summands of the integral cohomology in degrees $i$ and $i + 1$.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+On <Ref id="0DJN" /> the complex $K^\bullet$ and the lemmas on the modules $W^i$ are turned into
+statements about families. The upper semicontinuity of fibre dimensions gives the semicontinuity
+of $h^i(s)$, and the alternating sum of the ranks of the $K^i$ gives the constancy of the Euler
+characteristic. The lemma on the cokernel of the base change map (<Ref id="0D8A" />) is the
+main step in Grauert's theorem, and the criterion at a point (<Ref id="0D8B" />) gives the exchange
+property, which links the base change maps in neighbouring degrees.

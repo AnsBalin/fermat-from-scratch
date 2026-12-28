@@ -1,0 +1,144 @@
+---
+import Base from '../../layouts/Base.astro';
+import Pager from '../../components/Pager.astro';
+import {
+  getUnits,
+  readingSteps,
+  unitUrl,
+  nodeUrl,
+  withBase,
+  minutesLabel,
+  readingMinutes,
+  READING_TIME_NOTE,
+  DIFFICULTY_LABEL,
+  type Unit,
+} from '../../lib/graph';
+import { renderInlineTex, texToPlain } from '../../lib/tex';
+import { getResults, resultUrl, resultLabel } from '../../lib/results';
+
+export async function getStaticPaths() {
+  const units = await getUnits();
+  return units.list.map((unit) => ({ params: { id: unit.id }, props: { unit } }));
+}
+
+interface Props {
+  unit: Unit;
+}
+
+const { unit } = Astro.props;
+const units = await getUnits();
+const after = unit.after.map((id) => units.byId.get(id)!);
+const before = unit.before.map((id) => units.byId.get(id)!);
+const all = unit.overview ? [unit.overview, ...unit.pages] : unit.pages;
+const first = unit.pages[0];
+const { prev, next } = await readingSteps(unit);
+// Named theorems and definitions of the unit, in reading order.
+const allResults = [...(await getResults()).values()];
+const unitResults = all.map((n) => ({
+  page: n,
+  results: allResults.filter((r) => r.page === n.id && r.tag !== 'Notation' && r.tag !== 'Exercise').sort((a, b) => a.tag.localeCompare(b.tag) || (a.pos ?? 0) - (b.pos ?? 0)),
+})).filter((x) => x.results.length);
+---
+
+<Base title={unit.title} description={unit.summary}>
+  <article class="page">
+    <Pager place="top" prev={prev} next={next} here={{ text: `Unit ${unit.number} of ${units.list.length}`, url: withBase('/units/'), title: 'All units' }} />
+    <p class="eyebrow">
+      <span class="ref">{unit.code}</span>
+      <span><a href={withBase('/units/')}>Unit {unit.number}</a></span>
+      <span>{DIFFICULTY_LABEL[unit.difficulty]}</span>
+    </p>
+    <h1>{unit.title}</h1>
+    <p class="dek" set:html={renderInlineTex(unit.summary)} />
+
+    <ul class="badges" aria-label="About this unit">
+      <li class="badge" data-difficulty={unit.difficulty}><span class="difficulty-dot"></span>{DIFFICULTY_LABEL[unit.difficulty]}</li>
+      <li class="badge">{all.length} {all.length === 1 ? 'page' : 'pages'}</li>
+      {unit.optional && <li class="badge" title="Not needed for the proof">Optional</li>}
+      <li class="badge" title={READING_TIME_NOTE}>{minutesLabel(unit.minutes)}</li>
+    </ul>
+
+    {
+      after.length > 0 && (
+        <p class="before-you-start">
+          <span class="before-you-start__label">Prerequisites</span>
+          {after.map((u, i) => (
+            <>
+              {i > 0 && <span class="sep" aria-hidden="true">·</span>}
+              <a href={unitUrl(u.id)} title={u.summary}>{u.title}</a>
+            </>
+          ))}
+        </p>
+      )
+    }
+
+    {
+      unit.overview && (
+        <p class="unit-overview">
+          <a href={nodeUrl(unit.overview.id)}>Introduction</a>
+        </p>
+      )
+    }
+
+    <ol class="unit-pages">
+      {
+        unit.pages.map((n) => (
+          <li>
+            <a href={nodeUrl(n.id)} set:html={renderInlineTex(n.data.title)} />
+            <span class="unit-pages__meta">
+              <span class="ref">{units.refs.get(n.id)}</span> · {minutesLabel(readingMinutes(n))}
+            </span>
+            <span class="unit-pages__summary" set:html={renderInlineTex(n.data.summary)} />
+          </li>
+        ))
+      }
+    </ol>
+
+    {first && (
+      <p class="hero__actions">
+        <a class="btn btn--primary" href={nodeUrl(first.id)} title={texToPlain(first.data.title)}>Start the unit <span class="btn__arrow" aria-hidden="true">→</span></a>
+      </p>
+    )}
+
+    {
+      unitResults.length > 0 && (
+        <details class="unit-results">
+          <summary>Definitions and theorems</summary>
+          {unitResults.map(({ page, results }) => (
+            <>
+              <h3><a href={nodeUrl(page.id)} set:html={renderInlineTex(page.data.title)} /></h3>
+              <ul>
+                {results.map((r) => (
+                  <li>
+                    <a href={resultUrl(r)} data-result={r.id}>
+                      <span class="unit-results__label">{resultLabel(r)}</span>
+                      {r.name && <Fragment set:html={` ${renderInlineTex(r.name)}`} />}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ))}
+        </details>
+      )
+    }
+
+    <nav class="leads-to" aria-label="Where this unit leads">
+      {
+        before.length > 0 && (
+          <>
+            <h2 class="leads-to__title">Used in</h2>
+            <ul>
+              {before.map((u) => (
+                <li>
+                  <a href={unitUrl(u.id)} title={u.summary}>{u.title}</a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      }
+      <a class="leads-to__map" href={withBase(`/map/?view=units&unit=${unit.id}`)}>Show on the map →</a>
+    </nav>
+  </article>
+</Base>

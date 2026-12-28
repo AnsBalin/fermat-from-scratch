@@ -1,0 +1,970 @@
+---
+id: "0691"
+title: "Outer measures and the Carathéodory extension theorem"
+summary: "Outer measures, Carathéodory measurable sets, and the extension of a premeasure on a semiring to a complete measure, unique when σ-finite."
+kind: theorem
+area: analysis
+level: grad
+unit: measure-theory
+requires: ["0690", "00NJ"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 90
+sources:
+  - "folland-real-analysis Ch. 1"
+  - "cohn-measure Ch. 1"
+  - "tao-measure Ch. 1"
+lean:
+  - "MeasureTheory.OuterMeasure"
+  - "MeasureTheory.OuterMeasure.caratheodory"
+  - "MeasureTheory.OuterMeasure.ofFunction"
+  - "StieltjesFunction.measure"
+tags: []
+---
+
+How long is a set of real numbers? For an interval $(a, b]$ the answer is $b - a$, and for a
+finite union of disjoint intervals it is the sum of their lengths. The sets that later chapters
+need to measure are rarely that simple: the rational numbers in $[0, 1]$, the points of $[0, 1]$
+whose decimal expansion never uses the digit $7$, the set of points where a sequence of continuous
+functions converges. We would like a measure, in the sense of <Ref id="06AB" />,
+defined at least on every Borel subset of $\mathbb{R}$ and giving each interval its length. A
+formula for the length of a general Borel set is out of reach, because we have no description of a
+general Borel set to write a formula with.
+
+There is a natural first attempt. Cover a set $A \subseteq \mathbb{R}$ by a sequence of intervals,
+add up their lengths, and take the infimum over all such covers. Every cover is at least as large as
+$A$, so every such sum should overestimate the length of $A$, and the infimum is the best
+overestimate. This number is defined for every subset of $\mathbb{R}$. For example, list the
+rationals in $[0, 1]$ as $q_1, q_2, q_3, \dots$ and fix $\varepsilon \gt 0$. Covering $q_j$ by an
+interval of length $\varepsilon/2^j$ gives a cover of total length $\varepsilon$, so the rationals in
+$[0, 1]$ receive the value $0$.
+
+The trouble is additivity. The number just described is *subadditive*: the value of a union is at
+most the sum of the values of the pieces. For sufficiently strange disjoint sets $A$ and $B$, though,
+the value of $A \cup B$ might be strictly smaller than the sum, and nothing in the definition rules
+this out. Indeed it does happen: <Ref id="0692" /> uses the axiom of choice to construct a subset of
+$[0, 1)$ that is not measurable for Lebesgue measure, and by the criterion we are about to describe,
+such a set cuts some set into two disjoint pieces whose values add up to more than the value of the
+whole. Carathéodory's idea is to keep only the sets that cause no such trouble. A
+set $E$ is kept if it cuts every set $A$ into two pieces whose values add up to the value of $A$.
+The remarkable fact is that this condition, which only asks about one set at a time, produces a
+$\sigma$-algebra, and on it the value is countably additive.
+
+This chapter carries out the construction for an arbitrary set and an arbitrary starting function.
+We begin with a function $\rho$ given on a family of simple sets, such as lengths of intervals or
+volumes of boxes, and extend it to a measure. Once the general theorem is in place, building a
+measure comes down to checking one property of $\rho$ on the simple sets. We do this here for the
+measures on $\mathbb{R}$ given by nondecreasing functions; the next chapter does it for volume in
+$\mathbb{R}^n$.
+
+## Outer measures
+
+Throughout, $X$ is a set and $\mathcal{P}(X)$ is the set of all its subsets. Values lie in
+$[0, \infty]$, with the order and arithmetic of <Ref id="0720" />.
+A countable union of countable sets is countable, and we use this freely.
+
+We shall add up countably many elements of $[0, \infty]$ all the time, often indexed by pairs
+$(j, k)$ rather than by a single integer, and we shall want to regroup such sums at will. For
+nonnegative terms this is always allowed. The sum $\sum_{i \in I} a_i$ of a family in $[0, \infty]$
+is the supremum of its finite partial sums (<Ref id="06A9" />). The rules we need for such sums
+were proved in the previous chapter, and we restate them in brief: the sum of a sequence is the
+limit of its partial sums in any order, sums are monotone and add termwise, and they can be grouped
+in any way.
+
+<Theorem id="06C0" name="Sums in [0, ∞]" label="Lemma">
+This is <Ref id="06AA" />.
+</Theorem>
+
+In particular (part 1 of that lemma) the sum does not depend on the order in which the terms are
+listed, and for $I = \mathbb{Z}_{\ge 1}$ it is the sum of the series. We use this without further comment: a cover
+"by a sequence" may be indexed by any countable set, and a finite cover becomes a sequence by adding
+copies of the empty set.
+
+The first attempt in the opening produced a function on all subsets of $\mathbb{R}$. It gives the
+empty set the value $0$, it can only grow when the set grows, and it is countably subadditive (we
+prove all three in general in a moment). These three properties are what we keep.
+
+<Definition id="06C1" name="Outer measure" notation="$\mu^*$">
+An *outer measure* on a set $X$ is a function $\mu^* \colon \mathcal{P}(X) \to [0, \infty]$ such that
+
+1. $\mu^*(\varnothing) = 0$;
+2. (monotone) $\mu^*(A) \le \mu^*(B)$ whenever $A \subseteq B \subseteq X$;
+3. (countably subadditive) $\mu^*\bigl(\bigcup_{j \ge 1} A_j\bigr) \le \sum_{j \ge 1} \mu^*(A_j)$ for
+   every sequence $(A_j)_{j \ge 1}$ of subsets of $X$.
+</Definition>
+
+A measure defined on all of $\mathcal{P}(X)$, such as the counting measure, is an outer measure,
+because every measure is monotone and countably subadditive (<Ref id="06AD" />).
+A cruder example, on any set $X$, is the function with $\mu^*(\varnothing) = 0$ and $\mu^*(A) = 1$ for
+every nonempty $A$. It is monotone, and it is countably subadditive because a nonempty union has a
+nonempty piece, which already contributes $1$ to the right-hand side.
+
+The construction from the opening works for any family of sets and any assignment of sizes to them.
+
+<Theorem id="06C2" name="Outer measures from covers" label="Lemma">
+Let $\mathcal{E}$ be a family of subsets of $X$ with $\varnothing \in \mathcal{E}$, and let
+$\rho \colon \mathcal{E} \to [0, \infty]$ satisfy $\rho(\varnothing) = 0$. For $A \subseteq X$ put
+$$
+\mu^*(A) = \inf\Bigl\lbrace \sum_{j \ge 1} \rho(E_j) : E_j \in \mathcal{E} \text{ for all } j, \ A \subseteq \bigcup_{j \ge 1} E_j \Bigr\rbrace ,
+$$
+where the infimum of the empty set is $\infty$. Then $\mu^*$ is an outer measure on $X$, and
+$\mu^*(E) \le \rho(E)$ for every $E \in \mathcal{E}$.
+</Theorem>
+
+<Proof>
+The empty set is covered by the sequence $\varnothing, \varnothing, \dots$, whose sum is $0$, so
+$\mu^*(\varnothing) = 0$. A set $E \in \mathcal{E}$ is covered by $E, \varnothing, \varnothing, \dots$,
+so $\mu^*(E) \le \rho(E)$. If $A \subseteq B$, every cover of $B$ is a cover of $A$, so the infimum
+defining $\mu^*(A)$ runs over a larger set of sums and $\mu^*(A) \le \mu^*(B)$.
+
+For countable subadditivity let $A = \bigcup_{k \ge 1} A_k$. If $\mu^*(A_k) = \infty$ for some $k$
+there is nothing to prove, so assume every $\mu^*(A_k)$ is finite, and fix $\varepsilon \gt 0$. For
+each $k$ the definition of the infimum gives a cover $(E_{k, j})_{j \ge 1}$ of $A_k$ by members of
+$\mathcal{E}$ with
+$$
+\sum_{j \ge 1} \rho(E_{k, j}) \le \mu^*(A_k) + \varepsilon 2^{-k}.
+$$
+The family $(E_{k, j})$, indexed by the countable set of pairs $(k, j)$, covers $A$. By
+<Ref id="06AA" /> (grouping by $k$ with part 3, then part 2),
+$$
+\mu^*(A) \le \sum_{k, j} \rho(E_{k, j}) = \sum_{k \ge 1} \sum_{j \ge 1} \rho(E_{k, j})
+\le \sum_{k \ge 1} \bigl(\mu^*(A_k) + \varepsilon 2^{-k}\bigr) = \sum_{k \ge 1} \mu^*(A_k) + \varepsilon .
+$$
+The last step adds two series of nonnegative terms term by term, which is part 2 of the same
+lemma. Since $\varepsilon \gt 0$ was arbitrary, $\mu^*(A) \le \sum_k \mu^*(A_k)$.
+</Proof>
+
+For the length of the opening, take $X = \mathbb{R}$. For real $a$ and $b$ write
+$(a, b] = \lbrace x \in \mathbb{R} : a \lt x \le b\rbrace$, which is empty when $b \le a$. Let
+$\mathcal{E}$ be the family of all such half-open intervals and set $\rho((a, b]) = b - a$ when
+$a \lt b$, and $\rho(\varnothing) = 0$. This is well defined, because a nonempty $(a, b]$ determines
+$a$ (its infimum) and $b$ (its largest element). The lemma gives an outer measure on $\mathbb{R}$
+which is at most $b - a$ on $(a, b]$.
+
+<Exercise id="06C3" kind="check">
+For this outer measure, why is the value of a single point $\lbrace x\rbrace$ equal to $0$? Why is
+the value of $\mathbb{Q}$ equal to $0$?
+
+<Solution>
+
+For every $\varepsilon \gt 0$ the interval $(x - \varepsilon, x]$ covers $\lbrace x\rbrace$ and has
+length $\varepsilon$. For $\mathbb{Q}$, list the rationals as $q_1, q_2, \dots$ and cover $q_j$ by
+$(q_j - \varepsilon 2^{-j}, q_j]$; the total length is $\varepsilon$.
+
+</Solution>
+</Exercise>
+
+Is the value of $(0, 1]$ equal to $1$, or might some clever cover by infinitely many short intervals
+do better? The lemma only gives "at most $1$". Ruling out a cheaper cover needs compactness, and we
+prove it later in this chapter, as a special case of the Lebesgue-Stieltjes construction.
+
+## Carathéodory's theorem
+
+An outer measure is defined on every set but is only subadditive. Which sets should we keep, so
+that on them it becomes additive?
+
+A first guess is to keep a set $E$ when it splits the whole space additively,
+$\mu^*(X) = \mu^*(E) + \mu^*(X \setminus E)$. This is not enough. On $X = \lbrace 1, 2, 3\rbrace$ let
+$\mu^*(\varnothing) = 0$, $\mu^*(X) = 2$, and $\mu^*(A) = 1$ for the six sets $A$ with one or two
+elements. This is an outer measure: it is monotone, and a cover of a nonempty set has a nonempty
+member, while a cover of $X$ by proper subsets needs at least two members. Every singleton passes the
+test, since $\mu^*(\lbrace i\rbrace) + \mu^*(X \setminus \lbrace i\rbrace) = 1 + 1 = 2$. Yet the
+disjoint sets $\lbrace 1\rbrace$ and $\lbrace 2\rbrace$ have values adding up to $2$, while their union
+has value $1$.
+
+What went wrong is that $\lbrace 1\rbrace$ splits $X$ well but splits the smaller set
+$\lbrace 1, 2\rbrace$ badly. Carathéodory's criterion asks a set to split *every* set well.
+
+<Definition id="06C4" name="Carathéodory measurable sets" notation="$\mathcal{M}^*$">
+Let $\mu^*$ be an outer measure on $X$. A set $E \subseteq X$ is *$\mu^*$-measurable* if
+$$
+\mu^*(A) = \mu^*(A \cap E) + \mu^*(A \setminus E) \quad \text{for every } A \subseteq X .
+$$
+We write $\mathcal{M}^*$ for the family of $\mu^*$-measurable sets. The set $A$ is called a *test set*.
+</Definition>
+
+Two remarks make the criterion easier to check. First, the inequality
+$\mu^*(A) \le \mu^*(A \cap E) + \mu^*(A \setminus E)$ always holds, by subadditivity applied to the
+cover $A \cap E$, $A \setminus E$, $\varnothing, \varnothing, \dots$ of $A$. Second, the reverse
+inequality is automatic when $\mu^*(A) = \infty$. So $E$ is $\mu^*$-measurable if and only if
+$$
+\mu^*(A) \ge \mu^*(A \cap E) + \mu^*(A \setminus E) \quad \text{for every } A \subseteq X \text{ with } \mu^*(A) \lt \infty .
+$$
+
+The criterion gives additivity at once. If $E$ is $\mu^*$-measurable and $F$ is any set disjoint
+from $E$, test with $A = E \cup F$: then $A \cap E = E$ and $A \setminus E = F$, so
+$\mu^*(E \cup F) = \mu^*(E) + \mu^*(F)$. Only one of the two sets needs to be measurable. The work in
+Carathéodory's theorem is to show that the measurable sets are closed under countable unions.
+
+<Diagram name="0691-caratheodory-test-set" alt="A large oval labelled A overlaps two overlapping discs labelled E and F. Inside A three regions are shaded and labelled: the part of A inside E, the part of A inside F but outside E, and the part of A outside both E and F.">
+A test set $A$ cut by $E$ and $F$. The part of $A$ inside $E \cup F$ consists of $A \cap E$ and $(A \setminus E) \cap F$; first $E$ splits $A$, then $F$ splits $A \setminus E$.
+</Diagram>
+
+<Theorem id="06C5" name="The measurable sets form an algebra" label="Lemma">
+Let $\mu^*$ be an outer measure on $X$.
+
+1. $\varnothing$ and $X$ are $\mu^*$-measurable, and $E \in \mathcal{M}^*$ implies $X \setminus E \in \mathcal{M}^*$.
+2. Every $N \subseteq X$ with $\mu^*(N) = 0$ is $\mu^*$-measurable.
+3. If $E, F \in \mathcal{M}^*$, then $E \cup F$, $E \cap F$ and $E \setminus F$ lie in $\mathcal{M}^*$.
+4. If $E_1, \dots, E_n \in \mathcal{M}^*$ are pairwise disjoint and $A \subseteq X$, then
+   $\mu^*\bigl(A \cap \bigcup_{k=1}^n E_k\bigr) = \sum_{k=1}^n \mu^*(A \cap E_k)$.
+</Theorem>
+
+<Proof>
+(1) For every $A$ we have $A \cap (X \setminus E) = A \setminus E$ and
+$A \setminus (X \setminus E) = A \cap E$, so the criterion for $X \setminus E$ is the criterion for
+$E$ with its two terms exchanged. For $\varnothing$ the criterion reads
+$\mu^*(A) = \mu^*(\varnothing) + \mu^*(A)$, which holds; then $X = X \setminus \varnothing$ is
+measurable too.
+
+(2) For every $A$, monotonicity gives $\mu^*(A \cap N) \le \mu^*(N) = 0$ and
+$\mu^*(A \setminus N) \le \mu^*(A)$, so $\mu^*(A \cap N) + \mu^*(A \setminus N) \le \mu^*(A)$, which is
+the inequality we need.
+
+(3) Let $A \subseteq X$. Since $E$ is measurable, then $F$ is measurable (tested with $A \setminus E$),
+$$
+\mu^*(A) = \mu^*(A \cap E) + \mu^*(A \setminus E)
+= \mu^*(A \cap E) + \mu^*\bigl((A \setminus E) \cap F\bigr) + \mu^*\bigl(A \setminus (E \cup F)\bigr),
+$$
+using $(A \setminus E) \setminus F = A \setminus (E \cup F)$. The set $A \cap (E \cup F)$ is the union
+of $A \cap E$ and $(A \setminus E) \cap F$ (see the figure), so by subadditivity the first two terms are at
+least $\mu^*(A \cap (E \cup F))$. Hence
+$\mu^*(A) \ge \mu^*(A \cap (E \cup F)) + \mu^*(A \setminus (E \cup F))$, and $E \cup F$ is measurable.
+Then $E \cap F = X \setminus \bigl((X \setminus E) \cup (X \setminus F)\bigr)$ and
+$E \setminus F = E \cap (X \setminus F)$ are measurable by (1) and what we have just shown.
+
+(4) Induction on $n$; the case $n = 1$ is trivial. Put $B = E_1 \cup \dots \cup E_n$ and test the
+measurable set $E_n$ with $A \cap B$. Because the $E_k$ are disjoint, $A \cap B \cap E_n = A \cap E_n$
+and $(A \cap B) \setminus E_n = A \cap (E_1 \cup \dots \cup E_{n-1})$. So
+$\mu^*(A \cap B) = \mu^*(A \cap E_n) + \mu^*\bigl(A \cap (E_1 \cup \dots \cup E_{n-1})\bigr)$, and the
+induction hypothesis turns the second term into $\sum_{k=1}^{n-1} \mu^*(A \cap E_k)$.
+</Proof>
+
+<Theorem id="06C6" name="Carathéodory's theorem" long="Carathéodory's theorem on outer measures">
+Let $\mu^*$ be an outer measure on $X$. Then $\mathcal{M}^*$ is a $\sigma$-algebra on $X$, and the
+restriction of $\mu^*$ to $\mathcal{M}^*$ is a complete measure. Every set $N$ with $\mu^*(N) = 0$
+belongs to $\mathcal{M}^*$.
+</Theorem>
+
+The idea is to pass from finite unions, handled by the lemma, to countable ones by a limit. The test
+set $A$ stays fixed throughout, and the inequality that survives the limit is exactly the criterion
+for the union.
+
+<Proof>
+We use the definitions of a $\sigma$-algebra (<Ref id="06A0" />), a measure (<Ref id="06AB" />) and a
+complete measure space (<Ref id="06AE" />).
+By the lemma, $\mathcal{M}^*$ contains $\varnothing$ and is closed under complements and finite
+unions, so it remains to treat countable unions.
+
+**Step 1: disjoint unions.** Let $E_1, E_2, \dots \in \mathcal{M}^*$ be pairwise disjoint, with
+union $E$, and put $B_n = E_1 \cup \dots \cup E_n$, which is measurable by the lemma. Let
+$A \subseteq X$. Testing $B_n$ with $A$, then using part 4 of the lemma and $A \setminus B_n \supseteq A \setminus E$,
+$$
+\mu^*(A) = \mu^*(A \cap B_n) + \mu^*(A \setminus B_n) \ge \sum_{k=1}^n \mu^*(A \cap E_k) + \mu^*(A \setminus E) .
+$$
+This holds for every $n$, so letting $n \to \infty$, and then using countable subadditivity for the
+cover of $A \cap E$ by the sets $A \cap E_k$,
+$$
+\mu^*(A) \ge \sum_{k=1}^\infty \mu^*(A \cap E_k) + \mu^*(A \setminus E) \ge \mu^*(A \cap E) + \mu^*(A \setminus E). \tag{1}
+$$
+So $E \in \mathcal{M}^*$.
+
+**Step 2: countable additivity.** Take $A = E$ in (1). Then $A \setminus E = \varnothing$ and
+$A \cap E_k = E_k$, so $\mu^*(E) \ge \sum_k \mu^*(E_k)$. The reverse inequality is countable
+subadditivity. Hence $\mu^*$ is countably additive on $\mathcal{M}^*$, and as $\mu^*(\varnothing) = 0$,
+its restriction to $\mathcal{M}^*$ is a measure.
+
+**Step 3: arbitrary countable unions.** Let $E_1, E_2, \dots \in \mathcal{M}^*$ be arbitrary. The
+sets $F_k = E_k \setminus (E_1 \cup \dots \cup E_{k-1})$ are measurable by the lemma, pairwise
+disjoint, and have the same union as the $E_k$. By Step 1 that union is measurable. So
+$\mathcal{M}^*$ is a $\sigma$-algebra.
+
+**Step 4: completeness.** Part 2 of the lemma says that every set of outer measure $0$ is
+measurable. If $N \in \mathcal{M}^*$ has measure $0$ and $Z \subseteq N$, then
+$\mu^*(Z) \le \mu^*(N) = 0$ by monotonicity, so $Z \in \mathcal{M}^*$. This is completeness.
+</Proof>
+
+Carathéodory's theorem alone can be disappointing: for the crude outer measure with value $1$ on
+every nonempty set, only $\varnothing$ and $X$ are measurable, because any other set $E$ fails the
+test with $A = X$ (we check this among the examples at the end). It becomes useful
+when $\mu^*$ is built from a function $\rho$ that is already additive on a family of simple sets,
+and the rest of the chapter is about this case.
+
+## Semirings and premeasures
+
+The cover construction accepts any family $\mathcal{E}$ and any $\rho$, but two things can go wrong.
+The outer measure can be strictly smaller than $\rho$ on members of $\mathcal{E}$, if some member is
+cheaper to cover by others; and members of $\mathcal{E}$ need not be measurable (<Ref id="06CL" number /> gives a
+small example of the second). Two conditions rule both out. The family should be closed enough under
+intersection and difference that the pieces in our arguments stay in it, and $\rho$ should be
+countably additive wherever that statement makes sense.
+
+We write $A = A_1 \sqcup A_2 \sqcup \cdots$, finite or infinite, to say that $A$ is the union of the
+sets $A_j$ and that these are pairwise disjoint.
+
+<Definition id="06C7" name="Semiring of sets">
+A family $\mathcal{S}$ of subsets of $X$ is a *semiring* if
+
+1. $\varnothing \in \mathcal{S}$;
+2. $A \cap B \in \mathcal{S}$ whenever $A, B \in \mathcal{S}$;
+3. for all $A, B \in \mathcal{S}$ there are finitely many $C_1, \dots, C_m \in \mathcal{S}$ with
+   $A \setminus B = C_1 \sqcup \cdots \sqcup C_m$.
+</Definition>
+
+The half-open intervals $(a, b]$, $a, b \in \mathbb{R}$, form a semiring $\mathcal{J}$ on $\mathbb{R}$.
+The empty set is $(0, 0]$. The intersection of $(a, b]$ and $(c, d]$ is
+$(\max(a, c), \min(b, d)]$, which is empty if the two do not meet. For the difference, if $c \ge d$
+then $(c, d]$ is empty and $(a, b] \setminus (c, d] = (a, b]$. If $c \lt d$, a point $x$ of $(a, b]$
+lies outside $(c, d]$ exactly when $x \le c$ or $x \gt d$, so
+$$
+(a, b] \setminus (c, d] = (a, \min(b, c)] \sqcup (\max(a, d), b],
+$$
+and the two pieces are disjoint because $c \lt d$. Closed intervals would not do: $[0, 2] \setminus [1, 2] = [0, 1)$
+is not a finite disjoint union of closed intervals. This is one reason the half-open intervals
+are the natural building blocks. Boxes come from intervals by taking products, and the semiring
+property survives.
+
+<Theorem id="06C8" name="Products of semirings" label="Lemma">
+Let $\mathcal{S}_1$ and $\mathcal{S}_2$ be semirings on $X_1$ and $X_2$. Then the family of products
+$A \times B$ with $A \in \mathcal{S}_1$ and $B \in \mathcal{S}_2$ is a semiring on $X_1 \times X_2$. In
+particular, for every $n \ge 1$ the half-open boxes
+$$
+(a_1, b_1] \times \cdots \times (a_n, b_n], \qquad a_i, b_i \in \mathbb{R},
+$$
+form a semiring on $\mathbb{R}^n$. (A box with an empty side is the empty set.)
+</Theorem>
+
+<Proof>
+The empty set is $\varnothing \times \varnothing$. For intersections,
+$(A \times B) \cap (C \times D) = (A \cap C) \times (B \cap D)$. For differences, a point $(x, y)$ of
+$A \times B$ lies outside $C \times D$ exactly when $x \notin C$, or $x \in C$ and $y \notin D$, so
+$$
+(A \times B) \setminus (C \times D) = \bigl((A \setminus C) \times B\bigr) \sqcup \bigl((A \cap C) \times (B \setminus D)\bigr),
+$$
+the two pieces being disjoint because $x \notin C$ in the first and $x \in C$ in the second. Write
+$A \setminus C = C_1 \sqcup \cdots \sqcup C_m$ and $B \setminus D = D_1 \sqcup \cdots \sqcup D_r$ with all
+$C_k \in \mathcal{S}_1$ and $D_l \in \mathcal{S}_2$. Then the difference is the disjoint union of the
+sets $C_k \times B$ and $(A \cap C) \times D_l$, all of which are products of the required kind.
+
+For boxes we argue by induction on $n$, the case $n = 1$ being the semiring $\mathcal{J}$. Identify
+$\mathbb{R}^n$ with $\mathbb{R}^{n-1} \times \mathbb{R}$; a half-open box in $\mathbb{R}^n$ is then a
+product of a half-open box in $\mathbb{R}^{n-1}$ and a half-open interval, and every such product is
+a half-open box. The first part applies.
+</Proof>
+
+Axiom 3 is about one set removed from another. We shall need to remove several at once.
+
+<Theorem id="06C9" name="Removing finitely many sets" label="Lemma">
+Let $\mathcal{S}$ be a semiring and $A, B_1, \dots, B_m \in \mathcal{S}$. Then
+$A \setminus (B_1 \cup \dots \cup B_m)$ is a finite disjoint union of members of $\mathcal{S}$.
+</Theorem>
+
+<Proof>
+Induction on $m$; for $m = 0$ the set is $A$ itself, and $m = 1$ is axiom 3. Suppose
+$A \setminus (B_1 \cup \dots \cup B_m) = C_1 \sqcup \cdots \sqcup C_r$ with $C_k \in \mathcal{S}$. Then
+$$
+A \setminus (B_1 \cup \dots \cup B_{m+1}) = (C_1 \setminus B_{m+1}) \sqcup \cdots \sqcup (C_r \setminus B_{m+1}).
+$$
+Each $C_k \setminus B_{m+1}$ is a finite disjoint union of members of $\mathcal{S}$ by axiom 3, and
+pieces coming from different $k$ are disjoint because they lie in the disjoint sets $C_k$.
+</Proof>
+
+<Definition id="06CA" name="Premeasure">
+Let $\mathcal{S}$ be a semiring on $X$. A *premeasure* on $\mathcal{S}$ is a function
+$\rho \colon \mathcal{S} \to [0, \infty]$ with $\rho(\varnothing) = 0$ such that
+$$
+\rho(A) = \sum_{j \ge 1} \rho(A_j) \quad \text{whenever } A \in \mathcal{S}, \ A_j \in \mathcal{S} \text{ and } A = A_1 \sqcup A_2 \sqcup \cdots .
+$$
+The premeasure is *$\sigma$-finite* if $X = \bigcup_{n \ge 1} S_n$ for some $S_n \in \mathcal{S}$
+with $\rho(S_n) \lt \infty$.
+</Definition>
+
+Taking $A_j = \varnothing$ for $j \gt m$ shows that a premeasure is finitely additive. The
+condition only constrains $\rho$ when a member of $\mathcal{S}$ happens to be a disjoint union of
+members; $\mathcal{S}$ itself is not closed under unions, so the condition says nothing about other
+unions. A measure on a $\sigma$-algebra is a premeasure, since a $\sigma$-algebra is a semiring.
+
+<Theorem id="06CB" name="Monotonicity and subadditivity of premeasures" label="Lemma">
+Let $\rho$ be a premeasure on a semiring $\mathcal{S}$.
+
+1. If $A, A_1, \dots, A_m \in \mathcal{S}$, the $A_k$ are pairwise disjoint and all contained in $A$,
+   then $\sum_{k=1}^m \rho(A_k) \le \rho(A)$. In particular $\rho(B) \le \rho(A)$ for
+   $B \subseteq A$ in $\mathcal{S}$.
+2. If $A, A_1, A_2, \dots \in \mathcal{S}$ and $A \subseteq \bigcup_{j \ge 1} A_j$, then
+   $\rho(A) \le \sum_{j \ge 1} \rho(A_j)$.
+</Theorem>
+
+<Proof>
+(1) By the lemma on removing finitely many sets,
+$A \setminus (A_1 \cup \dots \cup A_m) = D_1 \sqcup \cdots \sqcup D_r$ with $D_l \in \mathcal{S}$. Then
+$A$ is the finite disjoint union of the $A_k$ and the $D_l$, so finite additivity gives
+$\rho(A) = \sum_k \rho(A_k) + \sum_l \rho(D_l) \ge \sum_k \rho(A_k)$.
+
+(2) The idea is to cut $A$ into disjoint members of $\mathcal{S}$, each inside one $A_j$. For each
+$j$, the lemma on removing finitely many sets, applied to $A \cap A_j \in \mathcal{S}$ and
+$A_1, \dots, A_{j-1}$, gives
+$$
+G_j = (A \cap A_j) \setminus (A_1 \cup \dots \cup A_{j-1}) = C_{j, 1} \sqcup \cdots \sqcup C_{j, m_j}, \qquad C_{j, k} \in \mathcal{S}.
+$$
+The sets $G_j$ are pairwise disjoint ($G_j$ lies in $A_j$ and misses $A_i$ for $i \lt j$), and their
+union is $A \cap \bigcup_j A_j = A$. So $A$ is the disjoint union of the countable family
+$(C_{j, k})$, and by the definition of a premeasure and grouping (<Ref id="06AA" />),
+$$
+\rho(A) = \sum_{j \ge 1} \sum_{k=1}^{m_j} \rho(C_{j, k}) \le \sum_{j \ge 1} \rho(A_j),
+$$
+where the inequality is part 1 applied to the disjoint sets $C_{j, 1}, \dots, C_{j, m_j}$ inside $A_j$.
+</Proof>
+
+In practice one rarely checks the definition of a premeasure directly. Finite additivity is
+usually a matter of bookkeeping, and the real content lies in countable subadditivity, which is
+where compactness enters for lengths and volumes. The next lemma says that these two properties are
+enough.
+
+<Theorem id="06CC" name="Recognising a premeasure" label="Lemma">
+Let $\mathcal{S}$ be a semiring and $\rho \colon \mathcal{S} \to [0, \infty]$ a function with
+$\rho(\varnothing) = 0$ such that
+
+1. (finitely additive) $\rho(A) = \sum_{k=1}^m \rho(A_k)$ whenever $A, A_1, \dots, A_m \in \mathcal{S}$ and $A = A_1 \sqcup \cdots \sqcup A_m$;
+2. (countably subadditive) $\rho(A) \le \sum_{j \ge 1} \rho(A_j)$ whenever $A, A_1, A_2, \dots \in \mathcal{S}$ and $A \subseteq \bigcup_{j \ge 1} A_j$.
+
+Then $\rho$ is a premeasure.
+</Theorem>
+
+<Proof>
+Let $A = A_1 \sqcup A_2 \sqcup \cdots$ with all sets in $\mathcal{S}$. Condition 2 gives
+$\rho(A) \le \sum_j \rho(A_j)$. For the reverse, fix $n$. By the lemma on removing finitely many sets,
+$A \setminus (A_1 \cup \dots \cup A_n) = D_1 \sqcup \cdots \sqcup D_r$ with $D_l \in \mathcal{S}$, so $A$
+is the finite disjoint union of $A_1, \dots, A_n, D_1, \dots, D_r$, and condition 1 gives
+$\rho(A) \ge \sum_{j=1}^n \rho(A_j)$. Letting $n \to \infty$ gives $\rho(A) \ge \sum_j \rho(A_j)$.
+</Proof>
+
+## The extension theorem
+
+From now on, $\rho$ is a premeasure on a semiring $\mathcal{S}$ of subsets of $X$, and $\mu^*$ is the
+outer measure built from $\rho$ by covers,
+$$
+\mu^*(A) = \inf\Bigl\lbrace \sum_{j \ge 1} \rho(E_j) : E_j \in \mathcal{S}, \ A \subseteq \bigcup_{j \ge 1} E_j \Bigr\rbrace .
+$$
+We write $\sigma(\mathcal{S})$ for the $\sigma$-algebra generated by $\mathcal{S}$, the smallest
+$\sigma$-algebra containing it (<Ref id="06A2" />).
+
+<Theorem id="06CD" name="Carathéodory's extension theorem">
+Let $\rho$ be a premeasure on a semiring $\mathcal{S}$ of subsets of $X$, and $\mu^*$ the outer
+measure built from $\rho$ by covers. Then:
+
+1. $\mu^*(A) = \rho(A)$ for every $A \in \mathcal{S}$;
+2. every member of $\mathcal{S}$ is $\mu^*$-measurable;
+3. $\sigma(\mathcal{S}) \subseteq \mathcal{M}^*$, and $\mu = \mu^*|_{\mathcal{M}^*}$ is a complete measure
+   on $\mathcal{M}^*$ with $\mu(A) = \rho(A)$ for every $A \in \mathcal{S}$.
+</Theorem>
+
+Part 1 says that no cover is cheaper than the set itself; this is the countable subadditivity of
+$\rho$. Part 2 is the heart of the matter. We cut each set of a nearly optimal cover of the test set
+$A$ along $E$, and the semiring axioms keep the pieces inside $\mathcal{S}$, where $\rho$ is additive.
+
+<Proof>
+(1) Let $A \in \mathcal{S}$. The lemma on outer measures from covers gives $\mu^*(A) \le \rho(A)$.
+Conversely, for every cover $A \subseteq \bigcup_j E_j$ by members of $\mathcal{S}$, part 2 of the
+lemma on monotonicity and subadditivity gives $\rho(A) \le \sum_j \rho(E_j)$; taking the infimum,
+$\rho(A) \le \mu^*(A)$.
+
+(2) Let $E \in \mathcal{S}$, let $A \subseteq X$ with $\mu^*(A) \lt \infty$, and fix
+$\varepsilon \gt 0$. Choose a cover $A \subseteq \bigcup_j E_j$ with $E_j \in \mathcal{S}$ and
+$\sum_j \rho(E_j) \le \mu^*(A) + \varepsilon$. For each $j$, the set $E_j \cap E$ lies in $\mathcal{S}$
+and $E_j \setminus E = C_{j, 1} \sqcup \cdots \sqcup C_{j, m_j}$ with $C_{j, k} \in \mathcal{S}$. Since
+$E_j = (E_j \cap E) \sqcup C_{j, 1} \sqcup \cdots \sqcup C_{j, m_j}$, finite additivity gives
+$$
+\rho(E_j) = \rho(E_j \cap E) + \sum_{k=1}^{m_j} \rho(C_{j, k}).
+$$
+The sets $E_j \cap E$ cover $A \cap E$, and the sets $C_{j, k}$ cover $A \setminus E$. By the definition of
+$\mu^*$ and the rules for sums (<Ref id="06AA" />),
+$$
+\mu^*(A \cap E) + \mu^*(A \setminus E) \le \sum_j \rho(E_j \cap E) + \sum_j \sum_k \rho(C_{j, k}) = \sum_j \rho(E_j) \le \mu^*(A) + \varepsilon .
+$$
+As $\varepsilon$ was arbitrary, $E$ satisfies the criterion for every test set of finite outer
+measure, and so $E$ is $\mu^*$-measurable.
+
+(3) By Carathéodory's theorem $\mathcal{M}^*$ is a $\sigma$-algebra and $\mu$ is a complete measure
+on it. By part 2 it contains $\mathcal{S}$, so it contains the smallest $\sigma$-algebra containing
+$\mathcal{S}$. Part 1 says that $\mu$ agrees with $\rho$ on $\mathcal{S}$.
+</Proof>
+
+So every premeasure extends to a measure on $\sigma(\mathcal{S})$, and even to the larger
+$\sigma$-algebra $\mathcal{M}^*$. Two questions remain: is the extension to $\sigma(\mathcal{S})$ the
+only one, and how much larger than $\sigma(\mathcal{S})$ is $\mathcal{M}^*$? Both answers rest on the
+fact that $\mu^*$ can be approximated from outside by sets of $\sigma(\mathcal{S})$.
+
+<Theorem id="06CE" name="Measurable hulls" label="Lemma">
+In the setting of the extension theorem, for every $A \subseteq X$ there is $B \in \sigma(\mathcal{S})$
+with $A \subseteq B$ and $\mu(B) = \mu^*(A)$.
+</Theorem>
+
+<Proof>
+If $\mu^*(A) = \infty$, take $B = X$, which lies in every $\sigma$-algebra on $X$ and has
+$\mu(X) \ge \mu^*(A) = \infty$ by monotonicity. Otherwise, for each $n \ge 1$ choose a cover
+$A \subseteq \bigcup_j E_{n, j}$ by members of $\mathcal{S}$ with
+$\sum_j \rho(E_{n, j}) \le \mu^*(A) + 1/n$, and put $B_n = \bigcup_j E_{n, j}$, a countable union of
+members of $\sigma(\mathcal{S})$. By countable subadditivity of the measure $\mu$ and part 1 of the
+extension theorem, $\mu(B_n) \le \sum_j \rho(E_{n, j}) \le \mu^*(A) + 1/n$. The set
+$B = \bigcap_n B_n$ lies in $\sigma(\mathcal{S})$ and contains $A$, and by monotonicity
+$\mu^*(A) \le \mu(B) \le \mu(B_n) \le \mu^*(A) + 1/n$ for every $n$. Hence $\mu(B) = \mu^*(A)$.
+</Proof>
+
+<Theorem id="06CF" name="Uniqueness of the extension">
+Let $\rho$ be a premeasure on a semiring $\mathcal{S}$ of subsets of $X$, with Carathéodory extension
+$\mu$, and let $\nu$ be any measure on $\sigma(\mathcal{S})$ with $\nu(A) = \rho(A)$ for every
+$A \in \mathcal{S}$.
+
+1. $\nu(E) \le \mu(E)$ for every $E \in \sigma(\mathcal{S})$.
+2. If $\rho$ is $\sigma$-finite, then $\nu(E) = \mu(E)$ for every $E \in \sigma(\mathcal{S})$.
+</Theorem>
+
+<Proof>
+(1) Let $E \in \sigma(\mathcal{S})$ and let $E \subseteq \bigcup_j E_j$ be any cover by members of
+$\mathcal{S}$. Since $\nu$ is a measure, it is monotone and countably subadditive, so
+$\nu(E) \le \sum_j \nu(E_j) = \sum_j \rho(E_j)$. Taking the infimum over covers gives
+$\nu(E) \le \mu^*(E) = \mu(E)$.
+
+(2) Let $X = \bigcup_n S_n$ with $S_n \in \mathcal{S}$ and $\rho(S_n) \lt \infty$.
+
+**Step 1.** If $F \in \sigma(\mathcal{S})$ and $F \subseteq S_n$, then $\nu(F) = \mu(F)$. Indeed
+$S_n \setminus F \in \sigma(\mathcal{S})$, and additivity of both measures gives
+$$
+\nu(F) + \nu(S_n \setminus F) = \rho(S_n) = \mu(F) + \mu(S_n \setminus F).
+$$
+All four terms are finite, being at most $\rho(S_n)$, and by part 1 each term on the left is at most
+the corresponding term on the right. If either inequality were strict, the left side would be
+strictly smaller than the right. So both are equalities.
+
+**Step 2.** The sets $T_n = S_n \setminus (S_1 \cup \dots \cup S_{n-1})$ lie in
+$\sigma(\mathcal{S})$, are pairwise disjoint, have union $X$, and satisfy $T_n \subseteq S_n$. For
+$E \in \sigma(\mathcal{S})$, the sets $E \cap T_n$ are disjoint with union $E$, and Step 1 applies
+to each, so $\nu(E) = \sum_n \nu(E \cap T_n) = \sum_n \mu(E \cap T_n) = \mu(E)$.
+</Proof>
+
+A semiring is closed under finite intersections, so part 2 is also an instance of the uniqueness
+theorem for measures that agree on a $\pi$-system (<Ref id="06AJ" />);
+the direct argument above has the advantage of showing what happens without $\sigma$-finiteness.
+
+Without $\sigma$-finiteness, uniqueness fails. On $\mathbb{R}$ define $\rho$ on the semiring
+$\mathcal{J}$ of half-open intervals by $\rho(\varnothing) = 0$ and $\rho(A) = \infty$ for nonempty
+$A$. This is a premeasure: if a nonempty $A$ is a disjoint union of members of $\mathcal{J}$, one of them
+is nonempty and both sides are $\infty$. Every cover of a nonempty set contains a nonempty interval,
+so $\mu^*(A) = \infty$ for every nonempty $A$; the Carathéodory extension gives every nonempty Borel
+set measure $\infty$, and in particular $\mu(\lbrace 0\rbrace) = \infty$. The counting measure on the
+Borel sets also extends $\rho$, because a nonempty half-open interval is an infinite set, but it gives
+$\lbrace 0\rbrace$ measure $1$. As part 1 predicts, the counting measure is the smaller of the two.
+
+The last question is how large $\mathcal{M}^*$ is. In the $\sigma$-finite case it adds to
+$\sigma(\mathcal{S})$ exactly the subsets of null sets and nothing else.
+
+<Theorem id="06CG" name="The extension is the completion">
+Let $\rho$ be a $\sigma$-finite premeasure on a semiring $\mathcal{S}$ of subsets of $X$, with
+Carathéodory extension $\mu$ on $\mathcal{M}^*$. Then $\mathcal{M}^*$ consists exactly of the sets
+$F \cup Z$ with $F \in \sigma(\mathcal{S})$ and $Z \subseteq N$ for some $N \in \sigma(\mathcal{S})$
+with $\mu(N) = 0$, and $\mu(F \cup Z) = \mu(F)$. In other words, $(X, \mathcal{M}^*, \mu)$ is the
+completion of $(X, \sigma(\mathcal{S}), \mu|_{\sigma(\mathcal{S})})$.
+</Theorem>
+
+<Proof>
+The completion of a measure space is described in <Ref id="06AF" />;
+we show that $\mathcal{M}^*$ and $\mu$ are as described. Let $\mathcal{C}$ be the family of sets
+$F \cup Z$ in the statement.
+
+**$\mathcal{C} \subseteq \mathcal{M}^*$, with the right measure.** If $F \in \sigma(\mathcal{S})$ and
+$Z \subseteq N$ as in the statement, then $F \in \mathcal{M}^*$ by the extension theorem, and
+$\mu^*(Z) \le \mu(N) = 0$, so $Z \in \mathcal{M}^*$ by Carathéodory's theorem. Hence
+$F \cup Z \in \mathcal{M}^*$, and $\mu(F) \le \mu(F \cup Z) \le \mu(F) + \mu(Z) = \mu(F)$.
+
+**$\mathcal{M}^* \subseteq \mathcal{C}$ for sets of finite measure.** Let $E \in \mathcal{M}^*$ with
+$\mu(E) \lt \infty$. By the lemma on hulls there is $B \in \sigma(\mathcal{S})$ with $E \subseteq B$
+and $\mu(B) = \mu(E)$. Then $B \setminus E \in \mathcal{M}^*$ and
+$\mu(B \setminus E) = \mu(B) - \mu(E) = 0$, the subtraction being allowed because $\mu(E)$ is finite.
+A second hull gives $N \in \sigma(\mathcal{S})$ with $B \setminus E \subseteq N$ and $\mu(N) = 0$. Now
+$$
+E = (B \setminus N) \cup (E \cap N).
+$$
+Indeed, a point of $B \setminus N$ is not in $B \setminus E$, so it is in $E$; and a point of $E$ not in
+$N$ lies in $B \setminus N$. Since $B \setminus N \in \sigma(\mathcal{S})$ and $E \cap N \subseteq N$, we
+get $E \in \mathcal{C}$.
+
+**All of $\mathcal{M}^*$.** Let $E \in \mathcal{M}^*$ and $X = \bigcup_n S_n$ with
+$S_n \in \mathcal{S}$, $\rho(S_n) \lt \infty$. Each $E \cap S_n$ has finite measure, so
+$E \cap S_n = F_n \cup Z_n$ with $F_n \in \sigma(\mathcal{S})$ and $Z_n \subseteq N_n$, $N_n \in \sigma(\mathcal{S})$,
+$\mu(N_n) = 0$. Then $E = \bigl(\bigcup_n F_n\bigr) \cup \bigl(\bigcup_n Z_n\bigr)$, where
+$\bigcup_n F_n \in \sigma(\mathcal{S})$ and $\bigcup_n Z_n$ lies in $\bigcup_n N_n$, a set of
+$\sigma(\mathcal{S})$ of measure at most $\sum_n \mu(N_n) = 0$. So $E \in \mathcal{C}$.
+</Proof>
+
+<Ref id="06CQ" number /> shows that without $\sigma$-finiteness $\mathcal{M}^*$ can be strictly larger than the
+completion.
+
+## Lebesgue-Stieltjes measures
+
+We now apply the extension theorem on $\mathbb{R}$. The data is a function
+$F \colon \mathbb{R} \to \mathbb{R}$, and we ask for a measure that gives $(a, b]$ the measure
+$F(b) - F(a)$. For $F(x) = x$ this is length. For a function that jumps by $1$ at $0$ and is constant
+elsewhere it should be the point mass at $0$. Since measures are nonnegative, $F$ must be
+nondecreasing; we shall see that $F$ must also be right-continuous, and that these two conditions
+are enough.
+
+Throughout this section $F \colon \mathbb{R} \to \mathbb{R}$ is *nondecreasing*, meaning
+$F(x) \le F(y)$ whenever $x \le y$. It is *right-continuous* if for every $c \in \mathbb{R}$ and
+$\varepsilon \gt 0$ there is $\delta \gt 0$ with $F(c + \delta) - F(c) \lt \varepsilon$; for a
+nondecreasing function this is the usual right-continuity, since
+$F(c) \le F(t) \le F(c + \delta)$ for $c \le t \le c + \delta$. On the semiring $\mathcal{J}$ of
+half-open intervals define
+$$
+\rho_F\bigl((a, b]\bigr) = F(b) - F(a) \quad (a \lt b), \qquad \rho_F(\varnothing) = 0 ,
+$$
+which is well defined because a nonempty $(a, b]$ determines $a$ and $b$. The first lemma needs only
+monotonicity: it is the statement that intervals covering an interval have at least as much total
+"length".
+
+<Theorem id="06CH" name="Finite covers of an interval" label="Lemma">
+Let $F$ be nondecreasing, $c \lt d$, and $c_j \lt d_j$ for $j = 1, \dots, N$. If
+$(c, d] \subseteq \bigcup_{j=1}^N (c_j, d_j]$, then
+$$
+F(d) - F(c) \le \sum_{j=1}^N \bigl(F(d_j) - F(c_j)\bigr).
+$$
+</Theorem>
+
+<Proof>
+Induction on $N \ge 1$. The point $d$ lies in some $(c_j, d_j]$; renumber so that it lies in
+$(c_N, d_N]$, so $c_N \lt d \le d_N$. If $c_N \le c$, then $F(d) \le F(d_N)$ and $F(c) \ge F(c_N)$, so
+$F(d) - F(c) \le F(d_N) - F(c_N)$, and the other terms of the sum are nonnegative. If $c_N \gt c$,
+then $(c, c_N]$ is nonempty, lies in $(c, d]$ (as $c_N \lt d$) and misses $(c_N, d_N]$, so it is
+covered by the first $N - 1$ intervals. For $N = 1$ this is impossible, so this case only occurs when
+$N \ge 2$, and the induction hypothesis gives
+$F(c_N) - F(c) \le \sum_{j=1}^{N-1} \bigl(F(d_j) - F(c_j)\bigr)$. Adding
+$F(d) - F(c_N) \le F(d_N) - F(c_N)$ gives the claim.
+</Proof>
+
+<Theorem id="06CI" name="Lebesgue-Stieltjes premeasures">
+If $F \colon \mathbb{R} \to \mathbb{R}$ is nondecreasing and right-continuous, then $\rho_F$ is a
+$\sigma$-finite premeasure on the semiring $\mathcal{J}$ of half-open intervals.
+</Theorem>
+
+Finite additivity is bookkeeping, and the finite-cover lemma does half of it. For countable
+subadditivity we would like to pass from a countable cover to a finite one, which needs compactness,
+and compactness needs closed sets inside and open sets outside. So we shrink the covered interval
+slightly at its left end and enlarge each covering interval slightly at its right end. Right-continuity
+is exactly what makes both changes cheap.
+
+<Proof>
+We check the two conditions of the lemma on recognising a premeasure. Empty intervals contribute
+$0$ to every sum below, so we may discard them, and we assume the interval being covered or cut up is
+nonempty (otherwise both conditions read $0 \le \dots$ or $0 = 0$).
+
+**Finite additivity.** Let $(a, b] = (a_1, b_1] \sqcup \cdots \sqcup (a_m, b_m]$ with $a \lt b$ and
+$a_k \lt b_k$. The finite-cover lemma gives $F(b) - F(a) \le \sum_k (F(b_k) - F(a_k))$. For the
+reverse, note that $a \le a_k$ and $b_k \le b$ for each $k$, since $(a_k, b_k] \subseteq (a, b]$. Two
+disjoint nonempty intervals have different left endpoints, so we may number them with
+$a_1 \lt a_2 \lt \dots \lt a_m$. Then $b_k \le a_{k+1}$: otherwise the point $\min(b_k, b_{k+1})$
+would lie in both $(a_k, b_k]$ and $(a_{k+1}, b_{k+1}]$. Hence
+$a \le a_1 \lt b_1 \le a_2 \lt b_2 \le \dots \lt b_m \le b$, and splitting $F(b) - F(a)$ along these points,
+$$
+F(b) - F(a) = \sum_{k=1}^m \bigl(F(b_k) - F(a_k)\bigr) + \bigl(F(a_1) - F(a)\bigr) + \sum_{k=1}^{m-1} \bigl(F(a_{k+1}) - F(b_k)\bigr) + \bigl(F(b) - F(b_m)\bigr) .
+$$
+All terms after the first sum are nonnegative because $F$ is nondecreasing, so
+$F(b) - F(a) \ge \sum_k (F(b_k) - F(a_k))$.
+
+**Countable subadditivity.** Let $(a, b] \subseteq \bigcup_{j \ge 1} (a_j, b_j]$ with $a \lt b$ and
+$a_j \lt b_j$ for all $j$, and fix $\varepsilon \gt 0$. By right-continuity at $a$ choose
+$\delta \in (0, b - a)$ with $F(a + \delta) - F(a) \lt \varepsilon$, and by right-continuity at each
+$b_j$ choose $\delta_j \gt 0$ with $F(b_j + \delta_j) - F(b_j) \lt \varepsilon 2^{-j}$. The closed
+interval $[a + \delta, b]$ lies in $(a, b]$, so it is covered by the open intervals
+$(a_j, b_j + \delta_j)$. It is closed and bounded, hence compact by the Heine-Borel theorem
+(<Ref id="01P0" />), so finitely many of these open intervals cover it, and we may take them to be
+those with $j \le N$ for some $N$. Then $(a + \delta, b] \subseteq \bigcup_{j \le N} (a_j, b_j + \delta_j]$,
+and the finite-cover lemma gives
+$$
+F(b) - F(a + \delta) \le \sum_{j=1}^N \bigl(F(b_j + \delta_j) - F(a_j)\bigr)
+\le \sum_{j=1}^N \bigl(F(b_j) - F(a_j) + \varepsilon 2^{-j}\bigr)
+\le \sum_{j \ge 1} \rho_F\bigl((a_j, b_j]\bigr) + \varepsilon .
+$$
+Adding $F(a + \delta) - F(a) \lt \varepsilon$ gives
+$\rho_F((a, b]) \le \sum_j \rho_F((a_j, b_j]) + 2\varepsilon$, and $\varepsilon$ was arbitrary.
+
+**$\sigma$-finiteness.** $\mathbb{R} = \bigcup_{n \ge 1} (-n, n]$ and
+$\rho_F((-n, n]) = F(n) - F(-n)$ is finite because $F$ takes real values.
+</Proof>
+
+<Theorem id="06CJ" name="Lebesgue-Stieltjes measures" label="Corollary" notation="$\mu_F$">
+Let $F \colon \mathbb{R} \to \mathbb{R}$ be nondecreasing and right-continuous. There is exactly one
+measure $\mu_F$ on the Borel $\sigma$-algebra $\mathcal{B}(\mathbb{R})$ with
+$$
+\mu_F\bigl((a, b]\bigr) = F(b) - F(a) \quad \text{for all } a \lt b .
+$$
+It is the restriction to $\mathcal{B}(\mathbb{R})$ of the Carathéodory extension of $\rho_F$, and it
+is finite on bounded Borel sets.
+</Theorem>
+
+<Proof>
+The half-open intervals generate $\mathcal{B}(\mathbb{R})$ (<Ref id="06A6" />, part 2),
+so $\sigma(\mathcal{J}) = \mathcal{B}(\mathbb{R})$. By the previous theorem $\rho_F$ is a
+$\sigma$-finite premeasure, so the extension theorem gives a measure on $\mathcal{B}(\mathbb{R})$
+extending $\rho_F$, and the uniqueness theorem says it is the only one. A bounded set lies in some
+$(-n, n]$, whose measure $F(n) - F(-n)$ is finite.
+</Proof>
+
+The measure $\mu_F$ is called the *Lebesgue-Stieltjes measure* of $F$. Its values on single points
+show where $F$ jumps. For $x \in \mathbb{R}$ the numbers $F(x - 1/n)$ form a nondecreasing sequence
+bounded above by $F(x)$, so they converge (<Ref id="01M9" />); write $F(x-)$ for the limit, the
+*left limit* of $F$ at $x$.
+
+<Theorem id="06CK" name="Point masses of a Lebesgue-Stieltjes measure" label="Proposition">
+For every $x \in \mathbb{R}$, $\mu_F(\lbrace x\rbrace) = F(x) - F(x-)$.
+</Theorem>
+
+<Proof>
+The intervals $(x - 1/n, x]$ decrease to $\lbrace x\rbrace$ and the first has finite measure, so by
+continuity from above (<Ref id="06AD" />, part 5)
+$\mu_F(\lbrace x\rbrace) = \lim_n \bigl(F(x) - F(x - 1/n)\bigr) = F(x) - F(x-)$.
+</Proof>
+
+<Diagram name="0691-stieltjes-jump" alt="The graph of a nondecreasing function F rising from left to right, with one upward jump at a point c. At c the lower end of the jump is an open circle at height F(c-) and the upper end is a filled circle at height F(c). On the vertical axis a bracket marks the jump F(c) - F(c-), labelled as the measure of the point c. Elsewhere an interval (a, b] on the horizontal axis corresponds to the increase F(b) - F(a) on the vertical axis.">
+A nondecreasing right-continuous $F$. The interval $(a, b]$ gets measure $F(b) - F(a)$, the rise of $F$ over it. At the jump point $c$ the value $F(c)$ is the upper end of the jump (filled dot), and the single point $c$ carries the mass $F(c) - F(c-)$.
+</Diagram>
+
+So $\mu_F$ has a point of positive measure exactly where $F$ jumps, and the size of the jump is the
+mass. Right-continuity decides which end of the jump $F(c)$ sits at, and the half-open intervals
+$(a, b]$, closed on the right, are the intervals that match this choice: the interval $(a, c]$
+contains $c$ and its measure $F(c) - F(a)$ includes the jump. <Ref id="06CN" number /> shows that without
+right-continuity $\rho_F$ is not a premeasure at all.
+
+## Examples
+
+**Length.** For $F(x) = x$, the measure $\mu_F$ gives every interval $(a, b]$ its length $b - a$.
+This is Lebesgue measure on the Borel sets of $\mathbb{R}$, the case $n = 1$ of <Ref id="0692" />.
+The outer measure built from $\rho_F$ is the outer measure of the opening, and part 1 of the extension
+theorem answers the question left open there: no cover of $(0, 1]$ by half-open intervals has total
+length less than $1$. The work was done by Heine-Borel in the proof of countable subadditivity.
+Every point has measure $F(x) - F(x-) = 0$, so every countable set has measure $0$ by countable
+additivity.
+
+**Point masses.** Let $F = \mathbf{1}_{[0, \infty)}$, which is $0$ on $(-\infty, 0)$ and $1$ on
+$[0, \infty)$. It is nondecreasing, and right-continuous because it is constant on $[c, \infty)$
+for $c \ge 0$ and on $(-\infty, 0)$. For $a \lt b$, $F(b) - F(a)$ is $1$ if $a \lt 0 \le b$ and $0$
+otherwise, that is, $1$ exactly when $0 \in (a, b]$. The Dirac measure $\delta_0$ takes the same
+values on half-open intervals, so by uniqueness $\mu_F = \delta_0$ on $\mathcal{B}(\mathbb{R})$. The
+point mass formula agrees: $F(0) - F(0-) = 1 - 0 = 1$.
+
+**Counting the integers.** Let $F(x) = \lfloor x\rfloor$, the largest integer at most $x$. It is
+nondecreasing, and right-continuous because it is constant on each $[k, k + 1)$. For $a \lt b$ the
+integers in $(a, b]$ are $\lfloor a\rfloor + 1, \dots, \lfloor b\rfloor$, so their number is
+$F(b) - F(a)$. The measure $E \mapsto \#(E \cap \mathbb{Z})$ on $\mathcal{B}(\mathbb{R})$, the sum
+$\sum_{k \in \mathbb{Z}} \delta_k$, takes the same values on half-open intervals, so it equals
+$\mu_F$. In particular $\mu_F(\lbrace k\rbrace) = k - (k - 1) = 1$ for every integer $k$.
+
+**An outer measure with no interesting measurable sets.** Let $X$ have at least two points and let
+$\mu^*(\varnothing) = 0$, $\mu^*(A) = 1$ for nonempty $A$; we saw that this is an outer measure. If
+$E$ is neither empty nor all of $X$, test with $A = X$: $\mu^*(X \cap E) + \mu^*(X \setminus E) = 2$,
+while $\mu^*(X) = 1$. So $\mathcal{M}^* = \lbrace \varnothing, X\rbrace$. Carathéodory's theorem is
+still true here, but it says nothing useful: this $\mu^*$ is not built from any additive function on
+a rich family of sets.
+
+## Exercises
+
+<Exercise id="06CL" difficulty="1">
+Let $X = \lbrace 1, 2, 3\rbrace$, $\mathcal{E} = \lbrace \varnothing, \lbrace 1, 2\rbrace, \lbrace 2, 3\rbrace\rbrace$,
+and $\rho(\lbrace 1, 2\rbrace) = \rho(\lbrace 2, 3\rbrace) = 1$, $\rho(\varnothing) = 0$. Compute the
+outer measure $\mu^*$ built from $\rho$ by covers on all eight subsets of $X$, and find
+$\mathcal{M}^*$. Is $\lbrace 1, 2\rbrace$ measurable? Which hypothesis of the extension theorem fails?
+
+<Solution>
+
+A cover uses copies of $\lbrace 1, 2\rbrace$, $\lbrace 2, 3\rbrace$ and $\varnothing$, and repeating a
+set never helps, so the possible costs are $0$ (only $\varnothing$ is covered), $1$ (one of the two
+sets) and $2$ (both). Hence $\mu^*(\varnothing) = 0$;
+$\mu^*(\lbrace 1\rbrace) = \mu^*(\lbrace 2\rbrace) = \mu^*(\lbrace 3\rbrace) = \mu^*(\lbrace 1, 2\rbrace) = \mu^*(\lbrace 2, 3\rbrace) = 1$;
+and $\mu^*(\lbrace 1, 3\rbrace) = \mu^*(X) = 2$, since no single member of $\mathcal{E}$ contains $1$ and $3$.
+
+Since the criterion for a set and for its complement are the same, it suffices to test the three
+singletons.
+
+- $\lbrace 1\rbrace$: test with $A = \lbrace 1, 2\rbrace$. Then $\mu^*(\lbrace 1\rbrace) + \mu^*(\lbrace 2\rbrace) = 2 \ne 1$.
+- $\lbrace 2\rbrace$: test with $A = X$. Then $\mu^*(\lbrace 2\rbrace) + \mu^*(\lbrace 1, 3\rbrace) = 3 \ne 2$.
+- $\lbrace 3\rbrace$: test with $A = \lbrace 2, 3\rbrace$. Then $\mu^*(\lbrace 3\rbrace) + \mu^*(\lbrace 2\rbrace) = 2 \ne 1$.
+
+So no singleton is measurable, hence no two-element set is, and $\mathcal{M}^* = \lbrace\varnothing, X\rbrace$.
+In particular $\lbrace 1, 2\rbrace \in \mathcal{E}$ is not measurable, even though
+$\mu^*(\lbrace 1, 2\rbrace) = \rho(\lbrace 1, 2\rbrace)$. The family $\mathcal{E}$ is not a semiring:
+$\lbrace 1, 2\rbrace \cap \lbrace 2, 3\rbrace = \lbrace 2\rbrace$ is not in $\mathcal{E}$, and
+$\lbrace 1, 2\rbrace \setminus \lbrace 2, 3\rbrace = \lbrace 1\rbrace$ is not a disjoint union of
+members of $\mathcal{E}$. Part 2 of the extension theorem uses exactly these pieces.
+
+</Solution>
+</Exercise>
+
+<Exercise id="06CM" difficulty="1">
+Let $X$ be an uncountable set, and put $\mu^*(A) = 0$ if $A$ is countable and $\mu^*(A) = 1$
+otherwise. Show that $\mu^*$ is an outer measure and that $\mathcal{M}^*$ consists of the sets $E$
+such that $E$ or $X \setminus E$ is countable.
+
+<Solution>
+
+We have $\mu^*(\varnothing) = 0$ as $\varnothing$ is countable. A subset of a countable set is
+countable, so $\mu^*$ is monotone. For subadditivity, if $\bigcup_j A_j$ is uncountable, then some
+$A_j$ is uncountable, because a countable union of countable sets is countable; so the right-hand side
+is at least $1$, which is the left-hand side. If the union is countable the left-hand side is $0$.
+
+If $E$ is countable, then $\mu^*(E) = 0$ and $E$ is measurable by part 2 of the lemma on the algebra
+of measurable sets. If $X \setminus E$ is countable, then $X \setminus E$ is measurable, hence so is
+$E$ by part 1. Finally, if $E$ and $X \setminus E$ are both uncountable, the test set $A = X$ gives
+$\mu^*(E) + \mu^*(X \setminus E) = 2 \ne 1 = \mu^*(X)$, so $E$ is not measurable. On $\mathcal{M}^*$,
+the measure is $0$ on countable sets and $1$ on sets with countable complement.
+
+</Solution>
+</Exercise>
+
+<Exercise id="06CN" difficulty="2">
+Let $F \colon \mathbb{R} \to \mathbb{R}$ be nondecreasing but not right-continuous at some point $c$.
+Show that $\rho_F$ is not a premeasure on $\mathcal{J}$.
+
+<Hint>
+
+Write $(c, c + 1]$ as a disjoint union of the intervals $(c + 1/(n+1), c + 1/n]$.
+
+</Hint>
+
+<Solution>
+
+The numbers $F(c + 1/n)$ form a nonincreasing sequence bounded below by $F(c)$, so they converge to a
+limit $L \ge F(c)$ (<Ref id="01M9" />). If $L = F(c)$, then for every $\varepsilon \gt 0$ some
+$n$ has $F(c + 1/n) - F(c) \lt \varepsilon$, which is right-continuity at $c$ with $\delta = 1/n$. So
+$L \gt F(c)$.
+
+Every $x \in (c, c + 1]$ lies in exactly one interval $(c + 1/(n+1), c + 1/n]$, $n \ge 1$, namely for
+the $n$ with $1/(n+1) \lt x - c \le 1/n$. So
+$(c, c + 1] = \bigsqcup_{n \ge 1} (c + 1/(n+1), c + 1/n]$. The sum of $\rho_F$ over the pieces
+telescopes:
+$$
+\sum_{n=1}^N \bigl(F(c + 1/n) - F(c + 1/(n+1))\bigr) = F(c + 1) - F(c + 1/(N+1)) \to F(c + 1) - L .
+$$
+But $\rho_F((c, c + 1]) = F(c + 1) - F(c) \gt F(c + 1) - L$. So countable additivity fails for this
+decomposition. The mass $L - F(c)$ that is lost sits "just to the right of $c$", in no single piece.
+
+</Solution>
+</Exercise>
+
+<Exercise id="06CO" difficulty="2">
+Let $F(x) = 0$ for $x \lt 0$, $F(x) = x$ for $0 \le x \lt 1$, and $F(x) = 2$ for $x \ge 1$.
+
+1. Check that $F$ is nondecreasing and right-continuous.
+2. Show that for every nondecreasing right-continuous $F$ and all $a \lt b$,
+   $\mu_F((a, b)) = F(b-) - F(a)$ and $\mu_F([a, b]) = F(b) - F(a-)$.
+3. For the $F$ above, compute $\mu_F(\lbrace 1\rbrace)$, $\mu_F((0, 1))$, $\mu_F([0, 1])$ and
+   $\mu_F(\mathbb{Q} \cap [0, 1])$.
+4. Let $G(x) = \min(\max(x, 0), 1)$. Show that $\mu_F = \mu_G + \delta_1$.
+
+<Solution>
+
+1. On each of $(-\infty, 0)$, $[0, 1)$ and $[1, \infty)$ the function is nondecreasing and
+   continuous, and its values on a later piece are at least those on an earlier one ($0 \le x$ on
+   $[0,1)$, and $x \lt 1 \le 2$). Right-continuity at $0$: $F(0) = 0$ and $F(\delta) = \delta$ for
+   small $\delta \gt 0$. At $1$: $F = 2$ on $[1, \infty)$. Elsewhere $F$ is continuous.
+2. For $n$ with $1/n \lt b - a$ the intervals $(a, b - 1/n]$ increase to $(a, b)$, so continuity from
+   below (<Ref id="06AD" />, part 4) gives $\mu_F((a, b)) = \lim_n (F(b - 1/n) - F(a)) = F(b-) - F(a)$. And
+   $[a, b] = \lbrace a\rbrace \sqcup (a, b]$, so by the point mass formula
+   $\mu_F([a, b]) = F(a) - F(a-) + F(b) - F(a) = F(b) - F(a-)$.
+3. Here $F(1-) = \lim_n (1 - 1/n) = 1$ and $F(0-) = 0$. So $\mu_F(\lbrace 1\rbrace) = F(1) - F(1-) = 1$,
+   $\mu_F((0, 1)) = F(1-) - F(0) = 1$, and $\mu_F([0, 1]) = F(1) - F(0-) = 2$. For a rational $q$ in
+   $[0, 1)$, $F(q-) = F(q)$ ($F$ is continuous there), so $\mu_F(\lbrace q\rbrace) = 0$. Since
+   $\mathbb{Q} \cap [0, 1]$ is countable, countable additivity gives
+   $\mu_F(\mathbb{Q} \cap [0, 1]) = \sum_q \mu_F(\lbrace q\rbrace) = \mu_F(\lbrace 1\rbrace) = 1$.
+4. $G$ is nondecreasing and continuous, and $F = G + \mathbf{1}_{[1, \infty)}$. For $a \lt b$,
+   $\mathbf{1}_{[1, \infty)}(b) - \mathbf{1}_{[1, \infty)}(a) = \delta_1((a, b])$, as in the point mass
+   example. So $\mu_G + \delta_1$, which is a measure on $\mathcal{B}(\mathbb{R})$ (a sum of measures),
+   gives $(a, b]$ the value $G(b) - G(a) + \delta_1((a, b]) = F(b) - F(a)$. By the uniqueness in the
+   corollary on Lebesgue-Stieltjes measures, $\mu_F = \mu_G + \delta_1$. The continuous part $G$
+   spreads a mass $1$ evenly over $[0, 1]$ and the jump of $F$ at $1$ adds a point mass $1$, which
+   matches part 3.
+
+</Solution>
+</Exercise>
+
+<Exercise id="06CP" difficulty="2">
+In the setting of the extension theorem, let $E \subseteq X$ with $\mu^*(E) \lt \infty$, and let
+$B \in \sigma(\mathcal{S})$ be a measurable hull of $E$, so $E \subseteq B$ and $\mu(B) = \mu^*(E)$.
+Show that $E$ is $\mu^*$-measurable if and only if $\mu^*(B \setminus E) = 0$. Deduce that for such
+$E$ a single test set decides measurability: $E \in \mathcal{M}^*$ if and only if
+$\mu^*(B) = \mu^*(B \cap E) + \mu^*(B \setminus E)$.
+
+<Solution>
+
+If $\mu^*(B \setminus E) = 0$, then $B \setminus E \in \mathcal{M}^*$ by Carathéodory's theorem, and
+$B \in \sigma(\mathcal{S}) \subseteq \mathcal{M}^*$, so $E = B \setminus (B \setminus E) \in \mathcal{M}^*$.
+Conversely, if $E \in \mathcal{M}^*$, then additivity of $\mu$ on $B = E \sqcup (B \setminus E)$ gives
+$\mu(B \setminus E) = \mu(B) - \mu(E) = 0$, where we may subtract because $\mu(E) \lt \infty$.
+
+For the second statement, $B \cap E = E$, so the displayed condition reads
+$\mu^*(B) = \mu^*(E) + \mu^*(B \setminus E)$. Since $\mu^*(B) = \mu^*(E)$ is finite, it holds if and
+only if $\mu^*(B \setminus E) = 0$, which by the first part is equivalent to $E \in \mathcal{M}^*$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="06CQ" difficulty="3">
+This exercise shows that the completion theorem needs $\sigma$-finiteness. On $X = \mathbb{R}$ let
+$\mathcal{M}$ be the $\sigma$-algebra of sets $E$ such that $E$ or $\mathbb{R} \setminus E$ is
+countable, and let $\mu(E) = 0$ if $E$ is countable and $\mu(E) = \infty$ otherwise.
+
+1. Show that $\mu$ is a measure on $\mathcal{M}$, hence a premeasure on the semiring $\mathcal{M}$.
+2. Show that the outer measure built from $\mu$ by covers is $0$ on countable sets and $\infty$ on
+   uncountable sets, and that every subset of $\mathbb{R}$ is $\mu^*$-measurable.
+3. Show that the completion of $(\mathbb{R}, \mathcal{M}, \mu)$ is $(\mathbb{R}, \mathcal{M}, \mu)$
+   itself, and that $(0, \infty) \in \mathcal{M}^* \setminus \mathcal{M}$.
+
+<Hint>
+
+Two sets with countable complements always meet.
+
+</Hint>
+
+<Solution>
+
+1. $\mu(\varnothing) = 0$. Let $E_1, E_2, \dots \in \mathcal{M}$ be pairwise disjoint. At most one of
+   them has countable complement: if $E_i$ and $E_k$ ($i \ne k$) both did, then
+   $\mathbb{R} \setminus (E_i \cap E_k)$ would be countable, and as $\mathbb{R}$ is uncountable
+   (<Ref id="01LX" />), $E_i \cap E_k$ would be nonempty. If all $E_j$ are countable, so is their union,
+   and both sides of countable additivity are $0$. If one $E_j$ is uncountable, the union is
+   uncountable, and both sides are $\infty$.
+2. A countable $A$ lies in $\mathcal{M}$ and covers itself, so $\mu^*(A) = 0$. If $A$ is uncountable,
+   every cover of $A$ by countably many members of $\mathcal{M}$ includes an uncountable member, since
+   otherwise the union would be countable; that member has measure $\infty$, so $\mu^*(A) = \infty$.
+   Now let $E \subseteq \mathbb{R}$ be arbitrary. A test set $A$ with $\mu^*(A) \lt \infty$ is countable,
+   so $A \cap E$ and $A \setminus E$ are countable and
+   $\mu^*(A \cap E) + \mu^*(A \setminus E) = 0 = \mu^*(A)$. So $E$ is $\mu^*$-measurable.
+3. The sets of measure $0$ in $\mathcal{M}$ are the countable sets, and their subsets are countable,
+   hence already in $\mathcal{M}$. So the completion adds no sets: it is $\mathcal{M}$ with the same
+   measure. The set $E = (0, \infty)$ is in $\mathcal{M}^*$ by part 2. Its complement contains
+   $(-\infty, 0)$, which is the image of $E$ under $x \mapsto -x$. If $E$ or its complement were
+   countable, then both $E$ and $(-\infty, 0)$ would be countable, and so would
+   $\mathbb{R} = E \cup \lbrace 0\rbrace \cup (-\infty, 0)$, contradicting <Ref id="01LX" />. So
+   $E \notin \mathcal{M}$.
+
+Here $\mu$ is not $\sigma$-finite: a countable union of countable sets cannot be $\mathbb{R}$, so
+$\mathbb{R}$ is not a countable union of sets of finite measure. The extension $\mathcal{M}^*$ is
+strictly larger than the completion.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The extension theorem turns the construction of a measure into a check on simple sets: a finitely
+additive, countably subadditive $\rho$ on a semiring. In <Ref id="0692" /> we make this check for
+the volume of half-open boxes in $\mathbb{R}^n$, which form a semiring by the lemma on products of
+semirings, and obtain Lebesgue measure $\lambda_n$ on the Lebesgue $\sigma$-algebra, the completion
+of the Borel $\sigma$-algebra. The countable subadditivity there uses compactness exactly as in the
+proof for $\rho_F$.
+
+The other route to a measure goes through an outer measure built from open sets rather than from
+covers. In <Ref id="0699" /> a positive linear functional on the compactly supported continuous
+functions on a locally compact space defines an outer measure, Carathéodory's theorem makes it a
+measure, and this is how Haar measure on a locally compact group is built in <Ref id="069A" />.
+Product measures in <Ref id="0697" /> can also be obtained from the extension theorem, applied to
+the semiring of measurable rectangles.

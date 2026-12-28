@@ -1,0 +1,800 @@
+---
+id: "0DIP"
+title: "The spectrum of a ring"
+summary: "The set of primes of a ring as a space: closed sets, basic open sets, the map induced by a ring homomorphism, its fibres, and the picture of $\\operatorname{Spec}\\mathbb{Z}[x]$."
+kind: definition
+area: algebraic-geometry
+level: grad
+unit: schemes
+requires: ["0019", "00PM"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-fable-5-2
+est_minutes: 80
+sources:
+  - "hartshorne II.2"
+  - "gortz-wedhorn Ch. 2"
+  - "atiyah-macdonald Ch. 1, Ch. 3, Ch. 5 (exercises on the prime spectrum)"
+lean:
+  - "PrimeSpectrum"
+  - "PrimeSpectrum.zeroLocus"
+  - "PrimeSpectrum.basicOpen"
+  - "PrimeSpectrum.comap"
+tags: []
+---
+
+The equation $y^2 = x^3 - 5$ has integer coefficients, and that allows us to do more with it than
+with an equation over $\mathbb{C}$. We can look for solutions in $\mathbb{Q}$, but we can also
+reduce the coefficients modulo a prime $p$ and study the curve that results over $\mathbb{F}_p$. For
+most $p$ this is again a smooth cubic, and for $p = 2$, $3$ and $5$ it is not. The proof of Fermat's Last
+Theorem works in the same way with the Frey curve $y^2 = x(x - a^p)(x + b^p)$: what matters is how its
+reductions modulo all the primes fit together, and which of them are singular.
+
+Until now reduction modulo $p$ was an operation we carried out on equations. The aim of this part of the
+book is to turn it into geometry: there will be a single space attached to the equation over
+$\mathbb{Z}$, lying over a "line" whose points are the primes, and the curve over $\mathbb{F}_p$ will be
+the part of the space lying over the point $p$, while the curve over $\mathbb{Q}$ lies over one further
+point. Such spaces are called schemes. They are built from pieces attached to rings, in the way a
+manifold is built from open subsets of $\mathbb{R}^n$, and this page constructs the pieces as
+topological spaces.
+
+The idea is to treat an arbitrary ring $A$ as a ring of functions. For the coordinate ring $k[V]$ of an
+affine variety over an algebraically closed field, the points of $V$ are the maximal ideals of $k[V]$,
+and a function vanishes at a point exactly when it lies in the maximal ideal. For a general ring we
+take as points *all* the prime ideals. The reason for admitting primes that are not maximal shows up as
+soon as we look at ring homomorphisms: the preimage of a maximal ideal need not be maximal (the
+preimage of $(0) \subseteq \mathbb{Q}$ in $\mathbb{Z}$ is $(0)$), but the preimage of a prime ideal is
+always prime. With primes as points, every ring homomorphism gives a map of spaces.
+
+Throughout, rings are commutative with $1$, and a prime ideal is by definition different from the whole
+ring.
+
+## Primes as points
+
+We begin with $A = \mathbb{Z}$. Its prime ideals are $(0)$ and $(p)$ for the prime numbers $p$
+(<Ref id="019P" />). We want to regard an integer $n$ as a function on this set of primes, and its
+value at $(p)$ should be the residue class $n \bmod p \in \mathbb{F}_p$. The value at $(0)$ is $n$
+itself, viewed in $\mathbb{Q}$. So the "function" $n = 12$ takes the values $0 \in \mathbb{F}_2$,
+$0 \in \mathbb{F}_3$, $2 \in \mathbb{F}_5$, $5 \in \mathbb{F}_7$ and $12 \in \mathbb{Q}$ at the points
+$(2)$, $(3)$, $(5)$, $(7)$ and $(0)$. Two features differ from the functions of analysis. The values lie
+in a field that changes from point to point, namely the residue field $\kappa(\mathfrak p)$
+of <Ref id="026N" />. And a function is not always determined by its values: in the ring
+$\mathbb{Z}/4$ the element $2$ is not zero, but its value at the only prime $(2)$ is $0$. What does make
+sense at every point is the question whether a function vanishes there, and $12$ vanishes exactly at
+$(2)$ and $(3)$, the primes dividing it.
+
+<Definition id="0CE0" name="Spectrum of a ring and values of functions">
+Let $A$ be a ring. The *spectrum* of $A$ is the set $\operatorname{Spec} A$ of prime ideals of $A$.
+For $f \in A$ and $\mathfrak p \in \operatorname{Spec} A$, the *value of $f$ at $\mathfrak p$* is the
+image $f(\mathfrak p)$ of $f$ under $A \to A_{\mathfrak p} \to \kappa(\mathfrak p)$.
+</Definition>
+
+By <Ref id="026P" /> the field $\kappa(\mathfrak p)$ is the field of fractions of the domain
+$A/\mathfrak p$, and $f(\mathfrak p)$ is the class of $f$ in it. Consequently
+
+$$
+f(\mathfrak p) = 0 \iff f \in \mathfrak p .
+$$
+
+When we think of a prime as a point we often write $x$ for it; but on this page, where everything
+happens inside one ring, we keep the letter $\mathfrak p$.
+
+The spectrum of the zero ring is empty, since the zero ring has no proper ideal. Every other ring has
+a maximal ideal (<Ref id="01UE" />), and maximal ideals are prime, so
+$\operatorname{Spec} A \ne \varnothing$ for $A \ne 0$.
+
+<Definition id="0CE1" name="The sets V(E)">
+Let $A$ be a ring and $E$ a subset of $A$. We put
+
+$$
+V(E) = \lbrace \mathfrak p \in \operatorname{Spec} A : E \subseteq \mathfrak p \rbrace ,
+$$
+
+and we write $V(f)$ for $V(\lbrace f \rbrace)$ and $V(f_1, \dots, f_n)$ for
+$V(\lbrace f_1, \dots, f_n \rbrace)$.
+</Definition>
+
+So $V(E)$ is the set of points at which all the functions in $E$ vanish. A prime ideal contains $E$ if
+and only if it contains the ideal generated by $E$, so $V(E) = V(I)$ for that ideal $I$, and it is
+enough to study the sets $V(I)$ for ideals $I$. In $\operatorname{Spec}\mathbb{Z}$, for $n \ne 0$,
+the set $V(n)$ consists of the finitely many primes $(p)$ with $p \mid n$, while $V(0)$ is everything.
+
+<Theorem id="0CE2" name="Properties of the sets V(I)" label="Lemma">
+Let $A$ be a ring, let $I$ and $J$ be ideals of $A$, and let $(I_\alpha)_{\alpha}$ be a family of ideals
+of $A$.
+
+1. $V(0) = \operatorname{Spec} A$ and $V(A) = \varnothing$.
+2. If $I \subseteq J$, then $V(J) \subseteq V(I)$.
+3. $V(I) \cup V(J) = V(I \cap J) = V(IJ)$.
+4. $\bigcap_\alpha V(I_\alpha) = V\bigl(\sum_\alpha I_\alpha\bigr)$.
+5. $V(I) = V(\sqrt I)$.
+</Theorem>
+
+<Proof>
+Parts 1 and 2 follow at once from the definition, since every prime contains $0$ and none contains $1$.
+
+(3) We have $IJ \subseteq I \cap J \subseteq I$ and $I \cap J \subseteq J$, so part 2 gives
+$V(I) \cup V(J) \subseteq V(I \cap J) \subseteq V(IJ)$. Let $\mathfrak p \in V(IJ)$ and suppose that
+$\mathfrak p \notin V(I)$. Choose $a \in I$ with $a \notin \mathfrak p$. For every $b \in J$ we have
+$ab \in IJ \subseteq \mathfrak p$, and as $\mathfrak p$ is prime and $a \notin \mathfrak p$, this gives
+$b \in \mathfrak p$. So $J \subseteq \mathfrak p$, that is, $\mathfrak p \in V(J)$.
+
+(4) The sum $\sum_\alpha I_\alpha$ is the smallest ideal containing every $I_\alpha$. So a prime
+contains every $I_\alpha$ if and only if it contains the sum.
+
+(5) A prime contains $I$ if and only if it contains $\sqrt I$ (<Ref id="0288" />).
+</Proof>
+
+Parts 1, 3 and 4 say that the sets $V(I)$ contain $\varnothing$ and the whole space and are closed
+under finite unions and arbitrary intersections. They are therefore the closed sets of a topology.
+
+<Definition id="0CE3" name="Zariski topology">
+Let $A$ be a ring. The *Zariski topology* on $\operatorname{Spec} A$ is the topology whose closed
+sets are the sets $V(I)$, for $I$ an ideal of $A$.
+</Definition>
+
+From now on $\operatorname{Spec} A$ always carries this topology. For $A = k[x_1, \dots, x_n]$ with $k$
+algebraically closed, the maximal ideals are the points of $k^n$ (<Ref id="02AH" />), and
+$V(I)$ meets the set of maximal ideals in the algebraic set defined by $I$. So on these points the
+topology is the Zariski topology of <Ref id="00PM" />; what is new are the other points.
+
+## Closed sets and radical ideals
+
+Different ideals can define the same closed set, as part 5 of the lemma shows. To see exactly when,
+we go back from sets of points to ideals, as for algebraic sets.
+
+<Definition id="0CE4" name="The ideal of a set of primes">
+Let $A$ be a ring and $Y$ a subset of $\operatorname{Spec} A$. The *ideal of $Y$* is
+
+$$
+I(Y) = \bigcap_{\mathfrak p \in Y} \mathfrak p ,
+$$
+
+with $I(\varnothing) = A$.
+</Definition>
+
+So $I(Y)$ is the set of functions that vanish at every point of $Y$. The next theorem is the
+counterpart for spectra of Hilbert's Nullstellensatz. For spectra it is far easier than for varieties,
+because there are so many more points: it only needs the fact that a function vanishing at every prime
+is nilpotent.
+
+<Theorem id="0CE5" name="Closed subsets and radical ideals">
+Let $A$ be a ring.
+
+1. For every ideal $J$ of $A$, $I(V(J)) = \sqrt J$.
+2. For every subset $Y$ of $\operatorname{Spec} A$, $V(I(Y))$ is the closure $\overline Y$ of $Y$.
+3. The maps $Z \mapsto I(Z)$ and $I \mapsto V(I)$ are mutually inverse, inclusion-reversing bijections
+   between the closed subsets of $\operatorname{Spec} A$ and the radical ideals of $A$.
+4. For ideals $I$ and $J$ of $A$, $V(I) \subseteq V(J)$ if and only if $J \subseteq \sqrt I$.
+</Theorem>
+
+<Proof>
+(1) Every prime containing $J$ contains $\sqrt J$ (<Ref id="0288" />), so
+$\sqrt J \subseteq I(V(J))$. Conversely let $f \in A$ with $f \notin \sqrt J$. Then the class $\bar f$
+of $f$ in $A/J$ is not nilpotent. Since the nilradical of $A/J$ is the intersection of its prime ideals
+(<Ref id="026T" />), there is a prime $\mathfrak q$ of $A/J$ with $\bar f \notin \mathfrak q$. Its
+preimage $\mathfrak p$ in $A$ is a prime ideal, because $A/\mathfrak p$ is isomorphic to the domain
+$(A/J)/\mathfrak q$. It contains $J$ and does not contain $f$. So $f \notin I(V(J))$.
+
+(2) The set $V(I(Y))$ is closed, and it contains $Y$, since every $\mathfrak p \in Y$ contains $I(Y)$.
+Let $V(J)$ be any closed set containing $Y$. Then $J \subseteq \mathfrak p$ for every
+$\mathfrak p \in Y$, so $J \subseteq I(Y)$ and $V(I(Y)) \subseteq V(J)$. Hence $V(I(Y))$ is the smallest
+closed set containing $Y$.
+
+(3) The ideal $I(Y)$ is radical for every $Y$: if $a^n \in I(Y)$, then $a^n \in \mathfrak p$ and hence
+$a \in \mathfrak p$ for every $\mathfrak p \in Y$. For a closed set $Z$, part 2 gives
+$V(I(Z)) = \overline Z = Z$. For a radical ideal $I$, part 1 gives $I(V(I)) = \sqrt I = I$. So the two
+maps are mutually inverse. Both reverse inclusions, by their definitions.
+
+(4) If $V(I) \subseteq V(J)$, then $J \subseteq \sqrt J = I(V(J)) \subseteq I(V(I)) = \sqrt I$.
+Conversely, if $J \subseteq \sqrt I$, then $V(I) = V(\sqrt I) \subseteq V(J)$.
+</Proof>
+
+Here are the first spectra. Each of them will come back.
+
+**A field.** A field $k$ has the single prime $(0)$, so $\operatorname{Spec} k$ is one point. The same
+holds for $k[x]/(x^2)$, whose only prime is $(x)$: the nilpotent function $x$ does not show in the
+topological space.
+
+**The integers.** The closed subsets of $\operatorname{Spec}\mathbb{Z}$ are the whole space and the
+finite sets of primes $(p)$: indeed $V(n)$ for $n \ne 0$ is the set of $(p)$ with $p \mid n$, and every
+finite set of nonzero primes arises in this way. The point $(0)$ is not closed. By part 2 its closure is
+$V(0)$, the whole space. We shall call such a point generic.
+
+**A polynomial ring in one variable.** Let $k$ be a field. As $k[x]$ is a principal ideal domain, its
+primes are $(0)$ and the ideals $(f)$ with $f$ monic and irreducible. The closed sets are again the
+whole space and the finite sets of nonzero primes. When $k$ is algebraically closed the nonzero primes
+are the $(x - a)$ with $a \in k$, and $\operatorname{Spec} k[x]$ is the affine line $k$ together with
+one generic point $(0)$. When $k = \mathbb{Q}$ there are also points such as $(x^2 + 1)$, with residue
+field $\mathbb{Q}(i)$; such a point stands for the pair of conjugate roots $\pm i$.
+
+**A discrete valuation ring.** Let $R$ be a DVR with uniformiser $\pi$, for instance
+$R = \mathbb{Z}_p$ or $R = \mathbb{Z}_{(p)}$ with $\pi = p$. Its only primes are $(0)$ and
+$\mathfrak m = (\pi)$ (<Ref id="02C3" />). So $\operatorname{Spec} R$ has two points, and its closed
+subsets are $\varnothing$, $\lbrace \mathfrak m \rbrace = V(\pi)$ and the whole space. The point
+$\mathfrak m$ is closed, with residue field $k = R/\mathfrak m$, and the point $(0)$ is open, with
+residue field $K = \operatorname{Frac} R$. This two-point space is the smallest space on which one can
+speak of reduction: a family over $\operatorname{Spec}\mathbb{Z}_p$ will have one member over
+$\mathbb{Q}_p$ and one over $\mathbb{F}_p$.
+
+## Basic open sets
+
+The complement of the vanishing set of a single function is the set where the function is not zero.
+These open sets play the role that open balls play in a metric space.
+
+<Definition id="0CE6" name="Basic open set">
+Let $A$ be a ring and $f \in A$. The *basic open set* of $f$ is
+
+$$
+D(f) = \operatorname{Spec} A \setminus V(f) = \lbrace \mathfrak p \in \operatorname{Spec} A : f \notin \mathfrak p \rbrace .
+$$
+
+</Definition>
+
+In terms of values, $D(f)$ is the set of points $\mathfrak p$ with $f(\mathfrak p) \ne 0$. In
+$\operatorname{Spec}\mathbb{Z}$ the set $D(6)$ consists of $(0)$ and all $(p)$ with $p \ne 2, 3$.
+
+Spectra are almost never Hausdorff: in $\operatorname{Spec}\mathbb{Z}$ any two nonempty open sets
+contain $(0)$. For spaces of this kind, the property that every open cover has a finite subcover is
+called quasi-compactness, the word "compact" being kept for Hausdorff spaces.
+
+<Definition id="0CE7" name="Quasi-compact space">
+A topological space $X$ is *quasi-compact* if every family of open subsets of $X$ whose union is $X$
+has a finite subfamily whose union is $X$. A subset of a topological space is *quasi-compact* if it is
+quasi-compact in the subspace topology.
+</Definition>
+
+This is the property called compactness in <Ref id="01PT" />. A subset $Y$ of $X$ is quasi-compact if
+and only if every family of open subsets of $X$ whose union contains $Y$ has a finite subfamily whose
+union contains $Y$, because the open subsets of $Y$ are the sets $U \cap Y$ with $U$ open in $X$.
+
+<Theorem id="0CE8" name="Basic open sets">
+Let $A$ be a ring, let $f, g \in A$ and let $(g_i)_{i \in \Lambda}$ be a family of elements of $A$.
+
+1. $D(f) \cap D(g) = D(fg)$, $D(1) = \operatorname{Spec} A$ and $D(0) = \varnothing$.
+2. For every ideal $I$, $\operatorname{Spec} A \setminus V(I) = \bigcup_{h \in I} D(h)$. Hence the
+   basic open sets form a basis of the Zariski topology that is closed under finite intersections.
+3. $D(f) \subseteq \bigcup_{i \in \Lambda} D(g_i)$ if and only if $f$ lies in the radical of the ideal
+   generated by the $g_i$, that is, if and only if there are $n \ge 1$, finitely many indices
+   $i_1, \dots, i_r$ and elements $a_1, \dots, a_r \in A$ with
+   $f^n = a_1g_{i_1} + \dots + a_rg_{i_r}$.
+4. $D(f) \subseteq D(g)$ if and only if $f \in \sqrt{(g)}$, that is, $f^n = ag$ for some $n \ge 1$ and
+   $a \in A$. Moreover $D(f) = \varnothing$ if and only if $f$ is nilpotent, and
+   $D(f) = \operatorname{Spec} A$ if and only if $f$ is a unit.
+5. $\bigcup_{i \in \Lambda} D(g_i) = \operatorname{Spec} A$ if and only if the $g_i$ generate the unit
+   ideal.
+6. The space $\operatorname{Spec} A$ and each of its basic open sets $D(f)$ are quasi-compact.
+</Theorem>
+
+<Proof>
+(1) A prime $\mathfrak p$ contains $fg$ if and only if it contains $f$ or $g$. So
+$fg \notin \mathfrak p$ if and only if $f \notin \mathfrak p$ and $g \notin \mathfrak p$. No prime
+contains $1$ and every prime contains $0$.
+
+(2) A prime $\mathfrak p$ lies outside $V(I)$ if and only if $I \not\subseteq \mathfrak p$, that is, if
+and only if $h \notin \mathfrak p$ for some $h \in I$. So every open set is a union of basic open sets,
+and each basic open set is open. This means that the basic open sets form a basis of the topology. A
+finite intersection of basic open sets is a basic open set by part 1, the empty intersection being
+$D(1)$.
+
+(3) Let $J$ be the ideal generated by the $g_i$. Taking complements, the inclusion
+$D(f) \subseteq \bigcup_i D(g_i)$ says that $\bigcap_i V(g_i) \subseteq V(f)$. The left side is $V(J)$
+by part 4 of <Ref id="0CE2" />. By part 4 of <Ref id="0CE5" />, $V(J) \subseteq V(f)$
+if and only if $f \in \sqrt J$. Finally $f \in \sqrt J$ means that some power $f^n$ lies in $J$, and the
+elements of $J$ are the finite combinations $a_1g_{i_1} + \dots + a_rg_{i_r}$.
+
+(4) The first statement is part 3 for the family with the single member $g$. For the second, apply part
+3 to the empty family, whose members generate the zero ideal: $D(f) = \varnothing$ if and only if
+$f \in \sqrt 0$. For the third, $D(f) = \operatorname{Spec} A$ means $D(1) \subseteq D(f)$, that is,
+$1 = 1^n = af$ for some $a$.
+
+(5) This is part 3 for $f = 1$: we have $1 \in \sqrt J$ if and only if $1 \in J$.
+
+(6) Let $(U_\alpha)$ be a family of open subsets of $\operatorname{Spec} A$ whose union contains
+$D(f)$. By part 2 each $U_\alpha$ is a union of basic open sets. So there is a family $(g_i)_{i \in \Lambda}$
+of elements of $A$ such that every $D(g_i)$ is contained in some $U_{\alpha(i)}$ and
+$D(f) \subseteq \bigcup_i D(g_i)$. By part 3 there is an equation
+$f^n = a_1g_{i_1} + \dots + a_rg_{i_r}$. By part 3 again, now applied to the finite family
+$g_{i_1}, \dots, g_{i_r}$, we get $D(f) \subseteq D(g_{i_1}) \cup \dots \cup D(g_{i_r})$, which is
+contained in $U_{\alpha(i_1)} \cup \dots \cup U_{\alpha(i_r)}$. So $D(f)$ is quasi-compact, and
+$\operatorname{Spec} A = D(1)$ is a special case.
+</Proof>
+
+The proof of part 6 rests on a remark that is used again and again in the theory of schemes: an
+equation $1 = \sum_i a_ig_i$ only ever involves finitely many terms. It replaces the partitions of
+unity of analysis. Note also what part 5 says for two functions: $D(f) \cup D(g)$ is everything exactly
+when $f$ and $g$ have no common zero, and this is equivalent to $af + bg = 1$ for some $a, b$. In
+$\operatorname{Spec}\mathbb{Z}$ this is Bézout's identity.
+
+An open subset of $\operatorname{Spec} A$ need not be quasi-compact; the example at the end of
+the page has one that is not. By <Ref id="0CEM" />, on the next page, this cannot happen when $A$ is
+Noetherian.
+
+## The map induced by a ring homomorphism
+
+Let $\varphi \colon A \to B$ be a ring homomorphism and $\mathfrak q$ a prime of $B$. The composite
+$A \to B \to B/\mathfrak q$ has kernel $\varphi^{-1}(\mathfrak q)$, so $A/\varphi^{-1}(\mathfrak q)$ is
+isomorphic to a subring of the domain $B/\mathfrak q$ (<Ref id="019O" />). A subring of a domain is a
+domain, and so $\varphi^{-1}(\mathfrak q)$ is a prime ideal of $A$ (<Ref id="019P" />).
+
+<Definition id="0CE9" name="The map of spectra induced by a ring homomorphism">
+Let $\varphi \colon A \to B$ be a ring homomorphism. The map *induced* by $\varphi$ is
+
+$$
+{}^a\varphi \colon \operatorname{Spec} B \to \operatorname{Spec} A, \qquad \mathfrak q \mapsto \varphi^{-1}(\mathfrak q) .
+$$
+
+</Definition>
+
+The map goes in the direction opposite to $\varphi$, as it must if elements of rings are to be
+functions: a map of spaces pulls functions back. If $\mathfrak p = \varphi^{-1}(\mathfrak q)$, the
+injection $A/\mathfrak p \to B/\mathfrak q$ induces an embedding of fields
+$\kappa(\mathfrak p) \to \kappa(\mathfrak q)$, and it sends the value $f(\mathfrak p)$ of $f \in A$ to
+the value $\varphi(f)(\mathfrak q)$. So $\varphi(f)$ is the function $f \circ {}^a\varphi$, up to these
+embeddings of residue fields.
+
+For the inclusion $\mathbb{Z} \to \mathbb{Z}[i]$ the induced map sends a prime $\mathfrak q$ of the
+Gaussian integers to $\mathfrak q \cap \mathbb{Z}$, the prime of $\mathbb{Z}$ that lies under it. So
+the language of primes lying over primes, familiar from algebraic number theory, is the language of
+the fibres of a map of spectra. We return to this example below.
+
+For an ideal $I$ of $A$ we write $IB$ for the ideal of $B$ generated by $\varphi(I)$.
+
+<Theorem id="0CEA" name="Continuity and functoriality of the induced map">
+Let $\varphi \colon A \to B$ and $\psi \colon B \to C$ be ring homomorphisms.
+
+1. For every $f \in A$, $({}^a\varphi)^{-1}(D(f)) = D(\varphi(f))$.
+2. For every ideal $I$ of $A$, $({}^a\varphi)^{-1}(V(I)) = V(IB)$.
+3. The map ${}^a\varphi$ is continuous.
+4. ${}^a(\mathrm{id}_A)$ is the identity of $\operatorname{Spec} A$, and
+   ${}^a(\psi \circ \varphi) = {}^a\varphi \circ {}^a\psi$.
+</Theorem>
+
+<Proof>
+Let $\mathfrak q \in \operatorname{Spec} B$. For $f \in A$ we have $f \in \varphi^{-1}(\mathfrak q)$ if
+and only if $\varphi(f) \in \mathfrak q$. This gives part 1 by taking complements. It also shows that
+$I \subseteq \varphi^{-1}(\mathfrak q)$ if and only if $\varphi(I) \subseteq \mathfrak q$, which holds
+if and only if $IB \subseteq \mathfrak q$; this is part 2. Part 3 follows from part 2, as the preimage of
+every closed set is closed. Part 4 holds because
+$(\psi \circ \varphi)^{-1}(\mathfrak r) = \varphi^{-1}(\psi^{-1}(\mathfrak r))$ for every prime
+$\mathfrak r$ of $C$.
+</Proof>
+
+So $A \mapsto \operatorname{Spec} A$ is a contravariant functor from rings to topological spaces. In
+particular an isomorphism of rings induces a homeomorphism of spectra, by part 4.
+
+The two basic constructions of commutative algebra, passing to a quotient and passing to a ring of
+fractions, both give subspaces of the spectrum: a quotient gives a closed subset, and a localisation
+gives the set of primes that survive it.
+
+<Theorem id="0CEB" name="Spectra of quotients and of rings of fractions">
+Let $A$ be a ring.
+
+1. Let $I$ be an ideal of $A$ and $\pi \colon A \to A/I$ the quotient map. Then ${}^a\pi$ is a
+   homeomorphism of $\operatorname{Spec} A/I$ onto the closed subset $V(I)$ of $\operatorname{Spec} A$,
+   and it maps closed subsets of $\operatorname{Spec} A/I$ to closed subsets of $\operatorname{Spec} A$.
+2. Let $S \subseteq A$ be a multiplicative set and $\iota \colon A \to S^{-1}A$ the canonical map.
+   Then ${}^a\iota$ is a homeomorphism of $\operatorname{Spec} S^{-1}A$ onto the subspace
+   $\lbrace \mathfrak p \in \operatorname{Spec} A : \mathfrak p \cap S = \varnothing \rbrace$ of
+   $\operatorname{Spec} A$.
+3. For $f \in A$, the map $\operatorname{Spec} A_f \to \operatorname{Spec} A$ induced by $A \to A_f$ is
+   a homeomorphism onto the open subset $D(f)$.
+4. For a prime $\mathfrak p$ of $A$, the map
+   $\operatorname{Spec} A_{\mathfrak p} \to \operatorname{Spec} A$ induced by $A \to A_{\mathfrak p}$ is
+   a homeomorphism onto the subspace
+   $\lbrace \mathfrak q \in \operatorname{Spec} A : \mathfrak q \subseteq \mathfrak p \rbrace$.
+
+In all four cases the map and its inverse preserve inclusions between primes.
+</Theorem>
+
+<Proof>
+(1) The ideals of $A/I$ are its $A$-submodules, so by <Ref id="0243" /> the rule
+$\mathfrak b \mapsto \pi^{-1}(\mathfrak b)$ is an inclusion-preserving bijection from the ideals of
+$A/I$ to the ideals of $A$ containing $I$, and its inverse $\mathfrak a \mapsto \pi(\mathfrak a)$
+preserves inclusions too. If $\mathfrak b$ is prime, so is $\pi^{-1}(\mathfrak b)$. Conversely, if
+$\mathfrak a \supseteq I$ is prime and $\pi(a)\pi(b) \in \pi(\mathfrak a)$, then
+$ab \in \mathfrak a + I = \mathfrak a$, so $a \in \mathfrak a$ or $b \in \mathfrak a$; and
+$\pi(\mathfrak a) \ne A/I$ because $\pi^{-1}(\pi(\mathfrak a)) = \mathfrak a \ne A$. So ${}^a\pi$ is a
+bijection from $\operatorname{Spec} A/I$ onto $V(I)$. It is continuous. For an ideal $\mathfrak b$ of
+$A/I$ and a prime $\mathfrak q$ of $A/I$ we have $\mathfrak b \subseteq \mathfrak q$ if and only if
+$\pi^{-1}(\mathfrak b) \subseteq \pi^{-1}(\mathfrak q)$, so
+
+$$
+{}^a\pi\bigl(V(\mathfrak b)\bigr) = V\bigl(\pi^{-1}(\mathfrak b)\bigr) .
+$$
+
+Thus ${}^a\pi$ maps closed sets to closed sets, and a continuous bijection onto $V(I)$ with this
+property is a homeomorphism onto $V(I)$.
+
+(2) Write $\Sigma$ for the set of primes of $A$ that do not meet $S$. By <Ref id="026M" /> the map
+${}^a\iota$ is an inclusion-preserving bijection from $\operatorname{Spec} S^{-1}A$ onto $\Sigma$,
+with inclusion-preserving inverse. It is continuous. It remains to show that it maps each basic open
+set of $\operatorname{Spec} S^{-1}A$ onto an open subset of $\Sigma$; then it maps every open set to an
+open subset of $\Sigma$, and so its inverse $\Sigma \to \operatorname{Spec} S^{-1}A$ is continuous.
+Let $a \in A$ and $s \in S$. Since $s/1$ is a unit of $S^{-1}A$, a prime of $S^{-1}A$ contains $a/s$
+if and only if it contains $a/1 = \iota(a)$. So
+
+$$
+D(a/s) = D(\iota(a)) = ({}^a\iota)^{-1}(D(a)) ,
+$$
+
+and as ${}^a\iota$ is a bijection onto $\Sigma$, the image of this set is $D(a) \cap \Sigma$, which
+is open in $\Sigma$.
+
+(3) Take $S = \lbrace f^n : n \ge 0 \rbrace$ in part 2. A prime $\mathfrak p$ contains some power of
+$f$ if and only if it contains $f$, so $\Sigma = D(f)$.
+
+(4) Take $S = A \setminus \mathfrak p$ in part 2. A prime $\mathfrak q$ does not meet $S$ if and only
+if $\mathfrak q \subseteq \mathfrak p$.
+</Proof>
+
+Part 3 says that a basic open set is itself a spectrum. This is what makes the basic open sets so
+useful: every statement proved for all spectra holds for them too. For example
+$D(6) \subseteq \operatorname{Spec}\mathbb{Z}$ is $\operatorname{Spec}\mathbb{Z}[1/6]$. In part 4 the
+subspace is usually neither open nor closed: $\operatorname{Spec}\mathbb{Z}_{(p)}$ is the two-point
+subspace $\lbrace (0), (p) \rbrace$ of $\operatorname{Spec}\mathbb{Z}$. It can be pictured as what
+remains of $\operatorname{Spec}\mathbb{Z}$ when we look only at an arbitrarily small neighbourhood of
+the point $(p)$; the generic point belongs to every such neighbourhood.
+
+The image of ${}^a\varphi$ need not be open or closed either, but its closure is easy to describe.
+
+<Theorem id="0CEC" name="Closure of the image">
+Let $\varphi \colon A \to B$ be a ring homomorphism and $J$ an ideal of $B$. Then the closure of
+${}^a\varphi(V(J))$ in $\operatorname{Spec} A$ is $V(\varphi^{-1}(J))$. In particular the closure of
+the image of ${}^a\varphi$ is $V(\ker\varphi)$, and the image of ${}^a\varphi$ is dense in
+$\operatorname{Spec} A$ if and only if every element of $\ker\varphi$ is nilpotent.
+</Theorem>
+
+<Proof>
+By part 2 of <Ref id="0CE5" />, the closure of $Y = {}^a\varphi(V(J))$ is $V(I(Y))$. Preimages commute
+with intersections, so by part 1 of the same theorem
+
+$$
+I(Y) = \bigcap_{\mathfrak q \supseteq J} \varphi^{-1}(\mathfrak q)
+= \varphi^{-1}\Bigl(\bigcap_{\mathfrak q \supseteq J} \mathfrak q\Bigr) = \varphi^{-1}\bigl(\sqrt J\bigr) .
+$$
+
+An element $a \in A$ lies in $\varphi^{-1}(\sqrt J)$ if and only if $\varphi(a^n) \in J$ for some
+$n \ge 1$, that is, if and only if $a \in \sqrt{\varphi^{-1}(J)}$. So
+$\overline Y = V\bigl(\sqrt{\varphi^{-1}(J)}\bigr) = V(\varphi^{-1}(J))$. For $J = 0$ we have
+$V(J) = \operatorname{Spec} B$ and $\varphi^{-1}(J) = \ker\varphi$. Finally
+$V(\ker\varphi) = \operatorname{Spec} A = V(0)$ if and only if $\ker\varphi \subseteq \sqrt 0$, by part
+4 of <Ref id="0CE5" />.
+</Proof>
+
+For the inclusion $\mathbb{Z} \to \mathbb{Q}$ the image is the single point $(0)$, which is dense and
+not closed. For integral homomorphisms the image is closed. Recall that <Ref id="02A0" /> defines
+integrality for a subring; a homomorphism $\varphi \colon A \to B$ is called *integral* if $B$ is
+integral over its subring $\varphi(A)$, and *finite* if $B$ is a finitely generated $A$-module. A finite
+homomorphism is integral (<Ref id="02A3" />).
+
+<Theorem id="0CED" name="The map of spectra of an integral homomorphism">
+Let $\varphi \colon A \to B$ be an integral ring homomorphism.
+
+1. For every ideal $J$ of $B$, ${}^a\varphi(V(J)) = V(\varphi^{-1}(J))$. In particular ${}^a\varphi$
+   maps closed sets to closed sets.
+2. The image of ${}^a\varphi$ is $V(\ker\varphi)$. In particular ${}^a\varphi$ is surjective if
+   $\varphi$ is injective.
+3. If $\mathfrak q \subseteq \mathfrak q'$ are primes of $B$ with
+   ${}^a\varphi(\mathfrak q) = {}^a\varphi(\mathfrak q')$, then $\mathfrak q = \mathfrak q'$.
+</Theorem>
+
+<Proof>
+(1) Put $I = \varphi^{-1}(J)$, and let $\pi_I \colon A \to A/I$ and $\pi_J \colon B \to B/J$ be the
+quotient maps. The homomorphism $\varphi$ induces an injective homomorphism
+$\bar\varphi \colon A/I \to B/J$ with $\bar\varphi \circ \pi_I = \pi_J \circ \varphi$. The ring $B/J$ is
+integral over the subring $\bar\varphi(A/I)$: an equation of integral dependence of $b \in B$ over
+$\varphi(A)$ becomes, modulo $J$, one of $\pi_J(b)$ over $\bar\varphi(A/I)$. By lying over
+(<Ref id="02AB" />), applied to this subring, which $\bar\varphi$ identifies with $A/I$, every prime of
+$A/I$ is of the form $\bar\varphi^{-1}(\mathfrak r)$ for a prime $\mathfrak r$ of $B/J$. So
+${}^a\bar\varphi$ is surjective. By functoriality
+${}^a\varphi \circ {}^a\pi_J = {}^a\pi_I \circ {}^a\bar\varphi$, and the images of ${}^a\pi_J$ and
+${}^a\pi_I$ are $V(J)$ and $V(I)$ by <Ref id="0CEB" />. Therefore
+
+$$
+\begin{aligned}
+{}^a\varphi(V(J)) &= {}^a\varphi\bigl({}^a\pi_J(\operatorname{Spec} B/J)\bigr)
+= {}^a\pi_I\bigl({}^a\bar\varphi(\operatorname{Spec} B/J)\bigr) \\
+&= {}^a\pi_I(\operatorname{Spec} A/I) = V(I) .
+\end{aligned}
+$$
+
+(2) This is part 1 for $J = 0$, together with $V(0) = \operatorname{Spec} A$.
+
+(3) For $a \in A$ we have $\varphi(a) \in \mathfrak q$ if and only if
+$a \in \varphi^{-1}(\mathfrak q)$. So $\mathfrak q \cap \varphi(A) = \varphi(\varphi^{-1}(\mathfrak q))$,
+and likewise for $\mathfrak q'$. By hypothesis these two primes of $\varphi(A)$ are equal, and
+incomparability (<Ref id="02AA" />) for the integral extension $\varphi(A) \subseteq B$ gives
+$\mathfrak q = \mathfrak q'$.
+</Proof>
+
+Part 1 is the geometric content of the going-up theorem (<Ref id="02AC" />). Integrality cannot be
+dropped: $\mathbb{Z} \to \mathbb{Z}[1/p]$ is injective, and the image of the induced map is $D(p)$ by
+<Ref id="0CEB" />, which is neither closed nor everything.
+
+## Fibres
+
+Let $\varphi \colon A \to B$ be a ring homomorphism and $\mathfrak p$ a prime of $A$. The *fibre* of
+${}^a\varphi$ over $\mathfrak p$ is the set $({}^a\varphi)^{-1}(\mathfrak p)$ of primes of $B$ lying
+over $\mathfrak p$, with the subspace topology. It is again a spectrum, and of a ring that can be
+computed: the tensor product $B \otimes_A \kappa(\mathfrak p)$, which is a ring by
+<Ref id="026A" />. For $A = \mathbb{Z}$ and $\mathfrak p = (p)$ this ring is $B/pB$, as we check after
+the proof, so that the fibre over $(p)$ is the spectrum of the reduction of $B$ modulo $p$. In this
+sense reduction modulo $p$ is the passage to a fibre.
+
+<Theorem id="0CEE" name="Fibres of the induced map">
+Let $\varphi \colon A \to B$ be a ring homomorphism and $\mathfrak p$ a prime of $A$. The homomorphism
+$B \to B \otimes_A \kappa(\mathfrak p)$, $b \mapsto b \otimes 1$, induces a homeomorphism of
+$\operatorname{Spec}\bigl(B \otimes_A \kappa(\mathfrak p)\bigr)$ onto the fibre
+$({}^a\varphi)^{-1}(\mathfrak p)$, with the subspace topology from $\operatorname{Spec} B$. This
+homeomorphism and its inverse preserve inclusions between primes.
+</Theorem>
+
+<Proof>
+Let $T = \varphi(A \setminus \mathfrak p)$, a multiplicative subset of $B$, and let
+$\mathfrak a$ be the ideal of $T^{-1}B$ generated by the elements $\varphi(a)/1$ with
+$a \in \mathfrak p$. Put $C = T^{-1}B/\mathfrak a$ and let $u \colon B \to T^{-1}B \to C$ be the
+canonical homomorphism.
+
+*Step 1: ${}^au$ is a homeomorphism of $\operatorname{Spec} C$ onto the fibre.* By
+<Ref id="0CEB" />, the map $\operatorname{Spec} C \to \operatorname{Spec} T^{-1}B$ is a homeomorphism
+onto $V(\mathfrak a)$, and $\operatorname{Spec} T^{-1}B \to \operatorname{Spec} B$ is a homeomorphism
+onto the set of primes of $B$ that do not meet $T$; both preserve inclusions in both directions. So
+their composite ${}^au$ is a homeomorphism onto its image, and the image consists of the primes
+$\mathfrak q$ of $B$ such that $\mathfrak q \cap T = \varnothing$ and the corresponding prime of
+$T^{-1}B$ contains $\mathfrak a$. That prime contains $\varphi(a)/1$ if and only if
+$\varphi(a) \in \mathfrak q$. Hence the image is the set of $\mathfrak q$ with
+
+$$
+\varphi(A \setminus \mathfrak p) \cap \mathfrak q = \varnothing \quad\text{and}\quad \varphi(\mathfrak p) \subseteq \mathfrak q .
+$$
+
+The first condition says $\varphi^{-1}(\mathfrak q) \subseteq \mathfrak p$ and the second says
+$\mathfrak p \subseteq \varphi^{-1}(\mathfrak q)$. Together they say that $\mathfrak q$ lies in the
+fibre over $\mathfrak p$.
+
+*Step 2: $C$ is isomorphic to $B \otimes_A \kappa(\mathfrak p)$, compatibly with the maps from $B$.*
+The homomorphism $u \circ \varphi \colon A \to C$ sends every element of $A \setminus \mathfrak p$ to a
+unit, so by <Ref id="026H" /> it extends to a homomorphism $A_{\mathfrak p} \to C$,
+$a/s \mapsto u(\varphi(a))u(\varphi(s))^{-1}$. This vanishes when $a \in \mathfrak p$, because then
+$\varphi(a)/1 \in \mathfrak a$. So it induces a homomorphism $v \colon \kappa(\mathfrak p) \to C$, and
+$u \circ \varphi$ is the composite of $A \to \kappa(\mathfrak p)$ with $v$. By the universal property of
+the tensor product of algebras (<Ref id="026B" />) there is a ring homomorphism
+
+$$
+w \colon B \otimes_A \kappa(\mathfrak p) \to C, \qquad w(b \otimes c) = u(b)v(c) .
+$$
+
+In the other direction, let $j \colon B \to B \otimes_A \kappa(\mathfrak p)$ be the map
+$b \mapsto b \otimes 1$. For $s \in A \setminus \mathfrak p$ with class $\bar s \in \kappa(\mathfrak p)$
+we have $j(\varphi(s)) = \varphi(s) \otimes 1 = 1 \otimes \bar s$, which is a unit because $\bar s$ is
+a unit of the field $\kappa(\mathfrak p)$. So $j$ extends to a homomorphism
+$T^{-1}B \to B \otimes_A \kappa(\mathfrak p)$, $b/\varphi(s) \mapsto b \otimes \bar s^{-1}$
+(<Ref id="026H" />). It sends $\varphi(a)/1$ with $a \in \mathfrak p$ to
+$\varphi(a) \otimes 1 = 1 \otimes \bar a = 0$, so it vanishes on $\mathfrak a$ and induces
+
+$$
+w' \colon C \to B \otimes_A \kappa(\mathfrak p), \qquad w' \circ u = j .
+$$
+
+Every element of $\kappa(\mathfrak p)$ has the form $\bar a\bar s^{-1}$ with $a \in A$ and
+$s \in A \setminus \mathfrak p$, and
+
+$$
+w'\bigl(w(b \otimes \bar a\bar s^{-1})\bigr) = w'\bigl(u(b\varphi(a))\,u(\varphi(s))^{-1}\bigr)
+= b\varphi(a) \otimes \bar s^{-1} = b \otimes \bar a\bar s^{-1} .
+$$
+
+As these elements generate the tensor product additively, $w' \circ w$ is the identity. Also
+$w(w'(u(b)u(\varphi(s))^{-1})) = w(b \otimes \bar s^{-1}) = u(b)u(\varphi(s))^{-1}$, and every element
+of $C$ has this form, so $w \circ w'$ is the identity. Thus $w'$ is an isomorphism of rings.
+
+*Conclusion.* Since $j = w' \circ u$, functoriality gives ${}^aj = {}^au \circ {}^aw'$, where ${}^aw'$
+is a homeomorphism that preserves inclusions in both directions, with inverse ${}^aw$. With Step 1
+this proves the theorem.
+</Proof>
+
+When $\mathfrak p = \mathfrak m$ is maximal, $\kappa(\mathfrak m) = A/\mathfrak m$ and the ring of the
+fibre is $B \otimes_A A/\mathfrak m \cong B/\mathfrak mB$ (<Ref id="0261" />; the isomorphism there is
+multiplicative, as one sees on the elements $(a + \mathfrak m) \otimes b$). When $A$ is a domain and
+$\mathfrak p = (0)$, the proof shows that the ring of the fibre is $T^{-1}B$ with
+$T = \varphi(A \setminus \lbrace 0 \rbrace)$: we invert the nonzero elements of $A$.
+
+The ring $B \otimes_A \kappa(\mathfrak p)$ knows more than the set of primes over $\mathfrak p$. It
+may have nilpotent elements, and its residue fields may be larger than $\kappa(\mathfrak p)$. In
+arithmetic this is ramification and residue degree, as the next example shows.
+
+**The Gaussian integers over the integers.** Let $\varphi \colon \mathbb{Z} \to \mathbb{Z}[i]$ be the
+inclusion. Evaluation at $i$ is a surjection $\mathbb{Z}[x] \to \mathbb{Z}[i]$ whose kernel is
+$(x^2 + 1)$: a polynomial vanishing at $i$ leaves a remainder $a + bx$ on division by the monic
+polynomial $x^2 + 1$, with $a + bi = 0$, so $a = b = 0$. Thus
+$\mathbb{Z}[i] \cong \mathbb{Z}[x]/(x^2 + 1)$. The homomorphism $\varphi$ is finite and injective, so
+${}^a\varphi \colon \operatorname{Spec}\mathbb{Z}[i] \to \operatorname{Spec}\mathbb{Z}$ is surjective
+and maps closed sets to closed sets, and there are no inclusions between distinct primes in a fibre
+(<Ref id="0CED" />). The fibre over $(p)$ is the spectrum of
+
+$$
+\mathbb{Z}[i]/p\mathbb{Z}[i] \cong \mathbb{F}_p[x]/(x^2 + 1) ,
+$$
+
+and by <Ref id="0CEB" /> its points are the primes of $\mathbb{F}_p[x]$ containing $x^2 + 1$, that
+is, the ideals generated by the monic irreducible factors of $x^2 + 1$ in $\mathbb{F}_p[x]$.
+
+- Over $(2)$: $x^2 + 1 = (x + 1)^2$ in $\mathbb{F}_2[x]$. The fibre is one point, the prime
+  $(2, i + 1) = (1 + i)$, with residue field $\mathbb{F}_2$. The ring of the fibre,
+  $\mathbb{F}_2[x]/(x + 1)^2$, is not reduced. The prime $2$ is ramified.
+- Over $(3)$: $x^2 + 1$ has no root in $\mathbb{F}_3$ (its values at $0, 1, 2$ are $1, 2, 2$), so it is
+  irreducible. The fibre is one point, the prime $(3)$, and the ring of the fibre is the field
+  $\mathbb{F}_9$. The prime $3$ is inert.
+- Over $(5)$: $x^2 + 1 = (x - 2)(x + 2)$ in $\mathbb{F}_5[x]$. The fibre has two points, the primes
+  $(5, i - 2)$ and $(5, i + 2)$, each with residue field $\mathbb{F}_5$. The prime $5$ splits.
+- Over $(0)$: the ring of the fibre is $\mathbb{Z}[i] \otimes_{\mathbb{Z}} \mathbb{Q} = \mathbb{Q}(i)$,
+  a field. The fibre is the point $(0)$ of $\operatorname{Spec}\mathbb{Z}[i]$.
+
+So $\operatorname{Spec}\mathbb{Z}[i]$ lies over $\operatorname{Spec}\mathbb{Z}$ like a covering with two
+sheets. Over $5$ the sheets are separate. Over $2$ they come together in one point, and the nilpotent
+element of the ring of the fibre records that two points have merged there. Over $3$ there is again
+only one point, but its residue field $\mathbb{F}_9$ is quadratic over $\mathbb{F}_3$: like the point
+$(x^2 + 1)$ of $\operatorname{Spec}\mathbb{Q}[x]$, it stands for a pair of conjugate roots. The curve
+$V(x^2 + 1)$ in the figure below is a picture of this covering.
+
+## The plane over the integers
+
+The spectrum of $\mathbb{Z}[x]$ is the simplest space that has both an arithmetic and a geometric
+direction. We determine its points by means of the map
+${}^a\varphi \colon \operatorname{Spec}\mathbb{Z}[x] \to \operatorname{Spec}\mathbb{Z}$ induced by the
+inclusion $\varphi \colon \mathbb{Z} \to \mathbb{Z}[x]$.
+
+**The fibre over $(p)$.** Its ring is $\mathbb{Z}[x]/p\mathbb{Z}[x] = \mathbb{F}_p[x]$, so the fibre is
+a copy of $\operatorname{Spec}\mathbb{F}_p[x]$, the affine line over $\mathbb{F}_p$. Its points are the
+primes of $\mathbb{Z}[x]$ containing $p$. They are the ideal $(p)$ itself, which corresponds to the zero
+ideal of $\mathbb{F}_p[x]$, and the ideals $(p, g)$, where $g \in \mathbb{Z}[x]$ is monic and its
+reduction $\bar g$ modulo $p$ is irreducible in $\mathbb{F}_p[x]$. The ideal $(p, g)$ depends only on
+$\bar g$. It is maximal, with residue field $\mathbb{F}_p[x]/(\bar g)$ of order $p^{\deg g}$.
+
+**The fibre over $(0)$.** By the remark after the theorem, its ring is $\mathbb{Q}[x]$, and its points
+are the primes $\mathfrak q$ of $\mathbb{Z}[x]$ with $\mathfrak q \cap \mathbb{Z} = 0$; each is the
+preimage in $\mathbb{Z}[x]$ of a prime of $\mathbb{Q}[x]$. The zero ideal gives $\mathfrak q = (0)$. A
+nonzero prime of $\mathbb{Q}[x]$ is generated by an irreducible polynomial, which we may take to be a
+primitive polynomial $f \in \mathbb{Z}[x]$ (<Ref id="02B1" />, part 2). We claim that
+$f\mathbb{Q}[x] \cap \mathbb{Z}[x] = f\mathbb{Z}[x]$. Let $h \in \mathbb{Q}[x]$ be nonzero with
+$fh \in \mathbb{Z}[x]$, and write $h = ch_0$ with $c \in \mathbb{Q}$ and $h_0 \in \mathbb{Z}[x]$
+primitive. Then $fh_0$ is primitive and $c(fh_0) \in \mathbb{Z}[x]$, so $c \in \mathbb{Z}$ by parts 1
+and 3 of the same lemma, and $h \in \mathbb{Z}[x]$. So these points are the ideals $(f)$ with
+$f \in \mathbb{Z}[x]$ primitive, of positive degree and irreducible in $\mathbb{Q}[x]$.
+
+Altogether, the points of $\operatorname{Spec}\mathbb{Z}[x]$ are:
+
+- $(0)$;
+- $(p)$, for a prime number $p$;
+- $(f)$, for $f$ primitive of positive degree and irreducible in $\mathbb{Q}[x]$;
+- $(p, g)$, for a prime number $p$ and $g$ monic with $\bar g$ irreducible in $\mathbb{F}_p[x]$.
+
+Only the points of the last kind are closed. Indeed, the closure of a point $\mathfrak q$ is
+$V(\mathfrak q)$ (part 2 of <Ref id="0CE5" />), so a point is closed exactly when the prime is maximal.
+The ideals $(0) \subsetneq (p) \subsetneq (p, x)$ are not maximal. Neither is $(f)$: choose a prime
+$p$ that does not divide the leading coefficient of $f$, so that $\bar f \in \mathbb{F}_p[x]$ has
+positive degree, and let $g$ be a monic lift of an irreducible factor of $\bar f$. Then
+$(f) \subseteq (p, g)$, and the inclusion is strict, because $p \notin (f)$: every nonzero multiple of
+$f$ has positive degree.
+
+<Diagram name="00R0-spec-zx" alt="The spectrum of Z[x] drawn as a plane above the horizontal line Spec Z, whose points (2), (3), (5), (7) are filled dots and whose generic point (0) is an open circle at the right end. Above each prime p a vertical line is the fibre V(p), and a dashed vertical line above (0) is the generic fibre. A horizontal line, the closed set V(x), meets the fibres in the points (2,x), (3,x), (5,x), (7,x) and ends in an open circle labelled (x) on the generic fibre. A second curve, V(x^2+1), has two branches that start together at the single point (2,x+1), pass through one framed point (3,x^2+1) on the fibre over 3, through two separate points (5,x-2) and (5,x+2) on the fibre over 5, through one framed point (7,x^2+1) on the fibre over 7, and close up at an open circle labelled (x^2+1) on the generic fibre.">
+The spectrum of $\mathbb{Z}[x]$ over $\operatorname{Spec}\mathbb{Z}$. Vertical lines are the fibres
+$V(p)$, each an affine line over $\mathbb{F}_p$; the dashed line is the fibre over $(0)$, a copy of
+$\operatorname{Spec}\mathbb{Q}[x]$. Filled dots are closed points, and open circles are the points
+$(x)$ and $(x^2 + 1)$ of the generic fibre, whose closures are the curves $V(x)$ and $V(x^2 + 1)$. A
+frame marks a single closed point whose residue field is quadratic over $\mathbb{F}_p$. The points
+$(p)$ and $(0)$, whose closures are a whole fibre and the whole plane, are not drawn.
+</Diagram>
+
+The closure of the point $(f)$ is $V(f)$. It consists of $(f)$ and of the closed points $(p, g)$ with
+$\bar g$ dividing $\bar f$; no $(p)$ lies in it, as $f$ is primitive. For $f = x$ it meets each fibre
+in the one point $(p, x)$, and it is a copy of $\operatorname{Spec}\mathbb{Z}$ by
+<Ref id="0CEB" />, since $\mathbb{Z}[x]/(x) \cong \mathbb{Z}$. For $f = x^2 + 1$ it is a copy of
+$\operatorname{Spec}\mathbb{Z}[i]$, and its intersections with the fibres are the fibres computed in
+the last section. The two curves do not meet, since $(x, x^2 + 1)$ is the unit ideal. A point of the
+generic fibre thus stands for a whole curve in the plane, the curve of its reductions modulo the
+primes. This is the picture to keep in mind for an equation over $\mathbb{Z}$: one space, with a
+member over each prime and one over $\mathbb{Q}$.
+
+## Examples
+
+**An open set that is not quasi-compact.** Let $k$ be a field and $B = k[x_1, x_2, x_3, \dots]$, and
+let $U = \bigcup_{i \ge 1} D(x_i)$, the complement of the closed point $(x_1, x_2, \dots)$. If $U$ were
+covered by finitely many of the $D(x_i)$, say by those with $i \le n$, then every prime containing
+$x_1, \dots, x_n$ would contain all the $x_i$. The prime $(x_1, \dots, x_n)$, with quotient the domain
+$k[x_{n+1}, x_{n+2}, \dots]$, does not. So $U$ is not quasi-compact.
+
+## Exercises
+
+<Exercise id="0CEQ" difficulty="1">
+Let $\varphi \colon \mathbb{Z} \to \mathbb{Z}[\sqrt{-5}] \cong \mathbb{Z}[x]/(x^2 + 5)$ be the inclusion.
+Determine the fibres of ${}^a\varphi$ over $(2)$, $(3)$, $(5)$ and $(11)$: the number of points, their
+residue fields, and whether the ring of the fibre is reduced.
+
+<Solution>
+
+By <Ref id="0CEE" /> and the remark after it, the fibre over $(p)$ is the spectrum of
+$\mathbb{F}_p[x]/(x^2 + 5)$, and its points correspond to the monic irreducible factors of $x^2 + 5$ in
+$\mathbb{F}_p[x]$.
+
+- $p = 2$: $x^2 + 5 = (x + 1)^2$. One point, $(2, 1 + \sqrt{-5})$, with residue field $\mathbb{F}_2$; the
+  ring $\mathbb{F}_2[x]/(x + 1)^2$ is not reduced.
+- $p = 3$: $x^2 + 5 = x^2 - 1 = (x - 1)(x + 1)$. Two points, $(3, \sqrt{-5} - 1)$ and
+  $(3, \sqrt{-5} + 1)$, each with residue field $\mathbb{F}_3$; the ring is
+  $\mathbb{F}_3 \times \mathbb{F}_3$ by the Chinese remainder theorem, which is reduced.
+- $p = 5$: $x^2 + 5 = x^2$. One point, $(5, \sqrt{-5}) = (\sqrt{-5})$, with residue field
+  $\mathbb{F}_5$; the ring $\mathbb{F}_5[x]/(x^2)$ is not reduced.
+- $p = 11$: the squares in $\mathbb{F}_{11}$ are $0, 1, 4, 9, 5, 3$, and $-5 = 6$ is not among them. So
+  $x^2 + 5$ is irreducible, and the fibre is one point, $(11)$, whose ring is the field
+  $\mathbb{F}_{121}$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0CET" difficulty="2">
+Show that the map $\operatorname{Spec}\mathbb{Z}[x] \to \operatorname{Spec}\mathbb{Z}$ does not map
+closed sets to closed sets, by computing the image of $V(px - 1)$ for a prime number $p$. Which
+hypothesis of <Ref id="0CED" /> fails?
+
+<Solution>
+
+Let $\varphi \colon \mathbb{Z} \to \mathbb{Z}[x]$ be the inclusion and
+$\pi \colon \mathbb{Z}[x] \to \mathbb{Z}[x]/(px - 1)$ the quotient map. The image of ${}^a\pi$ is
+$V(px - 1)$, so the image of $V(px - 1)$ under ${}^a\varphi$ is the image of
+${}^a(\pi \circ \varphi)$. Now $\mathbb{Z}[x]/(px - 1) \cong \mathbb{Z}[1/p]$ by $x \mapsto 1/p$: the
+homomorphism $\mathbb{Z}[x] \to \mathbb{Z}[1/p]$, $x \mapsto 1/p$, kills $px - 1$, and the induced map
+has the inverse given by the universal property of $\mathbb{Z}[1/p]$ (<Ref id="026H" />), because $p$
+is a unit modulo $px - 1$ with inverse $x$. Under this isomorphism $\pi \circ \varphi$ is the
+canonical map $\mathbb{Z} \to \mathbb{Z}[1/p]$, and the image of the map it induces is $D(p)$
+(<Ref id="0CEB" />). This set is not closed: it contains $(0)$, whose closure is the whole space,
+and it does not contain $(p)$.
+
+The homomorphism $\varphi$ is not integral: $x$ is not integral over $\mathbb{Z}$, since a monic
+polynomial with integer coefficients does not vanish at the variable $x$. In the picture, $V(px - 1)$
+is a curve that leaves the plane over the prime $p$: it has no point on the fibre $V(p)$, because
+$px - 1$ is the unit $-1$ modulo $p$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0CEV" difficulty="2">
+Let $k$ be a field, $A = k[x, y]$ and $\mathfrak m = (x, y)$. Show that the open set
+$U = \operatorname{Spec} A \setminus \lbrace \mathfrak m \rbrace$ is quasi-compact and is not a basic
+open set $D(f)$.
+
+<Hint>
+
+If $U = D(f)$, then $V(f) = \lbrace \mathfrak m \rbrace$. Compare the heights of $\mathfrak m$ and of
+a minimal prime over $(f)$.
+
+</Hint>
+
+<Solution>
+
+We have $\lbrace \mathfrak m \rbrace = V(x, y)$, because $\mathfrak m$ is maximal, so $U = D(x) \cup D(y)$ by <Ref id="0CE8" />. A finite union of
+quasi-compact sets is quasi-compact, and $D(x)$ and $D(y)$ are quasi-compact by the same theorem. (The next
+page shows that every subset of the spectrum of a Noetherian ring is quasi-compact, <Ref id="0CEM" />.)
+
+Suppose that $U = D(f)$. Then $V(f) = \lbrace \mathfrak m \rbrace$. In particular $f$ is not a unit,
+so $(f) \ne A$, and $\mathfrak m$ contains a prime $\mathfrak p$ that is minimal over $(f)$
+(<Ref id="02AL" />). As $\mathfrak p \in V(f)$, we get $\mathfrak p = \mathfrak m$. By Krull's
+principal ideal theorem (<Ref id="02AT" />), $\operatorname{ht}\mathfrak m \le 1$. But
+$(0) \subsetneq (x) \subsetneq (x, y)$ is a chain of primes of length $2$ ending at $\mathfrak m$, a
+contradiction.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The points of a spectrum are related to one another in ways that have no counterpart in a Hausdorff
+space: one point can lie in the closure of another. <Ref id="0DIQ" /> describes this structure, and
+translates irreducible components, dimension and connectedness into statements about the ring.
+<Ref id="0DIT" /> adds to the space the functions on its open sets, with the ring $A_f$ on $D(f)$.
+
+The computation of fibres by the ring $B \otimes_A \kappa(\mathfrak p)$ becomes the fibre of a morphism
+of schemes in <Ref id="0DIX" />, where reduction modulo $p$ is defined as the fibre over $(p)$. The
+behaviour of integral homomorphisms on spectra is the model for finite morphisms
+(<Ref id="0DIZ" />) and proper morphisms (<Ref id="0DJ0" />).

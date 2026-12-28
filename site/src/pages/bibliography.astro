@@ -1,0 +1,59 @@
+---
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import Base from '../layouts/Base.astro';
+import { getGraph, getUnits, nodeUrl, withBase } from '../lib/graph';
+import { getReferences, refAnchor, fullReference, parseSource, parseResultSource } from '../lib/references';
+import { renderInlineTex, texToPlain } from '../lib/tex';
+
+const g = await getGraph();
+const units = await getUnits();
+const { list } = getReferences();
+// Pages citing each work, in front matter or with <Cite>.
+const citedBy = new Map<string, string[]>();
+for (const n of g.nodes) {
+  const resultSources = [...(n.body ?? '').matchAll(/<(?:Theorem|Definition)\s[^>]*?\ssource="([^"]+)"/g)].flatMap((m) => parseResultSource(m[1]));
+  const keys = new Set([...resultSources.map((s) => s.key), ...(n.data.sources ?? []).map((s: string) => parseSource(s).key), ...[...(n.body ?? '').matchAll(/<Cite\s[^>]*?key="([^"]+)"/g)].map((m) => m[1])]);
+  for (const k of keys) (citedBy.get(k) ?? citedBy.set(k, []).get(k)!).push(n.id);
+}
+const inHistory = new Set([...readFileSync(resolve(process.cwd(), '../content/history.mdx'), 'utf8').matchAll(/<Cite key="([^"]+)"/g)].map((m) => m[1]));
+const sortKey = (r: any) => `${(r.authors?.[0] ?? r.editors?.[0] ?? r.title ?? '').toLowerCase()} ${r.year ?? ''} ${r.key}`;
+const entries = [...list].filter((r) => r?.key).sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
+---
+
+<Base title="Bibliography" description="The books and papers cited in this book.">
+  <div class="page">
+    <h1>Bibliography</h1>
+    <p class="dek">Every book and paper cited, with the pages that cite it.</p>
+    <ol class="bibliography">
+      {
+        entries.map((r) => {
+          const pages = (citedBy.get(r.key) ?? []).filter((id) => g.byId.has(id)).sort((x, y) => (units.refs.get(x) ?? x).localeCompare(units.refs.get(y) ?? y, 'en', { numeric: true }));
+          return (
+            <li id={refAnchor(r.key)}>
+              <span class="bibliography__ref" set:html={renderInlineTex(fullReference(r))} />
+              {r.url && (
+                <>
+                  {' '}
+                  <a href={String(r.url)}>View online</a>
+                </>
+              )}
+              {(pages.length > 0 || inHistory.has(r.key)) && (
+                <span class="bibliography__cited">
+                  Cited on{' '}
+                  {pages.map((id, i) => (
+                    <>
+                      {i > 0 && ', '}
+                      <a href={nodeUrl(id)} title={texToPlain(g.byId.get(id)!.data.title)}>{units.refs.get(id) ?? id}</a>
+                    </>
+                  ))}
+                  {inHistory.has(r.key) && <>{pages.length > 0 && ', '}<a href={withBase('/history/')}>History</a></>}
+                </span>
+              )}
+            </li>
+          );
+        })
+      }
+    </ol>
+  </div>
+</Base>

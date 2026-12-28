@@ -1,0 +1,648 @@
+---
+id: "00AC"
+title: "Dihedral groups"
+summary: "The symmetry groups $\\mathrm{Dih}_n$ of regular polygons: generators $r$ and $s$ with $srs^{-1} = r^{-1}$, their elements, subgroups and normal subgroups."
+kind: example
+area: group-theory
+level: undergrad
+unit: groups
+requires: ["0073"]
+recommended: ["00A1"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 65
+sources:
+  - "dummit-foote §1.2"
+  - "armstrong Ch. 5"
+  - "conrad-dihedral"
+lean:
+  - "DihedralGroup"
+tags: ["groups", "dihedral"]
+---
+
+Cut a square from card, lay it in its outline on the table, and number the corners of the outline
+$0, 1, 2, 3$ anticlockwise. In how many ways can the card be picked up and put back so that it
+fills the outline again?
+
+Corner $0$ of the card can land on any of the four corners of the outline. Once it has landed, the
+corner of the card that was next to it anticlockwise must land next to it, on one side or the
+other. That gives at most $4 \cdot 2 = 8$ ways, and all eight occur. Four of them turn the card
+in the plane, by $0$, $90$, $180$ or $270$ degrees. The other four turn it over: two flip it about
+a diagonal, and two flip it about a line joining the midpoints of opposite sides.
+
+Let $r$ be the quarter turn anticlockwise, and $s$ the flip about the diagonal through corner $0$.
+The quarter turn moves the card on corner $i$ to corner $i + 1$, counting modulo $4$. The flip
+keeps corners $0$ and $2$ where they are and swaps $1$ with $3$, so it moves corner $i$ to corner
+$-i$. Now compare the two orders of doing them, remembering that $rs$ means "first $s$, then $r$":
+$$
+rs \colon i \mapsto -i \mapsto 1 - i, \qquad\qquad sr \colon i \mapsto i + 1 \mapsto -1 - i .
+$$
+These are different: $rs$ sends corner $0$ to corner $1$, while $sr$ sends it to corner
+$-1 = 3$. So the order matters. But it matters in a controlled way. The map $i \mapsto -1 - i$ is
+also what we get by flipping first and then turning a quarter turn *clockwise*, so
+$sr = r^{-1}s$. Turning and then flipping is the same as flipping and then turning back.
+
+The triangle group $\operatorname{Dih}_3$ of <Ref id="00A1" /> obeyed exactly the same rule. On
+this page we show that every regular polygon does, and that this one relation, together with the
+facts that $r$ turns the polygon a whole turn in $n$ steps and $s$ undoes itself, determines the
+whole group. We then use it to find every subgroup and every normal subgroup. For the square there
+turn out to be ten subgroups, of which six are normal.
+
+## Symmetries of a regular polygon
+
+The counting argument for the square used only two facts about a symmetry. It carries corners to
+corners, and it keeps neighbouring corners next to each other. Conversely, a rearrangement of the
+corners that keeps neighbours together can be carried out by moving the card. So we may take this
+as the definition, and it has the advantage that everything becomes a statement about permutations
+of a finite set.
+
+Throughout, $n \ge 3$ is an integer. We label the corners of a regular $n$-gon by the residue
+classes $0, 1, \dots, n - 1$ in $\mathbb{Z}/n$, going round anticlockwise. On this page we drop the
+bar and write the residue class $\bar i$ (<Ref id="0182" />) simply as $i$. So $i + 1$ means the
+class $\overline{i + 1}$, and $n = 0$. Corner $i$ is joined by an edge to corners $i + 1$ and
+$i - 1$. As in <Ref id="00A1" />, a product $gh$ of permutations means "first $h$, then $g$".
+
+<Definition id="01BX" name="Dihedral group">
+The *dihedral group* $\operatorname{Dih}_n$ is the set of permutations $\sigma$ of $\mathbb{Z}/n$
+that preserve adjacency: for every $i \in \mathbb{Z}/n$, the residues $\sigma(i + 1)$ and $\sigma(i)$
+differ by $1$ or by $-1$. Its elements are the *symmetries of the $n$-gon*. We name two of them:
+$$
+r(i) = i + 1, \qquad s(i) = -i .
+$$
+The *rotation* $r$ turns the polygon one step anticlockwise. The *reflection* $s$ flips it about
+the line through corner $0$ and the centre.
+</Definition>
+
+Both $r$ and $s$ preserve adjacency, since $r(i + 1) - r(i) = 1$ and $s(i + 1) - s(i) = -1$. Both
+are bijections: $r$ has the inverse $i \mapsto i - 1$, and $s$ is its own inverse, since
+$s(s(i)) = -(-i) = i$.
+
+The set $\operatorname{Dih}_n$ is a subgroup of $\operatorname{Sym}(\mathbb{Z}/n)$, the group of all
+permutations of $\mathbb{Z}/n$. It contains the identity, which preserves adjacency since
+$(i + 1) - i = 1$. It is closed under composition. Indeed, let $\sigma$ and $\tau$ preserve
+adjacency, and let $i \in \mathbb{Z}/n$. Then $\tau(i + 1)$ and $\tau(i)$ differ by $\pm 1$, so
+they are $j + 1$ and $j$ for some $j$, in one order or the other. Applying $\sigma$ to them gives
+$\sigma(j + 1)$ and $\sigma(j)$, which differ by $\pm 1$ because $\sigma$ preserves adjacency. So
+$\sigma\tau(i + 1)$ and $\sigma\tau(i)$ differ by $\pm 1$. Since $\operatorname{Sym}(\mathbb{Z}/n)$
+is finite, a nonempty subset closed under the operation is a subgroup (<Ref id="018K" />, part 2).
+
+Why $n \ge 3$? For $n = 2$ we have $1 = -1$ in $\mathbb{Z}/2$, so $s$ would be the identity, and
+the "polygon" with two corners has nothing to flip. For $n \ge 3$ we will use the fact that
+$1 \ne -1$ in $\mathbb{Z}/n$, that is, $n$ does not divide $2$.
+
+The counting argument for the square becomes the first part of the next theorem.
+
+<Theorem id="01BY" name="Elements of the dihedral group">
+Let $n \ge 3$.
+
+1. Every element of $\operatorname{Dih}_n$ is $i \mapsto k + i$ or $i \mapsto k - i$, for a unique
+   $k \in \mathbb{Z}/n$ and a unique choice of sign. These maps are $r^k$ and $r^k s$, so
+   $$
+   \operatorname{Dih}_n = \{e, r, \dots, r^{n-1}, s, rs, \dots, r^{n-1}s\},
+   $$
+   these $2n$ elements are distinct, and $\#\operatorname{Dih}_n = 2n$.
+2. The rotation $r$ has order $n$, the reflection $s$ has order $2$, and $srs^{-1} = r^{-1}$.
+3. For all integers $a, b$,
+   $$
+   r^a s \cdot r^b = r^{a-b}s, \qquad r^a s \cdot r^b s = r^{a-b} .
+   $$
+   In particular every $r^a s$ has order $2$, and $\operatorname{Dih}_n$ is not abelian.
+4. The rotation subgroup $\langle r\rangle$ is cyclic of order $n$ and index $2$, so it is normal.
+</Theorem>
+
+The idea of part 1 is the one we used for the square. Once we know where a symmetry sends corner
+$0$ and corner $1$, adjacency forces where every other corner goes.
+
+<Proof>
+**Part 1.** Let $\sigma \in \operatorname{Dih}_n$. Put $k = \sigma(0)$ and
+$\varepsilon = \sigma(1) - \sigma(0)$, which is $1$ or $-1$ by the definition. We show by induction on
+$i \ge 1$ that
+$$
+\sigma(i) - \sigma(i - 1) = \varepsilon .
+$$
+The case $i = 1$ is the definition of $\varepsilon$. Suppose it holds for some $i \ge 1$. By
+adjacency, $\sigma(i + 1)$ is $\sigma(i) + \varepsilon$ or $\sigma(i) - \varepsilon$. In the second
+case, the induction hypothesis gives $\sigma(i + 1) = \sigma(i) - \varepsilon = \sigma(i - 1)$.
+But $i + 1 \ne i - 1$ in $\mathbb{Z}/n$, because their difference $2$ is not divisible by $n$;
+here we use $n \ge 3$. Since $\sigma$ is injective, the second case is impossible, and
+$\sigma(i + 1) - \sigma(i) = \varepsilon$. Adding up the first $i$ steps gives
+$\sigma(i) = k + \varepsilon i$ for every integer $i \ge 0$, and so for every residue class $i$.
+
+Conversely, each of the $2n$ maps $i \mapsto k + i$ and $i \mapsto k - i$ lies in
+$\operatorname{Dih}_n$. Each is a bijection: the first has inverse $i \mapsto i - k$, and the second
+is its own inverse, since $k - (k - i) = i$. Each preserves adjacency, because
+$(k \pm (i + 1)) - (k \pm i) = \pm 1$.
+
+These $2n$ maps are distinct. Two with different values of $k$ differ at $0$, which they send to
+$k$. Two with the same $k$ and different signs send $1$ to $k + 1$ and $k - 1$, which differ
+because $2 \ne 0$ in $\mathbb{Z}/n$.
+
+Finally, $r^k(i) = i + k$ for $k \ge 0$, by induction on $k$: $r^0(i) = i$, and
+$r^{k+1}(i) = r(r^k(i)) = i + k + 1$. Since $r^n(i) = i + n = i$, we have $r^n = e$, so
+$r^k = r^{k + tn}$ for all integers $k$ and $t$. Given any integer $k$, choose $t$ with
+$k + tn \ge 0$; then $r^k(i) = i + k + tn = i + k$. So the formula $r^k(i) = i + k$ holds for all
+integers $k$. Then $r^k s(i) = r^k(-i) = k - i$. So the maps
+$i \mapsto k + i$ are the $r^k$, and the maps $i \mapsto k - i$ are the $r^k s$.
+
+**Part 2.** By part 1 the powers $r^0, r^1, \dots, r^{n-1}$ are distinct, and $r^n = e$. So
+$\operatorname{ord}(r) = n$. Next, $s \ne e$ and $s^2 = e$, so $\operatorname{ord}(s) = 2$ and
+$s^{-1} = s$. For the relation, apply both sides to $i$:
+$$
+srs^{-1}(i) = s(r(s(i))) = s(-i + 1) = i - 1 = r^{-1}(i) .
+$$
+
+**Part 3.** Apply both sides to $i$, using the formulas of part 1. First,
+$$
+r^a s\, r^b (i) = r^a s(b + i) = a - (b + i) = (a - b) - i = r^{a-b}s(i) .
+$$
+Second,
+$$
+r^a s\, r^b s (i) = r^a s(b - i) = a - (b - i) = (a - b) + i = r^{a-b}(i) .
+$$
+Taking $b = a$ in the second formula gives $(r^a s)^2 = r^0 = e$. Since $r^a s \ne e$ by part 1,
+the element $r^a s$ has order $2$. Taking $a = 0$ and $b = 1$ in the first formula gives
+$sr = r^{-1}s$, while $rs = r^1 s$. These are different elements, because $r^{-1} \ne r$ (as
+$\operatorname{ord}(r) = n \ge 3$) and part 1 says the exponent $k$ in $r^k s$ is unique. So
+$\operatorname{Dih}_n$ is not abelian.
+
+**Part 4.** By part 2, $\langle r\rangle$ has $n$ elements. By Lagrange's theorem
+(<Ref id="018P" />) its index is $2n/n = 2$. Every subgroup of index $2$ is normal
+(<Ref id="018V" />, part 2).
+</Proof>
+
+Parts 1 and 3 together give the whole multiplication table. A rotation times a rotation adds
+exponents, $r^a r^b = r^{a+b}$, and a rotation times a reflection does the same,
+$r^a \cdot r^b s = r^{a+b}s$. A product whose first factor is a reflection subtracts exponents
+instead: $r^a s \cdot r^b = r^{a-b}s$ and $r^a s \cdot r^b s = r^{a-b}$. The reason is the case
+$a = 0$ of the first formula, $sr^b = r^{-b}s$: moving a rotation from the right of $s$ to its left
+inverts it. All exponents are read modulo $n$.
+
+<Exercise id="04FE" kind="check">
+In $\operatorname{Dih}_4$, write $(rs)(r^3 s)$ and $s r$ in the form $r^k$ or $r^k s$ with
+$0 \le k < 4$.
+
+<Solution>
+
+By part 3, $(rs)(r^3 s) = r^{1-3} = r^{-2} = r^2$, and $sr = r^{0-1}s = r^{-1}s = r^3 s$. The
+second agrees with the opening, where $sr$ was $i \mapsto -1 - i = 3 - i$.
+
+</Solution>
+</Exercise>
+
+The reflections can be told apart by what they fix. The reflection $r^k s$ sends corner $i$ to
+$k - i$, so it fixes corner $i$ exactly when $2i = k$ in $\mathbb{Z}/n$. When $n$ is odd, $2$ is a
+unit modulo $n$ (<Ref id="0185" />), so each reflection fixes exactly one corner, and its axis runs
+from that corner through the midpoint of the opposite edge. When $n$ is even, the equation $2i = k$
+has two solutions if $k$ is even and none if $k$ is odd. So half the reflections fix two opposite
+corners, and the other half fix no corner: their axes pass through midpoints of edges.
+
+<Diagram name="00AC-reflection-axes" alt="A square with corners 0 to 3 and a regular pentagon with corners 0 to 4, each with all its reflection axes drawn and labelled s, rs, r^2 s and so on. The axis of s passes through corner 0.">
+Seen from the centre, corner $k$ lies at the angle $2\pi k/n$ from corner $0$. The axis of
+$r^k s$ lies at half that angle, $\pi k/n$, from the axis of $s$. For the square,
+the axes of $s$ and $r^2 s$ run through corners and those of $rs$ and $r^3 s$ through midpoints of
+edges. For the pentagon, every axis runs from a corner to the midpoint of the opposite edge.
+</Diagram>
+
+## Recognising a dihedral group
+
+The multiplication rules of part 3 were derived from the formulas $r(i) = i + 1$ and $s(i) = -i$.
+But they can also be derived from the three relations of part 2 alone, without looking at corners
+at all. So any group generated by two elements that satisfy those relations should look like
+$\operatorname{Dih}_n$. This matters because dihedral groups turn up in many disguises, as groups
+of matrices, of permutations, or of symmetries of other objects, and we want a quick way to
+recognise them.
+
+<Theorem id="01BZ" name="Recognising a dihedral group">
+Let $n \ge 3$, and let $G$ be a group generated by two elements $x$ and $y$ with
+$$
+\operatorname{ord}(x) = n, \qquad y^2 = e, \qquad yxy^{-1} = x^{-1} .
+$$
+Then $\#G = 2n$, and the map $\operatorname{Dih}_n \to G$ given by $r^k \mapsto x^k$ and
+$r^k s \mapsto x^k y$ is an isomorphism.
+</Theorem>
+
+The hypothesis $n \ge 3$ is needed. For $n = 2$, the cyclic group $\{e, x\}$ of order $2$, with
+$y = x$, satisfies all three relations: $\operatorname{ord}(x) = 2$, $y^2 = x^2 = e$, and
+$yxy^{-1} = x = x^{-1}$. But it has $2$ elements, not $4$. What goes wrong is that $y$ lies in
+$\langle x\rangle$, and the proof below shows that this cannot happen when $n \ge 3$.
+
+The plan of the proof is to derive the product formulas of part 3 for $x$ and $y$, then to show
+that the $2n$ elements $x^k$ and $x^k y$ are distinct and make up all of $G$. The isomorphism is
+then forced.
+
+<Proof>
+**Step 1: the product formulas.** Conjugation by $y$, the map $c_y(g) = ygy^{-1}$, is a
+homomorphism $G \to G$, because
+$c_y(g)\,c_y(g') = ygy^{-1}yg'y^{-1} = ygg'y^{-1} = c_y(gg')$. By part 1 of the theorem on
+homomorphisms (<Ref id="018U" />), it sends $x^b$ to $c_y(x)^b$, that is
+$$
+yx^by^{-1} = (x^{-1})^b = x^{-b} \qquad \text{for every integer } b .
+$$
+Multiplying on the right by $y$ gives $yx^b = x^{-b}y$. Since $y^2 = e$ we have $y^{-1} = y$, and so,
+for all integers $a$ and $b$,
+$$
+x^a y \cdot x^b = x^a x^{-b} y = x^{a-b}y, \qquad x^a y \cdot x^b y = x^{a-b}y^2 = x^{a-b}. \tag{1}
+$$
+
+**Step 2: $y$ is not a power of $x$.** Suppose $y = x^m$ for some $m$. Then $y$ commutes with $x$,
+so $x^{-1} = yxy^{-1} = xyy^{-1} = x$. Multiplying by $x$ gives $x^2 = e$, so the order of $x$
+divides $2$ (<Ref id="018L" />, part 2). This contradicts $\operatorname{ord}(x) = n \ge 3$.
+
+**Step 3: $2n$ distinct elements.** Let
+$$
+T = \{x^k : 0 \le k < n\} \cup \{x^k y : 0 \le k < n\} .
+$$
+The powers $x^0, \dots, x^{n-1}$ are distinct because $\operatorname{ord}(x) = n$
+(<Ref id="018L" />, part 2). If $x^j y = x^k y$, cancelling $y$ on the right gives $x^j = x^k$, so
+the elements $x^k y$ are distinct too. Finally, $x^j = x^k y$ is impossible, since it would give
+$y = x^{j-k}$, against step 2. So $T$ has exactly $2n$ elements.
+
+**Step 4: $T$ is all of $G$.** By (1), together with $x^a x^b = x^{a+b}$ and
+$x^a \cdot x^b y = x^{a+b}y$, a product of two elements of $T$ has the form $x^c$ or $x^c y$ for some
+integer $c$. Since $x^n = e$, we may reduce $c$ modulo $n$ (<Ref id="018L" />, part 2), so the
+product lies in $T$. A finite nonempty subset closed under the operation is a subgroup
+(<Ref id="018K" />, part 2). So $T$ is a subgroup of $G$ containing $x$ and $y$. As $x$ and $y$
+generate $G$, the subgroup $T$ contains $G$ (<Ref id="018K" />, part 3), so $T = G$ and
+$\#G = 2n$.
+
+**Step 5: the isomorphism.** Define $\phi \colon \operatorname{Dih}_n \to G$ by
+$\phi(r^k) = x^k$ and $\phi(r^k s) = x^k y$ for $0 \le k < n$. By part 1 of the theorem on the
+elements of the dihedral group, each element of $\operatorname{Dih}_n$ has exactly one such form,
+so $\phi$ is well defined. The formulas $\phi(r^a) = x^a$ and $\phi(r^a s) = x^a y$ then hold for
+every integer $a$, because $r^a$ depends only on $a$ modulo $n$, and so does $x^a$. By steps 3 and
+4, $\phi$ is a bijection onto $T = G$.
+
+It remains to check $\phi(gh) = \phi(g)\phi(h)$. There are four kinds of product. For two
+rotations, $\phi(r^a r^b) = x^{a+b} = \phi(r^a)\phi(r^b)$. For a rotation times a reflection,
+$\phi(r^a \cdot r^b s) = \phi(r^{a+b}s) = x^{a+b}y = x^a \cdot x^b y$. For the two products that
+begin with a reflection, part 3 of the theorem on elements and the formulas (1) give
+$$
+\phi(r^a s \cdot r^b) = \phi(r^{a-b}s) = x^{a-b}y = x^a y \cdot x^b, \qquad
+\phi(r^a s \cdot r^b s) = \phi(r^{a-b}) = x^{a-b} = x^a y \cdot x^b y .
+$$
+So $\phi$ is an isomorphism.
+</Proof>
+
+As a first use, the matrices of rotation and reflection in the plane form a dihedral group; this
+is worked out in the examples. Here is a second. In $S_4$, let $x = (1\,2\,3\,4)$ and
+$y = (1\,3)$. Then $x$ has order $4$, $y^2 = e$, and following each point through gives
+$yxy^{-1} = (3\,2\,1\,4) = (1\,4\,3\,2) = x^{-1}$. So the subgroup $\langle x, y\rangle$ of $S_4$ is
+isomorphic to $\operatorname{Dih}_4$, and has $8$ elements. It is the square with corners
+$1, 2, 3, 4$ in order, seen as permutations of its corners.
+
+## Subgroups
+
+We now find every subgroup of $\operatorname{Dih}_n$. The strategy is to look first at the rotations
+that a subgroup contains. These form a subgroup of the cyclic group $\langle r\rangle$, and
+subgroups of cyclic groups are known. If the subgroup also contains a reflection, multiplying that
+reflection by its rotations gives further reflections, and we show that there are no others.
+
+<Theorem id="01C0" name="Subgroups of the dihedral group">
+Let $n \ge 3$.
+
+1. The subgroups of $\operatorname{Dih}_n$ contained in $\langle r\rangle$ are the cyclic groups
+   $\langle r^d\rangle$, one for each positive divisor $d$ of $n$, of order $n/d$.
+2. The other subgroups are the groups
+   $$
+   H_{d,k} = \langle r^d, r^k s\rangle = \{r^{dm} : m \in \mathbb{Z}\} \cup \{r^{dm + k}s : m \in \mathbb{Z}\},
+   $$
+   one for each divisor $d$ of $n$ and each $k$ with $0 \le k < d$. The group $H_{d,k}$ has order
+   $2n/d$.
+3. All the subgroups listed in 1 and 2 are distinct, so $\operatorname{Dih}_n$ has
+   $\sum_{d \mid n} (1 + d)$ subgroups.
+</Theorem>
+
+Before the proof, here is what the theorem says for the square. The divisors of $4$ are $1, 2, 4$.
+Part 1 gives the three rotation subgroups $\langle r\rangle$, $\langle r^2\rangle$ and
+$\langle r^4\rangle = \{e\}$. Part 2 gives one subgroup for $d = 1$, the whole group; two for
+$d = 2$, namely $\{e, r^2, s, r^2 s\}$ and $\{e, r^2, rs, r^3 s\}$; and four for $d = 4$, the
+subgroups $\{e, r^k s\}$ generated by a single reflection. That is $3 + 1 + 2 + 4 = 10$ subgroups,
+the ten we promised at the start. The examples draw them all in one picture.
+
+<Proof>
+**Part 1.** Let $R$ be a subgroup of $\langle r\rangle$, and let
+$I = \{a \in \mathbb{Z} : r^a \in R\}$. This is a subgroup of $\mathbb{Z}$. It contains $0$, since
+$r^0 = e \in R$. If $a, b \in I$ then $r^{a-b} = r^a (r^b)^{-1} \in R$, so $a - b \in I$, and the
+subgroup test (<Ref id="018K" />, part 1) applies. So $I = d\mathbb{Z}$ for exactly one integer
+$d \ge 0$ (<Ref id="018M" />, part 1). Since $r^n = e \in R$, we have $n \in I$, so $d \ne 0$ and
+$d \mid n$. Every element of $R$ is a power of $r$ with exponent in $d\mathbb{Z}$, so
+$R = \langle r^d\rangle$. The order of $r^d$ is $n/\gcd(n, d) = n/d$ (<Ref id="018L" />, part 3).
+Different positive divisors $d$ give subgroups of different orders $n/d$, so the subgroups
+$\langle r^d\rangle$ are distinct.
+
+**Part 2, the sets $H_{d,k}$ are subgroups.** Fix a divisor $d$ of $n$ and $0 \le k < d$, and let $H$
+be the set on the right of the displayed formula. Its elements are $r^j$ with $j \equiv 0$ and
+$r^j s$ with $j \equiv k$ modulo $d$. These conditions make sense for exponents read modulo $n$,
+because $d \mid n$: if $j \equiv j' \pmod n$ then $j \equiv j' \pmod d$. By part 3 of the theorem
+on elements,
+$$
+\begin{aligned}
+r^{da} \cdot r^{db} &= r^{d(a + b)}, & r^{da} \cdot r^{db + k}s &= r^{d(a + b) + k}s, \\
+r^{da + k}s \cdot r^{db} &= r^{d(a - b) + k}s, & r^{da + k}s \cdot r^{db + k}s &= r^{d(a - b)} .
+\end{aligned}
+$$
+So $H$ is closed under the operation. It is finite and contains $e$, so it is a subgroup
+(<Ref id="018K" />, part 2). It contains $r^d$ and $r^k s$. Conversely, every element of $H$ is
+$(r^d)^m$ or $(r^d)^m\, r^k s$, a product of powers of $r^d$ and $r^k s$. So
+$H = \langle r^d, r^k s\rangle = H_{d,k}$.
+
+**Part 2, the order.** The rotations in $H_{d,k}$ form $\langle r^d\rangle$, of order $n/d$. The
+reflections are the $r^j s$ with $j \in \{0, \dots, n - 1\}$ and $j \equiv k \pmod d$; there are
+$n/d$ such $j$, namely $k, k + d, \dots, k + n - d$. So $\#H_{d,k} = 2n/d$.
+
+**Part 2, there are no other subgroups.** Let $K$ be a subgroup not contained in
+$\langle r\rangle$. The rotations in $K$ form the subgroup $K \cap \langle r\rangle$ of
+$\langle r\rangle$, so by part 1 they are $\langle r^d\rangle$ for some divisor $d$ of $n$. Since
+$K \not\subseteq \langle r\rangle$, it contains some reflection $r^j s$. Write $j = dq + k$ with
+$0 \le k < d$. Then
+$$
+r^k s = r^{-dq} \cdot r^j s \in K ,
+$$
+because $r^{-dq} \in \langle r^d\rangle \subseteq K$. So $K$ contains $r^d$ and $r^k s$, and
+therefore $H_{d,k} \subseteq K$. For the reverse inclusion, the rotations of $K$ are those of
+$H_{d,k}$. If $r^m s \in K$ is a reflection, then $r^m s \cdot r^k s = r^{m-k}$ is a rotation in $K$
+by part 3 of the theorem on elements, so $r^{m-k} \in \langle r^d\rangle$. That means
+$m - k \equiv 0 \pmod d$, using $d \mid n$ again to pass between exponents modulo $n$ and modulo
+$d$. So $r^m s \in H_{d,k}$. Hence $K = H_{d,k}$.
+
+**Part 3.** The subgroups in part 1 contain no reflection, and those in part 2 do, so no subgroup
+appears in both lists. Within part 2, the group $H_{d,k}$ determines $d$, because its rotations are
+$\langle r^d\rangle$ and part 1 shows that this determines $d$. It then determines $k$, as the
+remainder modulo $d$ of the exponent $j$ of any of its reflections $r^j s$. So the $H_{d,k}$ are
+distinct. For each divisor $d$, part 1 contributes one subgroup and part 2 contributes $d$, which
+gives $\sum_{d \mid n}(1 + d)$.
+</Proof>
+
+## Normal subgroups
+
+Which of these subgroups are normal? Conjugating a rotation always gives a rotation of the same
+order, so the rotation subgroups are good candidates. For a subgroup containing reflections, the
+question is whether conjugating one of its reflections can produce a reflection it does not
+contain. The axis picture suggests the answer. Conjugating by $r$ turns the axis of $r^k s$ through
+one step of the polygon, the angle $2\pi/n$. Consecutive axes, those of $r^k s$ and $r^{k+1}s$, are
+only $\pi/n$ apart, so the turned axis is the axis of $r^{k+2}s$. The reflections of $H_{d,k}$ are
+the $r^j s$ with $j \equiv k \pmod d$, so this subgroup can contain $r^{k+2}s$ together with
+$r^k s$ only when $d$ divides $2$.
+
+<Theorem id="01C1" name="Normal subgroups of the dihedral group">
+Let $n \ge 3$.
+
+1. Every subgroup of rotations is normal in $\operatorname{Dih}_n$.
+2. The subgroup $H_{d,k}$ is normal if and only if $d = 1$ or $d = 2$. For $d = 1$ it is the whole
+   group. For $d = 2$, which needs $n$ even, there are two of them, $\langle r^2, s\rangle$ and
+   $\langle r^2, rs\rangle$, each of index $2$.
+
+So the number of normal subgroups is the number of divisors of $n$ plus $1$ when $n$ is odd, and
+the number of divisors of $n$ plus $3$ when $n$ is even.
+</Theorem>
+
+<Proof>
+**Part 1.** Let $d \mid n$, and let $r^a$ be an element of $\langle r^d\rangle$. We conjugate it by
+each kind of element. A rotation commutes with it: $r^b r^a r^{-b} = r^a$. For a reflection, note
+that $(r^b s)^{-1} = r^b s$, since $r^b s$ has order $2$. Using part 3 of the theorem on elements
+twice,
+$$
+(r^b s)\, r^a\, (r^b s)^{-1} = (r^b s \cdot r^a) \cdot r^b s = r^{b-a}s \cdot r^b s = r^{-a} .
+$$
+Both $r^a$ and $r^{-a} = (r^a)^{-1}$ lie in $\langle r^d\rangle$. So $\langle r^d\rangle$ is normal.
+
+**Part 2.** The group $H_{1,0}$ has order $2n/1 = 2n$, so it is all of $\operatorname{Dih}_n$, and
+the whole group is normal in itself. If $d = 2$, then $2 \mid n$, so $n$ is even, and $k$ is $0$ or
+$1$. The groups $H_{2,0} = \langle r^2, s\rangle$ and $H_{2,1} = \langle r^2, rs\rangle$ have order
+$2n/2 = n$ and index $2$, so they are normal (<Ref id="018V" />, part 2).
+
+Now suppose $d \ge 3$, and conjugate the reflection $r^k s \in H_{d,k}$ by $r$. Part 3 of the
+theorem on elements with $a = 0$, $b = -1$ gives $sr^{-1} = r^{1}s$. So
+$$
+r \cdot r^k s \cdot r^{-1} = r^{k+1} \cdot s r^{-1} = r^{k+1} \cdot rs = r^{k+2}s .
+$$
+The reflections in $H_{d,k}$ are the $r^j s$ with $j \equiv k \pmod d$. So if $H_{d,k}$ were normal,
+we would have $k + 2 \equiv k \pmod d$, that is $d \mid 2$. This is false for $d \ge 3$, so
+$H_{d,k}$ is not normal.
+
+**The count.** By part 1 of the theorem on subgroups, the rotation subgroups correspond to the
+divisors of $n$, and all are normal. By what we have just shown, the normal subgroups containing a
+reflection are the whole group and, when $n$ is even, the two subgroups $H_{2,0}$ and $H_{2,1}$.
+This gives the two counts.
+</Proof>
+
+For the square, $4$ has the three divisors $1, 2, 4$, and $4$ is even, so there are $3 + 3 = 6$
+normal subgroups. The four subgroups that are not normal are the ones generated by a single
+reflection, the $H_{4,k}$. For the pentagon, $5$ has two divisors and is odd, so there are only
+$2 + 1 = 3$ normal subgroups: $\{e\}$, $\langle r\rangle$ and the whole group.
+
+## Examples
+
+**The square.** For $n = 4$ the eight symmetries are $e, r, r^2, r^3$ and the reflections
+$s, rs, r^2s, r^3s$. The reflections $s$ ($i \mapsto -i$) and $r^2 s$ ($i \mapsto 2 - i$) fix two
+opposite corners: they are the diagonal flips. The other two, $rs$ ($i \mapsto 1 - i$) and $r^3 s$
+($i \mapsto 3 - i$), fix no corner. The divisors of $4$ are $1, 2, 4$, so there are
+$(1 + 1) + (1 + 2) + (1 + 4) = 10$ subgroups:
+
+| order | subgroups |
+| --- | --- |
+| $1$ | $\{e\}$ |
+| $2$ | $\langle r^2\rangle$, $\langle s\rangle$, $\langle rs\rangle$, $\langle r^2 s\rangle$, $\langle r^3 s\rangle$ |
+| $4$ | $\langle r\rangle$, $\langle r^2, s\rangle = \{e, r^2, s, r^2s\}$, $\langle r^2, rs\rangle = \{e, r^2, rs, r^3s\}$ |
+| $8$ | $\operatorname{Dih}_4$ |
+
+The table lists the subgroups but hides how they sit inside one another. The diagram below draws
+each subgroup once, at the height of its order, with a line from each subgroup up to the larger
+subgroups that contain it directly.
+
+<Diagram name="00AC-subgroups-dih4" alt="The ten subgroups of the dihedral group of the square, arranged by order 8, 4, 2, 1, with lines for inclusion. The six normal subgroups are framed.">
+Every subgroup of order $2$ lies in exactly one subgroup of order $4$, except $\langle r^2\rangle$,
+which lies in all three. The framed subgroups are the normal ones: the four generated by a single
+reflection are the only subgroups that are not normal.
+</Diagram>
+
+Six of the ten are normal: $\{e\}$, $\langle r^2\rangle$, the three of order $4$, and
+$\operatorname{Dih}_4$. The subgroups of order $4$ are a reminder that groups of the same order can
+differ. The rotation group $\langle r\rangle$ is cyclic, generated by an element of order $4$. In
+the other two every element other than $e$ has order $2$: for instance $r^2$, $s$ and $r^2 s$ all
+square to $e$.
+
+**The triangle again.** Any two corners of a triangle are adjacent, so every permutation of
+$\mathbb{Z}/3$ preserves adjacency. So $\operatorname{Dih}_3 = \operatorname{Sym}(\mathbb{Z}/3)$,
+which is $S_3$ with the corners renamed. The divisors of $3$ are $1$ and $3$, so the number of
+subgroups is $(1 + 1) + (1 + 3) = 6$, and the number of normal subgroups is $2 + 1 = 3$: the
+trivial subgroup, $\langle r\rangle$ and the whole group. This matches what <Ref id="0073" /> found
+for $\langle r\rangle$ and $\langle s\rangle$. For $n \ge 4$, the group $\operatorname{Dih}_n$ is
+much smaller than the group of all permutations of the corners, since $2n < n!$.
+
+**The hexagon.** For $n = 6$ the divisors are $1, 2, 3, 6$. The number of subgroups is
+$(1 + 1) + (1 + 2) + (1 + 3) + (1 + 6) = 16$, and since $6$ is even the number of normal subgroups
+is $4 + 3 = 7$. The subgroups $H_{2,0} = \langle r^2, s\rangle$ and $H_{2,1} = \langle r^2, rs\rangle$
+each have order $6$. The first consists of the symmetries of the hexagon that carry the triangle
+with corners $0, 2, 4$ to itself: the reflection $r^j s$ sends corner $i$ to $j - i$, which is even
+for every even $i$ exactly when $j$ is even. The second consists of the three rotations
+$e, r^2, r^4$ together with the three reflections $r^j s$ with $j$ odd, which swap that triangle
+with the triangle on the corners $1, 3, 5$. The first is a copy of
+$\operatorname{Dih}_3$ inside $\operatorname{Dih}_6$, as the recognition theorem confirms with
+$x = r^2$, of order $3$, and $y = s$.
+
+**Rotation and reflection matrices.** Let $\theta = 2\pi/n$ and take, in
+$\operatorname{GL}_2(\mathbb{R})$,
+$$
+\rho = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}, \qquad
+\mu = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}.
+$$
+The matrix of rotation by an angle $\alpha$ times the matrix of rotation by $\beta$ is the matrix of
+rotation by $\alpha + \beta$: multiplying out and using the angle addition formulas
+$\cos(\alpha + \beta) = \cos\alpha\cos\beta - \sin\alpha\sin\beta$ and
+$\sin(\alpha + \beta) = \sin\alpha\cos\beta + \cos\alpha\sin\beta$ shows this. So $\rho^k$ is the
+matrix of rotation by $k\theta$, which is the identity exactly when $k\theta$ is a multiple of
+$2\pi$, that is when $n \mid k$. Hence $\operatorname{ord}(\rho) = n$. Next, $\mu^2 = I$, and
+multiplying out gives
+$$
+\mu\rho\mu^{-1} = \mu\rho\mu = \begin{pmatrix} \cos\theta & \sin\theta \\ -\sin\theta & \cos\theta \end{pmatrix},
+$$
+which is the rotation by $-\theta$, that is $\rho^{-1}$. By the recognition theorem, the matrices
+$\rho^k$ and $\rho^k\mu$ for $0 \le k < n$ form a group isomorphic to $\operatorname{Dih}_n$. It is
+the group of symmetries of the regular $n$-gon with corners $(\cos k\theta, \sin k\theta)$, acting
+on the plane.
+
+## Exercises
+
+<Exercise id="02SG" difficulty="1">
+In $\operatorname{Dih}_6$:
+
+(a) write $(r^2 s)(r^5 s)$ and $s r^3 s$ in the form $r^k$ or $r^k s$ with $0 \le k < 6$;
+
+(b) show that $\operatorname{Dih}_n$ has $n$ elements of order $2$ when $n$ is odd and $n + 1$
+when $n$ is even.
+
+<Solution>
+
+(a) By part 3 of the theorem on elements, $(r^2 s)(r^5 s) = r^{2-5} = r^{-3} = r^3$, since
+$r^6 = e$. Also $s r^3 = r^{0-3}s = r^{-3}s$ by the same part, so
+$s r^3 s = r^{-3} s^2 = r^{-3} = r^3$.
+
+(b) All $n$ reflections have order $2$, by part 3 of the theorem on elements. The identity has
+order $1$. A rotation $r^k$ with $0 < k < n$ has order $n/\gcd(n, k)$ (<Ref id="018L" />, part 3),
+and this is $2$ exactly when $\gcd(n, k) = n/2$.
+
+If $n$ is odd, $n/2$ is not an integer, so this never happens, and there are $n$ elements of
+order $2$.
+
+If $n$ is even, $\gcd(n, k) = n/2$ implies that $n/2$ divides $k$. With $0 < k < n$ this forces
+$k = n/2$. Conversely $k = n/2$ works, since $\gcd(n, n/2) = n/2$. So exactly one rotation, $r^{n/2}$,
+has order $2$, and there are $n + 1$ elements of order $2$. For the hexagon these are the six
+reflections and the half turn $r^3$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02SH" difficulty="1">
+In $\operatorname{Dih}_4$, show that $\langle s\rangle$ is normal in $\langle r^2, s\rangle$, and
+that $\langle r^2, s\rangle$ is normal in $\operatorname{Dih}_4$, but $\langle s\rangle$ is not
+normal in $\operatorname{Dih}_4$. What does this say about the relation "is a normal subgroup of"?
+
+<Solution>
+
+Subgroups of index $2$ are normal (<Ref id="018V" />, part 2). The subgroup
+$\langle s\rangle = \{e, s\}$ has $2$ elements, so it has index $2$ in
+$\langle r^2, s\rangle = \{e, r^2, s, r^2 s\}$, and so it is normal there. The subgroup
+$\langle r^2, s\rangle$ has $4$ elements, so it has index $2$ in $\operatorname{Dih}_4$, and is
+normal there.
+
+But conjugating $s$ by $r$ gives
+$$
+r s r^{-1} = r \cdot (s r^{-1}) = r \cdot rs = r^2 s ,
+$$
+using $sr^{-1} = rs$ from part 3 of the theorem on elements. Since $r^2 s \notin \{e, s\}$, the
+subgroup $\langle s\rangle$ is not normal in $\operatorname{Dih}_4$. Geometrically, the quarter turn
+carries the diagonal through corner $0$ to the other diagonal.
+
+So being a normal subgroup is not transitive: $A \trianglelefteq B$ and $B \trianglelefteq C$ do not
+imply $A \trianglelefteq C$. The element $r$ that spoils normality lies in $C$ but not in $B$, so
+the normality of $A$ in $B$ says nothing about conjugating by it.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02SI" difficulty="2">
+Let $m, n \ge 3$. Show that $\operatorname{Dih}_n$ has a subgroup isomorphic to
+$\operatorname{Dih}_m$ if and only if $m \mid n$.
+
+<Hint>
+
+For one direction, find a rotation of order $m$ and use the recognition theorem. For the
+other, a copy of $\operatorname{Dih}_m$ contains an element of order $m$; which elements of
+$\operatorname{Dih}_n$ can it be?
+
+</Hint>
+
+<Solution>
+
+*If $m \mid n$.* Put $d = n/m$, $x = r^d$ and $y = s$. The order of $r^d$ is
+$n/\gcd(n, d) = n/d = m$ (<Ref id="018L" />, part 3), since $d$ divides $n$. Also $y^2 = e$, and
+$$
+yxy^{-1} = s r^d s^{-1} = (srs^{-1})^d = (r^{-1})^d = x^{-1} ,
+$$
+where the middle step uses that conjugation by $s$ is a homomorphism (<Ref id="018U" />, part 1).
+By the recognition theorem, applied to the group $\langle r^d, s\rangle$ that $x$ and $y$ generate,
+this subgroup is isomorphic to $\operatorname{Dih}_m$. It is the subgroup $H_{d,0}$, of order
+$2n/d = 2m$.
+
+*If $K \le \operatorname{Dih}_n$ and $K \cong \operatorname{Dih}_m$.* An isomorphism preserves the
+order of elements (<Ref id="018U" />, parts 1 and 2, as shown after its proof), and $\operatorname{Dih}_m$ contains $r$, of order $m$. So $K$
+contains an element of order $m \ge 3$. Every reflection has order $2$, so this element is a
+rotation $r^a$. Its order is $n/\gcd(n, a)$, which divides $n$. So $m \mid n$.
+
+For example, $\operatorname{Dih}_6$ contains $\langle r^2, s\rangle \cong \operatorname{Dih}_3$, the
+symmetries of the hexagon that map the triangle with corners $0, 2, 4$ to itself, but no copy of
+$\operatorname{Dih}_4$, since $4 \nmid 6$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02SJ" difficulty="2">
+Let $G$ be a group generated by two elements $a$ and $b$ of order $2$, and suppose $ab$ has finite
+order $n \ge 3$. Show that $G \cong \operatorname{Dih}_n$. Conclude that $\operatorname{Dih}_n$ is
+generated by the two reflections $s$ and $rs$.
+
+<Hint>
+
+Try $x = ab$ and $y = b$.
+
+</Hint>
+
+<Solution>
+
+Put $x = ab$ and $y = b$. These generate $G$: the subgroup they generate contains $b$, and it
+contains $a = ab \cdot b^{-1} = xy^{-1}$, so it contains the generators $a, b$ of $G$ and is all of
+$G$. We check the hypotheses of the recognition theorem. We have $\operatorname{ord}(x) = n \ge 3$
+and $y^2 = b^2 = e$. Since $a$ and $b$ have order $2$, $a^{-1} = a$ and $b^{-1} = b$, so
+$$
+yxy^{-1} = b \cdot ab \cdot b = ba\,(bb) = ba = b^{-1}a^{-1} = (ab)^{-1} = x^{-1},
+$$
+using the rule for the inverse of a product (<Ref id="01AK" />, part 4). The recognition theorem now
+gives $G \cong \operatorname{Dih}_n$.
+
+For the last part take $a = rs$ and $b = s$, both of order $2$. Then $ab = rs \cdot s = r$ has order
+$n$, so the subgroup $\langle rs, s\rangle$ is a dihedral group of order $2n$. It lies in
+$\operatorname{Dih}_n$, which also has order $2n$, so it is all of $\operatorname{Dih}_n$.
+
+Geometrically: doing the reflection in the axis of $s$ and then the reflection in the axis of $rs$,
+which is turned by half a step, $\pi/n$, from the first, gives the rotation by $2\pi/n$. Two
+reflections compose to a rotation by twice the angle between their axes.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The dihedral groups are the first family of non-abelian groups that we understand completely, so
+they serve as test cases for much of what follows.
+
+- <Ref id="0074" /> forms quotient groups, such as $\operatorname{Dih}_n / \langle r\rangle$, a
+  group of order $2$.
+- <Ref id="00A7" />, <Ref id="00A8" /> and <Ref id="00A9" /> compute the centre, the commutators
+  and the conjugacy classes of dihedral groups.
+- <Ref id="00AK" /> rebuilds $\operatorname{Dih}_n$ from $\mathbb{Z}/n$ and $\mathbb{Z}/2$ as a
+  semidirect product, generalising the relation $srs^{-1} = r^{-1}$.
+- Much later, dihedral groups appear as images of Galois groups. In the Langlands-Tunnell theorem
+  the dihedral case is induced from a subgroup of index $2$, like $\langle r\rangle$ here
+  (<Ref id="003A" />).

@@ -1,0 +1,562 @@
+---
+id: "00PG"
+title: "Hensel's lemma and finite algebras over complete local rings"
+summary: "Over a complete Noetherian local ring: lifting idempotents, Hensel's lemma for coprime factorisations, and every finite algebra is the product of its localisations at its maximal ideals."
+kind: theorem
+area: commutative-algebra
+level: grad
+unit: commutative-algebra
+requires: ["00PF", "00P7"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 75
+sources:
+  - "eisenbud Ch. 7"
+  - "matsumura §8"
+tags: []
+---
+
+Modulo $5$ the polynomial $X^2 + 1$ factors as $(X - 2)(X + 2)$, and the two factors are coprime.
+So the ring $\mathbb{F}_5[X]/(X^2 + 1)$ is, by the Chinese remainder theorem, a product
+$\mathbb{F}_5 \times \mathbb{F}_5$. Does the factorisation survive when we work with integers
+instead of residues? Over $\mathbb{Z}$, or over the local ring $\mathbb{Z}_{(5)}$, it does not:
+$X^2 + 1$ has no root in $\mathbb{Q}$. Over the $5$-adic integers it does. The opening of
+<Ref id="00PE" /> found a compatible family $2, 7, 57, 182, \dots$ of square roots of $-1$ modulo
+$5, 25, 125, 625, \dots$, that is, a root $a$ of $X^2 + 1$ in $\mathbb{Z}_5$. Then
+$X^2 + 1 = (X - a)(X + a)$, and $\mathbb{Z}_5[X]/(X^2 + 1)$ splits as $\mathbb{Z}_5 \times \mathbb{Z}_5$.
+
+This chapter turns that computation into theorems. The first is Hensel's lemma: over a complete
+local ring, a factorisation into coprime monic factors modulo the maximal ideal lifts, uniquely, to
+a factorisation of the polynomial itself. The second concerns finite algebras. Over a complete
+Noetherian local ring $A$, every ring $B$ that is a finitely generated $A$-module splits as a
+product of local rings, one for each maximal ideal of $B$. Both theorems are proved in the same
+way as the computation above. We solve the problem modulo $\mathfrak m$, improve the solution one
+power of $\mathfrak m$ at a time, and use completeness to pass to the limit.
+
+## Lifting idempotents
+
+Throughout, rings are commutative with $1$. An element $e$ of a ring $B$ is *idempotent* if
+$e^2 = e$. If $B = B_1 \times B_2$ is a product of two rings, then $e = (1, 0)$ is idempotent, and
+$Be = B_1 \times 0$ is a copy of $B_1$. So a decomposition of a ring as a product is visible inside
+the ring as an idempotent. To go back from idempotents to products we need a definition.
+
+<Definition id="02EO" name="Orthogonal idempotents">
+Idempotents $e_1, \dots, e_r$ of a ring $B$ are *orthogonal* if $e_ie_j = 0$ for $i \ne j$, and they
+form a *complete* orthogonal family if moreover $e_1 + \cdots + e_r = 1$.
+</Definition>
+
+<Theorem id="02EP" name="Idempotents and products" label="Lemma">
+Let $e_1, \dots, e_r$ be a complete orthogonal family of idempotents of a ring $B$. Each $Be_i$ is
+a ring with identity $e_i$ under the operations of $B$, and
+$$
+B \to Be_1 \times \cdots \times Be_r, \qquad b \mapsto (be_1, \dots, be_r),
+$$
+is a ring isomorphism. The map $B \to Be_i$, $b \mapsto be_i$, is a surjective ring homomorphism
+with kernel $(1 - e_i)B$.
+</Theorem>
+
+<Proof>
+The set $Be_i$ is closed under addition and multiplication, as $(be_i)(ce_i) = bce_i^2 = bce_i$, and
+$e_i$ acts as identity on it. The map $b \mapsto be_i$ is additive, multiplicative by the same
+computation, and sends $1$ to $e_i$; so the map to the product is a ring homomorphism. It is
+injective: if $be_i = 0$ for all $i$, then $b = b(e_1 + \cdots + e_r) = 0$. It is surjective: given
+$(b_1e_1, \dots, b_re_r)$, the element $b = \sum_j b_je_j$ satisfies
+$be_i = \sum_j b_je_je_i = b_ie_i$ by orthogonality. Finally $be_i = 0$ if and only if
+$b = b(1 - e_i)$, which shows that the kernel of $b \mapsto be_i$ is $(1 - e_i)B$; for the
+"if", note $(1 - e_i)e_i = 0$.
+</Proof>
+
+So a decomposition of a ring as a product is the same as a complete orthogonal family of idempotents.
+We first lift idempotents across an ideal whose square is zero, then across a complete ideal.
+
+<Theorem id="02EQ" name="Idempotents modulo a square-zero ideal" label="Lemma">
+Let $R$ be a ring and $N$ an ideal with $N^2 = 0$. Every idempotent of $R/N$ is the image of exactly
+one idempotent of $R$.
+</Theorem>
+
+<Proof>
+*Existence.* Let $a \in R$ map to the idempotent, so $y \coloneqq a^2 - a \in N$. Put
+$e = 3a^2 - 2a^3$. Then $e - a = -2a^3 + 3a^2 - a = (1 - 2a)(a^2 - a) = (1 - 2a)y \in N$, so $e$ also
+lifts the idempotent. Expanding and factoring (checked by computer algebra) gives
+$$
+e^2 - e = (a^2 - a)^2(4a^2 - 4a - 3) = y^2(4a^2 - 4a - 3) = 0,
+$$
+because $y^2 \in N^2 = 0$.
+
+*Uniqueness.* Let $e, f$ be idempotents with $e - f \in N$. Since $R$ is commutative,
+$(e - f)^2 = e - 2ef + f$ and
+$$
+(e - f)^3 = (e - f)(e - 2ef + f) = e - 2ef + ef - ef + 2ef - f = e - f .
+$$
+So $e - f = (e - f)^3 \in N^3 = 0$.
+</Proof>
+
+<Theorem id="02ER" name="Lifting idempotents along a complete ideal">
+Let $B$ be a ring and $J$ an ideal such that $B$ is complete for the $J$-adic topology.
+
+1. Every idempotent of $B/J$ is the image of exactly one idempotent of $B$.
+2. If $\bar e_1, \dots, \bar e_r$ is a complete orthogonal family of idempotents of $B/J$, their lifts
+   $e_1, \dots, e_r$ from part 1 form a complete orthogonal family of idempotents of $B$.
+</Theorem>
+
+<Proof>
+(1) For $n \ge 1$ the kernel of $B/J^{n+1} \to B/J^n$ is $J^n/J^{n+1}$, and its square is zero
+because $J^{2n} \subseteq J^{n+1}$. Let $\bar e$ be an idempotent of $B/J$ and put $\epsilon_1 = \bar e$.
+Applying <Ref id="02EQ" /> step by step, we get for each $n$ a unique idempotent
+$\epsilon_n \in B/J^n$ mapping to $\epsilon_{n-1}$; by induction $\epsilon_n$ is the unique idempotent of
+$B/J^n$ mapping to $\bar e$. The family $(\epsilon_n)$ is compatible, so it lies in the completion
+$\widehat B$, and it is idempotent there. Since $\iota_B$ is a ring isomorphism
+(<Ref id="02E6" />, part 1, and completeness), $e = \iota_B^{-1}((\epsilon_n))$ is an idempotent of $B$
+lifting $\bar e$.
+
+If $e'$ is another idempotent lifting $\bar e$, its image in each $B/J^n$ is an idempotent mapping to
+$\bar e$, hence equals $\epsilon_n$. So $\iota_B(e') = \iota_B(e)$ and $e' = e$.
+
+(2) For $i \ne j$ the product $e_ie_j$ is idempotent and lifts $\bar e_i\bar e_j = 0$, as does $0$; by
+the uniqueness in part 1, $e_ie_j = 0$. Then $(e_1 + \cdots + e_r)^2 = e_1 + \cdots + e_r$ by
+orthogonality, so the sum is an idempotent lifting $1$, as is $1$; hence the sum is $1$.
+</Proof>
+
+## Finite algebras over a complete local ring
+
+Recall that a local ring is a ring with exactly one maximal ideal, and that we write
+$(A, \mathfrak m, k)$ for a local ring $A$ with maximal ideal $\mathfrak m$ and residue field
+$k = A/\mathfrak m$ (<Ref id="024D" />).
+
+<Definition id="03E0" name="Complete Noetherian local ring">
+A *complete Noetherian local ring* is a Noetherian local ring $(A, \mathfrak m, k)$ that is complete
+for its $\mathfrak m$-adic topology in the sense of <Ref id="02E5" />: the canonical map
+$A \to \varprojlim_n A/\mathfrak m^n$ is bijective.
+</Definition>
+
+In particular such a ring is separated: $\bigcap_n \mathfrak m^n = 0$.
+
+<Definition id="02ES" name="Finite algebra">
+Let $A$ be a ring. A *finite $A$-algebra* is a ring $B$ with a ring homomorphism $A \to B$ such that
+$B$, as an $A$-module, is finitely generated.
+</Definition>
+
+Quotients and the factors $Be$ of a finite $A$-algebra are again finite, as they are quotients of
+$B$ as an $A$-module. For a finite $A$-algebra over a Noetherian ring $A$, every ideal of $B$ is an
+$A$-submodule of the finitely generated $A$-module $B$, hence finitely generated over $A$
+(<Ref id="0283" />, part 2), and so also over $B$: the ring $B$ is Noetherian.
+
+To pass from idempotents to localisations we need one fact about products of local rings.
+
+<Theorem id="02ET" name="Localising a product of local rings" label="Lemma">
+Let $C = C_1 \times \cdots \times C_r$ be a finite product of local rings, with maximal ideals
+$\mathfrak q_i \subseteq C_i$, and let $\pi_i \colon C \to C_i$ be the projections.
+
+1. The maximal ideals of $C$ are exactly the ideals
+   $\mathfrak n_i = \pi_i^{-1}(\mathfrak q_i) = C_1 \times \cdots \times \mathfrak q_i \times \cdots \times C_r$.
+2. For each $i$, $\pi_i$ induces an isomorphism $C_{\mathfrak n_i} \to C_i$.
+</Theorem>
+
+<Proof>
+Let $\epsilon_i \in C$ have $1$ in place $i$ and $0$ elsewhere.
+
+(1) Each $\mathfrak n_i$ is maximal because $C/\mathfrak n_i \cong C_i/\mathfrak q_i$ is a field. Let
+$\mathfrak n$ be any maximal ideal. Since $\epsilon_i\epsilon_j = 0 \in \mathfrak n$ for $i \ne j$ and
+$\mathfrak n$ is prime, at most one $\epsilon_i$ lies outside $\mathfrak n$; since
+$\sum\epsilon_i = 1 \notin \mathfrak n$, exactly one does, say $\epsilon_i$. For $x \in \mathfrak n$ and
+$j \ne i$, $\epsilon_jx \in \mathfrak n$. Let $\mathfrak a = \pi_i(\mathfrak n)$, an ideal of $C_i$
+(as $\pi_i$ is surjective). It is proper: if $\pi_i(x) = 1$ with $x \in \mathfrak n$, then
+$\epsilon_i = \epsilon_ix \in \mathfrak n$, which is false. So $\mathfrak a \subseteq \mathfrak q_i$ and
+$\mathfrak n \subseteq \pi_i^{-1}(\mathfrak q_i) = \mathfrak n_i$, and maximality gives equality.
+
+(2) An element $s \notin \mathfrak n_i$ has $\pi_i(s) \notin \mathfrak q_i$, so $\pi_i(s)$ is a unit of
+the local ring $C_i$ (<Ref id="024E" />, part 1). By the universal property of the ring of fractions
+(<Ref id="026H" />) $\pi_i$ induces a ring homomorphism
+$\bar\pi_i \colon C_{\mathfrak n_i} \to C_i$, $c/s \mapsto \pi_i(c)\pi_i(s)^{-1}$. It is surjective
+because $\pi_i$ is. If $\bar\pi_i(c/s) = 0$ then $\pi_i(c) = 0$, so $\epsilon_ic = 0$; as
+$\epsilon_i \notin \mathfrak n_i$, this says $c/s = 0$ in $C_{\mathfrak n_i}$ (by part 3 of <Ref id="026F" />,
+$c/s = 0$ exactly when $tc = 0$ for some $t$ outside $\mathfrak n_i$).
+</Proof>
+
+<Theorem id="02EU" name="Structure of finite algebras over a complete local ring">
+Let $(A, \mathfrak m, k)$ be a complete Noetherian local ring and $B$ a finite $A$-algebra. Then:
+
+1. $B$ is a Noetherian ring, complete for its $\mathfrak mB$-adic topology, and every maximal ideal
+   of $B$ contains $\mathfrak mB$. There are finitely many maximal ideals
+   $\mathfrak n_1, \dots, \mathfrak n_r$.
+2. The natural map $B \to B_{\mathfrak n_1} \times \cdots \times B_{\mathfrak n_r}$ is an isomorphism
+   of rings.
+3. Each $B_{\mathfrak n_i}$ is a finite $A$-algebra and a complete Noetherian local ring.
+</Theorem>
+
+The idea: modulo $\mathfrak m$, the algebra $B/\mathfrak mB$ is finite-dimensional over the field
+$k$, so it splits into local factors by the theory of Artinian rings. The splitting is recorded by
+idempotents, which lift to $B$ because $B$ is complete.
+
+<Proof>
+**Step 1: completeness and maximal ideals.** That $B$ is Noetherian was shown above. Since
+$\mathfrak m^nB = (\mathfrak mB)^n$, the $\mathfrak m$-adic topology of the $A$-module $B$ is the
+$\mathfrak mB$-adic topology of the ring $B$, and $B$ is complete for it by <Ref id="02EL" />. By
+<Ref id="02EA" />, part 2, $\mathfrak mB$ lies in every maximal ideal of $B$. So the maximal ideals of
+$B$ correspond to those of $\bar B = B/\mathfrak mB$.
+
+**Step 2: the residual algebra.** The ring $\bar B$ is a $k$-algebra spanned over $k$ by the images of
+finitely many $A$-module generators of $B$, so it is finite-dimensional. By <Ref id="029E" /> it is
+Artinian, it has finitely many maximal ideals $\bar{\mathfrak n}_1, \dots, \bar{\mathfrak n}_r$, and
+$\bar B \cong \prod_i \bar B_{\bar{\mathfrak n}_i}$, each factor being local because it is the
+localisation at a prime (<Ref id="026P" />). Hence $B$ has finitely many maximal ideals
+$\mathfrak n_1, \dots, \mathfrak n_r$, the preimages of the $\bar{\mathfrak n}_i$. (If $B = 0$ then
+$r = 0$ and every statement holds with the empty product, the zero ring.) The elements of the
+product with $1$ in one place and $0$ elsewhere give a complete orthogonal family
+$\bar e_1, \dots, \bar e_r$ in $\bar B$ with $\bar B\bar e_i \cong \bar B_{\bar{\mathfrak n}_i}$.
+
+**Step 3: lifting.** By <Ref id="02ER" />, with $J = \mathfrak mB$, the $\bar e_i$ lift to a complete
+orthogonal family $e_1, \dots, e_r$ in $B$, and by <Ref id="02EP" />
+$B \cong \prod_i B_i$ with $B_i = Be_i \cong B/(1 - e_i)B$.
+
+**Step 4: the factors are local.** Each $B_i$ is a finite $A$-algebra, so Step 1 applies to it. Its
+maximal ideals correspond to those of
+$$
+B_i/\mathfrak mB_i \cong B/\bigl((1 - e_i)B + \mathfrak mB\bigr) \cong \bar B/(1 - \bar e_i)\bar B \cong \bar B\bar e_i \cong \bar B_{\bar{\mathfrak n}_i},
+$$
+which is local. So $B_i$ is local; write $\mathfrak q_i$ for its maximal ideal. By <Ref id="02ET" />, transported along $B \cong \prod_j B_j$, the maximal ideals of $B$ are the
+preimages of the $\mathfrak q_i$ under $B \to B_i$, and $B_{\mathfrak n} \to B_i$ is an isomorphism for
+the corresponding $\mathfrak n$. Numbering the $\mathfrak n_i$ to match, the natural map
+$B \to \prod_i B_{\mathfrak n_i}$ is the composite of $B \cong \prod_i B_i$ with the inverses of these
+isomorphisms, which proves part 2.
+
+**Step 5: completeness of the factors.** By Step 1, $B_i$ is Noetherian and complete for the
+$\mathfrak mB_i$-adic topology. It remains to compare with the $\mathfrak q_i$-adic topology. The ring
+$B_i/\mathfrak mB_i$ is Artinian and local, and its maximal ideal $\mathfrak q_i/\mathfrak mB_i$ is
+its only prime ideal, since in an Artinian ring every prime is maximal (<Ref id="0298" />, part 1).
+So it is the nilradical, the intersection of all primes (<Ref id="026T" />), which is nilpotent
+(<Ref id="0298" />, part 3): there is $t \ge 1$ with $\mathfrak q_i^t \subseteq \mathfrak mB_i$. Together with
+$\mathfrak mB_i \subseteq \mathfrak q_i$ this gives
+$$
+\mathfrak q_i^{tn} \subseteq \mathfrak m^nB_i \subseteq \mathfrak q_i^n \qquad (n \ge 1).
+$$
+*Separated:* $\bigcap_n \mathfrak q_i^n \subseteq \bigcap_n \mathfrak m^nB_i = 0$. *Complete:* let
+$(x_n + \mathfrak q_i^n)$ be compatible. For $k, l \ge tn$ we have
+$x_k - x_l \in \mathfrak q_i^{tn} \subseteq \mathfrak m^nB_i$, so $(x_k)$ is Cauchy for the
+$\mathfrak mB_i$-adic topology, and by <Ref id="02E7" /> has a limit $x$ with
+$x - x_k \in \mathfrak m^nB_i \subseteq \mathfrak q_i^n$ for $k \ge tn$. Then for each $n$, choosing
+$k \ge \max(tn, n)$, $x - x_n = (x - x_k) + (x_k - x_n) \in \mathfrak q_i^n$. So $x$ maps to the given
+family, and $B_i \cong B_{\mathfrak n_i}$ is a complete Noetherian local ring.
+</Proof>
+
+## Hensel's lemma
+
+Now we lift factorisations of polynomials. For an ideal $\mathfrak a$ of $A$ we write $\mathfrak a[X]$
+for the polynomials with all coefficients in $\mathfrak a$; it is the ideal of $A[X]$ generated by
+$\mathfrak a$. Reduction modulo $\mathfrak m$ is written $f \mapsto \bar f$, from $A[X]$ to $k[X]$. Two
+facts about monic polynomials over an arbitrary ring do the bookkeeping.
+
+<Theorem id="02EV" name="Monic polynomials over a ring" label="Lemma">
+Let $R$ be a ring and $h \in R[X]$ monic of degree $s$.
+
+1. For every nonzero $w \in R[X]$, $\deg(hw) = s + \deg w$, and the leading coefficient of $hw$ is that
+   of $w$.
+2. For every $F \in R[X]$ there are $q, \rho \in R[X]$ with $F = qh + \rho$ and $\deg \rho \lt s$. If
+   all coefficients of $F$ lie in an ideal $\mathfrak a$, then so do those of $q$ and $\rho$.
+</Theorem>
+
+<Proof>
+(1) If $w$ has degree $e$ and leading coefficient $c$, the coefficient of $X^{s+e}$ in $hw$ is
+$1 \cdot c$, and no higher power occurs.
+
+(2) Induction on $\deg F$. If $\deg F \lt s$ (or $F = 0$), take $q = 0$, $\rho = F$. Otherwise let $F$ have
+degree $d \ge s$ and leading coefficient $c$. Then $F_1 = F - cX^{d-s}h$ has degree less than $d$,
+and its coefficients lie in $\mathfrak a$ if those of $F$ do, since they are coefficients of $F$
+minus multiples of $c$. By induction $F_1 = q_1h + \rho$, and $q = q_1 + cX^{d-s}$ works.
+</Proof>
+
+The heart of Hensel's lemma is a correction step. Suppose $f - gh$ has all its coefficients in
+$\mathfrak m^n$. Then we can change $g$ and $h$ by polynomials with coefficients in $\mathfrak m^n$ so
+that the new $f - gh$ has coefficients in $\mathfrak m^{n+1}$, and the change is unique modulo
+$\mathfrak m^{n+1}$ once its degrees are bounded. The lemma below states this for the linearised
+problem, in which the product of the two corrections, whose coefficients lie in $\mathfrak m^{2n}$,
+is ignored.
+
+<Theorem id="02EW" name="The correction step" label="Lemma">
+Let $A$ be a ring, $\mathfrak m$ an ideal, and $g, h \in A[X]$ monic of degrees $r$ and $s$. Suppose
+$u, v \in A[X]$ satisfy $ug + vh - 1 \in \mathfrak m[X]$, and let $n \ge 1$.
+
+1. For every $\delta \in \mathfrak m^n[X]$ with $\deg \delta \lt r + s$ there are $\alpha, \beta \in
+   \mathfrak m^n[X]$ with $\deg\alpha \lt s$, $\deg\beta \lt r$ and
+   $g\alpha + h\beta - \delta \in \mathfrak m^{n+1}[X]$.
+2. If $\alpha, \beta \in \mathfrak m^n[X]$ with $\deg\alpha \lt s$, $\deg\beta \lt r$ and
+   $g\alpha + h\beta \in \mathfrak m^{n+1}[X]$, then $\alpha, \beta \in \mathfrak m^{n+1}[X]$.
+</Theorem>
+
+<Proof>
+Write $\equiv$ for congruence modulo $\mathfrak m^{n+1}[X]$. For any $\eta \in \mathfrak m^n[X]$,
+$\eta(1 - ug - vh) \in \mathfrak m^{n+1}[X]$, so
+$$
+\eta \equiv (u\eta)g + (v\eta)h . \tag{1}
+$$
+
+(1) Divide $u\delta$ by the monic $h$ (<Ref id="02EV" />, part 2): $u\delta = qh + \alpha$ with
+$\deg \alpha \lt s$ and $q, \alpha \in \mathfrak m^n[X]$. By (1) with $\eta = \delta$,
+$$
+\delta \equiv g\alpha + h\beta', \qquad \beta' = qg + v\delta \in \mathfrak m^n[X].
+$$
+Reduce modulo $\mathfrak m^{n+1}$, that is, pass to $(A/\mathfrak m^{n+1})[X]$. There
+$h\beta' = \delta - g\alpha$ has degree less than $r + s$, as $\deg\delta \lt r + s$ and
+$\deg(g\alpha) \lt r + s$. Since $h$ stays monic of degree $s$, part 1 of <Ref id="02EV" /> shows that
+the image of $\beta'$ is $0$ or of degree less than $r$. Let $\beta$ be the sum of the terms of
+$\beta'$ of degree less than $r$. Then $\beta \in \mathfrak m^n[X]$, $\beta' - \beta \in \mathfrak m^{n+1}[X]$,
+and $g\alpha + h\beta \equiv \delta$.
+
+(2) Apply (1) with $\eta = \alpha$ and use $g\alpha \equiv -h\beta$:
+$$
+\alpha \equiv u(g\alpha) + v h\alpha \equiv h(v\alpha - u\beta).
+$$
+In $(A/\mathfrak m^{n+1})[X]$ the image of $\alpha$ has degree less than $s$, while $h$ is monic of
+degree $s$; by part 1 of <Ref id="02EV" /> the image of $v\alpha - u\beta$ is $0$, and so is that of
+$\alpha$. That is, $\alpha \in \mathfrak m^{n+1}[X]$. The same argument with the roles of $(g, \alpha)$ and
+$(h, \beta)$ exchanged gives $\beta \equiv g(u\beta - v\alpha)$ and $\beta \in \mathfrak m^{n+1}[X]$.
+</Proof>
+
+<Theorem id="02EX" name="Hensel's lemma">
+Let $(A, \mathfrak m, k)$ be a local ring that is complete for its $\mathfrak m$-adic topology, and let
+$f \in A[X]$ be monic. Suppose $\bar f = g_0h_0$ in $k[X]$ with $g_0, h_0$ monic and coprime. Then
+there are unique monic $g, h \in A[X]$ with $f = gh$, $\bar g = g_0$ and $\bar h = h_0$.
+</Theorem>
+
+The statement does not ask for $A$ to be Noetherian, and the proof does not use it: besides the
+definition of a local ring, it uses only that $A$ is complete for the $\mathfrak m$-adic topology.
+
+<Proof>
+Let $r = \deg g_0$ and $s = \deg h_0$; as $f$ and $\bar f$ are monic, $\deg f = r + s$.
+
+**Setting up.** The ring $k[X]$ is a principal ideal domain (<Ref id="019U" />, <Ref id="019V" />),
+so $(g_0, h_0) = (d)$ for some $d$. Then $d$ divides $g_0$ and $h_0$, so it is a unit, as $g_0$ and
+$h_0$ are coprime (<Ref id="019T" />). Hence $u_0g_0 + v_0h_0 = 1$ for some $u_0, v_0 \in k[X]$. Choose
+monic $g_1, h_1 \in A[X]$ of degrees $r, s$ reducing to $g_0, h_0$ (lift each coefficient, keeping the
+leading $1$), and $u, v \in A[X]$ reducing to $u_0, v_0$. Then $ug_1 + vh_1 - 1 \in \mathfrak m[X]$
+and $f - g_1h_1 \in \mathfrak m[X]$.
+
+**Approximation.** We construct monic $g_n, h_n$ of degrees $r, s$ with $g_n \equiv g_1$,
+$h_n \equiv h_1 \pmod{\mathfrak m[X]}$ and $f - g_nh_n \in \mathfrak m^n[X]$. Given them, put
+$\delta = f - g_nh_n$, of degree less than $r + s$ as both terms are monic of degree $r + s$. Since
+$ug_n + vh_n - 1 \equiv ug_1 + vh_1 - 1 \equiv 0 \pmod{\mathfrak m[X]}$, <Ref id="02EW" />, part 1,
+gives $\alpha, \beta$, and we set $g_{n+1} = g_n + \beta$, $h_{n+1} = h_n + \alpha$. These are monic of
+degrees $r, s$, and
+$$
+f - g_{n+1}h_{n+1} = (\delta - g_n\alpha - h_n\beta) - \alpha\beta \in \mathfrak m^{n+1}[X],
+$$
+because $\alpha\beta \in \mathfrak m^{2n}[X] \subseteq \mathfrak m^{n+1}[X]$.
+
+**Passing to the limit.** Since $g_{n+1} - g_n \in \mathfrak m^n[X]$, the coefficients of each power
+of $X$ in $(g_n)$ form a Cauchy sequence, with $K(n) = n$. By <Ref id="02E7" /> they converge, giving a
+monic $g$ of degree $r$ with $g - g_n \in \mathfrak m^n[X]$ for all $n$; likewise $h$. Then
+$$
+f - gh = (f - g_nh_n) - (g - g_n)h - g_n(h - h_n) \in \mathfrak m^n[X]
+$$
+for every $n$. The coefficients of $f - gh$ lie in $\bigcap_n \mathfrak m^n = 0$, as $A$ is separated,
+so $f = gh$; and $\bar g = \bar g_1 = g_0$, $\bar h = h_0$.
+
+**Uniqueness.** Let also $f = g'h'$ with $g', h'$ monic, $\bar g' = g_0$, $\bar h' = h_0$, so
+$\deg g' = r$, $\deg h' = s$. We show $\beta = g' - g$ and $\alpha = h' - h$ lie in $\mathfrak m^n[X]$ for
+every $n$, by induction; $n = 1$ holds as both pairs reduce to $(g_0, h_0)$. Given it for $n$, note
+$\deg\beta \lt r$, $\deg\alpha \lt s$, and
+$0 = g'h' - gh = g\alpha + h\beta + \alpha\beta$, so $g\alpha + h\beta \in \mathfrak m^{2n}[X] \subseteq
+\mathfrak m^{n+1}[X]$. As $ug + vh - 1 \in \mathfrak m[X]$, part 2 of <Ref id="02EW" /> gives
+$\alpha, \beta \in \mathfrak m^{n+1}[X]$. Since $A$ is separated, $g' = g$ and $h' = h$.
+</Proof>
+
+The most used case is a single root.
+
+<Theorem id="02EY" name="Lifting simple roots" label="Corollary">
+Let $(A, \mathfrak m, k)$ be a local ring complete for its $\mathfrak m$-adic topology, $f \in A[X]$
+monic, and $a_0 \in k$ with $\bar f(a_0) = 0$ and $\bar f'(a_0) \ne 0$. Then there is exactly one
+$a \in A$ with $f(a) = 0$ and $a \equiv a_0 \pmod{\mathfrak m}$.
+</Theorem>
+
+<Proof>
+By the factor theorem (<Ref id="01A6" />) $\bar f = (X - a_0)h_0$ with $h_0$ monic. Differentiating,
+$\bar f' = h_0 + (X - a_0)h_0'$, so $h_0(a_0) = \bar f'(a_0) \ne 0$. A common divisor of $X - a_0$
+and $h_0$ is a unit or an associate of $X - a_0$, and the latter does not divide $h_0$, since
+$h_0(a_0) \ne 0$. So $X - a_0$ and $h_0$ are coprime. <Ref id="02EX" /> gives $f = (X - a)h$ with
+$a \equiv a_0$, and then $f(a) = 0$.
+
+If also $f(b) = 0$ with $b \equiv a_0$, divide $f$ by $X - b$ (<Ref id="02EV" />, part 2):
+$f = (X - b)h' + \rho$ with $\rho$ constant, and evaluating at $b$ gives $\rho = f(b) = 0$. Comparing
+leading coefficients, $h'$ is monic. Reducing, $(X - a_0)\bar h' = (X - a_0)h_0$, and as $k[X]$ is a
+domain, $\bar h' = h_0$. By the uniqueness in <Ref id="02EX" />, $X - b = X - a$, so $b = a$.
+</Proof>
+
+## Examples
+
+**The ring $\mathbb{Z}_p$.** The ring $\mathbb{Z}_p$ is a complete Noetherian local ring with maximal ideal
+$p\mathbb{Z}_p$ and residue field $\mathbb{F}_p$. Indeed, by <Ref id="02EA" /> its non-units are the
+elements of the ideal $p\mathbb{Z}_p = \ker(\mathbb{Z}_p \to \mathbb{F}_p)$, so $\mathbb{Z}_p$ is local
+with maximal ideal $p\mathbb{Z}_p$ (<Ref id="024E" />, part 2); its ideals are $0$ and the
+$p^n\mathbb{Z}_p$ (<Ref id="0396" />), each generated by one element, so it is Noetherian; and it is complete by <Ref id="02E8" />. The ring
+$B = \mathbb{Z}_p[X]/(X^2 + 1)$ is a finite $\mathbb{Z}_p$-algebra, free with basis $1, X$ by division
+by the monic $X^2 + 1$; it is the $p$-adic completion of $\mathbb{Z}[i]$ computed on <Ref id="00PE" />.
+Its structure depends on $p$, through $\bar B = \mathbb{F}_p[X]/(X^2 + 1)$.
+
+- *$p \equiv 1 \pmod 4$.* The group $\mathbb{F}_p^\times$ is cyclic of order $p - 1$
+  (<Ref id="01W2" />), which is divisible by $4$, so it has an element $c$ of order $4$. Then $c^2$ has
+  order $2$, and the only element of order $2$ in a cyclic group of even order is $-1$; so
+  $c^2 = -1$. As $p$ is odd, $c \ne -c$, and $X^2 + 1 = (X - c)(X + c)$ with distinct, hence coprime,
+  linear factors. <Ref id="02EY" /> gives $a \in \mathbb{Z}_p$ with $a^2 = -1$, $a \equiv c$, and
+  $X^2 + 1 = (X - a)(X + a)$. The ideals $(X - a)$ and $(X + a)$ of $\mathbb{Z}_p[X]$ are comaximal, as
+  their sum contains $2a$, a unit. By the Chinese remainder theorem (<Ref id="029C" />) and evaluation
+  at $\pm a$, $B \cong \mathbb{Z}_p \times \mathbb{Z}_p$. For $p = 5$, $c = 2$, and the coordinates of
+  $a$ are $2, 7, 57, 182, 2057$ modulo $5, \dots, 5^5$.
+- *$p \equiv 3 \pmod 4$.* An element $c$ with $c^2 = -1$ would have order $4$ in
+  $\mathbb{F}_p^\times$, and $4 \nmid p - 1$ contradicts Lagrange's theorem. So $X^2 + 1$ has no root
+  in $\mathbb{F}_p$ and, being of degree $2$, is irreducible (<Ref id="01A6" />). Then $\bar B$ is a
+  field, $B$ has exactly one maximal ideal $pB$, and $B$ is local: here $r = 1$.
+- *$p = 2$.* Now $X^2 + 1 = (X + 1)^2$ in $\mathbb{F}_2[X]$, and the factors are not coprime, so
+  Hensel's lemma does not apply. The ring $\bar B = \mathbb{F}_2[X]/((X + 1)^2)$ has exactly one
+  maximal ideal, generated by $X + 1$ (a maximal ideal contains $(X + 1)^2$, hence $X + 1$, and
+  $\mathbb{F}_2[X]/(X + 1) \cong \mathbb{F}_2$ is a field). So $B = \mathbb{Z}_2[i]$ is local.
+
+<Diagram name="00PG-maximal-ideals-zp-i" alt="Three small pictures side by side. In each, a grey point at the bottom stands for the maximal ideal of the p-adic integers, with residue field F_p. For p congruent to 1 mod 4, two points above it, each labelled F_p, and B is Z_p times Z_p. For p congruent to 3 mod 4, one point above it labelled F_(p squared), and B is local with residue algebra a field. For p equal to 2, one point labelled F_2, drawn with a ring around it because the residue algebra F_2[X]/((X+1) squared) has a nonzero nilpotent, and B is local.">
+The maximal ideals of $B = \mathbb{Z}_p[X]/(X^2 + 1)$, drawn above the maximal ideal $p\mathbb{Z}_p$ of
+$\mathbb{Z}_p$ and labelled by their residue fields. By <Ref id="02EU" />, $B$ has one local factor
+for each point above. The ring around the point for $p = 2$ marks that $\bar B$ there has a nonzero
+nilpotent element, the class of $X + 1$.
+</Diagram>
+
+**Teichmüller representatives.** Let $f = X^{p-1} - 1 \in \mathbb{Z}_p[X]$. Every $c \in \mathbb{F}_p^\times$
+satisfies $c^{p-1} = 1$, and $\bar f'(c) = (p - 1)c^{p-2} = -c^{p-2} \ne 0$. By <Ref id="02EY" /> each $c$
+lifts to a unique root $\omega(c) \in \mathbb{Z}_p$ of $f$. The product $\omega(c)\omega(c')$ is a root
+lifting $cc'$, so it equals $\omega(cc')$: the $(p - 1)$-th roots of unity in $\mathbb{Z}_p$ form a group
+mapping isomorphically onto $\mathbb{F}_p^\times$. For $p = 5$, $\omega(2)^2 = \omega(4) = \omega(-1) = -1$,
+the last because $-1$ is itself a root lifting $-1$. So $\omega(2)$ is the square root of $-1$
+congruent to $2$, the element $(2, 7, 57, 182, \dots)$ again.
+
+**Completeness is needed.** Let $A = \mathbb{Z}_{(5)}$, a Noetherian local ring that is not complete,
+and $B = A[X]/(X^2 + 1)$. Sending $X$ to $i$ embeds $B$ in the field $\mathbb{Q}(i)$, since
+$a + bX \mapsto a + bi$ is injective for $a, b \in \mathbb{Q}$; so $B$ is a domain, and its only
+idempotents are $0$ and $1$ (from $e(1 - e) = 0$). On the other hand
+$B/5B \cong \mathbb{F}_5[X]/(X^2 + 1) \cong \mathbb{F}_5 \times \mathbb{F}_5$ has two maximal ideals, whose
+preimages are two maximal ideals of $B$. If $B$ were a product of $r$ local rings, $r \ge 2$ would give
+idempotents other than $0, 1$, and $r = 1$ would make $B$ local. Neither holds, so the conclusion of
+<Ref id="02EU" /> fails for $B$.
+
+## Exercises
+
+<Exercise id="039F" difficulty="1" about="02EY">
+Show that $\mathbb{Z}_7[X]/(X^2 - 2) \cong \mathbb{Z}_7 \times \mathbb{Z}_7$, and find the coordinates
+modulo $7$, $49$ and $343$ of the square root of $2$ in $\mathbb{Z}_7$ that is congruent to $3$.
+
+<Solution>
+Modulo $7$, $3^2 = 9 \equiv 2$, so $X^2 - 2 = (X - 3)(X + 3)$ in $\mathbb{F}_7[X]$, with $3 \ne -3 = 4$.
+The derivative $2X$ is $6 \ne 0$ at $3$, so <Ref id="02EY" /> gives a unique $a \in \mathbb{Z}_7$
+with $a^2 = 2$, $a \equiv 3$. As in the example for $X^2 + 1$, $(X - a)$ and $(X + a)$ are comaximal
+since $2a$ is a unit, and the Chinese remainder theorem (<Ref id="029C" />) gives the product
+decomposition.
+
+Coordinates: modulo $49$ write $a = 3 + 7t$; then $a^2 = 9 + 42t + 49t^2 \equiv 9 + 42t$, and
+$9 + 42t \equiv 2 \pmod{49}$ means $7 + 42t \equiv 0$, i.e. $1 + 6t \equiv 0 \pmod 7$, so $t = 1$ and
+$a \equiv 10$. Check: $100 = 2 \cdot 49 + 2$. Modulo $343$ write $a = 10 + 49t$; then
+$a^2 \equiv 100 + 980t$, and $100 + 980t \equiv 2 \pmod{343}$ means $98 + 980t \equiv 0$, i.e.
+$2 + 20t \equiv 0 \pmod 7$, i.e. $2 + 6t \equiv 0$, so $t = 2$ and $a \equiv 108$. Check:
+$108^2 = 11664 = 34 \cdot 343 + 2$.
+</Solution>
+</Exercise>
+
+<Exercise id="039G" difficulty="1" about="02EX">
+Let $p$ be a prime. Modulo $p$, $X^2 - p = X \cdot X$. Show that $X^2 - p$ has no root in $\mathbb{Z}_p$,
+and that $\mathbb{Z}_p[X]/(X^2 - p)$ is local. Which hypothesis of Hensel's lemma fails?
+
+<Solution>
+If $a^2 = p$ with $a \in \mathbb{Z}_p$, then modulo $p$ we get $\bar a^2 = 0$, so $\bar a = 0$ and
+$a \in p\mathbb{Z}_p$; then $a^2 \in p^2\mathbb{Z}_p$, so $p \in p^2\mathbb{Z}_p$ and the image of $p$ in
+$\mathbb{Z}/p^2$ (<Ref id="02E8" />) would be $0$, which it is not. So there is no root, and in particular
+no factorisation into monic linear factors. The algebra $B = \mathbb{Z}_p[X]/(X^2 - p)$ is finite over
+$\mathbb{Z}_p$, and $B/pB = \mathbb{F}_p[X]/(X^2)$ has exactly one maximal ideal $(X)$, by the argument
+used for $p = 2$ in the examples. By <Ref id="02EU" /> $B$ has exactly one maximal ideal, so it is
+local. Hensel's lemma needs the two factors to be coprime, and $X$ and $X$ are not.
+</Solution>
+</Exercise>
+
+<Exercise id="039H" difficulty="2" about="02EU">
+Decompose $B = \mathbb{Z}_5[X]/(X^3 - 2)$ into local factors. Find the residue field of each factor and
+the coordinates modulo $5$, $25$ and $125$ of the cube root of $2$ in $\mathbb{Z}_5$.
+
+<Solution>
+Cubing is a bijection of $\mathbb{F}_5$ ($0, 1, 2, 3, 4 \mapsto 0, 1, 3, 2, 4$), so $3$ is the only cube
+root of $2$, and
+$$
+X^3 - 2 = (X - 3)(X^2 + 3X + 4) \quad \text{in } \mathbb{F}_5[X],
+$$
+as one checks by expanding: $X^3 + 3X^2 + 4X - 3X^2 - 9X - 12 = X^3 - 5X - 12 \equiv X^3 - 2$. The
+quadratic has discriminant $9 - 16 = -7 \equiv 3$, which is not a square in $\mathbb{F}_5$ (the squares
+are $0, 1, 4$); so it has no root and is irreducible (<Ref id="01A6" />). It is coprime to $X - 3$, as its
+value at $3$ is $9 + 9 + 4 = 22 \equiv 2 \ne 0$. <Ref id="02EX" /> gives
+$X^3 - 2 = (X - a)q$ in $\mathbb{Z}_5[X]$ with $a \equiv 3$ and $\bar q = X^2 + 3X + 4$.
+
+Now apply <Ref id="02EU" />. The residual algebra is
+$\bar B \cong \mathbb{F}_5[X]/(X - 3) \times \mathbb{F}_5[X]/(X^2 + 3X + 4) \cong \mathbb{F}_5 \times \mathbb{F}_{25}$
+by the Chinese remainder theorem (<Ref id="029C" />), which has two maximal ideals. So $B \cong B_1 \times B_2$ with $B_1$, $B_2$
+local, of residue fields $\mathbb{F}_5$ and $\mathbb{F}_{25}$. Explicitly, $(X - a)$ and $(q)$ are comaximal in
+$\mathbb{Z}_5[X]$: their reductions generate $\mathbb{F}_5[X]$, so $(X - a, q) + 5\mathbb{Z}_5[X] = \mathbb{Z}_5[X]$, and the
+finite $\mathbb{Z}_5$-algebra $C = \mathbb{Z}_5[X]/(X - a, q)$ satisfies $C = 5C$, where $5\mathbb{Z}_5$ is the maximal ideal of the local ring $\mathbb{Z}_5$; hence
+$C = 0$ by Nakayama's lemma (<Ref id="024G" />, part 2). So $B_1 = \mathbb{Z}_5[X]/(X - a) \cong \mathbb{Z}_5$ and $B_2 = \mathbb{Z}_5[X]/(q)$, free of rank
+$2$.
+
+Coordinates of $a$: modulo $25$, $(3 + 5t)^3 \equiv 27 + 135t \equiv 2 + 10t$, so $10t \equiv 0 \pmod{25}$
+forces $t = 0$ and $a \equiv 3$. Modulo $125$, $(3 + 25t)^3 \equiv 27 + 675t \equiv 27 + 50t$, which must be
+$\equiv 2$: $25 + 50t \equiv 0$, i.e. $1 + 2t \equiv 0 \pmod 5$, so $t = 2$ and $a \equiv 53$. Check:
+$53^3 = 148877 = 1191 \cdot 125 + 2$.
+</Solution>
+</Exercise>
+
+<Exercise id="039I" difficulty="2" about="02EU">
+Let $B$ be a finite algebra over a complete Noetherian local ring, with $r$ maximal ideals. Show that a
+local ring has no idempotents other than $0$ and $1$, and deduce that $B$ has exactly $2^r$ idempotents.
+
+<Solution>
+Let $e$ be an idempotent of a local ring $C$ with maximal ideal $\mathfrak q$. Since $e(1 - e) = 0$ and
+$e + (1 - e) = 1 \notin \mathfrak q$, not both of $e$, $1 - e$ lie in $\mathfrak q$; say $e \notin \mathfrak q$
+(the other case is symmetric). Then $e$ is a unit, since the non-units of $C$ are the elements of $\mathfrak q$
+(<Ref id="024E" />, part 1). From $e(1 - e) = 0$ we get $1 - e = 0$, so $e = 1$; in the other case $e = 0$.
+
+By <Ref id="02EU" /> $B \cong B_1 \times \cdots \times B_r$ with each $B_i$ local. An element
+$(b_1, \dots, b_r)$ is idempotent exactly when every $b_i$ is, that is, when every $b_i \in \lbrace 0, 1\rbrace$.
+There are $2^r$ such elements, and they are distinct because local rings are nonzero, so $0 \ne 1$ in each
+$B_i$.
+</Solution>
+</Exercise>
+
+<Exercise id="039J" difficulty="3" about="02EY">
+Let $p$ be a prime and $a$ an integer not divisible by $p$.
+
+(a) Show that if $x \equiv y \pmod{p^n}$ with $n \ge 1$, then $x^p \equiv y^p \pmod{p^{n+1}}$.
+
+(b) Deduce that the sequence $a, a^p, a^{p^2}, \dots$ converges in $\mathbb{Z}_p$, and that its limit is the
+Teichmüller representative $\omega(\bar a)$ of the examples.
+
+<Solution>
+(a) Write $x = y + p^nz$. By the binomial theorem,
+$$
+x^p = y^p + p \cdot y^{p-1}p^nz + \sum_{j=2}^{p} \binom pj y^{p-j}p^{nj}z^j .
+$$
+The second term is divisible by $p^{n+1}$, and each term of the sum by $p^{2n}$, with $2n \ge n + 1$.
+
+(b) By Fermat's little theorem $a^p \equiv a \pmod p$. Applying (a) $n$ times gives
+$a^{p^{n+1}} \equiv a^{p^n} \pmod{p^{n+1}}$. So consecutive terms of $x_n = a^{p^n}$ differ by an element of
+$p^{n+1}\mathbb{Z}_p$, the sequence is Cauchy in $\mathbb{Z}_p$, and by <Ref id="02E7" /> it has a limit $\omega$ with
+$\omega - x_n \in p^{n+1}\mathbb{Z}_p$ for every $n$. Then $\omega \equiv x_0 = a \pmod p$, so $\omega$ is a unit.
+Applying (a) in $\mathbb{Z}_p$ (the same binomial computation works there), $\omega^p - x_{n+1} \in p^{n+2}\mathbb{Z}_p$,
+and so $\omega^p - \omega = (\omega^p - x_{n+1}) + (x_{n+1} - \omega) \in p^{n+1}\mathbb{Z}_p$ for every $n$. As $\mathbb{Z}_p$ is
+separated, $\omega^p = \omega$, and cancelling the unit $\omega$ gives $\omega^{p-1} = 1$. So $\omega$ is a root of
+$X^{p-1} - 1$ congruent to $a$, and by the uniqueness in <Ref id="02EY" />, $\omega = \omega(\bar a)$.
+
+For $p = 5$ and $a = 2$: $2^5 = 32 \equiv 7 \pmod{25}$ and $2^{25} \equiv 57 \pmod{125}$, matching the square root
+of $-1$ found in the examples; likewise $2^{125} \equiv 182 \pmod{625}$.
+</Solution>
+</Exercise>
+
+## Where this leads
+
+<Ref id="02EU" /> is used for Hecke algebras. The Hecke algebra $\mathbb{T}$ of <Ref id="00SM" /> is finite
+over the ring of integers $\mathcal{O}$ of a finite extension of $\mathbb{Q}_p$, a complete discrete valuation
+ring, so it is the product of its localisations $\mathbb{T}_{\mathfrak m}$; <Ref id="00SM" /> matches these
+factors with residual Galois representations. The complete Noetherian local rings with residue field
+$\mathbb{F}$ form the category of <Ref id="003I" />, in which deformation rings live. Hensel's lemma returns on
+<Ref id="00Q9" /> for complete discretely valued fields, in a stronger form that also lifts roots that are not
+simple.

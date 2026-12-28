@@ -1,0 +1,696 @@
+---
+id: "00A7"
+title: "The centre and automorphisms of a group"
+summary: "The centre of a group, inner and outer automorphisms, $\\mathrm{Inn}(G) \\cong G/Z(G)$, and the automorphism group $\\mathrm{Aut}(\\mathbb{Z}/n) \\cong (\\mathbb{Z}/n)^\\times$."
+kind: definition
+area: group-theory
+level: undergrad
+unit: groups
+requires: ["0074"]
+recommended: ["00AC"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 65
+sources:
+  - "dummit-foote §§2.2, 4.4"
+  - "artin-algebra §7.3"
+lean:
+  - "Subgroup.center"
+  - "MulAut"
+  - "MulAut.conj"
+  - "ZMod.AddAutEquivUnits"
+tags: ["groups", "automorphisms"]
+---
+
+Write out the eight classes of $\mathbb{Z}/8$ and multiply each of them by $3$:
+$$
+\begin{array}{c|cccccccc}
+x & \bar 0 & \bar 1 & \bar 2 & \bar 3 & \bar 4 & \bar 5 & \bar 6 & \bar 7 \\ \hline
+3x & \bar 0 & \bar 3 & \bar 6 & \bar 1 & \bar 4 & \bar 7 & \bar 2 & \bar 5
+\end{array}
+$$
+Every class appears exactly once in the second row, so the map $x \mapsto 3x$ is a bijection from
+$\mathbb{Z}/8$ to itself. It also respects addition, because $3(x + y) = 3x + 3y$. So it is an
+isomorphism from $\mathbb{Z}/8$ to itself.
+
+One way to picture such a map is as a relabelling. Take the addition table of $\mathbb{Z}/8$ and
+replace every entry $x$, including the labels of the rows and columns, by $3x$. The result is again
+the addition table of $\mathbb{Z}/8$, with its rows and columns listed in a different order. A
+triangle has symmetries that move it without changing its shape. In the same way, a group can have
+symmetries that move its elements without changing its multiplication table.
+
+Some symmetries of this kind come from inside the group. In <Ref id="0073" /> we saw that for a
+fixed element $g$ of a group $G$, the map $x \mapsto gxg^{-1}$, conjugation by $g$, is an
+isomorphism from $G$ to itself. Let us compute it in the triangle group $\operatorname{Dih}_3$ of
+<Ref id="00A1" />, with its rotation $r$ and its flip $s$, and the relation $sr = r^{-1}s$. Conjugation
+by $r$ fixes each rotation, since rotations commute with each other. On the flips $r^ks$ it gives
+$$
+r\,(r^ks)\,r^{-1} = r^{k+1}\,(s\,r^{-1}) = r^{k+1}\,(r\,s) = r^{k+2}s ,
+$$
+where we used $sr^{-1} = rs$, which is the relation $sr = r^{-1}s$ with $r$ replaced by $r^{-1}$.
+So conjugation by $r$ sends
+$$
+s \mapsto r^2s, \qquad rs \mapsto s, \qquad r^2s \mapsto rs .
+$$
+It permutes the three flips in a cycle.
+
+There is a geometric reason for this. Each flip is a reflection in a mirror line, and $rsr^{-1}$
+means: undo the rotation, flip in the mirror of $s$, then rotate again. A point on the rotated
+mirror line is carried by $r^{-1}$ onto the mirror of $s$, stays there under $s$, and is carried
+back by $r$. So $rsr^{-1}$ fixes every point of the rotated line, and it is the reflection in that
+line. The figure shows this for $s$.
+
+<Diagram name="00A7-conjugating-a-flip" alt="An equilateral triangle with corner positions 0, 1, 2 numbered anticlockwise from the top. Three mirror lines pass through the corners: a solid line through position 0 labelled s, a dashed line through position 1 labelled r squared s, and a dotted line through position 2 labelled r s. A curved arrow labelled r turns from the top towards position 1.">
+The flip $s$ is the reflection in the solid line through position $0$. The rotation $r$ carries
+that line to the dashed line through position $1$, and conjugating $s$ by $r$ gives the reflection
+in the carried line: $rsr^{-1} = r^2s$.
+</Diagram>
+
+In an abelian group, conjugation does nothing at all: $gxg^{-1} = xgg^{-1} = x$. In
+$\operatorname{Dih}_3$, conjugation by $r$ moved the flips. So it is natural to ask which elements
+$g$ give the identity map, that is, which $g$ satisfy $gx = xg$ for every $x$. These elements form
+a subgroup called the *centre*. We will see that the centre also answers a second question: when do
+two elements $g$ and $h$ give the same conjugation map? Along the way the maps of the opening, the
+isomorphisms from a group to itself, turn out to form a group of their own. At the end of the page
+we find all of them for $\mathbb{Z}/n$, including $x \mapsto 3x$ on $\mathbb{Z}/8$.
+
+## Automorphisms
+
+Throughout, $G$ is a group with identity $e$. Recall from <Ref id="018R" /> that an *automorphism*
+of $G$ is an isomorphism $G \to G$, that is, a bijection $\sigma \colon G \to G$ with
+$\sigma(xy) = \sigma(x)\sigma(y)$ for all $x, y \in G$. The map $x \mapsto 3x$ on $\mathbb{Z}/8$ is
+one; so is conjugation by any fixed element.
+
+<Definition id="01B4" name="Automorphism group, inner automorphisms">
+The set of automorphisms of $G$ is written $\operatorname{Aut}(G)$, with composition as its operation.
+For $g \in G$ the *inner automorphism* $c_g \colon G \to G$ is
+$$
+c_g(x) = gxg^{-1} .
+$$
+The inner automorphisms form the set $\operatorname{Inn}(G) = \{c_g : g \in G\}$. An automorphism
+that is not inner is called *outer*.
+</Definition>
+
+So an automorphism is outer when no element $g$ of $G$ produces it by conjugation. In an abelian
+group every $c_g$ is the identity map, so every automorphism other than the identity is outer. For
+instance $x \mapsto 3x$ is an outer automorphism of $\mathbb{Z}/8$.
+
+Before going on we check that each $c_g$ really is an automorphism, since the definition calls it
+one. For $x, y \in G$,
+$$
+c_g(x)\,c_g(y) = (gxg^{-1})(gyg^{-1}) = gx\,(g^{-1}g)\,yg^{-1} = g\,xy\,g^{-1} = c_g(xy),
+$$
+so $c_g$ is a homomorphism. The map $c_{g^{-1}}$ undoes it:
+$c_{g^{-1}}(c_g(x)) = g^{-1}(gxg^{-1})g = x$, and in the same way $c_g(c_{g^{-1}}(x)) = x$. So $c_g$ is
+a bijection with inverse $c_{g^{-1}}$.
+
+The symmetries of a triangle form a group because doing two symmetries in a row is again a symmetry,
+and every symmetry can be undone. The same is true here.
+
+<Theorem id="01B6" name="Automorphisms form a group">
+$\operatorname{Aut}(G)$ is a group under composition, with identity $\mathrm{id}_G$. It is a subgroup
+of the group $\operatorname{Sym}(G)$ of all bijections $G \to G$ (<Ref id="04F5" />).
+</Theorem>
+
+<Proof>
+The idea is to check the subgroup test inside $\operatorname{Sym}(G)$, which is already known to be a
+group under composition (<Ref id="04F6" />). Every automorphism is a bijection $G \to G$, so
+$\operatorname{Aut}(G)$ is a subset of $\operatorname{Sym}(G)$.
+
+It is nonempty: the identity map $\mathrm{id}_G$ is a bijection and satisfies
+$\mathrm{id}_G(xy) = xy = \mathrm{id}_G(x)\,\mathrm{id}_G(y)$.
+
+Now let $\sigma, \tau \in \operatorname{Aut}(G)$. By part 2 of the theorem on homomorphisms
+(<Ref id="018U" />), the inverse $\tau^{-1}$ of an isomorphism is again an isomorphism, so
+$\tau^{-1} \in \operatorname{Aut}(G)$. By the same part, the composite of two homomorphisms is a
+homomorphism, so $\sigma \circ \tau^{-1}$ is a homomorphism $G \to G$. It is also a bijection, being
+a composite of bijections. So $\sigma \circ \tau^{-1} \in \operatorname{Aut}(G)$.
+
+By the subgroup test (<Ref id="018K" />, part 1), $\operatorname{Aut}(G)$ is a subgroup of
+$\operatorname{Sym}(G)$. In particular it is a group under composition, with the identity map as its
+identity element.
+</Proof>
+
+For $\mathbb{Z}/8$, the automorphism $\sigma(x) = 3x$ satisfies $\sigma(\sigma(x)) = 9x = x$, since
+$9 \equiv 1 \pmod 8$. So $\sigma$ is an element of order $2$ in $\operatorname{Aut}(\mathbb{Z}/8)$.
+In $\operatorname{Dih}_3$, the inner automorphism $c_r$ cycles the three flips, so it has order $3$:
+applying it three times moves each flip once round the cycle and back.
+
+## The centre
+
+The opening asked which elements give the identity conjugation map. Here is the name for them.
+
+<Definition id="01B3" name="Centre">
+The *centre* of $G$ is
+$$
+Z(G) = \{z \in G : zg = gz \text{ for all } g \in G\}.
+$$
+</Definition>
+
+The identity $e$ always lies in $Z(G)$. At the other extreme, $Z(G) = G$ exactly when every element
+commutes with every other, that is, when $G$ is abelian. In $\operatorname{Dih}_3$ we have already
+seen that $r$ is not central, since $rs \ne sr$; the examples below show that the centre of
+$\operatorname{Dih}_3$ is only $\{e\}$.
+
+Before we prove the main facts about the centre, we need one more notion. A normal subgroup is one
+that every inner automorphism maps onto itself. Some subgroups have the stronger property that every
+automorphism does.
+
+<Definition id="01B5" name="Characteristic subgroup">
+A subgroup $H \le G$ is *characteristic* if $\sigma(H) = H$ for every $\sigma \in \operatorname{Aut}(G)$.
+</Definition>
+
+Every characteristic subgroup is normal. By <Ref id="018V" />, a subgroup $H$ is normal exactly when
+$gHg^{-1} = H$ for every $g \in G$, and $gHg^{-1}$ is the set $c_g(H)$. A characteristic subgroup
+satisfies $\sigma(H) = H$ for every automorphism $\sigma$, so in particular for every $c_g$.
+
+The converse is false. In an abelian group every subgroup is normal, but not every subgroup need be
+characteristic. Take the group $V = (\mathbb{Z}/8)^\times = \{\bar 1, \bar 3, \bar 5, \bar 7\}$ under
+multiplication. Each of $\bar 3, \bar 5, \bar 7$ squares to $\bar 1$ (as $9$, $25$ and $49$ are all
+$1$ more than a multiple of $8$), and the product of any two different ones among them is the third:
+$$
+3 \cdot 5 = 15 \equiv 7, \qquad 3 \cdot 7 = 21 \equiv 5, \qquad 5 \cdot 7 = 35 \equiv 3 \pmod 8 .
+$$
+These rules do not mention which of the three elements is which. So the map $\sigma$ that swaps
+$\bar 3$ and $\bar 5$ and fixes $\bar 1$ and $\bar 7$ respects them, and is an automorphism (<Ref id="02RX" />
+checks this in full). It moves the subgroup $\{\bar 1, \bar 3\}$ to $\{\bar 1, \bar 5\}$. So
+$\{\bar 1, \bar 3\}$ is normal in $V$, because $V$ is abelian, but it is not characteristic.
+
+<Theorem id="01B7" name="The centre and inner automorphisms">
+1. $Z(G)$ is a characteristic subgroup of $G$, so in particular $Z(G) \trianglelefteq G$.
+2. The map $c \colon G \to \operatorname{Aut}(G)$, $g \mapsto c_g$, is a homomorphism with image
+   $\operatorname{Inn}(G)$ and kernel $Z(G)$. Hence $\operatorname{Inn}(G)$ is a subgroup of
+   $\operatorname{Aut}(G)$ and
+   $$
+   G/Z(G) \cong \operatorname{Inn}(G) .
+   $$
+3. For every $\sigma \in \operatorname{Aut}(G)$ and $g \in G$,
+   $$
+   \sigma \circ c_g \circ \sigma^{-1} = c_{\sigma(g)} .
+   $$
+   In particular $\operatorname{Inn}(G) \trianglelefteq \operatorname{Aut}(G)$.
+</Theorem>
+
+Part 2 is the heart of the theorem. It says that $c_g = c_h$ exactly when $g$ and $h$ lie in the same
+coset of the centre, so the number of different conjugation maps is the number of cosets of
+$Z(G)$. Part 3 says that an automorphism, applied to a conjugation map, gives another conjugation
+map: conjugating by $g$ and then relabelling by $\sigma$ is the same as conjugating by the relabelled
+element $\sigma(g)$.
+
+<Proof>
+We prove the three parts in turn. Part 2 uses the first isomorphism theorem.
+
+**(1) $Z(G)$ is a subgroup.** We use the subgroup test (<Ref id="018K" />, part 1). The set $Z(G)$
+is nonempty, since $eg = g = ge$ for every $g$. Let $z, w \in Z(G)$ and $g \in G$. From $wg = gw$,
+multiplying by $w^{-1}$ on the left and on the right gives $gw^{-1} = w^{-1}g$. So $w^{-1}$ commutes
+with $g$, and
+$$
+(zw^{-1})\,g = z\,(w^{-1}g) = z\,(gw^{-1}) = (zg)\,w^{-1} = (gz)\,w^{-1} = g\,(zw^{-1}) .
+$$
+As $g$ was arbitrary, $zw^{-1} \in Z(G)$.
+
+**$Z(G)$ is characteristic.** Let $\sigma \in \operatorname{Aut}(G)$ and $z \in Z(G)$. To show that
+$\sigma(z)$ is central, take any $h \in G$. Since $\sigma$ is onto, $h = \sigma(g)$ for some
+$g \in G$, and then
+$$
+\sigma(z)\,h = \sigma(z)\,\sigma(g) = \sigma(zg) = \sigma(gz) = \sigma(g)\,\sigma(z) = h\,\sigma(z) .
+$$
+So $\sigma(Z(G)) \subseteq Z(G)$. The inverse $\sigma^{-1}$ is also an automorphism, so the same
+argument gives $\sigma^{-1}(Z(G)) \subseteq Z(G)$. Applying $\sigma$ to both sides,
+$Z(G) \subseteq \sigma(Z(G))$. Hence $\sigma(Z(G)) = Z(G)$. Every characteristic subgroup is normal,
+as we saw after the definition, so $Z(G) \trianglelefteq G$.
+
+**(2) The map $c$.** Each $c_g$ is an automorphism, as checked after the definition, so $c$ is a map
+$G \to \operatorname{Aut}(G)$. For $g, h, x \in G$,
+$$
+c_g(c_h(x)) = g\,(hxh^{-1})\,g^{-1} = (gh)\,x\,(h^{-1}g^{-1}) = (gh)\,x\,(gh)^{-1} = c_{gh}(x),
+$$
+using $(gh)^{-1} = h^{-1}g^{-1}$ (<Ref id="01AK" />, part 4). So $c_{gh} = c_g \circ c_h$, and $c$ is
+a homomorphism. Its image is $\{c_g : g \in G\} = \operatorname{Inn}(G)$, and the image of a
+homomorphism is a subgroup (<Ref id="018U" />, part 3). Its kernel is the set of $g$ with
+$c_g = \mathrm{id}_G$:
+$$
+\ker c = \{g : gxg^{-1} = x \text{ for all } x\} = \{g : gx = xg \text{ for all } x\} = Z(G),
+$$
+where the middle equality comes from multiplying $gxg^{-1} = x$ on the right by $g$, or $gx = xg$ on
+the right by $g^{-1}$. The first isomorphism theorem (<Ref id="0190" />) now gives
+$G/Z(G) \cong \operatorname{Inn}(G)$, by $gZ(G) \mapsto c_g$.
+
+**(3) Conjugating $c_g$ by $\sigma$.** Let $x \in G$ and put $y = \sigma^{-1}(x)$, so that
+$\sigma(y) = x$. Then
+$$
+\sigma\bigl(c_g(\sigma^{-1}(x))\bigr) = \sigma(g\,y\,g^{-1}) = \sigma(g)\,\sigma(y)\,\sigma(g^{-1})
+= \sigma(g)\,x\,\sigma(g)^{-1} = c_{\sigma(g)}(x),
+$$
+using that $\sigma$ is a homomorphism and $\sigma(g^{-1}) = \sigma(g)^{-1}$ (<Ref id="018U" />, part 1).
+So $\sigma \circ c_g \circ \sigma^{-1} = c_{\sigma(g)}$, which lies in $\operatorname{Inn}(G)$. Every
+element of $\operatorname{Inn}(G)$ is some $c_g$, so conjugation by any element $\sigma$ of the group
+$\operatorname{Aut}(G)$ maps $\operatorname{Inn}(G)$ into itself. That is the definition of a normal
+subgroup (<Ref id="018T" />), applied in the group $\operatorname{Aut}(G)$.
+</Proof>
+
+Since $\operatorname{Inn}(G)$ is normal in $\operatorname{Aut}(G)$, the quotient group
+$\operatorname{Aut}(G)/\operatorname{Inn}(G)$ exists (<Ref id="018Y" />). It is written
+$\operatorname{Out}(G)$ and called the *outer automorphism group*. It measures how many automorphisms
+there are beyond those that conjugation provides: $\operatorname{Out}(G)$ is trivial exactly when
+every automorphism of $G$ is inner. Its elements are cosets of $\operatorname{Inn}(G)$, not single
+automorphisms.
+
+Back to the triangle. The examples below show that $Z(\operatorname{Dih}_3) = \{e\}$. By part 2, the
+six maps $c_g$, $g \in \operatorname{Dih}_3$, are then all different, and
+$\operatorname{Inn}(\operatorname{Dih}_3) \cong \operatorname{Dih}_3$. As the figure suggests, each $c_g$ moves the
+mirror lines exactly as $g$ moves the triangle, so the six conjugation maps reproduce the six
+symmetries. For $\mathbb{Z}/8$ the opposite happens: the group is abelian, its centre is the whole
+group, $\operatorname{Inn}(\mathbb{Z}/8)$ is trivial, and every automorphism other than the identity,
+including $x \mapsto 3x$, is outer.
+
+<Exercise id="04FG" kind="check">
+In the square group $\operatorname{Dih}_4$ (<Ref id="00AC" />), the centre is $\{e, r^2\}$ (<Ref id="02RU" />
+proves this). How many different maps $c_g$ are there, as $g$ runs over the eight elements?
+
+<Solution>
+
+By part 2, $\operatorname{Inn}(\operatorname{Dih}_4) \cong \operatorname{Dih}_4/\{e, r^2\}$, which
+has $8/2 = 4$ elements. For example $c_r = c_{r^3}$, because $r^3 = r \cdot r^2$ lies in the coset
+$r\{e, r^2\}$.
+
+</Solution>
+</Exercise>
+
+## A cyclic quotient by the centre
+
+The quotient $G/Z(G)$ is never a nontrivial cyclic group. This simple fact is used repeatedly on
+later pages, for instance to show that every group of order $p^2$, for a prime $p$, is abelian.
+
+<Theorem id="01B8" name="A cyclic quotient by the centre" label="Corollary">
+If $G/Z(G)$ is cyclic, then $G$ is abelian. Equivalently, $\operatorname{Inn}(G)$ is never a
+nontrivial cyclic group.
+</Theorem>
+
+We met this statement as an exercise in <Ref id="0074" />. The idea is that if $G/Z(G)$ is generated
+by the coset of one element $x$, then every element of $G$ is a power of $x$ times something central,
+and two such products commute.
+
+<Proof>
+Write $Z = Z(G)$ and suppose $G/Z = \langle xZ\rangle$ for some $x \in G$. Every element $g$ of $G$
+lies in its coset $gZ$, and this coset is a power of the generator: $gZ = (xZ)^i = x^iZ$ for some
+integer $i$, by the rule for multiplying cosets (<Ref id="018X" />). So $g = x^iz$ for some $z \in Z$.
+
+Now take two elements $g = x^iz$ and $h = x^jw$ of $G$, with $z, w \in Z$. The elements $z$ and $w$
+commute with everything, and two powers of $x$ commute with each other since
+$x^ix^j = x^{i+j} = x^jx^i$ (<Ref id="01AL" />). Moving $z$ to the right past $x^j$,
+$$
+gh = x^i\,z\,x^j\,w = x^i x^j\,zw = x^{i+j}\,zw .
+$$
+In the same way $hg = x^j\,w\,x^i\,z = x^{j+i}\,wz$. Since $x^{i+j} = x^{j+i}$ and $zw = wz$, we get
+$gh = hg$. So $G$ is abelian.
+
+For the second form, suppose $\operatorname{Inn}(G)$ is cyclic. By <Ref id="01B7" />, part 2, it is
+isomorphic to $G/Z(G)$, which is then cyclic too. By what we have just proved, $G$ is abelian, so
+$Z(G) = G$ and $\operatorname{Inn}(G) \cong G/G$ has one element.
+</Proof>
+
+The corollary restricts the size of the centre. For example, let $G$ be a non-abelian group of order
+$6$, such as $\operatorname{Dih}_3$. The order of $Z(G)$ divides $6$ by Lagrange's theorem
+(<Ref id="018P" />), and it is not $6$ because $G$ is not abelian. If it were $2$ or $3$, then
+$G/Z(G)$ would have prime order $3$ or $2$, so it would be cyclic (<Ref id="018Q" />, part 2), and
+the corollary would make $G$ abelian. So $Z(G) = \{e\}$. In the same way, a non-abelian group of
+order $8$ cannot have a centre of order $4$, since the quotient would have order $2$. The centre
+$\{e, r^2\}$ of $\operatorname{Dih}_4$ fits: its quotient has order $4$, and is not cyclic, because
+each of its four elements $Z$, $rZ$, $sZ$, $rsZ$ squares to the identity coset $Z = \{e, r^2\}$:
+the elements $r^2$, $s^2 = e$ and $(rs)^2 = e$ all lie in $Z$.
+
+## Automorphisms of a cyclic group
+
+We now return to the map $x \mapsto 3x$ of the opening, and find all automorphisms of
+$\mathbb{Z}/n$. We need a name for these maps. For an integer $a$, write
+$m_a \colon \mathbb{Z}/n \to \mathbb{Z}/n$ for multiplication by $\bar a$, that is $m_a(x) = \bar a x$.
+The formula uses only the class $\bar a$, so $m_a = m_b$ whenever $a \equiv b \pmod n$.
+
+<Theorem id="01B9" name="Automorphisms of a cyclic group">
+Let $n \ge 1$. Every homomorphism $\sigma \colon \mathbb{Z}/n \to \mathbb{Z}/n$ is $m_a$ for
+exactly one class $\bar a \in \mathbb{Z}/n$, namely $\bar a = \sigma(\bar 1)$. The map $m_a$ is an automorphism if and
+only if $\bar a \in (\mathbb{Z}/n)^\times$, and
+$$
+(\mathbb{Z}/n)^\times \to \operatorname{Aut}(\mathbb{Z}/n), \qquad \bar a \mapsto m_a ,
+$$
+is an isomorphism of groups. In particular $\#\operatorname{Aut}(\mathbb{Z}/n) = \varphi(n)$.
+</Theorem>
+
+The case $n = 1$ is included. Then $\mathbb{Z}/1 = \{\bar 0\}$ has only the identity map, and
+$(\mathbb{Z}/1)^\times = \{\bar 0\}$ has one element too, because $\bar 0 = \bar 1$ in $\mathbb{Z}/1$.
+
+The idea of the proof is that $\bar 1$ generates $\mathbb{Z}/n$. A homomorphism is therefore fixed
+by the single value $\sigma(\bar 1)$, and it is a bijection exactly when that value can be undone by
+multiplying by something, that is, when it is a unit.
+
+<Proof>
+We prove the three claims in order.
+
+**Every homomorphism is some $m_a$.** Let $\sigma \colon \mathbb{Z}/n \to \mathbb{Z}/n$ be a
+homomorphism and put $\bar a = \sigma(\bar 1)$. For $k = 0$ we have $\sigma(\bar 0) = \bar 0 = \bar a\,\bar 0$
+(<Ref id="018U" />, part 1). For an integer $k \ge 1$, the class $\bar k$ is the
+sum of $k$ copies of $\bar 1$, so, because $\sigma$ respects sums, $\sigma(\bar k)$ is the sum of $k$
+copies of $\bar a$. That sum is $\overline{ka} = \bar a\,\bar k$. Every class has a representative
+$k \ge 0$, so $\sigma(x) = \bar a x$ for every $x$, that is, $\sigma = m_a$.
+
+Conversely, each $m_a$ is a homomorphism, since $\bar a(x + y) = \bar a x + \bar a y$ by the
+distributive law in $\mathbb{Z}/n$ (<Ref id="0184" />, part 3). Two different classes give different
+maps, because $m_a(\bar 1) = \bar a$. So $\bar a = \sigma(\bar 1)$ is the only class with
+$\sigma = m_a$.
+
+**Which $m_a$ are automorphisms.** Suppose $\bar a$ is a unit, with inverse $\bar b$, so that
+$\bar a\bar b = \bar b\bar a = \bar 1$. Then for every $x$,
+$$
+m_b(m_a(x)) = \bar b\,\bar a\,x = x, \qquad m_a(m_b(x)) = \bar a\,\bar b\,x = x ,
+$$
+so $m_b$ is an inverse map of $m_a$, and $m_a$ is a bijection. Conversely, suppose $m_a$ is a
+bijection. It is onto, so $\bar 1 = m_a(\bar k) = \bar a\,\bar k$ for some class $\bar k$. This says
+that $\bar a$ is a unit (<Ref id="0183" />).
+
+**The isomorphism.** The units $(\mathbb{Z}/n)^\times$ form a group under multiplication
+(<Ref id="00A0" />). By the first two steps, $\bar a \mapsto m_a$ is a bijection from
+$(\mathbb{Z}/n)^\times$ onto $\operatorname{Aut}(\mathbb{Z}/n)$: every automorphism is $m_a$ for
+exactly one class $\bar a$, and that class is a unit. It is a homomorphism, because for all $x$
+$$
+m_a(m_b(x)) = \bar a\,(\bar b\,x) = (\bar a\bar b)\,x = m_{ab}(x),
+$$
+so the product $\bar a\bar b$ goes to the composite $m_a \circ m_b$. Finally
+$\#(\mathbb{Z}/n)^\times = \varphi(n)$ by the definition of Euler's function (<Ref id="0188" />).
+</Proof>
+
+For the map of the opening, the theorem says $x \mapsto 3x$ is $m_3$, an automorphism because
+$\gcd(3, 8) = 1$. The other automorphisms of $\mathbb{Z}/8$ are $m_1$, $m_5$ and $m_7$, one for each
+unit modulo $8$. A map such as $m_2$, sending $x \mapsto 2x$, is a homomorphism but not an
+automorphism: its values $\bar 0, \bar 2, \bar 4, \bar 6, \bar 0, \dots$ miss every odd class.
+
+There is a second way to see which $m_a$ are automorphisms. An automorphism $\sigma$ carries the
+subgroup $\langle g\rangle$ onto $\langle \sigma(g)\rangle$, because $\sigma(g^k) = \sigma(g)^k$ for
+every integer $k$. So it sends a generator of a cyclic group to a generator. The class $\bar a$ has order $n/\gcd(n, a)$ by part 3 of the theorem on orders
+(<Ref id="018L" />), so it generates $\mathbb{Z}/n$ exactly when $\gcd(a, n) = 1$. And these are
+exactly the units (<Ref id="0185" />). So "$m_a$ is an automorphism", "$\bar a$ generates" and
+"$\bar a$ is a unit" are three ways of saying the same thing.
+
+The theorem also covers every cyclic group, not only $\mathbb{Z}/n$. Let $C = \langle g\rangle$ be
+cyclic of order $n$. The map $\mathbb{Z}/n \to C$, $\bar k \mapsto g^k$, is well defined and
+bijective by part 2 of the theorem on orders (<Ref id="018L" />), since $g^k = g^l$ exactly when
+$k \equiv l \pmod n$. It turns sums into products, because $g^{k + l} = g^kg^l$, so it is an
+isomorphism. Under it, $m_a$ becomes the map $g^k \mapsto g^{ak} = (g^k)^a$. So the automorphisms of a
+cyclic group $C$ of order $n$ are exactly the maps $x \mapsto x^a$ with $\gcd(a, n) = 1$.
+
+## Examples
+
+**$\operatorname{Aut}(\mathbb{Z}/8)$ and $\operatorname{Aut}(\mathbb{Z}/7)$.** By the theorem,
+$\operatorname{Aut}(\mathbb{Z}/8) = \{m_1, m_3, m_5, m_7\}$, isomorphic to
+$(\mathbb{Z}/8)^\times = \{\bar 1, \bar 3, \bar 5, \bar 7\}$. Each of $3^2 = 9$, $5^2 = 25$ and
+$7^2 = 49$ is $\equiv 1 \pmod 8$, so each of $m_3, m_5, m_7$ applied twice is the identity. No
+element has order $4$, so $\operatorname{Aut}(\mathbb{Z}/8)$ is a group of order $4$ that is not
+cyclic, although $\mathbb{Z}/8$ itself is cyclic.
+
+Compare $\operatorname{Aut}(\mathbb{Z}/7) \cong (\mathbb{Z}/7)^\times$. The powers of $3$ modulo $7$
+are
+$$
+3^1 = 3, \quad 3^2 = 9 \equiv 2, \quad 3^3 \equiv 6, \quad 3^4 \equiv 4, \quad 3^5 \equiv 5, \quad
+3^6 \equiv 1 ,
+$$
+each obtained from the previous one by multiplying by $3$ and reducing. All six units appear, so
+$\bar 3$ has order $6$ and $\operatorname{Aut}(\mathbb{Z}/7)$ is cyclic of order $6$, generated by
+$m_3$. So the automorphism group of a cyclic group may or may not be cyclic.
+
+<Exercise id="02RS" kind="check">
+What is $m_3^{-1}$ in $\operatorname{Aut}(\mathbb{Z}/7)$?
+<Solution>$m_5$, since $3 \cdot 5 = 15 \equiv 1 \pmod 7$, so $m_5 \circ m_3 = m_{15} = m_1$.</Solution>
+</Exercise>
+
+**The centre of $\operatorname{Dih}_3$.** We check that only $e$ commutes with everything, using
+$sr^k = r^{-k}s$, which follows from $sr = r^{-1}s$ by moving $s$ past one $r$ at a time. A rotation
+$r^k$ with $k = 1$ or $2$ does not commute with $s$: $r^ks$ and $sr^k = r^{-k}s$ differ, because
+$r^k \ne r^{-k}$ when $r^{2k} \ne e$, and $2k$ is $2$ or $4$, neither divisible by $3$. A flip $r^ks$
+does not commute with $r$: we computed in the opening that $r(r^ks)r^{-1} = r^{k+2}s$, which is not
+$r^ks$ since $r^2 \ne e$. So $Z(\operatorname{Dih}_3) = \{e\}$, as the corollary already forced.
+
+**The symmetric groups.** For $n \ge 3$ the centre of $S_n$ is trivial. Let $\sigma \in S_n$ with
+$\sigma \ne e$, and choose a point $i$ with $j = \sigma(i) \ne i$. Because $n \ge 3$ there is a third
+point $k \notin \{i, j\}$; let $\tau = (j\,k)$. Products are computed right to left, so
+$$
+\sigma\tau(i) = \sigma(\tau(i)) = \sigma(i) = j, \qquad \tau\sigma(i) = \tau(j) = k ,
+$$
+using that $\tau$ fixes $i$. Since $k \ne j$, we get $\sigma\tau \ne \tau\sigma$, and $\sigma$ is not
+central. So $Z(S_n) = \{e\}$, and by the theorem $\operatorname{Inn}(S_n) \cong S_n$.
+
+The hypothesis $n \ge 3$ is needed, because the argument used a third point. Indeed
+$S_2 = \{e, (1\,2)\}$ has two elements, so it is cyclic and abelian, and $Z(S_2) = S_2$.
+
+**Abelian groups.** If $G$ is abelian then $Z(G) = G$ and $\operatorname{Inn}(G) = \{\mathrm{id}_G\}$.
+There can still be many automorphisms, all of them outer apart from the identity. For example,
+negation $x \mapsto -x$ is an automorphism of every abelian group written additively: it respects
+sums because $-(x + y) = (-x) + (-y)$ in an abelian group, and it is its own inverse. On
+$\mathbb{Z}/n$ it is $m_{-1}$, which differs from the identity once $n \ge 3$, since then
+$\overline{-1} \ne \bar 1$.
+
+**The centre of $\operatorname{GL}_2(F)$.** Let $F$ be one of $\mathbb{Q}, \mathbb{R}, \mathbb{C}$ or
+$\mathbb{F}_p$ (<Ref id="00A1" />). Scalar matrices $aI$ with $a \ne 0$ commute with every matrix,
+so they lie in the centre. We show that nothing else does. Suppose
+$A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$ commutes with every matrix in
+$\operatorname{GL}_2(F)$. It is enough to test two of them, each of determinant $1$:
+$$
+E = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}, \qquad
+E' = \begin{pmatrix} 1 & 0 \\ 1 & 1 \end{pmatrix}.
+$$
+Multiplying out,
+$$
+AE = \begin{pmatrix} a & a + b \\ c & c + d \end{pmatrix}, \qquad
+EA = \begin{pmatrix} a + c & b + d \\ c & d \end{pmatrix}.
+$$
+The top-left entries give $a = a + c$, so $c = 0$. The top-right entries give $a + b = b + d$, so
+$a = d$. With the second test matrix,
+$$
+AE' = \begin{pmatrix} a + b & b \\ c + d & d \end{pmatrix}, \qquad
+E'A = \begin{pmatrix} a & b \\ a + c & b + d \end{pmatrix},
+$$
+and the top-left entries give $a + b = a$, so $b = 0$. Hence $A = aI$, and $a \ne 0$ because
+$\det A = a^2 \ne 0$. So
+$$
+Z(\operatorname{GL}_2(F)) = \{aI : a \in F^\times\},
+$$
+and $\operatorname{Inn}(\operatorname{GL}_2(F)) \cong \operatorname{GL}_2(F)/\{aI : a \in F^\times\}$.
+This quotient is called $\operatorname{PGL}_2(F)$. For $F = \mathbb{F}_p$ the centre has $p - 1$
+elements.
+
+The same argument works in $\operatorname{SL}_2(F)$, because the test matrices $E$ and $E'$ have
+determinant $1$ and so lie in $\operatorname{SL}_2(F)$. It shows that the centre of
+$\operatorname{SL}_2(F)$ consists of the scalar matrices $aI$ with $\det(aI) = a^2 = 1$. In a field,
+$a^2 - 1 = (a - 1)(a + 1) = 0$ forces $a = 1$ or $a = -1$, because a product of two nonzero elements
+of a field is nonzero (for $\mathbb{F}_p$ this is <Ref id="0186" />). So the centre of
+$\operatorname{SL}_2(F)$ is $\{\pm I\}$. Over $\mathbb{F}_2$ we have $-1 = 1$, so this centre is
+trivial, and so is the centre $\{aI : a \in \mathbb{F}_2^\times\} = \{I\}$ of
+$\operatorname{GL}_2(\mathbb{F}_2)$. For $p = 3$ and $p = 5$ the centre of
+$\operatorname{GL}_2(\mathbb{F}_p)$ has $2$ and $4$ elements, while that of
+$\operatorname{SL}_2(\mathbb{F}_p)$ has $2$ in both cases.
+
+## Exercises
+
+<Exercise id="02RT" difficulty="1">
+List the elements of $\operatorname{Aut}(\mathbb{Z}/12)$ and give the order of each. Is
+$\operatorname{Aut}(\mathbb{Z}/12)$ cyclic?
+
+<Solution>
+
+By the theorem on automorphisms of a cyclic group, the automorphisms are the maps $m_a$ with
+$\bar a$ a unit modulo $12$. The integers in $[1, 11]$ prime to $12$ are $1, 5, 7, 11$, so
+$$
+\operatorname{Aut}(\mathbb{Z}/12) = \{m_1, m_5, m_7, m_{11}\} .
+$$
+The identity $m_1$ has order $1$. Since $5^2 = 25 = 2 \cdot 12 + 1$, $7^2 = 49 = 4 \cdot 12 + 1$ and
+$11^2 = 121 = 10 \cdot 12 + 1$, each of $m_5, m_7, m_{11}$ composed with itself is $m_1$. None of
+them is the identity, so each has order $2$. No element has order $4$, so this group of order $4$ is
+not cyclic.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02RU" difficulty="1">
+Let $n \ge 3$ and let $\operatorname{Dih}_n$ be the dihedral group of <Ref id="00AC" />, with
+rotation $r$ and reflection $s$. Show that $Z(\operatorname{Dih}_n) = \{e\}$ when $n$ is odd and
+$Z(\operatorname{Dih}_n) = \{e, r^{n/2}\}$ when $n$ is even. How many inner automorphisms does
+$\operatorname{Dih}_n$ have?
+
+<Solution>
+
+Every element is $r^a$ or $r^a s$ with $0 \le a \lt n$, and products follow the rules
+$r^a s \cdot r^b = r^{a-b}s$ and $r^a \cdot r^b s = r^{a+b}s$ (<Ref id="00AC" />).
+
+*No reflection is central.* We have $r \cdot r^a s = r^{a+1}s$ and $r^a s \cdot r = r^{a-1}s$. These
+are equal only if $r^{a+1} = r^{a-1}$, that is $r^2 = e$. That is false, because $r$ has order
+$n \ge 3$.
+
+*Which rotations are central.* A rotation $r^a$ commutes with every rotation. With a reflection
+$r^bs$ we have $r^a \cdot r^b s = r^{a+b}s$ while $r^b s \cdot r^a = r^{b-a}s$, and these are equal
+exactly when $r^{a+b} = r^{b-a}$, that is $r^{2a} = e$, that is $n \mid 2a$ (<Ref id="018L" />, part
+2). For $0 \le a \lt n$ we have $0 \le 2a \lt 2n$, so $n \mid 2a$ means $2a = 0$ or $2a = n$. The
+second is possible only when $n$ is even, with $a = n/2$.
+
+By <Ref id="01B7" />, part 2, $\operatorname{Inn}(\operatorname{Dih}_n) \cong \operatorname{Dih}_n/Z(\operatorname{Dih}_n)$.
+This has $2n$ elements for $n$ odd and $2n/2 = n$ elements for $n$ even.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02RV" difficulty="2">
+(a) Show that $\operatorname{Aut}(\mathbb{Z}) = \{\mathrm{id}, -\mathrm{id}\}$.
+
+(b) The map $x \mapsto 2x$ is an injective homomorphism $\mathbb{Z} \to \mathbb{Z}$ but not an
+automorphism. Why can this not happen for $\mathbb{Z}/n$?
+
+<Solution>
+
+(a) Let $\sigma \colon \mathbb{Z} \to \mathbb{Z}$ be a homomorphism and put $a = \sigma(1)$. For
+$k \ge 0$, $k$ is a sum of $k$ ones, so $\sigma(k) = ka$. For $k \lt 0$, $\sigma(k) = -\sigma(-k)$
+because homomorphisms respect inverses (<Ref id="018U" />, part 1), so again $\sigma(k) = -(-k)a = ka$.
+So the image of $\sigma$ consists of the multiples of $a$. If $\sigma$ is onto, then $1$ is one of
+them, $1 = ka$ for some integer $k$, which forces $a = \pm 1$. Conversely $a = 1$ gives the identity
+and $a = -1$ gives $x \mapsto -x$, and both are bijections. So these are the only automorphisms.
+
+(b) The image of $x \mapsto 2x$ on $\mathbb{Z}$ is the even integers, which do not include $1$. On a
+finite set this cannot happen. Let $X$ be a finite set and $f \colon X \to X$ injective. Then the
+values $f(x)$, $x \in X$, are $\#X$ distinct elements of $X$, so they are all of $X$, and $f$ is
+onto. Hence an injective homomorphism $\mathbb{Z}/n \to \mathbb{Z}/n$ is a bijection, and so an
+automorphism. The example in $\mathbb{Z}$ works only because $\mathbb{Z}$ is infinite.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02RW" difficulty="2">
+Show that $\operatorname{Aut}(S_3) = \operatorname{Inn}(S_3)$, so that $\operatorname{Aut}(S_3) \cong S_3$
+and $S_3$ has no outer automorphisms.
+
+<Hint>
+
+An automorphism permutes the elements of order $2$.
+
+</Hint>
+
+<Solution>
+
+The idea is to show that $\operatorname{Aut}(S_3)$ has at most $6$ elements, while
+$\operatorname{Inn}(S_3)$ already has $6$.
+
+*Automorphisms preserve orders.* Let $\sigma$ be an automorphism and $g \in S_3$. The order of
+$\sigma(g)$ divides the order of $g$ (<Ref id="018U" />, part 1). Applying the same fact to
+$\sigma^{-1}$, the order of $g = \sigma^{-1}(\sigma(g))$ divides the order of $\sigma(g)$. So the two
+orders are equal.
+
+*Counting.* The elements of order $2$ in $S_3$ are the three transpositions; the others are $e$, of
+order $1$, and the two $3$-cycles, of order $3$. So $\sigma$ maps the set $T$ of transpositions into
+itself, and since $\sigma$ is injective and $T$ is finite, it permutes $T$. Every element of $S_3$ is
+a product of transpositions:
+$$
+(1\,2\,3) = (1\,2)(2\,3), \qquad (1\,3\,2) = (2\,3)(1\,2), \qquad e = (1\,2)(1\,2),
+$$
+as one checks by following each of $1, 2, 3$ through the factors, right factor first. If two
+automorphisms $\sigma$ and $\sigma'$ agree on $T$, they agree on every product of elements of $T$,
+because both respect products; so they agree everywhere. Hence an automorphism is determined by the
+permutation of $T$ it induces, and there are at most $3! = 6$ automorphisms.
+
+*Conclusion.* The centre of $S_3$ is trivial (Examples), so by <Ref id="01B7" />, part 2,
+$\operatorname{Inn}(S_3) \cong S_3/\{e\}$ has $6$ elements. It lies inside $\operatorname{Aut}(S_3)$,
+which has at most $6$. So $\operatorname{Aut}(S_3) = \operatorname{Inn}(S_3) \cong S_3$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02RX" difficulty="2">
+Let $V = (\mathbb{Z}/8)^\times = \{\bar 1, \bar 3, \bar 5, \bar 7\}$, a group under multiplication.
+Show that every permutation of the three elements $\bar 3, \bar 5, \bar 7$, extended by
+$\bar 1 \mapsto \bar 1$, is an automorphism of $V$, and deduce that $\operatorname{Aut}(V) \cong S_3$.
+How many of these automorphisms are inner?
+
+<Solution>
+
+Write $a, b, c$ for $\bar 3, \bar 5, \bar 7$. As computed in the section on the centre,
+$a^2 = b^2 = c^2 = \bar 1$, and the product of two different elements of $\{a, b, c\}$ is the third.
+
+Let $\pi$ be a permutation of $\{a, b, c\}$, and let $\sigma \colon V \to V$ agree with $\pi$ on
+$\{a, b, c\}$ and send $\bar 1 \mapsto \bar 1$. It is a bijection. We check
+$\sigma(xy) = \sigma(x)\sigma(y)$ for all $x, y \in V$, case by case.
+
+- If $x = \bar 1$, both sides are $\sigma(y)$, since $\sigma(\bar 1) = \bar 1$. The case $y = \bar 1$
+  is the same.
+- If $x = y \ne \bar 1$, then $xy = \bar 1$, so the left side is $\bar 1$. The right side is
+  $\sigma(x)^2$, the square of an element of $\{a, b, c\}$, which is also $\bar 1$.
+- If $x \ne y$ both lie in $\{a, b, c\}$, then $xy = w$ is the third element, so the left side is
+  $\sigma(w)$. Since $\pi$ is a bijection, $\sigma(x)$, $\sigma(y)$, $\sigma(w)$ are the three
+  elements $a, b, c$ in some order. So $\sigma(x)\sigma(y)$ is the product of two different elements
+  of $\{a, b, c\}$, namely the third one, which is $\sigma(w)$.
+
+So every such $\sigma$ is an automorphism. Conversely, every automorphism fixes $\bar 1$
+(<Ref id="018U" />, part 1), so it permutes $\{a, b, c\}$ and is determined by that permutation.
+Restriction to $\{a, b, c\}$ is therefore a bijection
+$\operatorname{Aut}(V) \to \operatorname{Sym}(\{a, b, c\})$. It respects composition, because
+restricting $\sigma \circ \tau$ gives the composite of the restrictions. So it is an isomorphism, and
+$\operatorname{Aut}(V) \cong S_3$.
+
+As $V$ is abelian, $\operatorname{Inn}(V)$ consists of the identity alone, so exactly one of these six
+automorphisms is inner. Since $V \cong \operatorname{Aut}(\mathbb{Z}/8)$, this also shows that
+$\operatorname{Aut}(\operatorname{Aut}(\mathbb{Z}/8)) \cong S_3$ is non-abelian, although
+$\operatorname{Aut}(\mathbb{Z}/8)$ is abelian.
+
+</Solution>
+</Exercise>
+
+<Exercise id="04FH" difficulty="2">
+Let $N \trianglelefteq G$, and let $K$ be a characteristic subgroup of $N$ (characteristic as a
+subgroup of the group $N$). Show that $K \trianglelefteq G$. Then show by an example that the same
+conclusion can fail if $K$ is only assumed normal in $N$.
+
+<Hint>
+
+For $g \in G$, the restriction of $c_g$ to $N$ is an automorphism of $N$. For the example, look
+inside $\operatorname{Dih}_4$ at $N = \{e, r^2, s, r^2s\}$.
+
+</Hint>
+
+<Solution>
+
+*The main claim.* Let $g \in G$. Since $N$ is normal, $c_g(N) = gNg^{-1} = N$ (<Ref id="018V" />), so
+$c_g$ maps $N$ onto $N$. Write $\alpha \colon N \to N$ for the restriction, $\alpha(n) = gng^{-1}$. It
+is a homomorphism, because $c_g$ is one, and it is injective, because $c_g$ is. It is onto $N$
+because $c_g(N) = N$. So $\alpha \in \operatorname{Aut}(N)$. It need not be an inner automorphism of
+$N$, since $g$ need not lie in $N$, but $K$ is characteristic in $N$, so $\alpha(K) = K$. That says
+$gKg^{-1} = K$. As $g$ was arbitrary, $K \trianglelefteq G$.
+
+*The example.* In $\operatorname{Dih}_4$ take $N = \{e, r^2, s, r^2s\}$ and $K = \{e, s\}$. The set
+$N$ is the subgroup $\langle r^2, s\rangle$; it has index $2$, so it is normal (<Ref id="018V" />,
+part 2). It has order $4$ and every element squares to $e$, so it is abelian: for $x, y \in N$,
+$xy = (xy)^{-1} = y^{-1}x^{-1} = yx$. So $K$ is normal in $N$. But $K$ is not normal in
+$\operatorname{Dih}_4$: using $sr^{-1} = rs$,
+$$
+rsr^{-1} = r\,(sr^{-1}) = r\,(rs) = r^2s \notin K .
+$$
+So "normal in a normal subgroup" does not imply normal, while "characteristic in a normal subgroup"
+does. This is why characteristic subgroups are useful: we will use this in <Ref id="00A8" /> and in
+the study of semidirect products.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+We now have the centre, the group $\operatorname{Aut}(G)$, and its normal subgroup
+$\operatorname{Inn}(G) \cong G/Z(G)$, and we know $\operatorname{Aut}(\mathbb{Z}/n)$ exactly.
+
+- The class equation in <Ref id="00A9" /> starts from the centre and shows that a nontrivial finite
+  $p$-group has nontrivial centre. With the corollary on cyclic quotients, every group of order
+  $p^2$ is abelian.
+- The commutator subgroup of <Ref id="00A8" /> is characteristic, by an argument like the one for the
+  centre.
+- A semidirect product (<Ref id="00AK" />) is built from a homomorphism $H \to \operatorname{Aut}(N)$;
+  for $N$ cyclic of order $n$, the target is $(\mathbb{Z}/n)^\times$ by the theorem above.
+- <Ref id="00AJ" /> studies $\operatorname{PGL}_2(\mathbb{F}_p)$ further. The image of a group of
+  $2 \times 2$ matrices in $\operatorname{PGL}_2$, its *projective image*, sorts the cases in the proof
+  of Langlands-Tunnell (<Ref id="00UQ" />).
+- A symmetry of the field generated by the $n$-th roots of unity permutes those roots by an
+  automorphism of the cyclic group they form, so by the theorem above it acts as
+  $\zeta \mapsto \zeta^a$ for a unit $\bar a$. This places the Galois group of $\mathbb{Q}(\zeta_n)$
+  inside $(\mathbb{Z}/n)^\times$ (<Ref id="0007" />).

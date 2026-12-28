@@ -1,0 +1,842 @@
+---
+id: "0695"
+title: "Dominated convergence and integrals depending on a parameter"
+summary: "The dominated convergence theorem, term-by-term integration of series, and continuity, differentiability and holomorphy of integrals depending on a parameter."
+kind: theorem
+area: analysis
+level: grad
+unit: measure-theory
+requires: ["0694", "00NS"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 90
+sources:
+  - "folland-real-analysis §2.3"
+  - "rudin-rca Ch. 1"
+lean:
+  - "MeasureTheory.tendsto_integral_of_dominated_convergence"
+  - "MeasureTheory.integral_tsum"
+  - "hasDerivAt_integral_of_dominated_loc_of_deriv_le"
+tags: []
+---
+
+The monotone convergence theorem of <Ref id="06I4" />
+lets us move a limit through an integral whenever the functions increase. Most sequences that
+come up in analysis do not increase. They oscillate, they change sign, they are complex valued. So we
+need a second condition under which
+$$
+\lim_{n \to \infty} \int f_n\,d\mu = \int \lim_{n \to \infty} f_n\,d\mu ,
+$$
+and before looking for one it is worth seeing how this equation can fail.
+
+On the real line with Lebesgue measure, let $f_n = \mathbf{1}_{[n, n+1]}$. Each $f_n$ has integral
+$1$. At each point $x$ the values $f_n(x)$ are $0$ as soon as $n \gt x$, so the limit function is $0$,
+with integral $0$. The block of area $1$ has slid off to infinity. A second example does the same
+thing in a bounded region: let $f_n = n\mathbf{1}_{(0, 1/n)}$. Again each integral is
+$n \cdot \tfrac1n = 1$, and again $f_n(x) \to 0$ at every point, since $f_n(x) = 0$ once $n \ge 1/x$
+(and $f_n(x) = 0$ for all $n$ when $x \le 0$). This time the area has piled up into ever taller,
+ever thinner spikes over the origin.
+
+In both examples the functions, taken together, are not held down by a single function of finite
+integral. The dominated convergence theorem says that this is the only thing that can go wrong: if one
+integrable function $g$ lies above every $\lvert f_n\rvert$, and $f_n$ converges pointwise, then the
+limit and the integral may be exchanged.
+
+In practice, almost every exchange of a limit with an integral is justified by this one theorem. It lets us integrate series term by term.
+It also answers the questions we ask about a function defined by an integral, such as
+$$
+\Gamma(s) = \int_0^\infty t^{s-1} e^{-t}\,dt .
+$$
+Is it continuous in $s$? Can we differentiate under the integral sign? Is it holomorphic in the complex
+variable $s$? Each answer comes from applying dominated convergence to a sequence of difference
+quotients. For continuous functions on a closed box, <Ref id="01QP" /> already gave answers of this kind
+by uniform continuity. Here the region of integration may be unbounded and the integrand
+unbounded, as it is for $\Gamma(s)$ near $t = 0$ when $\operatorname{Re} s \lt 1$. Later in the book the same
+theorems are applied to Tate's zeta integrals: integrals over local fields and over ideles of a fixed
+function multiplied by the power $\lvert x\rvert^s$ of an absolute value. Their holomorphy in $s$ is a key step in
+the proof of their functional equation.
+
+## The dominated convergence theorem
+
+Throughout, $(X, \mathcal{M}, \mu)$ is a measure space. Functions are complex valued unless we say
+otherwise; real-valued functions are the special case of real values. As in <Ref id="0694" />, a
+function $f \colon X \to \mathbb{C}$ is *integrable* if it is measurable and $\int\lvert f\rvert\,d\mu \lt \infty$.
+A property holds *almost everywhere* (a.e.) if there is a set $N \in \mathcal{M}$ with $\mu(N) = 0$
+such that the property holds at every point of $X \setminus N$.
+
+<Theorem id="06K0" name="Dominated convergence theorem">
+Let $f_1, f_2, \dots$ and $f$ be measurable functions $X \to \mathbb{C}$, and let
+$g \colon X \to [0, \infty)$ be integrable. Suppose that
+
+1. $f_n(x) \to f(x)$ for almost every $x \in X$, and
+2. for every $n$, $\lvert f_n(x)\rvert \le g(x)$ for almost every $x \in X$.
+
+Then $f_n$ and $f$ are integrable,
+$$
+\lim_{n \to \infty} \int \lvert f_n - f\rvert\,d\mu = 0 ,
+\qquad\text{and so}\qquad
+\lim_{n \to \infty} \int f_n\,d\mu = \int f\,d\mu .
+$$
+</Theorem>
+
+The function $g$ is called a *dominating function*, and hypothesis 2 says that $g$ *dominates* the
+sequence. The null set in hypothesis 2 may depend on $n$.
+
+We have assumed that the limit $f$ is measurable. If the measure is complete, for example Lebesgue
+measure on $\mathcal{L}_n$, this costs nothing: a function that agrees almost everywhere with a pointwise
+limit of measurable functions is then automatically measurable (<Ref id="06GD" number />, part 2).
+For a measure that is not complete, an almost everywhere limit can fail to be measurable, but there is
+always a measurable one. The set $C$ of points $x$ at which the sequence $(f_n(x))$ converges is
+measurable (<Ref id="06G8" number />, parts 2 and 4, applied to real and imaginary parts),
+and the function equal to $\lim f_n(x)$ on $C$ and to $0$ off $C$ is a pointwise limit of the measurable
+functions $f_n\mathbf{1}_C$, hence measurable. If $f_n$ converges almost everywhere, then $X \setminus C$ is
+a null set and this function is an almost everywhere limit of $(f_n)$. Any two almost
+everywhere limits agree almost everywhere, so they have the same integral. In short: choose
+the limit to be measurable, and the choice does not affect the conclusion.
+
+The proof applies Fatou's lemma, not to $\lvert f_n - f\rvert$, about which we know little, but to
+$2g - \lvert f_n - f\rvert$, which is nonnegative and tends to $2g$. Fatou's lemma gives an inequality in one
+direction only, and subtracting the finite number $\int 2g\,d\mu$ turns it round into exactly the
+inequality we want.
+
+<Proof>
+**Step 1: removing the null sets.** By hypothesis there are null sets $N_0, N_1, N_2, \dots$ such that
+$f_n(x) \to f(x)$ for $x \notin N_0$, and $\lvert f_n(x)\rvert \le g(x)$ for $x \notin N_n$. Their union
+$N$ is a null set, because $\mu(N) \le \sum_k \mu(N_k) = 0$ by countable subadditivity. Replace
+$f_n$, $f$ and $g$ by $f_n\mathbf{1}_{X \setminus N}$, $f\mathbf{1}_{X \setminus N}$ and $g\mathbf{1}_{X \setminus N}$. These
+are again measurable, and they differ from the old functions only on the null set $N$. Changing a
+function on a null set does not change whether it is integrable, nor its integral (<Ref id="06I8" number />, part 4, applied to $\lvert f\rvert$, and <Ref id="06ID" number />, part 2, with $E = X$).
+So we may assume that $f_n(x) \to f(x)$ and $\lvert f_n(x)\rvert \le g(x)$ hold for every $x \in X$ and
+every $n$.
+
+**Step 2: integrability.** Each $f_n$ is measurable with $\int\lvert f_n\rvert \le \int g \lt \infty$, by
+monotonicity of the integral of nonnegative functions, so $f_n$ is integrable. Letting $n \to \infty$ in
+$\lvert f_n(x)\rvert \le g(x)$ gives $\lvert f(x)\rvert \le g(x)$ for every $x$, so $f$ is integrable in the same
+way. Then $f_n - f$ is integrable, and
+$$
+h_n = \lvert f_n - f\rvert
+$$
+is a measurable function with $0 \le h_n \le \lvert f_n\rvert + \lvert f\rvert \le 2g$ and $h_n(x) \to 0$ for
+every $x$.
+
+**Step 3: Fatou's lemma.** The functions $2g - h_n$ are measurable, take values in $[0, \infty)$, and
+converge pointwise to $2g$. Fatou's lemma (<Ref id="06IA" />)
+gives
+$$
+\int 2g\,d\mu \le \liminf_{n \to \infty} \int (2g - h_n)\,d\mu .
+$$
+By additivity of the integral of nonnegative functions (<Ref id="06I5" number />, part 1),
+$\int(2g - h_n) + \int h_n = \int 2g$, and all three numbers are finite because $\int 2g \lt \infty$. Hence
+$\int(2g - h_n) = \int 2g - \int h_n$, and
+$$
+\int 2g\,d\mu \le \int 2g\,d\mu - \limsup_{n \to \infty} \int h_n\,d\mu .
+$$
+Subtracting the finite number $\int 2g\,d\mu$ from both sides gives $\limsup_n \int h_n\,d\mu \le 0$.
+Since $\int h_n \ge 0$, this says $\int h_n\,d\mu \to 0$, which is the first conclusion.
+
+**Step 4: the integrals.** By linearity and the inequality $\lvert\int u\rvert \le \int\lvert u\rvert$ for
+integrable $u$ (<Ref id="06IC" />),
+$$
+\Bigl\lvert \int f_n\,d\mu - \int f\,d\mu \Bigr\rvert = \Bigl\lvert \int (f_n - f)\,d\mu \Bigr\rvert \le \int h_n\,d\mu \to 0 .
+$$
+</Proof>
+
+<Exercise id="06K1" kind="check">
+On $[0, 1]$ with Lebesgue measure, what is $\lim_{n \to \infty} \int_{[0,1]} x^n\,dx$?
+
+<Solution>
+The limit is $0$. For $0 \le x \lt 1$ we have $x^n \to 0$, and the single point $x = 1$ is a null set,
+so $x^n \to 0$ almost everywhere on $[0,1]$. Every $x^n$ is dominated by the constant $1$ on $[0, 1]$, which is
+integrable because $\lambda([0,1]) = 1$. Dominated convergence gives $\int_{[0,1]} x^n\,dx \to 0$.
+</Solution>
+</Exercise>
+
+### What goes wrong without a dominating function
+
+Fatou's lemma alone still gives $\int \lim f_n \le \liminf \int f_n$ for nonnegative $f_n$; in both
+examples of the opening the inequality is strict, $0 \lt 1$. Let us check that no integrable
+function dominates either sequence, so that the theorem does not apply to them.
+
+For the sliding block $f_n = \mathbf{1}_{[n, n+1]}$, suppose $g \ge f_n$ almost everywhere for every $n$.
+Then $g \ge 1$ almost everywhere on each interval $[n, n+1)$, so by monotonicity and countable
+additivity
+$$
+\int_{[1, \infty)} g\,d\lambda \ge \sum_{n \ge 1} \lambda\bigl([n, n+1)\bigr) = \infty .
+$$
+
+For the spikes $f_n = n\mathbf{1}_{(0, 1/n)}$, compute the smallest function lying above all of them,
+$G(x) = \sup_n f_n(x)$. For $x \in [\tfrac{1}{k+1}, \tfrac1k)$ with $k \ge 1$ we have $f_n(x) = n$ when
+$n \lt 1/x$, that is when $n \le k$, and $f_n(x) = 0$ when $n \ge k + 1$. So $G = k$ on that interval,
+and $G = 0$ off $(0, 1)$. Any $g$ dominating the sequence satisfies $g \ge G$ almost everywhere, so
+$$
+\int g\,d\lambda \ge \int G\,d\lambda = \sum_{k \ge 1} k \Bigl(\frac1k - \frac1{k+1}\Bigr) = \sum_{k \ge 1} \frac{1}{k+1} = \infty ,
+$$
+by monotone convergence applied to the partial sums of the step function $G$, and the divergence of
+the harmonic series. Figure 1 shows the spikes and the staircase $G$.
+
+<Diagram name="0695-escaping-mass" alt="The spikes n times the indicator of (0, 1/n) for n = 1 to 5, drawn as nested rectangles of widths 1, 1/2, 1/3, 1/4, 1/5 and heights 1 to 5, each of area 1. A thick staircase runs along their upper edges: it has height k over the interval from 1/(k+1) to 1/k. The step over that interval has area 1/(k+1).">
+Every spike $n\mathbf{1}_{(0, 1/n)}$ has area $1$. The least function above all of them is the staircase,
+which has height $k$ over $[\tfrac{1}{k+1}, \tfrac1k)$. That step has area $\tfrac{1}{k+1}$, so the total area under
+the staircase is the divergent harmonic series.
+</Diagram>
+
+### Series of integrable functions
+
+Applied to partial sums, dominated convergence integrates series term by term. The only hypothesis is
+that the sum of the integrals of the absolute values is finite.
+
+<Theorem id="06K2" name="Integrating a series term by term" label="Corollary">
+Let $f_1, f_2, \dots \colon X \to \mathbb{C}$ be measurable with
+$$
+\sum_{n \ge 1} \int \lvert f_n\rvert\,d\mu \lt \infty .
+$$
+Then:
+
+1. for almost every $x \in X$ the series $\sum_n f_n(x)$ converges absolutely;
+2. the function $f$ equal to $\sum_n f_n(x)$ where this series converges absolutely, and to $0$ elsewhere,
+   is integrable, with $\int\lvert f\rvert\,d\mu \le \sum_n \int\lvert f_n\rvert\,d\mu$;
+3. $\displaystyle\int f\,d\mu = \sum_{n \ge 1} \int f_n\,d\mu$, the series on the right converging absolutely.
+</Theorem>
+
+<Proof>
+Put $G(x) = \sum_n \lvert f_n(x)\rvert \in [0, \infty]$. It is the pointwise limit of the increasing
+sequence of measurable partial sums, so it is measurable (<Ref id="06G8" />).
+Term-by-term integration of series of nonnegative functions (<Ref id="06I5" number />, part 2)
+gives $\int G\,d\mu = \sum_n \int\lvert f_n\rvert\,d\mu \lt \infty$. A nonnegative function with finite
+integral is finite almost everywhere (<Ref id="06I8" number />, part 3),
+so the measurable set $E = \lbrace G \lt \infty\rbrace$ has a null complement. At each $x \in E$ the series
+$\sum f_n(x)$ converges absolutely, hence converges (<Ref id="01MH" />). This is part 1.
+
+Let $S_N = \sum_{n \le N} f_n$ and $g = G\mathbf{1}_E$. The function $g$ is measurable, takes values in
+$[0, \infty)$, and agrees with $G$ off the null set $X \setminus E$, so $\int g = \int G \lt \infty$ and $g$ is
+integrable. The functions $S_N\mathbf{1}_E$ are measurable, satisfy $\lvert S_N\mathbf{1}_E\rvert \le g$ everywhere,
+and converge at every point to $f$ (on $E$ by definition of $f$, and off $E$ all of them are $0$). So $f$
+is measurable as a pointwise limit, $\lvert f\rvert \le g$ gives part 2, and dominated convergence gives
+$$
+\int f\,d\mu = \lim_{N \to \infty} \int S_N\mathbf{1}_E\,d\mu = \lim_{N \to \infty} \sum_{n \le N} \int f_n\,d\mu ,
+$$
+where we used linearity and the fact that $f_n\mathbf{1}_E = f_n$ almost everywhere. Finally
+$\sum_n \lvert\int f_n\rvert \le \sum_n \int\lvert f_n\rvert \lt \infty$, so the series of integrals converges
+absolutely. This is part 3.
+</Proof>
+
+## Continuity and differentiation under the integral sign
+
+We now let the integrand depend on a parameter. Let $T$ be a set of parameters and let
+$f \colon X \times T \to \mathbb{C}$ be a function such that $x \mapsto f(x, t)$ is integrable for each
+$t \in T$. Then
+$$
+F(t) = \int f(x, t)\,d\mu(x)
+$$
+is a function on $T$, and we ask how its properties follow from those of $f$. Continuity and
+differentiability are both statements about limits along sequences of parameters, and each such
+limit is a case of dominated convergence.
+
+<Theorem id="06K3" name="Continuity of parameter integrals">
+Let $(T, d)$ be a metric space, $t_0 \in T$, and $f \colon X \times T \to \mathbb{C}$. Suppose that
+
+1. for every $t \in T$ the function $x \mapsto f(x, t)$ is integrable;
+2. there is a null set $N$ such that for every $x \notin N$ the function $t \mapsto f(x, t)$ is continuous at $t_0$;
+3. there are $\delta \gt 0$ and an integrable $g \colon X \to [0, \infty)$ such that for every $t$ with
+   $d(t, t_0) \lt \delta$ we have $\lvert f(x, t)\rvert \le g(x)$ for almost every $x$.
+
+Then $F(t) = \int f(x, t)\,d\mu(x)$ is continuous at $t_0$. If 2 and 3 hold at every $t_0 \in T$, then $F$ is
+continuous on $T$.
+</Theorem>
+
+In 3 the null set may depend on $t$; in 2 it may not. The domination only needs to hold for
+parameters near $t_0$, because continuity at $t_0$ only concerns those parameters.
+
+Hypothesis 3 cannot be dropped. The spikes of the opening, with the parameter $t = 1/n$ made
+continuous, give a counterexample: on $\mathbb{R}$ with Lebesgue measure and $T = [0, 1]$, put
+$f(x, t) = t^{-1}\mathbf{1}_{(0, t)}(x)$ for $t \gt 0$ and $f(x, 0) = 0$. For each $x$ the function
+$t \mapsto f(x, t)$ is $0$ for all $t \lt x$ when $x \gt 0$, and $0$ for all $t$ when $x \le 0$, so it is
+continuous at $t_0 = 0$. But $F(t) = 1$ for every $t \gt 0$ while $F(0) = 0$. As for the spikes, no
+integrable function dominates the $f(\cdot, t)$ for $t$ near $0$.
+
+<Proof>
+We use the sequential criterion for continuity in metric spaces (<Ref id="01O2" number />, part 1):
+it is enough to show that $F(t_n) \to F(t_0)$ for every sequence $t_n \to t_0$ in $T$.
+
+Let $t_n \to t_0$. There is $n_0$ with $d(t_n, t_0) \lt \delta$ for $n \ge n_0$, and dropping the first
+$n_0 - 1$ terms does not change the limit, so we may assume $d(t_n, t_0) \lt \delta$ for every $n$. Put
+$f_n(x) = f(x, t_n)$ and $f_\infty(x) = f(x, t_0)$; these are measurable by 1. By 2, for every $x \notin N$
+the function $t \mapsto f(x, t)$ is continuous at $t_0$, so $f_n(x) \to f_\infty(x)$ by the sequential
+criterion again. By 3, $\lvert f_n\rvert \le g$ almost everywhere for each $n$. Dominated convergence gives
+$F(t_n) = \int f_n\,d\mu \to \int f_\infty\,d\mu = F(t_0)$.
+</Proof>
+
+For derivatives in a real parameter, the role of the dominating function is played by a bound on the
+derivative, and the mean value theorem turns it into a bound on difference quotients. A
+complex-valued function $\varphi$ of a real variable is *differentiable* at $t$ if
+$(\varphi(t + h) - \varphi(t))/h$ has a limit $\varphi'(t) \in \mathbb{C}$ as $h \to 0$. Since
+$\lvert\operatorname{Re} z\rvert \le \lvert z\rvert$, $\lvert\operatorname{Im} z\rvert \le \lvert z\rvert$ and
+$\lvert z\rvert \le \lvert\operatorname{Re} z\rvert + \lvert\operatorname{Im} z\rvert$, this holds exactly when $\operatorname{Re}\varphi$
+and $\operatorname{Im}\varphi$ are differentiable at $t$, and then
+$\varphi' = (\operatorname{Re}\varphi)' + i(\operatorname{Im}\varphi)'$. We write $\partial_t f(x, t)$ for the derivative of
+$t \mapsto f(x, t)$ with $x$ fixed.
+
+<Theorem id="06K4" name="Differentiation under the integral sign">
+Let $T \subseteq \mathbb{R}$ be an open interval and $f \colon X \times T \to \mathbb{C}$. Suppose that
+
+1. for every $t \in T$ the function $x \mapsto f(x, t)$ is integrable;
+2. for every $x \in X$ the function $t \mapsto f(x, t)$ is differentiable on $T$;
+3. for every $t_0 \in T$ there are $\delta \gt 0$ with $(t_0 - \delta, t_0 + \delta) \subseteq T$ and an
+   integrable $g \colon X \to [0, \infty)$ such that
+   $\lvert\partial_t f(x, t)\rvert \le g(x)$ for all $x \in X$ and all $t \in (t_0 - \delta, t_0 + \delta)$.
+
+Then for every $t \in T$ the function $x \mapsto \partial_t f(x, t)$ is integrable, $F$ is differentiable
+on $T$, and
+$$
+F'(t) = \int \partial_t f(x, t)\,d\mu(x) .
+$$
+</Theorem>
+
+<Proof>
+Fix $t_0 \in T$ and take $\delta$ and $g$ as in 3. For $0 \lt \lvert h\rvert \lt \delta$ put
+$$
+q_h(x) = \frac{f(x, t_0 + h) - f(x, t_0)}{h} ,
+$$
+a measurable function of $x$ by 1.
+
+**A bound on difference quotients.** Fix $x$ and $h$, and let $u(t) = \operatorname{Re} f(x, t)$. By 2,
+$u$ is differentiable on $T$, hence continuous there, with $u'(t) = \operatorname{Re}\partial_t f(x, t)$. The
+closed interval between $t_0$ and $t_0 + h$ lies in $(t_0 - \delta, t_0 + \delta)$. The mean value theorem
+(<Ref id="01N1" number />, part 2) gives a point $\xi$ strictly between them with
+$u(t_0 + h) - u(t_0) = h\,u'(\xi)$, so
+$$
+\lvert\operatorname{Re} q_h(x)\rvert = \lvert\operatorname{Re}\partial_t f(x, \xi)\rvert \le \lvert\partial_t f(x, \xi)\rvert \le g(x) .
+$$
+The same argument with $\operatorname{Im} f$ gives $\lvert\operatorname{Im} q_h(x)\rvert \le g(x)$, so
+$\lvert q_h(x)\rvert \le 2g(x)$ for all $x$ and all $0 \lt \lvert h\rvert \lt \delta$. The point $\xi$ depends
+on $x$, but the bound does not.
+
+**Passing to the limit.** Let $h_n$ be any sequence with $0 \lt \lvert h_n\rvert \lt \delta$ and $h_n \to 0$.
+For every $x$, $q_{h_n}(x) \to \partial_t f(x, t_0)$ by 2. So $x \mapsto \partial_t f(x, t_0)$ is a pointwise
+limit of measurable functions, hence measurable (<Ref id="06G8" />),
+and it is bounded by $g$, so it is integrable. By linearity,
+$\int q_{h_n}\,d\mu = (F(t_0 + h_n) - F(t_0))/h_n$. Dominated convergence with the dominating function
+$2g$ gives
+$$
+\frac{F(t_0 + h_n) - F(t_0)}{h_n} \to \int \partial_t f(x, t_0)\,d\mu(x) .
+$$
+This holds for every such sequence. Put $L = \int\partial_t f(x, t_0)\,d\mu(x)$ and let
+$Q(h) = (F(t_0 + h) - F(t_0))/h$ for $0 \lt \lvert h\rvert \lt \delta$ and $Q(0) = L$. We have shown that
+$Q(h_n) \to Q(0)$ for every sequence $h_n \to 0$ in $(-\delta, \delta)$ (terms of a sequence equal to $0$ give
+$Q(0) = L$ directly, so they do no harm). By the sequential criterion
+(<Ref id="01O2" number />, part 1), $Q$ is continuous at $0$, which says that $F'(t_0)$ exists and equals $L$.
+</Proof>
+
+The domination in 3 is local: the function $g$ may change with $t_0$. This matters in practice. For
+$F(t) = \int_{(0,\infty)} e^{-tx}\,dx$ on $T = (0, \infty)$ no single integrable $g$ bounds
+$\lvert\partial_t e^{-tx}\rvert = xe^{-tx}$ for all $t \gt 0$ at once (letting $t \to 0$ would force
+$g(x) \ge x$ for every $x \gt 0$), but near each $t_0 \gt 0$ one does, as we shall see
+in the examples.
+
+For several real parameters, partial derivatives are derivatives along coordinate lines, and the
+theorem applies on each line. We use the notation $\partial_j$ of <Ref id="00NN" /> for the $j$-th partial
+derivative in the parameter.
+
+<Theorem id="06K5" name="Partial derivatives of parameter integrals" label="Corollary">
+Let $T \subseteq \mathbb{R}^m$ be open, $1 \le j \le m$, and $f \colon X \times T \to \mathbb{C}$. Suppose that
+$x \mapsto f(x, t)$ is integrable for every $t \in T$, that the partial derivative $\partial_j f(x, t)$ in the
+parameter exists for every $x \in X$ and $t \in T$, and that every $t_0 \in T$ has an open ball
+$B(t_0, \delta) \subseteq T$ and an integrable $g$ with $\lvert\partial_j f(x, t)\rvert \le g(x)$ for all $x$ and all
+$t \in B(t_0, \delta)$.
+
+1. Then $\partial_j F$ exists on $T$ and $\partial_j F(t) = \int \partial_j f(x, t)\,d\mu(x)$.
+2. If this holds for every $j$, and moreover $t \mapsto \partial_j f(x, t)$ is continuous on $T$ for every $x$
+   and every $j$, then $F$ is $C^1$ on $T$.
+</Theorem>
+
+<Proof>
+(1) Fix $t_0 \in T$ with its $\delta$ and $g$, and let $e_j$ be the $j$-th standard basis vector. For
+$\tau \in (-\delta, \delta)$ the point $t_0 + \tau e_j$ lies in $B(t_0, \delta)$. Apply the theorem to
+$\tilde f(x, \tau) = f(x, t_0 + \tau e_j)$ on the interval $(-\delta, \delta)$. Its hypothesis 1 holds by
+assumption. The derivative of $\tau \mapsto \tilde f(x, \tau)$ at $\tau$ is $\partial_j f(x, t_0 + \tau e_j)$, so
+hypothesis 2 holds, and hypothesis 3 holds at every point of $(-\delta, \delta)$ with the same $g$. Hence
+$\tau \mapsto F(t_0 + \tau e_j)$ is differentiable at $\tau = 0$ with derivative $\int\partial_j f(x, t_0)\,d\mu$, which
+is the statement.
+
+(2) By part 1, $\partial_j F(t) = \int\partial_j f(x, t)\,d\mu(x)$. The continuity theorem, applied to
+$\partial_j f$ in place of $f$ at any $t_0 \in T$ (with the metric of $\mathbb{R}^m$ on $T$, the null set
+$N = \varnothing$, and the dominating function $g$ on $B(t_0, \delta)$), shows that $\partial_j F$ is continuous at
+$t_0$. So all partial derivatives of $F$ exist and are continuous, which is the definition of $C^1$
+(<Ref id="00NN" />).
+</Proof>
+
+Applying the corollary to the partial derivatives $\partial_j f$ themselves, as often as the hypotheses
+allow, shows in the same way that $F$ is $C^k$ when the partial derivatives of $f$ in the parameter up
+to order $k$ are continuous and locally dominated.
+
+## Holomorphic parameter integrals
+
+Now let the parameter be a complex number $s$ in an open set $U \subseteq \mathbb{C}$. For holomorphy we
+could try to repeat the last proof, but the mean value theorem has no complex analogue. Cauchy's integral
+formula does better: it bounds the difference quotients of a holomorphic function by the size of the
+function itself on a circle. So we only need to dominate $f$, not its derivative. We write
+$\partial_s f(x, s)$ for the complex derivative of $s \mapsto f(x, s)$ with $x$ fixed.
+
+The hypothesis of domination comes in two equivalent forms. The local form is the easier one to check;
+the second form, over compact sets, is how the hypothesis is often stated, for example in
+<Ref id="0039" /> where the integrand is "dominated, locally uniformly in $s$".
+
+<Theorem id="06K6" name="Local and compact domination" label="Lemma">
+Let $U \subseteq \mathbb{C}$ be open and $f \colon X \times U \to \mathbb{C}$. The following are equivalent.
+
+1. (Local domination) Every $s_0 \in U$ has an open neighbourhood $V \subseteq U$ and an integrable
+   $g_V \colon X \to [0, \infty)$ with $\lvert f(x, s)\rvert \le g_V(x)$ for all $x \in X$ and $s \in V$.
+2. (Domination on compact sets) For every compact $K \subseteq U$ there is an integrable
+   $g_K \colon X \to [0, \infty)$ with $\lvert f(x, s)\rvert \le g_K(x)$ for all $x \in X$ and $s \in K$.
+</Theorem>
+
+<Proof>
+(2 implies 1) Let $s_0 \in U$. Since $U$ is open there is $r \gt 0$ with $\bar B(s_0, r) \subseteq U$ (shrink a
+ball inside $U$). The closed disc $\bar B(s_0, r)$ is closed and bounded, hence compact by the
+Heine-Borel theorem (<Ref id="01P0" number />). Take $V = B(s_0, r)$ and $g_V = g_K$ for $K = \bar B(s_0, r)$.
+
+(1 implies 2) Let $K \subseteq U$ be compact. The neighbourhoods $V_s$ given by 1, for $s \in K$, form an open
+cover of $K$, so finitely many of them, $V_{s_1}, \dots, V_{s_m}$, cover $K$ (<Ref id="01OV" />). Put
+$g_K = g_{V_{s_1}} + \dots + g_{V_{s_m}}$, which is integrable as a finite sum of integrable functions. Each
+$s \in K$ lies in some $V_{s_i}$, and then $\lvert f(x, s)\rvert \le g_{V_{s_i}}(x) \le g_K(x)$.
+</Proof>
+
+<Theorem id="06K7" name="Holomorphy of parameter integrals">
+Let $U \subseteq \mathbb{C}$ be open and $f \colon X \times U \to \mathbb{C}$. Suppose that
+
+1. for every $s \in U$ the function $x \mapsto f(x, s)$ is measurable;
+2. for every $x \in X$ the function $s \mapsto f(x, s)$ is holomorphic on $U$;
+3. $f$ is locally dominated in the sense of the lemma: every $s_0 \in U$ has an open neighbourhood
+   $V \subseteq U$ and an integrable $g_V \colon X \to [0, \infty)$ with $\lvert f(x, s)\rvert \le g_V(x)$ for all
+   $x \in X$ and $s \in V$ (equivalently, $f$ is dominated on every compact subset of $U$).
+
+Then $x \mapsto f(x, s)$ is integrable for every $s \in U$, and
+$$
+F(s) = \int f(x, s)\,d\mu(x)
+$$
+is holomorphic on $U$. Moreover $\partial_s f$ again satisfies 1, 2 and 3, and for every $s \in U$
+$$
+F'(s) = \int \partial_s f(x, s)\,d\mu(x) .
+$$
+Consequently $F^{(k)}(s) = \int \partial_s^k f(x, s)\,d\mu(x)$ for every $k \ge 0$.
+</Theorem>
+
+Note that no hypothesis is made about the derivative $\partial_s f$ and no joint measurability in
+$(x, s)$ is needed. The price is that 2 and 3 are required for every $x$, not almost every $x$; the remark
+after the proof explains how to relax this.
+
+<Proof>
+The idea is to write the difference quotient of $f(x, \cdot)$ at $s_0$ as a contour integral by
+Cauchy's formula, read off from it a bound by a fixed multiple of $g_V(x)$, and then apply dominated
+convergence exactly as in the real case.
+
+**Integrability.** For $s \in U$ take $V$ and $g_V$ as in 3 with $s_0 = s$. Then $x \mapsto f(x, s)$ is
+measurable by 1 and bounded by $g_V$, so it is integrable. Thus $F$ is defined on $U$.
+
+**A bound on difference quotients.** Fix $s_0 \in U$ and take $V$ and $g = g_V$ as in 3. Since $V$ is open
+there is $r \gt 0$ with $\bar B(s_0, 2r) \subseteq V$. Fix $x \in X$ and $h \in \mathbb{C}$ with
+$0 \lt \lvert h\rvert \lt r$. The function $f(x, \cdot)$ is holomorphic on $U$, an open set containing the
+closed disc $\bar B(s_0, 2r)$, and both $s_0$ and $s_0 + h$ lie inside the circle $\lvert w - s_0\rvert = 2r$.
+Cauchy's integral formula (<Ref id="01RR" />) at these two points, and linearity of contour integrals
+(<Ref id="01RJ" number />, part 1), give
+$$
+f(x, s_0 + h) - f(x, s_0)
+= \frac{1}{2\pi i}\int_{\lvert w - s_0\rvert = 2r} f(x, w)\Bigl(\frac{1}{w - s_0 - h} - \frac{1}{w - s_0}\Bigr) dw
+= \frac{1}{2\pi i}\int_{\lvert w - s_0\rvert = 2r} \frac{h\,f(x, w)}{(w - s_0 - h)(w - s_0)}\,dw .
+$$
+On the circle, $\lvert w - s_0\rvert = 2r$ and $\lvert w - s_0 - h\rvert \ge 2r - \lvert h\rvert \gt r$, while
+$\lvert f(x, w)\rvert \le g(x)$ because $w \in \bar B(s_0, 2r) \subseteq V$. The circle has length $4\pi r$. The length
+estimate (<Ref id="01RJ" number />, part 5) gives
+$$
+\lvert f(x, s_0 + h) - f(x, s_0)\rvert \le \frac{1}{2\pi}\cdot 4\pi r\cdot\frac{\lvert h\rvert\,g(x)}{r\cdot 2r} = \frac{\lvert h\rvert\,g(x)}{r} .
+$$
+So the difference quotient $q_h(x) = (f(x, s_0 + h) - f(x, s_0))/h$ satisfies $\lvert q_h(x)\rvert \le g(x)/r$
+for every $x \in X$ and every $0 \lt \lvert h\rvert \lt r$.
+
+**Passing to the limit.** Let $h_n \to 0$ with $0 \lt \lvert h_n\rvert \lt r$. For each $x$,
+$q_{h_n}(x) \to \partial_s f(x, s_0)$, by the definition of the complex derivative (<Ref id="01QY" />) and
+the sequential criterion (<Ref id="01O2" number />, part 1). Each $q_{h_n}$ is measurable by 1, so
+$x \mapsto \partial_s f(x, s_0)$ is measurable as a pointwise limit (<Ref id="06G8" />),
+and it is bounded by $g/r$, so it is integrable. Dominated convergence with the dominating function
+$g/r$, together with linearity, gives
+$$
+\frac{F(s_0 + h_n) - F(s_0)}{h_n} = \int q_{h_n}\,d\mu \to \int \partial_s f(x, s_0)\,d\mu(x) .
+$$
+As in the real case, the sequential criterion, applied to the difference quotient of $F$ extended to
+$h = 0$ by the value $\int\partial_s f(x, s_0)\,d\mu(x)$, shows that $F$ is complex differentiable at $s_0$ with
+$F'(s_0) = \int\partial_s f(x, s_0)\,d\mu(x)$. Since $s_0$ was arbitrary, $F$ is holomorphic on $U$.
+
+**The derivative satisfies the hypotheses.** We have just seen that $x \mapsto \partial_s f(x, s)$ is
+measurable for every $s \in U$, which is 1 for $\partial_s f$. For each $x$, the derivative of the holomorphic
+function $f(x, \cdot)$ is again holomorphic on $U$ (<Ref id="01RS" number />, part 3), which is 2. For 3, keep
+$s_0$, $V$, $g$ and $r$ as above and let $s \in B(s_0, r)$. The closed disc $\bar B(s, r)$ lies in
+$\bar B(s_0, 2r) \subseteq V$, so $\lvert f(x, w)\rvert \le g(x)$ on the circle $\lvert w - s\rvert = r$, and Cauchy's estimates
+(<Ref id="01RT" />, with $n = 1$) give
+$$
+\lvert\partial_s f(x, s)\rvert \le \frac{g(x)}{r} \qquad (x \in X,\ s \in B(s_0, r)) .
+$$
+So $\partial_s f$ is dominated on the neighbourhood $B(s_0, r)$ of $s_0$ by the integrable function $g/r$.
+
+**Higher derivatives.** Since $\partial_s f$ satisfies the hypotheses, the theorem applies to it and gives
+$F'' = \int\partial_s^2 f\,d\mu$. Induction on $k$ gives the formula for $F^{(k)}$.
+</Proof>
+
+In applications hypotheses 2 and 3 sometimes hold only for $x$ outside a null set $N$, the same set for
+every $s$. Then the theorem applies to $f\mathbf{1}_{X \setminus N}$ (put $f(x, s) = 0$ for $x \in N$), which
+satisfies 2 and 3 for every $x$ and has the same integrals, because changing a function on a null set does
+not change its integral. If the null set is allowed to depend on $s$, the argument breaks down: the proof
+uses the bound $\lvert f(x, w)\rvert \le g(x)$ at uncountably many points $w$ of a circle at once.
+
+### The Gamma integral
+
+To apply the theorem to $\Gamma(s)$ we need two integrability facts on the half-line. We prove them with
+nothing but monotone convergence and the lengths of intervals, since the comparison of Lebesgue and
+Riemann integrals only comes in <Ref id="0696" />. Real powers are $t^c = e^{c\log t}$ for $t \gt 0$, as in
+<Ref id="00NI" />. Integrals over a measurable set $E \subseteq \mathbb{R}$ are $\int_E u\,d\lambda = \int u\mathbf{1}_E\,d\lambda$.
+
+<Theorem id="06K8" name="Two integrable functions on the half-line" label="Lemma">
+1. For every real $a \gt 0$, the function $t \mapsto t^{a-1}$ is integrable on $(0, 1]$, and
+   $$
+   \int_{(0,1]} t^{a-1}\,dt \le \frac{2^{\lvert a - 1\rvert - 1}}{1 - 2^{-a}} .
+   $$
+2. For every real $c$ and every real $b \gt 0$, the function $t \mapsto t^c e^{-bt}$ is integrable on $[1, \infty)$.
+   More precisely, if $N \ge 0$ is an integer with $N \ge c$, then $t^c e^{-bt} \le N!\,(2/b)^N e^{-bt/2}$ for
+   $t \ge 1$, and $\int_{[1, \infty)} e^{-bt/2}\,dt \le e^{-b/2}/(1 - e^{-b/2})$.
+</Theorem>
+
+<Proof>
+Both functions are continuous, hence Borel measurable (<Ref id="06G2" />).
+
+(1) Cut $(0, 1]$ into the intervals $I_k = (2^{-k-1}, 2^{-k}]$, $k \ge 0$, of length $2^{-k-1}$. On $I_k$ the
+monotone function $t^{a-1}$ is at most the larger of its values at the endpoints. If $a \ge 1$ this is
+$2^{-k(a-1)}$, and if $a \lt 1$ it is $2^{(k+1)(1-a)} = 2^{1-a}\,2^{-k(a-1)}$; in both cases
+$t^{a-1} \le 2^{\lvert a-1\rvert}\,2^{-k(a-1)}$ on $I_k$. Since $t^{a-1}\mathbf{1}_{(0,1]} = \sum_k t^{a-1}\mathbf{1}_{I_k}$,
+term-by-term integration of nonnegative series and monotonicity give
+$$
+\int_{(0,1]} t^{a-1}\,dt \le \sum_{k \ge 0} 2^{\lvert a-1\rvert}\,2^{-k(a-1)}\,2^{-k-1}
+= 2^{\lvert a-1\rvert - 1}\sum_{k \ge 0} 2^{-ka} = \frac{2^{\lvert a-1\rvert - 1}}{1 - 2^{-a}} ,
+$$
+a convergent geometric series because $a \gt 0$.
+
+(2) The exponential series has nonnegative terms for positive arguments (<Ref id="01OP" />), so
+$e^{bt/2} \ge (bt/2)^N/N!$ for $t \gt 0$. For $t \ge 1$ also $t^c \le t^N$, since $\log t \ge 0$ and $c \le N$.
+Hence, for $t \ge 1$,
+$$
+t^c e^{-bt} \le t^N e^{-bt/2}\,e^{-bt/2} \le t^N\cdot\frac{N!\,2^N}{b^N t^N}\cdot e^{-bt/2} = N!\,(2/b)^N e^{-bt/2} .
+$$
+On $[j, j+1)$ the decreasing function $e^{-bt/2}$ is at most $e^{-bj/2}$, so, cutting $[1, \infty)$ into these
+intervals,
+$$
+\int_{[1,\infty)} e^{-bt/2}\,dt \le \sum_{j \ge 1} e^{-bj/2} = \frac{e^{-b/2}}{1 - e^{-b/2}} \lt \infty .
+$$
+</Proof>
+
+For $\operatorname{Re} s \gt 0$ put
+$$
+\Gamma(s) = \int_{(0, \infty)} t^{s-1}e^{-t}\,dt ,
+$$
+a Lebesgue integral. Once <Ref id="0696" /> has shown that absolutely convergent improper Riemann integrals
+equal the corresponding Lebesgue integrals, this is the same number as the Gamma function of
+<Ref id="01TA" />; until then the letter $\Gamma$ in this chapter means the Lebesgue integral.
+
+<Theorem id="06K9" name="The Gamma integral is holomorphic" label="Proposition">
+For every $s$ with $\operatorname{Re} s \gt 0$ the function $t \mapsto t^{s-1}e^{-t}$ is integrable on $(0, \infty)$.
+The function $\Gamma$ is holomorphic on $\lbrace\operatorname{Re} s \gt 0\rbrace$, and for every $k \ge 0$
+$$
+\Gamma^{(k)}(s) = \int_{(0,\infty)} (\log t)^k\,t^{s-1}e^{-t}\,dt .
+$$
+</Theorem>
+
+<Proof>
+Apply the holomorphy theorem with $X = \mathbb{R}$, Lebesgue measure, $U = \lbrace\operatorname{Re} s \gt 0\rbrace$ and
+$f(t, s) = t^{s-1}e^{-t}$ for $t \gt 0$, $f(t, s) = 0$ for $t \le 0$.
+
+*Hypothesis 1.* For fixed $s$, the function $t \mapsto t^{s-1}e^{-t} = e^{(s-1)\log t - t}$ is continuous on
+$(0, \infty)$, so $f(\cdot, s)$ is Borel measurable.
+
+*Hypothesis 2.* For fixed $t \gt 0$, $s \mapsto e^{(s-1)\log t}$ is the composite of the affine function
+$s \mapsto (s - 1)\log t$ with the entire function $\exp$ (<Ref id="01R9" number />, part 1), so it is entire by
+the chain rule (<Ref id="01R0" number />, part 3), with derivative $(\log t)\,t^{s-1}$. For $t \le 0$, $f(t, \cdot) = 0$.
+
+*Hypothesis 3.* Let $s_0 \in U$, put $a = \tfrac12\operatorname{Re} s_0$ and $b = \operatorname{Re} s_0 + 1$, and let $V$ be
+the open strip $\lbrace a \lt \operatorname{Re} s \lt b\rbrace$, which contains $s_0$ and lies in $U$. Write
+$\sigma = \operatorname{Re} s$. Then $\lvert t^{s-1}\rvert = e^{(\sigma - 1)\log t} = t^{\sigma - 1}$ (<Ref id="01R9" number />,
+part 4). For $0 \lt t \le 1$ we have $\log t \le 0$ and $\sigma \gt a$, so $t^{\sigma-1} \le t^{a-1}$, and also
+$e^{-t} \le 1$. For $t \ge 1$ we have $\log t \ge 0$ and $\sigma \lt b$, so $t^{\sigma-1} \le t^{b-1}$. Hence for
+$s \in V$
+$$
+\lvert f(t, s)\rvert \le g(t) = t^{a-1}\mathbf{1}_{(0,1]}(t) + t^{b-1}e^{-t}\mathbf{1}_{(1,\infty)}(t) ,
+$$
+and $g$ is integrable by the lemma: part 1 with exponent $a$ covers $(0, 1]$, and part 2 with $c = b - 1$ and rate $1$ in place of its $b$ covers $(1, \infty)$.
+
+The theorem now says that $f(\cdot, s)$ is integrable for each $s \in U$, that $\Gamma$ is holomorphic on $U$, and
+that $\Gamma^{(k)}(s) = \int\partial_s^k f(t, s)\,dt$. Differentiating $e^{(s-1)\log t}$ $k$ times in $s$ gives
+$(\log t)^k t^{s-1}$, which is the formula.
+</Proof>
+
+The same pattern, an integrand $\varphi(x)\lvert x\rvert^s$ dominated on vertical strips, is what makes Tate's
+local and global zeta integrals holomorphic in a half-plane (<Ref id="0039" />). One instance is in the
+exercises.
+
+## Examples
+
+**An integral and all its derivatives.** For $t \gt 0$ let
+$$
+F(t) = \int_{(0,\infty)} e^{-tx}\,dx .
+$$
+By part 2 of the lemma (with $c = 0$, $b = t$) and the bound $e^{-tx} \le 1$ on $(0, 1]$, this is finite. We
+first find how $F$ depends on $t$ without computing any integral. Let $c \gt 0$ and $\varphi(x) = cx$. For a
+Borel set $E$, $\varphi^{-1}(E) = c^{-1}E$, and Lebesgue measure scales by $\lambda(c^{-1}E) = c^{-1}\lambda(E)$
+(<Ref id="06EF" />, the linear map $x \mapsto c^{-1}x$ with determinant $c^{-1}$),
+so $\varphi_*\lambda = c^{-1}\lambda$ on Borel sets. The integral against an image measure
+(<Ref id="06IE" />)
+then gives, for every Borel $u \ge 0$,
+$$
+\int u(cx)\,dx = \int u\,d(\varphi_*\lambda) = \frac1c\int u(x)\,dx .
+$$
+(The last equality holds for indicators by the formula for $\varphi_*\lambda$, hence for simple functions, hence
+for all Borel $u \ge 0$ by the definition of the integral as a supremum over simple functions.) With
+$u(x) = e^{-x}\mathbf{1}_{(0,\infty)}(x)$ and $c = t$ we get $u(tx) = e^{-tx}\mathbf{1}_{(0,\infty)}(x)$, so
+$$
+F(t) = \frac{F(1)}{t} \qquad (t \gt 0) .
+$$
+
+Now differentiate under the integral sign. For an integer $k \ge 0$ let
+$G_k(t) = \int_{(0,\infty)} x^k e^{-tx}\,dx$, so $G_0 = F$. Apply the differentiation theorem to
+$f(x, t) = x^k e^{-tx}\mathbf{1}_{(0,\infty)}(x)$ on $T = (0, \infty)$. Each $f(\cdot, t)$ is integrable: it is at most $1$
+on $(0, 1]$, and on $[1, \infty)$ part 2 of the lemma applies. The derivative is
+$\partial_t f(x, t) = -x^{k+1}e^{-tx}\mathbf{1}_{(0,\infty)}(x)$. Given $t_0 \gt 0$, take $\delta = t_0/2$. For
+$t \gt t_0/2$ and $x \gt 0$,
+$$
+\lvert\partial_t f(x, t)\rvert \le x^{k+1}e^{-t_0x/2} ,
+$$
+which is integrable on $(0, \infty)$ by the same two bounds. So $G_k$ is differentiable with
+$G_k' = -G_{k+1}$. Starting from $G_0(t) = F(1)t^{-1}$, induction gives
+$$
+G_k(t) = \frac{k!\,F(1)}{t^{k+1}} ,
+$$
+because $G_{k+1} = -G_k' = -k!\,F(1)\cdot(-(k+1))\,t^{-k-2} = (k+1)!\,F(1)\,t^{-k-2}$. At $t = 1$ this reads
+$$
+\int_{(0,\infty)} x^k e^{-x}\,dx = k!\int_{(0,\infty)} e^{-x}\,dx ,
+\qquad\text{that is,}\qquad
+\Gamma(k+1) = k!\,\Gamma(1) .
+$$
+The factorial appears without any integration by parts. Once <Ref id="0696" /> identifies $\Gamma(1)$ with the
+improper Riemann integral $\int_0^\infty e^{-x}\,dx = 1$, this is $\Gamma(k + 1) = k!$ and $G_k(t) = k!/t^{k+1}$.
+
+**Limits of sums.** A sum is an integral against counting measure on $\mathbb{N} = \lbrace 0, 1, 2, \dots\rbrace$
+(<Ref id="06IF" number />, part 1, with $S = \mathbb{N}$):
+a function $a \colon \mathbb{N} \to \mathbb{C}$ is integrable exactly when $\sum_k\lvert a(k)\rvert \lt \infty$, and then its
+integral is $\sum_k a(k)$. Dominated convergence becomes a statement about series: if
+$a_n(k) \to a(k)$ for every $k$ and $\lvert a_n(k)\rvert \le b(k)$ with $\sum_k b(k) \lt \infty$, then
+$\sum_k a_n(k) \to \sum_k a(k)$.
+
+Let us use it to show that $(1 + z/n)^n \to e^z$ for every $z \in \mathbb{C}$. By the binomial theorem,
+$(1 + z/n)^n = \sum_k a_n(k)$ with
+$$
+a_n(k) = \binom{n}{k}\frac{z^k}{n^k} = \frac{z^k}{k!}\prod_{j=0}^{k-1}\Bigl(1 - \frac{j}{n}\Bigr) \quad (k \le n),
+\qquad a_n(k) = 0 \quad (k \gt n) .
+$$
+Each factor $1 - j/n$ lies in $[0, 1]$, so $\lvert a_n(k)\rvert \le \lvert z\rvert^k/k!$, and
+$\sum_k\lvert z\rvert^k/k! = e^{\lvert z\rvert} \lt \infty$. For fixed $k$ the product has $k$ factors, each tending to
+$1$, so $a_n(k) \to z^k/k!$. Dominated convergence gives
+$(1 + z/n)^n \to \sum_k z^k/k! = e^z$.
+
+**A series that converges almost everywhere.** List the rationals in $[0,1]$ as $q_1, q_2, \dots$ and, for
+$x \in [0, 1]$, consider
+$$
+\sum_{k \ge 1} 2^{-k}\lvert x - q_k\rvert^{-1/2} ,
+$$
+where we read the $k$-th term as $0$ at $x = q_k$. Each term is a nonnegative Borel function. Its
+integral over $[0, 1]$ is at most its integral over $[q_k - 1, q_k + 1]$, and by translation invariance of $\lambda$
+and invariance under $x \mapsto -x$ (<Ref id="06EB" /> and <Ref id="06EF" />),
+together with the integral against an image measure as in the first example,
+$$
+\int_{[0,1]} \lvert x - q_k\rvert^{-1/2}\,dx \le 2\int_{(0,1]} u^{-1/2}\,du \le 2(\sqrt2 + 1) ,
+$$
+by part 1 of the lemma with $a = \tfrac12$, where $2^{-1/2}/(1 - 2^{-1/2}) = \sqrt2 + 1$. So the sum of the
+integrals of the terms is at most $2(\sqrt2 + 1)\sum_k 2^{-k} = 2(\sqrt2 + 1)$, and the corollary on series shows
+that the series converges for almost every $x \in [0, 1]$ to an integrable function $f$.
+
+The limit function deserves a second look. Every open interval $J \subseteq [0, 1]$ contains some $q_k$, and
+$f(x) \ge 2^{-k}\lvert x - q_k\rvert^{-1/2}$ is unbounded as $x \to q_k$. So $f$ is unbounded on every
+interval, which rules out a Riemann integral on any interval, and yet it is finite almost everywhere
+and integrable. The corollary applies equally to $\sum_k \varepsilon_k 2^{-k}\lvert x - q_k\rvert^{-1/2}$ for any
+complex numbers $\lvert\varepsilon_k\rvert \le 1$, and then its part 3 says that this series may be integrated term by term.
+
+## Exercises
+
+<Exercise id="06KA" difficulty="1">
+Show that
+$$
+\lim_{n \to \infty}\int_{(0, n)}\Bigl(1 - \frac xn\Bigr)^n dx = \int_{(0, \infty)} e^{-x}\,dx .
+$$
+
+<Hint>
+
+Use $\log(1 - u) \le -u$ for $0 \le u \lt 1$.
+
+</Hint>
+
+<Solution>
+Let $f_n(x) = (1 - x/n)^n\mathbf{1}_{(0,n)}(x)$, a Borel function on $\mathbb{R}$. For $0 \le u \lt 1$ the function
+$\psi(u) = -u - \log(1 - u)$ has $\psi(0) = 0$ and $\psi'(u) = -1 + 1/(1 - u) \ge 0$, so $\psi \ge 0$, that is
+$\log(1 - u) \le -u$. For $0 \lt x \lt n$, taking $u = x/n$ and multiplying by $n$ gives
+$n\log(1 - x/n) \le -x$, so $0 \le f_n(x) \le e^{-x}$. Off $(0, n)$, $f_n = 0$. So every $f_n$ is dominated by
+$g(x) = e^{-x}\mathbf{1}_{(0,\infty)}(x)$, which is integrable by the lemma on the half-line ($e^{-x} \le 1$ on $(0,1]$,
+and part 2 with $c = 0$, $b = 1$ on $[1, \infty)$).
+
+For fixed $x \gt 0$ and $n \gt x$, $f_n(x) = \exp(n\log(1 - x/n))$. Since $\log$ is differentiable at $1$ with
+derivative $1$, $\log(1 - u)/u \to -1$ as $u \to 0$, so $n\log(1 - x/n) = x\cdot\log(1 - x/n)/(x/n) \to -x$, and by
+continuity of $\exp$, $f_n(x) \to e^{-x}$. For $x \le 0$ all $f_n(x) = 0 = g(x)$. So $f_n \to g$ pointwise, and
+dominated convergence gives $\int f_n \to \int g$, which is the claim. (By the Gamma example, the right side
+is $\Gamma(1)$, which <Ref id="0696" /> shows is $1$.)
+</Solution>
+</Exercise>
+
+<Exercise id="06KB" difficulty="2">
+For a real number $\alpha$ let $f_n = n^\alpha\mathbf{1}_{(0, 1/n)}$ on $\mathbb{R}$.
+
+1. For which $\alpha$ does $\int f_n\,d\lambda \to 0$?
+2. For which $\alpha$ is there an integrable $g$ with $f_n \le g$ for every $n$?
+3. Let $u_n = \mathbf{1}_{[n, n + 1/n]}$ for $n \ge 2$. Show that $\int u_n \to 0 = \int\lim u_n$, but that no
+   integrable function dominates $(u_n)$. What does this say about the hypothesis of the dominated
+   convergence theorem?
+
+<Solution>
+(1) $\int f_n = n^\alpha\cdot\tfrac1n = n^{\alpha - 1}$, which tends to $0$ exactly when $\alpha \lt 1$. (For $\alpha = 1$ it
+is $1$, and for $\alpha \gt 1$ it tends to $\infty$.)
+
+(2) As for the spikes in the text, the least function above all $f_n$ is $G = \sup_n f_n$. For
+$x \in [\tfrac1{k+1}, \tfrac1k)$, $f_n(x) = n^\alpha$ for $n \le k$ and $0$ for $n \gt k$, so $G(x) = \max_{1 \le n \le k} n^\alpha$,
+which is $k^\alpha$ if $\alpha \ge 0$ and $1$ if $\alpha \lt 0$; and $G = 0$ off $(0, 1)$. An integrable dominating $g$ exists if and only if $G$
+itself is integrable. If $\alpha \lt 0$, $G = \mathbf{1}_{(0,1)}$ is integrable. If $\alpha \ge 0$,
+$$
+\int G\,d\lambda = \sum_{k \ge 1}\frac{k^\alpha}{k(k+1)} ,
+$$
+by monotone convergence. Since $\tfrac12 k^{\alpha - 2} \le k^\alpha/(k(k+1)) \le k^{\alpha - 2}$, this converges exactly
+when $\sum k^{\alpha-2}$ does, that is when $\alpha - 2 \lt -1$, i.e. $\alpha \lt 1$. (For the comparison series
+$\sum k^{-p}$ with $p = 2 - \alpha$: if $p \le 0$ every term is at least $1$ and the series diverges. If $p \gt 0$, group
+$2^j \le k \lt 2^{j+1}$: the $2^j$ terms in a group lie between $2^{-(j+1)p}$ and $2^{-jp}$, so the group sums lie between
+$2^{-p}\,2^{j(1-p)}$ and $2^{j(1-p)}$, and the series converges iff $p \gt 1$.) So a dominating function exists exactly when
+$\alpha \lt 1$, which is also exactly when the integrals tend to $0$: here domination and convergence of integrals go together.
+
+(3) $\int u_n = 1/n \to 0$, and $u_n(x) \to 0$ for every $x$ ($u_n(x) = 0$ once $n \gt x$), so
+$\int\lim u_n = 0$. For $n \ge 2$ the intervals $[n, n + 1/n]$ are disjoint, so a function $g$ with $g \ge u_n$
+a.e. for every $n$ satisfies $g \ge \sum_{n \ge 2} u_n$ a.e., and
+$\int g \ge \sum_{n \ge 2} 1/n = \infty$. So the conclusion of the theorem can hold without its hypothesis:
+domination is sufficient for exchanging limit and integral, not necessary.
+</Solution>
+</Exercise>
+
+<Exercise id="06KC" difficulty="1">
+Let $\varphi \colon \mathbb{R} \to \mathbb{C}$ be continuous and bounded, and $g \colon \mathbb{R} \to \mathbb{C}$ integrable
+for Lebesgue measure. Show that $t \mapsto \int \varphi(x - t)g(x)\,dx$ is continuous on $\mathbb{R}$.
+
+<Solution>
+Let $f(x, t) = \varphi(x - t)g(x)$ and $M = \sup\lvert\varphi\rvert$. For fixed $t$, $x \mapsto \varphi(x - t)$ is
+continuous, hence Borel and so Lebesgue measurable, and the product with $g$ is measurable. Since
+$\lvert f(x, t)\rvert \le M\lvert g(x)\rvert$ for all $x$ and $t$, each $f(\cdot, t)$ is integrable, and hypothesis 3 of the
+continuity theorem holds at every $t_0$ with the integrable dominating function $M\lvert g\rvert$ (any $\delta$). For fixed $x$,
+$t \mapsto \varphi(x - t)g(x)$ is continuous, as a composite of continuous functions times a constant, so
+hypothesis 2 holds with $N = \varnothing$. The theorem gives continuity at every $t_0$.
+</Solution>
+</Exercise>
+
+<Exercise id="06KD" difficulty="2">
+This exercise is the shape of the archimedean zeta integrals in Tate's thesis. Let
+$\varphi \colon (0, \infty) \to \mathbb{C}$ be Borel measurable with $\lvert\varphi\rvert \le M$, and put
+$$
+Z(s) = \int_{(0,\infty)} \varphi(x)\,x^{s-1}\,dx .
+$$
+
+1. If $\varphi = 0$ outside $[c, C]$, where $0 \lt c \lt C$, show that $Z$ is entire.
+2. If only $\varphi = 0$ on $(C, \infty)$, with $C \ge 1$, show that $Z$ is holomorphic on $\lbrace\operatorname{Re} s \gt 0\rbrace$, with
+   $Z'(s) = \int_{(0,\infty)}\varphi(x)(\log x)x^{s-1}\,dx$.
+
+<Solution>
+In both parts we apply the holomorphy theorem with $f(x, s) = \varphi(x)x^{s-1}$ for $x \gt 0$ and $0$ for
+$x \le 0$. Hypothesis 1 holds because $x \mapsto x^{s-1}$ is continuous on $(0, \infty)$ and $\varphi$ is Borel.
+Hypothesis 2 holds because $s \mapsto x^{s-1} = e^{(s-1)\log x}$ is entire with derivative $(\log x)x^{s-1}$, as
+in the Gamma proposition, and multiplying by the constant $\varphi(x)$ keeps it entire. Write $\sigma = \operatorname{Re} s$,
+so $\lvert x^{s-1}\rvert = x^{\sigma - 1}$.
+
+(1) Let $s_0 \in \mathbb{C}$, $R = \lvert\operatorname{Re} s_0\rvert + 1$ and $V = \lbrace\lvert\operatorname{Re} s\rvert \lt R\rbrace$. For
+$x \in [c, C]$ and $s \in V$, $x^{\sigma - 1}$ is at most the larger of its values at the endpoints of $[c, C]$ ($x^{\sigma-1}$ is
+monotone in $x$), which is at most $c^{\sigma - 1} + C^{\sigma - 1} \le c^{-R-1} + c^{R-1} + C^{-R-1} + C^{R-1} = A$ (each power
+$y^{\sigma - 1}$ with $\lvert\sigma\rvert \lt R$ is at most $y^{-R-1} + y^{R-1}$, by monotonicity in the exponent, taking the first
+term if $y \le 1$ and the second if $y \ge 1$). So $\lvert f(x, s)\rvert \le g(x) = MA\mathbf{1}_{[c,C]}(x)$, which is integrable with
+integral $MA(C - c)$. The theorem gives that $Z$ is holomorphic on $\mathbb{C}$.
+
+(2) Let $\operatorname{Re} s_0 \gt 0$, and take $a = \tfrac12\operatorname{Re} s_0$, $b = \operatorname{Re} s_0 + 1$ and the strip
+$V = \lbrace a \lt \operatorname{Re} s \lt b\rbrace$, as in the Gamma proposition. For $s \in V$: on $(0, 1]$, $\lvert f(x, s)\rvert \le Mx^{a-1}$;
+on $(1, C]$, $\lvert f(x, s)\rvert \le Mx^{b-1} \le MC^{b-1}$; and $f = 0$ on $(C, \infty)$. So
+$g = Mx^{a-1}\mathbf{1}_{(0,1]} + MC^{b-1}\mathbf{1}_{(1, C]}$ dominates $f$ on $V$, and it is integrable by part 1 of the lemma on the
+half-line and $\lambda((1, C]) = C - 1$. The theorem gives holomorphy on $\lbrace\operatorname{Re} s \gt 0\rbrace$ and the formula for $Z'$.
+</Solution>
+</Exercise>
+
+<Exercise id="06KE" difficulty="2">
+Dominated convergence for counting measure turns the theorems of this chapter into statements about
+series. Let $\zeta(s) = \sum_{n \ge 1} n^{-s}$, where $n^{-s} = e^{-s\log n}$.
+
+1. Show that the series converges absolutely for $\operatorname{Re} s \gt 1$.
+2. Show that $\zeta$ is holomorphic on $\lbrace\operatorname{Re} s \gt 1\rbrace$ with $\zeta'(s) = -\sum_{n \ge 1}(\log n)\,n^{-s}$.
+
+<Solution>
+(1) Let $p = \operatorname{Re} s$. Then $\lvert n^{-s}\rvert = n^{-p}$ (<Ref id="01R9" number />, part 4). Group the terms with
+$2^j \le n \lt 2^{j+1}$: there are $2^j$ of them, each at most $2^{-jp}$, so the group sums to at most
+$2^{j(1-p)}$. If $p \gt 1$ the geometric series $\sum_j 2^{j(1-p)}$ converges, and since the partial sums of
+$\sum n^{-p}$ increase and are bounded by it, $\sum_n n^{-p} \lt \infty$.
+
+(2) Use counting measure on $X = \lbrace 1, 2, 3, \dots\rbrace$ (every function is measurable) and
+$f(n, s) = n^{-s} = e^{-s\log n}$, which is entire in $s$ with derivative $-(\log n)n^{-s}$ by the chain rule. Given
+$s_0$ with $\operatorname{Re} s_0 \gt 1$, let $a = (1 + \operatorname{Re} s_0)/2 \gt 1$ and $V = \lbrace\operatorname{Re} s \gt a\rbrace$. For $s \in V$,
+$\lvert f(n, s)\rvert = n^{-\operatorname{Re} s} \le n^{-a} = g(n)$, since $\log n \ge 0$, and $\sum_n g(n) \lt \infty$ by part 1. The holomorphy
+theorem, with integrals against counting measure being sums (<Ref id="06IF" number />, part 1), gives that $\zeta$ is holomorphic on $\lbrace\operatorname{Re} s \gt 1\rbrace$ with
+$\zeta'(s) = \sum_n \partial_s f(n, s) = -\sum_n(\log n)n^{-s}$.
+</Solution>
+</Exercise>
+
+<Exercise id="06KF" difficulty="2">
+This exercise shows that the domination of the derivative in the differentiation theorem cannot simply be
+dropped. Use counting measure on $X = \lbrace 1, 2, 3, \dots\rbrace$. For $t \in \mathbb{R}$ let
+$h_n(t) = t/(1 + n^2t^2)$, and put $f(1, t) = h_1(t)$ and $f(n, t) = h_n(t) - h_{n-1}(t)$ for $n \ge 2$.
+
+1. Show that $n \mapsto f(n, t)$ is integrable (absolutely summable) for every $t$, and that
+   $F(t) = \sum_n f(n, t) = 0$ for every $t$.
+2. Show that $\sum_n \partial_t f(n, 0) = 1 \ne F'(0)$.
+3. Deduce that there is no $\delta \gt 0$ and summable $g \colon X \to [0, \infty)$ with
+   $\lvert\partial_t f(n, t)\rvert \le g(n)$ for all $n$ and all $\lvert t\rvert \lt \delta$.
+
+<Solution>
+(1) At $t = 0$ every term is $0$. For $t \ne 0$, $\lvert h_n(t)\rvert = \lvert t\rvert/(1 + n^2t^2)$ decreases in $n$ and tends to
+$0$, and all $h_n(t)$ have the sign of $t$. So for $n \ge 2$, $\lvert f(n, t)\rvert = \lvert h_{n-1}(t)\rvert - \lvert h_n(t)\rvert$, and
+$\sum_{n \le N}\lvert f(n, t)\rvert = \lvert h_1(t)\rvert + \lvert h_1(t)\rvert - \lvert h_N(t)\rvert \le 2\lvert h_1(t)\rvert$, which is finite. The partial
+sums of $\sum f(n, t)$ telescope to $h_N(t)$, which tends to $0$. So $F(t) = 0$ for every $t$ and $F'(0) = 0$.
+
+(2) By the quotient rule, $h_n'(t) = (1 - n^2t^2)/(1 + n^2t^2)^2$, so $h_n'(0) = 1$ for every $n$. Hence
+$\partial_t f(1, 0) = 1$ and $\partial_t f(n, 0) = 1 - 1 = 0$ for $n \ge 2$, and $\sum_n \partial_t f(n, 0) = 1$.
+
+(3) Hypotheses 1 and 2 of the differentiation theorem hold on $T = \mathbb{R}$ by part 1 and because each
+$h_n$ is differentiable. If such $\delta$ and $g$ existed, then hypothesis 3 would hold on the open interval
+$T' = (-\delta, \delta)$ at every point (with $\delta' = \delta - \lvert t_0\rvert$ and the same $g$), and the theorem applied on
+$T'$ would give $F'(0) = \sum_n\partial_t f(n, 0)$, that is $0 = 1$. So no such $g$ exists.
+</Solution>
+</Exercise>
+
+## Where this leads
+
+Dominated convergence is used on almost every later page of this part of the book. In
+<Ref id="0696" /> it carries continuous approximations of indicator functions to the limit, which is how
+Lebesgue measure is shown to be determined by integrals of continuous functions; together with the Gamma
+example above this identifies our $\Gamma(s)$ with the improper Riemann integral. The corollary on series is the
+heart of the proof in <Ref id="0698" /> that the spaces $L^p(\mu)$ are complete: a series whose terms have summable norms
+converges almost everywhere and in norm.
+
+The holomorphy theorem is what makes integrals of a fixed function against the power $\lvert x\rvert^s$ of an
+absolute value holomorphic in $s$, as in the last exercises.
+These are the local zeta integrals of Tate's thesis, and their global counterpart on the ideles is the analytic
+heart of <Ref id="0039" />, where the functional equation of Hecke $L$-functions is proved.

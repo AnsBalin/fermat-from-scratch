@@ -1,0 +1,637 @@
+---
+id: "00SO"
+title: "Hecke operators on parabolic cohomology"
+summary: "Double cosets act on $\\mathrm{Hom}(\\Gamma, A)$ and its parabolic part: $T_\\ell$, $U_\\ell$, $\\langle d\\rangle$, $\\varepsilon$, $w_N$, their relations, and where the eigenvalue $1 + \\ell$ occurs."
+kind: definition
+area: hecke-algebras
+level: research
+unit: hecke-algebras
+requires: ["00SM", "00SN"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 75
+sources:
+  - "shimura Ch. 8"
+  - "ddt Ch. 1 and 4"
+  - "lean-flt"
+lean:
+  - "CohCarrier.frickeH1_heckeTlower_eq_heckeT_frickeH1"
+tags: []
+---
+
+The space $S_2(\Gamma_0(11))$ is spanned by the form
+$$
+f = q\prod_{n \ge 1}(1 - q^n)^2(1 - q^{11n})^2 = q - 2q^2 - q^3 + \cdots ,
+$$
+so $f$ is an eigenform, and $T_2f = -2f$. Fix a point $\tau_0$ of the upper half-plane. The *period homomorphism* of $f$ is
+$$
+\varphi_f \colon \Gamma_0(11) \to \mathbb{C}, \qquad \varphi_f(\gamma) = \int_{\tau_0}^{\gamma\tau_0} 2\pi i f(\tau)\,d\tau .
+$$
+What does the equation $T_2f = -2f$ say about the numbers $\varphi_f(\gamma)$? By definition $T_2f = f|_2\beta_0 + f|_2\beta_1 + f|_2\beta_\infty$ with the matrices
+$$
+\beta_0 = \begin{pmatrix} 1 & 0 \\ 0 & 2 \end{pmatrix}, \qquad \beta_1 = \begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix}, \qquad \beta_\infty = \begin{pmatrix} 2 & 0 \\ 0 & 1 \end{pmatrix} .
+$$
+In weight $2$ the differential $(f|_2\beta)(\tau)\,d\tau$ is the pullback of $f(\tau)\,d\tau$ under $\tau \mapsto \beta\tau$. So we multiply the equation $T_2f = -2f$ by $2\pi i\,d\tau$, integrate from $\tau_0$ to $\gamma\tau_0$, and substitute $\beta_j\tau$ for $\tau$ in the three integrals. For every $\gamma \in \Gamma_0(11)$ we obtain
+$$
+-2\varphi_f(\gamma) = \sum_j\int_{\beta_j\tau_0}^{\beta_j\gamma\tau_0}2\pi if(\tau)\,d\tau .
+$$
+Take $\gamma = \begin{pmatrix} 5 & -1 \\ 11 & -2 \end{pmatrix}$. Multiplying matrices, we find
+$$
+\begin{gathered}
+\beta_0\gamma = \begin{pmatrix} 5 & -3 \\ 22 & -13 \end{pmatrix}\beta_1, \qquad
+\beta_1\gamma = \begin{pmatrix} 8 & -3 \\ 11 & -4 \end{pmatrix}\beta_\infty, \\
+\beta_\infty\gamma = \begin{pmatrix} 10 & -1 \\ 11 & -1 \end{pmatrix}\beta_0 .
+\end{gathered}
+$$
+The three paths therefore run from $\beta_0\tau_0$ to a $\Gamma_0(11)$-translate of $\beta_1\tau_0$, from $\beta_1\tau_0$ to a translate of $\beta_\infty\tau_0$, and from $\beta_\infty\tau_0$ to a translate of $\beta_0\tau_0$. Put $F(\tau) = \int_{\tau_0}^{\tau} 2\pi i f(z)\,dz$. Since $f(z)\,dz$ is invariant under $\Gamma_0(11)$, we have $F(g\tau) = F(\tau) + \varphi_f(g)$ for $g \in \Gamma_0(11)$. If $g$ is the first of the three new matrices, the first integral is therefore
+$$
+F(g\beta_1\tau_0) - F(\beta_0\tau_0) = \varphi_f(g) + F(\beta_1\tau_0) - F(\beta_0\tau_0) ,
+$$
+and the other two have the same form. When we add the three integrals, the values of $F$ at the points $\beta_j\tau_0$ cancel, and what is left is
+$$
+-2\varphi_f(\gamma) = \varphi_f\begin{pmatrix} 5 & -3 \\ 22 & -13 \end{pmatrix} + \varphi_f\begin{pmatrix} 8 & -3 \\ 11 & -4 \end{pmatrix} + \varphi_f\begin{pmatrix} 10 & -1 \\ 11 & -1 \end{pmatrix} .
+$$
+
+The right-hand side no longer mentions the modular form. It makes sense for a homomorphism from $\Gamma_0(11)$ to any abelian group, for example to $\mathbb{Z}_p$ or to $\mathbb{F}_p$, and we take it as the definition of $T_2$ on such homomorphisms. On this page we carry this out for all Hecke operators and establish the relations between them. In this way the parabolic cohomology groups of <Ref id="00SN" />, which for coefficients in $\mathbb{Z}_p$ are free modules of finite rank, become modules over the Hecke algebra.
+
+The later sections explain where $T_\ell$ has the eigenvalue $1 + \ell$, which is the eigenvalue of an Eisenstein series. It occurs on homomorphisms that depend only on the matrix modulo some integer, and it occurs on the quotient of all homomorphisms by the parabolic ones, in both cases for all primes $\ell$ in a suitable congruence class. In the proof of Fermat's Last Theorem we work with a Hecke algebra localised at a maximal ideal whose residual representation is irreducible. We shall see that these contributions become zero after such a localisation.
+
+## Sums over cosets
+
+Throughout, $A$ is an abelian group, written additively, on which all groups act trivially, so that $H^1(\Gamma, A) = \operatorname{Hom}(\Gamma, A)$. Let $\Gamma'$ and $\Gamma$ be subgroups of $\operatorname{GL}_2(\mathbb{Q})$. We want to turn a homomorphism on $\Gamma'$ into one on $\Gamma$, by the procedure of the example.
+
+<Theorem id="0UK0" name="Sums over a stable family of cosets" label="Lemma">
+
+Let $(\beta_i)_{i \in I}$ be a finite family of elements of $\operatorname{GL}_2(\mathbb{Q})$ such that for every $\gamma \in \Gamma$ there is a permutation $\sigma$ of $I$ with
+$$
+\beta_i\gamma\beta_{\sigma(i)}^{-1} \in \Gamma' \qquad\text{for all } i \in I .
+$$
+Let $\varphi \in \operatorname{Hom}(\Gamma', A)$, and for $\gamma \in \Gamma$ and $\sigma$ as above put
+$$
+\psi(\gamma) = \sum_{i \in I}\varphi\bigl(\beta_i\gamma\beta_{\sigma(i)}^{-1}\bigr) . \tag{1}
+$$
+
+1. The sum does not depend on the choice of $\sigma$, and $\psi \colon \Gamma \to A$ is a homomorphism.
+2. The homomorphism $\psi$ depends only on $\varphi$ and on the family of cosets $(\Gamma'\beta_i)_{i \in I}$, up to a bijection of the index set.
+
+</Theorem>
+
+<Proof>
+
+The idea is to replace the elements $\beta_i$ by representatives of the cosets that are fixed once and for all. The corrections cancel in the sum, because $\sigma$ is a permutation. We say that a permutation $\sigma$ *belongs to* $\gamma$ if it satisfies the condition in the lemma.
+
+Choose a representative $r_x$ in each coset $x \in \Gamma'\backslash\operatorname{GL}_2(\mathbb{Q})$. Let $x(i) = \Gamma'\beta_i$ and write $\beta_i = g_ir_{x(i)}$ with $g_i \in \Gamma'$. The condition on $\sigma$ says that $x(\sigma(i)) = x(i)\gamma$. So
+$$
+\beta_i\gamma\beta_{\sigma(i)}^{-1} = g_i\cdot r_{x(i)}\,\gamma\, r_{x(i)\gamma}^{-1}\cdot g_{\sigma(i)}^{-1} ,
+$$
+where the middle factor lies in $\Gamma'$ because the other factors do. We apply $\varphi$ and sum over $i$. Since $\sigma$ is a permutation, the terms $\varphi(g_i)$ and $-\varphi(g_{\sigma(i)})$ cancel in the sum, and
+$$
+\psi(\gamma) = \sum_{i \in I}\varphi\bigl(r_{x(i)}\,\gamma\, r_{x(i)\gamma}^{-1}\bigr) .
+$$
+The right-hand side involves neither $\sigma$ nor the elements $\beta_i$, but only the cosets $x(i)$ and the chosen elements $r_x$. This proves (2) and the independence of $\sigma$.
+
+If $\sigma$ belongs to $\gamma$ and $\sigma'$ to $\gamma'$, then
+$$
+\beta_i\gamma\gamma'\beta_{\sigma'(\sigma(i))}^{-1} = \bigl(\beta_i\gamma\beta_{\sigma(i)}^{-1}\bigr)\bigl(\beta_{\sigma(i)}\gamma'\beta_{\sigma'(\sigma(i))}^{-1}\bigr) ,
+$$
+so $\sigma' \circ \sigma$ belongs to $\gamma\gamma'$. Applying $\varphi$ and summing over $i$ gives $\psi(\gamma\gamma') = \psi(\gamma) + \psi(\gamma')$.
+
+</Proof>
+
+The families we need consist of representatives for the cosets in a double coset, or in a finite union of double cosets.
+
+<Definition id="0UK1" name="Operator of a double coset" long="Operator of a double coset on homomorphisms" notation="$[D]$">
+
+Let $D \subseteq \operatorname{GL}_2(\mathbb{Q})$ be a subset with $\Gamma'D\Gamma = D$ that is a finite disjoint union of cosets $\Gamma'\beta_i$, $i \in I$. The *operator of $D$* is the map
+$$
+[D] \colon \operatorname{Hom}(\Gamma', A) \to \operatorname{Hom}(\Gamma, A), \qquad ([D]\varphi)(\gamma) = \sum_{i \in I}\varphi\bigl(\beta_i\gamma\beta_{\sigma(i)}^{-1}\bigr) ,
+$$
+where $\sigma$ is the permutation of $I$ with $\beta_i\gamma \in \Gamma'\beta_{\sigma(i)}$.
+
+</Definition>
+
+The permutation exists because right multiplication by $\gamma$ maps $D$ to itself and permutes the cosets $\Gamma'\beta_i$. By <Ref id="0UK0" />, $[D]\varphi$ is a homomorphism that does not depend on the choice of the representatives. The map $[D]$ is additive in $\varphi$, and for a homomorphism $A \to A'$ of abelian groups it commutes with the induced maps on $\operatorname{Hom}$. If $A$ is a module over a ring $R$, then $[D]$ is $R$-linear.
+
+Three simple cases occur all the time.
+
+- If $\Gamma \subseteq \Gamma'$, then $D = \Gamma'$ is a single coset with representative $1$, and $[D]$ is restriction.
+- If $g \in \operatorname{GL}_2(\mathbb{Q})$ satisfies $g\Gamma g^{-1} \subseteq \Gamma'$, then $D = \Gamma'g$ is a single coset, and $[D]$ is the map
+  $$
+  c_g \colon \operatorname{Hom}(\Gamma', A) \to \operatorname{Hom}(\Gamma, A), \qquad (c_g\varphi)(\gamma) = \varphi(g\gamma g^{-1}) ,
+  $$
+  which was denoted by $g^*$ on <Ref id="00SN" />.
+- If $\Gamma' \subseteq \Gamma$ has finite index, then $D = \Gamma$ is the union of the cosets of $\Gamma'$ in $\Gamma$, and $[D]$ is the corestriction (transfer), by <Ref id="0UJ3" />.
+
+All computations with these operators rest on one rule for composition. The operators act on the left of $\varphi$, so in $[E][D]$ the operator $[D]$ is applied first. In the products of matrices the order is the opposite one.
+
+<Theorem id="0UK2" name="Composition of double coset operators" label="Proposition">
+
+Let $\Gamma'$, $\Gamma$, $\Gamma''$ be subgroups of $\operatorname{GL}_2(\mathbb{Q})$, and let $D = \bigsqcup_{i \in I}\Gamma'\beta_i$ and $E = \bigsqcup_{k \in J}\Gamma\eta_k$ be finite unions of cosets with $\Gamma'D\Gamma = D$ and $\Gamma E\Gamma'' = E$. For $\varphi \in \operatorname{Hom}(\Gamma', A)$, the homomorphism $[E][D]\varphi$ on $\Gamma''$ is the sum (1) for the family of products $(\beta_i\eta_k)_{(i, k) \in I \times J}$.
+
+</Theorem>
+
+<Proof>
+
+Let $\gamma \in \Gamma''$, let $\tau$ be the permutation of $J$ that belongs to $\gamma$, and put $\gamma_k = \eta_k\gamma\eta_{\tau(k)}^{-1} \in \Gamma$. Let $\sigma_k$ be the permutation of $I$ that belongs to $\gamma_k$. Then
+$$
+\begin{aligned}
+([E][D]\varphi)(\gamma) &= \sum_{k \in J}([D]\varphi)(\gamma_k) = \sum_{k \in J}\sum_{i \in I}\varphi\bigl(\beta_i\gamma_k\beta_{\sigma_k(i)}^{-1}\bigr) \\
+&= \sum_{(i, k)}\varphi\bigl((\beta_i\eta_k)\,\gamma\,(\beta_{\sigma_k(i)}\eta_{\tau(k)})^{-1}\bigr) .
+\end{aligned}
+$$
+The map $(i, k) \mapsto (\sigma_k(i), \tau(k))$ is injective. Indeed, its second component determines $k$, and then the first one determines $i$. So it is a permutation of the finite set $I \times J$, and the last expression is the sum (1) for the family of products.
+
+</Proof>
+
+We say that an operator *belongs to* a family of matrices if it is given by the sum (1) for this family. In this language, $[E][D]$ belongs to the family $(\beta_i\eta_k)$. Together with part 2 of <Ref id="0UK0" /> this gives a criterion for the equality of two composites. They agree if the two families of products represent the same cosets with the same multiplicities. We record one consequence. Suppose that $g$ normalises $\Gamma$, and let $D = \bigsqcup_i\Gamma\beta_i$ with $\Gamma D\Gamma = D$. Then $gDg^{-1}$ is the disjoint union of the cosets $\Gamma g\beta_ig^{-1}$. The composite $[D]c_g$ belongs to the family $(g\beta_i)$, and so does the composite $c_g[gDg^{-1}]$, since $(g\beta_ig^{-1})g = g\beta_i$. Hence
+$$
+[D]\,c_g = c_g\,[gDg^{-1}] . \tag{2}
+$$
+In particular $[D]$ commutes with $c_g$ if $gDg^{-1} = D$.
+
+## The parabolic part
+
+Let $\Gamma \subseteq \operatorname{SL}_2(\mathbb{Z})$ be a subgroup of finite index. Recall that $H^1_P(\Gamma, A)$ is the group of homomorphisms $\Gamma \to A$ that vanish on all elements of $\Gamma$ of trace $\pm2$ (<Ref id="0UJ1" />). Conjugation by a matrix and corestriction respect this condition (<Ref id="0UJ4" />). The operator of a double coset is composed of these two operations, and so it respects the condition as well.
+
+<Theorem id="0UK3" name="Double coset operators preserve the parabolic part" label="Proposition">
+
+Let $\Gamma'$, $\Gamma$ be subgroups of finite index in $\operatorname{SL}_2(\mathbb{Z})$, and let $D \subseteq \operatorname{GL}_2(\mathbb{Q})$ be a finite union of cosets of $\Gamma'$ with $\Gamma'D\Gamma = D$.
+
+1. If $D = \Gamma'\alpha\Gamma$ is a single double coset, then $\Gamma_\alpha = \alpha^{-1}\Gamma'\alpha \cap \Gamma$ has finite index in $\Gamma$, and $[D]$ is the composite
+   $$
+   \operatorname{Hom}(\Gamma', A) \xrightarrow{\ c_\alpha\ } \operatorname{Hom}(\Gamma_\alpha, A) \xrightarrow{\ \operatorname{cor}\ } \operatorname{Hom}(\Gamma, A) . \tag{3}
+   $$
+2. The operator $[D]$ maps $H^1_P(\Gamma', A)$ into $H^1_P(\Gamma, A)$.
+
+</Theorem>
+
+<Proof>
+
+(1) The cosets of $\Gamma'$ in $D$ are the sets $\Gamma'\alpha\gamma$ with $\gamma \in \Gamma$. Two of them, for $\gamma$ and $\gamma'$, are equal if and only if $\alpha\gamma'\gamma^{-1}\alpha^{-1} \in \Gamma'$, that is, if $\gamma'\gamma^{-1} \in \Gamma_\alpha$. Since $D$ consists of finitely many cosets, $\Gamma_\alpha$ has finite index in $\Gamma$, and if $\Gamma = \bigsqcup_j\Gamma_\alpha\gamma_j$, then $D = \bigsqcup_j\Gamma'\alpha\gamma_j$. The map $c_\alpha$ is the operator of the single coset $\Gamma'\alpha$, and corestriction is the operator of $\Gamma = \bigsqcup_j\Gamma_\alpha\gamma_j$. By <Ref id="0UK2" /> their composite is the sum (1) for the family of products $(\alpha\gamma_j)_j$, which is $[D]$.
+
+(2) The set $D$ is a disjoint union of finitely many double cosets $\Gamma'\alpha\Gamma$, and by definition $[D]$ is the sum of their operators. So we may assume that $D = \Gamma'\alpha\Gamma$. By <Ref id="0UJ4" />, parts 1 and 2, both maps in (3) carry parabolic homomorphisms to parabolic homomorphisms.
+
+</Proof>
+
+## The Hecke operators at level N
+
+Let $N \ge 1$, let $H$ be a subgroup of $(\mathbb{Z}/N)^\times$, and let
+$$
+\Gamma = \Gamma_H(N) = \Bigl\lbrace\begin{pmatrix} a & b \\ c & d \end{pmatrix} \in \operatorname{SL}_2(\mathbb{Z}) : c \equiv 0 \pmod N,\ d \bmod N \in H\Bigr\rbrace
+$$
+(<Ref id="0578" />). The extreme cases are $\Gamma_0(N)$, for $H = (\mathbb{Z}/N)^\times$, and $\Gamma_1(N)$, for $H = 1$. Since $ad \equiv 1 \pmod N$ for the elements of $\Gamma_0(N)$, the condition $d \in H$ is equivalent to $a \in H$. In this form it extends to matrices of other determinants. For $n \ge 1$ let
+$$
+\Delta_n = \Bigl\lbrace\begin{pmatrix} a & b \\ c & d \end{pmatrix} \in M_2(\mathbb{Z}) : ad - bc = n,\ N \mid c,\ a \bmod N \in H\Bigr\rbrace .
+$$
+In particular $a$ is prime to $N$. The condition modulo $N$ says that the first column of the matrix is congruent to $\begin{pmatrix} h \\ 0 \end{pmatrix}$ with $h \in H$. We shall use this description in the following form.
+
+<Theorem id="0UK4" name="Quotients in the sets Δ_n" label="Lemma">
+
+1. We have $\Delta_1 = \Gamma$ and $\Delta_m\Delta_n \subseteq \Delta_{mn}$.
+2. Let $x \in \Delta_{mn}$ and $\eta \in \Delta_n$. If the matrix $y = x\eta^{-1}$ has integral entries, then $y \in \Delta_m$.
+
+</Theorem>
+
+<Proof>
+
+We have $\Delta_1 = \Gamma$ because the conditions $a \in H$ and $d \in H$ are equivalent for matrices in $\Gamma_0(N)$. Modulo $N$ the matrices in $\Delta_m$ and $\Delta_n$ are upper triangular, so the upper left entries multiply when we form a product, and $H$ is closed under multiplication. This proves part 1.
+
+In part 2 the determinant of $y$ is $m$. Let the first columns of $x$ and $\eta$ be congruent to $\begin{pmatrix} h \\ 0 \end{pmatrix}$ and $\begin{pmatrix} h' \\ 0 \end{pmatrix}$, and let $u$ be the first column of $y$. Comparing the first columns in $x = y\eta$ we get $h'u \equiv \begin{pmatrix} h \\ 0 \end{pmatrix} \pmod N$. As $h'$ is a unit modulo $N$, it follows that $u \equiv \begin{pmatrix} h/h' \\ 0 \end{pmatrix}$, and $h/h' \in H$.
+
+</Proof>
+
+For a prime $\ell \nmid N$ we choose $\sigma_\ell \in \Gamma_0(N)$ with lower right entry congruent to $\ell$ modulo $N$. This is possible because $\operatorname{SL}_2(\mathbb{Z})$ maps onto $\operatorname{SL}_2(\mathbb{Z}/N)$ (<Ref id="04ZB" />). From here on the letter $\sigma$ has two uses. As in $\sigma_\ell$ it can be a matrix in $\Gamma_0(N)$, and in expressions like $\beta_{\sigma(j)}$ it is still a permutation of indices.
+
+<Theorem id="0UK5" name="Coset representatives for Δ_ℓ" label="Proposition">
+
+Let $\ell$ be a prime. Then $\Delta_\ell = \Gamma\begin{pmatrix} 1 & 0 \\ 0 & \ell \end{pmatrix}\Gamma$, and
+$$
+\begin{gathered}
+\Delta_\ell = \bigsqcup_{j=0}^{\ell-1}\Gamma\begin{pmatrix} 1 & j \\ 0 & \ell \end{pmatrix} \ \sqcup\ \Gamma\sigma_\ell\begin{pmatrix} \ell & 0 \\ 0 & 1 \end{pmatrix}\quad (\ell \nmid N), \\
+\Delta_\ell = \bigsqcup_{j=0}^{\ell-1}\Gamma\begin{pmatrix} 1 & j \\ 0 & \ell \end{pmatrix} \quad (\ell \mid N) .
+\end{gathered}
+$$
+
+</Theorem>
+
+<Proof>
+
+For $H = 1$ the set $\Delta_\ell$ consists of the integral matrices of determinant $\ell$ that are congruent to $\begin{pmatrix} 1 & * \\ 0 & \ell \end{pmatrix}$ modulo $N$. In this case the assertions are <Ref id="0581" />, where a particular matrix $\sigma_\ell$ is used. A different choice does not change the coset $\Gamma_1(N)\sigma_\ell$. We write $\Delta_\ell^{(1)}$ for this set.
+
+Now let $H$ be arbitrary, and let $x \in \Delta_\ell$ have upper left entry $a$. Choose $\gamma \in \Gamma$ with upper left entry congruent to $a$ modulo $N$. Modulo $N$ the matrix $\gamma^{-1}$ is upper triangular with upper left entry $a^{-1}$. So the first column of $\gamma^{-1}x$ is congruent to $\begin{pmatrix} 1 \\ 0 \end{pmatrix}$, and $\gamma^{-1}x \in \Delta_\ell^{(1)}$. Hence $\Delta_\ell = \Gamma\Delta_\ell^{(1)}$. It follows that $\Delta_\ell$ is one double coset and the union of the cosets $\Gamma\beta$ for the same representatives $\beta$.
+
+These cosets are different. Let $\beta = \gamma\beta'$ with two of the representatives and $\gamma \in \Gamma$. The first columns of $\beta$ and $\beta'$ are both congruent to $\begin{pmatrix} 1 \\ 0 \end{pmatrix}$ modulo $N$. So the first column of $\gamma$ is too, that is, $\gamma \in \Gamma_1(N)$. By the case $H = 1$ we have $\beta = \beta'$.
+
+</Proof>
+
+For $\Gamma = \Gamma_0(N)$ we may take $\sigma_\ell = 1$, because then the coset $\Gamma\sigma_\ell$ is $\Gamma$. The last representative is simply $\operatorname{diag}(\ell, 1)$, as in the example at the beginning.
+
+Three matrices normalise $\Gamma$. An element $\sigma = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$ of $\Gamma_0(N)$ does so, because $\Gamma$ is the inverse image of $H$ under the homomorphism $\Gamma_0(N) \to (\mathbb{Z}/N)^\times$, $\sigma \mapsto d$, with commutative target. The matrices
+$$
+\delta_{-1} = \begin{pmatrix} -1 & 0 \\ 0 & 1 \end{pmatrix} \qquad\text{and}\qquad W_N = \begin{pmatrix} 0 & -1 \\ N & 0 \end{pmatrix}
+$$
+do so because of the following formulas, in which we use again that $a \in H$ is equivalent to $d \in H$:
+$$
+\begin{gathered}
+\delta_{-1}\begin{pmatrix} a & b \\ c & d \end{pmatrix}\delta_{-1}^{-1} = \begin{pmatrix} a & -b \\ -c & d \end{pmatrix}, \\
+W_N\begin{pmatrix} a & b \\ c & d \end{pmatrix}W_N^{-1} = \begin{pmatrix} d & -c/N \\ -Nb & a \end{pmatrix} .
+\end{gathered} \tag{4}
+$$
+
+<Definition id="0UK6" name="Hecke operators on Hom(Γ, A)" long="Hecke operators on homomorphisms of a congruence subgroup" notation="$T_\ell$, $U_\ell$, $\langle d\rangle$, $\varepsilon$, $w_N$">
+
+Let $\Gamma = \Gamma_H(N)$ and let $A$ be an abelian group. The following are endomorphisms of $\operatorname{Hom}(\Gamma, A)$.
+
+1. For a prime $\ell$, the *Hecke operator* $T_\ell$ is $[\Delta_\ell]$. If $\ell \mid N$, it is written $U_\ell$.
+2. For $d \in (\mathbb{Z}/N)^\times$, the *diamond operator* $\langle d\rangle$ is $c_\sigma$ for any $\sigma \in \Gamma_0(N)$ with lower right entry congruent to $d$ modulo $N$.
+3. The involution $\varepsilon$ is $c_{\delta_{-1}}$, that is, $(\varepsilon\varphi)\begin{pmatrix} a & b \\ c & d \end{pmatrix} = \varphi\begin{pmatrix} a & -b \\ -c & d \end{pmatrix}$.
+4. The *Atkin-Lehner involution* $w_N$ is $c_{W_N}$, that is, $(w_N\varphi)\begin{pmatrix} a & b \\ c & d \end{pmatrix} = \varphi\begin{pmatrix} d & -c/N \\ -Nb & a \end{pmatrix}$.
+
+</Definition>
+
+The operator $\langle d\rangle$ is well defined. Two choices of $\sigma$ differ by an element $g$ of $\Gamma_1(N) \subseteq \Gamma$, and $c_g$ is the identity on $\operatorname{Hom}(\Gamma, A)$ for $g \in \Gamma$, because $A$ is commutative. For the same reason $\langle d\rangle$ depends only on the class of $d$ modulo $H$, and on $\Gamma_0(N)$ all diamond operators are trivial. Moreover $\langle -1\rangle = 1$, since we may take $\sigma = -1$.
+
+Written out, for $\varphi \in \operatorname{Hom}(\Gamma, A)$ and with $\beta_j$ running through the representatives of <Ref id="0UK5" />,
+$$
+(T_\ell\varphi)(\gamma) = \sum_j\varphi\bigl(\beta_j\gamma\beta_{\sigma(j)}^{-1}\bigr), \qquad \beta_j\gamma \in \Gamma\beta_{\sigma(j)} . \tag{5}
+$$
+These are the matrices that define $T_\ell$, $\langle d\rangle$ and $w_N$ on modular forms (<Ref id="0582" />, <Ref id="0571" />, <Ref id="059G" />). The computation with period integrals in the introduction showed in one case that $T_\ell$ on forms of weight $2$ corresponds to $T_\ell$ on their period homomorphisms. The general statement is proved on <Ref id="00SP" />.
+
+## The relations between the operators
+
+The commutativity of the Hecke operators on modular forms was proved with $q$-expansions (<Ref id="0586" />). Homomorphisms with values in an arbitrary group have no $q$-expansions, so we argue with cosets. By the composition rule we have to know which cosets the products of representatives represent. For two different primes the answer is as simple as possible.
+
+<Theorem id="0UK7" name="Unique factorisation in Δ_ℓℓ′" label="Lemma">
+
+Let $\ell \ne \ell'$ be primes, and let $\Delta_\ell = \bigsqcup_j\Gamma\beta_j$ and $\Delta_{\ell'} = \bigsqcup_k\Gamma\eta_k$. Then
+$$
+\Delta_{\ell\ell'} = \bigsqcup_{(j, k)}\Gamma\beta_j\eta_k .
+$$
+
+</Theorem>
+
+<Proof>
+
+The products $\beta_j\eta_k$ lie in $\Delta_{\ell\ell'}$.
+
+**The cosets are disjoint.** Suppose that $\beta_j\eta_k = \gamma\beta_{j'}\eta_{k'}$ with $\gamma \in \Gamma$. Then
+$$
+u = \eta_k\eta_{k'}^{-1} = \beta_j^{-1}\gamma\beta_{j'} .
+$$
+The entries of $\eta_{k'}^{-1}$ have denominators dividing $\ell'$, and those of $\beta_j^{-1}$ have denominators dividing $\ell$. As $\ell \ne \ell'$, the matrix $u$ is integral. By part 2 of <Ref id="0UK4" />, with $x = \eta_k$ and $\eta = \eta_{k'}$, we have $u \in \Delta_1 = \Gamma$. So $\eta_k \in \Gamma\eta_{k'}$ and $k = k'$. Then $u = 1$, hence $\beta_j = \gamma\beta_{j'}$ and $j = j'$.
+
+**The cosets cover.** Let $x \in \Delta_{\ell\ell'}$. We look for an index $k$ such that $x\eta_k^{-1}$ is integral. The rows of $x$ modulo $\ell'$ are linearly dependent, because $\ell' \mid \det x$, and they are not both $0$, because $\ell'^2 \nmid \det x$. So they span a line in $\mathbb{F}_{\ell'}^2$. The rows of $\eta_k$ also span a line. For $\eta_k = \begin{pmatrix} 1 & k \\ 0 & \ell' \end{pmatrix}$ it is the line spanned by $(1, k)$, and for $\eta_k = \sigma_{\ell'}\operatorname{diag}(\ell', 1)$, which occurs if $\ell' \nmid N$, it is the line spanned by $(0, 1)$, because the first column of this matrix is divisible by $\ell'$. If $\ell' \nmid N$, these are all lines in $\mathbb{F}_{\ell'}^2$. If $\ell' \mid N$, the line spanned by $(0, 1)$ is missing. In this case the upper left entry of $x$ is prime to $N$, hence to $\ell'$, and so the line of $x$ is not the missing one.
+
+Therefore there is $k$ such that the rows of $x$ and of $\eta_k$ span the same line modulo $\ell'$. Then every row of $x$ is an integral linear combination of the rows of $\eta_k$ plus an element of $\ell'\mathbb{Z}^2$. The vectors in $\ell'\mathbb{Z}^2$ are themselves integral combinations of the rows of $\eta_k$, since $\ell'\eta_k^{-1}$ is integral. Thus $x = y\eta_k$ with an integral matrix $y$, and $y \in \Delta_\ell$ by <Ref id="0UK4" />. Writing $y = \gamma\beta_j$ with $\gamma \in \Gamma$ we obtain $x \in \Gamma\beta_j\eta_k$.
+
+</Proof>
+
+<Theorem id="0UK8" name="Relations between the Hecke operators" long="Relations between the Hecke operators on homomorphisms">
+
+Let $\Gamma = \Gamma_H(N)$ and let $A$ be an abelian group. The following hold on $\operatorname{Hom}(\Gamma, A)$.
+
+1. The operators $T_\ell$ for $\ell \nmid N$, $U_\ell$ for $\ell \mid N$, and $\langle d\rangle$ for $d \in (\mathbb{Z}/N)^\times$ commute with one another, and $\langle d\rangle\langle d'\rangle = \langle dd'\rangle$.
+2. We have $\varepsilon^2 = 1$, and $\varepsilon$ commutes with all $T_\ell$, $U_\ell$ and $\langle d\rangle$, and with $w_N$.
+3. We have $w_N^2 = 1$ and $w_N\langle d\rangle w_N = \langle d\rangle^{-1}$. For primes $\ell \nmid N$,
+   $$
+   w_NT_\ell w_N = \langle\ell\rangle^{-1}T_\ell .
+   $$
+   In particular $w_N$ commutes with $T_\ell$ for $\ell \nmid N$ if $\Gamma = \Gamma_0(N)$.
+4. For every prime $\ell$, $w_N[\Delta_\ell]w_N = [\Delta_\ell']$, where $\Delta_\ell' = \lbrace\ell x^{-1} : x \in \Delta_\ell\rbrace$ is the set of adjugates of the matrices in $\Delta_\ell$.
+5. All these operators preserve $H^1_P(\Gamma, A)$. They commute with the maps $\operatorname{Hom}(\Gamma, A) \to \operatorname{Hom}(\Gamma, A')$ induced by homomorphisms $A \to A'$, and with the restriction map $\operatorname{Hom}(\Gamma, A) \to \operatorname{Hom}(\Gamma_{H'}(N), A)$ for a subgroup $H' \subseteq H$.
+
+</Theorem>
+
+<Proof>
+
+(1) Let $\ell \ne \ell'$ be primes. By <Ref id="0UK2" />, $[\Delta_{\ell'}][\Delta_\ell]$ is the sum (1) for the family $(\beta_j\eta_k)$, and by <Ref id="0UK7" /> this family represents every coset of $\Gamma$ in $\Delta_{\ell\ell'}$ once. So $[\Delta_{\ell'}][\Delta_\ell] = [\Delta_{\ell\ell'}]$. By symmetry $[\Delta_\ell][\Delta_{\ell'}]$ is the same operator.
+
+From $c_\sigma c_{\sigma'} = c_{\sigma'\sigma}$ and the commutativity of $(\mathbb{Z}/N)^\times$ we get $\langle d\rangle\langle d'\rangle = \langle dd'\rangle$. For $\sigma \in \Gamma_0(N)$ we have $\sigma\Delta_\ell\sigma^{-1} = \Delta_\ell$, because modulo $N$ all these matrices are upper triangular, and conjugation by an upper triangular matrix does not change the diagonal entries of such a matrix. So $T_\ell$ commutes with $c_\sigma$ by formula (2).
+
+(2) Since $\delta_{-1}^2 = 1$, we have $\varepsilon^2 = 1$. The first of the formulas (4) holds for all matrices and shows $\delta_{-1}\Delta_\ell\delta_{-1}^{-1} = \Delta_\ell$. So $\varepsilon$ commutes with $T_\ell$ and $U_\ell$ by formula (2). The same formula in (4) shows that $\delta_{-1}\sigma\delta_{-1}^{-1}$ has the same lower right entry as $\sigma \in \Gamma_0(N)$, so $c_\sigma\varepsilon = \varepsilon c_{\delta_{-1}\sigma\delta_{-1}^{-1}} = \varepsilon c_\sigma$. Finally
+$$
+\delta_{-1}W_N = \begin{pmatrix} 0 & 1 \\ N & 0 \end{pmatrix} = -W_N\delta_{-1} .
+$$
+Conjugation by the two matrices is the same, because the scalar matrix $-1$ is central. Therefore $\varepsilon w_N = w_N\varepsilon$.
+
+(3) The matrix $W_N^2 = -N$ is a scalar, so $w_N^2 = 1$. For $\sigma \in \Gamma_0(N)$ with diagonal entries $a, d$, the matrix $W_N\sigma W_N^{-1}$ has lower right entry $a \equiv d^{-1}$ by the second formula in (4). Hence $\langle d\rangle w_N = c_\sigma c_{W_N} = c_{W_N}c_{W_N\sigma W_N^{-1}} = w_N\langle d\rangle^{-1}$.
+
+Let $\ell \nmid N$. By the second formula in (4), which holds for all matrices with $N \mid c$,
+$$
+W_N\Delta_\ell W_N^{-1} = \Bigl\lbrace\begin{pmatrix} a & b \\ c & d \end{pmatrix} \in M_2(\mathbb{Z}) : ad - bc = \ell,\ N \mid c,\ d \bmod N \in H\Bigr\rbrace . \tag{6}
+$$
+Here $a \equiv \ell d^{-1}$, so the condition on $d$ says $a \in \ell H$. The upper left entry of $\sigma_\ell$ is congruent to $\ell^{-1}$. Looking at first columns, we see that $x$ lies in the set (6) if and only if $x\sigma_\ell \in \Delta_\ell$. So the set is $\Delta_\ell\sigma_\ell^{-1}$, with the coset representatives $\beta_j\sigma_\ell^{-1}$, and by <Ref id="0UK2" /> its operator is $c_{\sigma_\ell^{-1}}[\Delta_\ell] = \langle\ell\rangle^{-1}T_\ell$. Now formula (2), with $g = W_N$, gives $T_\ell w_N = w_N\langle\ell\rangle^{-1}T_\ell$, and we multiply by $w_N$ from the left. On $\Gamma_0(N)$ the operator $\langle\ell\rangle$ is trivial.
+
+(4) By formula (2) and $w_N^2 = 1$ we have $w_N[\Delta_\ell]w_N = [W_N\Delta_\ell W_N^{-1}]$. The description (6) of this set is valid for every prime $\ell$, also for $\ell \mid N$, because it uses only the second formula in (4). The adjugate of $\begin{pmatrix} a & b \\ c & d \end{pmatrix}$ is $\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}$, and so (6) is the set of adjugates of elements of $\Delta_\ell$.
+
+(5) All the operators are of the form $[D]$, so they preserve the parabolic part by <Ref id="0UK3" />, and they commute with maps of coefficients. The matrices $\sigma$, $\delta_{-1}$ and $W_N$ do not depend on $H$, which gives the statement on restriction for $\langle d\rangle$, $\varepsilon$ and $w_N$. For $T_\ell$ we use that the representatives $\beta_j$ of <Ref id="0UK5" /> can be taken to be the same for $H$ and $H'$. If $\gamma \in \Gamma_{H'}(N)$, then the relation $\beta_j\gamma \in \Gamma_{H'}(N)\beta_{\sigma(j)}$ implies $\beta_j\gamma \in \Gamma_H(N)\beta_{\sigma(j)}$. So formula (5) gives the same sum for both groups.
+
+</Proof>
+
+Part 3 says nothing about $U_\ell$ for $\ell \mid N$. In this case the set $\Delta_\ell'$ of part 4 contains the matrix $\operatorname{diag}(\ell, 1)$, whose upper left entry is not prime to $N$. So $\Delta_\ell'$ is different from $\Delta_\ell$, and $w_NU_\ell w_N$ has to be treated as an operator of its own.
+
+If $A$ is a module over a ring $R$ in which $2$ is invertible, then every $R$-module $X$ of homomorphisms that is stable under $\varepsilon$ decomposes as $X = X^+ \oplus X^-$, where $\varepsilon$ acts on $X^\pm$ as $\pm1$. The projections are $\frac12(1 \pm \varepsilon)$. By part 2 the summands are stable under each of the operators $T_\ell$, $U_\ell$, $\langle d\rangle$ and $w_N$ that preserves $X$. We shall apply this to $R = \mathcal{O}$, the ring of integers of a finite extension of $\mathbb{Q}_p$ with $p$ odd.
+
+Part 1 allows us to regard cohomology groups as modules over one ring. Let $S$ be a finite set of primes that contains $p$ and the prime factors of $N$, and let $\mathcal{H}^S = \mathcal{O}[T_\ell : \ell \notin S]$ be the polynomial Hecke algebra (<Ref id="0UI3" />). For every $\mathcal{O}$-module $A$ it acts on $\operatorname{Hom}(\Gamma_H(N), A)$ and on $H^1_P(\Gamma_H(N), A)$.
+
+## Homomorphisms given by congruences
+
+Some homomorphisms depend only on the matrix modulo an integer. An example is $\begin{pmatrix} a & b \\ c & d \end{pmatrix} \mapsto \chi(d)$ on $\Gamma_0(N)$, where $\chi \colon (\mathbb{Z}/N)^\times \to A$ is a homomorphism. The Hecke operators at primes that are congruent to $1$ modulo this integer act on them in a very simple way.
+
+<Theorem id="0UK9" name="Hecke operators on congruence homomorphisms">
+
+Let $\Gamma = \Gamma_H(N)$, and let $M \ge 1$ be a multiple of $N$. Let $\varphi \in \operatorname{Hom}(\Gamma, A)$ be trivial on $\Gamma(M)$. Then
+$$
+T_\ell\varphi = (1 + \ell)\varphi \qquad\text{for every prime } \ell \equiv 1 \pmod M .
+$$
+
+</Theorem>
+
+<Proof>
+
+The idea is that modulo $M$ the representatives $\beta_j$ of $\Gamma\backslash\Delta_\ell$ cannot be distinguished from elements of $\Gamma$. If they were elements of $\Gamma$, each term of (5) would be $\varphi(\beta_j) + \varphi(\gamma) - \varphi(\beta_{\sigma(j)})$, and these terms add up to a multiple of $\varphi(\gamma)$.
+
+Since $\ell \equiv 1 \pmod M$, the prime $\ell$ does not divide $M$, and so it does not divide $N$. Hence there are $\ell + 1$ representatives $\beta_j$. Their determinant is congruent to $1$ modulo $M$. As $\operatorname{SL}_2(\mathbb{Z}) \to \operatorname{SL}_2(\mathbb{Z}/M)$ is surjective (<Ref id="04ZB" />), there is $r_j \in \operatorname{SL}_2(\mathbb{Z})$ with $r_j \equiv \beta_j \pmod M$. Because $N \mid M$, the first column of $r_j$ is congruent modulo $N$ to that of $\beta_j$, and therefore $r_j \in \Delta_1 = \Gamma$.
+
+Let $\gamma \in \Gamma$ and $g_j = \beta_j\gamma\beta_{\sigma(j)}^{-1} \in \Gamma$. From $g_j\beta_{\sigma(j)} = \beta_j\gamma$ we get $g_jr_{\sigma(j)} \equiv r_j\gamma \pmod M$. So $g_j$ and $r_j\gamma r_{\sigma(j)}^{-1}$ are two elements of $\Gamma$ with the same image in $\operatorname{SL}_2(\mathbb{Z}/M)$. They differ by an element of $\Gamma(M)$, on which $\varphi$ is trivial. Consequently
+$$
+(T_\ell\varphi)(\gamma) = \sum_j\varphi(g_j) = \sum_j\bigl(\varphi(r_j) + \varphi(\gamma) - \varphi(r_{\sigma(j)})\bigr) = (\ell + 1)\varphi(\gamma) ,
+$$
+because $\sigma$ is a permutation of the $\ell + 1$ indices.
+
+</Proof>
+
+If $A$ is an $\mathcal{O}$-module and $S$ is as above, the theorem says in particular that $\varphi$ is an Eisenstein class in the $\mathcal{H}^S$-module $\operatorname{Hom}(\Gamma, A)$, in the sense of <Ref id="0UID" />.
+
+## The boundary
+
+The second source of the eigenvalue $1 + \ell$ is the quotient $\operatorname{Hom}(\Gamma, A)/H^1_P(\Gamma, A)$. It measures the values of homomorphisms on the stabilisers of the cusps, and we call it the *boundary part* of the cohomology.
+
+At the cusp $\infty$ of $\Gamma_0(N)$ the eigenvalue can be read off directly. Let $T = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ and $\ell \nmid N$, and write $\beta_j = \begin{pmatrix} 1 & j \\ 0 & \ell \end{pmatrix}$ and $\beta_\infty = \operatorname{diag}(\ell, 1)$. Then
+$$
+\beta_jT = \beta_{j+1} \quad (0 \le j \le \ell - 2), \qquad \beta_{\ell-1}T = T\beta_0, \qquad \beta_\infty T = T^\ell\beta_\infty ,
+$$
+and formula (5) gives $(T_\ell\varphi)(T) = \varphi(T) + \varphi(T^\ell) = (1 + \ell)\varphi(T)$ for every $\varphi \in \operatorname{Hom}(\Gamma_0(N), A)$. For the other cusps we move the cusp to $\infty$ by a matrix $\alpha \in \operatorname{SL}_2(\mathbb{Z})$. This matrix need not lie in $\Gamma$, and the condition $\ell \equiv 1 \pmod N$ in the following theorem ensures that conjugation by $\alpha$ does no harm.
+
+<Theorem id="0UKA" name="The boundary part is Eisenstein" long="Hecke operators on the boundary part of the cohomology">
+
+Let $\Gamma = \Gamma_H(N)$ and let $\ell$ be a prime with $\ell \equiv 1 \pmod N$. For every abelian group $A$ and every $\varphi \in \operatorname{Hom}(\Gamma, A)$,
+$$
+T_\ell\varphi - (1 + \ell)\varphi \in H^1_P(\Gamma, A) .
+$$
+So $T_\ell$ acts on $\operatorname{Hom}(\Gamma, A)/H^1_P(\Gamma, A)$ as multiplication by $1 + \ell$.
+
+</Theorem>
+
+<Proof>
+
+Let $\gamma \in \Gamma$ have trace $2\eta$ with $\eta \in \lbrace 1, -1\rbrace$. We have to show that $(T_\ell\varphi)(\gamma) = (1 + \ell)\varphi(\gamma)$. We compute the sum (5) with representatives that are adapted to the cusp fixed by $\gamma$.
+
+**Step 1: the shape of $\gamma$.** The matrix $\gamma$ has the eigenvalue $\eta$, so there is a primitive vector $v \in \mathbb{Z}^2$ with $\gamma v = \eta v$. Choose $\alpha \in \operatorname{SL}_2(\mathbb{Z})$ with first column $v$. Then $\alpha^{-1}\gamma\alpha$ is upper triangular with diagonal entries $\eta$, so
+$$
+\gamma = \alpha\cdot\eta T^n\cdot\alpha^{-1}, \qquad T = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix} ,
+$$
+for some $n \in \mathbb{Z}$.
+
+**Step 2: representatives.** Consider the $\ell + 1$ matrices
+$$
+x_j = \begin{pmatrix} 1 & Nj \\ 0 & \ell \end{pmatrix} \quad (0 \le j \le \ell - 1), \qquad x_\infty = \begin{pmatrix} \ell & 0 \\ 0 & 1 \end{pmatrix} .
+$$
+Since $\ell \equiv 1 \pmod N$, they are all congruent to the identity matrix modulo $N$. So the matrices $\alpha x_j\alpha^{-1}$ and $\alpha x_\infty\alpha^{-1}$ are congruent to the identity modulo $N$ as well, and they lie in $\Delta_\ell$. They belong to different cosets of $\Gamma$. To see this it is enough that $x_jx_k^{-1}$ is not integral for two different indices, and this follows from
+$$
+x_jx_k^{-1} = \begin{pmatrix} 1 & N(j - k)/\ell \\ 0 & 1 \end{pmatrix}, \qquad x_jx_\infty^{-1} = \begin{pmatrix} 1/\ell & Nj \\ 0 & \ell \end{pmatrix} ,
+$$
+because $\ell \nmid N$ and $0 \lt \lvert j - k\rvert \lt \ell$. As $\Delta_\ell$ consists of $\ell + 1$ cosets, we have found a complete set of representatives.
+
+**Step 3: the sum.** For $0 \le j \le \ell - 1$ let $k(j)$ be the index with $Nk(j) \equiv n + Nj \pmod\ell$. The map $j \mapsto k(j)$ is a permutation of $\lbrace 0, \dots, \ell - 1\rbrace$, since $N$ is invertible modulo $\ell$. Let $u_j \in \mathbb{Z}$ be defined by $n + Nj = Nk(j) + \ell u_j$. Then
+$$
+x_jT^n = \begin{pmatrix} 1 & n + Nj \\ 0 & \ell \end{pmatrix} = T^{u_j}x_{k(j)}, \qquad x_\infty T^n = \begin{pmatrix} \ell & \ell n \\ 0 & 1 \end{pmatrix} = T^{\ell n}x_\infty .
+$$
+Conjugating by $\alpha$ and multiplying by the scalar $\eta$, we obtain
+$$
+\begin{gathered}
+(\alpha x_j\alpha^{-1})\gamma = \bigl(\alpha\eta T^{u_j}\alpha^{-1}\bigr)(\alpha x_{k(j)}\alpha^{-1}), \\
+(\alpha x_\infty\alpha^{-1})\gamma = \bigl(\alpha\eta T^{\ell n}\alpha^{-1}\bigr)(\alpha x_\infty\alpha^{-1}) .
+\end{gathered}
+$$
+The matrices in parentheses on the right are integral, so they lie in $\Delta_1 = \Gamma$ by <Ref id="0UK4" />. They are the elements of $\Gamma$ that occur in (5), namely $\alpha\eta T^{u_j}\alpha^{-1}$ for $0 \le j \le \ell - 1$ and $\alpha\eta T^{\ell n}\alpha^{-1}$. Their product is
+$$
+\alpha\,\eta^{\ell + 1}\,T^{u_0 + \dots + u_{\ell - 1} + \ell n}\,\alpha^{-1} .
+$$
+Summing the equations $n + Nj = Nk(j) + \ell u_j$ over $j$ gives $\ell n = \ell\sum_ju_j$, because $k$ is a permutation. So $\sum_ju_j = n$, and the product is $\alpha\eta^{\ell + 1}T^{(\ell + 1)n}\alpha^{-1} = \gamma^{\ell + 1}$. Therefore $(T_\ell\varphi)(\gamma) = \varphi(\gamma^{\ell+1}) = (1 + \ell)\varphi(\gamma)$.
+
+</Proof>
+
+The proof made no assumption on the cusp, on its regularity, or on whether $-1$ lies in $\Gamma$. The condition $\ell \equiv 1 \pmod N$ was needed in Step 2. For other primes the matrices of $\Delta_\ell$ may permute the cusps, and then $T_\ell$ can have eigenvalues different from $1 + \ell$ on the boundary part. One of the exercises gives an example.
+
+## Localisation at a non-Eisenstein ideal
+
+We combine <Ref id="0UKA" /> with the main property of non-Eisenstein maximal ideals. Let $p$ be an odd prime, $K$ a finite extension of $\mathbb{Q}_p$ with ring of integers $\mathcal{O}$ and residue field $\mathbb{F}$. Let $S$ be a finite set of primes that contains $p$ and the prime factors of $N$. Recall that a maximal ideal of $\mathcal{H}^S$ is non-Eisenstein if it comes from an irreducible residual representation at some level $\Gamma_0(M)$ (<Ref id="0UI7" />).
+
+<Theorem id="0UKB" name="Localised cohomology is parabolic" long="Localised cohomology is parabolic and commutes with reduction" label="Corollary">
+
+Let $\Gamma = \Gamma_H(N)$, and let $\mathfrak{m}$ be a non-Eisenstein maximal ideal of $\mathcal{H}^S$.
+
+1. For every $\mathcal{O}$-module $A$ we have $H^1_P(\Gamma, A)_{\mathfrak{m}} = \operatorname{Hom}(\Gamma, A)_{\mathfrak{m}}$.
+2. The reduction map
+   $$
+   H^1_P(\Gamma, \mathcal{O})_{\mathfrak{m}} \otimes_{\mathcal{O}} \mathbb{F} \to \operatorname{Hom}(\Gamma, \mathbb{F})_{\mathfrak{m}}
+   $$
+   is injective. If $\Gamma$ has no element of order $p$, it is an isomorphism.
+
+</Theorem>
+
+<Proof>
+
+(1) By <Ref id="0UKA" />, $T_\ell$ acts on the $\mathcal{H}^S$-module $E = \operatorname{Hom}(\Gamma, A)/H^1_P(\Gamma, A)$ as $1 + \ell$ for all primes $\ell \notin S$ with $\ell \equiv 1 \pmod N$. So $E$ is an Eisenstein module, and $E_{\mathfrak{m}} = 0$ by <Ref id="0UIE" />, part 1. Since localisation is exact (<Ref id="026K" />), the inclusion $H^1_P(\Gamma, A)_{\mathfrak{m}} \subseteq \operatorname{Hom}(\Gamma, A)_{\mathfrak{m}}$ is an equality.
+
+(2) Reduction of coefficients gives an injective map
+$$
+H^1_P(\Gamma, \mathcal{O}) \otimes_{\mathcal{O}} \mathbb{F} \to H^1_P(\Gamma, \mathbb{F}) \subseteq \operatorname{Hom}(\Gamma, \mathbb{F})
+$$
+(<Ref id="0UJ6" />, part 2). It is $\mathcal{H}^S$-linear by part 5 of <Ref id="0UK8" />, and it stays injective after localisation.
+
+Suppose that $\Gamma$ has no element of order $p$. If $p = 3$, then $\Gamma$ has no elliptic points of period $3$. Indeed, for such a point there would be an element $\gamma \in \Gamma$ whose image in $\operatorname{SL}_2(\mathbb{Z})/\lbrace\pm1\rbrace$ has order $3$. Then $\gamma^3 = \pm1$, so $(\gamma^2)^3 = 1$, and $\gamma^2 \ne 1$ because the image of $\gamma^2$ is not trivial. So $\gamma^2$ would be an element of $\Gamma$ of order $3$. Hence the hypothesis in part 3 of <Ref id="0UJA" /> is satisfied, for $p = 3$ and for $p \ge 5$, and the injective map $H^1_P(\Gamma, \mathcal{O}) \otimes \mathbb{F} \to H^1_P(\Gamma, \mathbb{F})$ is an isomorphism. We localise it at $\mathfrak{m}$ and use part 1 for $A = \mathbb{F}$.
+
+</Proof>
+
+The hypothesis in part 2 is satisfied for all $p \ge 5$, because an element $\gamma \ne \pm1$ of finite order in $\operatorname{SL}_2(\mathbb{Z})$ has trace $0$, $1$ or $-1$ (<Ref id="04ZU" />), so that $\gamma^2 = -1$ or $\gamma^3 = \pm1$. For $p = 3$ the group $\Gamma_0(N)$ has an element of order $3$ if and only if $9 \nmid N$ and $N$ has no prime factor that is congruent to $2$ modulo $3$ (<Ref id="04ZX" />). In this remaining case we claim only that the map is injective. There can then be homomorphisms to $\mathbb{F}$ that do not lift to $\mathcal{O}$. For instance, $\operatorname{Hom}(\operatorname{SL}_2(\mathbb{Z}), \mathbb{Z}_3) = 0$, since $\operatorname{SL}_2(\mathbb{Z})$ is generated by elements of finite order, but there is a nonzero homomorphism $\operatorname{SL}_2(\mathbb{Z}) \to \mathbb{F}_3$. We shall avoid the difficulty by adding an auxiliary prime to the level (<Ref id="0UH0" />).
+
+## Examples
+
+**Generators of $\Gamma_0(11)$.** We return to level $11$ and make the action completely explicit. Let
+$$
+T = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}, \qquad B = \begin{pmatrix} 5 & -1 \\ 11 & -2 \end{pmatrix}, \qquad C = \begin{pmatrix} 4 & -1 \\ -11 & 3 \end{pmatrix} .
+$$
+The matrix $B$ is the one that we used in the introduction. Together with $-1$ the three matrices generate $\Gamma_0(11)$. To prove this, let $G$ be the group they generate. It contains
+$$
+\begin{gathered}
+CBC^{-1} = \begin{pmatrix} 5 & 1 \\ -11 & -2 \end{pmatrix}, \qquad BC^{-1} = \begin{pmatrix} 4 & 1 \\ 11 & 3 \end{pmatrix}, \\
+B^{-1}TCBC^{-1} = \begin{pmatrix} 1 & 0 \\ 11 & 1 \end{pmatrix} .
+\end{gathered} \tag{7}
+$$
+In the examples on <Ref id="00SN" /> we found that $\Gamma_0(11)$ is generated by $-1$, $T$, the matrix $\begin{pmatrix} 1 & 0 \\ -11 & 1 \end{pmatrix}$ and ten matrices $g_1, \dots, g_{10}$, among them
+$$
+g_2 = \begin{pmatrix} -5 & -1 \\ 11 & 2 \end{pmatrix} = -CBC^{-1}, \qquad g_3 = \begin{pmatrix} -7 & -1 \\ 22 & 3 \end{pmatrix} = C\begin{pmatrix} 1 & 0 \\ 11 & 1 \end{pmatrix} ,
+$$
+which satisfy the relations
+$$
+\begin{gathered}
+g_jg_{j'} = -1 \ \ (jj' \equiv -1 \bmod 11), \qquad Tg_1 = \begin{pmatrix} 1 & 0 \\ 11 & 1 \end{pmatrix}, \\
+g_2g_6g_{10} = g_3g_8g_5 = -1 .
+\end{gathered}
+$$
+By (7) the group $G$ contains $\begin{pmatrix} 1 & 0 \\ 11 & 1 \end{pmatrix}$ and its inverse, and so it contains $g_1$, $g_2$ and $g_3$. The first relation gives $g_{10}$, $g_5$ and $g_7$, for $j = 1, 2, 3$. Then the last two relations give $g_6$ and $g_8$, and the first relation, for $j = 6$ and $j = 8$, gives $g_9$ and $g_4$. So $G = \Gamma_0(11)$.
+
+A homomorphism $\varphi \colon \Gamma_0(11) \to \mathbb{Z}$ vanishes at $-1$, and so it is determined by the integers $t = \varphi(T)$, $b = \varphi(B)$ and $c = \varphi(C)$. All triples occur. Indeed, the abelian group $\Gamma_0(11)^{\mathrm{ab}}/\lbrace\pm1\rbrace$ is generated by three elements, and since $\operatorname{Hom}(\Gamma_0(11), \mathbb{Z})$ has rank $3$ (<Ref id="0UJA" />, part 2, with $g = 1$ and two cusps), it is free on them. By (7) the value of $\varphi$ at $\begin{pmatrix} 1 & 0 \\ 11 & 1 \end{pmatrix}$ is $t$. The two cusps of $\Gamma_0(11)$ are $\infty$ and $0$, and their stabilisers are generated by $-1$ and $T$, and by $-1$ and this matrix. Hence $\varphi$ is parabolic if and only if $t = 0$.
+
+**The operator $T_2$.** We use the representatives $\beta_0, \beta_1, \beta_\infty$ of the introduction. The three matrices $\beta_j B\beta_{\sigma(j)}^{-1}$ were found there. In terms of the generators they are
+$$
+\begin{gathered}
+\begin{pmatrix} 5 & -3 \\ 22 & -13 \end{pmatrix} = B^{-1}C^{-1}T^{-1}, \quad
+\begin{pmatrix} 8 & -3 \\ 11 & -4 \end{pmatrix} = -TCB^{-1}, \\
+\begin{pmatrix} 10 & -1 \\ 11 & -1 \end{pmatrix} = -TCB^{-1}C^{-1}T^{-1}B .
+\end{gathered}
+$$
+The values of $\varphi$ are $-b - c - t$, $t + c - b$ and $0$, so $(T_2\varphi)(B) = -2b$. For $C$ we find $\beta_0C = g_0\beta_\infty$, $\beta_1C = g_1\beta_0$ and $\beta_\infty C = g_\infty\beta_1$ with
+$$
+\begin{gathered}
+g_0 = \begin{pmatrix} 2 & -1 \\ -11 & 6 \end{pmatrix} = -CB^{-1}C^{-1}T^{-1}, \quad
+g_1 = \begin{pmatrix} -7 & 1 \\ -22 & 3 \end{pmatrix} = C^{-1}T^{-1}B, \\
+g_\infty = \begin{pmatrix} 8 & -5 \\ -11 & 7 \end{pmatrix} = -T^{-1}C^{-1}T^{-1} .
+\end{gathered}
+$$
+The values are $-b - t$, $-c - t + b$ and $-c - 2t$, and so $(T_2\varphi)(C) = -4t - 2c$. We cannot use <Ref id="0UKA" /> to find $(T_2\varphi)(T)$, because $2 \not\equiv 1 \pmod{11}$. But the computation at the cusp $\infty$ that precedes this theorem holds for all primes $\ell \nmid N$, and it gives $(T_2\varphi)(T) = 3t$. Altogether, $T_2$ sends the homomorphism with the values $(t, b, c)$ at $T$, $B$, $C$ to the homomorphism with the values
+$$
+(3t,\ -2b,\ -4t - 2c) .
+$$
+On the parabolic part, where $t = 0$, the operator $T_2$ is multiplication by $-2 = a_2(f)$. On the quotient $\operatorname{Hom}(\Gamma_0(11), \mathbb{Z})/H^1_P(\Gamma_0(11), \mathbb{Z})$, which is given by $t$, it is multiplication by $3 = 1 + 2$. The two eigenvalues are congruent modulo $5$. A congruence homomorphism explains this. Let $\log_2$ be the logarithm to the base $2$ in the cyclic group $(\mathbb{Z}/11)^\times$ of order $10$. The homomorphism $\chi \colon \Gamma_0(11) \to \mathbb{F}_5$ of <Ref id="00SN" />, which sends a matrix with lower right entry $d$ to $\log_2(d \bmod 11) \bmod 5$, has the values $0$, $1$, $3$ at $T$, $B$, $C$. So it is the reduction modulo $5$ of a parabolic homomorphism, on which $T_2$ is $-2$. On the other hand $T_2$ multiplies $\chi$ by $1 + 2$, as is shown in <Ref id="0UKC" />. Since $\chi \ne 0$, the numbers $-2$ and $3$ have to be equal in $\mathbb{F}_5$.
+
+**The two involutions.** Changing the signs of the off-diagonal entries of $B$ and $C$ we obtain the first two matrices in (7), that is, $\delta_{-1}B\delta_{-1}^{-1} = CBC^{-1}$ and $\delta_{-1}C\delta_{-1}^{-1} = BC^{-1}$. So $\varepsilon\varphi$ has the value $b$ at $B$ and the value $b - c$ at $C$. If we describe a parabolic homomorphism by the pair $(b, c)$, then on $H^1_P(\Gamma_0(11), \mathbb{Z}) \cong \mathbb{Z}^2$,
+$$
+\varepsilon(b, c) = (b,\ b - c) .
+$$
+The eigenspaces for $+1$ and $-1$ are spanned by $(2, 1)$ and $(0, 1)$. Their sum has index $2$ in $\mathbb{Z}^2$. This shows that the decomposition into eigenspaces of $\varepsilon$ requires that $2$ is invertible. For $w_{11}$ formula (4) gives
+$$
+\begin{gathered}
+W_{11}BW_{11}^{-1} = \begin{pmatrix} -2 & -1 \\ 11 & 5 \end{pmatrix} = CB^{-1}C^{-1}, \\
+W_{11}CW_{11}^{-1} = \begin{pmatrix} 3 & 1 \\ 11 & 4 \end{pmatrix} = C^{-1} ,
+\end{gathered}
+$$
+so $w_{11}\varphi$ has the values $-b$ and $-c$, and $w_{11}$ is $-1$ on $H^1_P(\Gamma_0(11), \mathbb{Z})$.
+
+## Exercises
+
+<Exercise id="0UKC" difficulty="1">
+
+Let $\chi \colon (\mathbb{Z}/N)^\times \to A$ be a homomorphism to an abelian group, and let $\varphi_\chi \in \operatorname{Hom}(\Gamma_0(N), A)$ be given by $\varphi_\chi\begin{pmatrix} a & b \\ c & d \end{pmatrix} = \chi(d)$. Show that
+$$
+\begin{gathered}
+T_\ell\varphi_\chi = (1 + \ell)\varphi_\chi \ (\ell \nmid N), \qquad U_\ell\varphi_\chi = \ell\varphi_\chi \ (\ell \mid N), \\
+\varepsilon\varphi_\chi = \varphi_\chi, \qquad w_N\varphi_\chi = -\varphi_\chi .
+\end{gathered}
+$$
+
+<Solution>
+
+For a matrix $x$ in $\Delta_\ell$ or in $\Gamma_0(N)$ let $a(x)$ be its upper left entry modulo $N$. It is a unit, and $a(xy) = a(x)a(y)$, since the matrices are upper triangular modulo $N$. For $\gamma \in \Gamma_0(N)$ we have $a(\gamma)d(\gamma) = 1$, so $\varphi_\chi(\gamma) = -\chi(a(\gamma))$.
+
+Let $g_j = \beta_j\gamma\beta_{\sigma(j)}^{-1}$. From $g_j\beta_{\sigma(j)} = \beta_j\gamma$ we get $\chi(a(g_j)) = \chi(a(\beta_j)) + \chi(a(\gamma)) - \chi(a(\beta_{\sigma(j)}))$. We sum over $j$. The first and the last term cancel, so $(T_\ell\varphi_\chi)(\gamma)$ is $\varphi_\chi(\gamma)$ times the number of representatives. This number is $\ell + 1$ for $\ell \nmid N$ and $\ell$ for $\ell \mid N$.
+
+Conjugation by $\delta_{-1}$ does not change the diagonal entries, so $\varepsilon\varphi_\chi = \varphi_\chi$. Conjugation by $W_N$ exchanges them, so $(w_N\varphi_\chi)(\gamma) = \chi(a(\gamma)) = -\varphi_\chi(\gamma)$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0UKD" difficulty="1">
+
+Let $\Gamma'' \subseteq \Gamma$ be a subgroup of finite index $n$ in a subgroup $\Gamma$ of $\operatorname{SL}_2(\mathbb{Z})$. Use <Ref id="0UK2" /> to show that the restriction $\operatorname{Hom}(\Gamma, A) \to \operatorname{Hom}(\Gamma'', A)$ followed by corestriction is multiplication by $n$.
+
+<Solution>
+
+Restriction is the operator of the set $\Gamma$, with the single representative $1$. Corestriction is the operator of the set $\Gamma = \bigsqcup_{k=1}^n\Gamma''\eta_k$ with $\eta_k \in \Gamma$. The composite belongs to the family $(1\cdot\eta_k)_{1 \le k \le n}$, considered as a family of representatives of cosets of $\Gamma$. All of these cosets are equal to $\Gamma$, because $\eta_k \in \Gamma$. By part 2 of <Ref id="0UK0" /> we may replace the family by the constant family $(1)_{1 \le k \le n}$. For it we can take $\sigma$ to be the identity, and the sum (1) is $n\varphi(\gamma)$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0UKE" difficulty="2">
+
+Let $A$ be an abelian group and $\varphi \in \operatorname{Hom}(\operatorname{SL}_2(\mathbb{Z}), A)$.
+
+1. Show that $\varphi$ is determined by $\varphi(T)$, where $T = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$, and that $H^1_P(\operatorname{SL}_2(\mathbb{Z}), A) = 0$.
+2. Show that $T_\ell\varphi = (1 + \ell)\varphi$ for every prime $\ell$, and that $\varepsilon\varphi = -\varphi$.
+
+<Solution>
+
+(1) The group $\operatorname{SL}_2(\mathbb{Z})$ is generated by $T$ and $S = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$. Let $U = \begin{pmatrix} 1 & 0 \\ 1 & 1 \end{pmatrix}$. Then $T^{-1}UT^{-1} = S$, so $T$ and $U$ generate the group too. We have $STS^{-1} = \begin{pmatrix} 1 & 0 \\ -1 & 1 \end{pmatrix} = U^{-1}$, so $\varphi(U) = -\varphi(T)$. Thus $\varphi(T)$ determines $\varphi$. A parabolic homomorphism satisfies $\varphi(T) = 0$, because $T$ has trace $2$, and so it is $0$.
+
+(2) For $N = 1$ every prime satisfies $\ell \equiv 1 \pmod N$. By <Ref id="0UKA" />, $T_\ell\varphi - (1 + \ell)\varphi$ is parabolic, so it is $0$ by (1). Moreover $\delta_{-1}T\delta_{-1}^{-1} = T^{-1}$, so $(\varepsilon\varphi)(T) = -\varphi(T)$, and $\varepsilon\varphi = -\varphi$ by (1).
+
+</Solution>
+</Exercise>
+
+<Exercise id="0UKF" difficulty="3">
+
+Let $\ell$ be a prime with $\ell \nmid N$. Show that on $\operatorname{Hom}(\Gamma_0(N), A)$
+$$
+T_\ell^2 = [\Delta_{\ell^2}] + \ell ,
+$$
+where the last summand is multiplication by $\ell$.
+
+<Hint>
+
+By <Ref id="0UK2" /> you have to count, for each coset $\Gamma x$ in $\Delta_{\ell^2}$, how many products of two representatives lie in it. Look at the rows of $x$ modulo $\ell$.
+
+</Hint>
+
+<Solution>
+
+Let $\Gamma = \Gamma_0(N)$ and $\Delta_\ell = \bigsqcup_j\Gamma\beta_j$, with $\ell + 1$ representatives. The operator $T_\ell^2$ belongs to the family $(\beta_j\beta_k)$, whose members lie in $\Delta_{\ell^2}$. Let $x \in \Delta_{\ell^2}$. For fixed $k$ there is an index $j$ with $\beta_j\beta_k \in \Gamma x$ if and only if $x\beta_k^{-1} \in \Delta_\ell$, and then $j$ is unique. By <Ref id="0UK4" />, the condition says that $x\beta_k^{-1}$ is integral. As in the proof of <Ref id="0UK7" />, this holds if and only if the rows of $x$ modulo $\ell$ are contained in the line in $\mathbb{F}_\ell^2$ that is spanned by the rows of $\beta_k$ modulo $\ell$. That proof gives one direction. Conversely, if $x = y\beta_k$ with $y$ integral, then the rows of $x$ are integral combinations of the rows of $\beta_k$. When $k$ varies, every line in $\mathbb{F}_\ell^2$ occurs once.
+
+If $x \not\equiv 0 \pmod\ell$, the rows of $x$ span a line, because $\ell \mid \det x$. So exactly one $k$ satisfies the condition, and the coset $\Gamma x$ occurs once in the family. If $x \equiv 0 \pmod\ell$, then $x = \ell g$ with $\det g = 1$, and $g \in \Gamma_0(N)$ since $\ell \nmid N$. All $\ell + 1$ values of $k$ satisfy the condition. There is only one such coset, namely $\Gamma\ell$, and it occurs $\ell + 1$ times.
+
+So the family consists of the cosets in $\Delta_{\ell^2}$, each taken once, and of $\ell$ further copies of the coset $\Gamma\ell$. Conjugation by the scalar matrix $\ell$ is trivial, so each further copy contributes the identity operator.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0UKG" difficulty="3">
+
+This exercise shows that the condition $\ell \equiv 1 \pmod N$ in <Ref id="0UKA" /> cannot be omitted. Let $\Gamma = \Gamma_0(9)$, let $\alpha_\pm = \begin{pmatrix} 1 & 0 \\ \pm3 & 1 \end{pmatrix}$, and
+$$
+\gamma_+ = \alpha_+T\alpha_+^{-1} = \begin{pmatrix} -2 & 1 \\ -9 & 4 \end{pmatrix}, \qquad \gamma_- = \alpha_-T\alpha_-^{-1} = \begin{pmatrix} 4 & 1 \\ -9 & -2 \end{pmatrix} .
+$$
+
+1. Show that $(T_2\varphi)(\gamma_+) = 3\varphi(\gamma_-)$ and $(T_2\varphi)(\gamma_-) = 3\varphi(\gamma_+)$ for all $\varphi \in \operatorname{Hom}(\Gamma, A)$.
+2. For $\gamma = \begin{pmatrix} a & b \\ c & d \end{pmatrix} \in \Gamma_0(9)$ let $s(\gamma) \in \lbrace 1, -1\rbrace$ be the sign with $a \equiv s(\gamma) \pmod 3$. Show that $\gamma \mapsto \frac{s(\gamma)a - 1}{3} \bmod 3$ is a homomorphism $\Gamma_0(9) \to \mathbb{F}_3$, and compute its values at $\gamma_+$ and $\gamma_-$.
+3. You may use that $\Gamma_0(9)/\lbrace\pm1\rbrace$ is a free group. (The group $\Gamma_0(9)$ has no elliptic points, so by <Ref id="0BOF" /> the quotient is the fundamental group of a compact surface with finitely many points removed.) Deduce that there is $\varphi \in \operatorname{Hom}(\Gamma_0(9), \mathbb{Z})$ such that $T_2\varphi - 3\varphi$ is not parabolic.
+
+<Hint>
+
+In (1), show that the matrices $\alpha_-x\alpha_+^{-1}$ with $x = \begin{pmatrix} 1 & 0 \\ 0 & 2 \end{pmatrix}, \begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix}, \begin{pmatrix} 2 & 0 \\ 0 & 1 \end{pmatrix}$ represent the cosets of $\Gamma$ in $\Delta_2$, and follow the proof of <Ref id="0UKA" />.
+
+</Hint>
+
+<Solution>
+
+(1) For $x = \begin{pmatrix} a & b \\ 0 & d \end{pmatrix}$ the lower left entry of $\alpha_-x\alpha_+^{-1}$ is $-3a - 3d + 9b$. For the three matrices $x_0, x_1, x_\infty$ of the hint $a + d = 3$, so this entry is divisible by $9$. The upper left entry is $a - 3b$, which is prime to $3$ in the three cases. Hence the matrices $\alpha_-x\alpha_+^{-1}$ lie in $\Delta_2$. The quotients $x_0x_1^{-1}$, $x_0x_\infty^{-1}$ and $x_1x_\infty^{-1}$ are not integral, so they represent different cosets, and $\Delta_2$ has three cosets. We have
+$$
+x_0T = x_1, \qquad x_1T = Tx_0, \qquad x_\infty T = T^2x_\infty .
+$$
+Multiplying by $\alpha_-$ from the left and by $\alpha_+^{-1}$ from the right we get $(\alpha_-x_0\alpha_+^{-1})\gamma_+ = \alpha_-x_1\alpha_+^{-1}$, and in the same way the other two products are $\gamma_-(\alpha_-x_0\alpha_+^{-1})$ and $\gamma_-^2(\alpha_-x_\infty\alpha_+^{-1})$. So $(T_2\varphi)(\gamma_+) = 0 + \varphi(\gamma_-) + 2\varphi(\gamma_-)$. For the second equation we exchange $\alpha_+$ and $\alpha_-$. The lower left entry is then $3a + 3d + 9b$ and the upper left entry is $a + 3b$, and the rest of the argument is the same.
+
+(2) Since $ad \equiv 1 \pmod 9$, the entry $a$ is prime to $3$ and $s(\gamma)$ is defined. For $\gamma, \gamma' \in \Gamma_0(9)$ the upper left entry of $\gamma\gamma'$ is congruent to $aa'$ modulo $9$. So $s(\gamma\gamma') = s(\gamma)s(\gamma')$. Write $s(\gamma)a = 1 + 3u$ and $s(\gamma')a' = 1 + 3u'$. Then $s(\gamma\gamma')aa' \equiv 1 + 3(u + u') \pmod 9$, and the map is a homomorphism. For $\gamma_+$ we have $a = -2$ and $s = 1$, so the value is $-1$. For $\gamma_-$ we have $a = 4$ and $s = 1$, so the value is $1$.
+
+(3) A homomorphism from a free group to $\mathbb{F}_3$ lifts to $\mathbb{Z}$, since we may choose the images of free generators. The homomorphism of (2) vanishes at $-1$, so it factors through $\Gamma_0(9)/\lbrace\pm1\rbrace$ and lifts to $\varphi \in \operatorname{Hom}(\Gamma_0(9), \mathbb{Z})$. We have $\varphi(\gamma_+) \ne \varphi(\gamma_-)$, because the two values differ modulo $3$. By (1) the value of $T_2\varphi - 3\varphi$ at $\gamma_+$ is $3(\varphi(\gamma_-) - \varphi(\gamma_+)) \ne 0$. As $\gamma_+$ has trace $2$, the homomorphism $T_2\varphi - 3\varphi$ is not parabolic.
+
+The matrices $\gamma_+$ and $\gamma_-$ fix the cusps $\frac13$ and $-\frac13$. So by (1) the behaviour of $T_2\varphi$ at one of these cusps is determined by the behaviour of $\varphi$ at the other one.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The Eichler-Shimura isomorphism identifies $H^1_P(\Gamma, \mathbb{C})$ with cusp forms, compatibly with the operators defined here (<Ref id="00SP" />). The adjoints of the operators for the cup product are described by $w_N$, through part 4 of <Ref id="0UK8" /> (<Ref id="00SQ" />), and the degeneracy maps between different levels are computed with the composition rule for cosets (<Ref id="00SR" />).
+
+The statement about congruence homomorphisms (<Ref id="0UK9" />) is one half of the proof of Ihara's lemma. The other half shows that every homomorphism in the kernel of the degeneracy maps is of this kind (<Ref id="00SU" />). The statement about the boundary part (<Ref id="0UKA" />) has the consequence that, after localisation at a non-Eisenstein ideal, parabolic cohomology is the same as the full group $\operatorname{Hom}(\Gamma, A)$ (<Ref id="0UKB" />). The full group is the cohomology group $H^1(\Gamma, A)$, for which we have long exact sequences. This is used at the Taylor-Wiles levels (<Ref id="00SX" />).

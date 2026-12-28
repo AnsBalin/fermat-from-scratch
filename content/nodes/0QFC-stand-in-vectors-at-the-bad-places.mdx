@@ -1,0 +1,634 @@
+---
+id: "0QFC"
+title: "Replacement vectors at the bad places"
+summary: "Twisting a Hecke character of the cubic field until it is deeply ramified at its bad places, then principal-series vectors there with the right local constants."
+kind: construction
+area: automorphic-forms
+level: research
+unit: gl3-tools
+requires: ["0BH5", "0QF1", "0BH4"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 70
+sources:
+  - "lean-flt"
+  - "jpss1981"
+lean:
+  - "LanglandsTunnell.CubicInduction.exists_forall_le_exists_localWhittaker_saturated_and_laurent_fe_of_mem_bad"
+  - "LanglandsTunnell.CubicInduction.exists_isCubicInductionDataOn_arch_torusValues_localPackage_bad"
+  - "LanglandsTunnell.Converse.exists_even_isAdmissibleTwist_hasConductorExponentAt_of_three_le"
+  - "LanglandsTunnell.CubicInduction.CubicInductionForm.twist_det_package"
+tags: []
+---
+
+On <Ref id="0BH5" /> we wrote down a candidate Whittaker function $W = \prod_v W_v$ on
+$\operatorname{GL}_3(\mathbb{A}_\mathbb{Q})$ for a Hecke character $\nu$ of a non-Galois cubic field $K$. At a good prime $p$ the
+factor $W_p$ is the spherical Whittaker function of the unramified principal series whose Satake parameters are read off
+from the characters $\nu_w$, $w \mid p$. At the real place it is the archimedean test vector of <Ref id="0QW1" />. At a bad prime,
+where $p$ ramifies in $K$ or some $\nu_w$ is ramified, we have so far said nothing, and with reason. The local component at $p$
+of the representation we are trying to build should be "induced from the characters $\nu_w$". When some $K_w$ has degree $3$
+over $\mathbb{Q}_p$ this is typically a supercuspidal representation of $\operatorname{GL}_3(\mathbb{Q}_p)$, and when some $K_w$ has
+degree $2$ it is typically induced parabolically from a supercuspidal representation of $\operatorname{GL}_2(\mathbb{Q}_p)$ and a
+character. We have no local theory of $\operatorname{GL}_3$ that would let us construct such representations in general, let alone
+write down their Whittaker functions.
+
+The converse theorem of <Ref id="0QF9" /> and <Ref id="0QFA" /> asks much less. At a bad prime $p$ it needs a Whittaker function
+on $\operatorname{GL}_3(\mathbb{Q}_p)$ whose zeta integrals against *unramified* characters $\chi$ of $\mathbb{Q}_p^\times$ satisfy the functional
+equation that the Galois side predicts. The function must also have the prescribed central character, behave well under a congruence subgroup,
+and satisfy a few technical conditions of growth and vanishing that we recall below. Nothing else about the place $p$ enters the global argument.
+So we may use any function with these properties, and we take one from the Whittaker model of a principal series $I(\nu_1, \nu_2, \nu_3)$ of three ramified characters of $\mathbb{Q}_p^\times$.
+We call it a *stand-in*, because it takes the place of the unknown local component in the converse theorem. We never claim that the
+automorphic form we construct has $I(\nu_1, \nu_2, \nu_3)$ as its local component.
+
+To see what the stand-in has to reproduce, suppose that every $\nu_w$ above $p$ is ramified. Then the Galois-side $L$-factor at $p$ is $1$
+for every unramified twist. The Galois-side $\varepsilon$-factor of the twist by an unramified $\chi$ is a constant times
+$\chi(p)^A p^{A(1/2 - s)}$, where neither the integer $A$ nor the constant depends on $\chi$. A principal series of three ramified characters has
+$\varepsilon$-factors of exactly this form. There $A$ is the sum of the three conductor exponents, and the constant is the product of the three root numbers.
+So we need three characters with a prescribed conductor sum, a prescribed product (the central character) and a prescribed
+product of root numbers. <Ref id="0QQ5" /> provides them as soon as the conductor sum is large compared with the conductor of
+the central character. We first arrange for this by twisting $\nu$ with a deeply ramified Dirichlet
+character composed with the norm, and then we build the stand-ins.
+
+This is one of the steps that make cubic base change work: it lets us prove that the induced form exists without any knowledge of its bad
+local components.
+
+<Aside kind="note">
+
+**On the method.** The published proof of non-normal cubic base change by Jacquet, Piatetski-Shapiro and Shalika
+(<Cite key="jpss1981" />) rests on the local theory of $\operatorname{GL}_3$. We do not develop that theory. Instead we follow
+the organisation of the complete Lean proof of Fermat's Last Theorem (<Cite key="lean-flt" />): principal-series stand-ins
+after a deep twist at the bad places, and the true local factors there recovered afterwards from global identities
+(<Ref id="0QFF" />). We do not know a published proof organised in this way.
+
+</Aside>
+
+## The Galois side at a bad prime
+
+Throughout, $K$ is a cubic field that is not Galois over $\mathbb{Q}$, with one real and one complex place, as on <Ref id="0BH5" />. For a prime $p$ and a place
+$w \mid p$ of $K$ we write $K_w$ for the completion, $\varpi_w$ for a uniformiser, $U_w^{(n)} = 1 + \varpi_w^n\mathcal{O}_w$,
+$e_w$ and $f_w$ for the ramification index and residue degree, and $q_w = p^{f_w}$. Then $[K_w : \mathbb{Q}_p] = e_wf_w$
+(<Ref id="03N0" />) and $\sum_{w \mid p}e_wf_w = 3$ (<Ref id="03H4" />). By <Ref id="03N6" />, the norm
+$N_w = N_{K_w/\mathbb{Q}_p}$ maps $\mathcal{O}_w^\times$ into $\mathbb{Z}_p^\times$ and multiplies valuations by $f_w$:
+$v_p(N_w(x)) = f_w\,v_w(x)$.
+
+The additive character is the one used throughout for automorphic forms: $\psi_p(x) = e^{-2\pi i\lbrace x\rbrace_p}$, the inverse of the
+standard character $\psi_{\mathbb{Q}_p}$ of <Ref id="04Q6" />. It is trivial on $\mathbb{Z}_p$ and on no larger ideal. On
+$K_w$ we use $\psi_w = \psi_p \circ \operatorname{Tr}_{K_w/\mathbb{Q}_p}$, the inverse of the standard character $\psi_{K_w}$.
+Since a character and its inverse are trivial on the same ideals, <Ref id="04Q7" /> shows that the conductor exponent of
+$\psi_w$ is
+$$
+d_w = v_w(\mathfrak{D}_{K_w/\mathbb{Q}_p}) \ge 0 ,
+$$
+with $d_w = 0$ when $K_w/\mathbb{Q}_p$ is unramified. For a quasi-character $\lambda$ of a $p$-adic field and a nontrivial
+additive character $\psi$ we write $L(s, \lambda) = L(\lambda\lvert\cdot\rvert^s)$ and
+$\varepsilon(s, \lambda, \psi) = \varepsilon(\lambda\lvert\cdot\rvert^s, \psi)$ for Tate's local factors (<Ref id="04QJ" />,
+<Ref id="04QO" />), continued to all $s$ by <Ref id="04QW" />, and
+$\gamma(s, \lambda, \psi) = \varepsilon(s, \lambda, \psi)L(1 - s, \lambda^{-1})/L(s, \lambda)$.
+
+Let $\nu$ be a unitary Hecke character of $K$, with local components $\nu_w$. As in <Ref id="0QY9" />, a prime $p$ is
+*bad* for $\nu$ if $p$ ramifies in $K$ or $\nu_w$ is ramified for some $w \mid p$, and *good* otherwise. The central character
+is $\omega_\nu = \nu\vert_{\mathbb{A}_\mathbb{Q}^\times}\cdot\eta_K$, with $\eta_K$ the quadratic character of
+$\mathbb{Q}(\sqrt{\operatorname{disc}K})$, and $\omega_{\nu, p}$ is its component at $p$. The Galois-side factors at $p$ are
+those of <Ref id="0QY8" />:
+$$
+\begin{gathered}
+L_p(s, \nu) = \prod_{w \mid p}L(s, \nu_w), \qquad \varepsilon_p(s, \nu, \psi_p) = \prod_{w \mid p}\varepsilon(s, \nu_w, \psi_w), \\
+\gamma_p(s, \nu, \psi_p) = \prod_{w \mid p}\gamma(s, \nu_w, \psi_w) ,
+\end{gathered}
+$$
+and for a character $\chi$ of $\mathbb{Q}_p^\times$ the twist $\nu\cdot\chi\circ N$ has the components
+$\nu_w\cdot(\chi \circ N_w)$.
+
+Everything on this page rests on four properties of Tate's root number of a ramified character $\lambda$ of a $p$-adic field, all of them proved
+earlier. Let $\psi$ be a nontrivial additive character of conductor exponent $d$, and let $a \ge 1$ be the conductor exponent of $\lambda$.
+
+- An unramified twist $u$ multiplies the root number by one value of $u$:
+  $\varepsilon(s, \lambda u, \psi) = u(\varpi)^{a + d}\,\varepsilon(s, \lambda, \psi)$ (<Ref id="0QQ4" />, part 1).
+- The root number is a monomial in $q^{-s}$: $\varepsilon(s, \lambda, \psi) = q^{(a + d)(1/2 - s)}\,\varepsilon(\tfrac12, \lambda, \psi)$ (<Ref id="0QQ1" />, part 2).
+- Inverting the additive character gives a sign: $\varepsilon(s, \lambda, \psi^{-1}) = \lambda(-1)\,\varepsilon(s, \lambda, \psi)$ (<Ref id="0QY7" />).
+- If $\lambda$ is unitary, then $\lvert\varepsilon(\tfrac12, \lambda, \psi)\rvert = 1$ (<Ref id="0QQ1" />, part 4).
+
+Because of the third property we must keep track of which additive character is used. Replacing $\psi_p$ by its inverse changes
+both sides of the matching we are after, and the two signs can differ. <Ref id="0RG9" /> works this out.
+
+Here is what these properties say in one case. Take for $K$ the field $\mathbb{Q}(\alpha)$ with $\alpha^3 - \alpha - 1 = 0$, the cubic field of discriminant $-23$.
+Modulo $2$ the polynomial $x^3 - x - 1$ has no root, so $2$ is inert in $K$. There is one place $w$ above $2$, with $e_w = 1$, $f_w = 3$, $q_w = 8$ and $d_w = 0$.
+Suppose that $\nu_w$ is ramified, with conductor exponent $a$, and let $\chi$ be an unramified character of $\mathbb{Q}_2^\times$. The number $2$ is a
+uniformiser of $K_w$ and has norm $2^3$, so $\chi \circ N_w$ takes the value $\chi(2)^3$ there, and the first two properties give
+$$
+\begin{aligned}
+\varepsilon(s, \nu_w\cdot\chi\circ N_w, \psi_w) &= \chi(2)^{3a}\,8^{a(1/2 - s)}\,\varepsilon(\tfrac12, \nu_w, \psi_w) \\
+&= \chi(2)^{3a}\,2^{3a(1/2 - s)}\,\varepsilon(\tfrac12, \nu_w, \psi_w) .
+\end{aligned}
+$$
+On $\operatorname{GL}_3(\mathbb{Q}_2)$ we shall match this with three characters of $\mathbb{Q}_2^\times$ whose conductor exponents add up to $3a$, which is possible once $a$ is large enough. The residue degree
+$f_w = 3$ multiplies the conductor exponent of $\nu_w$, both in the power of $\chi(2)$ and in the power of $2^{-s}$.
+
+For an arbitrary $K$ as above, the same computation is carried out at each place over $p$. Let $p$ be a bad prime of $\nu$ at which every $\nu_w$ is ramified, and let $\chi$ be an unramified character of
+$\mathbb{Q}_p^\times$. Each $\chi \circ N_w$ is unramified on $K_w^\times$, with value $\chi(N_w\varpi_w) = \chi(p)^{f_w}$ at the
+uniformiser, because $N_w\varpi_w$ has valuation $f_w$. The first property, applied on $K_w$ with $d = d_w$, gives
+$$
+\begin{aligned}
+\varepsilon(s, \nu_w\cdot\chi\circ N_w, \psi_w) &= \chi(p)^{f_w(a(\nu_w) + d_w)}\,\varepsilon(s, \nu_w, \psi_w) \\
+&= \chi(p)^{f_w(a(\nu_w) + d_w)}\,p^{f_w(a(\nu_w) + d_w)(1/2 - s)}\,\varepsilon(\tfrac12, \nu_w, \psi_w) ,
+\end{aligned}
+$$
+using the second property and $q_w = p^{f_w}$ in the second step. Multiplying over $w \mid p$, the exponents add up to one integer. It is the
+exponent $n_p$ of <Ref id="0QYA" />, and we write it $A_p(\nu)$.
+
+<Definition id="0RG1" name="Saturated Hecke character" notation="$A_p(\nu)$">
+
+Let $\nu$ be a unitary Hecke character of $K$ and $p$ a prime. Put
+$$
+A_p(\nu) = \sum_{w \mid p}f_w\bigl(a(\nu_w) + d_w\bigr) .
+$$
+The character $\nu$ is *saturated* if at every bad prime $p$ of $\nu$:
+
+1. $\nu_w$ is ramified for every $w \mid p$, and
+2. $A_p(\nu) \ge 2\,a(\omega_{\nu, p}) + 12$.
+
+</Definition>
+
+The number $A_p(\nu)$ is the exponent of $p$ in the conductor of the Galois-side $\varepsilon$-factor. Condition 1 makes the
+Galois-side $L$-factors trivial. Condition 2 leaves room for three characters with product $\omega_{\nu, p}$ and conductor exponents adding up to $A_p(\nu)$:
+<Ref id="0QQ5" /> asks for $A_p(\nu) \ge 2\,a(\omega_{\nu, p}) + 10$, and we keep a small margin.
+
+<Theorem id="0RG2" name="The Galois side at a ramified bad prime" label="Proposition">
+
+Let $\nu$ be a unitary Hecke character of $K$ and $p$ a prime such that $\nu_w$ is ramified for every $w \mid p$. Put
+$A = A_p(\nu)$. For every unramified character $\chi$ of $\mathbb{Q}_p^\times$:
+
+1. $L_p(s, \nu\cdot\chi\circ N) = 1$ and $L_p(s, (\nu\cdot\chi\circ N)^{-1}) = 1$;
+2. $\varepsilon_p(s, \nu\cdot\chi\circ N, \psi_p) = \chi(p)^A\,p^{A(1/2 - s)}\,\varepsilon_p(\tfrac12, \nu, \psi_p)$, and this equals
+   $\gamma_p(s, \nu\cdot\chi\circ N, \psi_p)$;
+3. $\lvert\varepsilon_p(\tfrac12, \nu, \psi_p)\rvert = 1$.
+
+</Theorem>
+
+<Proof>
+
+Each $\chi \circ N_w$ is unramified, so $\nu_w\cdot\chi\circ N_w$ agrees with $\nu_w$ on units and is ramified, and so is its
+inverse. Their $L$-factors are $1$ by <Ref id="04QJ" />, which gives part 1. The product over $w \mid p$ of the display above
+gives the formula in part 2, and the $\gamma$-factors equal the $\varepsilon$-factors because all the $L$-factors involved are $1$.
+Part 3 is the statement on absolute values in <Ref id="0QYA" />, part 3.
+
+</Proof>
+
+## Saturating a character by a twist
+
+A bad prime need not satisfy the two conditions of saturation. If $p$ ramifies in $K$, the characters $\nu_w$ may all be
+unramified. Even when they are ramified, $A_p(\nu)$ may be small. We repair both defects at once by twisting $\nu$ by
+$\xi \circ N_{K/\mathbb{Q}}$ for a Dirichlet character $\xi$ that is very deeply ramified at the bad primes. If
+$\xi_p$ has conductor exponent $k$, large compared with the $a(\nu_w)$, then the twisted character has conductor exponent about
+$e_wk$ at $w$, so that $A_p$ is about $\sum_{w \mid p}f_we_wk = 3k$. The central character, on the
+other hand, is multiplied by $\xi^3$, whose conductor exponent at $p$ is at most $k$. Condition 2 therefore compares about $3k$ with at most about $2k + 12$, and it
+holds once $k$ is large.
+
+For instance, in the cubic field of discriminant $-23$ there are two places above $23$, one with $e = 2$, $f = 1$ and one with $e = f = 1$. We shall see in the examples below
+that if $\nu$ is unramified above $23$ and $a(\xi_{23}) = k \ge 3$, then the twisted character has conductor exponents $2k - 1$ and $k$ at these places, that $A_{23} = 3k$, and that
+the central character has conductor exponent $k$. So condition 2 at $23$ becomes $3k \ge 2k + 12$, that is, $k \ge 12$.
+
+We need Dirichlet characters with prescribed local conductors that are trivial at the real place, so that the twist does not
+disturb the archimedean component. For this the local characters will have to be even, that is, to take the value $1$ at $-1$. Hecke characters of $\mathbb{Q}$ with given local behaviour are easy to write down, because every idele $x$ of $\mathbb{Q}$ is
+uniquely a product $x = q\,r\,v$ with $q \in \mathbb{Q}^\times$, $r \in \mathbb{R}_{\gt 0}$ (at the real place, $1$
+elsewhere) and $v \in \hat{\mathbb{Z}}^\times = \prod_\ell\mathbb{Z}_\ell^\times$ (at the finite places, $1$ at the real place).
+Indeed, put $q = \operatorname{sgn}(x_\infty)\prod_\ell\ell^{v_\ell(x_\ell)}$, a finite product since $x_\ell$ is a unit for
+almost all $\ell$; then $q^{-1}x$ has positive real component and a unit at every finite place. The factorisation is unique
+because a positive rational number that is a unit at every prime is $1$.
+
+<Theorem id="0RG3" name="Even characters with prescribed conductors" label="Lemma">
+
+1. Let $p$ be a prime and $k \ge 3$. There is a character $\lambda$ of $\mathbb{Z}_p^\times$ with $\lambda(-1) = 1$ and conductor
+   exponent exactly $k$.
+2. Let $T$ be a finite set of primes and, for $p \in T$, let $\lambda_p$ be a continuous character of $\mathbb{Z}_p^\times$ with
+   $\lambda_p(-1) = 1$. There is exactly one Hecke character $\xi$ of $\mathbb{Q}$ that is trivial on $\mathbb{R}_{\gt 0}$, agrees
+   with $\lambda_p$ on $\mathbb{Z}_p^\times$ for $p \in T$, and is unramified at every prime outside $T$. It has finite order and
+   $\xi_\infty = 1$.
+
+</Theorem>
+
+<Proof>
+
+**Part 1.** Let $H = \lbrace \pm1\rbrace\,(1 + p^k\mathbb{Z}_p)$, a closed subgroup of the compact group $\mathbb{Z}_p^\times$, and
+$x = 1 + p^{k-1}$. We claim $x \notin H$. Certainly $x \notin 1 + p^k\mathbb{Z}_p$. If $-x \in 1 + p^k\mathbb{Z}_p$, then
+$p^k$ divides $2 + p^{k-1}$. For odd $p$ this is impossible, as $p \nmid 2$ while $k - 1 \ge 1$. For $p = 2$ it says that
+$2^{k-1}$ divides $1 + 2^{k-2}$, which is odd because $k \ge 3$. By <Ref id="088C" />, part 2, there is a character $\lambda$ of
+$\mathbb{Z}_p^\times$ that is trivial on $H$ with $\lambda(x) \ne 1$. It is trivial on $-1$ and on $1 + p^k\mathbb{Z}_p$, and
+nontrivial on $1 + p^{k-1}\mathbb{Z}_p$, so its conductor exponent is $k$.
+
+**Part 2.** Define $\xi(q\,r\,v) = \prod_{p \in T}\lambda_p(v_p)$ in the factorisation above. This is a homomorphism
+$\mathbb{A}_\mathbb{Q}^\times \to \mathbb{C}^\times$, trivial on $\mathbb{Q}^\times$, and trivial on the open subgroup
+$\mathbb{R}_{\gt 0}\times\prod_{p \notin T}\mathbb{Z}_p^\times\times\prod_{p \in T}\ker\lambda_p$; hence it is continuous and a Hecke
+character (<Ref id="04T1" />). Each $\lambda_p$ factors through a finite quotient of $\mathbb{Z}_p^\times$, so $\xi$ has finite
+order. For a unit $u$ at a prime $\ell$, the idele $u$ (at $\ell$, $1$ elsewhere) has $q = 1$, $r = 1$, so
+$\xi_\ell(u) = \lambda_\ell(u)$ for $\ell \in T$ and $\xi_\ell(u) = 1$ otherwise. For $y \in \mathbb{R}^\times$, the idele $y$
+(at $\infty$) factors with $q = \operatorname{sgn}y$, $r = \lvert y\rvert$ and $v = (\operatorname{sgn}y)_\ell$, so
+$\xi_\infty(y) = \prod_{p \in T}\lambda_p(\operatorname{sgn}y) = 1$. Uniqueness holds because such a character is determined
+on $\mathbb{Q}^\times$, $\mathbb{R}_{\gt 0}$ and $\hat{\mathbb{Z}}^\times$, which generate $\mathbb{A}_\mathbb{Q}^\times$.
+
+</Proof>
+
+The bound $k \ge 3$ cannot be lowered for all primes at once: there is no character of $\mathbb{Z}_2^\times$ with $\lambda(-1) = 1$ and
+conductor exponent $1$ or $2$, and none of $\mathbb{Z}_3^\times$ with conductor exponent $1$ (<Ref id="0RGC" />).
+
+The twist will be by $\xi \circ N_{K/\mathbb{Q}}$, a Hecke character of $K$ with component $\xi_p \circ N_w$ at $w \mid p$. For $x \in \mathbb{A}_\mathbb{Q}^\times$
+the idele norm is $x^3$, so $(\xi\circ N)\vert_{\mathbb{A}_\mathbb{Q}^\times} = \xi^3$. All this is <Ref id="0QYD" />. To control conductors of $\xi_p \circ N_w$ we use the norm estimate of
+<Ref id="0QQ6" />, part 3:
+for each $w \mid p$ there is a constant $C_w \ge 0$, depending only on $K_w/\mathbb{Q}_p$, such that
+$a(\lambda \circ N_w) \ge e_w\,a(\lambda) - C_w$ for every character $\lambda$ of $\mathbb{Q}_p^\times$ with $a(\lambda) \ge C_w$.
+Indeed that result gives $a(\lambda \circ N_w) \ge e_w(a(\lambda) - 2) + 1$ for $a(\lambda) \ge 4$, and $2e_w - 1 \le 5$, so $C_w = 5$ will do.
+Put $C_p = \max_{w \mid p}C_w$. Finally, if $\lambda$ and $\mu$ are characters of a $p$-adic field with $a(\lambda) \gt a(\mu)$,
+then $a(\lambda\mu) = a(\lambda)$ (<Ref id="0QQ0" />, part 1).
+
+<Theorem id="0RG4" name="Saturation by a twist">
+
+Let $\nu$ be a unitary Hecke character of $K$ and $T$ its set of bad primes. For $p \in T$ let $c_p$ be an integer with
+$c_p \ge a(\nu_w)$ for all $w \mid p$ and $c_p \ge a(\omega_{\nu, p})$, and let $k_p \ge 3C_p + c_p + 12$. Let $\xi$ be a Hecke
+character of $\mathbb{Q}$ of finite order with $\xi_\infty = 1$, unramified outside $T$, and with $a(\xi_p) = k_p$ for
+$p \in T$; such $\xi$ exist by <Ref id="0RG3" />. Then $\nu' = \nu\cdot(\xi \circ N_{K/\mathbb{Q}})$ is a saturated unitary Hecke
+character of $K$ with the same bad primes as $\nu$ and with $\nu'_w = \nu_w$ at the archimedean places.
+
+</Theorem>
+
+<Proof>
+
+The idea is to compare the growth of $A_p$, about $3k_p$, with that of the conductor of the central character, at most $k_p$. A character $\xi$ as in the
+statement exists because $k_p \ge 12$: part 1 of <Ref id="0RG3" /> gives an even character of $\mathbb{Z}_p^\times$ with conductor exponent $k_p$ for each $p \in T$, and part 2 combines
+them.
+
+The character $\nu'$ is unitary because $\xi$ has finite order. At an archimedean place $w$ its component is
+$\nu_w\cdot(\xi_\infty \circ N_w) = \nu_w$. At a prime $p \notin T$ the prime is unramified in $K$, every $\nu_w$ is unramified,
+and $\xi_p$ is unramified, so every $\nu'_w = \nu_w\cdot\xi_p\circ N_w$ is unramified ($N_w$ maps units to units): $p$ is good for
+$\nu'$. A prime $p \in T$ that ramifies in $K$ stays bad. The remaining primes of $T$ are bad for $\nu'$ by the next step.
+
+Fix $p \in T$ and $w \mid p$, and write $k = k_p$. Since $k \ge C_p \ge C_w$, the norm estimate gives
+$a(\xi_p \circ N_w) \ge e_wk - C_w \ge k - C_p$, and $k - C_p \ge 2C_p + c_p + 12 \gt a(\nu_w)$. By <Ref id="0QQ0" />, part 1,
+$$
+a(\nu'_w) = a(\xi_p \circ N_w) \ge e_wk - C_w \ge 1 .
+$$
+So every $\nu'_w$ above $p$ is ramified, which is condition 1 (and shows that $p$ is bad for $\nu'$). For condition 2,
+use $d_w \ge 0$, $\sum_{w \mid p}e_wf_w = 3$ and $\sum_{w \mid p}f_wC_w \le 3C_p$:
+$$
+A_p(\nu') \ge \sum_{w \mid p}f_w(e_wk - C_w) \ge 3k - 3C_p .
+$$
+The central character of $\nu'$ is $\nu'\vert_{\mathbb{A}_\mathbb{Q}^\times}\eta_K = \omega_\nu\,\xi^3$, so
+$a(\omega_{\nu', p}) \le \max\bigl(a(\omega_{\nu, p}), a(\xi_p^3)\bigr) \le \max(c_p, k) = k$, since $\xi_p^3$ is trivial on
+$1 + p^k\mathbb{Z}_p$. Hence $2a(\omega_{\nu', p}) + 12 \le 2k + 12 \le 3k - 3C_p \le A_p(\nu')$, where the middle inequality
+is $k \ge 3C_p + 12$.
+
+</Proof>
+
+The bound on $k_p$ depends only on $p$, on $K$ (through $C_p$) and on the bound $c_p$. In a family of characters whose
+conductors above $p$ are bounded by $c_p$, one twist depth $k_p$, and even one character $\lambda_p$ of $\mathbb{Z}_p^\times$
+in the lemma, serves every member. Only the value $\xi_p(p)$, which depends on the other primes of $T$, varies. This is what
+the uniform level statement of <Ref id="0QFE" /> needs.
+
+## Twisting back
+
+The form that the converse theorem produces on the next page belongs to a saturated character $\nu' = \nu\cdot\xi\circ N$, and the theorem on
+automorphic induction (<Ref id="0RE2" />) is about $\nu$. To return from $\nu'$ to $\nu$ we multiply functions on
+$\operatorname{GL}_3(\mathbb{A}_\mathbb{Q})$ by $\xi(\det g)^{-1}$. If $I(\nu)$ denotes the representation induced from $\nu$, this is the relation
+$I(\nu) = I(\nu\cdot\xi\circ N)\otimes(\xi^{-1}\circ\det)$. The
+next theorem shows that this multiplication matches all the data that <Ref id="0BH5" /> attaches to the two characters. The representation
+itself is twisted on <Ref id="0QFE" />, after it has been constructed.
+
+Recall that at a good prime $p$ of $\nu$ the Satake parameters $\alpha_1, \alpha_2, \alpha_3$ of $\nu$ are given by
+$\prod_i(1 - \alpha_iX) = \prod_{w \mid p}\bigl(1 - \nu_w(\varpi_w)X^{f_w}\bigr)$, that $e_1, e_2, e_3$ are their elementary symmetric functions, and that
+$W^\circ_p$ is the normalised spherical Whittaker function of <Ref id="0RE3" />.
+
+<Theorem id="0RG5" name="Twisting by the norm of a character of the rationals">
+
+Let $\nu$ be a unitary Hecke character of $K$, let $\xi$ be a unitary Hecke character of $\mathbb{Q}$ with $\xi_\infty = 1$,
+and put $\nu' = \nu\cdot(\xi \circ N_{K/\mathbb{Q}})$.
+
+1. The character $\nu'$ is of the form $\eta \circ N_{K/\mathbb{Q}}$ for a Hecke character $\eta$ of $\mathbb{Q}$ if and only if $\nu$ is. Moreover
+   $\omega_{\nu'} = \omega_\nu\,\xi^3$ and $\nu'_\infty = \nu_\infty$.
+2. Let $p$ be a good prime of $\nu$ at which $\xi$ is unramified. Then $p$ is good for $\nu'$. If $\alpha_1, \alpha_2, \alpha_3$ are the Satake parameters of $\nu$ at $p$, those of $\nu'$ are
+   $\xi_p(p)\alpha_1, \xi_p(p)\alpha_2, \xi_p(p)\alpha_3$. So $e_i$ is multiplied by $\xi_p(p)^i$ for $i = 1, 2, 3$.
+3. Let $p$ be as in part 2, and let $W^\circ_{p,\nu}$ and $W^\circ_{p,\nu'}$ be the normalised spherical Whittaker functions of $\nu$ and
+   $\nu'$ at $p$. Then $W^\circ_{p,\nu'}(g) = \xi_p(\det g)\,W^\circ_{p,\nu}(g)$ for all $g \in \operatorname{GL}_3(\mathbb{Q}_p)$.
+
+</Theorem>
+
+<Proof>
+
+**Part 1.** If $\nu = \eta \circ N$ then $\nu' = (\eta\xi) \circ N$, and conversely $\nu = (\eta\xi^{-1})\circ N$ if $\nu' = \eta \circ N$.
+Since $(\xi \circ N)\vert_{\mathbb{A}_\mathbb{Q}^\times} = \xi^3$, we get
+$\omega_{\nu'} = \nu\vert_{\mathbb{A}_\mathbb{Q}^\times}\,\xi^3\,\eta_K = \omega_\nu\,\xi^3$. At an archimedean place $w$ the component of $\xi \circ N$ is
+$\xi_\infty \circ N_w = 1$.
+
+**Part 2.** This is <Ref id="0QYB" />, part 1, for the unramified character $\xi_p$.
+
+**Part 3.** Let $F(g) = \xi_p(\det g)\,W^\circ_{p,\nu}(g)$. We check the four properties that characterise $W^\circ_{p,\nu'}$ in <Ref id="0RE3" />.
+Unipotent matrices have determinant $1$, and $\det k \in \mathbb{Z}_p^\times$ for $k \in \operatorname{GL}_3(\mathbb{Z}_p)$, where $\xi_p$ is trivial. So $F$ has
+the first property. Since $\det(pg) = p^3\det g$, $F(pg) = \xi_p(p)^3e_3F(g)$, and $\xi_p(p)^3e_3$ is the third elementary symmetric function
+for $\nu'$ by part 2. For $i = 1, 2$ the operator $T_i$ is a finite sum of right translations by elements $h_j$ of the double coset of
+$\operatorname{diag}(p, 1, 1)$ or $\operatorname{diag}(p, p, 1)$, and $\det h_j \in p^i\mathbb{Z}_p^\times$. Hence
+$$
+\begin{aligned}
+(T_iF)(g) &= \sum_j\xi_p(\det gh_j)\,W^\circ_{p,\nu}(gh_j) = \xi_p(p)^i\,\xi_p(\det g)\,(T_iW^\circ_{p,\nu})(g) \\
+&= p\,\xi_p(p)^ie_i\,F(g) ,
+\end{aligned}
+$$
+which is the eigenvalue for $\nu'$, again by part 2. Finally $F(1) = 1$.
+
+</Proof>
+
+## The stand-in at a bad prime
+
+Let $p$ be a prime. On $\operatorname{GL}_3(\mathbb{Q}_p)$ we use the notation of the preceding pages: $I(\nu_1, \nu_2, \nu_3)$ is the
+normalised principal series, $\mathcal{W}(I(\nu_1, \nu_2, \nu_3), \psi_p)$ its Whittaker model for the character
+$\psi_p(n_{12} + n_{23})$ of upper unipotent matrices, $Z(s, W, \chi)$ and $\tilde Z(s, W, \chi)$ the zeta integrals of
+$\operatorname{GL}_3\times\operatorname{GL}_1$ (<Ref id="0QO1" />), $\tilde W(g) = W(w_3\,{}^tg^{-1})$,
+$w_{3,1} = \operatorname{diag}(1, w_2)$, and for $m \ge 1$
+$$
+C(m) = \lbrace k \in \operatorname{GL}_3(\mathbb{Z}_p) : k_{12} \in p^m\mathbb{Z}_p,\ k_{31} \in p^m\mathbb{Z}_p,\ k_{32} \in p^{2m}\mathbb{Z}_p\rbrace ,
+$$
+the congruence subgroup of <Ref id="0QM1" />, which the converse theorem uses. It shrinks as $m$ grows.
+
+We recall that $Z(s, W, \chi) = \int_{\mathbb{Q}_p^\times}W(\operatorname{diag}(a, 1, 1))\,\chi(a)\lvert a\rvert^{s-1}\,d^\times a$.
+
+The construction combines three earlier results. The first supplies the characters, the second a Whittaker function, and the third its functional equation.
+
+- **Three characters** (<Ref id="0QQ5" />). Let $\omega$ be a unitary character of $\mathbb{Q}_p^\times$, $A \ge 2a(\omega) + 10$ an integer, and $\theta \in \mathbb{C}$ with
+  $\lvert\theta\rvert = 1$. There are unitary ramified characters $\nu_1, \nu_2, \nu_3$ of $\mathbb{Q}_p^\times$ with
+  $a(\nu_1) + a(\nu_2) + a(\nu_3) = A$, $\nu_1\nu_2\nu_3 = \omega$ and
+  $\prod_i\varepsilon(\frac12, \nu_i, \psi_p) = \theta$.
+- **A deep vector** (<Ref id="0QMD" /> and <Ref id="0QME" />). Let $\nu_1, \nu_2, \nu_3$ be unitary ramified characters, $A = \sum_ia(\nu_i)$ and
+  $\omega = \nu_1\nu_2\nu_3$. There is an explicit
+  $W \in \mathcal{W}(I(\nu_1, \nu_2, \nu_3), \psi_p)$ with $W(1) = 1$ and $W(gk) = \omega(k_{33})W(g)$ for $k \in C(A)$. It has
+  vanishing unipotent integral in the sense of <Ref id="0QM3" />, and it satisfies the support and growth bounds of <Ref id="0QME" />. For $k \in C(A)$ the value
+  $W(\operatorname{diag}(a, 1, 1)k)$ is $\omega(k_{33})$ if $a$ is a unit and $0$ otherwise. An unramified $\chi$ is trivial on units, so
+  $Z(s, \rho(k)W, \chi) = \omega(k_{33})$.
+- **Its functional equation** (<Ref id="0QOK" />). For this $W$, every unramified $\chi$ and every
+  $k \in C(A)$,
+  $$
+  \tilde Z\bigl(1 - s, \rho(w_{3,1})\widetilde{\rho(k)W}, \chi^{-1}\bigr) = \prod_{i = 1}^3\varepsilon(s, \nu_i\chi, \psi_p)\cdot\omega(k_{33}) .
+  $$
+  No $L$-factors appear, because every $\nu_i\chi$ is ramified. Here $\widetilde{\rho(k)W} = \rho({}^tk^{-1})\tilde W$ (<Ref id="0QO3" />), so the vector on the left is
+  $\rho(w_{3,1}\,{}^tk^{-1})\tilde W$.
+
+What remains is to choose the data so that the right side of this functional equation becomes the Galois-side factor of $\nu$, up to a constant that we control.
+
+<Theorem id="0RG6" name="Stand-in vectors at a bad prime" lean="LanglandsTunnell.CubicInduction.exists_forall_le_exists_localWhittaker_saturated_and_laurent_fe_of_mem_bad">
+
+Let $\nu$ be a saturated unitary Hecke character of $K$, $p$ a bad prime of $\nu$, $A = A_p(\nu)$ and $\omega = \omega_{\nu, p}$,
+and let $\theta \in \mathbb{C}$ with $\lvert\theta\rvert = 1$. There are unitary ramified characters $\nu_1, \nu_2, \nu_3$ of
+$\mathbb{Q}_p^\times$ and a function $W \in \mathcal{W}(I(\nu_1, \nu_2, \nu_3), \psi_p)$ such that:
+
+1. $a(\nu_1) + a(\nu_2) + a(\nu_3) = A$, $\nu_1\nu_2\nu_3 = \omega$ and
+   $\prod_i\varepsilon(\frac12, \nu_i, \psi_p) = \theta$;
+2. $W$ is the function of <Ref id="0QMD" /> for $\nu_1, \nu_2, \nu_3$; in particular $W(1) = 1$, $W(gk) = \omega(k_{33})W(g)$ for all
+   $g$ and all $k \in C(A)$, and $W$ has vanishing unipotent integral and the support and growth bounds of <Ref id="0QME" />;
+3. for every unramified character $\chi$ of $\mathbb{Q}_p^\times$ and every $k \in C(A)$, $\prod_iL(s, \nu_i\chi) = 1 = L_p(s, \nu\cdot\chi\circ N)$,
+   $Z(s, \rho(k)W, \chi) = \omega(k_{33})$ and
+   $$
+   \begin{aligned}
+   &\tilde Z\bigl(1 - s, \rho(w_{3,1})\widetilde{\rho(k)W}, \chi^{-1}\bigr) \\
+   &\quad = \theta\,\chi(p)^A\,p^{A(1/2 - s)}\,\omega(k_{33}) \\
+   &\quad = \frac{\theta}{\varepsilon_p(\frac12, \nu, \psi_p)}\,\gamma_p(s, \nu\cdot\chi\circ N, \psi_p)\,Z(s, \rho(k)W, \chi) .
+   \end{aligned}
+   $$
+
+</Theorem>
+
+<Proof>
+
+We apply the three results just quoted in turn, and then compute the product of $\varepsilon$-factors with the properties of root numbers.
+
+**The characters.** The central character $\omega_\nu$ is unitary, so $\omega$ is a unitary character of $\mathbb{Q}_p^\times$.
+Condition 2 of saturation gives $A \ge 2a(\omega) + 12$, more than enough. So <Ref id="0QQ5" />, for the additive character $\psi_p$, applies to $A$, $\omega$
+and $\theta$ and gives $\nu_1, \nu_2, \nu_3$ with the properties of part 1.
+
+**The vector.** Each $\nu_i$ is unitary and ramified, their conductor exponents add up to $A$, and their product is $\omega$. So
+<Ref id="0QMD" /> and <Ref id="0QME" /> give $W$ with the properties of part 2 and with $Z(s, \rho(k)W, \chi) = \omega(k_{33})$
+for unramified $\chi$ and $k \in C(A)$.
+
+**The functional equation.** Let $\chi$ be unramified. Each $\nu_i\chi$ is ramified, so $L(s, \nu_i\chi) = 1$ by
+<Ref id="04QJ" />; and $L_p(s, \nu\cdot\chi\circ N) = 1$ by <Ref id="0RG2" />, which applies because $\nu$ is
+saturated. By <Ref id="0QOK" /> the left side of the display in part 3 is
+$\prod_i\varepsilon(s, \nu_i\chi, \psi_p)\,\omega(k_{33})$. The first two properties of root numbers, with $q = p$ and
+$d = 0$, give
+$$
+\prod_{i=1}^3\varepsilon(s, \nu_i\chi, \psi_p) = \prod_{i=1}^3\chi(p)^{a(\nu_i)}\,p^{a(\nu_i)(1/2 - s)}\,\varepsilon(\tfrac12, \nu_i, \psi_p)
+= \chi(p)^A\,p^{A(1/2 - s)}\,\theta .
+$$
+This is the first equality. For the second, <Ref id="0RG2" /> gives
+$\gamma_p(s, \nu\cdot\chi\circ N, \psi_p) = \chi(p)^Ap^{A(1/2 - s)}\varepsilon_p(\frac12, \nu, \psi_p)$, with
+$\varepsilon_p(\frac12, \nu, \psi_p) \ne 0$, and $Z(s, \rho(k)W, \chi) = \omega(k_{33})$.
+
+</Proof>
+
+The freedom in $\theta$ is deliberate. By part 3 of the theorem, the functional equation of the stand-in agrees with the Galois side up to the constant
+$\theta/\varepsilon_p(\frac12, \nu, \psi_p)$. At the real place there is a similar discrepancy: the functional equation of the archimedean test vector agrees with
+the Galois side up to the constant $\lambda_\infty = i$ (<Ref id="0R02" />). The global functional equation on <Ref id="0QFD" /> holds only if the product of these constants
+over all places is $1$, but how it is distributed over the bad primes is a choice. We shall take
+$\theta = \lambda_\infty^{-1}\varepsilon_p(\frac12, \nu, \psi_p)$ at one bad prime, and at all the others the natural choice, which
+makes the stand-in match the Galois side exactly.
+
+<Theorem id="0RG7" name="The stand-in matches the Galois side" label="Corollary">
+
+In the setting of the theorem take $\theta = \varepsilon_p(\frac12, \nu, \psi_p)$. Then for every unramified character $\chi$ of
+$\mathbb{Q}_p^\times$ and every $k \in C(A_p(\nu))$,
+$$
+\tilde Z\bigl(1 - s, \rho(w_{3,1})\widetilde{\rho(k)W}, \chi^{-1}\bigr) = \gamma_p(s, \nu\cdot\chi\circ N, \psi_p)\,Z(s, \rho(k)W, \chi) ,
+$$
+and both $Z(s, \rho(k)W, \chi) = \omega_{\nu, p}(k_{33})$ and $L_p(s, \nu\cdot\chi\circ N) = 1$ are constant in $s$.
+
+</Theorem>
+
+<Proof>
+
+The choice is allowed because $\lvert\varepsilon_p(\frac12, \nu, \psi_p)\rvert = 1$ by part 3 of <Ref id="0RG2" />. With this $\theta$ the factor $\theta/\varepsilon_p(\frac12, \nu, \psi_p)$ in part 3 of the theorem is $1$.
+
+</Proof>
+
+Two cautions about what has and has not been shown. First, we have proved the identity only for twists $\chi$ unramified at $p$. For
+ramified $\chi$ we claim no relation between the stand-in and the Galois side. The converse theorem of
+<Ref id="0QF9" /> is arranged so that such twists are never needed at $p$. Second, the matching depends on using the same
+additive character on both sides. Replacing $\psi_p$ by $\psi_p^{-1}$ multiplies the stand-in side by $\omega_{\nu, p}(-1)$ and
+the Galois side by $\nu\vert_{\mathbb{Q}_p^\times}(-1)$, and these differ by $\eta_{K, p}(-1)$, which can be $-1$
+(<Ref id="0RG9" />). We therefore use the components $\psi_v$ of one global character everywhere, on both sides and at every
+place, and then no such sign appears in <Ref id="0QFD" /> or <Ref id="0QFF" />.
+
+## Examples
+
+Both examples concern the cubic field $K = \mathbb{Q}(\alpha)$ of discriminant $-23$, with $\alpha^3 - \alpha - 1 = 0$.
+
+**A ramified prime.** Modulo $23$ the polynomial $x^3 - x - 1$ factors as $(x - 3)(x - 10)^2$, so $23 = \mathfrak{p}_1^2\mathfrak{p}_2$: there is a place $w_1$
+with $e = 2$, $f = 1$, and a place $w_2$ with $K_{w_2} = \mathbb{Q}_{23}$. Let $\nu$ be a unitary Hecke character of $K$ that is
+unramified above $23$. Then $23$ is bad for $\nu$, because it ramifies in $K$, but $\nu$ is not saturated: both $\nu_{w_1}$ and
+$\nu_{w_2}$ are unramified, and $L_{23}(s, \nu)$ is a product of two nontrivial Euler factors.
+
+We compute the effect of a twist $\xi$ with $a(\xi_{23}) = k \ge 3$, exactly rather than through the constant $C_w$. The field
+$K_{w_1}$ is a ramified quadratic extension of $\mathbb{Q}_{23}$, so $K_{w_1} = \mathbb{Q}_{23}(\pi)$ with $\pi^2 = 23u$ for a
+unit $u$, and $\mathcal{O}_{w_1} = \mathbb{Z}_{23}[\pi]$. We write $U_{23}^{(m)} = 1 + 23^m\mathbb{Z}_{23}$ and $v = v_{23}$, and determine the norms of the groups $U_{w_1}^{(j)}$.
+An element $x + y\pi$ with $x, y \in \mathbb{Q}_{23}$ has $w_1$-valuation $\min(2v(x), 2v(y) + 1)$, so
+$1 + x + y\pi \in U_{w_1}^{(j)}$ means $v(x) \ge \lceil j/2\rceil$ and $v(y) \ge \lceil (j-1)/2\rceil$. Its norm is
+$(1 + x)^2 - 23uy^2$, which lies in $U_{23}^{(\lceil j/2\rceil)}$. Conversely $U_{23}^{(m)} \subseteq U_{w_1}^{(2m)}$, and every
+element of $U_{23}^{(m)}$ is the square, hence the norm, of an element of $U_{23}^{(m)}$, by <Ref id="04RC" /> with $n = 2$. So
+$N(U_{w_1}^{(2m-1)}) = N(U_{w_1}^{(2m)}) = U_{23}^{(m)}$ for $m \ge 1$. With $m = k$ this shows that $\xi_{23} \circ N_{w_1}$ is trivial on $U_{w_1}^{(2k-1)}$, and with
+$m = k - 1$ that it is nontrivial on $U_{w_1}^{(2k-2)}$. Since $K_{w_2} = \mathbb{Q}_{23}$, we obtain
+$$
+a(\xi_{23} \circ N_{w_1}) = 2k - 1, \qquad a(\xi_{23} \circ N_{w_2}) = k ,
+$$
+in agreement with <Ref id="0QQ6" />, part 2.
+The trace of $x + y\pi$ is $2x$, so $\lbrace z \in K_{w_1} : \operatorname{Tr}(z\mathcal{O}_{w_1}) \subseteq \mathbb{Z}_{23}\rbrace = \pi^{-1}\mathcal{O}_{w_1}$,
+and $d_{w_1} = 1$, while $d_{w_2} = 0$. For $\nu' = \nu\cdot\xi\circ N$,
+$$
+A_{23}(\nu') = 1\cdot\bigl((2k - 1) + 1\bigr) + 1\cdot(k + 0) = 3k .
+$$
+The quadratic field $\mathbb{Q}(\sqrt{-23})$ is tamely ramified at $23$, so $a(\eta_{K,23}) = 1$, and
+$\nu\vert_{\mathbb{Q}_{23}^\times}$ is unramified. By <Ref id="04RC" /> with $n = 3$, cubing is a bijection of
+$U_{23}^{(k-1)}$, so $\xi_{23}^3$ is nontrivial there and has conductor exponent $k$. This is larger than the conductor exponents of the other two factors of $\omega_{\nu', 23}$. Hence $a(\omega_{\nu', 23}) = k$, and
+condition 2 of saturation reads $3k \ge 2k + 12$, that is, $k \ge 12$. With $k = 12$ the stand-in at $23$ is built from three
+characters of $\mathbb{Q}_{23}^\times$ with conductor exponents adding up to $36$. For an unramified $\chi$ both sides of the
+functional equation carry the factor $\chi(23)^{36}\,23^{36(1/2 - s)}$: on the Galois side, $24$ of the $36$ come from $w_1$
+($2k - 1 = 23$ from the conductor and $1$ from the different) and $12$ from $w_2$.
+
+**An unramified place above a bad prime.** Modulo $5$ the polynomial factors as $(x - 2)(x^2 + 2x - 2)$ with the quadratic
+factor irreducible, so $5$ has a place $w_1$ of degree $1$ and a place $w_2$ of degree $2$. Suppose $\nu_{w_2}$ is ramified but
+$\nu_{w_1}$ is not. Then $5$ is bad, and for unramified $\chi$ the Galois side has
+$L_5(s, \nu\cdot\chi\circ N) = (1 - \nu_{w_1}(5)\chi(5)5^{-s})^{-1}$, which is not constant. A stand-in built from ramified
+characters has constant zeta integrals and a monomial functional equation, so it cannot match, whatever its conductors
+(<Ref id="0RGA" /> makes this precise). Condition 1 of saturation removes this obstruction; the twist of the previous section
+achieves it.
+
+## Exercises
+
+<Exercise id="0RG8" difficulty="1">
+
+Let $K$ be the cubic field of discriminant $-23$ and $\nu$ a unitary Hecke character of $K$ with $\nu_w$ ramified, of
+conductor exponent $a$, at the place $w$ above the inert prime $2$.
+
+1. Show that $a(\omega_{\nu, 2}) \le a$.
+2. Deduce that condition 2 of saturation holds at $2$ when $a \ge 12$.
+
+<Solution>
+
+1. The field $\mathbb{Q}(\sqrt{-23})$ is unramified at $2$, because $-23 \equiv 1 \bmod 4$, so $\eta_{K, 2}$ is unramified. Since
+   $K_w/\mathbb{Q}_2$ is unramified, $v_w$ restricts to $v_2$ on $\mathbb{Q}_2$, so $1 + 2^a\mathbb{Z}_2 \subseteq U_w^{(a)}$ and
+   $\nu\vert_{\mathbb{Q}_2^\times}$ is trivial on $1 + 2^a\mathbb{Z}_2$. The product $\omega_{\nu, 2}$ of the two is trivial there, so
+   $a(\omega_{\nu, 2}) \le a$.
+2. Here $e_w = 1$, $f_w = 3$ and $d_w = 0$, so $A_2(\nu) = 3a$. If $a \ge 12$, then
+   $3a \ge 2a + 12 \ge 2a(\omega_{\nu,2}) + 12$ by part 1.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0RG9" difficulty="2">
+
+Let $\nu$ be saturated and $p$ a bad prime.
+
+1. Show that replacing $\psi_p$ by $\psi_p^{-1}$ multiplies $\varepsilon_p(\frac12, \nu, \psi_p)$ by $\nu\vert_{\mathbb{Q}_p^\times}(-1)$,
+   and multiplies $\prod_i\varepsilon(\frac12, \nu_i, \psi_p)$ by $\omega_{\nu, p}(-1)$ for any $\nu_1, \nu_2, \nu_3$ as in the theorem
+   on stand-ins. Conclude that the two sides of the corollary change by factors whose ratio is $\eta_{K, p}(-1)$.
+2. For the field of discriminant $-23$ show that $\eta_{K, 23}(-1) = -1$.
+
+<Hint>
+
+For part 2, $\eta_K$ is a Hecke character of $\mathbb{Q}$, so the product of its local components at $-1$ is $1$.
+
+</Hint>
+
+<Solution>
+
+1. Replacing $\psi_p$ by $\psi_p^{-1}$ replaces each $\psi_w = \psi_p\circ\operatorname{Tr}$ by $\psi_w^{-1}$. By <Ref id="0QY7" />,
+   $\varepsilon_p(\frac12, \nu, \psi_p)$ is multiplied by $\prod_{w \mid p}\nu_w(-1)$, which is the value at $-1$
+   of $\nu$ restricted to $\mathbb{Q}_p^\times$ (embedded diagonally in $\prod_{w \mid p}K_w^\times$). In the same way
+   $\prod_i\varepsilon(\frac12, \nu_i, \psi_p)$ is multiplied by $\nu_1\nu_2\nu_3(-1) = \omega_{\nu, p}(-1) = \nu\vert_{\mathbb{Q}_p^\times}(-1)\,\eta_{K,p}(-1)$.
+   The ratio of the two factors is $\eta_{K, p}(-1)$.
+2. The character $\eta_K$ belongs to the imaginary quadratic field $\mathbb{Q}(\sqrt{-23})$, which is unramified outside $23$ and
+   $\infty$. Its archimedean component is $\operatorname{sgn}$, because complex conjugation is nontrivial on the field, and at
+   every prime $\ell \ne 23$ it is unramified, so $\eta_{K, \ell}(-1) = 1$. As $\eta_K$ is trivial on $\mathbb{Q}^\times$,
+   $1 = \eta_K(-1) = \prod_v\eta_{K, v}(-1) = (-1)\cdot\eta_{K, 23}(-1)$, so $\eta_{K, 23}(-1) = -1$.
+
+So at $p = 23$ the matching of the corollary holds for one of the two characters $\psi_{23}^{\pm1}$ and fails by a sign for the
+other, unless $\theta$ is adjusted.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0RGA" difficulty="2">
+
+Let $\nu$ be a unitary Hecke character of $K$, let $p$ be a prime and suppose that $\nu_{w_0}$ is unramified for some $w_0 \mid p$. Show that for every unramified unitary
+$\chi$ the function $s \mapsto \gamma_p(s, \nu\cdot\chi\circ N, \psi_p)$ has a zero, and conclude that it is not of the form
+$cB^{-s}$ with $c \ne 0$, $B \gt 0$. Explain why no vector of a principal series of three ramified characters, with the properties of the theorem on
+stand-ins, can satisfy the functional equation of the corollary for $\nu$ at $p$.
+
+<Hint>
+
+Locate the zeros and the poles of an unramified factor $L(1 - s, \mu^{-1})/L(s, \mu)$ with $\mu$ unitary.
+
+</Hint>
+
+<Solution>
+
+For $w \mid p$ put $\mu_w = \nu_w\cdot\chi\circ N_w$, a unitary character. If $\mu_w$ is ramified, its factor in $\gamma_p$ is
+$\varepsilon(s, \mu_w, \psi_w)$, of the form $cB^{-s}$ with $c \ne 0$, which has no zeros or poles. If $\mu_w$ is unramified,
+with $\beta = \mu_w(\varpi_w)$ of absolute value $1$, its factor is
+$$
+\varepsilon(s, \mu_w, \psi_w)\,\frac{1 - \beta q_w^{-s}}{1 - \beta^{-1}q_w^{-(1-s)}} .
+$$
+The numerator vanishes exactly where $\lvert q_w^{-s}\rvert = 1$ and $q_w^{-s} = \beta^{-1}$, so on the line $\operatorname{Re}s = 0$;
+the denominator vanishes only on $\operatorname{Re}s = 1$. Since $\mu_{w_0}$ is unramified, $\gamma_p$ has at least one such factor.
+All zeros of the numerators lie on $\operatorname{Re}s = 0$ and all zeros of the denominators on $\operatorname{Re}s = 1$, so none
+cancel, and $\gamma_p$ has a zero (for instance where $q_{w_0}^{-s} = \mu_{w_0}(\varpi_{w_0})^{-1}$). A function $cB^{-s}$ with
+$c \ne 0$ has no zeros.
+
+For a vector as in the theorem on stand-ins, the zeta integral $Z(s, \rho(k)W, \chi) = \omega(k_{33})$ is a nonzero constant
+(take $k = 1$, where it is $1$) and the dual integral is $\theta\chi(p)^Ap^{A(1/2-s)}$, of the form $cB^{-s}$. The functional
+equation of the corollary would force $\gamma_p$ to be their quotient, again of the form $cB^{-s}$, which we have excluded.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0RGB" difficulty="1">
+
+Let $p$ be a good prime of $\nu$ of splitting type $1 + 2$, with places $w_1$ ($f = 1$) and $w_2$ ($f = 2$). Put
+$a = \nu_{w_1}(p)$ and $b = \nu_{w_2}(p)$. Write down the Satake parameters induced from $\nu$, and check directly that twisting by
+$\xi\circ N$, with $\xi_p$ unramified, multiplies each of them by $\xi_p(p)$.
+
+<Solution>
+
+Here $P_p(X) = (1 - aX)(1 - bX^2)$, so the Satake parameters are $a$, $\beta$ and $-\beta$, where $\beta^2 = b$. Since $p$ is a
+uniformiser of both $K_{w_1}$ and $K_{w_2}$ (both are unramified over $\mathbb{Q}_p$), the twisted values are
+$\nu'_{w_1}(p) = a\,\xi_p(N_{w_1}p) = a\,\xi_p(p)$ and $\nu'_{w_2}(p) = b\,\xi_p(p^2) = b\,\xi_p(p)^2$. The new parameters are
+$a\xi_p(p)$ and the two square roots $\pm\beta\xi_p(p)$ of $b\xi_p(p)^2$, which is the old list multiplied by $\xi_p(p)$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0RGC" difficulty="1">
+
+Show that a character $\lambda$ of $\mathbb{Z}_p^\times$ with $\lambda(-1) = 1$ and conductor exponent exactly $k \ge 1$ exists if and only if
+$p \ge 5$, or $p = 3$ and $k \ge 2$, or $p = 2$ and $k \ge 3$. So $k \ge 3$ in <Ref id="0RG3" /> is a bound that works for every prime.
+
+<Solution>
+
+Suppose first that $k \ge 2$. The proof of <Ref id="0RG3" /> gives such a character as soon as $x = 1 + p^{k-1}$ does not lie in
+$H = \lbrace\pm1\rbrace(1 + p^k\mathbb{Z}_p)$. For odd $p$ that proof only used $k \ge 2$. For $p = 2$ and $k \ge 3$ it is the lemma itself. For $p = 2$ and $k = 2$,
+a character with conductor exponent $2$ factors through $(\mathbb{Z}/4)^\times = \lbrace\pm1\rbrace$, and if it is trivial on $-1$ it is trivial.
+
+Now let $k = 1$. A character of conductor exponent $1$ is a nontrivial character of $\mathbb{Z}_p^\times/(1 + p\mathbb{Z}_p) \cong (\mathbb{Z}/p)^\times$, and one that is trivial
+on $-1$ exists exactly when $(\mathbb{Z}/p)^\times \ne \lbrace\pm1\rbrace$. This holds for $p \ge 5$ and fails for $p = 2$ and $p = 3$.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+<Ref id="0QFD" /> takes a saturated character $\nu$, puts the stand-in of the theorem above at every bad prime, the spherical
+vectors of <Ref id="0RE3" /> at the good primes and the archimedean test vector of <Ref id="0QW1" /> at infinity, and checks the
+hypotheses of the converse theorem <Ref id="0QFA" />: the support and growth bounds of the stand-ins give the convergence of
+the global sums, and part 3 of the theorem, together with Hecke's functional equation and the archimedean constant of
+<Ref id="0R02" />, gives the global functional equation for every twist unramified at the bad primes. <Ref id="0QFE" /> then
+proves cuspidality, extracts an irreducible constituent, and uses the twisting theorem to pass from saturated characters to all
+characters that are not norms. Its bound on the level, uniform in families, rests on the bound for the twist depth $k_p$ found here.
+
+The stand-ins say nothing about
+the true local components at the bad primes. Their local factors are recovered from global identities on <Ref id="0QFF" />, and
+the analogue of the stand-in idea for $\operatorname{GL}_2\times\operatorname{GL}_3$ reappears in the deep twists of
+<Ref id="0QFJ" />.

@@ -1,0 +1,770 @@
+---
+id: "0B57"
+title: "Witt vectors"
+summary: "The ring $W(A)$ of Witt vectors of a ring $A$, with $F$ and $V$. For a perfect field $k$ of characteristic $p$, $W(k)$ is the complete DVR with uniformiser $p$ and residue field $k$."
+kind: construction
+area: commutative-algebra
+level: grad
+unit: formal-groups
+requires: ["00QC"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 80
+tags: []
+sources:
+  - "serre-local-fields II.6"
+  - "hazewinkel"
+  - "lean-flt"
+lean:
+  - "WittVector"
+  - "WittVector.frobenius"
+  - "WittVector.verschiebung"
+  - "WittVector.teichmuller"
+---
+
+Every $p$-adic integer has a unique expansion $\sum_i d_ip^i$ with digits $d_i$ in $\lbrace 0, 1, \dots, p-1\rbrace$. These digits are chosen for
+convenience only, and the rule for adding two expansions, with its carries, has no pleasant formula. There is a better set of digits. For $a \in \mathbb{F}_p$ let
+$[a] \in \mathbb{Z}_p$ be the Teichmüller representative: $[0] = 0$, and for $a \ne 0$ the element $[a]$ is the root of unity of order dividing $p - 1$ that reduces to $a$
+(<Ref id="03LZ" />). Every $x \in \mathbb{Z}_p$ is $\sum_i[x_i]p^i$ for a unique sequence $(x_0, x_1, \dots)$ in $\mathbb{F}_p$ (<Ref id="03LT" />).
+
+What is the sequence of a sum? We look at $[a] + [b]$. Its first digit is $a + b$. For the second digit we use that congruent numbers modulo $p$ have
+congruent $p$-th powers modulo $p^2$. From $[a + b] \equiv [a] + [b] \pmod p$ and $[c]^p = [c]$ we obtain
+$$
+[a + b] = [a+b]^p \equiv ([a] + [b])^p = [a] + [b] + \sum_{i=1}^{p-1}\binom pi[a]^i[b]^{p-i} \pmod{p^2} .
+$$
+So the second digit of $[a] + [b]$ is $-\sum_{i=1}^{p-1}\frac1p\binom pi a^ib^{p-i}$, a polynomial in $a$ and $b$ with integer coefficients. The carries have become polynomials.
+
+Witt's discovery was that all the digits of sums and products are given by integral polynomials, once the digits are suitably normalised. The normalisation replaces the $i$-th digit by its $p^i$-th power. In $\mathbb{F}_p$
+this changes nothing, but over larger fields it is essential. Integral polynomials can be evaluated in any
+ring. They therefore define, for every ring $A$, a new ring $W(A)$ whose elements are the sequences in $A$, and $W(\mathbb{F}_p) = \mathbb{Z}_p$. For a finite
+field $\mathbb{F}_q$ we shall find the ring of integers of the unramified extension of $\mathbb{Q}_p$ with residue field $\mathbb{F}_q$. For a perfect field $k$, such as $\overline{\mathbb{F}}_p$, we obtain a
+discrete valuation ring of characteristic $0$ that is attached to $k$ without any choice.
+
+In this part of the book Witt vectors are used in two ways. Formal groups and finite group schemes over a perfect field $k$ will be described by modules over $W(k)$, and this is how
+the condition at $p$ in Wiles's theorem is computed. Formal groups over a ring $A$ that is not a field will be described by modules over $W(A)$. Drinfeld's theorem on Shimura curves, which enters the
+proof of Ribet's theorem, needs this generality.
+
+## Ghost components
+
+Throughout, $p$ is a fixed prime number and all rings are commutative with $1$. We number the components of a sequence from $0$. A ring $A$ is
+*$p$-torsion-free* if multiplication by $p$ is injective on $A$.
+
+To find the polynomials for all digits at once, we compute a $p$-adic integer $x = \sum_i[x_i]p^i$ from its digits without using Teichmüller representatives. Choose any $a_i \in \mathbb{Z}_p$ that reduces to $x_i \in \mathbb{F}_p$. Then
+$[x_i] \equiv a_i \pmod p$. As in the opening we take $p$-th powers. Each time the left side stays the same, and the congruence holds modulo one more power of $p$ (this is proved in <Ref id="0J51" /> below). After $n - i$ steps we have $[x_i] \equiv a_i^{p^{n-i}} \pmod{p^{n-i+1}}$. We multiply by $p^i$ and add, and find
+$$
+x \equiv a_0^{p^n} + p\,a_1^{p^{n-1}} + \dots + p^na_n \pmod{p^{n+1}} .
+$$
+The right side is a polynomial in the $a_i$ which makes sense in every ring.
+
+<Definition id="0J50" name="Ghost components" notation="$w_n(a)$">
+
+Let $A$ be a ring, $a = (a_0, a_1, a_2, \dots)$ a sequence in $A$ and $n \ge 0$. The *$n$-th ghost component* of $a$ is
+$$
+w_n(a) = \sum_{i=0}^n p^i a_i^{p^{n-i}} = a_0^{p^n} + p\,a_1^{p^{n-1}} + \dots + p^na_n .
+$$
+
+</Definition>
+
+Thus $w_0(a) = a_0$ and $w_1(a) = a_0^p + pa_1$. The aim is to define the sum of two sequences $a$ and $b$ so that ghost components add, and the product so that they multiply. If $p$ is invertible in $A$, this is easy. We can solve the equations $w_0(a) = g_0$, $w_1(a) = g_1, \dots$ one after the other for $a_0 = g_0$, $a_1 = \frac1p(g_1 - g_0^p)$ and so on, whatever the $g_n$ are.
+In general we would have to divide by $p$ in $A$, and this is possible only if the $g_n$ satisfy certain congruences. The main point is to know these congruences exactly. The basic one is the one used in the opening.
+
+<Theorem id="0J51" name="Powers of congruent elements" label="Lemma">
+
+Let $A$ be a ring and $I$ an ideal of $A$ with $p \in I$.
+
+1. If $x \equiv y \pmod{I^r}$ with $r \ge 1$, then $x^p \equiv y^p \pmod{I^{r+1}}$.
+2. Let $a$, $b$ be sequences in $A$ and $n \ge 0$. If $a_i \equiv b_i \pmod I$ for $0 \le i \le n$, then $w_n(a) \equiv w_n(b) \pmod{I^{n+1}}$.
+3. Suppose that $A$ is $p$-torsion-free. If $w_n(a) \equiv w_n(b) \pmod{p^{n+1}A}$ for all $n \ge 0$, then $a_n \equiv b_n \pmod{pA}$ for all $n \ge 0$. If $w_n(a) = w_n(b)$ for all $n \ge 0$, then $a = b$.
+
+</Theorem>
+
+<Proof>
+
+**Part 1.** Write $x = y + z$ with $z \in I^r$. Then $x^p - y^p = \sum_{i=1}^{p-1}\binom piy^{p-i}z^i + z^p$. In the sum each binomial coefficient is a multiple of $p$, so each term lies in $I\cdot I^r$. The last term
+lies in $I^{rp}$, and $rp \ge r + 1$.
+
+**Part 2.** Applying part 1 $n - i$ times gives $a_i^{p^{n-i}} \equiv b_i^{p^{n-i}} \pmod{I^{n-i+1}}$. Multiplying by $p^i \in I^i$ and summing over $i$ gives the claim.
+
+**Part 3.** We use induction on $n$. Suppose that $a_i \equiv b_i \pmod{pA}$ for $i \lt n$. As in part 2, with $I = pA$, the terms with $i \lt n$ in $w_n(a)$ and $w_n(b)$ have congruent sums modulo $p^{n+1}$. Hence $p^na_n \equiv p^nb_n \pmod{p^{n+1}A}$,
+and since $A$ is $p$-torsion-free, $a_n \equiv b_n \pmod{pA}$. The second statement follows by the same induction with equalities in place of congruences.
+
+</Proof>
+
+The following criterion says which sequences are sequences of ghost components. It needs a ring that carries a lift of the Frobenius map $x \mapsto x^p$ of $A/pA$. The polynomial ring $\mathbb{Z}[x_\lambda : \lambda \in \Lambda]$ is an example, with the ring homomorphism $\sigma$ that sends every variable $x_\lambda$ to $x_\lambda^p$. Indeed $x \mapsto \sigma(x)$ and $x \mapsto x^p$ induce
+two ring homomorphisms on $\mathbb{F}_p[x_\lambda : \lambda \in \Lambda]$ that agree on the variables, so they are equal.
+
+<Theorem id="0J52" name="Dwork's lemma" label="Lemma">
+
+Let $R$ be a ring and $\sigma \colon R \to R$ a ring homomorphism with $\sigma(x) \equiv x^p \pmod{pR}$ for all $x \in R$. For a sequence $(g_0, g_1, \dots)$ in $R$ the following are equivalent:
+
+- (a) there is a sequence $a$ in $R$ with $w_n(a) = g_n$ for all $n \ge 0$;
+- (b) $g_{n+1} \equiv \sigma(g_n) \pmod{p^{n+1}R}$ for all $n \ge 0$.
+
+If $R$ is $p$-torsion-free, then the sequence $a$ in (a) is unique.
+
+</Theorem>
+
+<Proof>
+
+From the definition,
+$$
+w_{n+1}(a) = w_n(a_0^p, a_1^p, \dots, a_n^p) + p^{n+1}a_{n+1} . \tag{1}
+$$
+On the other hand $\sigma(w_n(a)) = w_n(\sigma(a_0), \dots, \sigma(a_n))$, because $\sigma$ is a ring homomorphism. Since $\sigma(a_i) \equiv a_i^p \pmod{pR}$, part 2 of <Ref id="0J51" /> gives
+$$
+\sigma(w_n(a)) \equiv w_n(a_0^p, \dots, a_n^p) \pmod{p^{n+1}R} . \tag{2}
+$$
+Now (1) and (2) show that $w_{n+1}(a) \equiv \sigma(w_n(a)) \pmod{p^{n+1}R}$, so (a) implies (b).
+
+Conversely, assume (b). We construct $a_0, a_1, \dots$ one after the other. Put $a_0 = g_0$. If $a_0, \dots, a_n$ are found with $w_i(a) = g_i$ for $i \le n$, then by (b) and (2)
+$$
+g_{n+1} \equiv \sigma(g_n) = \sigma(w_n(a)) \equiv w_n(a_0^p, \dots, a_n^p) \pmod{p^{n+1}R} .
+$$
+So there is $a_{n+1} \in R$ with $g_{n+1} = w_n(a_0^p, \dots, a_n^p) + p^{n+1}a_{n+1}$, and this is $w_{n+1}(a)$ by (1).
+
+The uniqueness is the last statement of <Ref id="0J51" />.
+
+</Proof>
+
+## The ring of Witt vectors
+
+For a ring $A$ let $W(A)$ be the set of all sequences $a = (a_0, a_1, \dots)$ in $A$. A ring homomorphism $f \colon A \to B$ induces the map $W(f) \colon W(A) \to W(B)$, $(a_i) \mapsto (f(a_i))$.
+
+<Theorem id="0J53" name="Existence of the Witt vector ring" long="Existence and uniqueness of the ring structure on Witt vectors">
+
+There is exactly one way to give each set $W(A)$ a ring structure such that $W(f)$ is a ring homomorphism for every ring homomorphism $f$, and such that all the ghost components $w_n \colon W(A) \to A$ are ring homomorphisms. The zero of $W(A)$ is $(0, 0, 0, \dots)$ and the unit element is
+$(1, 0, 0, \dots)$. There are polynomials with integer coefficients
+$$
+S_n, M_n \in \mathbb{Z}[a_0, \dots, a_n, b_0, \dots, b_n], \qquad I_n \in \mathbb{Z}[a_0, \dots, a_n]
+$$
+such that the $n$-th components of $a + b$, $ab$ and $-a$ are $S_n(a; b)$, $M_n(a; b)$ and $I_n(a)$, for all $a, b \in W(A)$ and every ring $A$.
+
+</Theorem>
+
+<Proof>
+
+The idea is to construct the operations on the universal pair of sequences, where the ghost components determine everything, and to specialise.
+
+**The polynomials.** Let $P = \mathbb{Z}[a_0, a_1, \dots, b_0, b_1, \dots]$, with the homomorphism $\sigma$ that raises each variable to the $p$-th power. By <Ref id="0J52" /> the ghost components of the sequences $a = (a_0, a_1, \dots)$ and $b = (b_0, b_1, \dots)$ satisfy condition (b). The
+condition is preserved by sums, products and negatives, since $\sigma$ is a ring homomorphism. So there are unique sequences $S$, $M$, $I$ in $P$ with
+$$
+w_n(S) = w_n(a) + w_n(b), \qquad w_n(M) = w_n(a)w_n(b), \qquad w_n(I) = -w_n(a) .
+$$
+The first of these equations reads
+$$
+p^nS_n = w_n(a) + w_n(b) - \sum_{i=0}^{n-1}p^iS_i^{p^{n-i}} , \tag{3}
+$$
+and there are similar equations for $M_n$ and $I_n$. By induction on $n$ they show that $S_n$, $M_n$, $I_n$ only involve the variables with indices at most $n$, and that $I_n$ does not involve the $b_i$.
+
+**The operations.** For a ring $A$ and $a, b \in W(A)$ define $a + b$, $ab$ and $-a$ by evaluating these polynomials. Since polynomials with integer coefficients commute with ring homomorphisms, $W(f)$ respects the operations for every
+$f \colon A \to B$. The identities between ghost components hold in $P$, so they hold after every evaluation: $w_n(a + b) = w_n(a) + w_n(b)$, and so on.
+
+**The ring axioms.** If $A$ is $p$-torsion-free, then the map $W(A) \to \prod_{n \ge 0}A$, $a \mapsto (w_n(a))_n$, is injective, by part 3 of <Ref id="0J51" />. It respects the operations, and it sends $(0, 0, \dots)$ to $(0, 0, \dots)$ and $(1, 0, 0, \dots)$ to $(1, 1, \dots)$. The product ring satisfies the
+ring axioms, so $W(A)$ satisfies them too. An arbitrary $A$ is a quotient of a polynomial ring $B$ over $\mathbb{Z}$, with one variable for each element of $A$. The map $W(B) \to W(A)$ is surjective and respects the operations, and $B$ is $p$-torsion-free. Hence the axioms hold in $W(A)$.
+
+**Uniqueness.** Suppose that another such family of ring structures is given. In $W(P)$ the sum of the two universal sequences has ghost components $w_n(a) + w_n(b)$. Since $P$ is $p$-torsion-free, a sequence in $P$ is determined by its ghost components, so this sum is $S$. Any two sequences in a ring $A$ are the images of the universal ones under a homomorphism $P \to A$. By functoriality their sum has
+components $S_n(a; b)$. The same argument applies to products.
+
+</Proof>
+
+<Definition id="0J54" name="Witt vectors" notation="$W(A)$, $W_n(A)$" lean="WittVector">
+
+Let $A$ be a ring. The ring $W(A)$ of the preceding theorem is the ring of ($p$-typical) *Witt vectors* of $A$, and the elements $a_0, a_1, \dots$ of $A$ are the *components* of $a = (a_0, a_1, \dots) \in W(A)$. For $n \ge 1$ the ring $W_n(A)$ of *Witt vectors of length $n$* is the
+set of all $(a_0, \dots, a_{n-1}) \in A^n$, with the operations given by the polynomials $S_i$, $M_i$ and $I_i$ for $i \lt n$.
+
+</Definition>
+
+The $i$-th component of a sum or product depends only on the components with index at most $i$. So the truncation $W(A) \to W_n(A)$ is a surjective ring homomorphism, and $W(A) = \varprojlim_n W_n(A)$. In particular $W_n(A)$ is a ring, and $W_1(A) = A$. The ghost components
+$w_0, \dots, w_{n-1}$ are defined on $W_n(A)$.
+
+The first polynomials are
+$$
+\begin{gathered}
+S_0 = a_0 + b_0, \qquad S_1 = a_1 + b_1 - \sum_{i=1}^{p-1}\frac1p\binom pia_0^ib_0^{p-i}, \qquad M_0 = a_0b_0, \\
+M_1 = a_0^pb_1 + b_0^pa_1 + pa_1b_1 .
+\end{gathered}
+$$
+The polynomial $S_1$ contains the carry that we found in the opening. The later ones are long, and one never writes them down. What is needed is their shape, which we now describe. Give the variables $a_i$ and $b_i$ the weight $p^i$.
+
+<Theorem id="0J55" name="Homogeneity of the Witt polynomials" label="Lemma">
+
+1. The polynomials $S_n$ and $I_n$ are homogeneous of weight $p^n$. The polynomial $M_n$ is homogeneous of weight $p^n$ in the variables $a_i$ alone, and also in the variables $b_i$ alone.
+2. We have $S_n = a_n + b_n + T_n$, where $T_n$ is a polynomial in the variables $a_i$, $b_i$ with $i \lt n$, and every monomial of $T_n$ contains at least one $a_i$ and at least one $b_j$.
+
+</Theorem>
+
+<Proof>
+
+**Part 1.** Let $t$ be a further variable. The sequence $a' = (ta_0, t^pa_1, t^{p^2}a_2, \dots)$ has the ghost components $w_n(a') = t^{p^n}w_n(a)$, and similarly for $b$. So the sequence $(t^{p^n}S_n(a; b))_n$ has the ghost components $t^{p^n}(w_n(a) + w_n(b)) = w_n(a') + w_n(b')$.
+These are also the ghost components of $(S_n(a'; b'))_n$. The ring $P[t]$ is $p$-torsion-free, so $S_n(a'; b') = t^{p^n}S_n(a; b)$, which is the homogeneity of $S_n$. The proof for $I_n$ is the same. For $M_n$ we replace only $a$ by $a'$, or only $b$ by $b'$.
+
+**Part 2.** In (3) the variables $a_n$ and $b_n$ occur only in the summands $p^na_n$ and $p^nb_n$ on the right. So $T_n = S_n - a_n - b_n$ involves only the variables with index less than $n$. Since $a + 0 = a$, we have $S_n(a; 0) = a_n$, and so $T_n(a; 0) = 0$. This says that every monomial of $T_n$ contains some $b_j$. By symmetry it contains
+some $a_i$.
+
+</Proof>
+
+In a ring $A$ with $pA = 0$ the ghost components say very little, because $w_n(a) = a_0^{p^n}$ depends only on $a_0$. The computation at the beginning of the preceding section shows what to do instead. There the components $x_i$ lay in $\mathbb{F}_p$, and we evaluated $w_n$ on lifts $a_i \in \mathbb{Z}_p$. The result did not depend
+on the lifts modulo $p^{n+1}$. The same works for any ring and any ideal that contains $p$, and it will be our bridge between characteristic $p$ and characteristic $0$.
+
+<Theorem id="0J56" name="The ghost map modulo powers of an ideal" label="Proposition" notation="$\theta_n$">
+
+Let $A$ be a ring, $I$ an ideal of $A$ with $p \in I$, and $n \ge 0$. There is a unique map
+$$
+\theta_n \colon W_{n+1}(A/I) \to A/I^{n+1}
+$$
+that sends $(\bar a_0, \dots, \bar a_n)$ to the class of $w_n(a_0, \dots, a_n)$, where $a_i \in A$ is any lift of $\bar a_i$. It is a ring homomorphism.
+
+</Theorem>
+
+<Proof>
+
+By part 2 of <Ref id="0J51" /> the class of $w_n(a_0, \dots, a_n)$ modulo $I^{n+1}$ does not depend on the lifts. So $\theta_n$ is well defined. The composite of the surjective ring homomorphism $W(A) \to W_{n+1}(A/I)$ with $\theta_n$ is the ring homomorphism $w_n \colon W(A) \to A$ followed by
+the projection to $A/I^{n+1}$. Hence $\theta_n$ is a ring homomorphism.
+
+</Proof>
+
+For $A = \mathbb{Z}_p$ and $I = p\mathbb{Z}_p$ the map $\theta_n \colon W_{n+1}(\mathbb{F}_p) \to \mathbb{Z}/p^{n+1}\mathbb{Z}$ sends $(x_0, \dots, x_n)$ to the class of $\sum_{i=0}^n[x_i]p^i$, by the computation just recalled. It is bijective, because every class modulo $p^{n+1}$ has a unique
+expansion of this form. So $W_{n+1}(\mathbb{F}_p) \cong \mathbb{Z}/p^{n+1}\mathbb{Z}$. These isomorphisms are compatible for varying $n$, and in the limit $W(\mathbb{F}_p) \cong \mathbb{Z}_p$, where $(x_0, x_1, \dots)$ corresponds to $\sum_i[x_i]p^i$, as announced in the opening.
+
+## Teichmüller representatives, Verschiebung and Frobenius
+
+Three operations on Witt vectors are used all the time. The first is the multiplicative map that provides the digits $[a]$ of the opening. The second shifts the components. The third shifts the ghost components.
+
+<Theorem id="0J57" name="The Frobenius of Witt vectors" label="Lemma">
+
+There are unique polynomials $F_n \in \mathbb{Z}[a_0, \dots, a_{n+1}]$, $n \ge 0$, such that the sequence $(F_0, F_1, \dots)$ has the ghost components $w_n(F_0, F_1, \dots) = w_{n+1}(a_0, a_1, \dots)$. The polynomial $F_n$ is homogeneous of weight $p^{n+1}$, and $F_n \equiv a_n^p \pmod p$.
+
+</Theorem>
+
+<Proof>
+
+Work in $P = \mathbb{Z}[a_0, a_1, \dots]$ with $\sigma(a_i) = a_i^p$. By <Ref id="0J52" /> for the sequence $a$, the elements $g_n = w_{n+1}(a)$ satisfy $g_{n+1} \equiv \sigma(g_n) \pmod{p^{n+2}}$. This is more than condition (b) for the sequence $(g_n)$, so $F_n$ exists and is unique. The recursion
+$p^nF_n = w_{n+1}(a) - \sum_{i \lt n}p^iF_i^{p^{n-i}}$ shows that $F_n$ involves only $a_0, \dots, a_{n+1}$. For the homogeneity let $a' = (ta_0, t^pa_1, t^{p^2}a_2, \dots)$ with a further variable $t$, as in the proof of <Ref id="0J55" />. The sequences $(F_n(a'))_n$ and $(t^{p^{n+1}}F_n(a))_n$ both have the ghost components $w_{n+1}(a') = t^{p^{n+1}}w_{n+1}(a)$, so they are equal. Finally, by (1),
+$$
+w_n(F_0, F_1, \dots) = w_{n+1}(a) \equiv w_n(a_0^p, a_1^p, \dots) \pmod{p^{n+1}} \qquad\text{for all } n ,
+$$
+and part 3 of <Ref id="0J51" /> gives $F_n \equiv a_n^p \pmod p$.
+
+</Proof>
+
+<Definition id="0J58" name="Teichmüller representative, Verschiebung and Frobenius" notation="$[a]$, $V$, $F$" lean="WittVector.teichmuller WittVector.verschiebung WittVector.frobenius">
+
+Let $A$ be a ring.
+
+1. The *Teichmüller representative* of $a \in A$ is $[a] = (a, 0, 0, \dots) \in W(A)$.
+2. The *Verschiebung* is the map $V \colon W(A) \to W(A)$, $V(a_0, a_1, a_2, \dots) = (0, a_0, a_1, \dots)$.
+3. The *Frobenius* is the map $F \colon W(A) \to W(A)$, $F(a) = (F_0(a), F_1(a), \dots)$, with the polynomials $F_n$ of the preceding lemma.
+
+</Definition>
+
+Their ghost components are
+$$
+\begin{gathered}
+w_n([a]) = a^{p^n}, \qquad w_0(Va) = 0, \quad w_n(Va) = p\,w_{n-1}(a) \ (n \ge 1), \\
+w_n(Fa) = w_{n+1}(a) .
+\end{gathered} \tag{4}
+$$
+For example $F_0 = a_0^p + pa_1$. The German word Verschiebung means shift. All three maps commute with $W(f)$ for every ring homomorphism $f$.
+
+<Theorem id="0J59" name="Relations between F, V and Teichmüller representatives">
+
+Let $A$ be a ring, $x, y \in W(A)$ and $a, b \in A$.
+
+1. $F$ is a ring homomorphism, and $V$ is additive.
+2. $FV(x) = px$ and $V(F(x)y) = xV(y)$.
+3. $[ab] = [a][b]$, $F[a] = [a^p]$, $[a]V(x) = V([a^p]x)$, and $[a](x_0, x_1, x_2, \dots) = (ax_0, a^px_1, a^{p^2}x_2, \dots)$.
+4. For $n \ge 0$ the set $V^nW(A)$ consists of the Witt vectors whose first $n$ components are $0$. It is an ideal, and $W(A)/V^nW(A) = W_n(A)$ for $n \ge 1$. Moreover
+$$
+(x_0, x_1, \dots) = (x_0, \dots, x_{n-1}, 0, 0, \dots) + V^n(x_n, x_{n+1}, \dots) .
+$$
+5. If $pA = 0$, then $F(x_0, x_1, \dots) = (x_0^p, x_1^p, \dots)$ and $VF(x) = FV(x) = px = (0, x_0^p, x_1^p, \dots)$.
+
+</Theorem>
+
+<Proof>
+
+Each identity in 1 to 4 says that certain polynomials with integer coefficients in the components of $x$ and $y$ and in $a$, $b$ are equal. It is therefore enough to prove it when $A$ is the polynomial ring over $\mathbb{Z}$ in all these variables. This ring is $p$-torsion-free, so it suffices to compare ghost components, using (4).
+
+**Part 1.** The ghost components of $F(x + y)$ and $F(x) + F(y)$ are both $w_{n+1}(x) + w_{n+1}(y)$, and similarly for products. Also $F(1) = 1$. Both $V(x + y)$ and $V(x) + V(y)$ have the ghost components $0$ and $pw_{n-1}(x) + pw_{n-1}(y)$ for $n \ge 1$.
+
+**Part 2.** We have $w_n(FVx) = w_{n+1}(Vx) = pw_n(x)$. For the second formula both sides have $w_0 = 0$, and for $n \ge 1$
+$$
+\begin{aligned}
+w_n(V(F(x)y)) &= p\,w_{n-1}(Fx)\,w_{n-1}(y) = w_n(x)\cdot p\,w_{n-1}(y) \\
+&= w_n(x)w_n(Vy) .
+\end{aligned}
+$$
+
+**Part 3.** The first two formulas follow from $w_n([a]) = a^{p^n}$. The third is the second formula of part 2 with the Witt vector $[a]$ in place of $x$ and $x$ in place of $y$. For the last one we compute
+$w_n(ax_0, a^px_1, \dots) = \sum_ip^ia^{p^n}x_i^{p^{n-i}} = w_n([a])w_n(x)$.
+
+**Part 4.** The definition of $V$ gives the description of the set $V^nW(A)$. It is the kernel of the ring homomorphism $W(A) \to W_n(A)$, which is surjective. For the displayed formula note that $w_m(V^nz) = p^nw_{m-n}(z)$ for $m \ge n$ and $w_m(V^nz) = 0$ for $m \lt n$. With $z = (x_n, x_{n+1}, \dots)$ this is the
+part of the sum $w_m(x)$ with indices $i \ge n$, and the other summand contributes the part with $i \lt n$.
+
+**Part 5.** The formula for $F$ holds because $F_n \equiv a_n^p \pmod p$. For the second statement we compare $p$ and $V(1)$ in $W(\mathbb{Z})$. The ghost components of $p$ are $p, p, p, \dots$, and those of $V(1)$ are $0, p, p, \dots$. By part 3 of <Ref id="0J51" />, the components of $p$ and of $V(1)$ are congruent modulo $p$. Applying the homomorphism
+$W(\mathbb{Z}) \to W(A)$ we find that $p = V(1)$ in $W(A)$. By part 2, $VF(x) = V(F(x)\cdot 1) = xV(1) = px$. The components of $VF(x)$ are $0, x_0^p, x_1^p, \dots$.
+
+</Proof>
+
+In characteristic $p$ the maps $F$ and $V$ commute. In general $VF(x) = V(1)x$, while $FV(x) = px$, and $V(1) \ne p$ in $W(\mathbb{Z})$, since the first component of $p$ is $p$.
+
+The additivity of $V$ has a consequence for the addition polynomials. Comparing the components of $V(x) + V(y)$ and $V(x + y)$ we find
+$$
+S_n(0, a_1, \dots, a_n; 0, b_1, \dots, b_n) = S_{n-1}(a_1, \dots, a_n; b_1, \dots, b_n) \qquad (n \ge 1) .
+$$
+
+By part 4 we may form infinite sums in $W(A)$: if $z_i \in V^iW(A)$ for each $i$, then for every $n$ the partial sums of $\sum_iz_i$ have the same image in $W_n(A)$ from some point on, and so they define an element of $W(A) = \varprojlim W_n(A)$. We say that $W(A)$ is *$V$-adically complete*. Applying part 4 repeatedly we obtain
+$$
+(x_0, x_1, x_2, \dots) = \sum_{i \ge 0}V^i[x_i] . \tag{5}
+$$
+So every Witt vector is built from Teichmüller representatives. For later use we name the components of a sum of two of them.
+
+<Definition id="0J5A" name="The polynomials s_n" notation="$s_n(a, b)$">
+
+For $n \ge 0$ let $s_n(a, b) = S_n(a, 0, \dots, 0; b, 0, \dots, 0) \in \mathbb{Z}[a, b]$.
+
+</Definition>
+
+So in $W(A)$, for every ring $A$ and all $a, b \in A$,
+$$
+[a] + [b] = \sum_{n \ge 0}V^n[s_n(a, b)] .
+$$
+By the homogeneity lemma $s_n$ is homogeneous of degree $p^n$, in the usual sense. The $s_n$ are determined by the equations $\sum_{i=0}^np^is_i^{p^{n-i}} = a^{p^n} + b^{p^n}$. So $s_0 = a + b$ and $s_1 = \frac1p\bigl(a^p + b^p - (a+b)^p\bigr)$. For $p = 2$ we have $s_1 = -ab$ and $s_2 = -a^3b - 2a^2b^2 - ab^3$.
+
+## Witt vectors with components in an ideal
+
+<Notation id="0J5R" symbol="$W(N)$" name="Witt vectors with components in an ideal" />
+
+Let $N$ be an ideal of a ring $A$. We write $W(N)$ for the set of all $x \in W(A)$ whose components all lie in $N$. This is the kernel of the ring homomorphism $W(A) \to W(A/N)$, so it is an ideal of $W(A)$. Later we shall send a Witt vector in $W(N)$ to a sum of points of a formal group with coordinates in $N$, one point for each component. If there are infinitely many nonzero components, this is an infinite sum, which has no meaning when $A$ carries no topology. We
+therefore need a smaller set.
+
+<Definition id="0J5B" name="Finite Witt vectors with nilpotent components" notation="$\widehat W(N)$">
+
+Let $N$ be a nilpotent ideal of a ring $A$. Then $\widehat W(N)$ is the set of all $x \in W(N)$ with only finitely many nonzero components.
+
+</Definition>
+
+It is not obvious that a sum of two such vectors is again of this kind, because the carries could go on for ever. Indeed this happens without the assumption that $N$ is nilpotent. In $W(\mathbb{F}_2) \cong \mathbb{Z}_2$ the vectors with finitely many nonzero components correspond to the finite sums of
+distinct powers of $2$, that is, to the integers $m \ge 0$. They do not form a subgroup, since $-1 = \sum_i2^i$ has infinitely many nonzero components. For nilpotent $N$ the homogeneity of the Witt polynomials makes the carries stop.
+
+<Theorem id="0J5C" name="Finite Witt vectors form an ideal" label="Proposition">
+
+Let $N$ be a nilpotent ideal of a ring $A$. Then $\widehat W(N)$ is an ideal of $W(A)$, and it is stable under $F$ and $V$. Every element of $\widehat W(N)$ is a finite sum $\sum_{i=0}^{m-1}V^i[x_i]$ with $x_i \in N$.
+
+</Theorem>
+
+<Proof>
+
+The idea is that a component of large index is a sum of monomials of high degree in elements of $N$. We use the weights of <Ref id="0J55" />.
+
+Let $N^r = 0$ with $r \ge 1$, and let $x, y \in \widehat W(N)$ have $x_i = y_i = 0$ for $i \ge m$, where $m \ge 1$. The $n$-th component of $x + y$ is $S_n(x; y)$. Only monomials in the variables $a_i$, $b_i$ with $i \lt m$ contribute to it. These variables have weight at most $p^{m-1}$, and the monomial has weight $p^n$, so its
+degree is at least $p^{n-m+1}$. For $p^{n-m+1} \ge r$ its value lies in $N^r = 0$. Hence $x + y$ has only finitely many nonzero components. The same argument with $I_n$ shows that $-x \in \widehat W(N)$.
+
+Now let $z \in W(A)$ be arbitrary. A monomial of $M_n(z; x)$ has weight $p^n$ in the components of $x$ alone, so the argument applies again and $zx \in \widehat W(N)$. For $F$ we use that $F_n$ is homogeneous of weight $p^{n+1}$ (<Ref id="0J57" />). The map $V$ only shifts the components, and the last statement is (5).
+
+</Proof>
+
+## Perfect fields
+
+In a ring of characteristic $p$ we have $p = VF$. If the Frobenius is bijective, then $V$ and $p$ differ only by an automorphism, and the filtration of $W(k)$ by the ideals $V^nW(k)$ becomes the filtration by the powers of $p$. This is why perfect fields are the best case.
+
+Let $k$ be a perfect field of characteristic $p$, that is, a field in which every element has a $p$-th root. The $p$-th root is unique, and we write $a^{p^{-i}}$ for the unique $p^i$-th root of $a$. Most of the next results hold with the same proof for every *perfect $\mathbb{F}_p$-algebra*, by which we
+mean a ring $k$ with $pk = 0$ for which $a \mapsto a^p$ is bijective. We recall that a ring $A$ is complete for an ideal $I$ if $A \to \varprojlim A/I^n$ is bijective (<Ref id="02E5" />). It is called *$p$-adically complete* if this holds for $I = pA$. Completeness thus includes $\bigcap_nI^n = 0$.
+
+<Theorem id="0J5D" name="Witt vectors of a perfect ring" long="Structure of the Witt vectors of a perfect field">
+
+Let $k$ be a perfect $\mathbb{F}_p$-algebra.
+
+1. $F$ is an automorphism of the ring $W(k)$, and $p^nW(k) = V^nW(k)$ for all $n \ge 0$. The ring $W(k)$ is $p$-torsion-free and $p$-adically complete, and $x \mapsto x_0$ induces an isomorphism $W(k)/pW(k) \cong k$.
+2. For $x = (x_0, x_1, \dots) \in W(k)$ we have
+$$
+x = \sum_{i \ge 0}p^i\,[x_i^{p^{-i}}] .
+$$
+3. If $k$ is a perfect field, then $W(k)$ is a complete discrete valuation ring with uniformiser $p$ and residue field $k$, and its field of fractions $W(k)[1/p]$ has characteristic $0$.
+
+</Theorem>
+
+<Proof>
+
+**Part 1.** By part 5 of <Ref id="0J59" />, $F$ raises the components to the $p$-th power, so it is bijective, and $p^n = V^nF^n$. Hence $p^nW(k) = V^nF^nW(k) = V^nW(k)$. Since $V$ and $F$ are injective, so is multiplication by $p$. The quotients $W(k)/p^nW(k)$ are the rings $W_n(k)$, and $W(k) = \varprojlim W_n(k)$. For $n = 1$ we have $W_1(k) = k$.
+
+**Part 2.** By (5) it is enough to note that $V^i[x_i] = V^iF^i[x_i^{p^{-i}}] = p^i[x_i^{p^{-i}}]$.
+
+**Part 3.** Let $x \ne 0$ in $W(k)$, and let $n$ be the smallest index with $x_n \ne 0$. Then $x \in V^nW(k) = p^nW(k)$, so $x = p^nu$, and $u_0 \ne 0$ since $x \notin V^{n+1}W(k) = p^{n+1}W(k)$. The image $u_0$ of $u$ in $W(k)/pW(k) = k$ is a unit, so $u$ is a unit of the $p$-adically complete ring $W(k)$ (<Ref id="02EA" />).
+
+The product of two nonzero elements $p^nu$ and $p^mu'$ is $p^{n+m}uu'$. It is not zero, because $W(k)$ is $p$-torsion-free. So $W(k)$ is an integral domain, and $p \ne 0$ in it, while $p$ is not a unit.
+
+For $x = p^nu$ as above put
+$v(x) = n$. This is multiplicative, and $v(x + y) \ge \min(v(x), v(y))$ because $p^nW(k)$ is an ideal. It extends to a discrete valuation on the field of fractions, whose nonzero elements are the $p^nu$ with $n \in \mathbb{Z}$ and $u \in W(k)^\times$. The valuation ring is $W(k)$ and $v(p) = 1$. Finally $\mathbb{Z} \to W(k)$ is injective: an integer $p^sm$ with $p \nmid m$ is $p^s$ times a unit.
+
+</Proof>
+
+Part 2 is the expansion from which we started. In $\mathbb{Z}_p$ the $p$-th roots do not show, because $a^p = a$ for $a \in \mathbb{F}_p$. For a larger field they cannot be avoided: the digits $x_i^{p^{-i}}$ are not the components $x_i$, and it is in terms of the $x_i$ that the ring operations are polynomial. If $k$ is a field that is not perfect, $W(k)$ is still defined, but $VW(k)$ is larger than $pW(k)$ and $W(k)$ is not a discrete valuation ring with uniformiser $p$. An exercise below looks at such a case.
+
+The next theorem says that ring homomorphisms out of $W(k)$ are determined by what they do on residue rings. We state it for an arbitrary ideal containing $p$, because we shall apply it to Artinian local rings.
+
+<Theorem id="0J5E" name="Universal property of the Witt vectors of a perfect ring" long="Universal property of W(k) for a perfect ring k">
+
+Let $k$ be a perfect $\mathbb{F}_p$-algebra. Let $A$ be a ring that is complete for an ideal $I$ with $p \in I$, and let $\varphi \colon k \to A/I$ be a ring homomorphism. There is exactly one ring homomorphism $\Phi \colon W(k) \to A$ such that $\Phi(x) \bmod I = \varphi(x_0)$ for all $x \in W(k)$.
+
+</Theorem>
+
+<Proof>
+
+The idea is the one behind the ghost components. To compute $\Phi([a])$ modulo a high power of $I$, we lift a $p^n$-th root of $a$ to $A$ in any way and raise the lift to the power $p^n$.
+
+**Uniqueness.** Let $a \in k$ and $n \ge 0$, and choose a lift $y_n \in A$ of $\varphi(a^{p^{-n}})$. Then $\Phi([a^{p^{-n}}]) \equiv y_n \pmod I$, and taking $p$-th powers $n$ times we get
+$$
+\Phi([a]) = \Phi([a^{p^{-n}}])^{p^n} \equiv y_n^{p^n} \pmod{I^{n+1}}
+$$
+by <Ref id="0J51" />. This holds for all $n$, and $\bigcap_nI^n = 0$, so $\Phi([a])$ is determined by $\varphi$. By part 2 of <Ref id="0J5D" /> every $x \in W(k)$ is congruent modulo $p^n$ to a finite sum of elements $p^i[b_i]$. Since $\Phi(p^nW(k)) \subseteq I^n$, the element $\Phi(x)$ is determined modulo $I^n$ for every $n$.
+
+**Existence.** For $n \ge 0$ let $\Phi_n$ be the composite
+$$
+W(k) \xrightarrow{\ F^{-n}\ } W(k) \xrightarrow{\ W(\varphi)\ } W(A/I) \longrightarrow W_{n+1}(A/I) \xrightarrow{\ \theta_n\ } A/I^{n+1}
+$$
+of ring homomorphisms. Here $F$ is bijective by <Ref id="0J5D" />, and $\theta_n$ is the homomorphism of <Ref id="0J56" />. Explicitly, let $y_{i,n} \in A$ be a lift of $\varphi(x_i^{p^{-n}})$. Then $\Phi_n(x)$ is the class of $\sum_{i=0}^np^iy_{i,n}^{p^{n-i}}$ modulo $I^{n+1}$. For $n \ge 1$ we reduce this modulo $I^n$. The term with $i = n$ vanishes. For $i \lt n$ we write $y_{i,n}^{p^{n-i}} = (y_{i,n}^p)^{p^{n-1-i}}$ and
+observe that $y_{i,n}^p$ is a lift of $\varphi(x_i^{p^{-(n-1)}})$, so it may serve as $y_{i,n-1}$. Hence $\Phi_n(x) \bmod I^n$ is $\Phi_{n-1}(x)$. The maps $\Phi_n$ are therefore compatible and define a ring homomorphism
+$\Phi \colon W(k) \to \varprojlim_nA/I^{n+1} = A$. Modulo $I$ it is $\Phi_0(x) = \varphi(x_0)$.
+
+</Proof>
+
+<Theorem id="0J5F" name="Consequences of the universal property" label="Corollary" long="Uniqueness and functoriality of W(k)">
+
+Let $k$ be a perfect $\mathbb{F}_p$-algebra.
+
+1. Let $A$ be a $p$-torsion-free, $p$-adically complete ring and $\varphi \colon k \to A/pA$ an isomorphism. Then the lift $\Phi \colon W(k) \to A$ of $\varphi$ is an isomorphism. In particular, if $k$ is a perfect field, then a complete discrete valuation ring with uniformiser $p$ and residue field $k$ is isomorphic to $W(k)$ by exactly one isomorphism that induces the identity on $k$.
+2. For a perfect $\mathbb{F}_p$-algebra $k'$ the map $f \mapsto W(f)$ is a bijection from the ring homomorphisms $k \to k'$ to the ring homomorphisms $W(k) \to W(k')$. The Frobenius $F$ of $W(k)$ corresponds to the map $x \mapsto x^p$ of $k$.
+3. Let $k$ be a perfect field and $A$ a local ring with maximal ideal $\mathfrak m$ and residue field $k$. If $\mathfrak m$ is nilpotent, or if $A$ is complete for $\mathfrak m$, then there is exactly one ring homomorphism $W(k) \to A$ that induces the identity on residue fields.
+
+</Theorem>
+
+<Proof>
+
+**Part 1.** We show by induction on $n$ that $\Phi$ induces an isomorphism $W(k)/p^n \to A/p^n$. For $n = 1$ this is the hypothesis on $\varphi$. Both rings are $p$-torsion-free, so multiplication by $p^n$ identifies $W(k)/p$ with $p^nW(k)/p^{n+1}W(k)$ and $A/p$ with $p^nA/p^{n+1}A$. So $\Phi$ is bijective on these subgroups of $W(k)/p^{n+1}$ and $A/p^{n+1}$, and on the
+quotients by them, by induction. Hence it is bijective on $W(k)/p^{n+1}$. Passing to the limit, $\Phi$ is an isomorphism. A complete discrete valuation ring with uniformiser $p$ is a domain in which $p \ne 0$, so it is $p$-torsion-free, and it is $p$-adically complete by assumption. The isomorphism is unique by <Ref id="0J5E" />.
+
+**Part 2.** A ring homomorphism $W(k) \to W(k')$ induces a homomorphism $k = W(k)/p \to W(k')/p = k'$, and by <Ref id="0J5E" /> with $A = W(k')$ and $I = pA$ each homomorphism $f \colon k \to k'$ comes from exactly one. Since $W(f)$ induces $f$, it is this one. By part 5 of <Ref id="0J59" />, $F = W(x \mapsto x^p)$.
+
+**Part 3.** The residue characteristic is $p$, so $p \in \mathfrak m$. A nilpotent ideal is an ideal for which the ring is complete. So <Ref id="0J5E" /> applies with $I = \mathfrak m$.
+
+</Proof>
+
+We write $\sigma$ for the automorphism $F$ of $W(k)$ when $k$ is perfect, and also for the automorphism $x \mapsto x^p$ of $k$. It is the *Frobenius automorphism* of $W(k)$.
+
+Part 1 of <Ref id="0J5F" /> identifies $W(k)$ for finite fields. Let $q = p^f$ with $f \ge 1$. By <Ref id="03NU" /> there is an unramified extension $\mathbb{Q}_q$ of $\mathbb{Q}_p$ of degree $f$, unique in a fixed algebraic closure, and its residue field is $\mathbb{F}_q$. Its ring of integers $\mathbb{Z}_q$ is a complete discrete valuation ring
+(<Ref id="03LT" />) with uniformiser $p$. So there is a unique isomorphism
+$$
+W(\mathbb{F}_q) \cong \mathbb{Z}_q
+$$
+that induces the identity on $\mathbb{F}_q$. In particular $W(\mathbb{F}_p) = \mathbb{Z}_p$. Under the isomorphism $\sigma$ corresponds to the Frobenius element of $\operatorname{Gal}(\mathbb{Q}_q/\mathbb{Q}_p)$, because both induce $x \mapsto x^p$ on $\mathbb{F}_q$. For $a \in \mathbb{F}_q^\times$ the element $[a]$ is a root of unity of order dividing $q - 1$ that reduces to $a$, so the notation agrees
+with the usual one.
+
+If $k \subseteq k'$ are perfect fields, then $W(k) \subseteq W(k')$, and $p$ is a uniformiser of both rings.
+
+## Semilinear maps over an algebraically closed field
+
+Let $k$ be a perfect field of characteristic $p$. In the following chapters we shall meet additive maps $\phi \colon M \to M$ on $W(k)$-modules that are not linear but satisfy a rule such as $\phi(xm) = \sigma(x)\phi(m)$. If $k$ is algebraically closed, $M$ is finitely generated and $\phi$ is bijective, then the module has a simple structure: $M$ has generators that are fixed by $\phi$. This goes back to Lang.
+
+<Definition id="0J5G" name="Semilinear map">
+
+Let $k$ be a perfect field of characteristic $p$, let $M$, $M'$ be $W(k)$-modules and $f \in \mathbb{Z}$. An additive map $\phi \colon M \to M'$ is *$\sigma^f$-linear* if $\phi(xm) = \sigma^f(x)\phi(m)$ for all $x \in W(k)$ and $m \in M$.
+
+</Definition>
+
+The first example is $M = W(k)$ with $\phi = \sigma^f$ for $f \ge 1$. A Witt vector $x$ is fixed by $\sigma^f$ if and only if $x_i^{q} = x_i$ for all $i$, where $q = p^f$. If $k$ is algebraically closed, these are the $x$ with components in the subfield $\mathbb{F}_q$ of $k$. So
+$$
+W(k)^{\sigma^f = 1} = W(\mathbb{F}_q) = \mathbb{Z}_q . \tag{6}
+$$
+Since $\sigma^{-f}$ has the same fixed elements as $\sigma^f$, we also have $W(k)^{\sigma^{-f} = 1} = \mathbb{Z}_q$. For a $\sigma^{\pm f}$-linear map $\phi \colon M \to M$ we write $M^{\phi = 1} = \lbrace m \in M : \phi(m) = m\rbrace$. This is a $\mathbb{Z}_q$-submodule of $M$. We begin with vector spaces over $k$. A map on a $k$-vector space is called $\sigma^f$-linear if it is so on the corresponding $W(k)$-module, that is, if $\phi(xm) = x^{p^f}\phi(m)$ for $x \in k$.
+
+<Theorem id="0J5H" name="Bases of fixed vectors" label="Lemma">
+
+Let $k$ be an algebraically closed field of characteristic $p$, let $f \ge 1$ and $q = p^f$. Let $M$ be a finite-dimensional $k$-vector space and $\phi \colon M \to M$ a bijective $\sigma^f$-linear map. Then $M$ has a basis of vectors that are fixed by $\phi$, and $\phi - 1 \colon M \to M$ is surjective.
+
+</Theorem>
+
+<Proof>
+
+We use induction on $\dim_kM$. For $M = 0$ there is nothing to prove. Let $M \ne 0$.
+
+**A nonzero fixed vector.** We look for it among the combinations of $v, \phi(v), \phi^2(v), \dots$ for some $v \ne 0$. Let $r \ge 1$ be minimal such that $\phi^r(v)$ is a linear combination of the vectors before it:
+$$
+\phi^r(v) = \sum_{i=0}^{r-1}c_i\phi^i(v) .
+$$
+Then $v, \phi(v), \dots, \phi^{r-1}(v)$ are linearly independent. A bijective semilinear map takes linearly independent vectors to linearly independent ones, because $\sum_ix_i\phi(u_i) = \phi\bigl(\sum_ix_i^{1/q}u_i\bigr)$. So $\phi(v), \dots, \phi^r(v)$ are linearly independent, and therefore $c_0 \ne 0$. For $u = \sum_{i=0}^{r-1}x_i\phi^i(v)$ we have
+$\phi(u) = \sum_{i=0}^{r-1}x_i^q\phi^{i+1}(v)$. So $\phi(u) = u$ means that
+$$
+x_0 = c_0x_{r-1}^q, \qquad x_i = x_{i-1}^q + c_ix_{r-1}^q \quad (1 \le i \le r - 1) .
+$$
+We put $t = x_{r-1}$ and use the first $r - 1$ of these equations to define $x_0, \dots, x_{r-2}$ in terms of $t$. The last equation becomes
+$$
+t = c_0^{q^{r-1}}t^{q^r} + c_1^{q^{r-2}}t^{q^{r-1}} + \dots + c_{r-1}t^q .
+$$
+(For $r = 1$ it is $t = c_0t^q$.) We look for a solution $t \ne 0$. Dividing by $t$ gives a polynomial equation of degree $q^r - 1 \ge 1$, because $c_0 \ne 0$, and its constant term is not $0$. Since $k$ is algebraically closed, it has a solution $t \in k$, and $t \ne 0$. The corresponding vector $u$ is fixed by $\phi$ and not zero, since $x_{r-1} \ne 0$.
+
+**The induction step.** The line $ku$ is stable under $\phi$, and $\phi$ induces a bijective $\sigma^f$-linear map on $M/ku$. By induction $M/ku$ has a basis of fixed vectors. Let $v'$ be a representative in $M$ of one of them. Then $\phi(v') - v' = cu$ with $c \in k$, and for $x \in k$
+$$
+\phi(v' + xu) - (v' + xu) = (c + x^q - x)u .
+$$
+Choose $x$ with $x^q - x + c = 0$. Then $v' + xu$ is a fixed vector with the same image in $M/ku$. Doing this for each basis vector, and adding $u$, we obtain a basis of $M$ consisting of fixed vectors.
+
+**Surjectivity.** With respect to such a basis $\phi$ is the map $(x_1, \dots, x_d) \mapsto (x_1^q, \dots, x_d^q)$ on $k^d$. For every $c \in k$ the equation $x^q - x = c$ has a solution in $k$, so $\phi - 1$ is surjective.
+
+</Proof>
+
+<Theorem id="0J5I" name="Lang's theorem for modules over W(k)" long="Descent of modules over W(k) along a bijective semilinear map">
+
+Let $k$ be an algebraically closed field of characteristic $p$, let $f$ be a nonzero integer and $q = p^{\lvert f\rvert}$. Let $M$ be a finitely generated $W(k)$-module and $\phi \colon M \to M$ a bijective $\sigma^f$-linear map. Then:
+
+1. the map $\phi - 1 \colon M \to M$ is surjective;
+2. $M^{\phi = 1}$ is a finitely generated $\mathbb{Z}_q$-module, and the map
+$$
+W(k) \otimes_{\mathbb{Z}_q} M^{\phi = 1} \to M, \qquad x \otimes m \mapsto xm,
+$$
+is an isomorphism.
+
+In particular, if $M$ is free of rank $d$ over $W(k)$, then $M^{\phi = 1}$ is free of rank $d$ over $\mathbb{Z}_q$. If $M$ has finite length over $W(k)$, then $M^{\phi = 1}$ has the same length over $\mathbb{Z}_q$.
+
+</Theorem>
+
+<Proof>
+
+If $f \lt 0$, the map $\phi^{-1}$ is $\sigma^{-f}$-linear and bijective, it has the same fixed elements as $\phi$, and $\phi - 1 = -\phi(\phi^{-1} - 1)$. So we may assume that $f \ge 1$. We write $W = W(k)$. By the structure theorem for modules over a principal ideal domain (<Ref id="01KM" />), $M$ is a direct sum of copies of $W$ and modules
+$W/p^sW$. The ring $W$ is $p$-adically complete (<Ref id="0J5D" />), and hence so is $M$.
+
+The plan is to work modulo $p$ first, where the preceding lemma applies, and then to correct a solution modulo higher and higher powers of $p$. This proves part 1 and shows that $M$ is generated by fixed elements. Part 2 follows by applying the same facts to the relations between these generators.
+
+**Part 1.** Since $\phi$ is additive and bijective, $\phi(pM) = pM$, and $\phi$ induces a bijective $\sigma^f$-linear map on the $k$-vector space $M/pM$. By <Ref id="0J5H" />, $M = (\phi - 1)M + pM$. So a given $m \in M$ is $(\phi - 1)m_0 + pr_1$ with $m_0, r_1 \in M$. We write $r_1$ in the same way as $(\phi - 1)m_1 + pr_2$, and so on. Since $\phi - 1$ commutes with multiplication by $p$, we obtain elements $m_0, m_1, \dots$ of $M$ such that
+$$
+m - (\phi - 1)(m_0 + pm_1 + \dots + p^nm_n) \in p^{n+1}M \qquad\text{for all } n .
+$$
+Let $m' = \sum_ip^im_i$. Then $m - (\phi - 1)m' \in p^{n+1}M$ for all $n$, because $\phi$ maps $p^{n+1}M$ to itself. So $m = (\phi - 1)m'$.
+
+**Generators.** Let $\bar u_1, \dots, \bar u_d$ be a basis of $M/pM$ consisting of fixed vectors (<Ref id="0J5H" />). We lift each of them to a fixed element of $M$. Let $u \in M$ be any lift of $\bar u_j$. Then $\phi(u) - u = pm$ for some $m \in M$, and by part 1 $m = (\phi - 1)m'$. The element $u_j = u - pm'$ is a lift of $\bar u_j$, and
+$\phi(u_j) = u_j$. By Nakayama's lemma (<Ref id="024J" />) the $W$-module $M$ is generated by $u_1, \dots, u_d \in M^{\phi = 1}$. This holds for every $M$ and $\phi$ as in the theorem.
+
+**Part 2.** Let $\phi_0$ be the map $\sigma^f$ on each component of $W^d$, and let $\pi \colon W^d \to M$ be the surjective $W$-linear map that sends the standard basis to $u_1, \dots, u_d$. Then $\pi\phi_0 = \phi\pi$. The kernel $K$ of $\pi$ is a finitely generated $W$-module, because $W$ is Noetherian. It satisfies $\phi_0(K) \subseteq K$. If $\phi_0(x) \in K$, then
+$\phi(\pi(x)) = 0$ and hence $x \in K$. So $\phi_0$ is bijective on $K$, and what we have proved applies to $K$.
+
+By (6) the fixed elements of $W^d$ form the module $\mathbb{Z}_q^d$. We claim that the sequence
+$$
+0 \to K^{\phi_0 = 1} \to \mathbb{Z}_q^d \xrightarrow{\ \pi\ } M^{\phi = 1} \to 0
+$$
+is exact. Only the surjectivity has to be shown. Let $m \in M^{\phi = 1}$ and $m = \pi(x)$ with $x \in W^d$. Then $(\phi_0 - 1)x \in K$, and by part 1 for $K$ there is $y \in K$ with $(\phi_0 - 1)y = (\phi_0 - 1)x$. The element $x - y$ is fixed by $\phi_0$ and $\pi(x - y) = m$. In particular $M^{\phi = 1}$ is finitely generated over $\mathbb{Z}_q$.
+
+Since the tensor product is right exact (<Ref id="0264" />), $W \otimes_{\mathbb{Z}_q}M^{\phi = 1}$ is the quotient of $W^d = W \otimes_{\mathbb{Z}_q}\mathbb{Z}_q^d$ by the $W$-submodule generated by $K^{\phi_0 = 1}$. By the step on generators, applied to $K$, this submodule is $K$. Hence $W \otimes_{\mathbb{Z}_q} M^{\phi = 1} \cong W^d/K \cong M$, and the isomorphism is the map in the theorem.
+
+**The last statements.** By the structure theorem over $\mathbb{Z}_q$, $M^{\phi = 1}$ is isomorphic to $\mathbb{Z}_q^s \oplus \bigoplus_j\mathbb{Z}_q/p^{e_j}$ for some $s$ and $e_j \ge 1$, and by part 2 $M$ is isomorphic to $W^s \oplus \bigoplus_jW/p^{e_j}$. So $M$ is free of rank $d$ if and only if $M^{\phi = 1}$ is. If $M$ has finite length, then $s = 0$, and both lengths
+are $\sum_je_j$.
+
+</Proof>
+
+Both hypotheses are needed. The map $\phi = p\sigma$ on $W(k)$ is $\sigma$-linear and injective but not bijective, and its only fixed element is $0$, since $x = p^n\sigma^n(x)$ for all $n$. What remains of the theorem over a field that is not algebraically closed is the subject of <Ref id="0J5Q" />.
+
+## Rings with a lift of Frobenius
+
+Let $R$ be a $p$-torsion-free ring and $\sigma$ a lift of Frobenius to $R$, as in Dwork's lemma. An element $x \in R$ then has a natural sequence of ghost components, namely $x, \sigma(x), \sigma^2(x), \dots$, because this sequence satisfies the criterion of Dwork's lemma with equalities in place of congruences.
+
+<Theorem id="0J5J" name="Frobenius lifts and Witt vectors" long="The homomorphism from a ring with a lift of Frobenius to its Witt vectors" notation="$s_\sigma$">
+
+Let $R$ be a $p$-torsion-free ring and $\sigma \colon R \to R$ a ring homomorphism with $\sigma(x) \equiv x^p \pmod{pR}$ for all $x \in R$.
+
+1. There is exactly one ring homomorphism $s_\sigma \colon R \to W(R)$ with $w_n(s_\sigma(x)) = \sigma^n(x)$ for all $x \in R$ and $n \ge 0$. The component of index $0$ of $s_\sigma(x)$ is $x$, and $F \circ s_\sigma = s_\sigma \circ \sigma = W(\sigma) \circ s_\sigma$.
+2. If $R'$ is a second such ring, with the lift $\sigma'$, and $f \colon R \to R'$ is a ring homomorphism with $f\sigma = \sigma'f$, then $W(f) \circ s_\sigma = s_{\sigma'} \circ f$.
+3. If $x \in R$ satisfies $\sigma(x) = x^p$, then $s_\sigma(x) = [x]$.
+
+</Theorem>
+
+<Proof>
+
+**Part 1.** The sequence $g_n = \sigma^n(x)$ satisfies $g_{n+1} = \sigma(g_n)$. By <Ref id="0J52" /> there is exactly one $s_\sigma(x) \in W(R)$ with these ghost components. Since $R$ is $p$-torsion-free, elements of $W(R)$ are determined by their ghost components. The remaining claims follow by comparing them. The ghost components of $s_\sigma(x + y)$ and $s_\sigma(x) + s_\sigma(y)$ are
+$\sigma^n(x) + \sigma^n(y)$, and similarly for products and for $1$. The three elements $F(s_\sigma(x))$, $s_\sigma(\sigma(x))$ and $W(\sigma)(s_\sigma(x))$ all have the ghost components $\sigma^{n+1}(x)$. The component of index $0$ is $w_0(s_\sigma(x)) = x$.
+
+**Part 2.** Both $W(f)(s_\sigma(x))$ and $s_{\sigma'}(f(x))$ have the ghost components $f(\sigma^n(x)) = \sigma'^n(f(x))$.
+
+**Part 3.** In this case $\sigma^n(x) = x^{p^n} = w_n([x])$.
+
+</Proof>
+
+Composing with the reduction $W(R) \to W(R/pR)$ we obtain a ring homomorphism $R \to W(R/pR)$, $x \mapsto \overline{s_\sigma(x)}$. It lifts the elements of $R$ to Witt vectors over a ring of characteristic $p$. For $R = W(k)$ with $k$ a perfect field and the Frobenius $\sigma$ it is a ring homomorphism $W(k) \to W(k)$ that induces the identity on $k$, so by <Ref id="0J5E" />
+it is the identity.
+
+For formal groups over $W(k)$ we shall need the case of the ring of power series over $W(k)$. We write $\mathcal O = W(k)$ and $X = (X_1, \dots, X_d)$, and for a multi-index $m = (m_1, \dots, m_d)$ we write $X^m = X_1^{m_1}\cdots X_d^{m_d}$. Let $B = \mathcal O[[X]]$, and let $(X)$ be the ideal of $B$ generated by $X_1, \dots, X_d$.
+
+<Theorem id="0J5K" name="The Frobenius lift on power series" label="Proposition" long="The Frobenius lift on power series over W(k)">
+
+Let $k$ be a perfect field of characteristic $p$, $\mathcal O = W(k)$ and $B = \mathcal O[[X_1, \dots, X_d]]$. The map
+$$
+\sigma \colon B \to B, \qquad \sigma\Bigl(\sum_mc_mX^m\Bigr) = \sum_m\sigma(c_m)X^{pm},
+$$
+is a ring homomorphism with $\sigma(h) \equiv h^p \pmod{pB}$ for all $h \in B$. The homomorphism $s_\sigma \colon B \to W(B)$ satisfies $s_\sigma(X_j) = [X_j]$ for all $j$. If $h \in (X)$ and $s_\sigma(h) = (t_0, t_1, \dots)$, then $t_i \in (X)^{p^i}$ for all $i$, and
+$$
+\sigma^n(h) = \sum_{i=0}^np^it_i^{p^{n-i}} \qquad\text{for all } n \ge 0 .
+$$
+
+</Theorem>
+
+<Proof>
+
+The map $\sigma$ is the composite of the application of $\sigma$ to the coefficients and the substitution $X_j \mapsto X_j^p$, so it is a ring homomorphism. For $h = \sum c_mX^m$ the reduction of $\sigma(h)$ in $k[[X]]$ is $\sum\bar c_m^{\,p}X^{pm}$. The $p$-th power map of $k[[X]]$ is additive. For each $n$ it maps $(X)^n$ to $(X)^{pn}$, so modulo $(X)^{pn}$ the $p$-th power of $\bar h$ is that of the
+polynomial $\sum_{\lvert m\rvert \lt n}\bar c_mX^m$, which is $\sum_{\lvert m\rvert \lt n}\bar c_m^{\,p}X^{pm}$. Hence $\bar h^p = \sum\bar c_m^{\,p}X^{pm}$, as claimed. The ring $B$ is $p$-torsion-free because $\mathcal O$ is, so <Ref id="0J5J" /> applies, and its part 3 gives $s_\sigma(X_j) = [X_j]$.
+
+The displayed formula is the equation $w_n(s_\sigma(h)) = \sigma^n(h)$. For $h \in (X)$ we show $t_i \in (X)^{p^i}$ by induction on $i$. We have $t_0 = h$. For $i \ge 1$
+$$
+p^it_i = \sigma^i(h) - \sum_{j=0}^{i-1}p^jt_j^{p^{i-j}} .
+$$
+Here $\sigma^i(h) \in (X)^{p^i}$, since $\sigma$ maps $(X)^r$ into $(X)^{pr}$, and $t_j^{p^{i-j}} \in (X)^{p^i}$ by induction. So $p^it_i$ lies in $(X)^{p^i}$, which means that it contains no monomial of degree less than $p^i$. Since $\mathcal O$ is $p$-torsion-free, neither does $t_i$.
+
+</Proof>
+
+## Examples
+
+**Computations in $\mathbb{Z}_p = W(\mathbb{F}_p)$.** Here $x_i^{p^{-i}} = x_i$, so $(x_0, x_1, \dots)$ is the number $\sum_i[x_i]p^i$. The number $p$ is $(0, 1, 0, 0, \dots)$. For odd $p$ we have $[-1] = -1$, because $-1$ is a root of unity of order dividing $p - 1$. For $p = 3$ therefore $2 = -1 + 3 = [-1] + 3\,[1]$, which means that
+$$
+2 = (-1, 1, 0, 0, \dots) \in W(\mathbb{F}_3) .
+$$
+We can compare this with the polynomials $s_n$, since $2 = [1] + [1]$. Indeed $s_0(1, 1) = 2$, then $s_1(1, 1) = \frac13(2 - 2^3) = -2$, and $s_2(1, 1) = \frac19\bigl(2 - 2^9 - 3\cdot(-2)^3\bigr) = -54$. Modulo $3$ these are $-1$, $1$, $0$. For $p = 2$ the situation is different: $[-1] = [1] = 1$ in $W(\mathbb{F}_2)$, and $-1 = \sum_i2^i = (1, 1, 1, \dots)$.
+
+**The field $\mathbb{F}_4$.** Let $\mathbb{F}_4 = \lbrace 0, 1, \omega, \omega^2\rbrace$. In $W(\mathbb{F}_4) = \mathbb{Z}_2[\zeta]$ the element $\zeta = [\omega]$ is a primitive third root of unity, and $1 + \zeta + \zeta^2 = 0$. Hence $[1] + [\omega] = -[\omega^2] = [\omega^2]\cdot(1, 1, 1, \dots)$. By part 3 of <Ref id="0J59" /> the components of this element are $\omega^2, (\omega^2)^2, (\omega^2)^4, \dots$, so
+$$
+[1] + [\omega] = (\omega^2, \omega, \omega^2, \omega, \dots) .
+$$
+The component of index $1$ agrees with $s_1(1, \omega) = -\omega = \omega$. As a series in powers of $2$ the same element is $\sum_i2^i[\omega^2]$, with constant digits. This shows the difference between digits and components.
+
+**An algebraically closed field.** The ring $W(\overline{\mathbb{F}}_p)$ contains all the rings $\mathbb{Z}_{p^f} = W(\mathbb{F}_{p^f})$. Their union is the ring of integers of the maximal unramified extension of $\mathbb{Q}_p$. The union $U$ consists of the Witt vectors whose components all lie in one finite field, and it is not all of $W(\overline{\mathbb{F}}_p)$. The $n$ components of an element of $W_n(\overline{\mathbb{F}}_p)$ do lie in one finite field, so $U \to W_n(\overline{\mathbb{F}}_p)$ is surjective. If $x \in U$ is
+$p^ny$ with $y \in W(\overline{\mathbb{F}}_p)$, then the components of $y$ are $p^n$-th roots of components of $x$, and $y \in U$. Hence $U/p^nU \cong W_n(\overline{\mathbb{F}}_p)$ for all $n$, and $W(\overline{\mathbb{F}}_p)$ is the $p$-adic completion of $U$.
+
+**A ring in which $p$ is invertible.** If $p \in A^\times$, then the equations $w_n(a) = g_n$ can be solved for $a_0, a_1, \dots$ successively, for any $g_n$. So the ghost components give a ring isomorphism from $W(A)$ onto the product of infinitely many copies of $A$. The interest of $W(A)$ lies in the rings in which $p$ is not invertible.
+
+**Square zero.** Let $N$ be an ideal of $A$ with $N^2 = 0$. By <Ref id="0J55" /> every monomial of $T_n = S_n - a_n - b_n$ contains some $a_i$ and some $b_j$, so its value on elements of $N$ is $0$. Hence addition in $W(N)$ is addition of components. If moreover $pA = 0$, then $F$ is $0$ on $W(N)$, because $x^p = 0$ for $x \in N$. For the ring $A = k[\epsilon]$ with $\epsilon^2 = 0$ and $N = \epsilon A$
+this will describe the first-order deformations of a formal group.
+
+## Exercises
+
+<Exercise id="0J5L" difficulty="1">
+
+Let $p$ be odd. Find the components of the following elements of $\mathbb{Z}_p = W(\mathbb{F}_p)$: $-1$, $1 - p$, $\frac1{1-p}$ and $\frac p{1+p}$. Which of the answers remain correct for $p = 2$?
+
+<Solution>
+
+The components of $\sum_i[c_i]p^i$ with $c_i \in \mathbb{F}_p$ are $c_0, c_1, \dots$. For odd $p$ we have $[-1] = -1$. So $-1 = (-1, 0, 0, \dots)$ and $1 - p = [1] + [-1]p = (1, -1, 0, 0, \dots)$. The geometric series gives $\frac1{1-p} = \sum_ip^i = (1, 1, 1, \dots)$ and
+$$
+\frac p{1+p} = \sum_{i \ge 1}(-1)^{i-1}p^i = (0, 1, -1, 1, -1, \dots) .
+$$
+
+For $p = 2$ only the third answer is correct, as its derivation did not use $[-1] = -1$. It says that $-1 = (1, 1, 1, \dots)$. This is also the value of $1 - p$, for which the formula above would give $(1, 1, 0, \dots) = 3$. The number $-1$ is not $(-1, 0, \dots) = [1] = 1$. The last formula would give $(0, 1, 1, \dots) = 2 + 4 + \dots = -2$, while $\frac p{1+p} = \frac23$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0J5M" difficulty="1">
+
+Let $x = V^i[a]$ and $y = V^j[b]$ in $W(A)$ with $i \ge j$.
+
+1. Show that $xy = p^jV^i[ab^{p^{i-j}}]$.
+2. Suppose that $pA = 0$. Deduce that $V^iW(A)\cdot V^jW(A) \subseteq V^{i+j}W(A)$. Show that this is false for $A = \mathbb{Z}$ and $i = j = 1$.
+
+<Solution>
+
+1. Applying $V(F(x)y) = xV(y)$ repeatedly we get $V^i(z)\,y = V^i(zF^i(y))$ for all $z, y \in W(A)$. Here $F^i(V^j[b]) = F^{i-j}(p^j[b]) = p^j[b^{p^{i-j}}]$, because $FV = p$ and $F$ is a ring homomorphism with $F[b] = [b^p]$. So $xy = V^i([a]\cdot p^j[b^{p^{i-j}}]) = p^jV^i[ab^{p^{i-j}}]$.
+
+2. For $z, z' \in W(A)$ the same formula gives $V^i(z)V^j(z') = V^i(zF^iV^j(z'))$. If $pA = 0$, then $F$ and $V$ commute, so $F^iV^j(z') = V^jF^i(z')$ and $zV^jF^i(z') = V^j(F^j(z)F^i(z'))$. So the product is $V^{i+j}(F^j(z)F^i(z'))$. For $A = \mathbb{Z}$ we have $V(1)V(1) = pV(1)$ by part 1. Its first ghost component is $w_1 = p^2$ and $w_0 = 0$, so the component of index $1$ is
+$p \ne 0$, and $V(1)^2 \notin V^2W(\mathbb{Z})$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0J5N" difficulty="2">
+
+Let $A$ be a ring with $pA = 0$.
+
+1. Show that $W(A)$ is $p$-torsion-free if and only if $A$ is reduced, that is, has no nonzero nilpotent elements.
+2. Show that $W(A)/pW(A) \to A$, $x \mapsto x_0$, is an isomorphism if and only if every element of $A$ is a $p$-th power.
+3. For $A = \mathbb{F}_p[t]$ show that $W(A)/pW(A)$ has a nonzero nilpotent element, although $A$ is a domain.
+
+<Hint>
+
+Use the formula for $px$ in part 5 of <Ref id="0J59" />. For part 3 try $V[t]$.
+
+</Hint>
+
+<Solution>
+
+1. We have $p(x_0, x_1, \dots) = (0, x_0^p, x_1^p, \dots)$. So multiplication by $p$ is injective if and only if $a^p = 0$ implies $a = 0$ in $A$. If $A$ is reduced, this holds. Conversely suppose that it holds and that $a \in A$ is nilpotent. Then $a^{p^n} = 0$ for some $n$, and taking away one $p$-th power at a time we find $a = 0$.
+
+2. The map is surjective with kernel $VW(A)/pW(A)$. The elements of $pW(A)$ are the vectors $(0, y_0, y_1, \dots)$ in which every $y_i$ is a $p$-th power, and the elements of $VW(A)$ are the vectors $(0, y_0, y_1, \dots)$ with arbitrary $y_i$. The two sets are equal if and only if every element of $A$ is a $p$-th power.
+
+3. The element $t$ is not a $p$-th power in $\mathbb{F}_p[t]$, so $V[t] = (0, t, 0, \dots)$ is not in $pW(A)$. By the preceding exercise $V[t]\cdot V[t] = pV[t^2] \in pW(A)$. So the class of $V[t]$ is nonzero with square $0$. For rings that are not perfect one should therefore not think of $W(A)$ as a lift of $A$ to characteristic $0$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0J5O" difficulty="2">
+
+Consider the two lifts of Frobenius $\sigma(X) = X^p$ and $\sigma'(X) = (1 + X)^p - 1$ on $R = \mathbb{Z}[X]$ (both are the identity on $\mathbb{Z}$).
+
+1. Show that $s_{\sigma'}(X) = [1 + X] - 1$, and compute its components of index $0$ and $1$.
+2. Show that the two homomorphisms $R \to W(R/pR)$ defined by $\sigma$ and $\sigma'$ are different.
+3. Compute the components of index $0$ and $1$ of $s_\sigma(m)$ for an integer $m$.
+
+<Solution>
+
+1. We have $\sigma'(1 + X) = (1 + X)^p$, so $s_{\sigma'}(1 + X) = [1 + X]$ by part 3 of <Ref id="0J5J" />, and $s_{\sigma'}(X) = [1+X] - 1$ since $s_{\sigma'}$ is a ring homomorphism. The components $t_0, t_1$ satisfy $t_0 = X$ and $t_0^p + pt_1 = \sigma'(X)$. So
+$$
+t_1 = \frac{(1 + X)^p - 1 - X^p}p = \sum_{i=1}^{p-1}\frac1p\binom piX^i .
+$$
+
+2. For $\sigma$ we have $s_\sigma(X) = [X]$, whose component of index $1$ is $0$. The coefficient of $X$ in $t_1$ is $\frac1p\binom p1 = 1$, so $t_1$ is not $0$ modulo $p$. Hence the images of $X$ in $W(R/pR)$ are different.
+
+3. Both $t_0 = m$ and $t_0^p + pt_1 = \sigma(m) = m$ are given, so $t_1 = \frac{m - m^p}p$. This is an integer by Fermat's little theorem, and Dwork's lemma can be read as a generalisation of that theorem.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0J5P" difficulty="2">
+
+Let $k$ be an algebraically closed field of characteristic $p$, $f \ge 1$ and $d \ge 1$. For a matrix $C$ over $W(k)$ let $\sigma^f(C)$ be the matrix obtained by applying $\sigma^f$ to the entries.
+
+1. Show that every $C \in \operatorname{GL}_d(W(k))$ can be written as $C = B\,\sigma^f(B)^{-1}$ with $B \in \operatorname{GL}_d(W(k))$.
+2. To what extent is $B$ unique?
+3. For $d = 1$ and $C \in W(k)^\times$ explain directly how the component $B_0$ is found.
+
+<Solution>
+
+1. Let $M = W(k)^d$, written as column vectors, and $\phi(x) = C\sigma^f(x)$. This is a bijective $\sigma^f$-linear map. By Lang's theorem (<Ref id="0J5I" />) $M^{\phi = 1}$ is a free $\mathbb{Z}_q$-module of rank $d$ with $q = p^f$, and a basis of it is a basis of $M$ over $W(k)$. Let $B$ be the matrix whose columns are such a basis. Then $B \in \operatorname{GL}_d(W(k))$, and the equations $\phi(b) = b$ for the columns say that
+$C\sigma^f(B) = B$.
+
+2. If $B$ and $B'$ are two solutions, put $U = B^{-1}B'$. From $\sigma^f(B) = C^{-1}B$ and $\sigma^f(B') = C^{-1}B'$ we get $\sigma^f(U) = U$. So $U \in \operatorname{GL}_d(\mathbb{Z}_q)$ by (6). Conversely $BU$ is a solution for every such $U$. So $B$ is unique up to multiplication from the right by an element of $\operatorname{GL}_d(\mathbb{Z}_q)$.
+
+3. The components of index $0$ satisfy $C_0B_0^q = B_0$ with $B_0 \ne 0$, that is, $B_0^{q-1} = C_0^{-1}$. This has $q - 1$ solutions in $k$, which differ by factors in $\mathbb{F}_q^\times$, as predicted by part 2.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0J5Q" difficulty="3">
+
+In this exercise $k = \mathbb{F}_p$, so that $W(k) = \mathbb{Z}_p$ and $\sigma = 1$, and we study what remains of Lang's theorem.
+
+1. Let $u \in \mathbb{Z}_p^\times$ and let $\phi$ be multiplication by $u$ on $M = \mathbb{Z}_p$. Show that $M^{\phi=1} = 0$ if $u \ne 1$, and that $\phi - 1$ is surjective if and only if $u \not\equiv 1 \pmod p$.
+2. Let $k' = \overline{\mathbb{F}}_p$ and $M' = W(k')$ with $\phi' = u\sigma$. By Lang's theorem $T = M'^{\phi' = 1}$ is a free $\mathbb{Z}_p$-module of rank $1$. Show that $\sigma$ maps $T$ to itself, and that it acts on $T$ as multiplication by $u^{-1}$.
+3. Let $f \ge 1$. Show that $T \subseteq W(\mathbb{F}_{p^f})$ if and only if $u^f = 1$.
+
+<Solution>
+
+1. The equation $(u - 1)x = 0$ has only the solution $x = 0$ if $u \ne 1$, since $\mathbb{Z}_p$ is a domain. The image of $\phi - 1$ is $(u - 1)\mathbb{Z}_p$, which is $\mathbb{Z}_p$ if and only if $u - 1$ is a unit.
+
+2. Let $x \in T$, so $u\sigma(x) = x$ and $\sigma(x) = u^{-1}x$. This is again an element of $T$, because $T$ is a $\mathbb{Z}_p$-module. So $\sigma$ acts on $T$ as $u^{-1}$. The free module of rank $1$ over $\mathbb{Z}_p$ with the action of $\sigma$ is thus a one-dimensional unramified Galois representation, and it keeps the information about $u$ that was lost over $\mathbb{F}_p$.
+
+3. By (6), $T \subseteq W(\mathbb{F}_{p^f})$ if and only if $\sigma^f$ is the identity on $T$. By part 2 $\sigma^f$ acts as $u^{-f}$, and $T$ is free of rank $1$. So the condition is $u^f = 1$.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+In <Ref id="0J01" /> the $p$-typical curves in a formal group over $A$ are shown to form a module over $W(A)$, with operators $F$ and $V$ that satisfy the relations of this page. The ideal $\widehat W(N)$ is the domain of the homomorphism attached to such a curve. It is defined there for every ring that is complete for $N$, with components that tend to $0$. In <Ref id="0B58" /> formal groups are described by these modules, and lifting structure constants from $k$ to $W(k)$ gives all formal groups over $k$ a lift to characteristic $0$.
+
+In <Ref id="0B59" /> the additive groups of the rings $W_n(R)$, for algebras $R$ over a perfect field, are used to define the contravariant Dieudonné module of a finite group scheme. Lang's theorem compares these modules with Galois representations. The congruences between ghost components and the homomorphism $s_\sigma$ enter in <Ref id="0J04" />, where logarithms of formal groups over $W(k)$ are read in characteristic $p$ as Witt covectors, which are sequences infinite to the left, over $k[[X]]$. This is the technical basis of the description of finite flat group
+schemes over $W(k)$ in <Ref id="0B5D" />, which is used for the condition at $p$ in Wiles's theorem.

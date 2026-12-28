@@ -1,0 +1,589 @@
+---
+id: "0055"
+title: "Congruences and the integers modulo n"
+summary: "Congruence modulo $n$, the finite number system $\\mathbb{Z}/n$ of residue classes, and which classes have multiplicative inverses."
+kind: definition
+area: foundations
+level: undergrad
+unit: number-theory
+requires: ["0053"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 60
+sources:
+  - "gauss Section I"
+  - "ireland-rosen Ch. 3 §§1-2"
+  - "hardy-wright Ch. V"
+lean:
+  - "Int.ModEq"
+  - "ZMod"
+  - "ZMod.unitOfCoprime"
+tags: ["congruences", "modular-arithmetic", "units"]
+---
+
+A clock does arithmetic of its own. Seven hours after $8$ o'clock it is $3$ o'clock, because
+$8 + 7 = 15$ and on the clock $15$ and $3$ are the same mark. Five hours before $2$ o'clock it is
+$9$ o'clock, because $2 - 5 = -3$, and $-3$ lands on the same mark as $9$. Numbers that differ by a
+multiple of $12$ land on the same mark, so each mark stands for a whole family of integers. The
+mark $3$ stands for
+$$
+\dots,\ -21,\ -9,\ 3,\ 15,\ 27,\ \dots,
+$$
+the integers that leave remainder $3$ on division by $12$.
+
+A clock face hides how many times the hand has gone round. Wind the integers into a spiral
+instead, $n$ to each turn, and nothing is hidden: each integer has its own place, and the integers
+that share a mark on the clock line up along one spoke.
+
+<Interactive
+  name="residue-spiral"
+  question="Move $a$ up or down a whole turn. Where does $a + b$ go?"
+  caption="The integers on a spiral, $n$ to a turn. Moving $a$ by a whole turn moves $a + b$ by a whole turn too, so $a + b$ stays on its spoke: the spoke of the sum depends only on the spokes of $a$ and $b$."
+/>
+
+*Text alternative.* The figure winds the integers from $-n$ upwards into a spiral with $n$
+integers to each turn, starting with $0$ at the top, and draws $n$ spokes labelled
+$0, 1, \dots, n - 1$. The integers on the spoke labelled $r$ are exactly those that leave
+remainder $r$ on division by $n$, and going one turn outwards along a spoke adds $n$. You move an
+integer $a$ along the spiral and choose $b$ between $0$ and $n - 1$; the figure marks $a$, $a + b$
+and the spokes they lie on, and writes $a = q \cdot n + r$ for each. Moving $a$ out or in by a
+whole turn changes $a + b$ by $n$ as well, so it stays on the same spoke. Whatever $a$ is, only its
+spoke, its remainder, decides the spoke of $a + b$.
+
+That last observation is what makes clock arithmetic possible. Suppose $a$ and $a'$ lie on the
+same spoke, so that $a' = a + kn$ for some integer $k$. Then
+$$
+a' + b = (a + b) + kn, \qquad a'b = ab + (kb)n,
+$$
+so $a' + b$ lies on the same spoke as $a + b$, and $a'b$ on the same spoke as $ab$. To know the
+remainder of a sum or a product, it is enough to know the remainders of the pieces.
+
+This is already useful. The number $10 = 9 + 1$ leaves remainder $1$ on division by $9$, so by the
+observation $10 \cdot 10$ leaves the same remainder as $1 \cdot 1$, and in the same way every power
+$10^k$ leaves remainder $1$. Now write
+$$
+3172 = 3 \cdot 10^3 + 1 \cdot 10^2 + 7 \cdot 10 + 2 .
+$$
+Replacing each power of $10$ by $1$ does not change the remainder on division by $9$. So $3172$
+leaves the same remainder as its digit sum $3 + 1 + 7 + 2 = 13$, and $13$ leaves remainder $4$.
+Indeed $3172 = 352 \cdot 9 + 4$. This is the familiar test for divisibility by $9$: a number is
+divisible by $9$ exactly when its digit sum is.
+
+Addition, subtraction and multiplication on the clock behave well. Division is subtler. Modulo
+$12$, the number $5$ has a partner that undoes it: $5 \cdot 5 = 25 = 2 \cdot 12 + 1$, so
+multiplying by $5$ twice brings us back to where we started. The number $4$ has no such partner.
+Every multiple $4x$ leaves remainder $0$, $4$ or $8$ on division by $12$, never $1$. We shall see
+that the difference lies in the greatest common divisors: $\gcd(5, 12) = 1$, while
+$\gcd(4, 12) = 4$.
+
+Calculations of this kind run all through number theory, and through this book. Before the proof
+of Fermat's Last Theorem can begin, a supposed solution of $a^p + b^p = c^p$ is put in a standard
+form, in which $b$ is even and $a$ leaves remainder $3$ on division by $4$. Later, calculating
+modulo a prime $p$ produces a number system with only $p$ elements in which we can divide by
+anything that is not zero, just as with fractions. Much of the second half of the book takes place
+in such systems.
+
+In this chapter we give clock arithmetic a precise form. We define congruence, which is Gauss's
+notation for "same remainder"; build the number system $\mathbb{Z}/n$ of residue classes; and find
+exactly which of its elements can be divided by.
+
+## Congruences
+
+Throughout, $n \ge 1$ is an integer called the *modulus*, and $a, b, c, d$ are integers.
+
+<Definition id="0181" name="Congruence">
+We say $a$ is *congruent to* $b$ *modulo* $n$, and write $a \equiv b \pmod n$, if $n \mid a - b$.
+</Definition>
+
+For example, $15 \equiv 3 \pmod{12}$ because $15 - 3 = 12$, and $-9 \equiv 3 \pmod{12}$ because
+$-9 - 3 = -12$. On the other hand $7 \not\equiv 3 \pmod{12}$, because $12 \nmid 4$. The statement
+$a \equiv 0 \pmod n$ says exactly that $n \mid a$. Modulo $1$ every two integers are congruent,
+since $1$ divides everything; this modulus is allowed, but it is not interesting.
+
+The definition does not mention remainders, but it agrees with the clock picture. Division with
+remainder (<Ref id="017K" />) writes $a = qn + r$ with $0 \le r < n$. Then $a - r = qn$, so
+$a \equiv r \pmod n$: every integer is congruent to its remainder. It is congruent to only one of the
+numbers $0, 1, \dots, n - 1$. To see this, suppose $a \equiv r$ and $a \equiv r'$ with
+$0 \le r, r' < n$. Then $n$ divides $a - r$ and $a - r'$, and so it divides their difference
+$r' - r$ (rule 3 of <Ref id="017J" />). That difference lies strictly between $-n$ and $n$. The
+only multiple of $n$ in that range is $0$, so $r = r'$.
+
+So each integer is congruent to exactly one of $0, 1, \dots, n - 1$, namely its remainder. In the
+same way, two integers are congruent modulo $n$ exactly when they leave the same remainder
+(Exercise 1). Congruence is Gauss's notation for the clock: $a \equiv b \pmod n$ says that $a$ and
+$b$ sit on the same mark of a clock with $n$ marks.
+
+## Residue classes
+
+In the opening we let one mark of the clock stand for a whole family of integers. We now make that
+family into an object in its own right.
+
+<Definition id="0182" name="Residue classes and Z/n">
+The *residue class* of $a$ modulo $n$ is the set
+$$
+\bar a = \{ b \in \mathbb{Z} : b \equiv a \pmod n\}
+$$
+of all integers congruent to $a$. The set of all residue classes modulo $n$ is written
+$\mathbb{Z}/n$, or $\mathbb{Z}/n\mathbb{Z}$. On it we define an addition and a
+multiplication by
+$$
+\bar a + \bar b = \overline{a + b}, \qquad \bar a \cdot \bar b = \overline{ab} .
+$$
+</Definition>
+
+Read $\bar a$ as "the mark on the clock where $a$ lands". It stands for a set of integers, not for
+one integer. Any integer in the class is called a *representative* of it, and any representative
+names the class equally well. So $3 \ne 15$ as integers, but $\bar 3 = \overline{15}$ in
+$\mathbb{Z}/12$, because the two sets are the same. The modulus is not written in the symbol and
+has to be read from the context: $\bar 3 = \overline{15}$ holds modulo $12$ and modulo $4$, but not
+modulo $5$.
+
+The definitions of $\bar a + \bar b$ and $\bar a \cdot \bar b$ hide a question. They are computed
+from the representatives $a$ and $b$. A different choice of representatives might seem to give a
+different answer, and then the "sum of two classes" would not mean anything. For instance, in
+$\mathbb{Z}/12$ we may compute $\bar 3 + \bar 5$ as $\overline{3 + 5} = \bar 8$, or, since
+$\bar 3 = \overline{15}$ and $\bar 5 = \overline{-7}$, as $\overline{15 + (-7)} = \bar 8$. The two
+answers agree here. Part 3 of the next theorem shows that they always agree.
+
+<Theorem id="0184" name="Congruence is compatible with arithmetic">
+1. Congruence modulo $n$ is an equivalence relation: $a \equiv a$; if $a \equiv b$ then
+   $b \equiv a$; if $a \equiv b$ and $b \equiv c$ then $a \equiv c$.
+2. If $a \equiv b$ and $c \equiv d \pmod n$, then $a + c \equiv b + d$ and $ac \equiv bd \pmod n$.
+   In particular $a^k \equiv b^k \pmod n$ for every $k \ge 1$.
+3. Consequently the addition and multiplication of $\mathbb{Z}/n$ are well defined (they do not
+   depend on which integers we pick from the classes), and they obey the usual rules of arithmetic:
+   associativity, commutativity, distributivity, with $\bar 0$ and $\bar 1$ as neutral elements and
+   $-\bar a = \overline{-a}$.
+</Theorem>
+
+Everything rests on rule 3 of the divisibility lemma (<Ref id="017J" />): if $n$ divides two
+integers, it divides every integer combination of them.
+
+<Proof>
+**Part 1.** For reflexivity, $n$ divides $0 = a - a$. For symmetry, if $n \mid a - b$ then $n$
+divides $b - a = (-1)(a - b)$. For transitivity, suppose $n \mid a - b$ and $n \mid b - c$. Then
+$n$ divides their sum, and the sum is $(a - b) + (b - c) = a - c$.
+
+**Part 2.** For the sum,
+$$
+(a + c) - (b + d) = (a - b) + (c - d),
+$$
+a sum of two multiples of $n$, so it is a multiple of $n$. The product is the interesting case. The
+trick is to change one factor at a time, passing from $ac$ to $bc$ and then from $bc$ to $bd$:
+$$
+ac - bd = (ac - bc) + (bc - bd) = (a - b)\,c + b\,(c - d) .
+$$
+This is a combination of $a - b$ and $c - d$, both multiples of $n$, so $n$ divides it. For powers
+we induct on $k$. The case $k = 1$ is the hypothesis $a \equiv b$. If $a^k \equiv b^k$, then the
+product rule just proved, applied to $a^k \equiv b^k$ and $a \equiv b$, gives
+$a^{k+1} = a^k \cdot a \equiv b^k \cdot b = b^{k+1}$.
+
+**Part 3.** First we record when two classes are equal: $\bar a = \bar b$ exactly when
+$a \equiv b$. Indeed, if $\bar a = \bar b$, then $a$ lies in $\bar a$ by reflexivity, so $a$ lies
+in $\bar b$, which means $a \equiv b$. Conversely, suppose $a \equiv b$. If $x \in \bar a$, then
+$x \equiv a$ and $a \equiv b$, so $x \equiv b$ by transitivity, and $x \in \bar b$. So
+$\bar a \subseteq \bar b$. By symmetry $b \equiv a$, and the same argument gives
+$\bar b \subseteq \bar a$.
+
+Now suppose $\bar a = \bar b$ and $\bar c = \bar d$, so that we have two names for each of two
+classes. Then $a \equiv b$ and $c \equiv d$, so by part 2, $a + c \equiv b + d$ and
+$ac \equiv bd$. By what we just recorded, $\overline{a + c} = \overline{b + d}$ and
+$\overline{ac} = \overline{bd}$. So the sum and product of two classes do not depend on the
+representatives used to compute them.
+
+Each rule of arithmetic in $\mathbb{Z}/n$ now follows from the same rule in $\mathbb{Z}$, by
+computing with representatives. For associativity and commutativity,
+$$
+\begin{aligned}
+(\bar a + \bar b) + \bar c &= \overline{(a + b) + c} = \overline{a + (b + c)} = \bar a + (\bar b + \bar c), \\
+\bar a + \bar b &= \overline{a + b} = \overline{b + a} = \bar b + \bar a,
+\end{aligned}
+$$
+and the same two lines with products in place of sums. For distributivity,
+$$
+\bar a(\bar b + \bar c) = \overline{a(b + c)} = \overline{ab + ac} = \bar a \bar b + \bar a \bar c .
+$$
+For the neutral elements, $\bar 0 + \bar a = \overline{0 + a} = \bar a$ and
+$\bar 1 \cdot \bar a = \overline{1 \cdot a} = \bar a$. Finally
+$\bar a + \overline{-a} = \overline{a + (-a)} = \bar 0$, so $\overline{-a}$ is the negative of
+$\bar a$.
+</Proof>
+
+The first step of the proof of part 3 is worth keeping in view. Together with what we learnt about
+remainders, it tells us exactly what $\mathbb{Z}/n$ looks like.
+
+<Theorem id="1URE" name="The elements of Z/n" label="Lemma">
+For integers $a, b$ we have $\bar a = \bar b$ in $\mathbb{Z}/n$ if and only if
+$a \equiv b \pmod n$. Every class is one of $\bar 0, \bar 1, \dots, \overline{n - 1}$, and these $n$
+classes are distinct, so
+$$
+\mathbb{Z}/n = \{\bar 0, \bar 1, \dots, \overline{n - 1}\}
+$$
+has exactly $n$ elements.
+</Theorem>
+
+<Proof>
+The first statement was proved at the start of part 3 of the theorem above. For the second, take
+any class $\bar a$ and let $r$ be the remainder of $a$ on division by $n$. Then $a \equiv r$, so
+$\bar a = \bar r$, with $0 \le r \le n - 1$. If $\bar r = \bar s$ with $0 \le r, s \le n - 1$, then
+$r \equiv s$, and we showed in the previous section that two numbers in this range can only be
+congruent if they are equal. So the classes $\bar 0, \dots, \overline{n - 1}$ are distinct.
+</Proof>
+
+So $\mathbb{Z}/n$ is a finite number system with $n$ elements, in which we may add, subtract and
+multiply, and in which every rule of school algebra that involves only these three operations still
+holds. To compute in it we pick any representatives, compute with integers, and reduce at the end,
+or at any convenient moment along the way. Part 2 of the theorem says that reducing early never
+changes the answer. For example, in $\mathbb{Z}/7$,
+$$
+\overline{38} \cdot \overline{45} = \bar 3 \cdot \bar 3 = \bar 9 = \bar 2,
+$$
+and indeed $38 \cdot 45 = 1710 = 244 \cdot 7 + 2$.
+
+## Units modulo n
+
+In $\mathbb{Z}/12$ we saw that $\bar 5 \cdot \bar 5 = \bar 1$, while $\bar 4 \cdot \bar x$ is never
+$\bar 1$. The picture below shows the difference. Multiplying every class by $\bar 5$ moves the
+twelve marks of the clock among themselves: each mark goes to a different mark, and every mark is
+reached. Multiplying every class by $\bar 4$ crushes the twelve marks onto the three marks
+$\bar 0$, $\bar 4$ and $\bar 8$, and the other nine are never reached.
+
+<Diagram name="0055-times-five-and-four" alt="Two clock faces with marks labelled 0 to 11. On the left, solid double-headed arrows join 1 with 5, 2 with 10, 4 with 8 and 7 with 11; the marks 0, 3, 6 and 9 have no arrow because multiplication by 5 fixes them. On the right, dashed arrows run from 3, 6 and 9 into 0, from 1, 7 and 10 into 4, and from 2, 5 and 11 into 8; the marks 0, 4 and 8 are circled.">
+Multiplication by $\bar 5$ (left) swaps the marks in pairs and fixes $\bar 0$, $\bar 3$,
+$\bar 6$, $\bar 9$, so it reaches every mark, $\bar 1$ included. Multiplication by $\bar 4$ (right)
+sends all twelve marks into $\{\bar 0, \bar 4, \bar 8\}$, so $\bar 1$ is never reached.
+</Diagram>
+
+Being able to reach $\bar 1$ is exactly what it means to have a reciprocal.
+
+<Definition id="0183" name="Units modulo n">
+A class $\bar a \in \mathbb{Z}/n$ is a *unit* if there is a class $\bar x$ with
+$\bar a \bar x = \bar 1$, that is, with $ax \equiv 1 \pmod n$. Such an $\bar x$ is an *inverse*
+of $\bar a$. The set of units is written $(\mathbb{Z}/n)^\times$.
+</Definition>
+
+Whether $\bar a$ is a unit does not depend on the representative $a$, because the definition only
+involves the class $\bar a$. The next theorem says which classes are units. The proof is a short
+translation of Bézout's identity (<Ref id="017O" />), which writes $\gcd(a, n)$ as a combination
+$ax + ny$: modulo $n$ the term $ny$ disappears.
+
+<Theorem id="0185" name="Units modulo n">
+The class $\bar a$ is a unit in $\mathbb{Z}/n$ if and only if $\gcd(a, n) = 1$. Its inverse is then
+unique, and if $ax + ny = 1$ (Bézout) then $\bar a^{-1} = \bar x$. The units are closed under
+multiplication.
+</Theorem>
+
+<Proof>
+We prove the criterion in both directions, then uniqueness, then closure.
+
+**If $\gcd(a, n) = 1$, then $\bar a$ is a unit.** Bézout's identity (<Ref id="017O" />) gives
+integers $x, y$ with $ax + ny = 1$. Then $1 - ax = ny$ is a multiple of $n$, so $ax \equiv 1 \pmod n$
+and $\bar a \bar x = \bar 1$. This also shows that the $x$ from any such equation gives an inverse.
+
+**If $\bar a$ is a unit, then $\gcd(a, n) = 1$.** Suppose $ax \equiv 1 \pmod n$, and write
+$ax - 1 = ny$ with $y$ an integer. Then $ax + n(-y) = 1$. By the coprimality criterion
+(<Ref id="017P" />), an equation of this form forces $\gcd(a, n) = 1$.
+
+**Uniqueness.** Suppose $\bar x$ and $\bar x'$ are both inverses of $\bar a$. Using associativity
+and commutativity in $\mathbb{Z}/n$ (part 3 of the previous theorem),
+$$
+\bar x = \bar x \cdot \bar 1 = \bar x (\bar a \bar x') = (\bar x \bar a) \bar x'
+= \bar 1 \cdot \bar x' = \bar x' .
+$$
+So we may write $\bar a^{-1}$ for the inverse.
+
+**Closure.** Let $\bar a$ and $\bar b$ be units with inverses $\bar x$ and $\bar y$. Then
+$$
+(\bar a \bar b)(\bar y \bar x) = \bar a (\bar b \bar y) \bar x = \bar a \cdot \bar 1 \cdot \bar x
+= \bar a \bar x = \bar 1,
+$$
+so $\bar a \bar b$ is a unit, with inverse $\bar y \bar x$.
+</Proof>
+
+The edge case $n = 1$ fits the theorem. There $\mathbb{Z}/1$ has the single element
+$\bar 0 = \bar 1$, every $a$ has $\gcd(a, 1) = 1$, and indeed $\bar 0 \cdot \bar 0 = \bar 0 = \bar 1$,
+so the one class is a unit.
+
+For a prime modulus the theorem has a striking consequence. To state it we need a name. A *field*
+is a number system with an addition and a multiplication obeying the rules listed in part 3 of the
+compatibility theorem, in which $0 \ne 1$ and every element other than $0$ has a multiplicative
+inverse. The rational numbers form a field, and so do the real numbers. The integers do not, since
+$2$ has no inverse in $\mathbb{Z}$. In a field we can divide by anything nonzero.
+
+<Theorem id="0186" name="Arithmetic modulo a prime" label="Corollary">
+Let $p$ be prime. Every nonzero class in $\mathbb{Z}/p$ is a unit, so $\mathbb{Z}/p$ is a field,
+which we also write $\mathbb{F}_p$. If $ab \equiv 0 \pmod p$ then $a \equiv 0$ or $b \equiv 0 \pmod p$.
+</Theorem>
+
+<Proof>
+Suppose $\bar a \ne \bar 0$. By the lemma on the elements of $\mathbb{Z}/p$, this means
+$a \not\equiv 0$, that is $p \nmid a$. Now $\gcd(a, p)$ is a positive divisor of $p$, so it is $1$
+or $p$, because $p$ is prime. It is not $p$, since $p \nmid a$. So $\gcd(a, p) = 1$, and $\bar a$
+is a unit by the theorem on units.
+
+The rules of arithmetic hold in $\mathbb{Z}/p$ by part 3 of the compatibility theorem. Also
+$\bar 0 \ne \bar 1$, because $p \ge 2$ does not divide $1 - 0$. So $\mathbb{Z}/p$ is a field.
+
+For the last statement, $ab \equiv 0 \pmod p$ means $p \mid ab$. By Euclid's lemma
+(<Ref id="017V" />), $p \mid a$ or $p \mid b$, that is, $a \equiv 0$ or $b \equiv 0 \pmod p$.
+</Proof>
+
+Primality was used twice: to see that $\gcd(a, p)$ can only be $1$ or $p$, and in Euclid's lemma.
+For $n = 1$ the conclusion fails for a dull reason: $\mathbb{Z}/1$ has $\bar 0 = \bar 1$, so it is
+not a field. For composite $n$ it fails for an interesting one, which the examples below show.
+
+The theorem on units also tells us when a factor may be cancelled from both sides of a congruence.
+
+<Theorem id="0187" name="Cancellation" label="Corollary">
+If $ac \equiv bc \pmod n$ and $\gcd(c, n) = 1$, then $a \equiv b \pmod n$.
+</Theorem>
+
+<Proof>
+Since $\gcd(c, n) = 1$, the class $\bar c$ has an inverse $\bar x$ by the theorem on units. The
+hypothesis says $\bar a \bar c = \bar b \bar c$. Multiplying both sides by $\bar x$ gives
+$\bar a (\bar c \bar x) = \bar b (\bar c \bar x)$, that is $\bar a = \bar b$, and so
+$a \equiv b \pmod n$.
+</Proof>
+
+## Examples
+
+**Squares modulo $4$, $8$ and $16$.** Only remainders matter, so to find all squares modulo $n$ it
+is enough to square one representative of each class. Modulo $4$ the squares of $0, 1, 2, 3$ are
+$0, 1, 4, 9$, which are $\equiv 0, 1, 0, 1$. So every square is $\equiv 0$ or $1 \pmod 4$, and a
+number $\equiv 2$ or $3 \pmod 4$ is never a square. Modulo $8$ the odd classes are those of
+$1, 3, 5, 7$, with squares $1, 9, 25, 49$, all $\equiv 1 \pmod 8$. So the square of every odd
+number is $\equiv 1 \pmod 8$.
+
+Fourth powers modulo $16$ are $\equiv 0$ or $1$. If $x$ is even, then $x^4$ is a multiple of
+$2^4 = 16$. If $x$ is odd, then $x^2 \equiv 1 \pmod 8$, as we just saw, so $x^2 = 8m + 1$ for some
+integer $m$, and
+$$
+x^4 = (8m + 1)^2 = 64m^2 + 16m + 1 \equiv 1 \pmod{16} .
+$$
+Facts of this kind are a cheap way to show that an equation has no solutions. For instance
+$x^2 + y^2 = 4003$ has no integer solutions: $x^2 + y^2$ is $\equiv 0$, $1$ or $2 \pmod 4$, while
+$4003 = 1000 \cdot 4 + 3 \equiv 3$.
+
+**Units modulo $12$.** The classes coprime to $12$ are $\bar 1, \bar 5, \bar 7, \overline{11}$, so
+by the theorem on units $(\mathbb{Z}/12)^\times$ has $4$ elements. Each is its own inverse:
+$$
+5^2 = 25 = 2 \cdot 12 + 1, \qquad 7^2 = 49 = 4 \cdot 12 + 1, \qquad 11^2 = 121 = 10 \cdot 12 + 1 .
+$$
+The other eight classes have no inverse. For $\bar 4$ we saw this directly in the figure.
+
+**An inverse by Bézout.** To invert $7$ modulo $30$ we run Euclid's algorithm
+(<Ref id="017N" />):
+$$
+30 = 4 \cdot 7 + 2, \qquad 7 = 3 \cdot 2 + 1 .
+$$
+Working backwards,
+$$
+1 = 7 - 3 \cdot 2 = 7 - 3(30 - 4 \cdot 7) = 13 \cdot 7 - 3 \cdot 30 .
+$$
+So $x = 13$ in the theorem on units, and $\bar 7^{-1} = \overline{13}$ in $\mathbb{Z}/30$. Check:
+$7 \cdot 13 = 91 = 3 \cdot 30 + 1$. For a modulus this small we could also have tried
+$7x$ for $x = 1, 2, 3, \dots$ until the remainder was $1$; for a modulus with hundreds of digits only
+Euclid's algorithm is practical.
+
+**Cancellation needs coprimality.** In $\mathbb{Z}/6$ we have $\bar 2 \cdot \bar 3 = \bar 6 = \bar 0$
+and $\bar 2 \cdot \bar 0 = \bar 0$. So $2 \cdot 3 \equiv 2 \cdot 0 \pmod 6$, but
+$3 \not\equiv 0 \pmod 6$: the factor $2$ cannot be cancelled. Here $\gcd(2, 6) = 2$, and $\bar 2$ is
+not a unit. The same computation shows that a product of two nonzero classes can be $\bar 0$ in
+$\mathbb{Z}/6$. By the corollary on arithmetic modulo a prime, that never happens in $\mathbb{F}_p$.
+It happens modulo every composite $n$: if $n = rs$ with $1 < r, s < n$, then
+$\bar r \ne \bar 0$, $\bar s \ne \bar 0$ and $\bar r \bar s = \bar 0$. So $\mathbb{Z}/n$ is a field
+exactly when $n$ is prime.
+
+**A congruence with no solution, and one with several.** The equation $6x \equiv 3 \pmod{10}$ has
+no solution. Indeed, $6x - 3$ is odd, so the even number $10$ cannot divide it. The equation
+$6x \equiv 4 \pmod{10}$ has solutions, and more than one modulo $10$. Trying the ten classes,
+$x \equiv 4$ and $x \equiv 9$ work: $6 \cdot 4 = 24$ and $6 \cdot 9 = 54$, both $\equiv 4$. No
+inverse of $\bar 6$ exists to tell us these answers, since $\gcd(6, 10) = 2$. Exercise 4 explains
+the pattern: dividing everything by $2$ turns the equation into $3x \equiv 2 \pmod 5$, whose single
+solution $x \equiv 4 \pmod 5$ accounts for both $4$ and $9$ modulo $10$.
+
+**Powers by cycles.** We find the remainder of $3^{100}$ on division by $7$. Small powers come
+first: $3^3 = 27 = 4 \cdot 7 - 1$, so $3^3 \equiv -1 \pmod 7$. Squaring, by part 2 of the
+compatibility theorem, $3^6 \equiv (-1)^2 = 1$. Since $100 = 6 \cdot 16 + 4$,
+$$
+3^{100} = (3^6)^{16} \cdot 3^4 \equiv 1^{16} \cdot 3^4 = 81 = 11 \cdot 7 + 4 \equiv 4 \pmod 7 .
+$$
+Part 2 is what allows us to replace $3^6$ by $1$ inside a larger power. That $3^6 \equiv 1$ is no
+coincidence; <Ref id="0056" /> shows that $a^6 \equiv 1 \pmod 7$ for every $a$ not divisible by $7$.
+
+## Exercises
+
+<Exercise id="02P6" difficulty="1">
+(a) Show that $a \equiv b \pmod n$ if and only if $a$ and $b$ have the same remainder on division
+by $n$.
+
+(b) Let $a$ be odd. Show that exactly one of $a$ and $-a$ is $\equiv -1 \pmod 4$. (This is the sign
+change used to normalise a Frey package, <Ref id="000F" />.)
+
+<Solution>
+
+(a) Write $a = qn + r$ and $b = q'n + r'$ with $0 \le r, r' < n$. Then
+$$
+a - b = (q - q')n + (r - r'),
+$$
+so $n \mid a - b$ if and only if $n \mid r - r'$, by rule 3 of <Ref id="017J" /> applied in each
+direction. Since $-n < r - r' < n$, the only multiple of $n$ available is $0$, so this happens
+exactly when $r = r'$.
+
+(b) An odd $a$ has remainder $1$ or $3$ on division by $4$, since the remainders $0$ and $2$ belong
+to even numbers. If $a \equiv 1$, then $-a \equiv -1$, while $a \not\equiv -1 \pmod 4$ because
+$a - (-1) \equiv 2$ and $4 \nmid 2$. If $a \equiv 3 \equiv -1$, then $-a \equiv 1 \not\equiv -1$. In
+each case exactly one of the two is $\equiv -1 \pmod 4$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02P7" difficulty="1">
+Solve $17x \equiv 5 \pmod{43}$.
+
+<Solution>
+
+Since $43$ is prime and $43 \nmid 17$, the class of $17$ is a unit, and we find its inverse by
+Euclid's algorithm:
+$$
+43 = 2 \cdot 17 + 9, \qquad 17 = 1 \cdot 9 + 8, \qquad 9 = 1 \cdot 8 + 1 .
+$$
+Back-substituting,
+$$
+\begin{aligned}
+1 &= 9 - 8 = 9 - (17 - 9) = 2 \cdot 9 - 17 \\
+  &= 2(43 - 2 \cdot 17) - 17 = 2 \cdot 43 - 5 \cdot 17 .
+\end{aligned}
+$$
+So $17^{-1} \equiv -5 \equiv 38 \pmod{43}$. Multiplying the congruence by $38$ gives
+$$
+x \equiv 5 \cdot 38 = 190 = 4 \cdot 43 + 18 \equiv 18 \pmod{43} .
+$$
+Check: $17 \cdot 18 = 306 = 7 \cdot 43 + 5$. Conversely, any solution $x$ satisfies
+$17x \equiv 17 \cdot 18$, and cancellation (allowed because $\gcd(17, 43) = 1$) gives
+$x \equiv 18$. So the solutions are exactly the integers $x = 18 + 43t$ with $t \in \mathbb{Z}$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02P8" difficulty="2">
+Let $x, y, z$ be integers with $x^2 + y^2 = z^2$ and $\gcd(x, y) = 1$. Show that exactly one of
+$x, y$ is even, and that $z$ is odd.
+
+<Solution>
+
+They are not both even, since then $2$ would divide $\gcd(x, y) = 1$. Suppose both are odd. Then
+$x^2 \equiv y^2 \equiv 1 \pmod 4$ (squares modulo $4$, in the Examples), so $z^2 \equiv 2 \pmod 4$.
+But every square is $\equiv 0$ or $1 \pmod 4$, a contradiction. So exactly one of $x, y$ is even.
+Then one of $x^2, y^2$ is $\equiv 0$ and the other $\equiv 1 \pmod 4$, so $z^2 \equiv 1 \pmod 4$.
+This forces $z$ to be odd, because an even $z$ has $z^2 \equiv 0 \pmod 4$.
+
+This is the parity step at the start of the classification of Pythagorean triples,
+<Ref id="0002" />.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02P9" difficulty="2">
+Explain why the cancellation corollary needs $\gcd(c, n) = 1$, by showing that whenever
+$d = \gcd(c, n) > 1$ there are $a \not\equiv b \pmod n$ with $ac \equiv bc \pmod n$. What is the
+correct statement without coprimality?
+
+<Solution>
+
+Take $a = n/d$ and $b = 0$. Then $a \not\equiv 0 \pmod n$, since $0 < n/d < n$. But
+$ac = n \cdot (c/d)$ is a multiple of $n$, because $d \mid c$. So $ac \equiv 0 = bc \pmod n$.
+
+In general, $ac \equiv bc \pmod n$ holds if and only if $a \equiv b \pmod{n/d}$. To see this, write
+$c = dc'$ and $n = dn'$. Then $\gcd(c', n') = 1$ (<Ref id="0051" />, Exercise 4). Now
+$ac \equiv bc \pmod n$ means $dn' \mid (a - b)dc'$. Cancelling the nonzero factor $d$, this says
+$n' \mid (a - b)c'$. Since $\gcd(n', c') = 1$, the general form of Euclid's lemma
+(<Ref id="017Q" />) shows that this holds exactly when $n' \mid a - b$. (The reverse direction is
+immediate: if $n' \mid a - b$ then $n' \mid (a - b)c'$.)
+
+For example, from $6x \equiv 6 \cdot 4 \pmod{10}$ we may conclude only $x \equiv 4 \pmod 5$, which
+is the pair of answers $4$ and $9$ modulo $10$ found in the Examples.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02PA" difficulty="3">
+Let $p$ be prime.
+
+(a) Show that the only classes in $\mathbb{Z}/p$ equal to their own inverse are $\bar 1$ and
+$\overline{-1}$.
+
+(b) Deduce Wilson's theorem: $(p - 1)! \equiv -1 \pmod p$.
+
+<Hint>
+
+In (b), pair each nonzero class with its inverse. Which classes are left without a partner?
+
+</Hint>
+
+<Solution>
+
+(a) If $\bar x^2 = \bar 1$, then $p \mid x^2 - 1 = (x - 1)(x + 1)$. By Euclid's lemma
+(<Ref id="017V" />), $p \mid x - 1$ or $p \mid x + 1$, that is $\bar x = \bar 1$ or
+$\bar x = \overline{-1}$. Both are indeed self-inverse, since $1^2 = (-1)^2 = 1$.
+
+(b) For $p = 2$ the claim reads $1! = 1 \equiv -1 \pmod 2$, which is true. Let $p$ be odd, so that
+$\bar 1 \ne \overline{-1}$ (as $p \nmid 2$). The product $(p - 1)!$ is the product of all the
+nonzero classes $\bar 1, \dots, \overline{p - 1}$, and these are all units by the corollary on
+arithmetic modulo a prime.
+
+Pair each class with its inverse. The inverse is unique, and the inverse of $\bar x^{-1}$ is
+$\bar x$ again, so this sorts the units into pairs $\{\bar x, \bar x^{-1}\}$ and single classes
+with $\bar x = \bar x^{-1}$. By (a) the single ones are exactly $\bar 1$ and $\overline{-1}$. Each
+pair multiplies to $\bar 1$, and the units commute, so we may multiply pair by pair. What is left is
+$\bar 1 \cdot \overline{-1} = \overline{-1}$. So $(p - 1)! \equiv -1 \pmod p$.
+
+For $p = 7$: $6! = 720 = 103 \cdot 7 - 1$. For $p = 11$ the pairs are
+$$
+\{\bar 2, \bar 6\}, \quad \{\bar 3, \bar 4\}, \quad \{\bar 5, \bar 9\}, \quad \{\bar 7, \bar 8\},
+$$
+since $12$, $12$, $45$ and $56$ are all $\equiv 1 \pmod{11}$. The classes left over are $\bar 1$
+and $\overline{10} = \overline{-1}$, so $10! \equiv -1 \pmod{11}$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="1URF" difficulty="1">
+(a) Show that $10 \equiv -1 \pmod{11}$, and deduce that an integer is divisible by $11$ exactly when
+the alternating sum of its digits, starting from the units digit, is divisible by $11$.
+
+(b) Use this to decide whether $11$ divides $918082$.
+
+<Solution>
+
+(a) $10 - (-1) = 11$. By part 2 of the compatibility theorem,
+$10^k \equiv (-1)^k \pmod{11}$ for every $k \ge 1$, and also for $k = 0$. If $N$ has digits
+$d_m \dots d_1 d_0$, so that $N = \sum_{k=0}^{m} d_k 10^k$, then
+$$
+N \equiv \sum_{k=0}^{m} d_k (-1)^k = d_0 - d_1 + d_2 - \cdots \pmod{11} .
+$$
+So $N$ and its alternating digit sum leave the same remainder, and in particular one is divisible
+by $11$ exactly when the other is.
+
+(b) The alternating sum of $918082$, from the units digit, is
+$2 - 8 + 0 - 8 + 1 - 9 = -22 = -2 \cdot 11$. So $11$ divides $918082$. Indeed
+$918082 = 11 \cdot 83462$.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+- <Ref id="0056" /> counts the units, $\varphi(n) = \#(\mathbb{Z}/n)^\times$, and proves Fermat's
+  little theorem and Euler's theorem: $a^{\varphi(n)} \equiv 1 \pmod n$ when $\gcd(a, n) = 1$.
+- The parity and mod-$4$ computations here are used in classifying Pythagorean triples
+  (<Ref id="0002" />) and in normalising a Frey package (<Ref id="000F" />).
+- Descent arguments (<Ref id="0060" />) often begin with a computation modulo a small number, as
+  in the squares modulo $4$ above.
+- In <Ref id="0015" />, $\mathbb{Z}/n$ becomes the first example of a quotient ring, and
+  $\mathbb{F}_p$ the first finite field. From there on, "reduce modulo $p$" is one of the main
+  tools of the book. Reducing an elliptic curve modulo a prime $\ell$ (<Ref id="00F2" />) lets us
+  count its points over $\mathbb{F}_\ell$, and those counts are the numbers that the modularity
+  theorem matches with the coefficients of a modular form.

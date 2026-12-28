@@ -1,0 +1,532 @@
+---
+id: "00AH"
+title: "The Sylow theorems"
+summary: "For every prime power $p^k$ exactly dividing the order of a finite group there are subgroups of that order; they are all conjugate, and their number divides the order and is 1 modulo $p$."
+kind: theorem
+area: group-theory
+level: undergrad
+unit: groups
+requires: ["00AB", "00A9"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 75
+sources:
+  - "dummit-foote §4.5"
+  - "artin-algebra §7.7"
+  - "wielandt1959"
+lean:
+  # Mathlib names, checked in Mathlib/GroupTheory/Sylow.lean.
+  - "Sylow"
+  - "Sylow.exists_subgroup_card_pow_prime"
+  - "Sylow.isPretransitive_of_finite"
+  - "card_sylow_modEq_one"
+tags: ["groups", "sylow", "p-groups"]
+---
+
+Lagrange's theorem (<Ref id="018P" />) rules out subgroup orders. In a group with $12$ elements, a
+subgroup can only have $1$, $2$, $3$, $4$, $6$ or $12$ elements. It does not promise that any of
+these orders actually occurs, and some may not. The alternating group $A_4$, the even permutations
+of four symbols, has $12$ elements, but it has no subgroup with $6$ elements; an exercise at the end
+of this page proves it.
+
+So which subgroups is a finite group guaranteed to have? Cauchy's theorem (<Ref id="01AQ" />) gives a
+first answer: for each prime $p$ dividing the order there is an element of order $p$, and so a
+subgroup of order $p$. In $A_4$ that gives subgroups of orders $2$ and $3$, for instance
+$\{e, (1\,2)(3\,4)\}$ and $\{e, (1\,2\,3), (1\,3\,2)\}$. It does not give one of order $4$. Yet $A_4$
+has one:
+$$
+V = \{e,\ (1\,2)(3\,4),\ (1\,3)(2\,4),\ (1\,4)(2\,3)\}.
+$$
+
+The Sylow theorems explain this subgroup, and much more. Take a prime $p$ and let $p^k$ be the
+largest power of $p$ that divides the order of the group. For $A_4$ and $p = 2$ this is $4$, and for
+$p = 3$ it is $3$. The first Sylow theorem says that the group always has a subgroup with exactly
+$p^k$ elements. The second says that any two such subgroups are conjugate: one is obtained from the
+other by conjugating every element by one fixed element of the group. The third limits how many
+there can be: their number leaves remainder $1$ when divided by $p$, and it divides the order of the
+group divided by $p^k$.
+
+The third theorem is the one that does the work in practice. Often the arithmetic allows only one
+possible number, namely $1$, and a subgroup of order $p^k$ that is the only one of its order turns
+out to be normal. In this way, with little more than arithmetic, we shall show for example that
+every group of order $15$ is cyclic. All three proofs rest on the fixed-point congruence
+(<Ref id="01BS" />): when a group of order a power of $p$ acts on a finite set, the number of fixed
+points is congruent to the size of the set modulo $p$.
+
+## Sylow subgroups
+
+Throughout, $G$ is a finite group and $p$ is a prime. Write $\#G = p^k m$ with $k \ge 0$ and
+$p \nmid m$. Such $k$ and $m$ exist and are unique: $p^k$ is the largest power of $p$ that divides
+$\#G$.
+
+<Definition id="01CG" name="Sylow subgroups">
+A *$p$-subgroup* of $G$ is a subgroup whose order is a power of $p$. A *Sylow $p$-subgroup* of $G$ is a
+subgroup of order $p^k$. We write $\operatorname{Syl}_p(G)$ for the set of Sylow $p$-subgroups and
+$n_p = n_p(G)$ for their number.
+</Definition>
+
+A $p$-subgroup is the same thing as a subgroup that is a $p$-group (<Ref id="01BP" />). By Lagrange's
+theorem its order divides $p^k m$. A power $p^j$ of $p$ that divides $p^k m$ must have $j \le k$:
+otherwise $p^{k+1}$ would divide $p^k m$, so $p$ would divide $m$. So the Sylow $p$-subgroups are the
+$p$-subgroups of the largest possible order allowed by Lagrange's theorem.
+
+If $p \nmid \#G$, then $k = 0$, and the only Sylow $p$-subgroup is $\{e\}$. All three theorems below
+then hold for trivial reasons, so the interesting case is $p \mid \#G$.
+
+In $A_4$, of order $12 = 2^2 \cdot 3$, a Sylow $2$-subgroup has $4$ elements and a Sylow
+$3$-subgroup has $3$. The set $V$ above is a Sylow $2$-subgroup. To see that it is a subgroup, note
+that each of its elements other than $e$ has order $2$, and that the product of two different ones
+is the third: composing from right to left, $(1\,2)(3\,4) \cdot (1\,3)(2\,4)$ sends
+$1 \mapsto 3 \mapsto 4$, $4 \mapsto 2 \mapsto 1$, $2 \mapsto 4 \mapsto 3$ and $3 \mapsto 1 \mapsto 2$,
+so it is $(1\,4)(2\,3)$, and the other products are found the same way. A subgroup of order $3$
+consists of $e$ and an element of order $3$ together with its square, and the elements of order $3$
+in $A_4$ are the eight $3$-cycles. So the Sylow $3$-subgroups are
+$$
+P_1 = \langle (1\,2\,3)\rangle, \quad P_2 = \langle (1\,2\,4)\rangle, \quad
+P_3 = \langle (1\,3\,4)\rangle, \quad P_4 = \langle (2\,3\,4)\rangle,
+$$
+each containing two $3$-cycles, and $n_3(A_4) = 4$. We shall see that the theorems explain each of
+these facts.
+
+## A binomial coefficient
+
+The proof that Sylow subgroups exist counts the subsets of $G$ with $p^k$ elements, and it needs to
+know that their number is not divisible by $p$. For $A_4$ and $p = 2$ the number is
+$\binom{12}{4} = 495$, which is odd. The lemma says that this always happens.
+
+<Theorem id="01CJ" name="A binomial coefficient" label="Lemma">
+If $p$ is a prime, $k \ge 0$ and $p \nmid m$, then $p \nmid \binom{p^k m}{p^k}$.
+</Theorem>
+
+The idea is to write the binomial coefficient as a product of fractions and to pair each factor
+of a numerator with a factor of a denominator carrying exactly the same power of $p$. The powers of
+$p$ then cancel in pairs.
+
+<Proof>
+If $k = 0$ the coefficient is $\binom{m}{1} = m$, which is not divisible by $p$. So let $k \ge 1$ and
+put $q = p^k$. Writing out the binomial coefficient,
+$$
+\binom{qm}{q} = \frac{qm\,(qm - 1)\cdots(qm - q + 1)}{q\,(q - 1)\cdots 1}
+= \prod_{j = 0}^{q - 1} \frac{qm - j}{q - j}
+= m \prod_{j = 1}^{q - 1} \frac{qm - j}{q - j} ,
+$$
+where the factor for $j = 0$ is $qm/q = m$ and has been taken out in front.
+
+For $1 \le j \le q - 1$ write $j = p^{a_j} u_j$ with $p \nmid u_j$. Since $j < p^k$, we have
+$a_j < k$, so $k - a_j \ge 1$. Then
+$$
+qm - j = p^{a_j}\bigl(p^{k - a_j}m - u_j\bigr), \qquad q - j = p^{a_j}\bigl(p^{k - a_j} - u_j\bigr).
+$$
+Neither bracket is divisible by $p$. Indeed, $p$ divides $p^{k - a_j}m$ and $p^{k - a_j}$, because
+$k - a_j \ge 1$, but not $u_j$, so it divides neither difference. Cancelling $p^{a_j}$ in each
+fraction and multiplying both sides by the product of the denominators,
+$$
+\binom{qm}{q}\prod_{j=1}^{q-1}\bigl(p^{k-a_j} - u_j\bigr) = m\prod_{j=1}^{q-1}\bigl(p^{k-a_j}m - u_j\bigr).
+$$
+The right side is a product of integers none of which is divisible by $p$, so by Euclid's lemma
+(<Ref id="017V" />) it is not divisible by $p$. Hence $p$ does not divide the left side either, and in
+particular $p$ does not divide its factor $\binom{qm}{q}$.
+</Proof>
+
+## The Sylow theorems
+
+<Theorem id="01CH" name="The Sylow theorems">
+Let $G$ be a finite group of order $p^k m$, where $p$ is a prime, $k \ge 0$ and $p \nmid m$.
+
+1. (Existence) $G$ has a Sylow $p$-subgroup.
+2. (Conjugacy) If $P$ is a Sylow $p$-subgroup and $Q$ is any $p$-subgroup, then
+   $Q \subseteq gPg^{-1}$ for some $g \in G$. In particular, every $p$-subgroup lies in a Sylow
+   $p$-subgroup, and any two Sylow $p$-subgroups are conjugate.
+3. (Counting) For any $P \in \operatorname{Syl}_p(G)$, $n_p = [G : N_G(P)]$. Moreover
+   $$
+   n_p \mid m \qquad \text{and} \qquad n_p \equiv 1 \pmod p .
+   $$
+</Theorem>
+
+We prove the three parts in turn. Each proof makes a well-chosen group act on a well-chosen set
+and counts.
+
+### Existence
+
+The idea, due to Wielandt, is to let $G$ act on all of its subsets of size $p^k$ by multiplication
+on the left. The lemma says that the number of these subsets is not divisible by $p$, so some orbit
+has size not divisible by $p$. The stabiliser of a subset in that orbit turns out to have exactly
+$p^k$ elements.
+
+<Proof part="existence">
+Let $\Omega$ be the set of subsets of $G$ with exactly $p^k$ elements, so
+$\#\Omega = \binom{p^k m}{p^k}$, which is not divisible by $p$ by the lemma.
+
+*The action.* For $g \in G$ and $S \in \Omega$ put $g \cdot S = gS = \{gs : s \in S\}$. The map
+$s \mapsto gs$ is injective, by cancellation, so $gS$ again has $p^k$ elements and lies in $\Omega$.
+Also $eS = S$, and $g(hS) = \{ghs : s \in S\} = (gh)S$. So this is an action of $G$ on $\Omega$
+(<Ref id="01AM" />).
+
+*An orbit of size prime to $p$.* The orbits partition $\Omega$ (<Ref id="01AP" />, part 1). If
+every orbit had size divisible by $p$, so would their sum $\#\Omega$. So some orbit $\mathcal{O}$ has
+$p \nmid \#\mathcal{O}$. Choose $S \in \mathcal{O}$ and let $H = \operatorname{Stab}_G(S)$, which is a
+subgroup of $G$ (<Ref id="01AP" />, part 2).
+
+*$\#H$ is at least $p^k$.* By the orbit-stabiliser theorem (<Ref id="01AP" />, part 3),
+$p^k m = \#\mathcal{O} \cdot \#H$. Write $\#H = p^j u$ with $p \nmid u$. Suppose $j < k$. Dividing by
+$p^j$ gives $p^{k-j} m = \#\mathcal{O} \cdot u$. The left side is divisible by $p$, since $k - j \ge 1$.
+The right side is not, by Euclid's lemma (<Ref id="017V" />), since $p$ divides neither factor. This
+is a contradiction, so $j \ge k$, and $p^k$ divides $\#H$. In particular $\#H \ge p^k$.
+
+*$\#H$ is at most $p^k$.* Fix one element $s \in S$. Each $h \in H$ has $hs \in hS = S$, so
+$h \mapsto hs$ is a map from $H$ to $S$. It is injective, by cancellation. So $\#H \le \#S = p^k$.
+
+Together, $\#H = p^k$: the stabiliser $H$ is a Sylow $p$-subgroup.
+</Proof>
+
+It is instructive to run this in the smallest case. Take $G = S_3$ and $p = 2$, so $p^k = 2$ and
+$\Omega$ consists of the $\binom{6}{2} = 15$ two-element subsets of $S_3$. If $S$ is a left coset
+$xH$ of one of the three subgroups $H$ of order $2$, then $gS$ is again a left coset of the same $H$,
+and the three left cosets of $H$ form an orbit of size $3$. The stabiliser of the coset $H$ itself is
+$H$, and the stabiliser of $xH$ is the conjugate $xHx^{-1}$, again a subgroup of order $2$. That accounts for
+$3 \cdot 3 = 9$ subsets in three orbits of size $3$. The remaining $6$ subsets, such as
+$\{e, (1\,2\,3)\}$, form a single orbit of size $6$ with trivial stabiliser. So
+$15 = 3 + 3 + 3 + 6$, and each orbit of odd size has a Sylow $2$-subgroup as its stabiliser, as the
+proof predicts.
+
+### Conjugacy
+
+For conjugacy the idea is to let the $p$-subgroup $Q$ act on the $m$ left cosets of $P$. Since
+$p \nmid m$, the fixed-point congruence forces some coset $gP$ to be fixed by $Q$. We shall see that
+this happens exactly when the conjugate $gPg^{-1}$ contains $Q$.
+
+<Proof part="conjugacy">
+Let $P \in \operatorname{Syl}_p(G)$ and let $Q$ be a $p$-subgroup. The group $G$ acts on the set
+$G/P$ of left cosets of $P$ by $x \cdot gP = xgP$ (<Ref id="02RA" />, part (a)). Restricting to
+elements $x$ of $Q$ gives an action of $Q$ on $G/P$, because the two axioms of an action, which hold
+for all elements of $G$, hold in particular for those of $Q$.
+
+By Lagrange's theorem, $\#(G/P) = [G : P] = p^k m / p^k = m$, which is not divisible by $p$. Since $Q$
+is a $p$-group, the fixed-point congruence (<Ref id="01BS" />) says that some coset $gP$ is fixed by
+$Q$: $xgP = gP$ for every $x \in Q$. By the coset lemma (<Ref id="018O" />, part 2) this means
+$g^{-1}xg \in P$ for every $x \in Q$. So $g^{-1}Qg \subseteq P$, and conjugating back by $g$,
+$Q \subseteq gPg^{-1}$.
+
+The set $gPg^{-1}$ is a subgroup, the image of $P$ under the homomorphism $y \mapsto gyg^{-1}$. That
+map is injective, so $gPg^{-1}$ has $p^k$ elements and is a Sylow $p$-subgroup containing $Q$. If $Q$
+is itself a Sylow $p$-subgroup, then $Q$ and $gPg^{-1}$ both have $p^k$ elements and one contains the
+other, so $Q = gPg^{-1}$.
+</Proof>
+
+In $A_4$ the four Sylow $3$-subgroups are indeed conjugate. Each $P_i$ is the set of even
+permutations that fix one symbol: $P_1$ fixes $4$, $P_2$ fixes $3$, $P_3$ fixes $2$ and $P_4$ fixes
+$1$. Conjugating by an element $g$ renames each symbol $a$ as $g(a)$ (<Ref id="01B2" />), so it turns
+the permutations fixing $a$ into the permutations fixing $g(a)$. For example $g = (1\,2)(3\,4)$ is
+even and sends $4$ to $3$, and
+$$
+g\,(1\,2\,3)\,g^{-1} = (g(1)\ g(2)\ g(3)) = (2\,1\,4) = (1\,4\,2),
+$$
+so $gP_1g^{-1} = P_2$. The theorem also says that every subgroup of $A_4$ of order $2$ lies in a
+Sylow $2$-subgroup. Here that is easy to see directly. The elements of $A_4$ have orders $1$, $2$ and
+$3$, and the elements of order $1$ or $2$ are exactly the four elements of $V$. A Sylow $2$-subgroup
+has four elements, each of order dividing $4$, so it must be $V$. So $V$ is the only Sylow
+$2$-subgroup, and it contains every $2$-subgroup.
+
+### Counting
+
+The formula $n_p = [G : N_G(P)]$ comes from conjugacy together with the count of conjugate
+subgroups (<Ref id="01BK" />), and it gives $n_p \mid m$ almost at once. For the congruence we let
+$P$ act by conjugation on the set of Sylow $p$-subgroups, and show that $P$ is the only one it fixes.
+
+<Proof part="counting">
+Fix $P \in \operatorname{Syl}_p(G)$.
+
+*The formula.* Every conjugate $gPg^{-1}$ is a subgroup with $p^k$ elements, as in the previous
+proof, so it lies in $\operatorname{Syl}_p(G)$. Conversely, every Sylow $p$-subgroup is a conjugate
+of $P$ by part 2. So $\operatorname{Syl}_p(G)$ is exactly the set of conjugates of $P$. By the theorem
+on conjugate subgroups (<Ref id="01BK" />), the number of conjugates of $P$ is $[G : N_G(P)]$. So
+$n_p = [G : N_G(P)]$.
+
+*Divisibility.* By the same theorem, $N_G(P)$ is a subgroup of $G$ containing $P$. Lagrange's theorem,
+applied to $N_G(P)$ in $G$ and to $P$ in $N_G(P)$, gives
+$$
+\#G = [G : N_G(P)]\,\#N_G(P) = [G : N_G(P)]\,[N_G(P) : P]\,\#P.
+$$
+Dividing by $\#P = p^k$ gives $m = n_p \,[N_G(P) : P]$, so $n_p \mid m$.
+
+*The congruence.* The group $G$ acts on the set of its subgroups by $x \cdot H = xHx^{-1}$; this is
+the action used in the proof of the theorem on conjugate subgroups. A conjugate of a Sylow
+$p$-subgroup is a Sylow $p$-subgroup, so this action maps $\operatorname{Syl}_p(G)$ to itself.
+Restrict it to an action of $P$ on $\operatorname{Syl}_p(G)$. As $P$ is a $p$-group, the fixed-point
+congruence gives
+$$
+n_p \equiv (\text{the number of } Q \in \operatorname{Syl}_p(G) \text{ fixed by } P) \pmod p.
+$$
+So it is enough to show that $P$ is the only fixed point.
+
+First, $P$ is fixed, because $xPx^{-1} = P$ for $x \in P$, by closure. Now suppose
+$Q \in \operatorname{Syl}_p(G)$ is fixed, so $xQx^{-1} = Q$ for every $x \in P$, that is,
+$P \subseteq N_G(Q)$. Write $N = N_G(Q)$, a subgroup of $G$ that contains $Q$, by the theorem on
+conjugate subgroups, and contains $P$. By Lagrange, $\#N$ divides $p^k m$, and $\#Q = p^k$ divides
+$\#N$. So $\#N = p^k m'$ for an integer $m'$ with $p^k m' \mid p^k m$, that is $m' \mid m$, and
+therefore $p \nmid m'$. Hence $P$ and $Q$ are both Sylow $p$-subgroups of the group $N$. Part 2,
+applied to the group $N$, gives $y \in N$ with $P = yQy^{-1}$. But $y$ lies in the normaliser of $Q$,
+so $yQy^{-1} = Q$. Thus $P = Q$. There is exactly one fixed point, and $n_p \equiv 1 \pmod p$.
+</Proof>
+
+Here is the counting at work in $A_4$, where $\#A_4 = 12 = 2^2 \cdot 3$. For $p = 3$, so that
+$m = 4$, the theorem allows $n_3 \in \{1, 4\}$, the divisors of $4$ that are $1$ modulo $3$. We found
+$n_3 = 4$. The formula says $[A_4 : N(P_1)] = 4$, so the normaliser of $P_1$ has $3$ elements and is
+$P_1$ itself: no element of $A_4$ outside $P_1$ maps $P_1$ to itself by conjugation. For $p = 2$, so
+that $m = 3$, the theorem allows $n_2 \in \{1, 3\}$, and we found $n_2 = 1$.
+
+<Diagram name="00AH-sylow-subgroups-a4" alt="A flower diagram of the twelve elements of A_4. The identity e sits in the centre. Four petals, labelled P_1 to P_4, each run from e outwards and hold two 3-cycles: P_1 holds (1 2 3) and (1 3 2), P_2 holds (1 2 4) and (1 4 2), P_3 holds (1 3 4) and (1 4 3), P_4 holds (2 3 4) and (2 4 3). A dashed vertical box labelled V passes through the centre and holds e and the three products of two disjoint transpositions.">
+The Sylow subgroups of $A_4$. The four Sylow $3$-subgroups $P_1, \dots, P_4$ meet only in $e$ and
+contain all eight elements of order $3$. The four elements left over form $V$, the only Sylow
+$2$-subgroup.
+</Diagram>
+
+The picture also shows why $n_2$ had to be $1$ here. Once the four Sylow $3$-subgroups have taken
+their eight elements of order $3$, only four elements remain, and a Sylow $2$-subgroup needs four
+elements, none of order $3$. There is room for exactly one. The example on groups of order $12$ below
+turns this into an argument that works for every group of order $12$.
+
+<Exercise id="04FV" kind="check">
+A group has $20$ elements. What are the possible values of $n_5$? Of $n_2$?
+
+<Solution>
+
+Here $20 = 5 \cdot 4$. For $p = 5$, $n_5$ divides $4$ and is $1$ modulo $5$; of the divisors $1, 2, 4$
+only $1$ qualifies, so $n_5 = 1$. For $p = 2$, $20 = 2^2 \cdot 5$, so $n_2$ divides $5$ and is odd,
+giving $n_2 \in \{1, 5\}$.
+
+</Solution>
+</Exercise>
+
+## Normal Sylow subgroups
+
+When the counting leaves only $n_p = 1$, the single Sylow $p$-subgroup is normal. This is how the
+Sylow theorems are most often used to find normal subgroups.
+
+<Theorem id="01CI" name="Normal Sylow subgroups" label="Corollary">
+A Sylow $p$-subgroup $P$ of $G$ is normal if and only if $n_p = 1$. In that case $P$ contains every
+$p$-subgroup of $G$.
+</Theorem>
+
+<Proof>
+By part 3, $n_p = [G : N_G(P)]$, so $n_p = 1$ exactly when $N_G(P) = G$. By the theorem on conjugate
+subgroups (<Ref id="01BK" />), $N_G(P) = G$ holds exactly when $P \trianglelefteq G$. Now suppose
+$P$ is normal, and let $Q$ be a $p$-subgroup. By part 2, $Q \subseteq gPg^{-1}$ for some $g$, and
+$gPg^{-1} = P$ because $P$ is normal. So $Q \subseteq P$.
+</Proof>
+
+In $A_4$, the subgroup $V$ is normal, since $n_2 = 1$, and contains every element of order $2$. None
+of the $P_i$ is normal, since $n_3 = 4$.
+
+## Examples
+
+**Groups of order $pq$.** Let $p < q$ be primes with $p \nmid q - 1$, and let $\#G = pq$. We show that
+$G$ is cyclic. The plan is to find a normal subgroup of order $p$ and a normal subgroup of order $q$,
+show that their elements commute, and multiply generators.
+
+For the prime $q$, part 3 gives $n_q \mid p$ and $n_q \equiv 1 \pmod q$. The divisors of $p$ are $1$
+and $p$, and $p \not\equiv 1 \pmod q$ because $2 \le p < q$. So $n_q = 1$. For the prime $p$, part 3
+gives $n_p \mid q$ and $n_p \equiv 1 \pmod p$. Now $n_p = q$ would mean $p \mid q - 1$, which we
+excluded, so $n_p = 1$. Let $P$ and $Q$ be the Sylow subgroups, of orders $p$ and $q$. They are
+normal by the corollary. They are cyclic because their orders are prime (<Ref id="018Q" />, part 2),
+say $P = \langle x\rangle$ and $Q = \langle y\rangle$.
+
+The subgroup $P \cap Q$ has order dividing both $p$ and $q$, by Lagrange, so $P \cap Q = \{e\}$.
+Consider $z = xyx^{-1}y^{-1}$. As $Q$ is normal, $xyx^{-1} \in Q$, so $z = (xyx^{-1})y^{-1} \in Q$.
+As $P$ is normal, $yx^{-1}y^{-1} \in P$, so $z = x(yx^{-1}y^{-1}) \in P$. Hence $z \in P \cap Q = \{e\}$,
+so $z = e$, which says $xy = yx$.
+
+Since $x$ and $y$ commute, $(xy)^n = x^n y^n$ for every integer $n$. This is $e$ exactly when
+$x^n = y^{-n}$. That common value lies in $P \cap Q = \{e\}$, so $(xy)^n = e$ exactly when $x^n = e$ and
+$y^n = e$. This means $p \mid n$ and $q \mid n$ (<Ref id="018L" />), and since $p$ and $q$ are
+different primes, it means $pq \mid n$, by Euclid's lemma (<Ref id="017V" />) applied to $q \mid n = pn'$.
+So $xy$ has order $pq$, and $\langle xy\rangle$ is all of $G$.
+
+This applies to $15 = 3 \cdot 5$, since $3 \nmid 4$, and also to $35$, $51$, $65$ and $77$. The
+hypothesis $p \nmid q - 1$ is needed. The group $S_3$ has order $2 \cdot 3$, with $2 \mid 3 - 1$, and it
+is not cyclic. Its Sylow $2$-subgroups $\langle (1\,2)\rangle$, $\langle (1\,3)\rangle$ and
+$\langle (2\,3)\rangle$ number $n_2 = 3$, which part 3 allows since $3 \mid 3$ and $3$ is odd.
+
+**The symmetric group $S_4$.** Here $24 = 2^3 \cdot 3$. A Sylow $3$-subgroup has order $3$, so it is
+generated by an element of order $3$, which in $S_4$ is a $3$-cycle. Each such subgroup contains two
+of the eight $3$-cycles. Distinct subgroups of order $3$ meet only in $e$, since their intersection is
+a subgroup of order dividing $3$ that is smaller than each. So no $3$-cycle is counted twice, and
+$n_3 = 8/2 = 4$. As the theorem predicts, $4 \equiv 1 \pmod 3$ and $4 \mid 8$. These are the same four
+subgroups $P_1, \dots, P_4$ as in $A_4$.
+
+For $p = 2$, part 3 allows $n_2 \in \{1, 3\}$. The elements whose order is a power of $2$ are the
+identity, the $6$ transpositions, the $3$ products of two disjoint transpositions and the $6$
+four-cycles: $16$ in all. Each generates a $2$-subgroup, which lies in a Sylow $2$-subgroup by part 2.
+If $n_2$ were $1$, all $16$ elements would lie in a single subgroup of order $8$, which is impossible.
+So $n_2 = 3$. One of the three is the symmetry group of a square with corners labelled $1, 2, 3, 4$ in
+order, generated by the rotation $(1\,2\,3\,4)$ and the reflection $(1\,3)$.
+
+**Matrices.** The group $\operatorname{GL}_2(\mathbb{F}_p)$ has order
+$(p^2 - 1)(p^2 - p) = p\,(p - 1)^2(p + 1)$ (<Ref id="02R7" />). The prime $p$ does not divide
+$(p - 1)^2(p + 1)$, since $p - 1 \equiv -1$ and $p + 1 \equiv 1 \pmod p$. So a Sylow $p$-subgroup has
+order $p$, and the group $U = \left\{\begin{pmatrix} 1 & b \\ 0 & 1 \end{pmatrix} : b \in \mathbb{F}_p\right\}$
+of <Ref id="00AB" /> is one.
+
+To count the Sylow $p$-subgroups we find the normaliser $N(U)$ of $U$ in
+$\operatorname{GL}_2(\mathbb{F}_p)$, since $n_p = [\operatorname{GL}_2(\mathbb{F}_p) : N(U)]$ by part 3.
+Let $g = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$ have determinant $D = ad - bc \ne 0$, and let
+$J = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$, which generates $U$. Since conjugation by $g$ is a
+homomorphism, $gUg^{-1}$ is generated by $gJg^{-1}$, so $g$ normalises $U$ exactly when
+$gJg^{-1} \in U$. Write $J = I + E$ with $E = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$, so that
+$gJg^{-1} = I + gEg^{-1}$. Using $g^{-1} = \frac{1}{D}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}$ and
+multiplying out,
+$$
+gE = \begin{pmatrix} 0 & a \\ 0 & c \end{pmatrix}, \qquad
+gJg^{-1} = I + \frac{1}{D}\begin{pmatrix} 0 & a \\ 0 & c \end{pmatrix}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}
+= I + \frac{1}{D}\begin{pmatrix} -ac & a^2 \\ -c^2 & ac \end{pmatrix}.
+$$
+If $c \ne 0$, the bottom-left entry $-c^2/D$ is nonzero, so $gJg^{-1} \notin U$ and $g \notin N(U)$. If
+$c = 0$, then $gJg^{-1} = \begin{pmatrix} 1 & a^2/D \\ 0 & 1 \end{pmatrix} \in U$, so
+$gUg^{-1} \subseteq U$, with equality since both have $p$ elements. So $N(U)$ is the group of
+invertible upper triangular matrices. Such a matrix has $a \ne 0$, $d \ne 0$ and $b$ arbitrary, so
+there are $p(p - 1)^2$ of them, and
+$$
+n_p = \frac{p(p-1)^2(p+1)}{p(p-1)^2} = p + 1 \equiv 1 \pmod p .
+$$
+For $p = 2, 3, 5$ this gives $3$, $4$ and $6$. Part 2 also recovers the corollary on $p$-subgroups of
+$\operatorname{GL}_2(\mathbb{F}_p)$ (<Ref id="01BW" />): every $p$-subgroup of
+$\operatorname{GL}_2(\mathbb{F}_p)$ lies in some conjugate of $U$.
+
+**Groups of order $12$.** Let $\#G = 12 = 2^2 \cdot 3$. Part 3 gives $n_3 \mid 4$ and
+$n_3 \equiv 1 \pmod 3$, so $n_3 \in \{1, 4\}$. It also gives $n_2 \mid 3$ and $n_2$ odd, so
+$n_2 \in \{1, 3\}$. If $n_3 = 1$, the Sylow $3$-subgroup is normal by the corollary.
+
+Suppose instead that $n_3 = 4$. Two distinct subgroups of order $3$ meet in a subgroup of order
+dividing $3$ that is smaller than either, so only in $e$. Each contains $2$ elements of order $3$, so
+the four of them contain $4 \cdot 2 = 8$ elements of order $3$. A Sylow $2$-subgroup has $4$
+elements, none of order $3$ (by Lagrange, since $3 \nmid 4$), so it lies inside the remaining
+$12 - 8 = 4$ elements, and is equal to that set. Every Sylow $2$-subgroup is therefore the same set,
+so $n_2 = 1$, and the Sylow $2$-subgroup is normal. This is the picture of $A_4$ in the figure, now
+forced by counting alone.
+
+Either way, every group of order $12$ has a normal Sylow $2$-subgroup or a normal Sylow $3$-subgroup.
+The group $A_4$ has $n_3 = 4$ and $n_2 = 1$, and the cyclic group $\mathbb{Z}/12$ has $n_2 = n_3 = 1$.
+
+## Exercises
+
+<Exercise id="02SS" difficulty="1">
+Show that every group of order $35$ is cyclic, and that a group of order $45$ has exactly one
+subgroup of order $9$ and exactly one of order $5$.
+
+<Solution>
+
+For $35 = 5 \cdot 7$: $5 \nmid 6$, so the example on groups of order $pq$ applies, with $p = 5$ and
+$q = 7$.
+
+For $45 = 3^2 \cdot 5$: $n_3$ divides $5$ and is $1$ modulo $3$. The divisors of $5$ are $1$ and $5$,
+and $5 \equiv 2 \pmod 3$, so $n_3 = 1$. Also $n_5$ divides $9$ and is $1$ modulo $5$. The divisors of
+$9$ are $1$, $3$ and $9$, and $3$ and $9$ are congruent to $3$ and $4$ modulo $5$, so $n_5 = 1$. A
+subgroup of order $9$ or of order $5$ is a Sylow subgroup, so there is exactly one of each.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02ST" difficulty="2">
+Show that a group $G$ of order $56$ has a normal subgroup other than $\{e\}$ and $G$.
+
+<Hint>
+
+If the Sylow $7$-subgroups are not normal, count the elements of order $7$.
+
+</Hint>
+
+<Solution>
+
+As $56 = 2^3 \cdot 7$, $n_7 \mid 8$ and $n_7 \equiv 1 \pmod 7$, so $n_7 \in \{1, 8\}$. If $n_7 = 1$, the
+Sylow $7$-subgroup is normal by the corollary. It has order $7$, so it is neither $\{e\}$ nor $G$.
+
+Suppose $n_7 = 8$. Distinct subgroups of order $7$ meet only in $e$, since their intersection has
+order dividing $7$ and is smaller than each. Each contains $6$ elements of order $7$. This gives
+$8 \cdot 6 = 48$ elements of order $7$. A Sylow $2$-subgroup has $8$ elements, none of order $7$ (by
+Lagrange, since $7 \nmid 8$), so it lies in the remaining $56 - 48 = 8$ elements and equals that set.
+So every Sylow $2$-subgroup is this one set, $n_2 = 1$, and the Sylow $2$-subgroup, of order $8$, is
+normal by the corollary.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02SU" difficulty="2">
+Show that a group of order $30$ has a normal subgroup of order $3$ or of order $5$. Why does the
+counting in the previous exercise not show that both are normal?
+
+<Solution>
+
+Here $30 = 2 \cdot 3 \cdot 5$, so $n_3 \mid 10$ with $n_3 \equiv 1 \pmod 3$, giving $n_3 \in \{1, 10\}$,
+and $n_5 \mid 6$ with $n_5 \equiv 1 \pmod 5$, giving $n_5 \in \{1, 6\}$. Suppose $n_3 = 10$ and $n_5 = 6$.
+As before, distinct subgroups of prime order meet only in $e$, so there would be $10 \cdot 2 = 20$
+elements of order $3$ and $6 \cdot 4 = 24$ elements of order $5$. That is $44$ elements, more than the
+$30$ in the group, which is impossible. So $n_3 = 1$ or $n_5 = 1$, and the corollary gives a normal
+subgroup of order $3$ or $5$.
+
+Counting alone allows, say, $n_3 = 1$ and $n_5 = 6$. That uses $2 + 24 = 26$ of the $29$ elements
+other than $e$, so there is no contradiction. Ruling it out needs a further idea: for instance, the
+product of a normal subgroup of order $3$ with a subgroup of order $5$ is a subgroup of order $15$,
+which is cyclic by the example on groups of order $pq$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="04FW" difficulty="2" about="01CH">
+Show that $A_4$ has no subgroup of order $6$. So the converse of Lagrange's theorem fails.
+
+<Hint>
+
+A subgroup of index $2$ is normal. What does a normal subgroup containing one Sylow $3$-subgroup
+have to contain?
+
+</Hint>
+
+<Solution>
+
+Suppose $H \le A_4$ has $6$ elements. Its index is $12/6 = 2$, so $H$ is normal
+(<Ref id="018V" />, part 2). By Cauchy's theorem (<Ref id="01AQ" />), $H$ contains an element of
+order $3$, and so a subgroup $P$ of order $3$, which is a Sylow $3$-subgroup of $A_4$. By part 2 of the
+Sylow theorems, every Sylow $3$-subgroup of $A_4$ is $gPg^{-1}$ for some $g \in A_4$, and
+$gPg^{-1} \subseteq gHg^{-1} = H$ because $H$ is normal. So $H$ contains all four Sylow
+$3$-subgroups, and hence all eight $3$-cycles, together with $e$. That is $9$ elements in a set of
+$6$, which is impossible. So $A_4$ has no subgroup of order $6$, although $6$ divides $12$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02SV" difficulty="3">
+Let $P$ be a Sylow $p$-subgroup of $G$ and $N = N_G(P)$. Show that $N_G(N) = N$: the normaliser of a
+Sylow subgroup is its own normaliser.
+
+<Hint>
+
+Take $g$ with $gNg^{-1} = N$, and compare $P$ and $gPg^{-1}$ as subgroups of $N$.
+
+</Hint>
+
+<Solution>
+
+By the theorem on conjugate subgroups (<Ref id="01BK" />), $N \le N_G(N)$, so we must show that every
+$g$ with $gNg^{-1} = N$ lies in $N$. Take such a $g$. As $P \le N$, the subgroup $gPg^{-1}$ lies in
+$gNg^{-1} = N$, and it has $\#P = p^k$ elements. The order of $N$ divides $\#G$ and is divisible by
+$p^k$, so, as in the proof of part 3, $P$ and $gPg^{-1}$ are both Sylow $p$-subgroups of the group $N$.
+Now $P \trianglelefteq N$, by the same theorem on conjugate subgroups, so by the corollary applied to
+the group $N$, $P$ is the only Sylow $p$-subgroup of $N$. Hence $gPg^{-1} = P$, which says
+$g \in N_G(P) = N$.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The Sylow theorems turn the order of a group into information about its subgroups: they exist, they
+are all alike, and often there is only one, which is then normal.
+
+- <Ref id="00AG" /> shows that two distinct Sylow $p$-subgroups of $\operatorname{GL}_2(\mathbb{F}_p)$,
+  two of the $p + 1$ conjugates of $U$ found above, generate $\operatorname{SL}_2(\mathbb{F}_p)$.
+- Groups of order $pq$ with $p \mid q - 1$, which Sylow alone cannot pin down, are built in
+  <Ref id="00AK" /> as semidirect products.
+- A normal Sylow subgroup $P$ of $G$ gives two smaller groups, $P$ and $G/P$, from which $G$ is
+  built. In <Ref id="00AE" /> this shows that groups of order $pq$ and of order $12$ are solvable.

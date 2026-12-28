@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The group law on an elliptic curve</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+  :root {
+    --ink: #1d1c1a; --paper: #fbfaf7; --muted: #6b6b6b; --rule: #d9d5cc; --panel: #f3f1ec;
+    --blue: #0072B2; --verm: #D55E00; --green: #009E73; --purple: #CC79A7; --grey: #6b6b6b;
+    --curve: #1d1c1a;
+    --serif: "STIX Two Text", "STIXGeneral", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ink: #e8e6e1; --paper: #16171a; --muted: #9a9a9a; --rule: #3a3b40; --panel: #1f2024;
+      --blue: #56B4E9; --verm: #F0A04B; --green: #3CC79A; --purple: #E3A3C9; --grey: #9a9a9a; --curve: #e8e6e1;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ink: #e8e6e1; --paper: #16171a; --muted: #9a9a9a; --rule: #3a3b40; --panel: #1f2024;
+    --blue: #56B4E9; --verm: #F0A04B; --green: #3CC79A; --purple: #E3A3C9; --grey: #9a9a9a; --curve: #e8e6e1;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--serif);
+         font-size: 1.125rem; line-height: 1.6; }
+  main { max-width: 72rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+  h1 { font-weight: 600; font-size: 2rem; margin: 0 0 .25rem; }
+  .lede { max-width: 68ch; margin: 0 0 1.25rem; color: var(--muted); }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 1.5rem; align-items: start; }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+  .figure { border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); }
+  svg { display: block; width: 100%; height: auto; touch-action: none; user-select: none; }
+  aside.panel { background: var(--panel); border-radius: 6px; padding: 1rem 1.1rem; font-size: 1rem; }
+  .controls { font-family: var(--sans); font-size: .9rem; display: grid; gap: .6rem; margin-bottom: 1rem; }
+  .controls label { display: grid; grid-template-columns: 2.2rem 1fr 3.4rem; align-items: center; gap: .5rem; }
+  .controls output { font-variant-numeric: tabular-nums; text-align: right; }
+  input[type=range] { width: 100%; accent-color: var(--blue); }
+  button, select { font: inherit; font-family: var(--sans); font-size: .9rem; color: var(--ink);
+    background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: .3rem .6rem; cursor: pointer; }
+  button[aria-pressed="true"] { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .handle:focus { outline: none; }
+  .handle:focus-visible .ring { stroke: var(--blue); stroke-width: 3; stroke-dasharray: 3 2; }
+  .readout { font-family: var(--sans); font-size: .9rem; font-variant-numeric: tabular-nums; }
+  .readout dt { color: var(--muted); }
+  .readout dd { margin: 0 0 .4rem; }
+  .warn { color: var(--verm); font-weight: 600; }
+  .ok { color: var(--green); }
+  .math { font-style: italic; }
+  .legend { display: flex; flex-wrap: wrap; gap: .9rem; font-family: var(--sans); font-size: .85rem; margin: .5rem .75rem .75rem; color: var(--muted); }
+  .legend svg { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; }
+  details { margin-top: 1rem; max-width: 68ch; }
+  summary { cursor: pointer; font-weight: 600; }
+  .row { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (prefers-reduced-motion: no-preference) { button { transition: border-color .15s; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Adding points on an elliptic curve</h1>
+  <p class="lede">Draw the line through <span class="math">P</span> and <span class="math">Q</span>.
+    It meets the curve in a third point <span class="math">R</span>; reflecting <span class="math">R</span>
+    in the <span class="math">x</span>-axis gives <span class="math">P + Q</span>. Drag the points (or focus
+    one and use the arrow keys) and change <span class="math">a</span>, <span class="math">b</span>.</p>
+
+  <div class="layout">
+    <div>
+      <div class="figure" id="real-fig">
+        <svg id="plot" viewBox="0 0 640 520" role="group" aria-labelledby="plot-title plot-desc">
+          <title id="plot-title">Real points of the curve with the chord construction</title>
+          <desc id="plot-desc">The curve y squared equals x cubed plus a x plus b, two movable points P and Q,
+            the line through them, the third intersection R and the sum P plus Q.</desc>
+        </svg>
+        <div class="legend" aria-hidden="true">
+          <span><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="5" fill="var(--blue)"/></svg> P</span>
+          <span><svg viewBox="0 0 14 14"><rect x="2" y="2" width="10" height="10" fill="var(--green)"/></svg> Q</span>
+          <span><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="4.5" fill="none" stroke="var(--grey)" stroke-width="2"/></svg> R (third point)</span>
+          <span><svg viewBox="0 0 14 14"><path d="M7 1 L13 7 L7 13 L1 7Z" fill="var(--verm)"/></svg> P + Q</span>
+        </div>
+      </div>
+      <div class="figure" id="fp-fig" hidden>
+        <svg id="grid" viewBox="0 0 640 640" tabindex="0" role="application" aria-roledescription="point grid"
+             aria-labelledby="grid-title" aria-describedby="grid-help">
+          <title id="grid-title">Points of the curve over a finite field</title>
+        </svg>
+        <p id="grid-help" class="legend">Focus the grid, move with the arrow keys, press Enter to choose
+          P, then Enter again to choose Q. Click works too. The faint marks are the points of the line through P and Q.</p>
+      </div>
+      <details>
+        <summary>What you are seeing (text description)</summary>
+        <p>Over the real numbers the curve has one or two pieces: one piece if the cubic
+          <span class="math">x³ + ax + b</span> has one real root, two if it has three. Any line meets the
+          curve in three points, counted with multiplicity and counting the point at infinity
+          <span class="math">O</span>, which lies on every vertical line. The rule
+          <span class="math">P + Q + R = O</span> for collinear points makes the curve a group with identity
+          <span class="math">O</span>. When <span class="math">P = Q</span> the line is the tangent. When
+          <span class="math">Q</span> is the reflection of <span class="math">P</span> the line is vertical and
+          <span class="math">P + Q = O</span>. When the discriminant
+          <span class="math">Δ = −16(4a³ + 27b²)</span> vanishes, the curve has a node or a cusp and is not an
+          elliptic curve. Over the field with <span class="math">p</span> elements the same formulas, computed
+          modulo <span class="math">p</span>, add the finitely many points shown in the grid.</p>
+      </details>
+    </div>
+
+    <aside class="panel" aria-label="Controls and readout">
+      <div class="controls">
+        <label><span class="math">a</span><input id="a" type="range" min="-5" max="5" step="0.1" value="-2" aria-label="coefficient a"><output id="a-out" for="a">-2.0</output></label>
+        <label><span class="math">b</span><input id="b" type="range" min="-5" max="5" step="0.1" value="1" aria-label="coefficient b"><output id="b-out" for="b">1.0</output></label>
+        <div class="row">
+          <button id="double" aria-pressed="false" title="Put Q on top of P to see the tangent case">Q = P (doubling)</button>
+          <button id="negate" title="Move Q to the reflection of P">Q = −P</button>
+        </div>
+        <div class="row">
+          <button id="mode" aria-pressed="false">Show over 𝔽<sub>p</sub></button>
+          <label style="display:flex;gap:.4rem;align-items:center">p
+            <select id="p" aria-label="prime p">
+              <option>5</option><option>7</option><option>11</option><option>13</option><option selected>17</option>
+              <option>19</option><option>23</option><option>29</option><option>31</option><option>37</option>
+              <option>41</option><option>43</option><option>47</option><option>53</option><option>61</option>
+            </select></label>
+        </div>
+        <button id="theme" title="Switch light and dark">Light / dark</button>
+      </div>
+      <dl class="readout" id="readout"></dl>
+      <p id="live" class="sr-only" aria-live="polite"></p>
+    </aside>
+  </div>
+</main>
+
+<script type="module">
+// ==== MATH START ====
+// Pure functions, no DOM. Points are {x, y}; the point at infinity O is null.
+function cubicValue(x, a, b) { return x * x * x + a * x + b; }
+function discriminantReal(a, b) { return -16 * (4 * a * a * a + 27 * b * b); }
+function isSingularReal(a, b, eps = 1e-9) { return Math.abs(4 * a * a * a + 27 * b * b) < eps; }
+function negPoint(P) { return P === null ? null : { x: P.x, y: -P.y }; }
+
+// Slope of the chord (or tangent) through P and Q; null if the line is vertical.
+function chordSlope(P, Q, a, eps = 1e-9) {
+  if (Math.abs(P.x - Q.x) < eps) {
+    if (Math.abs(P.y + Q.y) < eps) return null;          // Q = -P (includes 2-torsion doubling)
+    return (3 * P.x * P.x + a) / (2 * P.y);               // tangent
+  }
+  return (Q.y - P.y) / (Q.x - P.x);
+}
+// Returns {sum, third, slope}: third is R with P + Q + R = O, sum = -R.
+function addReal(P, Q, a, eps = 1e-9) {
+  if (P === null) return { sum: Q, third: negPoint(Q), slope: null };
+  if (Q === null) return { sum: P, third: negPoint(P), slope: null };
+  const lam = chordSlope(P, Q, a, eps);
+  if (lam === null) return { sum: null, third: null, slope: null };
+  const x3 = lam * lam - P.x - Q.x;
+  const y3 = lam * (P.x - x3) - P.y;
+  return { sum: { x: x3, y: y3 }, third: { x: x3, y: -y3 }, slope: lam };
+}
+// Real roots of x^3 + a x + b, sorted, found by bisection between critical points.
+function realRoots(a, b) {
+  const f = x => cubicValue(x, a, b);
+  const R = 1 + Math.max(Math.abs(a), Math.abs(b));
+  const cuts = [-R];
+  if (a < 0) { const c = Math.sqrt(-a / 3); cuts.push(-c, c); }
+  cuts.push(R);
+  const roots = [];
+  for (let i = 0; i + 1 < cuts.length; i++) {
+    let lo = cuts[i], hi = cuts[i + 1], flo = f(lo), fhi = f(hi);
+    if (flo === 0) { roots.push(lo); continue; }
+    if (flo * fhi > 0) continue;
+    for (let k = 0; k < 200; k++) {
+      const mid = (lo + hi) / 2, fm = f(mid);
+      if (fm === 0) { lo = hi = mid; break; }
+      if (flo * fm < 0) { hi = mid; } else { lo = mid; flo = fm; }
+    }
+    roots.push((lo + hi) / 2);
+  }
+  if (f(R) === 0) roots.push(R);
+  const out = [];
+  for (const r of roots.sort((u, v) => u - v)) if (!out.length || Math.abs(r - out[out.length - 1]) > 1e-9) out.push(r);
+  return out;
+}
+// Sample the real curve inside x <= xmax as components (arrays of points ordered along the curve).
+function sampleCurve(a, b, xmax, n = 240) {
+  const f = x => Math.max(0, cubicValue(x, a, b));
+  const roots = realRoots(a, b);
+  const comps = [];
+  for (let i = 0; i + 1 < roots.length; i++) {
+    const r1 = roots[i], r2 = roots[i + 1], mid = (r1 + r2) / 2;
+    if (cubicValue(mid, a, b) <= 0) continue;
+    const up = [], down = [];
+    for (let k = 0; k <= n; k++) {
+      const x = r1 + (r2 - r1) * (1 - Math.cos(Math.PI * k / n)) / 2;
+      up.push({ x, y: Math.sqrt(f(x)) });
+      down.push({ x, y: -Math.sqrt(f(x)) });
+    }
+    comps.push({ closed: true, pts: up.concat(down.reverse().slice(1, -1)) });
+  }
+  const r = roots[roots.length - 1];
+  if (r < xmax) {
+    const up = [], down = [];
+    for (let k = 0; k <= 2 * n; k++) {
+      const t = k / (2 * n), x = r + (xmax - r) * t * t;
+      up.push({ x, y: Math.sqrt(f(x)) });
+      down.push({ x, y: -Math.sqrt(f(x)) });
+    }
+    comps.push({ closed: false, pts: down.reverse().concat(up.slice(1)) });
+  }
+  return comps;
+}
+// ---- finite fields (small p, plain numbers are exact here) ----
+function mod(n, p) { return ((n % p) + p) % p; }
+function invMod(n, p) {
+  let [r0, r1, s0, s1] = [mod(n, p), p, 1, 0];
+  while (r1 !== 0) { const q = Math.floor(r0 / r1); [r0, r1] = [r1, r0 - q * r1]; [s0, s1] = [s1, s0 - q * s1]; }
+  if (r0 !== 1) throw new Error("not invertible");
+  return mod(s0, p);
+}
+function isSingularFp(a, b, p) { return mod(4 * a * a * a + 27 * b * b, p) === 0; }
+function pointsFp(a, b, p) {
+  const pts = [];
+  for (let x = 0; x < p; x++) for (let y = 0; y < p; y++)
+    if (mod(y * y - (x * x * x + a * x + b), p) === 0) pts.push({ x, y });
+  return pts;
+}
+// Returns {sum, slope, intercept}; slope null means a vertical line x = P.x.
+function addFp(P, Q, a, p) {
+  if (P === null) return { sum: Q, slope: null };
+  if (Q === null) return { sum: P, slope: null };
+  let lam;
+  if (P.x === Q.x) {
+    if (mod(P.y + Q.y, p) === 0) return { sum: null, slope: null };
+    lam = mod((3 * P.x * P.x + a) * invMod(2 * P.y, p), p);
+  } else {
+    lam = mod((Q.y - P.y) * invMod(Q.x - P.x, p), p);
+  }
+  const x3 = mod(lam * lam - P.x - Q.x, p);
+  const y3 = mod(lam * (P.x - x3) - P.y, p);
+  return { sum: { x: x3, y: y3 }, slope: lam, intercept: mod(P.y - lam * P.x, p) };
+}
+// ==== MATH END ====
+
+// ---------- UI ----------
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const W = 640, H = 520, XMIN = -4, XMAX = 4.5, YMAX = (H / W) * (XMAX - XMIN) / 2;
+const sx = x => (x - XMIN) / (XMAX - XMIN) * W;
+const sy = y => H / 2 - y / (2 * YMAX) * H;
+const ix = px => XMIN + px / W * (XMAX - XMIN);
+const iy = py => (H / 2 - py) / H * 2 * YMAX;
+const fmt = v => (Math.abs(v) < 5e-13 ? 0 : v).toFixed(3);
+const el = (tag, attrs = {}, parent) => {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+};
+
+const state = { a: -2, b: 1, comps: [], flat: [], P: 0, Q: 0, fp: false, p: 17, sel: [], cursor: 0 };
+
+function rebuildCurve(keep) {
+  state.comps = sampleCurve(state.a, state.b, XMAX + 0.5);
+  state.flat = [];
+  state.comps.forEach((c, ci) => c.pts.forEach((pt, k) => {
+    if (Math.abs(pt.y) <= YMAX * 0.97 && pt.x >= XMIN && pt.x <= XMAX) state.flat.push({ ...pt, ci, k });
+  }));
+  if (keep) { state.P = nearest(keep.P); state.Q = nearest(keep.Q); }
+}
+function nearest(pt) {
+  let best = 0, bd = Infinity;
+  state.flat.forEach((q, i) => { const d = (q.x - pt.x) ** 2 + (q.y - pt.y) ** 2; if (d < bd) { bd = d; best = i; } });
+  return best;
+}
+function step(i, dir) {
+  const n = state.flat.length, cur = state.flat[i];
+  let j = i + dir;
+  if (j < 0 || j >= n || state.flat[j].ci !== cur.ci) {
+    const same = state.flat.map((q, k) => [q, k]).filter(([q]) => q.ci === cur.ci);
+    const comp = state.comps[cur.ci];
+    if (!comp.closed) return i;
+    j = dir > 0 ? same[0][1] : same[same.length - 1][1];
+  }
+  return j;
+}
+
+const svg = $("plot");
+const layers = {};
+function drawAxes() {
+  const g = el("g", { "aria-hidden": "true" }, svg);
+  for (let x = Math.ceil(XMIN); x <= XMAX; x++)
+    el("line", { x1: sx(x), x2: sx(x), y1: 0, y2: H, stroke: "var(--rule)", "stroke-width": x === 0 ? 1.4 : 0.6 }, g);
+  for (let y = Math.ceil(-YMAX); y <= YMAX; y++)
+    el("line", { x1: 0, x2: W, y1: sy(y), y2: sy(y), stroke: "var(--rule)", "stroke-width": y === 0 ? 1.4 : 0.6 }, g);
+  for (const name of ["curve", "chord", "marks", "handles"]) layers[name] = el("g", {}, svg);
+}
+function makeHandle(which, shape, color) {
+  const g = el("g", { class: "handle", tabindex: 0, role: "slider", "aria-label": `point ${which}`,
+    "aria-valuemin": 0, "aria-valuemax": 100, style: "cursor:grab" }, layers.handles);
+  el("circle", { class: "ring", r: 13, fill: "transparent", stroke: "transparent" }, g);
+  if (shape === "circle") el("circle", { r: 7, fill: color, stroke: "var(--paper)", "stroke-width": 1.5 }, g);
+  else el("rect", { x: -6.5, y: -6.5, width: 13, height: 13, fill: color, stroke: "var(--paper)", "stroke-width": 1.5 }, g);
+  const t = el("text", { x: 11, y: -11, "font-style": "italic", "font-size": 18, fill: "var(--ink)" }, g);
+  t.textContent = which;
+  const key = which;
+  g.addEventListener("keydown", e => {
+    const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    let i = state[key];
+    for (let s = 0; s < (e.shiftKey ? 15 : 3); s++) i = step(i, d);
+    state[key] = i; render();
+  });
+  g.addEventListener("pointerdown", e => {
+    g.setPointerCapture(e.pointerId); g.focus();
+    const move = ev => {
+      const r = svg.getBoundingClientRect();
+      const px = (ev.clientX - r.left) / r.width * W, py = (ev.clientY - r.top) / r.height * H;
+      state[key] = nearest({ x: ix(px), y: iy(py) }); render();
+    };
+    const up = () => { g.removeEventListener("pointermove", move); g.removeEventListener("pointerup", up); };
+    g.addEventListener("pointermove", move); g.addEventListener("pointerup", up);
+  });
+  return g;
+}
+
+function pathOf(pts, closed) {
+  let d = "";
+  pts.forEach((q, i) => { d += (i ? "L" : "M") + sx(q.x).toFixed(2) + " " + sy(q.y).toFixed(2); });
+  return d + (closed ? "Z" : "");
+}
+function diamond(x, y, r) { return `M${x} ${y - r}L${x + r} ${y}L${x} ${y + r}L${x - r} ${y}Z`; }
+
+let hP, hQ;
+function render() {
+  const { a, b } = state;
+  layers.curve.replaceChildren(); layers.chord.replaceChildren(); layers.marks.replaceChildren();
+  for (const c of state.comps) el("path", { d: pathOf(c.pts, c.closed), fill: "none", stroke: "var(--curve)", "stroke-width": 2.2 }, layers.curve);
+  const P = state.flat[state.P], Q = state.flat[state.Q];
+  const res = addReal(P, Q, a, 1e-7);
+  hP.setAttribute("transform", `translate(${sx(P.x)},${sy(P.y)})`);
+  hQ.setAttribute("transform", `translate(${sx(Q.x)},${sy(Q.y)})`);
+  hP.setAttribute("aria-valuetext", `P = (${fmt(P.x)}, ${fmt(P.y)})`);
+  hQ.setAttribute("aria-valuetext", `Q = (${fmt(Q.x)}, ${fmt(Q.y)})`);
+  const singular = isSingularReal(a, b, 1e-6);
+  if (!singular) {
+    if (res.sum === null) {
+      el("line", { x1: sx(P.x), x2: sx(P.x), y1: 0, y2: H, stroke: "var(--grey)", "stroke-width": 1.5, "stroke-dasharray": "6 4" }, layers.chord);
+      const t = el("text", { x: sx(P.x) + 8, y: 22, fill: "var(--verm)", "font-size": 18 }, layers.marks);
+      t.textContent = "↑ P + Q = O (point at infinity)";
+    } else {
+      const lam = res.slope, x0 = XMIN - 1, x1 = XMAX + 1;
+      el("line", { x1: sx(x0), y1: sy(P.y + lam * (x0 - P.x)), x2: sx(x1), y2: sy(P.y + lam * (x1 - P.x)),
+        stroke: "var(--grey)", "stroke-width": 1.5 }, layers.chord);
+      const R = res.third, S = res.sum;
+      el("line", { x1: sx(R.x), y1: sy(R.y), x2: sx(S.x), y2: sy(S.y), stroke: "var(--verm)", "stroke-width": 1.5, "stroke-dasharray": "5 4" }, layers.chord);
+      el("circle", { cx: sx(R.x), cy: sy(R.y), r: 6, fill: "var(--paper)", stroke: "var(--grey)", "stroke-width": 2 }, layers.marks);
+      el("path", { d: diamond(sx(S.x), sy(S.y), 8), fill: "var(--verm)", stroke: "var(--paper)", "stroke-width": 1.5 }, layers.marks);
+      const t1 = el("text", { x: sx(R.x) + 10, y: sy(R.y) + 18, "font-style": "italic", "font-size": 17, fill: "var(--ink)" }, layers.marks);
+      t1.textContent = "R";
+      const t2 = el("text", { x: sx(S.x) + 10, y: sy(S.y) + 18, "font-style": "italic", "font-size": 17, fill: "var(--verm)" }, layers.marks);
+      t2.textContent = "P + Q";
+    }
+  }
+  const D = discriminantReal(a, b);
+  const sumText = singular ? "undefined (singular curve)" : res.sum === null ? "O (point at infinity)" : `(${fmt(res.sum.x)}, ${fmt(res.sum.y)})`;
+  const caseText = state.P === state.Q ? "tangent (P = Q)" : res.sum === null ? "vertical line" : "chord";
+  $("readout").innerHTML = `
+    <dt>Curve</dt><dd><i>y</i>² = <i>x</i>³ ${a < 0 ? "−" : "+"} ${Math.abs(a).toFixed(1)}<i>x</i> ${b < 0 ? "−" : "+"} ${Math.abs(b).toFixed(1)}</dd>
+    <dt>Discriminant Δ = −16(4<i>a</i>³ + 27<i>b</i>²)</dt>
+    <dd>${fmt(D)} ${singular ? '<br><span class="warn">⚠ Δ = 0: the curve is singular (a node or cusp), so it is not an elliptic curve and the group law breaks down.</span>' : D > 0 ? "(three real roots: two pieces)" : "(one real root: one piece)"}</dd>
+    <dt>P</dt><dd>(${fmt(P.x)}, ${fmt(P.y)})</dd>
+    <dt>Q</dt><dd>(${fmt(Q.x)}, ${fmt(Q.y)})</dd>
+    <dt>Line</dt><dd>${caseText}${res.slope !== null && !singular ? `, slope ${fmt(res.slope)}` : ""}</dd>
+    <dt>P + Q</dt><dd>${sumText}</dd>`;
+  $("live").textContent = singular ? "Warning: the curve is singular." : `P plus Q is ${sumText}.`;
+  if (state.fp) renderFp();
+}
+
+// ---------- F_p view ----------
+const grid = $("grid");
+function renderFp() {
+  const p = state.p, a = mod(Math.round(state.a), p), b = mod(Math.round(state.b), p);
+  const pts = pointsFp(a, b, p);
+  state.fpPts = pts;
+  if (state.cursor >= pts.length) state.cursor = 0;
+  state.sel = state.sel.filter(i => i < pts.length);
+  grid.replaceChildren(el("title", {}, null));
+  grid.firstChild.textContent = "Points of the curve over a finite field";
+  const m = 34, cell = (640 - 2 * m) / p, gx = x => m + (x + 0.5) * cell, gy = y => 640 - m - (y + 0.5) * cell;
+  const g0 = el("g", { "aria-hidden": "true" }, grid);
+  for (let i = 0; i <= p; i++) {
+    el("line", { x1: m + i * cell, x2: m + i * cell, y1: m, y2: 640 - m, stroke: "var(--rule)", "stroke-width": .5 }, g0);
+    el("line", { y1: m + i * cell, y2: m + i * cell, x1: m, x2: 640 - m, stroke: "var(--rule)", "stroke-width": .5 }, g0);
+  }
+  const lab = (x, y, s) => { const t = el("text", { x, y, "font-size": 12, fill: "var(--muted)", "text-anchor": "middle", "font-family": "var(--sans)" }, g0); t.textContent = s; };
+  for (let i = 0; i < p; i += Math.max(1, Math.round(p / 10))) { lab(gx(i), 640 - m + 16, i); lab(m - 14, gy(i) + 4, i); }
+  const singular = isSingularFp(a, b, p);
+  const [iP, iQ] = state.sel;
+  let sum, res;
+  if (!singular && iP !== undefined && iQ !== undefined) {
+    res = addFp(pts[iP], pts[iQ], a, p); sum = res.sum;
+    const lg = el("g", { "aria-hidden": "true" }, grid);
+    if (res.slope === null) el("rect", { x: gx(pts[iP].x) - cell / 2, y: m, width: cell, height: 640 - 2 * m, fill: "var(--grey)", opacity: .15 }, lg);
+    else for (let x = 0; x < p; x++) el("circle", { cx: gx(x), cy: gy(mod(res.slope * x + res.intercept, p)), r: Math.max(2, cell * .14), fill: "var(--grey)", opacity: .45 }, lg);
+  }
+  const r = Math.max(3, Math.min(9, cell * 0.32));
+  pts.forEach((q, i) => {
+    const isP = i === iP, isQ = i === iQ, isS = sum && sum.x === q.x && sum.y === q.y;
+    const g = el("g", { "data-i": i, style: "cursor:pointer" }, grid);
+    if (isS) el("path", { d: diamond(gx(q.x), gy(q.y), r * 1.9), fill: "var(--verm)" }, g);
+    if (isP) el("circle", { cx: gx(q.x), cy: gy(q.y), r: r * 1.5, fill: "var(--blue)" }, g);
+    else if (isQ) el("rect", { x: gx(q.x) - r * 1.3, y: gy(q.y) - r * 1.3, width: r * 2.6, height: r * 2.6, fill: "var(--green)" }, g);
+    else el("circle", { cx: gx(q.x), cy: gy(q.y), r, fill: isS ? "var(--paper)" : "var(--ink)" }, g);
+    if (i === state.cursor && document.activeElement === grid)
+      el("circle", { cx: gx(q.x), cy: gy(q.y), r: r * 2.4, fill: "none", stroke: "var(--blue)", "stroke-width": 2.5, "stroke-dasharray": "3 2" }, g);
+  });
+  const N = pts.length + 1, hasse = Math.abs(p + 1 - N) <= 2 * Math.sqrt(p);
+  const fmtPt = q => q === null ? "O" : `(${q.x}, ${q.y})`;
+  const extra = `
+    <dt>Over 𝔽<sub>${p}</sub></dt><dd><i>y</i>² = <i>x</i>³ + ${a}<i>x</i> + ${b} (a, b rounded, reduced mod ${p})</dd>
+    ${singular ? `<dd class="warn">⚠ 4a³ + 27b² ≡ 0 mod ${p}: singular over 𝔽<sub>${p}</sub>.</dd>` : ""}
+    <dt>#E(𝔽<sub>${p}</sub>) including O</dt><dd>${N} <span class="${hasse ? "ok" : "warn"}">(Hasse: |p + 1 − #E| = ${Math.abs(p + 1 - N)} ≤ 2√p ≈ ${(2 * Math.sqrt(p)).toFixed(2)})</span></dd>
+    <dt>Chosen P, Q</dt><dd>${iP === undefined ? "click a point" : fmtPt(pts[iP])}, ${iQ === undefined ? "…" : fmtPt(pts[iQ])}</dd>
+    ${res ? `<dt>P + Q in 𝔽<sub>${p}</sub></dt><dd>${fmtPt(sum)}</dd>` : ""}`;
+  $("readout").insertAdjacentHTML("beforeend", extra);
+  if (res) $("live").textContent = `Over F ${p}: P plus Q is ${fmtPt(sum)}.`;
+}
+function choose(i) {
+  if (state.sel.length >= 2) state.sel = [];
+  state.sel.push(i); render();
+}
+grid.addEventListener("click", e => {
+  const g = e.target.closest("[data-i]"); if (g) choose(+g.dataset.i);
+});
+grid.addEventListener("keydown", e => {
+  const pts = state.fpPts || []; if (!pts.length) return;
+  const cur = pts[state.cursor];
+  const pick = (filter, score) => {
+    let best = -1, bs = Infinity;
+    pts.forEach((q, i) => { if (filter(q)) { const s = score(q); if (s < bs) { bs = s; best = i; } } });
+    if (best >= 0) state.cursor = best;
+  };
+  const d2 = q => (q.x - cur.x) ** 2 + (q.y - cur.y) ** 2;
+  if (e.key === "ArrowRight") pick(q => q.x > cur.x, d2);
+  else if (e.key === "ArrowLeft") pick(q => q.x < cur.x, d2);
+  else if (e.key === "ArrowUp") pick(q => q.y > cur.y, d2);
+  else if (e.key === "ArrowDown") pick(q => q.y < cur.y, d2);
+  else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(state.cursor); return; }
+  else return;
+  e.preventDefault();
+  const c = pts[state.cursor];
+  $("live").textContent = `Point (${c.x}, ${c.y})`;
+  render();
+});
+grid.addEventListener("focus", render); grid.addEventListener("blur", render);
+
+// ---------- wiring ----------
+drawAxes();
+hP = makeHandle("P", "circle", "var(--blue)");
+hQ = makeHandle("Q", "rect", "var(--green)");
+rebuildCurve();
+state.P = nearest({ x: -1.2, y: 1.6 }); state.Q = nearest({ x: 2, y: 2.2 });
+for (const id of ["a", "b"]) $(id).addEventListener("input", () => {
+  const keep = { P: state.flat[state.P], Q: state.flat[state.Q] };
+  state[id] = parseFloat($(id).value);
+  $(id + "-out").textContent = state[id].toFixed(1);
+  rebuildCurve(keep); render();
+});
+$("double").addEventListener("click", () => { state.Q = state.P; render(); });
+$("negate").addEventListener("click", () => { const P = state.flat[state.P]; state.Q = nearest({ x: P.x, y: -P.y }); render(); });
+$("mode").addEventListener("click", () => {
+  state.fp = !state.fp; $("mode").setAttribute("aria-pressed", state.fp);
+  $("fp-fig").hidden = !state.fp; state.sel = []; render();
+});
+$("p").addEventListener("change", () => { state.p = +$("p").value; state.sel = []; state.cursor = 0; render(); });
+$("theme").addEventListener("click", () => {
+  const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  r.dataset.theme = dark ? "light" : "dark";
+});
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,589 @@
+---
+id: "00PK"
+title: "Resolutions and the comparison theorem"
+summary: "Projective and injective resolutions exist, maps of modules lift to maps of resolutions uniquely up to homotopy, and the horseshoe lemma."
+kind: theorem
+area: homological-algebra
+level: grad
+unit: commutative-algebra
+requires: ["00PI", "00PJ"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 75
+sources:
+  - "weibel §2.2-2.3 (Comparison Theorem 2.2.6, Horseshoe Lemma 2.2.8)"
+  - "rotman-homological §6.1"
+tags: []
+---
+
+The abelian group $\mathbb{Z}/n$ is not free, but it is the cokernel of a map between free groups:
+the sequence
+$$
+0 \to \mathbb{Z} \xrightarrow{\;n\;} \mathbb{Z} \to \mathbb{Z}/n \to 0
+$$
+is exact. All the information about $\mathbb{Z}/n$ is now carried by the map "multiply by $n$"
+between two copies of $\mathbb{Z}$, and free modules are much easier to handle than $\mathbb{Z}/n$
+itself: a homomorphism out of a free module may send the basis anywhere. Over other rings one
+step is not enough. Over $\mathbb{Z}/4$, the module $\mathbb{Z}/2$ is a quotient of
+$\mathbb{Z}/4$, but the kernel $2\mathbb{Z}/4 \cong \mathbb{Z}/2$ is again not free, so we cover
+it by another free module, and so on for ever. Such a chain of free (or, more generally,
+projective) modules, exact everywhere and ending in the module we started from, is a
+*resolution*.
+
+A module has many resolutions, and nothing in the construction is canonical. The point of this
+chapter is that the choice does not matter. Every homomorphism of modules lifts to a map between
+their resolutions. Any two such lifts differ by a chain homotopy, and homotopic chain maps
+induce the same maps on homology, so for homology the choice of lift does not matter either.
+This is exactly what is needed to define Ext and Tor from resolutions in <Ref id="00PL" />. We
+also prove the horseshoe lemma, which builds a resolution of the middle term of a short exact
+sequence out of resolutions of the two ends.
+
+## Resolutions
+
+Throughout, $A$ is a commutative ring with $1$ and "module" means $A$-module. We use the language
+of complexes from <Ref id="00PI" />. A chain complex $C_\bullet$ has differentials
+$d_n \colon C_n \to C_{n-1}$ with $d_{n-1} d_n = 0$, a cochain complex $C^\bullet$ has
+$d^n \colon C^n \to C^{n+1}$, and we drop the index on $d$ when it is clear. Two chain maps
+$f, g \colon C_\bullet \to D_\bullet$ are *homotopic* (<Ref id="02I4" />), written $f \simeq g$, if there are
+homomorphisms $h_n \colon C_n \to D_{n+1}$ with
+$$
+f_n - g_n = d_{n+1} h_n + h_{n-1} d_n \quad \text{for all } n,
+$$
+and homotopic chain maps induce the same maps on homology (<Ref id="02I5" />). For cochain maps
+the homotopy goes $h^n \colon C^n \to D^{n-1}$ and $f^n - g^n = d^{n-1}h^n + h^{n+1}d^n$.
+
+We also recall from <Ref id="00PJ" /> what projective and injective modules do. A module $P$ is
+*projective* (<Ref id="02IF" />) when for every surjective homomorphism $\beta \colon X \to Y$ and
+every homomorphism $f \colon P \to Y$ there is a homomorphism $g \colon P \to X$ with $\beta g = f$:
+maps out of $P$ *lift* through surjections. Equivalently, $\operatorname{Hom}_A(P, -)$ is exact
+(<Ref id="02IG" />). Free modules are projective (<Ref id="02II" />). A module $I$ is *injective*
+(<Ref id="02IJ" />) when for every injective homomorphism $\alpha \colon X' \to X$ and every
+$f \colon X' \to I$ there is $g \colon X \to I$ with $g\alpha = f$, so maps into $I$ *extend* along
+injections; equivalently, $\operatorname{Hom}_A(-, I)$ is exact (<Ref id="02IK" />).
+
+<Definition id="02K0" name="Resolutions">
+Let $M$ be an $A$-module.
+
+1. A *complex over $M$* is a chain complex $P_\bullet$ with $P_n = 0$ for $n \lt 0$, together with
+   a homomorphism $\varepsilon \colon P_0 \to M$, the *augmentation*, such that
+   $\varepsilon d_1 = 0$. We write it $P_\bullet \to M$.
+2. It is a *resolution* of $M$ if the augmented sequence
+   $$
+   \cdots \to P_2 \xrightarrow{d_2} P_1 \xrightarrow{d_1} P_0 \xrightarrow{\varepsilon} M \to 0
+   $$
+   is exact. It is a *projective resolution* if moreover every $P_n$ is projective, and a
+   *free resolution* if every $P_n$ is free.
+3. Dually, a *complex under $M$* is a cochain complex $I^\bullet$ with $I^n = 0$ for $n \lt 0$
+   and a homomorphism $\eta \colon M \to I^0$ with $d^0\eta = 0$, written $M \to I^\bullet$. It is
+   a *coresolution* of $M$ if
+   $0 \to M \xrightarrow{\eta} I^0 \xrightarrow{d^0} I^1 \xrightarrow{d^1} \cdots$ is exact, and
+   an *injective resolution* if moreover every $I^n$ is injective.
+</Definition>
+
+A resolution is a complex whose homology is concentrated in degree $0$ and equals $M$ there.
+Indeed, exactness at $P_n$ for $n \ge 1$ says $H_n(P_\bullet) = 0$, and exactness at $P_0$ and at
+$M$ says that $\varepsilon$ induces an isomorphism
+$H_0(P_\bullet) = P_0/d_1(P_1) \cong M$. Note that the definition of a complex over $M$ asks
+only that $\varepsilon d_1 = 0$, not exactness. The comparison theorem below allows such a
+complex as its source, and the last section of the chapter says where that generality is used.
+
+<Theorem id="02K1" name="Existence of resolutions">
+Every $A$-module $M$ has a free resolution, and hence a projective resolution. Every $A$-module
+has an injective resolution.
+</Theorem>
+
+<Proof>
+The idea is to cover $M$, then cover the kernel, and repeat.
+
+*Free resolutions.* Every module is a quotient of a free module (<Ref id="01KG" />). Choose a
+free module $P_0$ and a surjection $\varepsilon \colon P_0 \to M$, and let
+$K_0 = \ker\varepsilon$. Suppose $P_0, \dots, P_n$, the maps $d_1, \dots, d_n$ and
+$K_n = \ker d_n$ (with $d_0 = \varepsilon$) have been built so that
+$P_n \to \cdots \to P_0 \to M \to 0$ is exact. Choose a free module $P_{n+1}$ and a surjection
+$p \colon P_{n+1} \to K_n$, and let $d_{n+1}$ be $p$ followed by the inclusion
+$K_n \subseteq P_n$. Then $\operatorname{im} d_{n+1} = K_n = \ker d_n$, so the sequence is exact
+at $P_n$, and we put $K_{n+1} = \ker d_{n+1}$. By induction this defines the whole resolution;
+every $P_n$ is free, hence projective (<Ref id="02II" />).
+
+*Injective resolutions.* Every module embeds in an injective module (<Ref id="02IR" />). Choose
+an injective $I^0$ and an injective homomorphism $\eta \colon M \to I^0$, and let
+$C^0 = I^0/\eta(M)$. Given $I^0, \dots, I^n$ with
+$0 \to M \to I^0 \to \cdots \to I^n$ exact, and $C^n = \operatorname{coker} d^{n-1}$ (with
+$d^{-1} = \eta$), embed $C^n$ in an injective $I^{n+1}$ by some $j$, and let $d^n$ be the quotient
+map $I^n \to C^n$ followed by $j$. Since $j$ is injective,
+$\ker d^n = \ker(I^n \to C^n) = \operatorname{im} d^{n-1}$, which is exactness at $I^n$.
+Induction finishes the construction.
+</Proof>
+
+<Exercise id="03A0" kind="check">
+Over $\mathbb{Z}$, write down an injective resolution of $\mathbb{Z}$, using that $\mathbb{Q}$ and
+$\mathbb{Q}/\mathbb{Z}$ are divisible, hence injective $\mathbb{Z}$-modules (<Ref id="02IO" />).
+<Solution>
+$0 \to \mathbb{Z} \to \mathbb{Q} \to \mathbb{Q}/\mathbb{Z} \to 0$, with $I^0 = \mathbb{Q}$,
+$I^1 = \mathbb{Q}/\mathbb{Z}$ and $I^n = 0$ for $n \ge 2$. It is exact because $\mathbb{Z} \to \mathbb{Q}$ is
+injective with cokernel $\mathbb{Q}/\mathbb{Z}$.
+</Solution>
+</Exercise>
+
+## The comparison theorem
+
+Suppose $P_\bullet \to M$ and $C_\bullet \to N$ are complexes over $M$ and $N$, and
+$f \colon M \to N$ is a homomorphism. A chain map $f_\bullet \colon P_\bullet \to C_\bullet$ *lies
+over* $f$ if $\eta f_0 = f\varepsilon$, where $\varepsilon$ and $\eta$ are the two augmentations.
+In other words, the diagram
+$$
+\begin{CD}
+\cdots @>>> P_1 @>{d_1}>> P_0 @>{\varepsilon}>> M \\
+@. @V{f_1}VV @V{f_0}VV @V{f}VV \\
+\cdots @>>> C_1 @>{d_1}>> C_0 @>{\eta}>> N
+\end{CD}
+$$
+commutes. The comparison theorem says such lifts exist and are unique up to homotopy, provided
+the top row consists of projectives and the bottom row is exact.
+
+<Theorem id="02K2" name="Comparison theorem">
+Let $P_\bullet \to M$ be a complex over $M$ in which every $P_n$ is projective, and let
+$C_\bullet \to N$ be a resolution of $N$. Then for every homomorphism $f \colon M \to N$:
+
+1. there is a chain map $f_\bullet \colon P_\bullet \to C_\bullet$ lying over $f$;
+2. any two chain maps $f_\bullet, g_\bullet \colon P_\bullet \to C_\bullet$ lying over $f$ are
+   homotopic, by a homotopy $(h_n \colon P_n \to C_{n+1})_{n \ge 0}$ with
+   $f_0 - g_0 = d_1h_0$ and $f_n - g_n = d_{n+1}h_n + h_{n-1}d_n$ for $n \ge 1$.
+</Theorem>
+
+The idea is to build $f_n$ one degree at a time. At each stage exactness of the bottom row tells
+us that the map we want to lift lands in the image of the next differential, and projectivity of
+$P_n$ lets us lift it. Exactness of $P_\bullet$ is never used; only $\varepsilon d_1 = 0$ and
+$d^2 = 0$ in $P_\bullet$ are. Uniqueness runs the same induction on the difference of two lifts,
+which lies over the zero map: at each stage we lift into the next module of $C_\bullet$ to build
+one more piece of the homotopy.
+
+<Proof>
+**Existence.** *Degree $0$.* The map $\eta \colon C_0 \to N$ is surjective, by exactness at $N$.
+As $P_0$ is projective, $f\varepsilon \colon P_0 \to N$ lifts to $f_0 \colon P_0 \to C_0$ with
+$\eta f_0 = f\varepsilon$.
+
+*Degree $1$.* We need $f_1$ with $d_1 f_1 = f_0 d_1$. Now
+$\eta(f_0d_1) = f\varepsilon d_1 = 0$, so $f_0 d_1$ takes values in
+$\ker\eta = d_1(C_1)$, by exactness at $C_0$. The map $d_1 \colon C_1 \to d_1(C_1)$ is
+surjective and $P_1$ is projective, so $f_0d_1 \colon P_1 \to d_1(C_1)$ lifts to
+$f_1 \colon P_1 \to C_1$ with $d_1 f_1 = f_0 d_1$.
+
+*Degree $n \ge 2$.* Suppose $f_0, \dots, f_{n-1}$ are built with $d_k f_k = f_{k-1} d_k$ for
+$1 \le k \le n - 1$. Then
+$$
+d_{n-1}(f_{n-1}d_n) = f_{n-2} d_{n-1} d_n = 0,
+$$
+so $f_{n-1}d_n$ takes values in $\ker d_{n-1} = d_n(C_n)$, by exactness at $C_{n-1}$. Lifting
+through the surjection $d_n \colon C_n \to d_n(C_n)$, using that $P_n$ is projective, gives
+$f_n$ with $d_n f_n = f_{n-1} d_n$. By induction, $f_\bullet$ is a chain map lying over $f$.
+
+**Uniqueness.** Put $u_n = f_n - g_n$. Then $u_\bullet$ is a chain map with $\eta u_0 = 0$. We
+build $h_n$ by induction so that $u_0 = d_1 h_0$ and $u_n = d_{n+1}h_n + h_{n-1}d_n$ for $n \ge 1$.
+
+Since $\eta u_0 = 0$, the map $u_0$ takes values in $\ker \eta = d_1(C_1)$, and projectivity of
+$P_0$ gives $h_0 \colon P_0 \to C_1$ with $d_1 h_0 = u_0$.
+
+Let $n \ge 1$ and suppose $h_0, \dots, h_{n-1}$ are built. Consider
+$v = u_n - h_{n-1}d_n \colon P_n \to C_n$. Using that $u_\bullet$ is a chain map and the equation
+in degree $n - 1$,
+$$
+d_n v = u_{n-1}d_n - d_n h_{n-1} d_n = (u_{n-1} - d_n h_{n-1})d_n = h_{n-2}d_{n-1}d_n = 0,
+$$
+where for $n = 1$ the term $h_{n-2}d_{n-1}$ is read as $0$ (the equation in degree $0$ is
+$u_0 = d_1h_0$). So $v$ takes values in $\ker d_n = d_{n+1}(C_{n+1})$, by exactness at $C_n$, and
+projectivity of $P_n$ gives $h_n \colon P_n \to C_{n+1}$ with $d_{n+1}h_n = v$, that is,
+$u_n = d_{n+1}h_n + h_{n-1}d_n$. This completes the induction.
+</Proof>
+
+The homotopy of part 2 is a chain homotopy (<Ref id="02I4" />) between the chain maps
+$f_\bullet$ and $g_\bullet$ (extend by $h_n = 0$ for $n \lt 0$), so $f_\bullet$ and $g_\bullet$
+induce the same maps on homology (<Ref id="02I5" />), and on the homology of any complex obtained from them by
+applying an additive construction such as $- \otimes_A N'$ or $\operatorname{Hom}_A(-, N')$. That
+is how the theorem is used in <Ref id="00PL" />.
+
+<Theorem id="02K3" name="Comparison theorem for injective resolutions">
+Let $N \to I^\bullet$ be a complex under $N$ in which every $I^n$ is injective, and let
+$M \to C^\bullet$ be a coresolution of $M$. Then every homomorphism $f \colon M \to N$ extends to a
+cochain map $f^\bullet \colon C^\bullet \to I^\bullet$ with $f^0\eta_M = \eta_N f$, and any two
+such cochain maps are homotopic, by a homotopy $(h^n \colon C^n \to I^{n-1})_{n \ge 1}$ with
+$f^0 - g^0 = h^1d^0$ and $f^n - g^n = d^{n-1}h^n + h^{n+1}d^n$ for $n \ge 1$.
+</Theorem>
+
+<Proof>
+This is the previous proof with every arrow reversed; we write it out. Where that proof lifted
+through a surjection onto an image, this one extends along an injection out of a cokernel.
+
+**Existence.** The map $\eta_M \colon M \to C^0$ is injective and $I^0$ is injective, so
+$\eta_N f \colon M \to I^0$ extends to $f^0 \colon C^0 \to I^0$ with $f^0\eta_M = \eta_N f$. To treat
+all later degrees at once, write $C^{-1} = M$, $I^{-1} = N$, $f^{-1} = f$, and let $d^{-1}$ denote
+$\eta_M$ on the $C$ side and $\eta_N$ on the $I$ side. Let $n \ge 0$ and suppose
+$f^0, \dots, f^n$ are built with $f^k d^{k-1} = d^{k-1}f^{k-1}$ for $0 \le k \le n$. The map
+$d^n f^n \colon C^n \to I^{n+1}$ vanishes on $d^{n-1}(C^{n-1})$, since
+$d^n f^n d^{n-1} = d^n d^{n-1} f^{n-1} = 0$. So it factors through
+$C^n/d^{n-1}(C^{n-1}) = C^n/\ker d^n$ (exactness at $C^n$), and $d^n$ induces an *injective* map
+$\bar d^n \colon C^n/\ker d^n \to C^{n+1}$. As $I^{n+1}$ is injective, the induced map
+$C^n/\ker d^n \to I^{n+1}$ extends along $\bar d^n$ to $f^{n+1} \colon C^{n+1} \to I^{n+1}$,
+and then $f^{n+1}d^n = d^n f^n$.
+
+**Uniqueness.** Put $u^n = f^n - g^n$, so $u^0\eta_M = 0$. Then $u^0$ vanishes on
+$\eta_M(M) = \ker d^0$ and factors through the injective map $C^0/\ker d^0 \to C^1$ induced by
+$d^0$; injectivity of $I^0$ gives $h^1 \colon C^1 \to I^0$ with $h^1d^0 = u^0$. Let $n \ge 1$
+and suppose $h^1, \dots, h^n$ are built. Put $v = u^n - d^{n-1}h^n \colon C^n \to I^n$. Then
+$$
+v d^{n-1} = u^n d^{n-1} - d^{n-1}h^n d^{n-1} = d^{n-1}(u^{n-1} - h^n d^{n-1}) = d^{n-1}d^{n-2}h^{n-1} = 0,
+$$
+with $d^{n-2}h^{n-1}$ read as $0$ when $n = 1$. So $v$ vanishes on $\ker d^n$ and extends along
+$C^n/\ker d^n \hookrightarrow C^{n+1}$ to $h^{n+1} \colon C^{n+1} \to I^n$ with
+$h^{n+1}d^n = v$, which is the required equation in degree $n$.
+</Proof>
+
+The most important consequence is that a module has, up to homotopy, only one projective
+resolution and only one injective resolution.
+
+<Theorem id="02K4" name="Resolutions are unique up to homotopy" label="Corollary">
+Let $P_\bullet \to M$ and $Q_\bullet \to M$ be projective resolutions of $M$. Let
+$\varphi \colon P_\bullet \to Q_\bullet$ and $\psi \colon Q_\bullet \to P_\bullet$ be chain maps
+lying over $\mathrm{id}_M$, which exist by the comparison theorem. Then
+$\psi\varphi \simeq \mathrm{id}_{P_\bullet}$ and $\varphi\psi \simeq \mathrm{id}_{Q_\bullet}$. The
+same holds for two injective resolutions of $M$ and cochain maps extending $\mathrm{id}_M$.
+</Theorem>
+
+<Proof>
+The composite $\psi\varphi$ lies over $\mathrm{id}_M \circ \mathrm{id}_M = \mathrm{id}_M$, and so
+does $\mathrm{id}_{P_\bullet}$. Both are chain maps from the complex of projectives $P_\bullet$ to
+the resolution $P_\bullet$, so part 2 of the comparison theorem makes them homotopic. Exchanging
+the roles of $P$ and $Q$ gives $\varphi\psi \simeq \mathrm{id}_{Q_\bullet}$. For injective
+resolutions use the comparison theorem for injective resolutions in the same way.
+</Proof>
+
+## The horseshoe lemma
+
+Given a short exact sequence $0 \to M' \to M \to M'' \to 0$ and projective resolutions of $M'$
+and $M''$, we want a projective resolution of $M$ that sits between them. The natural guess
+$P_n = P'_n \oplus P''_n$ is right, but the differentials cannot simply be the direct sum of the
+two given ones. The middle module $M$ is usually not isomorphic to $M' \oplus M''$, and the
+differential has to record how $M$ is glued together from $M'$ and $M''$. We build it one degree at a time, and the single step is the
+following lemma.
+
+<Theorem id="02K5" name="One step of the horseshoe" label="Lemma">
+Let $0 \to M' \xrightarrow{\alpha} M \xrightarrow{\beta} M'' \to 0$ be exact, let
+$\varepsilon' \colon P' \to M'$ and $\varepsilon'' \colon P'' \to M''$ be surjective, and suppose
+$P''$ is projective. Then there is a surjective homomorphism
+$\varepsilon \colon P' \oplus P'' \to M$ such that, with $\iota(x') = (x', 0)$ and
+$\pi(x', x'') = x''$, we have $\varepsilon\iota = \alpha\varepsilon'$ and
+$\beta\varepsilon = \varepsilon''\pi$. Moreover $\iota$ and $\pi$ restrict to a short exact
+sequence
+$$
+0 \to \ker\varepsilon' \to \ker\varepsilon \to \ker\varepsilon'' \to 0 .
+$$
+</Theorem>
+
+<Proof>
+Since $\beta$ is surjective and $P''$ is projective, $\varepsilon'' \colon P'' \to M''$ lifts to
+$\lambda \colon P'' \to M$ with $\beta\lambda = \varepsilon''$. Define
+$$
+\varepsilon(x', x'') = \alpha\varepsilon'(x') + \lambda(x'').
+$$
+Then $\varepsilon\iota(x') = \alpha\varepsilon'(x')$, and
+$\beta\varepsilon(x', x'') = \beta\alpha\varepsilon'(x') + \beta\lambda(x'') = \varepsilon''(x'')$,
+since $\beta\alpha = 0$. So the diagram with rows
+$0 \to P' \xrightarrow{\iota} P' \oplus P'' \xrightarrow{\pi} P'' \to 0$ and
+$0 \to M' \to M \to M'' \to 0$ and vertical maps $\varepsilon', \varepsilon, \varepsilon''$
+commutes, and both rows are exact.
+
+The snake lemma (<Ref id="02I8" />) applied to this diagram gives an exact sequence
+$$
+\ker\varepsilon' \to \ker\varepsilon \to \ker\varepsilon'' \to \operatorname{coker}\varepsilon'
+\to \operatorname{coker}\varepsilon \to \operatorname{coker}\varepsilon'' ,
+$$
+whose first two maps are the restrictions of $\iota$ and $\pi$. Since $\varepsilon'$ and
+$\varepsilon''$ are surjective, $\operatorname{coker}\varepsilon' = 0 = \operatorname{coker}\varepsilon''$.
+Exactness at $\operatorname{coker}\varepsilon$ then forces $\operatorname{coker}\varepsilon = 0$, so
+$\varepsilon$ is surjective, and exactness at $\ker\varepsilon''$ shows that
+$\ker\varepsilon \to \ker\varepsilon''$ is surjective. Finally $\ker\varepsilon' \to \ker\varepsilon$
+is injective, being a restriction of the injective map $\iota$.
+</Proof>
+
+<Theorem id="02K6" name="Horseshoe lemma">
+Let $0 \to M' \xrightarrow{\alpha} M \xrightarrow{\beta} M'' \to 0$ be a short exact sequence of
+$A$-modules, and let $P'_\bullet \to M'$ and $P''_\bullet \to M''$ be projective resolutions.
+Then there is a projective resolution $P_\bullet \to M$ with $P_n = P'_n \oplus P''_n$ for every
+$n$, such that the inclusions $\iota_n \colon P'_n \to P_n$ and projections
+$\pi_n \colon P_n \to P''_n$ are chain maps lying over $\alpha$ and $\beta$. In particular
+$$
+0 \to P'_\bullet \xrightarrow{\iota} P_\bullet \xrightarrow{\pi} P''_\bullet \to 0
+$$
+is a short exact sequence of complexes which is split in each degree.
+</Theorem>
+
+<Proof>
+First, $P'_n \oplus P''_n$ is projective: let $\beta \colon X \to Y$ be surjective and let
+$f \colon P'_n \oplus P''_n \to Y$ be $f(x', x'') = u(x') + v(x'')$. Lift $u$ and $v$ separately
+to $\tilde u \colon P'_n \to X$ and $\tilde v \colon P''_n \to X$; then
+$(x', x'') \mapsto \tilde u(x') + \tilde v(x'')$ lifts $f$.
+
+We apply the lemma repeatedly. Write $d'_0 = \varepsilon'$, $d''_0 = \varepsilon''$ and
+$K'_{-1} = M'$, $K_{-1} = M$, $K''_{-1} = M''$. In degree $0$, the lemma applied to the sequence
+$0 \to M' \to M \to M'' \to 0$ and to the surjections $\varepsilon'$, $\varepsilon''$ gives a
+surjection $d_0 = \varepsilon \colon P_0 \to M$ compatible with $\iota_0$ and $\pi_0$, and a short
+exact sequence of kernels $0 \to K'_0 \to K_0 \to K''_0 \to 0$, where $K'_0 = \ker d'_0$,
+$K_0 = \ker d_0$ and $K''_0 = \ker d''_0$.
+
+Suppose that for some $n \ge 1$ we have built $d_0, \dots, d_{n-1}$ and a short exact sequence
+$0 \to K'_{n-1} \to K_{n-1} \to K''_{n-1} \to 0$ of the kernels, with maps restricted from
+$\iota_{n-1}$ and $\pi_{n-1}$. Exactness of the given resolutions says that $d'_n$ maps $P'_n$
+onto $K'_{n-1} = \ker d'_{n-1}$ and $d''_n$ maps $P''_n$ onto $K''_{n-1}$. The lemma applied to
+these two surjections and to the sequence of kernels gives a surjection
+$\delta_n \colon P_n \to K_{n-1}$ with $\delta_n\iota_n = \iota_{n-1}d'_n$ and
+$\pi_{n-1}\delta_n = d''_n\pi_n$, and a short exact sequence of the next kernels. Let $d_n$ be
+$\delta_n$ followed by the inclusion $K_{n-1} \subseteq P_{n-1}$. Then
+$\operatorname{im} d_n = K_{n-1} = \ker d_{n-1}$, which is exactness at $P_{n-1}$, and the two compatibilities say that $\iota$ and $\pi$
+commute with the differentials in degree $n$.
+
+Exactness at $M$ is the surjectivity of $\varepsilon$. By induction $P_\bullet \to M$ is a projective resolution, and $\iota$, $\pi$ are chain maps over
+$\alpha$ and $\beta$. In each degree $0 \to P'_n \to P'_n \oplus P''_n \to P''_n \to 0$ is the
+split exact sequence of a direct sum.
+</Proof>
+
+<Diagram name="00PK-horseshoe" alt="Three columns over the short exact sequence 0 to M' to M to M'' to 0. The left column is the resolution P'_1, P'_0 of M', the right column the resolution P''_1, P''_0 of M''. The middle column has P'_n plus P''_n in each degree with dashed differentials d_1 and epsilon down to M, and rows 0 to P'_n to P'_n plus P''_n to P''_n to 0. A dotted diagonal arrow lambda goes from P''_0 to M.">
+The two given resolutions are the sides of the horseshoe; the middle column (dashed) is built
+degree by degree. In degree $0$ the only new ingredient is the lift $\lambda$ of $\varepsilon''$
+through $\beta$ (dotted), and each higher degree repeats the step with kernels in place of
+$M'$, $M$, $M''$.
+</Diagram>
+
+Writing $d_n$ in matrix form with respect to $P_n = P'_n \oplus P''_n$, the construction gives
+$$
+d_n = \begin{pmatrix} d'_n & \mu_n \\ 0 & d''_n \end{pmatrix}
+$$
+for some $\mu_n \colon P''_n \to P'_{n-1}$: the lower left entry vanishes because $\pi$ is a
+chain map, and the upper left entry is $d'_n$ because $\iota$ is. The maps $\mu_n$ record the
+gluing, and they are zero when the original sequence splits and the obvious choices are made.
+
+<Aside kind="note">
+Nothing in this chapter uses that $A$ is commutative. For left modules over any ring, for instance
+the group ring $\mathbb{Z}[G]$ of a finite group, the definitions, the existence of resolutions
+(using that every module embeds in an injective one, <Ref id="02IR" />), the comparison theorems
+and the horseshoe lemma hold with the same proofs. This is the form in which group cohomology uses
+them.
+</Aside>
+
+## Examples
+
+**Cyclic groups.** For $n \ge 1$ the sequence $0 \to \mathbb{Z} \xrightarrow{n} \mathbb{Z} \to \mathbb{Z}/n \to 0$
+is a free resolution of $\mathbb{Z}/n$ over $\mathbb{Z}$ with $P_0 = P_1 = \mathbb{Z}$ and
+$P_k = 0$ for $k \ge 2$. Let us lift a homomorphism with the comparison theorem. For $m \ge 1$ and an
+integer $a$ with $n \mid ma$, the rule $f(\bar 1) = \bar a$ defines
+$f \colon \mathbb{Z}/m \to \mathbb{Z}/n$. Resolve the source by $0 \to \mathbb{Z} \xrightarrow{m} \mathbb{Z}$
+and the target by $0 \to \mathbb{Z} \xrightarrow{n} \mathbb{Z}$. In degree $0$ we may take
+$f_0(1) = a$. In degree $1$ we need $n f_1(1) = f_0(m) = am$, so $f_1(1) = am/n$, which is an integer
+precisely because $f$ is well defined. For instance reduction $\mathbb{Z}/4 \to \mathbb{Z}/2$
+($m = 4$, $n = 2$, $a = 1$) lifts to $f_0 = 1$, $f_1 = 2$.
+
+Another choice $f'_0(1) = a + kn$ in degree $0$ forces $f'_1(1) = (a + kn)m/n = f_1(1) + km$. The
+homotopy $h_0 \colon \mathbb{Z} \to \mathbb{Z}$, $h_0(1) = k$, from $P_0$ to $C_1$ satisfies
+$d_1h_0(1) = nk = f'_0(1) - f_0(1)$ and $h_0d_1(1) = h_0(m) = km = f'_1(1) - f_1(1)$, exactly as
+the comparison theorem promises.
+
+**A periodic resolution.** Let $n \ge 2$ and let $\Lambda = \mathbb{Z}[t]/(t^n - 1)$, the group ring
+of the cyclic group of order $n$ generated by $t$. As an abelian group $\Lambda$ is free on
+$1, t, \dots, t^{n-1}$, and multiplication by $t$ permutes the coefficients of
+$x = \sum_{i=0}^{n-1} a_i t^i$ cyclically. Let $\varepsilon \colon \Lambda \to \mathbb{Z}$ send $t$ to $1$, so
+$\varepsilon(x) = \sum a_i$, and let $N = 1 + t + \cdots + t^{n-1}$. We claim that
+$$
+\cdots \xrightarrow{\;N\;} \Lambda \xrightarrow{\;t - 1\;} \Lambda \xrightarrow{\;N\;} \Lambda \xrightarrow{\;t - 1\;} \Lambda \xrightarrow{\;\varepsilon\;} \mathbb{Z} \to 0
+$$
+is a free resolution of $\mathbb{Z}$ over $\Lambda$, where the maps alternate between multiplication by
+$t - 1$ and by $N$. We compute the four relevant kernels and images.
+
+- Since $t^iN = N$ for all $i$, we get $Nx = \varepsilon(x)N$, so $\ker(N) = \ker\varepsilon$ and $\operatorname{im}(N) = \mathbb{Z}N$.
+- If $(t - 1)x = 0$ then $tx = x$, so all $a_i$ are equal and $x \in \mathbb{Z}N$. Conversely
+  $(t - 1)N = t^n - 1 = 0$. So $\ker(t - 1) = \mathbb{Z}N = \operatorname{im}(N)$.
+- The coefficients of $(t - 1)x$ are $b_i = a_{i-1} - a_i$ (indices mod $n$), which sum to $0$. Conversely, if
+  $\sum b_i = 0$, put $a_0 = 0$ and $a_i = a_{i-1} - b_i$ for $1 \le i \le n - 1$; then
+  $a_{n-1} - a_0 = -(b_1 + \cdots + b_{n-1}) = b_0$, so $(t - 1)x = \sum b_it^i$. Hence
+  $\operatorname{im}(t - 1) = \ker\varepsilon = \ker(N)$.
+
+Number the copies of $\Lambda$ as $P_0, P_1, P_2, \dots$ from the right, so $d_1 = t - 1$, $d_2 = N$,
+$d_3 = t - 1$, and so on. The second point gives exactness at $P_1, P_3, \dots$, the sources of
+$t - 1$. The first and third points give exactness at $P_0$ and at $P_2, P_4, \dots$, the sources
+of $N$. Finally $\varepsilon$ is surjective, as $\varepsilon(1) = 1$. So the
+sequence is exact and never stops. Later in the book this resolution is used to compute the
+cohomology of cyclic groups.
+
+**Two variables.** Let $k$ be a field, $A = k[x, y]$, and regard $k = A/(x, y)$ as an $A$-module, with
+$\varepsilon \colon A \to k$ evaluation at $(0, 0)$. Consider
+$$
+0 \to A \xrightarrow{\;d_2\;} A^2 \xrightarrow{\;d_1\;} A \xrightarrow{\;\varepsilon\;} k \to 0,
+\qquad d_2(a) = (-ya, xa), \quad d_1(b, c) = xb + yc .
+$$
+It is a complex: $d_1d_2(a) = -xya + yxa = 0$. It is exact. At $k$, $\varepsilon$ is onto. At $A$,
+$\ker\varepsilon = (x, y) = \operatorname{im} d_1$. At $A^2$, suppose $xb + yc = 0$. Substituting
+$x = 0$ gives $y\,c(0, y) = 0$ in the domain $k[y]$, so $c(0, y) = 0$. Every monomial of $c$ then
+contains $x$, so $c = xa$ for some $a \in A$. Now $x(b + ya) = 0$, and as $A$ is a domain,
+$b = -ya$, that is, $(b, c) = d_2(a)$. At the left, $d_2$ is injective since $A$ is a domain and
+$x \ne 0$. So this is a free resolution of length $2$ (the *Koszul
+resolution*). An exercise below treats $A/(a, b)$ for more general $a, b$.
+
+## Exercises
+
+<Exercise id="03A1" difficulty="1" about="02K0">
+Show that
+$$
+\cdots \xrightarrow{2} \mathbb{Z}/4 \xrightarrow{2} \mathbb{Z}/4 \xrightarrow{2} \mathbb{Z}/4 \to \mathbb{Z}/2 \to 0
+$$
+(the last map being reduction mod $2$) is a free resolution of $\mathbb{Z}/2$ over $\mathbb{Z}/4$,
+and that every kernel in it is isomorphic to $\mathbb{Z}/2$, so the construction in the existence
+theorem, run with $P_n = \mathbb{Z}/4$, never stops.
+
+<Solution>
+
+Each $P_n = \mathbb{Z}/4$ is free of rank one. Multiplication by $2$ on $\mathbb{Z}/4$ has kernel
+$\{\bar 0, \bar 2\}$ and image $\{\bar 0, \bar 2\}$, so the sequence is exact at every
+$P_n$ with $n \ge 1$. Reduction $\mathbb{Z}/4 \to \mathbb{Z}/2$ is surjective with kernel
+$\{\bar 0, \bar 2\}$, which is the image of multiplication by $2$, so the sequence is exact at $P_0$ and
+at $\mathbb{Z}/2$. Every kernel is $\{\bar 0, \bar 2\} \cong \mathbb{Z}/2$, which is not free over
+$\mathbb{Z}/4$ (a nonzero free module has at least $4$ elements). So at each stage the kernel is again
+$\mathbb{Z}/2$, and we are back where we started: the next step is forced to repeat. A later exercise shows
+that no projective resolution of $\mathbb{Z}/2$ over $\mathbb{Z}/4$ stops either.
+
+</Solution>
+</Exercise>
+
+<Exercise id="03A2" difficulty="2" about="02K2">
+Both hypotheses of the comparison theorem are needed.
+
+1. Over $\mathbb{Z}$, let $P_\bullet \to \mathbb{Z}/2$ be the complex with $P_0 = \mathbb{Z}/2$,
+   $\varepsilon = \mathrm{id}$ and $P_n = 0$ otherwise. Show that $\mathrm{id}_{\mathbb{Z}/2}$ does
+   not lift to a chain map from $P_\bullet$ to the resolution $0 \to \mathbb{Z} \xrightarrow{2} \mathbb{Z} \to \mathbb{Z}/2 \to 0$.
+2. Over $\mathbb{Z}$, let $C_\bullet \to \mathbb{Z}$ be the complex with $C_0 = \mathbb{Z}$,
+   $\eta = 2$ (multiplication by $2$) and $C_n = 0$ otherwise, which is not a resolution. Show that
+   $\mathrm{id}_{\mathbb{Z}}$ does not lift from the resolution $P_0 = \mathbb{Z}$,
+   $\varepsilon = \mathrm{id}$, to $C_\bullet$.
+
+<Solution>
+
+1. A lift needs $f_0 \colon \mathbb{Z}/2 \to \mathbb{Z}$ with $\eta f_0 = \mathrm{id}$, where $\eta$
+   is reduction mod $2$. But every homomorphism $\mathbb{Z}/2 \to \mathbb{Z}$ is zero, since
+   $2f_0(\bar 1) = f_0(\bar 0) = 0$ and $\mathbb{Z}$ has no nonzero element of order $2$. Then
+   $\eta f_0 = 0 \ne \mathrm{id}$. The source $\mathbb{Z}/2$ is not projective over $\mathbb{Z}$, and this
+   is the failure.
+2. A lift needs $f_0 \colon \mathbb{Z} \to \mathbb{Z}$ with $2f_0 = \mathrm{id}$, so $2f_0(1) = 1$,
+   impossible in $\mathbb{Z}$. Here the bottom row fails to be exact at $\mathbb{Z}$, since $\eta$ is
+   not surjective, and that is where the proof breaks: its degree $0$ step lifts through $\eta$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="03A3" difficulty="2" about="02K0">
+Let $a, b \in A$. Suppose that $a$ is a non-zero-divisor in $A$ and that the image of $b$ is a
+non-zero-divisor in $A/aA$. Show that
+$$
+0 \to A \xrightarrow{\;d_2\;} A^2 \xrightarrow{\;d_1\;} A \to A/(a, b) \to 0,
+\qquad d_2(r) = (-br, ar), \quad d_1(s, t) = as + bt,
+$$
+is a free resolution of $A/(a, b)$. Check that the example $A = k[x, y]$, $a = x$, $b = y$ is a case of it.
+
+<Solution>
+
+The composite $d_1d_2(r) = -abr + bar = 0$, so this is a complex. The quotient map
+$A \to A/(a, b)$ is surjective with kernel $(a, b) = \operatorname{im} d_1$. The map $d_2$ is
+injective: if $ar = 0$ then $r = 0$, as $a$ is a non-zero-divisor.
+
+Exactness at $A^2$: suppose $as + bt = 0$. Reducing mod $aA$ gives $\bar b\,\bar t = 0$ in
+$A/aA$, and since $\bar b$ is a non-zero-divisor there, $\bar t = 0$, that is, $t = ar$ for some
+$r \in A$. Then $as + bar = 0$, so $a(s + br) = 0$, and as $a$ is a non-zero-divisor, $s = -br$.
+So $(s, t) = (-br, ar) = d_2(r)$.
+
+For $A = k[x, y]$: $x$ is a non-zero-divisor since $A$ is a domain, and
+$A/xA \cong k[y]$ is a domain in which the image of $y$ is nonzero, so a non-zero-divisor. The
+general argument then specialises to the one in the examples. Such pairs $(a, b)$ are called
+regular sequences; they return in the study of depth and complete intersections.
+
+</Solution>
+</Exercise>
+
+<Exercise id="03A4" difficulty="3">
+Show that $\mathbb{Z}/2$ has no projective resolution of finite length over $\mathbb{Z}/4$, that
+is, none with $P_n = 0$ for all large $n$.
+
+<Hint>
+For a $\mathbb{Z}/4$-module $X$ put $\Phi(X) = \ker(2 \colon X \to X)/2X$. Show that
+$\Phi(P) = 0$ for $P$ projective, and use the long exact homology sequence of a short exact
+sequence of complexes.
+</Hint>
+
+<Solution>
+
+*Step 1: $\Phi(P) = 0$ for projective $P$.* For $X = \mathbb{Z}/4$ we have
+$\ker 2 = \{\bar 0, \bar 2\} = 2X$, so $\Phi(X) = 0$. For a free module $F = \bigoplus \mathbb{Z}/4$,
+multiplication by $2$ acts coordinatewise, so $\ker 2 = 2F$ again. A projective $P$ is a direct
+summand of a free module, $F = P \oplus Q$ (<Ref id="02IH" />). If $x \in P$ has $2x = 0$, then
+$x = 2y$ with $y \in F$; writing $y = y_P + y_Q$ gives $x = 2y_P + 2y_Q$, and comparing components
+$x = 2y_P \in 2P$. So $\Phi(P) = 0$.
+
+*Step 2: a long exact sequence.* For a module $X$ let $T(X)$ be the cochain complex, indexed by all integers,
+with $X$ in every degree and every differential multiplication by $2$; it is a complex because
+$4 = 0$. Its cohomology in every degree is $\Phi(X)$. A short exact sequence
+$0 \to X' \to X \to X'' \to 0$ gives a short exact sequence of complexes
+$0 \to T(X') \to T(X) \to T(X'') \to 0$, and the long exact sequence (<Ref id="02IB" />, in its
+cochain form) contains
+$$
+\Phi(X) \to \Phi(X'') \to \Phi(X') \to \Phi(X).
+$$
+So if $\Phi(X) = 0$ then $\Phi(X'') \cong \Phi(X')$.
+
+*Step 3.* Suppose $0 \to P_m \to \cdots \to P_0 \to \mathbb{Z}/2 \to 0$ is a projective resolution.
+Put $K_{-1} = \mathbb{Z}/2$ and $K_n = \ker(P_n \to K_{n-1})$, so that
+$0 \to K_n \to P_n \to K_{n-1} \to 0$ is exact for $0 \le n \le m$, and $K_{m-1} \cong P_m$ (as
+$P_m \to P_{m-1}$ is injective with image $K_{m-1}$). Step 2 with Step 1 gives
+$\Phi(K_{n-1}) \cong \Phi(K_n)$ for each $n$, so
+$\Phi(\mathbb{Z}/2) \cong \Phi(K_{m-1}) \cong \Phi(P_m) = 0$. But $2 = 0$ on $\mathbb{Z}/2$, so
+$\Phi(\mathbb{Z}/2) = \mathbb{Z}/2 \ne 0$, a contradiction.
+
+</Solution>
+</Exercise>
+
+<Exercise id="03A5" difficulty="2" about="02K2">
+Let $M$ be a projective module and $P_\bullet \to M$ a projective resolution. Show that the
+augmented complex $\cdots \to P_1 \to P_0 \to M \to 0$ is *split exact*: there are
+homomorphisms $s_{-1} \colon M \to P_0$ and $s_n \colon P_n \to P_{n+1}$ with
+$\varepsilon s_{-1} = \mathrm{id}_M$, $s_{-1}\varepsilon + d_1 s_0 = \mathrm{id}_{P_0}$ and
+$s_{n-1}d_n + d_{n+1}s_n = \mathrm{id}_{P_n}$ for $n \ge 1$.
+
+<Hint>
+Regard the augmented complex as a resolution of the zero module and use the comparison theorem.
+</Hint>
+
+<Solution>
+
+Let $Q_\bullet$ be the augmented complex reindexed: $Q_0 = M$ and $Q_n = P_{n-1}$ for $n \ge 1$,
+with differentials $\varepsilon \colon Q_1 \to Q_0$ and $d_{n-1} \colon Q_n \to Q_{n-1}$ for $n \ge 2$.
+With the zero augmentation $Q_0 \to 0$ it is a complex over the zero module. It is a resolution of
+$0$, because the augmented resolution of $M$ is exact and $Q_0 = M \to 0$ is surjective. Every $Q_n$
+is projective, since $M$ is.
+
+Both $\mathrm{id}_{Q_\bullet}$ and the zero chain map lie over $\mathrm{id}_0 = 0$. By part 2 of
+the comparison theorem (with $P_\bullet$ and $C_\bullet$ both equal to $Q_\bullet$) there are
+$h_n \colon Q_n \to Q_{n+1}$ with $\mathrm{id}_{Q_0} = d^Q_1h_0$ and
+$\mathrm{id}_{Q_n} = d^Q_{n+1}h_n + h_{n-1}d^Q_n$ for $n \ge 1$. Translating back with
+$s_{n-1} = h_n$: the first equation says $\varepsilon s_{-1} = \mathrm{id}_M$; the equation for $n = 1$
+says $s_{-1}\varepsilon + d_1s_0 = \mathrm{id}_{P_0}$; and the equation for $n + 1$ says
+$s_{n-1}d_n + d_{n+1}s_n = \mathrm{id}_{P_n}$.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The comparison theorem is what makes the derived functors of <Ref id="00PL" /> well defined: Ext
+and Tor are computed from any projective resolution, and the corollary above shows the answer is
+independent of the choice up to canonical isomorphism. The injective version gives the same for
+derived functors computed from injective resolutions, such as group cohomology. The Koszul
+resolution of the examples, and its generalisation in the exercises, reappear in the study of depth
+and complete intersections used in the proof that $R = T$. There the comparison theorem is
+applied to complexes of projectives that are not known in advance to be exact, which is why we
+stated it in that generality.

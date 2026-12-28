@@ -1,0 +1,46 @@
+---
+import { renderInlineTex, texToPlain } from '../../lib/tex';
+// <Interactive name="polygon-orbit" question="..." caption="..." /> mounts a registered React widget
+// as an island, framed as a numbered figure. `question` (shown above, after "Try it.") says what to
+// look for; `caption` (below, after "Figure N.") says what the reader should have seen. Both may
+// contain $maths$. Register widgets in src/components/interactives/registry.ts; any other props
+// are passed to the widget.
+import InteractiveHost from '../interactives/InteractiveHost';
+import { widgetMeta } from '../interactives/registry';
+
+interface Props {
+  name: string;
+  question?: string;
+  caption?: string;
+  [key: string]: unknown;
+}
+
+const { name, question, caption, ...rest } = Astro.props;
+const meta = widgetMeta[name];
+const label = meta ? `Interactive figure: ${texToPlain(meta.title)}` : `Interactive figure ${name}`;
+---
+
+<figure class="interactive" data-widget={name} aria-label={label}>
+  {
+    question && (
+      <p class="interactive__question">
+        <strong>Try it.</strong> <Fragment set:html={renderInlineTex(question)} />
+      </p>
+    )
+  }
+  <div class="interactive__stage">
+    {
+      meta ? (
+        <InteractiveHost client:visible name={name} props={rest} />
+      ) : (
+        <p class="interactive__fallback">
+          Interactive <code>{name}</code> is not registered yet.
+        </p>
+      )
+    }
+  </div>
+  {meta?.hint && <p class="interactive__hint"><Fragment set:html={renderInlineTex(meta.hint)} /></p>}
+  <figcaption class="interactive__caption">
+    {caption ? <Fragment set:html={renderInlineTex(caption)} /> : meta && <Fragment set:html={renderInlineTex(meta.title)} />}
+  </figcaption>
+</figure>

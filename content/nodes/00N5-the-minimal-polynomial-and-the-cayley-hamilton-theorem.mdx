@@ -1,0 +1,750 @@
+---
+id: "00N5"
+title: "The minimal polynomial and the Cayley-Hamilton theorem"
+summary: "The minimal polynomial, the Cayley-Hamilton theorem over any commutative ring, the primary decomposition, and simultaneous diagonalisation of commuting operators."
+kind: theorem
+area: linear-algebra
+level: undergrad
+unit: linear-algebra
+requires: ["00N4"]
+recommended: ["0056"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "hoffman-kunze Ch. 6"
+  - "axler §8.C"
+lean:
+  - "Matrix.aeval_self_charpoly"
+  - "minpoly"
+  - "Module.End.IsSemisimple.minpoly_squarefree"
+  - "Module.End.isSemisimple_of_squarefree_aeval_eq_zero"
+tags: []
+---
+
+Consider the linear map $P(x, y) = (x, \tfrac{x}{2})$ on $\mathbb{Q}^2$. It moves every point
+vertically onto the line $y = \tfrac{x}{2}$. A point that is already on the line stays where it is, so
+applying $P$ a second time changes nothing: $P^2 = P$. A linear map with this property is called a
+*projection*.
+
+We can learn a good deal from the equation $P^2 = P$ alone. Let $V$ be any vector space and
+$P \colon V \to V$ a linear map with $P^2 = P$. Write a vector $v \in V$ as
+$$
+v = Pv + (v - Pv) .
+$$
+The first summand satisfies $P(Pv) = P^2v = Pv$, so $P$ leaves it fixed. The second satisfies
+$P(v - Pv) = Pv - P^2v = 0$, so $P$ sends it to $0$. In the language of <Ref id="00N4" />, the first summand
+lies in the eigenspace $V_1$ and the second in the eigenspace $V_0$. So these two eigenspaces together span
+$V$. If $V$ is finite-dimensional, this means that $P$ is diagonalisable, whatever the size of $V$ and
+whatever the field.
+
+<Diagram name="00N5-oblique-projection" alt="The plane with the slanted line y = x/2, labelled V1 = im P, and the vertical axis, labelled V0 = ker P. The vector v = (2,3) is the sum of Pv = (2,1) on the slanted line and v - Pv = (0,2) on the vertical axis. Two further points move vertically onto the slanted line.">
+The projection $P(x, y) = (x, \tfrac{x}{2})$ at $v = (2, 3)$. The vector $v$ is the sum of $Pv$, which $P$
+fixes, and $v - Pv$, which $P$ sends to $0$.
+</Diagram>
+
+Notice what this argument did not use. We never computed a characteristic polynomial, or any eigenvalue. We
+never chose a basis. All we needed was the equation $P^2 - P = 0$. It says that if we substitute $P$ for $X$
+in the polynomial $X^2 - X$, we get the zero map. And this polynomial has the factors $X$ and $X - 1$, which
+correspond to the two eigenvalues $0$ and $1$.
+
+In this chapter we follow this idea for an arbitrary operator $T$. We ask which polynomials give the zero map
+when $T$ is substituted into them. We shall see that among them there is one of least degree, of which all
+the others are multiples. It is called the *minimal polynomial* of $T$, and its factorisation alone decides
+whether $T$ is diagonalisable.
+
+It is not obvious how to find a polynomial that gives the zero map. But the previous chapter attached a polynomial
+to every operator, the characteristic polynomial $\chi_T$. Let us try it on the matrix
+$A = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$, for which $\chi_A = X^2 - 4X + 3$. We substitute $A$ for
+$X$, and the matrix $3I_2$ for the constant term:
+$$
+A^2 - 4A + 3I_2 = \begin{pmatrix} 5 & 4 \\ 4 & 5 \end{pmatrix} - \begin{pmatrix} 8 & 4 \\ 4 & 8 \end{pmatrix}
++ \begin{pmatrix} 3 & 0 \\ 0 & 3 \end{pmatrix} = \begin{pmatrix} 0 & 0 \\ 0 & 0 \end{pmatrix} .
+$$
+The result is zero. This happens for every square matrix, and it is the Cayley-Hamilton theorem.
+
+Two matrices will serve as test cases. We met them in Exercise 1 of <Ref id="00N4" />:
+$$
+M_1 = \begin{pmatrix} 2 & -1 & 1 \\ 0 & 3 & -1 \\ 2 & 1 & 3 \end{pmatrix}, \qquad
+M_2 = \begin{pmatrix} 4 & 1 & -1 \\ 2 & 5 & -2 \\ 1 & 1 & 2 \end{pmatrix}
+$$
+over $\mathbb{Q}$. Their characteristic polynomials are
+$$
+\chi_{M_1} = (X - 2)^2(X - 4), \qquad \chi_{M_2} = (X - 3)^2(X - 5) .
+$$
+Both have a double root and a simple root. But $M_2$ is diagonalisable and $M_1$ is not. The minimal
+polynomial will tell them apart at once.
+
+## Polynomials in an operator
+
+Throughout, $F$ is a field, $V$ is a finite-dimensional vector space over $F$ with $n = \dim V$,
+and $T \in \operatorname{End}_F(V)$. Polynomials are written in $X$, as in <Ref id="00N4" />.
+
+<Definition id="01JW" name="Polynomials in an operator or a matrix">
+For $f = c_0 + c_1X + \dots + c_dX^d \in F[X]$, set
+$f(T) = c_0\,\mathrm{id}_V + c_1T + \dots + c_dT^d \in \operatorname{End}_F(V)$. Likewise, for a
+commutative ring $R$, $f \in R[X]$ and $A \in M_n(R)$, set $f(A) = c_0I_n + c_1A + \dots + c_dA^d$.
+</Definition>
+
+Here $T^k$ is $T$ applied $k$ times, and $T^0 = \mathrm{id}_V$. Note what happens to the constant term: $c_0$
+becomes $c_0\,\mathrm{id}_V$, an operator and not a scalar. The value $f(T)$ is an operator. It can be applied to a
+vector, and we write $f(T)v$ for the result.
+
+When $f(T) = 0$ we say that $T$ *satisfies* $f$, or more briefly that $f$ *kills* $T$. So a projection
+satisfies $X^2 - X$, and the matrix $A$ above satisfies $X^2 - 4X + 3$.
+
+If $T$ satisfies $f$, it also satisfies every multiple of $f$, and if it satisfies two polynomials, it
+satisfies their sum. So the polynomials that kill $T$ form an ideal of $F[X]$; we prove this carefully in the
+theorem below. Every ideal of $F[X]$ is generated by a single polynomial, because $F[X]$ is a principal ideal
+domain (<Ref id="0083" />). This makes the following definition possible.
+
+<Definition id="01JX" name="Minimal polynomial">
+The *minimal polynomial* $m_T$ of $T$ is the monic polynomial that generates the ideal
+$\lbrace f \in F[X] : f(T) = 0 \rbrace$. For
+$A \in M_n(F)$, $m_A$ is the minimal polynomial of $x \mapsto Ax$ on $F^n$.
+</Definition>
+
+Part 2 of the theorem below shows that the ideal is not zero and that $m_T$ exists and is unique. We
+shall also need a word for the subspaces to which an operator can be restricted.
+
+<Definition id="01JY" name="Stable subspaces">
+A subspace $U \subseteq V$ is *$T$-stable* if $T(U) \subseteq U$. Then $T|_U \in
+\operatorname{End}_F(U)$ is the restriction of $T$.
+</Definition>
+
+An eigenspace $V_\lambda$ is $T$-stable, because $Tv = \lambda v \in V_\lambda$ for $v \in V_\lambda$. A line
+is $T$-stable exactly when it is spanned by an eigenvector. So for the quarter turn of the real plane the only
+stable subspaces are $0$ and the whole plane.
+
+## The minimal polynomial
+
+<Theorem id="01JZ" name="The minimal polynomial">
+1. For $f, g \in F[X]$ and $c \in F$: $(f + g)(T) = f(T) + g(T)$, $(cf)(T) = cf(T)$,
+   $(fg)(T) = f(T)g(T)$, and $1(T) = \mathrm{id}_V$. In particular any two polynomials in $T$
+   commute, and $\ker f(T)$ is $T$-stable.
+2. The set $I_T = \lbrace f \in F[X] : f(T) = 0 \rbrace$ is a nonzero ideal of $F[X]$, generated by
+   a unique monic polynomial $m_T$, of degree at most $n^2$. So $f(T) = 0$ if and only if
+   $m_T \mid f$. (If $V = 0$, then $m_T = 1$; otherwise $\deg m_T \ge 1$.)
+3. For a basis of $V$, $[f(T)] = f([T])$. Hence $m_T = m_{[T]}$, and similar matrices have the same
+   minimal polynomial.
+</Theorem>
+
+Part 1 says that we may calculate with polynomials in $T$ as we do with ordinary polynomials. For example,
+$(X - 1)(X - 3) = X^2 - 4X + 3$ gives $(T - 1)(T - 3) = T^2 - 4T + 3$, and the two factors may be exchanged,
+although operators do not commute in general. The reason is that all operators in sight are
+combinations of powers of the *same* $T$. We shall use this constantly.
+
+<Proof>
+**Part 1.** The rules for sums, scalar multiples and the constant $1$ follow directly from the definition. For
+products let $f = \sum_j a_jX^j$ and $g = \sum_k b_kX^k$. Composition of linear maps is linear in each of the
+two maps, and $T^jT^k = T^{j+k}$. So
+$$
+f(T)g(T) = \sum_{j, k} a_jb_k\,T^{j + k} = \sum_m \Bigl(\sum_{j+k=m} a_jb_k\Bigr)T^m = (fg)(T) ,
+$$
+because the inner sum is the coefficient of $X^m$ in $fg$. Since $fg = gf$, it follows that
+$f(T)g(T) = g(T)f(T)$. Finally, let $f(T)v = 0$. Then $f(T)(Tv) = T(f(T)v) = 0$, since $T$ commutes with $f(T)$.
+So $Tv$ is again in $\ker f(T)$.
+
+**Part 2.** By part 1, $I_T$ contains $0$ and is closed under addition, and if $f(T) = 0$ then
+$(gf)(T) = g(T)f(T) = 0$ for every $g \in F[X]$. So $I_T$ is an ideal.
+
+*It is not zero.* The space $\operatorname{End}_F(V)$ has dimension $n^2$ (part 3 of
+<Ref id="01IV" number />). So the $n^2 + 1$ operators $\mathrm{id}_V, T, T^2, \dots, T^{n^2}$ are linearly
+dependent (<Ref id="01IL" />). A linear relation $\sum_k c_kT^k = 0$ with coefficients not all $0$ says that
+the nonzero polynomial $f = \sum_k c_kX^k$, of degree at most $n^2$, satisfies $f(T) = 0$.
+
+*It has a unique monic generator.* As $F[X]$ is a PID, $I_T = (g)$ for some $g \ne 0$. Dividing $g$ by its
+leading coefficient, a unit, we may take it monic. Suppose that $g$ and $h$ are two monic generators. Then each
+divides the other, so $\deg g = \deg h$ and $h = cg$ for a constant $c$. Comparing leading coefficients gives
+$c = 1$. So there is exactly one monic generator, $m_T$.
+
+By definition $f(T) = 0$ means $f \in (m_T)$, that is, $m_T \mid f$. In particular $m_T$ divides the nonzero
+polynomial of degree at most $n^2$ found above, so $\deg m_T \le n^2$. If $V = 0$, then even the constant
+polynomial $1$ kills $T$, so $m_T = 1$. If $V \ne 0$, then $1(T) = \mathrm{id}_V \ne 0$, so $m_T \ne 1$ and
+$\deg m_T \ge 1$.
+
+**Part 3.** Taking matrices in a fixed basis respects sums, scalar multiples and composition
+(<Ref id="01IV" />), so $[f(T)] = f([T])$. A linear map is zero exactly when its matrix is zero. So
+$f(T) = 0$ if and only if $f([T]) = 0$, and $m_T = m_{[T]}$. For similar matrices $A$ and $P^{-1}AP$, apply this to
+the map $x \mapsto Ax$ and two bases of $F^n$ (<Ref id="01IW" />).
+</Proof>
+
+The generator $m_T$ of the ideal is also its nonzero element of least degree with leading coefficient $1$, since
+every other nonzero element is a multiple of it. This gives the name, and it suggests a way to find $m_T$. We
+look for the first power of $T$ that is a combination of the lower ones.
+
+Let us do this for the two test matrices, using their characteristic polynomials as a guide. For $M_2$ we compute
+$$
+M_2 - 3I_3 = \begin{pmatrix} 1 & 1 & -1 \\ 2 & 2 & -2 \\ 1 & 1 & -1 \end{pmatrix}, \qquad
+M_2 - 5I_3 = \begin{pmatrix} -1 & 1 & -1 \\ 2 & 0 & -2 \\ 1 & 1 & -3 \end{pmatrix}, \qquad
+(M_2 - 3I_3)(M_2 - 5I_3) = 0 .
+$$
+So $M_2$ satisfies $(X - 3)(X - 5)$. No polynomial $X - c$ kills it, because $M_2$ is not a multiple of
+$I_3$. Hence
+$$
+m_{M_2} = (X - 3)(X - 5) .
+$$
+The same attempt fails for $M_1$:
+$$
+(M_1 - 2I_3)(M_1 - 4I_3) = \begin{pmatrix} 2 & 2 & 0 \\ -2 & -2 & 0 \\ -2 & -2 & 0 \end{pmatrix} \ne 0 .
+$$
+We shall see in a moment that this leaves only one possibility, $m_{M_1} = (X - 2)^2(X - 4)$. So the two
+matrices, whose characteristic polynomials looked alike, have minimal polynomials of different shapes.
+
+The bound $\deg m_T \le n^2$ came from counting dimensions, and it is far from the truth. The next theorem
+improves it to $n$.
+
+## The Cayley-Hamilton theorem
+
+<Theorem id="01K0" name="Cayley-Hamilton">
+Let $R$ be a commutative ring and $A \in M_n(R)$. Then $\chi_A(A) = 0$.
+</Theorem>
+
+There is a tempting argument: "substitute $A$ for $X$ in $\det(XI_n - A)$ and get
+$\det(A - A) = \det 0 = 0$". It is not a proof. The left side $\chi_A(A)$ is a matrix, while $\det(A - A)$ is a
+scalar. In the definition of $\chi_A$ the variable $X$ stands inside the entries of a matrix, and putting a whole
+matrix in the place of an entry is not what $\chi_A(A)$ means. If the argument were correct, it would work
+for the trace as well. The polynomial $q(X) = \operatorname{tr}(XI_n - A) = nX - \operatorname{tr} A$ would
+satisfy $q(A) = 0$, because $\operatorname{tr}(A - A) = 0$. But for
+$A = \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}$ we get
+$q(A) = 2A - I_2 = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$, which is not zero. So the determinant must
+enter in a more serious way.
+
+It enters through the adjugate. Over the ring $R[X]$ we have
+$\operatorname{adj}(XI_n - A)(XI_n - A) = \chi_A(X)I_n$ (<Ref id="01JH" number />). So $XI_n - A$ is a factor of
+$\chi_A(X)I_n$, much as $X - a$ is a factor of a polynomial with root $a$. The idea of the proof is to read this
+identity as an identity between polynomials whose coefficients are matrices, and then to compare coefficients.
+
+<Proof>
+**Step 1: matrices of polynomials as polynomials with matrix coefficients.** Every $B \in M_n(R[X])$ can be
+written uniquely as $B = \sum_k B_kX^k$ with $B_k \in M_n(R)$: the $(i, j)$ entry of $B_k$ is the
+coefficient of $X^k$ in the $(i, j)$ entry of $B$. Two matrices over $R[X]$ are equal exactly when all their
+coefficient matrices are equal. The variable $X$ is an element of the ring $R[X]$, so it commutes with
+matrices, and
+$$
+(B_kX^k)(XI_n - A) = B_kX^{k+1} - (B_kA)X^k .
+$$
+
+**Step 2: the degree of the adjugate.** For $n \ge 2$ the entries of $\operatorname{adj}(XI_n - A)$ are, up to
+sign, determinants of $(n-1) \times (n-1)$ submatrices of $XI_n - A$. The entries of $XI_n - A$ have degree at
+most $1$, so by the Leibniz formula these determinants have degree at most $n - 1$. For $n = 1$ the adjugate is
+$(1)$, of degree $0$. So in all cases
+$$
+\operatorname{adj}(XI_n - A) = \sum_{k=0}^{n-1} B_kX^k
+$$
+with $B_0, \dots, B_{n-1} \in M_n(R)$.
+
+**Step 3: comparing coefficients.** Write $\chi_A = \sum_{m=0}^{n} c_mX^m$. The adjugate identity over the
+ring $R[X]$ reads
+$$
+\Bigl(\sum_{k=0}^{n-1} B_kX^k\Bigr)(XI_n - A) = \chi_A(X)\,I_n = \sum_{m=0}^{n} (c_mI_n)X^m .
+$$
+By step 1, the coefficient of $X^m$ on the left is $B_{m-1} - B_mA$, if we set $B_{-1} = B_n = 0$. So
+$$
+c_m I_n = B_{m-1} - B_mA \qquad (0 \le m \le n). \tag{1}
+$$
+
+**Step 4: a telescoping sum.** These are equations between matrices over $R$, and we may multiply the $m$-th one
+on the right by $A^m$. This gives $c_mA^m = B_{m-1}A^m - B_mA^{m+1}$. Adding for $m = 0, \dots, n$,
+$$
+\chi_A(A) = \sum_{m=0}^{n} c_mA^m = \sum_{m=0}^{n} \bigl(B_{m-1}A^m - B_mA^{m+1}\bigr) .
+$$
+The second term for $m$ cancels the first term for $m + 1$. What remains is the first term for $m = 0$
+and the second term for $m = n$, so
+$$
+\chi_A(A) = B_{-1}A^0 - B_nA^{n+1} = 0 .
+$$
+</Proof>
+
+To see the proof at work, take $A = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$ again. Here
+$$
+\operatorname{adj}(XI_2 - A) = \begin{pmatrix} X - 2 & 1 \\ 1 & X - 2 \end{pmatrix}
+= B_1X + B_0, \qquad B_1 = I_2, \quad B_0 = \begin{pmatrix} -2 & 1 \\ 1 & -2 \end{pmatrix} .
+$$
+The equations (1) for $m = 2, 1, 0$ are
+$$
+I_2 = B_1, \qquad -4I_2 = B_0 - B_1A, \qquad 3I_2 = -B_0A .
+$$
+Multiplying them by $A^2$, $A$ and $I_2$ and adding gives $A^2 - 4A + 3I_2$ on the left. On the right,
+$B_1A^2$ cancels and $B_0A$ cancels.
+
+The theorem has a practical side. From $A^2 = 4A - 3I_2$ every higher power of $A$ is a combination of $A$ and
+$I_2$. For example $A^3 = 4A^2 - 3A = 4(4A - 3I_2) - 3A = 13A - 12I_2$. In general, all powers of an
+$n \times n$ matrix lie in the span of $I_n, A, \dots, A^{n-1}$, which has dimension at most $n$, although the
+space of all matrices has dimension $n^2$.
+
+<Theorem id="01K1" name="Minimal and characteristic polynomials" label="Corollary">
+If $V \ne 0$, then $m_T \mid \chi_T$, so $\deg m_T \le n$, and $m_T$ and $\chi_T$ have the same
+roots in $F$, namely the eigenvalues of $T$.
+</Theorem>
+
+<Proof>
+Let $A = [T]$ in some basis. Cayley-Hamilton over $R = F$ gives $[\chi_T(T)] = \chi_A(A) = 0$, so
+$\chi_T(T) = 0$ and $m_T \mid \chi_T$. Since $\chi_T$ has degree $n$, $\deg m_T \le n$.
+
+Every root of $m_T$ is therefore a root of $\chi_T$, that is, an eigenvalue of $T$ (<Ref id="01JR" />).
+Conversely, let $\lambda$ be an eigenvalue, and let $Tv = \lambda v$ with $v \ne 0$. Then
+$T^kv = \lambda^kv$ for all $k \ge 0$, and so $f(T)v = f(\lambda)v$ for every $f \in F[X]$. For $f = m_T$ this
+gives $0 = m_T(\lambda)v$. Since $v \ne 0$, $m_T(\lambda) = 0$.
+</Proof>
+
+The corollary narrows down the search for $m_T$ considerably. It divides $\chi_T$, and it contains every
+eigenvalue as a root at least once. For $\chi_{M_1} = (X - 2)^2(X - 4)$ there remain only two candidates,
+$(X - 2)(X - 4)$ and $(X - 2)^2(X - 4)$. We saw that the first does not kill $M_1$. So
+$m_{M_1} = (X - 2)^2(X - 4)$, as announced.
+
+<Exercise id="1USS" kind="check">
+An operator $T$ on a space of dimension $5$ satisfies $T^2 = 3T$. What can $m_T$ be?
+<Solution>The polynomial $X^2 - 3X = X(X - 3)$ kills $T$, so $m_T$ is a monic divisor of it of degree at
+least $1$. If $3 \ne 0$ in $F$, the possibilities are $X$ (then $T = 0$), $X - 3$ (then
+$T = 3\,\mathrm{id}_V$) and $X(X - 3)$. If $3 = 0$ in $F$, they are $X$ and $X^2$.</Solution>
+</Exercise>
+
+## Divisors of split polynomials
+
+In the last argument we listed the monic divisors of a polynomial from its factorisation. We now justify this
+step. Two facts about polynomials are used. The ring $F[X]$ is a principal ideal domain, so $f$ and $g$ are
+coprime if and only if $af + bg = 1$ for some $a, b \in F[X]$ (Bézout, part 1 of <Ref id="019W" number />). And it
+is a unique factorisation domain (<Ref id="019Z" number />).
+
+<Theorem id="01K5" name="Divisors of split polynomials" label="Lemma">
+Let $f = (X - \mu_1)^{e_1}\cdots(X - \mu_r)^{e_r}$ with $\mu_1, \dots, \mu_r \in F$ distinct. The
+monic divisors of $f$ are exactly the products $(X - \mu_1)^{d_1}\cdots(X - \mu_r)^{d_r}$ with
+$0 \le d_j \le e_j$. In particular every monic divisor of a split polynomial splits, and
+$(X - \mu_i)^{e_i}$ and $(X - \mu_j)^{e_j}$ are coprime for $i \ne j$.
+</Theorem>
+
+<Proof>
+Each $X - \mu_j$ is irreducible, because it has degree $1$: in a product of two polynomials equal to it, one
+has degree $0$ and is a unit. Two different ones, $X - \mu_i$ and $X - \mu_j$, are not associates, since both are
+monic and they are not equal.
+
+Let $g$ be a monic divisor of $f$. An irreducible factor of $g$ divides $f$. Since irreducible elements of
+$F[X]$ are prime (part 2 of <Ref id="019W" number />), it divides some $X - \mu_j$, and so it is an associate of
+$X - \mu_j$. Hence the factorisation of $g$ into irreducibles is $c\prod_j (X - \mu_j)^{d_j}$ with a constant $c$,
+and $c = 1$ because $g$ is monic. Since $g \mid f$, we have $d_j \le e_j$ for every $j$ (part 2 of
+<Ref id="01A0" number />). Conversely, each product $\prod_j (X - \mu_j)^{d_j}$ with $d_j \le e_j$ divides $f$, and
+the quotient is $\prod_j (X - \mu_j)^{e_j - d_j}$.
+
+A split polynomial is a constant times such an $f$, and it has the same monic divisors as $f$. So they all
+split. Finally, let $i \ne j$. An irreducible factor of $(X - \mu_i)^{e_i}$ is an associate of $X - \mu_i$, and
+an irreducible factor of $(X - \mu_j)^{e_j}$ is an associate of $X - \mu_j$. So no irreducible polynomial divides
+both, and they are coprime (part 3 of <Ref id="01A0" number />).
+</Proof>
+
+## Primary decomposition
+
+At the start we split the space for a projection into $\ker P$ and $\ker(P - \mathrm{id}_V)$. These are the
+kernels that belong to the two factors of $X^2 - X = X(X - 1)$. We now show that every factorisation into coprime
+factors splits the space in this way.
+
+<Theorem id="01K2" name="Primary decomposition">
+Suppose $f(T) = 0$, where $f = f_1 \cdots f_k$ with $f_1, \dots, f_k \in F[X]$ pairwise coprime.
+Then each $V_i = \ker f_i(T)$ is $T$-stable and
+$$
+V = V_1 \oplus \dots \oplus V_k .
+$$
+If moreover $f = m_T$ and every $f_i$ is monic, then the minimal polynomial of $T|_{V_i}$ is $f_i$.
+</Theorem>
+
+For two factors the idea is the one for projections. There we wrote $v = Pv + (v - Pv)$, which comes from the
+identity $1 = X + (1 - X)$. For coprime $f_1$ and $f_2$, Bézout's identity gives $1 = af_1 + bf_2$. Substitute
+$T$ and apply both sides to $v$. Then $v$ becomes a sum of two vectors, and since $f_1(T)f_2(T) = 0$, each of them
+is sent to $0$ by one of the factors.
+
+<Proof>
+Each $V_i$ is $T$-stable by part 1 of the theorem on the minimal polynomial. For $k = 1$ the claim is
+$V = \ker f(T)$, which is the hypothesis.
+
+**Step 1: two factors.** Let $k = 2$ and choose $a, b \in F[X]$ with $af_1 + bf_2 = 1$. Then
+$\mathrm{id}_V = a(T)f_1(T) + b(T)f_2(T)$, and so every $v \in V$ satisfies
+$$
+v = a(T)f_1(T)v + b(T)f_2(T)v . \tag{2}
+$$
+Polynomials in $T$ commute, so $f_2(T)a(T)f_1(T)v = a(T)f(T)v = 0$. Hence the first term lies in $V_2$. In the
+same way the second lies in $V_1$. So $V = V_1 + V_2$. If $v \in V_1 \cap V_2$, then $f_1(T)v = 0$ and
+$f_2(T)v = 0$, so both terms in (2) vanish and $v = 0$. So the sum is direct.
+
+**Step 2: $f_1$ is coprime to $f_2 \cdots f_k$.** Let $k \ge 3$ and put $g = f_2\cdots f_k$. For
+$i = 2, \dots, k$ choose $a_i, b_i$ with $a_if_1 + b_if_i = 1$, that is, $b_if_i = 1 - a_if_1$. Multiplying these
+$k - 1$ identities gives
+$$
+(b_2\cdots b_k)\,g = \prod_{i = 2}^k (1 - a_if_1) .
+$$
+When the right-hand side is expanded, every term except $1$ contains the factor $f_1$. So it equals
+$1 - hf_1$ for some $h \in F[X]$, and $hf_1 + (b_2\cdots b_k)g = 1$.
+
+**Step 3: more factors.** We use induction on $k \ge 3$. By steps 1 and 2, $V = V_1 \oplus W$ with
+$W = \ker g(T)$. The space $W$ is $T$-stable, and $g$ kills $T|_W$. By induction, applied to $T|_W$ and
+$g = f_2\cdots f_k$, the space $W$ is the direct sum of the subspaces $\ker f_i(T|_W)$ for $i = 2, \dots, k$. The
+$i$-th of them is $V_i \cap W$. But $V_i \subseteq W$, because $g(T)$ is the composite of $f_i(T)$ with the
+other factors, and these factors may be applied last. So $W = V_2 \oplus \dots \oplus V_k$.
+
+It follows that $V = V_1 + V_2 + \dots + V_k$. To see that this sum is direct, let $w_1 + \dots + w_k = 0$ with
+$w_i \in V_i$. Since $V = V_1 \oplus W$ and $w_2 + \dots + w_k \in W$, we get $w_1 = 0$ and
+$w_2 + \dots + w_k = 0$. Then every $w_i = 0$, because $V_2, \dots, V_k$ form a direct sum.
+
+**Step 4: the minimal polynomials.** Now let $f = m_T$ with every $f_i$ monic. Put $T_i = T|_{V_i}$ and
+$g = m_{T_1}\cdots m_{T_k}$. By the definition of $V_i$, $f_i(T_i) = 0$, so $m_{T_i} \mid f_i$. Hence $g$ divides
+$f_1 \cdots f_k = m_T$.
+
+On the other hand $g(T) = 0$. Indeed, for $v \in V_i$ we may apply the factor $m_{T_i}(T)$ first, and
+$m_{T_i}(T)v = m_{T_i}(T_i)v = 0$. So $g(T)$ is zero on every $V_i$, and the $V_i$ span $V$. Hence
+$m_T \mid g$.
+
+Two monic polynomials that divide each other are equal, so $g = m_T$, and
+$\sum_i \deg m_{T_i} = \sum_i \deg f_i$. Each $\deg m_{T_i}$ is at most $\deg f_i$, so all of them are equal. A
+monic divisor of $f_i$ of the same degree as $f_i$ is $f_i$ itself, so $m_{T_i} = f_i$.
+</Proof>
+
+The factors must be coprime. For $T = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$ we have $T^2 = 0$, and
+$X^2 = X \cdot X$. Both factors give the same kernel, the line spanned by $e_1$. So the kernels neither span
+the space nor form a direct sum. No other choice of subspaces would help here. The only eigenvalue of $T$ is $0$, and
+its eigenspace is that one line, so it is the only $T$-stable line, and the plane is not a direct sum of two
+$T$-stable lines.
+
+**The most important case** is a minimal polynomial that splits, say
+$$
+m_T = (X - \lambda_1)^{e_1}\cdots(X - \lambda_k)^{e_k}
+$$
+with distinct $\lambda_i \in F$. By the lemma on divisors of split polynomials the factors
+$(X - \lambda_i)^{e_i}$ are pairwise coprime. So $V$ is the direct sum of the subspaces
+$\ker (T - \lambda_i)^{e_i}$, which are called the *generalised eigenspaces* of $T$. Each of them contains the
+eigenspace $\ker(T - \lambda_i)$, and it may be larger. The eigenspaces of an operator can be too small to span
+$V$. The generalised eigenspaces always span it, once $m_T$ splits.
+
+**The test matrix $M_1$.** Here $m_{M_1} = (X - 2)^2(X - 4)$, so
+$\mathbb{Q}^3 = V_1 \oplus V_2$ with $V_1 = \ker(M_1 - 2I_3)^2$ and $V_2 = \ker(M_1 - 4I_3)$. We compute
+$$
+(M_1 - 2I_3)^2 = \begin{pmatrix} 2 & 0 & 2 \\ -2 & 0 & -2 \\ 2 & 0 & 2 \end{pmatrix} .
+$$
+So $V_1$ is the plane $x + z = 0$. The eigenspace for $2$ was only the line spanned by $(-1, 1, 1)$, which lies
+in this plane. The second summand is the eigenspace for $4$, the line spanned by $(1, -1, 1)$.
+
+We can also follow the proof and split a given vector. Bézout's identity for the two factors is
+$$
+\tfrac14 (X - 2)^2 - \tfrac14 X(X - 4) = \tfrac14(X^2 - 4X + 4 - X^2 + 4X) = 1 .
+$$
+So the component of $v$ in $V_2$ is $\tfrac14(M_1 - 2I_3)^2v$, and the rest is its component in $V_1$. For
+$v = e_1$ the first is $(\tfrac12, -\tfrac12, \tfrac12)$, and
+$$
+e_1 = \bigl(\tfrac12, \tfrac12, -\tfrac12\bigr) + \bigl(\tfrac12, -\tfrac12, \tfrac12\bigr) .
+$$
+The first summand satisfies $x + z = 0$, and the second is a multiple of $(1, -1, 1)$.
+
+<Diagram name="00N5-divisors-and-kernels" alt="The six monic divisors of (X - 2)^2 (X - 4) arranged by divisibility. At the bottom 1, with kernel of dimension 0. Above it X - 2 and X - 4, each with dimension 1. Above these (X - 2)^2 and (X - 2)(X - 4), each with dimension 2. At the top the whole polynomial, with dimension 3. The divisors (X - 2)^2 and X - 4 are framed.">
+The monic divisors $g$ of $m_{M_1}$, each with the dimension of $\ker g(M_1)$; lines join a divisor to its
+multiples. A larger divisor has a larger kernel, and only the full polynomial kills everything. The framed pair is
+coprime with product $m_{M_1}$, and its dimensions $2 + 1$ add up to $3$.
+</Diagram>
+
+## Diagonalisability
+
+If all the exponents $e_i$ are $1$, the generalised eigenspaces are eigenspaces, and the primary decomposition
+says that $V$ is the direct sum of the eigenspaces. This is the criterion we were looking for.
+
+<Theorem id="01K3" name="Diagonalisability and the minimal polynomial">
+1. $T$ is diagonalisable if and only if $m_T = (X - \lambda_1)\cdots(X - \lambda_k)$ for distinct
+   $\lambda_1, \dots, \lambda_k \in F$.
+2. If $T$ is diagonalisable and $U$ is a $T$-stable subspace, then $T|_U$ is diagonalisable.
+3. If $g(T) = 0$ for some $g \in F[X]$ that is a product of distinct monic linear factors, then $T$
+   is diagonalisable.
+</Theorem>
+
+Part 3 is the form that is most often used. We do not need to know $m_T$. It is enough to find *some* polynomial
+with distinct roots that kills $T$. We prove part 3 first, because the other two parts rest on it.
+
+<Proof>
+If $V = 0$, there is nothing to prove: the empty list is a basis of eigenvectors, and $m_T = 1$ is the empty
+product. So let $V \ne 0$.
+
+**Part 3.** Since $g(T) = 0$, the minimal polynomial $m_T$ divides $g$. By the lemma on divisors of split
+polynomials, $m_T = \prod_i (X - \lambda_i)$ with distinct $\lambda_i$, and these factors are pairwise coprime.
+The primary decomposition gives $V = \bigoplus_i \ker(T - \lambda_i)$, a direct sum of eigenspaces. So $T$ is
+diagonalisable (<Ref id="01JT" number />).
+
+**Part 1.** If $m_T$ is a product of distinct monic linear factors, apply part 3 with $g = m_T$. Conversely, let
+$T$ be diagonalisable with distinct eigenvalues $\lambda_1, \dots, \lambda_k$, and put
+$g = \prod_i (X - \lambda_i)$. Take a basis of eigenvectors, and let $v$ be one of them, with eigenvalue
+$\lambda_j$. The factors of $g(T)$ commute, so we may apply $T - \lambda_j$ first, and $(T - \lambda_j)v = 0$. So
+$g(T)v = 0$ for every vector of the basis, and $g(T) = 0$. Hence $m_T \mid g$. By the lemma, $m_T$ is the product
+of some of the factors $X - \lambda_i$. By the corollary on minimal and characteristic polynomials every
+eigenvalue is a root of $m_T$. So no factor is missing, and $m_T = g$.
+
+**Part 2.** Since $U$ is $T$-stable, $f(T|_U)u = f(T)u$ for every polynomial $f$ and every $u \in U$. In
+particular $m_T(T|_U) = 0$. By part 1, $m_T$ is a product of distinct monic linear factors, so part 3 applies to
+$T|_U$.
+</Proof>
+
+Now the two test matrices can be judged at a glance. The minimal polynomial $(X - 3)(X - 5)$ of $M_2$ has
+distinct linear factors, so $M_2$ is diagonalisable. The minimal polynomial $(X - 2)^2(X - 4)$ of $M_1$ has a
+repeated factor, so $M_1$ is not. We needed no eigenvectors for either answer.
+
+Part 2 may look like a small remark, but it is hard to prove directly. A stable subspace $U$ need not contain
+any of the vectors of a given basis of eigenvectors of $V$. For the identity on $F^2$, for example, every line
+is stable, and the line spanned by $(1, 1)$ contains neither $e_1$ nor $e_2$. The minimal polynomial avoids the difficulty, because an
+equation $g(T) = 0$ remains true on every stable subspace.
+
+## Commuting operators
+
+The last theorem concerns several operators at once. Two diagonalisable operators each have a basis of
+eigenvectors, but in general not the same basis. Over $\mathbb{Q}$, for example, let
+$$
+D = \begin{pmatrix} 1 & 0 \\ 0 & 2 \end{pmatrix}, \qquad S = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix} .
+$$
+The eigenvectors of $D$ lie on the two coordinate axes, and the eigenvectors of $S$ lie on the lines spanned by
+$(1, 1)$ and $(1, -1)$. The two operators do not even have one common eigenvector.
+
+There is a simple obstruction. Suppose that in some basis both operators are diagonal. Diagonal matrices commute,
+so the operators commute. But $DS = \begin{pmatrix} 0 & 1 \\ 2 & 0 \end{pmatrix}$ and
+$SD = \begin{pmatrix} 0 & 2 \\ 1 & 0 \end{pmatrix}$ are different. The next theorem says that this is the only
+obstruction. If diagonalisable operators commute with one another, a single basis serves for all of them. Families
+of commuting operators recur throughout the book, and this is the result we shall use for them.
+
+<Theorem id="01K4" name="Commuting operators">
+Let $\mathcal{T} \subseteq \operatorname{End}_F(V)$ be a set, possibly infinite, of operators that
+commute pairwise, and let $V \ne 0$.
+
+1. If every $T \in \mathcal{T}$ is diagonalisable, then $V$ has a basis consisting of eigenvectors
+   of every $T \in \mathcal{T}$.
+2. If $\chi_T$ splits over $F$ for every $T \in \mathcal{T}$, then the operators of $\mathcal{T}$
+   have a common eigenvector, and there is one basis of $V$ in which every $T \in \mathcal{T}$ is
+   upper triangular.
+</Theorem>
+
+The key observation is that if $S$ commutes with $T$, then $S$ maps each eigenspace of $T$ into itself. So we can
+restrict $S$ to an eigenspace of $T$ and look for eigenvectors of $S$ there. They are then eigenvectors of both.
+With more operators we continue in the same way, and this is an induction on their number. To begin with, we
+must replace a possibly infinite set by a finite one.
+
+<Proof>
+**Step 1: finitely many operators suffice.** The space $\operatorname{End}_F(V)$ has dimension $n^2$, so a linearly
+independent list in $\mathcal{T}$ has at most $n^2$ members (<Ref id="01IL" />). Choose such a list
+$T_1, \dots, T_k$ of the largest possible length. Then every $S \in \mathcal{T}$ is a combination of
+$T_1, \dots, T_k$. Otherwise a relation $cS + \sum_i c_iT_i = 0$ would force $c = 0$, and then all $c_i = 0$, and
+$T_1, \dots, T_k, S$ would be a longer independent list.
+
+Write $S = \sum_i c_iT_i$. If $T_iv = \lambda_iv$ for every $i$, then $Sv = \bigl(\sum_i c_i\lambda_i\bigr)v$. And
+if every $T_i$ is upper triangular in some basis, so is $S$. So a basis or a common eigenvector as in the
+theorem for $T_1, \dots, T_k$ serves for all of $\mathcal{T}$. If $k = 0$, then $\mathcal{T}$ contains no operator
+except possibly $0$, and any basis of $V$ and any nonzero vector will do. From now on let $k \ge 1$.
+
+**Step 2: eigenspaces are stable.** Let $S$ commute with $T$, and let $Tv = \lambda v$. Then
+$T(Sv) = S(Tv) = \lambda Sv$. So $S$ maps the eigenspace $\ker(T - \lambda)$ into itself.
+
+**Step 3: proof of part 1.** We use induction on $k$, for all spaces $V \ne 0$ at once. For $k = 1$ the claim is the definition of a
+diagonalisable operator. Let $k \ge 2$. Since $T_k$ is diagonalisable, $V$ is the direct sum of its eigenspaces
+$W_\lambda$ (<Ref id="01JT" number />). By step 2 each $W_\lambda$ is stable under $T_1, \dots, T_{k-1}$. The
+restrictions of these operators to $W_\lambda$ are diagonalisable, by part 2 of the previous theorem, and they
+still commute. By induction $W_\lambda$ has a basis of common eigenvectors of $T_1, \dots, T_{k-1}$. These vectors
+are eigenvectors of $T_k$ too, since $T_k$ is multiplication by $\lambda$ on $W_\lambda$. The bases of all the
+$W_\lambda$ together form a basis of $V$.
+
+**Step 4: a common eigenvector.** Now assume that all $\chi_{T_i}$ split. We show by induction on $k$, for all
+spaces $V \ne 0$, that $T_1, \dots, T_k$ have a common eigenvector. Since $\chi_{T_k}$ splits and has degree
+$n \ge 1$, it has a root, so $T_k$ has an eigenvalue $\lambda$. Let $W = \ker(T_k - \lambda) \ne 0$. If $k = 1$,
+any nonzero vector of $W$ will do. Let $k \ge 2$. By step 2, $W$ is stable under $T_1, \dots, T_{k-1}$, and the
+restrictions commute. We need to know that their characteristic polynomials split. If $W = V$ this is the
+hypothesis. Otherwise extend a basis of $W$ to a basis of $V$. For $i \lt k$ the matrix of $T_i$ is then block
+upper triangular, with the matrix of $T_i|_W$ as its first diagonal block. By the block rule (part 5 of
+<Ref id="01JG" number />) $\chi_{T_i|_W}$ divides $\chi_{T_i}$, so it splits by the lemma on divisors of split
+polynomials. By induction $T_1|_W, \dots, T_{k-1}|_W$ have a common eigenvector $w \in W$. Since
+$T_kw = \lambda w$, it is a common eigenvector of all the $T_i$.
+
+**Step 5: a common triangular basis.** We use induction on $n = \dim V$. For $n = 1$ every matrix is upper triangular. Let
+$n \ge 2$. By step 4 there is a common eigenvector $v_1$, say $T_iv_1 = \lambda_iv_1$. The line $U = Fv_1$ is
+stable under every $T_i$. As in the proof of triangularisation (<Ref id="01JU" number />), each $T_i$ induces an
+operator $\bar T_i$ on $V/U$ by $\bar T_i(v + U) = T_iv + U$, and $\chi_{T_i} = (X - \lambda_i)\chi_{\bar T_i}$.
+So $\chi_{\bar T_i}$ divides $\chi_{T_i}$, and it splits. The operators $\bar T_i$ commute, since
+$\bar T_i\bar T_j(v + U) = T_iT_jv + U = T_jT_iv + U = \bar T_j\bar T_i(v + U)$. By induction $V/U$ has a basis
+$w_2 + U, \dots, w_n + U$ in which every $\bar T_i$ is upper triangular.
+
+As in that proof, $v_1, w_2, \dots, w_n$ is a basis of $V$. For each $i$ and $j$, the class $T_iw_j + U$ lies in the
+span of $w_2 + U, \dots, w_j + U$, so $T_iw_j$ lies in the span of $v_1, w_2, \dots, w_j$. So every $T_i$ is
+upper triangular in this basis.
+</Proof>
+
+For an example, $A = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$ and the swap $S$ commute, because
+$A = 2I_2 + S$. The vectors $(1, 1)$ and $(1, -1)$ are eigenvectors of both, with eigenvalues $3$ and $1$ for $A$
+and $1$ and $-1$ for $S$.
+
+In part 2 the characteristic polynomials must split even when there is only one operator, as the quarter turn
+over $\mathbb{R}$ shows. Commutativity is needed as well. For the operators $D$ and $S$ above both characteristic
+polynomials split, but there is no common eigenvector. So there is no common triangular basis either, since the
+first vector of such a basis would be a common eigenvector.
+
+## Examples
+
+**Projections.** If $P^2 = P$, then $X^2 - X = X(X - 1)$ kills $P$. So $P$ is diagonalisable by part 3 of the
+theorem on diagonalisability, and its eigenvalues are among $0$ and $1$. This is the computation from the opening.
+If $P$ is neither $0$ nor $\mathrm{id}_V$, then neither $X$ nor $X - 1$ kills $P$, and $m_P = X(X - 1)$.
+
+**Minimal versus characteristic.** Let $D$ be the diagonal matrix with entries $2, 2, 3$ over $\mathbb{Q}$. Its
+characteristic polynomial is $\chi_D = (X - 2)^2(X - 3)$. Now $D - 2I_3$ is diagonal with entries $0, 0, 1$, and
+$D - 3I_3$ is diagonal with entries $-1, -1, 0$. Their product is $0$, so $D$ satisfies $(X - 2)(X - 3)$. By the
+corollary both eigenvalues are roots of $m_D$. So $m_D = (X - 2)(X - 3)$, which has smaller degree than
+$\chi_D$. For a diagonal matrix in general, the characteristic polynomial contains one factor for each diagonal
+entry, and the minimal polynomial one factor for each *different* diagonal entry.
+
+**A unipotent matrix.** Over $\mathbb{F}_p$, let $J = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$.
+By induction on $k$, $J^k = \begin{pmatrix} 1 & k \\ 0 & 1 \end{pmatrix}$ for $k \ge 1$. The entry $k$ is read in
+$\mathbb{F}_p$, so it is zero exactly when $p \mid k$. Hence $J^p = I_2$, while $J^k \ne I_2$ for
+$0 \lt k \lt p$, and $J$ has order $p$ in $\operatorname{GL}_2(\mathbb{F}_p)$. On the other hand,
+$J - I_2 \ne 0$ and $(J - I_2)^2 = 0$, so $m_J = (X - 1)^2$. This is not a product of distinct linear factors. So
+$J$ is not diagonalisable, even though some power of it is the identity.
+
+Over a field with enough roots of unity this cannot happen. An *$m$-th root of unity* in $F$ is an element
+$\zeta$ with $\zeta^m = 1$.
+
+<Theorem id="01K6" name="Matrices of finite order" label="Corollary">
+Let $A \in M_n(F)$ with $A^m = I_n$, where $F$ contains $m$ distinct $m$-th roots of unity
+$\zeta_1, \dots, \zeta_m$. Then $A$ is diagonalisable over $F$.
+</Theorem>
+
+<Proof>
+The polynomial $X^m - 1$ kills $A$. By part 3 of the theorem on diagonalisability it is enough to show that
+$X^m - 1 = \prod_i (X - \zeta_i)$. By the factor theorem (part 1 of <Ref id="01A6" number />)
+$X^m - 1 = (X - \zeta_1)h_1$. For $i \ge 2$, substituting $\zeta_i$ gives $0 = (\zeta_i - \zeta_1)h_1(\zeta_i)$,
+and $\zeta_i \ne \zeta_1$, so $h_1(\zeta_i) = 0$. Then $X - \zeta_2$ divides $h_1$, and we can repeat the argument
+for the quotient. After $m$ steps $X^m - 1 = h_m\prod_i (X - \zeta_i)$. Comparing degrees shows that $h_m$ is a
+constant, and comparing leading coefficients shows that $h_m = 1$.
+</Proof>
+
+Over $\mathbb{C}$ the hypothesis on roots of unity always holds, since the numbers $e^{2\pi ij/m}$ for
+$j = 0, \dots, m - 1$ are $m$ distinct $m$-th roots of unity. So every complex matrix of finite order is
+diagonalisable. For $J$ the hypothesis fails. Here $m = p$, and $\mathbb{F}_p$ has only one $p$-th root of unity,
+namely $1$. By Fermat's little theorem (<Ref id="018A" number />), $a^p = a$ for every $a \in \mathbb{F}_p$, so
+$a^p = 1$ forces $a = 1$. A larger field of characteristic $p$ does not help, because the
+computation $J - I_2 \ne 0$, $(J - I_2)^2 = 0$ gives $m_J = (X - 1)^2$ over every field.
+
+## Exercises
+
+<Exercise id="02XP" difficulty="1">
+Find $\chi$ and $m$ for
+$$
+A_1 = \begin{pmatrix} 2 & 1 & 0 \\ 0 & 2 & 0 \\ 0 & 0 & 2 \end{pmatrix}, \qquad
+A_2 = \begin{pmatrix} 2 & 1 & 0 \\ 0 & 2 & 1 \\ 0 & 0 & 2 \end{pmatrix}
+$$
+over any field $F$. Which are diagonalisable?
+
+<Solution>
+Both are upper triangular with diagonal $2, 2, 2$, so $\chi_{A_1} = \chi_{A_2} = (X - 2)^3$ (<Ref id="01JU" number />). By the corollary on minimal and characteristic polynomials and the lemma on divisors of split polynomials, $m$ is $(X - 2)^d$ with $1 \le d \le 3$. Let
+$N_i = A_i - 2I_3$. Then $m_{A_i}$ is $(X - 2)^d$ for the least $d$ with $N_i^d = 0$. We
+have $N_1 \ne 0$ and $N_1^2 = 0$, so $m_{A_1} = (X - 2)^2$. And $N_2 \ne 0$,
+$N_2^2$ has a single nonzero entry $1$ in position $(1, 3)$, and $N_2^3 = 0$, so
+$m_{A_2} = (X - 2)^3$. Neither minimal polynomial is a product of distinct linear factors, so
+neither matrix is diagonalisable. The pair $A_1$, $\operatorname{diag}(2, 2, 2)$ also shows that $\chi$ alone does not
+determine $m$.
+</Solution>
+</Exercise>
+
+<Exercise id="02XQ" difficulty="1">
+For $A \in M_2(R)$ over a commutative ring $R$, verify Cayley-Hamilton directly in the form
+$A^2 = (\operatorname{tr} A)A - (\det A)I_2$. Deduce that if $\det A \in R^\times$ then
+$A^{-1} = (\det A)^{-1}\bigl((\operatorname{tr} A)I_2 - A\bigr)$.
+
+<Solution>
+With $A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$,
+$$
+A^2 = \begin{pmatrix} a^2 + bc & b(a + d) \\ c(a + d) & d^2 + bc \end{pmatrix}, \qquad
+(a + d)A = \begin{pmatrix} a^2 + ad & b(a + d) \\ c(a + d) & ad + d^2 \end{pmatrix},
+$$
+and the difference $(a + d)A - A^2$ is $(ad - bc)I_2$. Rearranged,
+$A\bigl((\operatorname{tr} A)I_2 - A\bigr) = (\det A)I_2$, and the two factors on the left commute.
+Multiplying by $(\det A)^{-1}$ gives the inverse. This is the adjugate formula (<Ref id="01JH" number />) again, since $(\operatorname{tr} A)I_2 - A = \operatorname{adj}(A)$.
+</Solution>
+</Exercise>
+
+<Exercise id="02XR" difficulty="2">
+Let $V \ne 0$. Show that $T$ is invertible if and only if $m_T(0) \ne 0$, and that then $T^{-1}$ is a
+polynomial in $T$. Deduce that if $T$ is invertible, every $T$-stable subspace is also
+$T^{-1}$-stable.
+
+<Solution>
+The idea is to separate the constant term of $m_T$ from the rest, which is a multiple of $X$.
+
+If $m_T(0) = 0$, write $m_T = Xg$ with $\deg g \lt \deg m_T$ (factor theorem). Then $g(T) \ne 0$,
+since $m_T$ has least degree in $I_T \setminus \lbrace 0\rbrace$; pick $v$ with $w = g(T)v \ne 0$.
+Then $Tw = m_T(T)v = 0$, so $T$ is not injective, hence not invertible.
+
+If $c = m_T(0) \ne 0$, write $m_T = Xg + c$. Then $0 = m_T(T) = Tg(T) + c\,\mathrm{id}$, so
+$T\bigl(-c^{-1}g(T)\bigr) = \mathrm{id}$, and $-c^{-1}g(T)$ commutes with $T$; hence $T$ is invertible
+with $T^{-1} = -c^{-1}g(T)$.
+
+A $T$-stable subspace is stable under every power of $T$ and every linear combination of them,
+hence under $T^{-1} = -c^{-1}g(T)$.
+</Solution>
+</Exercise>
+
+<Exercise id="02XS" difficulty="2">
+Call $T$ *nilpotent* if $T^k = 0$ for some $k \ge 1$. For $V \ne 0$, show that then
+$m_T = X^d$ for some $d \le n$, that $\chi_T = X^n$, and that $T^n = 0$. Why is the statement about
+$\chi_T$ not immediate from the first?
+
+<Solution>
+Since $X^k$ kills $T$, $m_T \mid X^k$, and by the lemma $m_T = X^d$; by the corollary $d \le n$,
+so $T^n = T^{n-d}T^d = 0$.
+
+For $\chi_T$ we only know so far that its roots in $F$ are those of $m_T$, namely $0$; a priori it
+might have irreducible factors of higher degree with no root in $F$ (as $X^2 + 1$ over
+$\mathbb{R}$). We induct on $n$. Since $T$ is not injective ($T^k = 0$, $V \ne 0$), $U = \ker T$ is
+nonzero, and it is $T$-stable. If $U = V$, then $T = 0$ and $\chi_T = X^n$. Otherwise, in a basis
+extending one of $U$, $[T] = \begin{pmatrix} 0 & \ast \\ 0 & B \end{pmatrix}$, where $B$ is the
+matrix of the map $\bar T$ induced on $V/U \ne 0$, as in <Ref id="00N4" />. Thus
+$\chi_T = X^{\dim U}\chi_{\bar T}$ by the block rule. The map $\bar T$ is nilpotent, since
+$\bar T^k(v + U) = T^kv + U = 0$, so by induction $\chi_{\bar T} = X^{n - \dim U}$, and again
+$\chi_T = X^n$.
+</Solution>
+</Exercise>
+
+<Exercise id="1UST" difficulty="2">
+Let $T \in \operatorname{End}_F(V)$ with $T^2 = \mathrm{id}_V$. Such an operator is called an *involution*.
+
+1. Suppose that $2 \ne 0$ in $F$. Show that $V = V_1 \oplus V_{-1}$ for the eigenspaces of $T$, and give a
+   formula for the two components of a vector $v$.
+2. Show that $T$ is diagonalisable if $2 \ne 0$ in $F$, and that for $F = \mathbb{F}_2$ this can fail.
+3. Suppose that $2 \ne 0$ in $F$ and that $T^3 = T$, without assuming $T^2 = \mathrm{id}_V$. Is $T$
+   diagonalisable?
+
+<Hint>
+
+For part 1, find constants $a$ and $b$ with $a(X + 1) + b(X - 1) = 1$ and use the proof of the primary
+decomposition.
+
+</Hint>
+
+<Solution>
+(1) The polynomial $X^2 - 1 = (X - 1)(X + 1)$ kills $T$. Since $2 \ne 0$, we have
+$\tfrac12(X + 1) - \tfrac12(X - 1) = 1$. So the two factors are coprime, and the primary decomposition gives
+$V = \ker(T - 1) \oplus \ker(T + 1) = V_1 \oplus V_{-1}$. Substituting $T$ in Bézout's identity,
+$$
+v = \tfrac12(v + Tv) + \tfrac12(v - Tv) .
+$$
+The first summand is fixed by $T$, since $T(v + Tv) = Tv + v$. The second is sent to its negative, since
+$T(v - Tv) = Tv - v$. So these are the components in $V_1$ and $V_{-1}$.
+
+(2) If $2 \ne 0$, then $1 \ne -1$ and $X^2 - 1$ is a product of two distinct monic linear factors. So $T$ is
+diagonalisable by part 3 of the theorem on diagonalisability. Over $\mathbb{F}_2$ take the swap
+$S = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$. Then $S^2 = I_2$ and $X^2 - 1 = (X - 1)^2$. Since
+$S \ne I_2$, the minimal polynomial is $(X - 1)^2$, and $S$ is not diagonalisable.
+
+(3) Yes. The polynomial $X^3 - X = X(X - 1)(X + 1)$ kills $T$, and $0$, $1$, $-1$ are distinct because
+$2 \ne 0$. So part 3 of the theorem applies again.
+
+Later in the book the involution will be complex conjugation, acting on a vector space over a field in which
+$2 \ne 0$, and part 1 will split that space into two parts.
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The minimal polynomial and the primary decomposition are the first half of the canonical forms of
+<Ref id="00N8" />, where the generalised eigenspaces are cut up further. Diagonalising commuting
+operators together returns with inner products in the spectral theorem of <Ref id="00NA" />.
+
+Much later in the book we meet Hecke operators, which act on spaces of modular forms and commute
+with one another. Part 1 of the theorem on commuting operators is the linear algebra that gives
+a basis of forms which are eigenvectors for all of them at once. Their eigenvalues are the numbers
+$a_\ell$ that later pages attach to Galois representations. The Cayley-Hamilton theorem over a general
+commutative ring is the step behind Nakayama's lemma in commutative algebra.

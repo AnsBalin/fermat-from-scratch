@@ -1,0 +1,554 @@
+---
+id: "0DIJ"
+title: "Smooth algebras and the Jacobian criterion"
+summary: "Smooth ring maps defined by the Jacobian matrix: they are flat with projective differentials, and among finitely presented algebras they are those with the infinitesimal lifting property."
+kind: theorem
+area: commutative-algebra
+level: grad
+unit: further-commutative-algebra
+requires: ["0DII", "0BV6"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 75
+sources:
+  - "blr §2.2"
+  - "matsumura §28-30"
+  - "liu Ch. 4, 6"
+lean: # Mathlib names
+  - "Algebra.IsStandardSmooth"
+  - "Algebra.FormallySmooth"
+  - "Algebra.Smooth"
+tags: []
+---
+
+Take the equation $y^2 = x^3 - x + 1$ over the $5$-adic integers $\mathbb{Z}_5$. Modulo $5$ it has the solution
+$(3, 0)$, because $3^3 - 3 + 1 = 25$. Does this solution come from a solution in $\mathbb{Z}_5$? Put
+$h(x) = x^3 - x + 1$. We may keep $y = 0$ and look for a root of $h$ near $3$, by Newton's method. The number $h(3) = 25$ is divisible by $25$
+but not by $125$, so we correct $3$ by a multiple of $25$. Since $h'(3) = 26$, we have
+$h(3 + 25e) \equiv 25 + 26 \cdot 25e = 25(1 + 26e)$ modulo $125$. As $26$ is not divisible by $5$, we can choose $e$ such that $1 + 26e$ is
+divisible by $5$, for example $e = 4$. This gives $103$, and indeed $h(103) = 1092625 = 125 \cdot 8741$. Every further step
+works in the same way, and in the limit we find a root of $h$ in $\mathbb{Z}_5$ that reduces to $3$. At the solution $(0, 1)$ modulo $5$ we would argue
+differently. There the derivative of $y^2 - h(x)$ with respect to $y$ is $2$, which is not divisible by $5$, so we may choose any
+$x \in 5\mathbb{Z}_5$ we like and solve for $y$ by the same method. What matters is only that at every solution modulo $5$ one of the
+two partial derivatives is nonzero.
+
+Now take $xy = 5$. Modulo $5$ it has the solution $(0, 0)$. If $x, y \in \mathbb{Z}_5$ are both divisible by $5$, then
+$xy$ is divisible by $25$, so $xy \ne 5$. This solution does not lift. Both partial derivatives of $xy - 5$, namely $y$
+and $x$, vanish there.
+
+In both cases we have a ring over $\mathbb{Z}_5$, defined by one equation in two variables. We should think of it as a family with two
+members: the curve over $\mathbb{F}_5$ given by the equation modulo $5$, and the curve over $\mathbb{Q}_5$. In the
+first family both members are nonsingular. In the second the member over $\mathbb{F}_5$ is a pair of crossing lines. For a variety over a
+field, the matrix of partial derivatives picks out the nonsingular points (<Ref id="0413" />). On this page the
+same matrix, over an arbitrary base ring, defines what it means for a family to be smooth. We shall show that smooth
+algebras are flat, that solutions lift through nilpotent ideals, and that this lifting property characterises the
+smooth algebras among the finitely presented ones.
+
+All rings are commutative with $1$. If $\mathfrak q$ is a prime of an $A$-algebra $B$, we say that $\mathfrak q$ *lies over* the
+prime $\mathfrak p$ of $A$ that is the preimage of $\mathfrak q$. Then $\kappa(\mathfrak q)$ is an extension of
+$\kappa(\mathfrak p)$, and $\mathfrak q$ corresponds to a prime of the fibre ring $B \otimes_A \kappa(\mathfrak p)$. When a
+polynomial ring $P = A[x_1, \dots, x_n]$ maps onto $B$, we write $\mathfrak Q$ for the preimage of $\mathfrak q$ in $P$, so
+that $\kappa(\mathfrak Q) = \kappa(\mathfrak q)$.
+
+## Standard smooth algebras
+
+The *Jacobian matrix* of $f_1, \dots, f_r \in A[x_1, \dots, x_n]$ is the $r \times n$ matrix
+$(\partial f_i/\partial x_j)$. For $r \le n$, its $r \times r$ minors are the determinants of the square matrices obtained by
+choosing $r$ of the $n$ columns. For $r = 0$ there is one minor, the empty determinant, equal to $1$.
+
+<Definition id="0C70" name="Standard smooth algebra">
+Let $d \ge 0$ be an integer. An $A$-algebra $B$ is *standard smooth of relative dimension $d$* if there are integers
+$n \ge r \ge 0$ with $n - r = d$, polynomials $f_1, \dots, f_r, g \in A[x_1, \dots, x_n]$, and an isomorphism of
+$A$-algebras
+$$
+B \cong \bigl(A[x_1, \dots, x_n]/(f_1, \dots, f_r)\bigr)_g
+$$
+such that one of the $r \times r$ minors of $(\partial f_i/\partial x_j)$ maps to a unit of $B$.
+</Definition>
+
+The minor has one column for each of the $r$ equations. The implicit function theorem suggests how to read the condition: near a given solution, the $r$ variables
+that belong to these columns are determined by the remaining $d$ variables, which are free. The polynomial ring $A[x_1, \dots, x_d]$ is standard smooth of
+relative dimension $d$, with $r = 0$. A standard étale algebra $(A[x]/(f))_g$, in which $f$ is monic and $f'$ is a unit (<Ref id="0C6F" />), is standard smooth of relative
+dimension $0$. So is $A_a = A[y]/(ay - 1)$ for $a \in A$, because the derivative $a$ is a unit of $A_a$.
+
+A single minor cannot always be chosen for the whole ring. For the circle $x^2 + y^2 = 1$ over $\mathbb{Q}$ the two minors are $2x$ and
+$2y$. Neither is a unit of $\mathbb{Q}[x, y]/(x^2 + y^2 - 1)$, but they have no common zero. So the general definition
+is a local one.
+
+<Definition id="0C71" name="Smooth algebra" long="Smooth algebra, relative dimension">
+Let $B$ be an $A$-algebra, $\mathfrak q$ a prime of $B$ and $d \ge 0$. The algebra $B$ is *smooth over $A$ at $\mathfrak q$, of
+relative dimension $d$*, if there is $g \in B \setminus \mathfrak q$ such that $B_g$ is a standard smooth $A$-algebra
+of relative dimension $d$. The algebra $B$ is *smooth* over $A$ if it is finitely presented over $A$ and smooth over $A$ at
+every prime of $B$. It is *smooth of relative dimension $d$* if moreover the relative dimension at every prime is
+$d$.
+</Definition>
+
+We shall see in <Ref id="0C75" number /> that the number $d$ is determined by $B$ and $\mathfrak q$. For the moment "smooth of relative dimension
+$d$" means that some presentation gives this $d$. If $B$ is smooth at $\mathfrak q$ and $B_g$ is as in the definition,
+then $B$ is smooth at every prime that does not contain $g$. An algebra that is smooth at every prime is automatically finitely presented, because finite presentation
+may be checked on finitely many $B_g$ (<Ref id="0C63" />). We include the condition so that it is visible. The circle is smooth over $\mathbb{Q}$ of relative dimension $1$: every prime omits $x$ or $y$, and we take
+$g = x$ or $g = y$.
+
+<Theorem id="0C72" name="Permanence of standard smooth algebras" label="Lemma">
+Let $B$ be a standard smooth $A$-algebra of relative dimension $d$.
+
+1. For some $n \ge r$ with $n - r = d$ there is an isomorphism $B \cong A[x_1, \dots, x_n]/(f_1, \dots, f_r)$ such that
+   $\det(\partial f_i/\partial x_j)_{1 \le i, j \le r}$ is a unit of $B$.
+2. For $h \in B$, the $A$-algebra $B_h$ is standard smooth of relative dimension $d$.
+3. For every $A$-algebra $A'$, the $A'$-algebra $A' \otimes_A B$ is standard smooth of relative dimension $d$.
+4. If $C$ is a standard smooth $B$-algebra of relative dimension $e$, then $C$ is a standard smooth $A$-algebra of relative
+   dimension $d + e$.
+</Theorem>
+
+<Proof>
+Let $B = (A[x_1, \dots, x_n]/(f_1, \dots, f_r))_g$, with a minor $\Delta$ that is a unit of $B$. After renumbering the variables we may assume that $\Delta$ belongs to the
+first $r$ columns.
+
+(1) For a ring $R$ and $c \in R$ we have $R_c \cong R[z]/(cz - 1)$, since both rings have the universal property that $c$ becomes a
+unit (<Ref id="026H" />). So $B \cong A[x_1, \dots, x_n, z]/(f_1, \dots, f_r, gz - 1)$. This has $n + 1$ variables and $r + 1$ equations. In the
+columns of $x_1, \dots, x_r, z$ the Jacobian matrix is
+$$
+\begin{pmatrix} (\partial f_i/\partial x_j)_{i,j \le r} & 0 \\ (z\,\partial g/\partial x_j)_{j \le r} & g \end{pmatrix},
+$$
+with determinant $\Delta g$, a unit of $B$. Renumber the variables so that these columns come first.
+
+(2) Write $h = H/g^k$ with $H$ a polynomial. Then $B_h$ is the localisation of $A[x]/(f_1, \dots, f_r)$ at $gH$, and $\Delta$
+stays a unit.
+
+(3) By <Ref id="026C" number /> and right exactness, $A' \otimes_A B$ is given by the images of the same polynomials over $A'$. Partial derivatives and
+determinants are compatible with $A \to A'$, so the image of $\Delta$ is the corresponding minor, and it is a unit.
+
+(4) By (1) we may write $B = A[x_1, \dots, x_n]/(f_1, \dots, f_r)$ and $C = B[y_1, \dots, y_m]/(h_1, \dots, h_s)$, with minors
+$\Delta$ in the first $r$ and $\Delta'$ in the first $s$ columns. Choose $H_i \in A[x, y]$ mapping to $h_i$. Then
+$C = A[x, y]/(f_1, \dots, f_r, H_1, \dots, H_s)$. In the columns $x_1, \dots, x_r, y_1, \dots, y_s$ the Jacobian matrix is block
+triangular, because the $f_i$ do not involve $y$. Its determinant is the product of $\Delta$ and
+$\det(\partial H_i/\partial y_j)$, which maps to $\Delta\Delta'$, a unit of $C$. The relative dimension is $n + m - r - s = d + e$.
+</Proof>
+
+<Theorem id="0C73" name="Permanence of smoothness" label="Proposition">
+Let $B$ be an $A$-algebra.
+
+1. *Base change.* Let $A'$ be an $A$-algebra, $B' = A' \otimes_A B$, and $\mathfrak q'$ a prime of $B'$ lying over the prime $\mathfrak q$ of
+   $B$. If $B$ is smooth over $A$ at $\mathfrak q$ of relative dimension $d$, then $B'$ is smooth over $A'$ at
+   $\mathfrak q'$ of relative dimension $d$. If $B$ is smooth over $A$, then $B'$ is smooth over $A'$.
+2. *Composition.* Let $C$ be a $B$-algebra, and $\mathfrak r$ a prime of $C$ lying over the prime $\mathfrak q$ of $B$. If $B$ is
+   smooth over $A$ at $\mathfrak q$ of relative dimension $d$ and $C$ is smooth over $B$ at $\mathfrak r$ of relative
+   dimension $e$, then $C$ is smooth over $A$ at $\mathfrak r$ of relative dimension $d + e$. If $B$ is smooth over $A$ and
+   $C$ is smooth over $B$, then $C$ is smooth over $A$.
+3. *Localisation.* If $B$ is smooth over $A$ and $h \in B$, then $B_h$ is smooth over $A$.
+</Theorem>
+
+<Proof>
+Finite presentation is preserved by base change, by composition and by localisation at one element
+(<Ref id="0C62" />). So only the statements at primes need an argument, and we use
+<Ref id="0C72" number />.
+
+(1) If $B_g$ is standard smooth and $g \notin \mathfrak q$, then $1 \otimes g \notin \mathfrak q'$, and
+$B'_{1 \otimes g} = A' \otimes_A B_g$ is standard smooth over $A'$.
+
+(2) Let $B_g$ be standard smooth over $A$ with $g \notin \mathfrak q$, and $C_h$ standard smooth over $B$ with
+$h \notin \mathfrak r$. The image of $g$ in $C$ is not in $\mathfrak r$, so $gh \notin \mathfrak r$. Now $C_{gh} = B_g \otimes_B C_h$ is
+standard smooth over $B_g$ by part 3 of the lemma, and then over $A$ by part 4.
+
+(3) A prime of $B_h$ corresponds to a prime $\mathfrak q$ of $B$ with $h \notin \mathfrak q$. If $B_g$ is standard smooth with
+$g \notin \mathfrak q$, then so is $B_{gh} = (B_h)_g$.
+</Proof>
+
+## Differentials and flatness
+
+Over a field, the condition on the minor says something about the regular local rings of the polynomial ring. Take $f = x^2 + y^2 - 1$ in $\mathbb{Q}[x, y]$, at the point
+$(0, 1)$. In terms of $x$ and $y - 1$, which generate the maximal ideal there, $f = 2(y - 1) + (y - 1)^2 + x^2$. The coefficient $2$ is the
+value of $\partial f/\partial y$. Because it is not $0$, the elements $x$ and $f$ also generate the maximal ideal of the local ring. So $f$ belongs to a regular
+system of parameters. The next lemma says that this happens in general, and the flatness of smooth algebras rests on it.
+
+<Theorem id="0C74" name="Independent differentials give parameters" label="Lemma">
+Let $k$ be a field, $P = k[x_1, \dots, x_n]$, and $\mathfrak Q$ a prime of $P$. Let $f_1, \dots, f_r \in \mathfrak Q$ be such that
+the matrix $(\partial f_i/\partial x_j)$ has rank $r$ modulo $\mathfrak Q$, that is, over $\kappa(\mathfrak Q)$. Then
+$f_1, \dots, f_r$ is part of a regular system of parameters of the regular local ring $P_{\mathfrak Q}$. In particular it is a regular sequence in $P_{\mathfrak Q}$, and
+$P_{\mathfrak Q}/(f_1, \dots, f_r)$ is a regular local ring of dimension
+$$
+n - \operatorname{trdeg}_k \kappa(\mathfrak Q) - r .
+$$
+</Theorem>
+
+<Proof>
+The ring $P_{\mathfrak Q}$ is regular (<Ref id="0C3F" />).
+Its dimension is the height of $\mathfrak Q$, which is $n - \dim P/\mathfrak Q = n - \operatorname{trdeg}_k \kappa(\mathfrak Q)$ (<Ref id="02AS" number />).
+Let $\mathfrak n$ be its maximal ideal. The map $\delta$ of the second fundamental
+sequence (<Ref id="0AX8" number />), for the $k$-algebra $P_{\mathfrak Q}$ and its ideal $\mathfrak n$, is the $\kappa(\mathfrak Q)$-linear map
+$$
+\delta \colon \mathfrak n/\mathfrak n^2 \to \kappa(\mathfrak Q)^n, \qquad
+f \mapsto \Bigl(\frac{\partial f}{\partial x_j} \bmod \mathfrak n\Bigr)_j ,
+$$
+where we have used that the differentials of $P_{\mathfrak Q}$ are free on $dx_1, \dots, dx_n$ (<Ref id="0AX5" number />,
+<Ref id="0AXC" number />). By hypothesis $\delta$ takes the classes of $f_1, \dots, f_r$ to linearly independent vectors. So
+these classes are linearly independent in $\mathfrak n/\mathfrak n^2$. Complete them to a basis. Lifts of the basis
+generate $\mathfrak n$ (<Ref id="024J" number />), and their number is $\dim P_{\mathfrak Q}$, so they are a regular system of parameters. A regular system of parameters is a regular sequence, and dividing by $r$
+of its members leaves a regular local ring of dimension smaller by $r$
+(<Ref id="0C35" number />).
+</Proof>
+
+<Theorem id="0C75" name="Smooth algebras are flat" long="Flatness, differentials and fibres of smooth algebras">
+Let $B$ be an $A$-algebra that is smooth at a prime $\mathfrak q$, of relative dimension $d$, and let $\mathfrak p$ be the prime of $A$
+under $\mathfrak q$.
+
+1. There is $g \in B \setminus \mathfrak q$ such that $\Omega_{B_g/A}$ is a free $B_g$-module of rank $d$. In particular
+   $d = \dim_{\kappa(\mathfrak q)} \kappa(\mathfrak q) \otimes_B \Omega_{B/A}$ is determined by $B$ and
+   $\mathfrak q$.
+2. The ring $B_{\mathfrak q}$ is flat over $A_{\mathfrak p}$.
+3. The ring $B_{\mathfrak q}/\mathfrak pB_{\mathfrak q}$ is a regular local ring of dimension
+   $d - \operatorname{trdeg}_{\kappa(\mathfrak p)} \kappa(\mathfrak q)$.
+
+If $B$ is smooth over $A$, then $B$ is flat over $A$, the module $\Omega_{B/A}$ is finitely generated and projective, and its rank at
+each prime $\mathfrak q$ is the relative dimension of $B$ at $\mathfrak q$.
+</Theorem>
+
+The idea for flatness is to look at the fibre over $\mathfrak p$. There the equations form a regular
+sequence, by the lemma, and the local criterion for flatness carries this back to $A$. The criterion needs Noetherian rings, so we first replace
+$A$ by a subring that contains only the finitely many coefficients that matter.
+
+<Proof>
+We may replace $B$ by a localisation $B_g$ that is standard smooth. By <Ref id="0C72" number /> we may write
+$B = P/(f_1, \dots, f_r)$ with $P = A[x_1, \dots, x_n]$ and $\Delta = \det(\partial f_i/\partial x_j)_{i, j \le r}$ a unit of $B$.
+
+(1) By the Jacobian presentation (<Ref id="0AX9" number />), $\Omega_{B/A}$ is the quotient of $B^n$ by the span of the $r$ rows of the matrix $(M \mid N)$,
+where $M = (\partial f_i/\partial x_j)_{j \le r}$ and $N = (\partial f_i/\partial x_j)_{j \gt r}$. Since $\det M$ is a unit, $M$ is invertible, and
+multiplying by $M^{-1}$ we see that the rows of $(1 \mid M^{-1}N)$ have the same span. So the relations say precisely that each of $dx_1, \dots, dx_r$ is a certain combination of
+$dx_{r+1}, \dots, dx_n$, and $\Omega_{B/A}$ is free with basis $dx_{r+1}, \dots, dx_n$. The formula for $d$ follows by tensoring
+with $\kappa(\mathfrak q)$, since $\Omega_{B_g/A} = (\Omega_{B/A})_g$ (<Ref id="0AXC" number />).
+
+(2) We show that $B$ is flat over $A$. This suffices, since then $B_{\mathfrak q}$ is flat over $A_{\mathfrak p}$
+(<Ref id="0C08" />).
+
+*Reduction to a Noetherian base.* As $\Delta$ is a unit of $B$, there are $H, c_1, \dots, c_r \in P$ with
+$\Delta H = 1 + \sum_i c_if_i$. Let $A_0 \subseteq A$ be the subring generated by the finitely many coefficients of the $f_i$, of the
+$c_i$ and of $H$. It is a finitely generated $\mathbb{Z}$-algebra, hence Noetherian (<Ref id="0286" />). Put
+$B_0 = A_0[x_1, \dots, x_n]/(f_1, \dots, f_r)$. The relation holds over $A_0$, so $B_0$ is standard smooth over $A_0$. Also
+$B = A \otimes_{A_0} B_0$. Flatness is preserved by base change
+(<Ref id="0C07" />), so it is enough to treat $A_0$ and $B_0$. From now on $A$ is Noetherian.
+
+*The Noetherian case.* Let $\mathfrak q$ be any prime of $B$, over $\mathfrak p$, and $\mathfrak Q$ its preimage in $P$. Then $A_{\mathfrak p} \to P_{\mathfrak Q}$ is
+a local homomorphism of Noetherian local rings. It is flat, because $P$ is free over $A$ (<Ref id="0C08" number />). The fibre
+$P_{\mathfrak Q}/\mathfrak pP_{\mathfrak Q}$ is the local ring of $\kappa(\mathfrak p)[x_1, \dots, x_n]$ at the prime
+$\bar{\mathfrak Q}$ that corresponds to $\mathfrak Q$. The images of $f_1, \dots, f_r$ lie in $\bar{\mathfrak Q}$, and
+$\Delta \notin \mathfrak Q$, so their Jacobian matrix has rank $r$ over $\kappa(\bar{\mathfrak Q}) = \kappa(\mathfrak q)$. By <Ref id="0C74" number /> they
+form a regular sequence in $P_{\mathfrak Q}/\mathfrak pP_{\mathfrak Q}$. A consequence of the local criterion now applies:
+if $N$ is a finitely generated $P_{\mathfrak Q}$-module, flat over $A_{\mathfrak p}$, and $f_1, \dots, f_r$ in the maximal ideal form a regular sequence
+on $N/\mathfrak pN$, then they form one on $N$ and $N/(f_1, \dots, f_r)N$ is flat over $A_{\mathfrak p}$
+(<Ref id="0C16" />). We take $N = P_{\mathfrak Q}$ and
+conclude that $B_{\mathfrak q} = P_{\mathfrak Q}/(f_1, \dots, f_r)$ is flat over $A_{\mathfrak p}$. This holds for every $\mathfrak q$, so $B$ is flat over
+$A$.
+
+(3) Here $A$ is arbitrary again. The ring $B_{\mathfrak q}/\mathfrak pB_{\mathfrak q}$ is the quotient of the local ring of $\kappa(\mathfrak p)[x_1, \dots, x_n]$ at $\bar{\mathfrak Q}$ by the images of
+$f_1, \dots, f_r$. By the preceding lemma it is regular of dimension
+$n - \operatorname{trdeg}_{\kappa(\mathfrak p)}\kappa(\mathfrak q) - r$, and $n - r = d$.
+
+*The global statements.* Suppose $B$ is smooth over $A$. Then every $B_{\mathfrak q}$ is flat over $A_{\mathfrak p}$, so $B$ is
+flat over $A$. The module $\Omega_{B/A}$ is finitely presented, by the Jacobian presentation. The elements $g$ from part 1, one for
+each prime, generate the unit ideal, and so finitely many of them do. For these the modules $(\Omega_{B/A})_g$ are free.
+Hence $\Omega_{B/A}$ is projective (<Ref id="0C0G" />), of
+the stated ranks.
+</Proof>
+
+<Theorem id="0C76" name="Smooth algebras over a regular ring" label="Corollary">
+Let $A$ be a Noetherian ring and $B$ an $A$-algebra that is smooth at the prime $\mathfrak q$, and let $\mathfrak p$ be the prime of $A$ under
+$\mathfrak q$. If $A_{\mathfrak p}$ is a regular local ring, then so is $B_{\mathfrak q}$.
+</Theorem>
+
+<Proof>
+Some $B_g$ with $g \notin \mathfrak q$ is a finitely generated $A$-algebra, so $B_{\mathfrak q}$ is Noetherian. By the theorem, $A_{\mathfrak p} \to B_{\mathfrak q}$ is a flat local homomorphism with regular fibre
+$B_{\mathfrak q}/\mathfrak pB_{\mathfrak q}$. If the base and the fibre of a flat local homomorphism of Noetherian local rings are regular, then so is
+the total ring (<Ref id="0C3E" />).
+</Proof>
+
+We can now identify the étale algebras among the smooth ones. Recall that $B$ is étale over $A$ if it is finitely presented and flat with
+$\Omega_{B/A} = 0$, and étale at $\mathfrak q$ if $B_g$ is étale for some $g \notin \mathfrak q$ (<Ref id="0C66" />).
+
+<Theorem id="0C77" name="Étale means smooth of relative dimension 0" label="Proposition">
+Let $B$ be an $A$-algebra and $\mathfrak q$ a prime of $B$. Then $B$ is étale over $A$ at $\mathfrak q$ if and only if it is smooth over $A$ at
+$\mathfrak q$ of relative dimension $0$. Consequently $B$ is étale over $A$ if and only if it is smooth over $A$ of
+relative dimension $0$.
+</Theorem>
+
+<Proof>
+Suppose $B_g$ is standard smooth of relative dimension $0$, with $g \notin \mathfrak q$. It is finitely presented. By <Ref id="0C75" number /> it is flat over $A$, and
+$\Omega_{B_g/A}$ is locally free of rank $0$, so it is $0$. Hence $B_g$ is étale.
+
+Conversely suppose $B$ is étale at $\mathfrak q$. After replacing $B$ by $B_g$ for some $g \notin \mathfrak q$ we may assume that $B$ is étale over $A$. By the local structure theorem
+(<Ref id="0C6H" />) there is $g \in B \setminus \mathfrak q$ such that $B_g$ is isomorphic to a standard étale $A$-algebra. As we saw above, a standard étale algebra is standard smooth of
+relative dimension $0$. So $B$ is smooth at $\mathfrak q$ of relative dimension $0$.
+
+For the last statement, both conditions include finite presentation. If $B$ is étale over $A$, then it is étale at every prime (<Ref id="0C67" number />), hence smooth of relative dimension $0$ at every
+prime. If $B$ is smooth of relative dimension $0$, then it is flat, and $\Omega_{B/A}$ is projective of rank $0$ at every prime,
+so it is $0$.
+</Proof>
+
+<Theorem id="0C78" name="As many equations as unknowns" label="Corollary">
+Let $f_1, \dots, f_n \in A[x_1, \dots, x_n]$, let $B = A[x_1, \dots, x_n]/(f_1, \dots, f_n)$, and let $\Delta \in B$ be the image of the Jacobian determinant
+$\det(\partial f_i/\partial x_j)$. Then $B_\Delta$ is étale over $A$. In particular $B$ is étale over $A$ if
+$\Delta$ is a unit of $B$.
+</Theorem>
+
+<Proof>
+The algebra $B_\Delta$ is standard smooth of relative dimension $n - n = 0$, by definition. Now apply <Ref id="0C77" number />.
+</Proof>
+
+## Lifting through nilpotent ideals
+
+The computation in the opening went from solutions modulo $25$ to solutions modulo $125$, and so on. The kernel of
+$\mathbb{Z}/5^{m+1} \to \mathbb{Z}/5^m$ has square zero, for $m \ge 1$. This suggests studying one step of this kind over an arbitrary base. A solution in an
+$A$-algebra $C$ of the equations that define $B$ is the same as an $A$-algebra homomorphism $B \to C$ (<Ref id="0BY6" />).
+
+<Definition id="0C79" name="Formally smooth algebra">
+An $A$-algebra $B$ is *formally smooth* if for every $A$-algebra $C$, every ideal $N \subseteq C$ with $N^2 = 0$ and every
+homomorphism of $A$-algebras $u \colon B \to C/N$ there is a homomorphism of $A$-algebras $v \colon B \to C$ whose composite with
+$C \to C/N$ is $u$.
+</Definition>
+
+<Diagram name="0BVA-lifting-square" alt="A square with A at the top left, C at the top right, B at the bottom left and C/N at the bottom right. Solid arrows go from A to C, from A to B, from C onto C/N, and u from B to C/N. A dashed diagonal arrow v goes from B up to C.">
+The outer square commutes because $u$ is a map of $A$-algebras. Formal smoothness asks for a diagonal $v$ that makes both triangles commute, whenever the kernel $N$ of the right-hand map has square zero.
+</Diagram>
+
+Such a $v$ is called a *lift* of $u$. A polynomial ring $A[x_1, \dots, x_n]$ is formally smooth: choose arbitrary preimages in $C$ of the
+images of the variables. For an algebra with equations a choice of preimages usually violates the equations, by an error in $N$. The invertible minor lets us correct it.
+
+<Theorem id="0C7A" name="Newton's step" label="Lemma">
+A standard smooth $A$-algebra is formally smooth.
+</Theorem>
+
+<Proof>
+Write $B = A[x_1, \dots, x_n]/(f_1, \dots, f_r)$ with $\Delta = \det(\partial f_i/\partial x_j)_{i, j \le r}$ a unit of $B$, as we may by
+<Ref id="0C72" number />. Let $u \colon B \to C/N$ be given, with $N^2 = 0$. Choose $c = (c_1, \dots, c_n) \in C^n$ with $c_j \equiv u(x_j)$ modulo $N$. Then $f_i(c) \in N$ for every $i$.
+
+For $F \in A[x_1, \dots, x_n]$ and $e_1, \dots, e_n \in N$ we have
+$$
+F(c + e) = F(c) + \sum_{j=1}^n \frac{\partial F}{\partial x_j}(c)\,e_j .
+$$
+Both sides are $A$-linear in $F$. If the formula holds for $F$ and $G$, it holds for $FG$, by the product rule and $e_ie_j = 0$. It holds
+for each variable, so it holds for all $F$.
+
+We look for $e_1, \dots, e_r \in N$, with $e_j = 0$ for $j \gt r$, such that $f_i(c + e) = 0$ for all $i \le r$. Let
+$M = \bigl(\partial f_i/\partial x_j(c)\bigr)_{i, j \le r}$, a matrix over $C$. The equations to be solved are
+$$
+M\begin{pmatrix} e_1 \\ \vdots \\ e_r \end{pmatrix} = -\begin{pmatrix} f_1(c) \\ \vdots \\ f_r(c) \end{pmatrix} .
+$$
+The determinant of $M$ maps to $u(\Delta)$ in $C/N$, which is a unit. An element of $C$ that is a unit modulo $N$ is a unit: if
+$ab = 1 + m$ with $m \in N$, then $ab(1 - m) = 1$. So $M$ is invertible (<Ref id="01JH" />), and
+$e = -M^{-1}(f_i(c))_i$ is a solution with entries in $N$. The assignment $x_j \mapsto c_j + e_j$ defines a homomorphism $v \colon B \to C$ that lifts $u$.
+</Proof>
+
+Next we relate formal smoothness to differentials. Let $P$ be an $A$-algebra, $I$ an ideal of $P$ and $B = P/I$. Recall the second fundamental exact sequence
+(<Ref id="0AX8" number />)
+$$
+I/I^2 \xrightarrow{\ \delta\ } B \otimes_P \Omega_{P/A} \to \Omega_{B/A} \to 0, \qquad \delta(f + I^2) = 1 \otimes df .
+$$
+In the simplest case $P = A[x]$ and $I = (f)$ with $f$ monic. Then $I/I^2$ is free over $B$ on the class of $f$, and $B \otimes_P \Omega_{P/A}$ is free on $dx$. In these
+bases $\delta$ is multiplication by $f'(x)$ on $B$, since $df = f'(x)\,dx$. It has a left inverse exactly when $f'(x)$ is a unit of $B$. This was also the condition under which Newton's step
+could be carried out. If $f = x^2$ and $A$ is a field, then $\delta$ is multiplication by $2x$. It sends the nonzero class of $x$ to $2x^2 = 0$, so there is no left inverse. The lifting property fails as well. A lift of the identity of
+$A[x]/(x^2)$ to $A[x]/(x^3)$ would send $x$ to some $x + cx^2$, whose square $x^2$ is not $0$.
+
+The next proposition says that the two conditions always agree.
+
+<Theorem id="0C7B" name="Formal smoothness and the conormal sequence" label="Proposition">
+Let $P$ be a formally smooth $A$-algebra, $I$ an ideal of $P$ and $B = P/I$. Then $B$ is formally smooth over $A$ if and only if
+$\delta \colon I/I^2 \to B \otimes_P \Omega_{P/A}$ has a $B$-linear left inverse.
+</Theorem>
+
+<Proof>
+By <Ref id="0AX8" number />, $\delta$ has a left inverse if and only if the surjection $P/I^2 \to B$ has a section that is a homomorphism of $A$-algebras.
+
+Suppose $B$ is formally smooth. The kernel $I/I^2$ of $P/I^2 \to B$ has square zero, so the identity of $B$ lifts to a homomorphism
+$B \to P/I^2$. This is a section.
+
+Conversely let $s \colon B \to P/I^2$ be a section, and let $u \colon B \to C/N$ be given with $N^2 = 0$. As $P$ is formally smooth, the
+composite $P \to B \to C/N$ lifts to $w \colon P \to C$. It maps $I$ into $N$, hence $I^2$ to $0$, and so induces
+$\bar w \colon P/I^2 \to C$. Put $v = \bar w \circ s$. The composite of $\bar w$ with $C \to C/N$ is $P/I^2 \to B \to C/N$. Composing with
+$s$ gives $u$. So $v$ lifts $u$.
+</Proof>
+
+## The Jacobian criterion
+
+Whether an algebra is smooth at a prime should be visible in every presentation of it, not only in a well-chosen one. The next theorem says how. Let
+$P = A[x_1, \dots, x_n]$, let $I$ be an ideal of $P$ and $B = P/I$. For a prime $\mathfrak q$ of $B$ with preimage $\mathfrak Q$ in $P$, consider
+the $\kappa(\mathfrak q)$-linear map
+$$
+\delta(\mathfrak q) \colon \kappa(\mathfrak q) \otimes_P I \to \kappa(\mathfrak q)^n, \qquad
+1 \otimes f \mapsto \Bigl(\frac{\partial f}{\partial x_1}, \dots, \frac{\partial f}{\partial x_n}\Bigr) \bmod \mathfrak q .
+$$
+It is $\kappa(\mathfrak q) \otimes_B \delta$: indeed $I/I^2 = B \otimes_P I$, and $B \otimes_P \Omega_{P/A} = B^n$ with basis
+$dx_1, \dots, dx_n$. So the cokernel of $\delta(\mathfrak q)$ is $\kappa(\mathfrak q) \otimes_B \Omega_{B/A}$.
+
+For the two equations of the opening, $I = (f)$ is a free $P$-module of rank $1$, so the source of $\delta(\mathfrak q)$ is a line, spanned by $1 \otimes f$. Its image is the vector of
+partial derivatives of $f$ modulo $\mathfrak q$. Thus $\delta(\mathfrak q)$ is injective if and only if one of the partial derivatives is not in $\mathfrak q$. For $xy - 5$ and $\mathfrak q = (x, y)$ it is the zero map on a line. In
+general, injectivity of $\delta(\mathfrak q)$ is the right replacement for a nonzero minor.
+
+<Theorem id="0C7C" name="Jacobian criterion" long="Jacobian criterion for smoothness at a prime">
+Let $P = A[x_1, \dots, x_n]$, let $I$ be a finitely generated ideal of $P$ and $B = P/I$. Let $\mathfrak q$ be a prime of $B$, with preimage
+$\mathfrak Q$ in $P$, and let $d \ge 0$. The following are equivalent.
+
+1. $B$ is smooth over $A$ at $\mathfrak q$, of relative dimension $d$.
+2. The map $\delta(\mathfrak q)$ is injective, and $\dim_{\kappa(\mathfrak q)} \kappa(\mathfrak q) \otimes_B \Omega_{B/A} = d$.
+3. There are $r = n - d \ge 0$ elements $f_1, \dots, f_r \in I$ that generate the ideal $IP_{\mathfrak Q}$, such that some $r \times r$ minor of
+   $(\partial f_i/\partial x_j)$ is not in $\mathfrak Q$.
+</Theorem>
+
+<Proof>
+(1) $\Rightarrow$ (2). Let $G \in P$ be such that its image $g$ in $B$ is not in $\mathfrak q$ and $B_g$ is standard smooth of relative dimension $d$. The rings
+$P_G$ and $B_g$ are standard smooth over $A$, so they are formally smooth (<Ref id="0C7A" number />). By <Ref id="0C7B" number /> the map $\delta$ for the
+surjection $P_G \to B_g$, whose kernel is $I_G$, has a left inverse. This map is the localisation of $\delta$ at $g$
+(<Ref id="0AXC" number />), and tensoring with $\kappa(\mathfrak q)$ gives $\delta(\mathfrak q)$. A map with a left inverse stays injective after any
+tensor product, so $\delta(\mathfrak q)$ is injective. The dimension of $\kappa(\mathfrak q) \otimes \Omega_{B/A}$ is $d$ by <Ref id="0C75" number />.
+
+(2) $\Rightarrow$ (3). The sequence $0 \to \kappa(\mathfrak q) \otimes_P I \to \kappa(\mathfrak q)^n \to \kappa(\mathfrak q) \otimes_B \Omega_{B/A} \to 0$ is
+exact, so $\kappa(\mathfrak q) \otimes_P I$ has dimension $r = n - d$. It is spanned by the elements $1 \otimes f$ with $f \in I$. Choose
+$f_1, \dots, f_r \in I$ such that the $1 \otimes f_i$ form a basis. Since $\kappa(\mathfrak q) \otimes_P I = I_{\mathfrak Q}/\mathfrak QI_{\mathfrak Q}$ and $I$ is finitely generated, the $f_i$
+generate $I_{\mathfrak Q}$ (<Ref id="024J" number />). Their images under the injective map $\delta(\mathfrak q)$ are the rows of the Jacobian matrix modulo $\mathfrak q$. So these
+rows are linearly independent, and some $r \times r$ minor is nonzero in $\kappa(\mathfrak q)$.
+
+(3) $\Rightarrow$ (1). Let $\Delta \in P \setminus \mathfrak Q$ be the minor. The module $I/(f_1, \dots, f_r)$ is finitely generated and
+becomes $0$ at $\mathfrak Q$, so there is $G \in P \setminus \mathfrak Q$ that kills it. Then $I_G = (f_1, \dots, f_r)_G$. Let $g \in B$
+be the image of $G\Delta$, so that $g \notin \mathfrak q$. Now
+$B_g = (P/(f_1, \dots, f_r))_{G\Delta}$ is standard smooth of relative dimension $n - r = d$.
+</Proof>
+
+In condition (3) the number of equations matters. The ideal $(x)$ of $k[x]$ is also generated by $f_1 = x$ and $f_2 = x^2$, and the
+theorem asks us to discard the superfluous $f_2$. When $A$ is a field, a version that needs no such choice is
+proved later, as <Ref id="0C7H" />.
+
+<Theorem id="0C7D" name="Smooth and formally smooth algebras">
+Let $B$ be a finitely presented $A$-algebra. The following are equivalent.
+
+1. $B$ is smooth over $A$.
+2. $B$ is formally smooth over $A$.
+3. For every surjection of $A$-algebras $P \to B$ from a polynomial ring $P = A[x_1, \dots, x_n]$, with kernel $I$, the sequence
+   $$
+   0 \to I/I^2 \xrightarrow{\ \delta\ } B \otimes_P \Omega_{P/A} \to \Omega_{B/A} \to 0
+   $$
+   is split exact.
+4. For one such surjection the sequence in (3) is split exact.
+</Theorem>
+
+<Proof>
+Exactness on the right always holds, so (3) says that $\delta$ has a left inverse. The kernel $I$ is finitely generated for every surjection
+as in (3), because $B$ is finitely presented (<Ref id="0C2A" />).
+
+(1) $\Rightarrow$ (3). Let $\mathfrak q$ be a prime of $B$. In the proof of (1) $\Rightarrow$ (2) of <Ref id="0C7C" number /> we found $g \notin \mathfrak q$ such that the localisation
+$\delta_g$ is injective. So $\delta_{\mathfrak q}$ is injective for every $\mathfrak q$, and $\delta$ is injective
+(<Ref id="026R" />). By <Ref id="0C75" number /> the module $\Omega_{B/A}$ is projective, so the short exact sequence splits
+(<Ref id="02IH" number />).
+
+(3) $\Rightarrow$ (4) holds because a finitely presented algebra has such a surjection. The equivalence of (2) with (3) and with (4) is <Ref id="0C7B" number />, applied to
+the formally smooth algebra $P$.
+
+(4) $\Rightarrow$ (1). If $\delta$ has a left inverse, then so does $\delta(\mathfrak q)$ for every prime $\mathfrak q$ of $B$. So condition (2) of <Ref id="0C7C" number /> holds at $\mathfrak q$, with
+$d$ the dimension of $\kappa(\mathfrak q) \otimes_B \Omega_{B/A}$.
+</Proof>
+
+The theorem is useful in both directions. The definition of smoothness is easy to verify for given equations. Formal smoothness does not mention
+equations at all, and it is a statement about the functor $C \mapsto \operatorname{Hom}_A(B, C)$ alone. So whether a finitely presented algebra is smooth can be read off from
+the functor that it represents (<Ref id="0BY4" />).
+
+For étale algebras the lift is not only possible but unique (<Ref id="0C6J" />). This property too deserves a name.
+
+<Definition id="0CD0" name="Formally étale algebra">
+An $A$-algebra $B$ is *formally étale* if for every $A$-algebra $C$ and every ideal $N \subseteq C$ with $N^2 = 0$ the map
+$\operatorname{Hom}_A(B, C) \to \operatorname{Hom}_A(B, C/N)$, given by composition with $C \to C/N$, is bijective.
+</Definition>
+
+So a formally étale algebra is formally smooth. Among finitely presented algebras the formally étale ones are exactly the étale ones, and smooth algebras have the lifting
+property for all nilpotent ideals, not only for those of square zero.
+
+<Theorem id="0C7E" name="Lifting along nilpotent ideals" label="Corollary">
+Let $B$ be a finitely presented $A$-algebra.
+
+1. If $B$ is smooth over $A$, then for every $A$-algebra $C$ and every ideal $N \subseteq C$ with $N^m = 0$ for some $m \ge 1$, every
+   homomorphism of $A$-algebras $B \to C/N$ lifts to a homomorphism of $A$-algebras $B \to C$.
+2. $B$ is étale over $A$ if and only if it is formally étale over $A$.
+</Theorem>
+
+<Proof>
+(1) For $1 \le j \lt m$ the kernel $N^j/N^{j+1}$ of $C/N^{j+1} \to C/N^j$ has square zero. So we can lift from $C/N$ to $C/N^2$, then to
+$C/N^3$, and so on up to $C/N^m = C$.
+
+(2) An étale algebra is formally étale by <Ref id="0C6J" number />, with $m = 2$. Conversely suppose that $B$ is formally étale. Then $B$ is formally smooth, hence smooth by the theorem, hence flat. Let $C = B \oplus \Omega_{B/A}$ be
+the square-zero extension, with the product $(b, \omega)(b', \omega') = (bb', b\omega' + b'\omega)$, and let $N = \Omega_{B/A}$, so that $N^2 = 0$ and $C/N = B$. The two homomorphisms of $A$-algebras $b \mapsto (b, 0)$ and $b \mapsto (b, db)$ both lift the identity of $B$. So they
+are equal, $db = 0$ for all $b$, and $\Omega_{B/A} = 0$. Thus $B$ is étale.
+</Proof>
+
+## Examples
+
+**Regular but not smooth.** Let $B = \mathbb{Z}_p[x, y]/(xy - p)$. The partial derivatives of $xy - p$ are $y$ and $x$. If a prime $\mathfrak q$ does not contain both $x$ and $y$, then
+$B$ is smooth at $\mathfrak q$. The only other prime is $M = (x, y)$, which contains $p = xy$ and has $B/M = \mathbb{F}_p$. The fibre over $p$ is $\mathbb{F}_p[x, y]/(xy)$. Its local ring at the origin is not a
+domain, hence not regular (<Ref id="0C33" />), so $B$ is not smooth at $M$, by <Ref id="0C75" number />. The point $(0, 0)$ over $\mathbb{F}_p$ does not lift to $\mathbb{Z}_p$, by the argument of the opening.
+
+Nevertheless $B$ is flat over $\mathbb{Z}_p$. By <Ref id="0C0C" number /> it is enough that $p$ is not a zero-divisor on $B$. If $pu = (xy - p)v$ in $\mathbb{Z}_p[x, y]$, then $p$ divides $xyv$, hence
+$v = pw$, and $u = (xy - p)w$ is $0$ in $B$. Moreover $B_M$ is a regular local ring of dimension $2$. Indeed $R = \mathbb{Z}_p[x, y]_{(p, x, y)}$ is regular of dimension $3$ with regular system of parameters $p, x, y$
+(<Ref id="0C3E" />), and $xy - p$ does not lie in the square of its maximal ideal, so $B_M = R/(xy - p)$ is regular of dimension $2$ (<Ref id="0C38" />). Its maximal ideal is generated by $x$ and $y$, as $p = xy$. So over a discrete valuation ring regularity of $B$ does not imply smoothness. The regular ring $B$ has a singular fibre.
+
+## Exercises
+
+<Exercise id="0C7P" difficulty="1">
+Let $A$ be any ring and $B = A[x, y]/(xy - 1)$. Show that $B$ is standard smooth over $A$ of relative dimension $1$, and that $\Omega_{B/A}$ is free with basis $x^{-1}dx$. Express $dy$ in terms of this basis.
+
+<Solution>
+
+The partial derivative of $xy - 1$ with respect to $y$ is $x$, a unit of $B$ with inverse $y$. So $B$ is standard smooth with $n = 2$ and $r = 1$. The module $\Omega_{B/A}$ is generated by $dx$ and $dy$ with the relation
+$x\,dy + y\,dx = 0$, that is, $dy = -x^{-1}y\,dx = -y^2\,dx$. So it is free with basis $dx$, and also with basis $\omega = x^{-1}dx$, since $x^{-1}$ is a unit. In terms of $\omega$ we have $dx = x\omega$ and
+$dy = -y^2x\,\omega = -y\,\omega$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0C7T" difficulty="2">
+Let $B$ be a smooth $\mathbb{Z}_p$-algebra of relative dimension $d$. For $m \ge 1$ let $N_m$ be the number of homomorphisms of $\mathbb{Z}_p$-algebras $B \to \mathbb{Z}/p^m$, that is, the number of solutions modulo $p^m$ of equations defining
+$B$. Show that $N_m = p^{d(m-1)}N_1$. Then count the solutions of $xy = p$ modulo $p$ and modulo $p^2$, and compare.
+
+<Hint>
+
+How many lifts does a homomorphism $B \to \mathbb{Z}/p^m$ have to $\mathbb{Z}/p^{m+1}$? Use derivations.
+
+</Hint>
+
+<Solution>
+
+Since $B$ is a finitely generated algebra, each $N_m$ is finite. Let $u \colon B \to \mathbb{Z}/p^m$ be a homomorphism of $\mathbb{Z}_p$-algebras. The kernel $N = p^m\mathbb{Z}/p^{m+1}\mathbb{Z}$ of $\mathbb{Z}/p^{m+1} \to \mathbb{Z}/p^m$ has square zero and is
+isomorphic to $\mathbb{F}_p$, with $B$ acting through $\bar u \colon B \to \mathbb{F}_p$. As $B$ is smooth, there is a lift $v$ of $u$. The other lifts are the maps $v + D$, where $D$ is a derivation of $B$ into $N$
+(<Ref id="0AX2" number />). So the set of all lifts is in bijection with
+$\operatorname{Der}_{\mathbb{Z}_p}(B, N) \cong \operatorname{Hom}_B(\Omega_{B/\mathbb{Z}_p}, \mathbb{F}_p) = \operatorname{Hom}_{\mathbb{F}_p}(\mathbb{F}_p \otimes_B \Omega_{B/\mathbb{Z}_p}, \mathbb{F}_p)$
+(<Ref id="0AX4" number />). This is the dual of a $d$-dimensional $\mathbb{F}_p$-vector space, so it has $p^d$ elements. Hence $N_{m+1} = p^dN_m$, and the formula follows by induction.
+
+Modulo $p$ the equation $xy = 0$ has $2p - 1$ solutions. Modulo $p^2$, the residues $x$ and $y$ cannot both be divisible by $p$, because then $xy = 0 \ne p$ in $\mathbb{Z}/p^2$. If $x$ is a unit, then $y = px^{-1}$ is determined, which gives $p(p - 1)$ solutions. In
+the same way there are $p(p - 1)$ solutions in which $y$ is a unit. They are different from the first ones, because $x$ and $y$ cannot both be units. So there are $2p(p - 1)$ solutions modulo $p^2$, not $p(2p - 1)$. Each of the $2p - 2$ solutions modulo $p$ other than $(0, 0)$ has $p$ lifts, as in the
+smooth case, and $(0, 0)$ has none.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0C7U" difficulty="2" about="0C7D">
+Let $S$ be a smooth $A$-algebra and let $B$ be a *retract* of $S$: there are homomorphisms of $A$-algebras $i \colon B \to S$ and $\rho \colon S \to B$ with $\rho \circ i = \mathrm{id}_B$. Show that $B$ is smooth over $A$.
+
+<Hint>
+
+Prove formal smoothness first. For finite presentation, find finitely many generators of $\ker \rho$ using the endomorphism $i \circ \rho$ of $S$.
+
+</Hint>
+
+<Solution>
+
+*Formally smooth.* Let $u \colon B \to C/N$ be given with $N^2 = 0$. The composite $u \circ \rho \colon S \to C/N$ lifts to $w \colon S \to C$. Then $w \circ i$ lifts $u \circ \rho \circ i = u$.
+
+*Finitely presented.* Let $\varepsilon = i \circ \rho \colon S \to S$, and let $s_1, \dots, s_n$ generate $S$ as an $A$-algebra. Let $K$ be the ideal generated by the elements $s_j - \varepsilon(s_j)$. We have $K \subseteq \ker \rho$, since
+$\rho\varepsilon = \rho i\rho = \rho$. Conversely, in $S/K$ the class of $s_j$ equals that of $\varepsilon(s_j)$ for all $j$, so the two homomorphisms of $A$-algebras $S \to S/K$ given by $s \mapsto s$ and $s \mapsto \varepsilon(s)$ agree. If $\rho(s) = 0$, then
+$\varepsilon(s) = 0$, so $s \in K$. Hence $\ker \rho = K$ is finitely generated. As $\rho$ is surjective and $S$ is finitely presented, $B \cong S/K$ is finitely presented.
+
+A finitely presented formally smooth algebra is smooth.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The Jacobian criterion is the tool with which <Ref id="0DIK" /> studies smooth algebras further. It gives tests for smoothness on the fibres and over a field, and it shows that a smooth algebra is, near each prime, étale over a polynomial ring. With the lifting property that page then returns to the $5$-adic solutions of the opening and describes all solutions over a complete local ring that have a given reduction.
+
+In the language of schemes, a smooth algebra becomes a smooth morphism, and the results of this page are among the local statements behind <Ref id="0DJ4" />. A model of an elliptic curve over $\mathbb{Z}_p$ is smooth where its reduction is nonsingular.

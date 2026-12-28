@@ -1,0 +1,790 @@
+---
+import Base from '../layouts/Base.astro';
+import { getGraph, getUnits, nodeUrl, unitUrl, areaLabel, readingMinutes, DIFFICULTY_LABEL } from '../lib/graph';
+import { AREAS, DIFFICULTIES } from '../content.config';
+import { texToPlain } from '../lib/tex';
+import { siteConfig } from '../site.config';
+import { LANES, NARROW_LANES, laneOf, placeRows } from '../lib/unit-map';
+
+const g = await getGraph();
+const units = await getUnits();
+// Overviews with `redirect: true` are not drawn: an edge into one goes to what it points at.
+const shown = g.nodes.filter((n) => !n.data.redirect);
+const through = (id: string, seen = new Set<string>()): string[] => {
+  const n = g.byId.get(id);
+  if (!n) return [];
+  if (!n.data.redirect) return [id];
+  if (seen.has(id)) return [];
+  seen.add(id);
+  return n.data.requires.flatMap((r) => through(r, seen));
+};
+const edgesTo = (from: string, targets: string[], type: string) =>
+  [...new Set(targets.flatMap((r) => through(r)))].filter((r) => r !== from).map((r) => ({ from, to: r, type }));
+const data = {
+  nodes: shown.map((n) => ({
+    id: n.id,
+    ref: units.refs.get(n.id) ?? n.id,
+    // Canvas labels and the info panel cannot hold KaTeX: maths becomes Unicode text.
+    title: texToPlain(n.data.title),
+    summary: texToPlain(n.data.summary),
+    area: n.data.area,
+    areaLabel: areaLabel(n.data.area),
+    kind: n.data.kind,
+    minutes: readingMinutes(n),
+    url: nodeUrl(n.id),
+    unit: n.data.unit,
+  })),
+  units: units.list.map((u) => ({
+    id: u.id,
+    number: u.number,
+    code: u.code,
+    title: u.title,
+    summary: u.summary,
+    difficulty: u.difficulty,
+    difficultyLabel: DIFFICULTY_LABEL[u.difficulty],
+    minutes: u.minutes,
+    url: unitUrl(u.id),
+    pages: (u.overview ? [u.overview, ...u.pages] : u.pages).map((p) => ({ id: p.id, title: texToPlain(p.data.title), url: nodeUrl(p.id) })),
+  })),
+  difficulties: DIFFICULTIES.map((d) => ({ key: d, label: DIFFICULTY_LABEL[d] })),
+  edges: shown.flatMap((n) => [
+    ...edgesTo(n.id, n.data.requires, 'requires'),
+    ...edgesTo(n.id, n.data.recommended, 'recommended'),
+  ]),
+  centre: g.byId.has(siteConfig.mapCentre) ? siteConfig.mapCentre : g.nodes[0]?.id,
+  areas: AREAS.filter((a) => shown.some((n) => n.data.area === a)).map((a) => ({ key: a, label: areaLabel(a), index: AREAS.indexOf(a) })),
+};
+
+// The unit map: a card per unit, and the theorem as the last card. Lanes and rows are fixed here, for a
+// wide screen and for a phone; the browser only draws the lines.
+const goal = g.byId.get(siteConfig.mapCentre);
+const last = units.list.at(-1);
+const cards = [
+  ...units.list.map((u) => ({ id: u.id, after: u.after, lane: laneOf(u.code), unit: u, page: undefined })),
+  ...(goal && last ? [{ id: 'goal', after: [last.id], lane: laneOf(last.code), unit: undefined, page: goal }] : []),
+];
+const wideRow = placeRows(cards.map((c) => ({ ...c, col: c.lane })));
+const narrowRow = placeRows(cards.map((c) => ({ ...c, col: LANES[c.lane].narrow })));
+const pageCount = (u: (typeof units.list)[number]) => u.pages.length + (u.overview ? 1 : 0);
+---
+
+<Base title="Map" width="wide" description="How the units and pages of the book depend on each other.">
+  <div class="map-shell" id="map-shell" data-map="units">
+    <div class="map-canvas">
+      <div class="unit-map" id="unit-map">
+        <div class="unit-map__lanes unit-map__lanes--wide" aria-hidden="true">{LANES.map((l) => <span>{l.title}</span>)}</div>
+        <div class="unit-map__lanes unit-map__lanes--narrow" aria-hidden="true">{NARROW_LANES.map((l) => <span>{l}</span>)}</div>
+        <div class="unit-map__chart" id="unit-chart">
+          <svg class="unit-map__lines" id="unit-lines" aria-hidden="true"></svg>
+          {cards.map((c) => (
+            <a
+              class:list={['unit-card', { 'unit-card--goal': c.page, 'unit-card--optional': c.unit?.optional }]}
+              href={c.unit ? unitUrl(c.id) : nodeUrl(c.page!.id)}
+              data-card={c.id}
+              data-after={c.after.join(' ')}
+              data-difficulty={c.unit?.difficulty}
+              style={`--c:${c.lane + 1};--r:${wideRow.get(c.id)! + 1};--cn:${LANES[c.lane].narrow + 1};--rn:${narrowRow.get(c.id)! + 1}`}
+            >
+              {c.unit ? (
+                <>
+                  <span class="unit-card__code">{c.unit.code}<span class="unit-card__pages">{pageCount(c.unit)} pages</span></span>
+                  <span class="unit-card__title">{c.unit.title.replace(/ = /g, '\u00a0=\u00a0')}</span>
+                </>
+              ) : (
+                <span class="unit-card__title">{texToPlain(c.page!.data.title)}</span>
+              )}
+            </a>
+          ))}
+        </div>
+      </div>
+      <div id="cy" aria-label="Map of pages. Use the search box to select a page."></div>
+      <p class="map-loading" id="map-loading" hidden>Drawing the map…</p>
+      <div class="map-zoom" role="group" aria-label="Zoom">
+        <button type="button" id="map-zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+        <button type="button" id="map-zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+        <button type="button" id="map-zoom-fit" class="map-zoom__fit" title="Show the whole map">Whole map</button>
+      </div>
+    </div>
+    <aside class="map-side">
+      <div class="map-head">
+        <h1 id="map-heading">Map of the units</h1>
+      </div>
+
+      <div class="map-find">
+        <label for="map-search">Find a page or unit</label>
+        <input id="map-search" type="search" placeholder="Title or code, e.g. Frey or EC 201" list="map-titles" autocomplete="off" />
+        <datalist id="map-titles">
+          {data.nodes.map((n) => <option value={n.title}>{n.ref}</option>)}
+          {data.units.map((u) => <option value={u.title}>{u.code}</option>)}
+        </datalist>
+      </div>
+
+      <div class="map-view">
+        <label id="view-label">Show</label>
+        <div class="segmented" role="group" aria-labelledby="view-label">
+          <button type="button" data-view="units" aria-pressed="true">Units</button>
+          <button type="button" data-view="pages" aria-pressed="false">All {shown.length} pages</button>
+        </div>
+      </div>
+
+      <div class="map-info" id="map-info" aria-live="polite">
+        <p class="hint">Choose a unit to see what it covers and which units it needs.</p>
+      </div>
+
+      <div class="map-buttons map-tools">
+        <button type="button" class="btn" id="map-clear" hidden>Clear</button>
+        <label id="map-recommended-label" style="display:none;align-items:center;gap:0.4rem;text-transform:none;letter-spacing:0;font-weight:400;font-size:0.85rem;color:var(--ink-2);margin:0">
+          <input type="checkbox" id="map-recommended" /> Show optional links
+        </label>
+      </div>
+
+      <div class="map-legend">
+        <label>Key</label>
+        <ul class="legend" id="map-legend"></ul>
+      </div>
+    </aside>
+  </div>
+
+  <script type="application/json" id="graph-data" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
+
+  <script>
+    import type cytoscape from 'cytoscape';
+    import { fold, prepare, search as searchIndex, type SearchRecord } from '../lib/search';
+    import { roundedPath, routeEdges, type Card } from '../lib/unit-map';
+
+    interface MapNode {
+      id: string;
+      ref: string;
+      title: string;
+      summary: string;
+      area: string;
+      areaLabel: string;
+      kind: string;
+      minutes: number;
+      url: string;
+      unit: string;
+    }
+    interface MapUnit {
+      id: string;
+      number: number;
+      code: string;
+      title: string;
+      summary: string;
+      difficulty: string;
+      difficultyLabel: string;
+      minutes: number;
+      url: string;
+      pages: { id: string; title: string; url: string }[];
+    }
+    interface MapData {
+      nodes: MapNode[];
+      edges: { from: string; to: string; type: string }[];
+      units: MapUnit[];
+      difficulties: { key: string; label: string }[];
+      areas: { key: string; label: string; index: number }[];
+      centre: string;
+    }
+    /** units: the unit map; pages: every page; unit: one unit's pages and what they need from outside. */
+    type View = 'pages' | 'units' | 'unit';
+
+    const data: MapData = JSON.parse(document.getElementById('graph-data')!.textContent!);
+    const byId = new Map(data.nodes.map((n) => [n.id, n]));
+    const unitById = new Map(data.units.map((u) => [u.id, u]));
+    const info = document.getElementById('map-info')!;
+    const legend = document.getElementById('map-legend')!;
+    const search = document.getElementById('map-search') as HTMLInputElement;
+    const showRecommended = document.getElementById('map-recommended') as HTMLInputElement;
+    const recommendedLabel = document.getElementById('map-recommended-label')!;
+    const startParams = new URLSearchParams(location.search);
+    const startView = startParams.get('view');
+    let view: View =
+      startView === 'units' ? 'units' : startView === 'pages' || startParams.get('focus') ? 'pages' : startParams.get('unit') ? 'unit' : 'units';
+    let openUnit: string | null = startParams.get('unit');
+
+    const shell = document.getElementById('map-shell')!;
+    const chart = document.getElementById('unit-chart')!;
+    const lines = document.getElementById('unit-lines')!;
+    const loading = document.getElementById('map-loading')!;
+    const clearButton = document.getElementById('map-clear')!;
+
+    const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const isDark = () => css('color-scheme') === 'dark';
+
+    // A spread of hues for the areas, stepped by the golden angle so neighbours differ.
+    const hueOf = (index: number) => Math.round((index * 137.508 + 20) % 360);
+    // Cytoscape reads only the comma form of hsl(); it draws anything else in black.
+    const areaColour = (index: number) => (isDark() ? `hsl(${hueOf(index)}, 50%, 64%)` : `hsl(${hueOf(index)}, 45%, 44%)`);
+    // Boxes are filled solid, so that no line shows through a title.
+    const areaFill = (index: number) => (isDark() ? `hsl(${hueOf(index)}, 18%, 17%)` : `hsl(${hueOf(index)}, 45%, 95%)`);
+    const areaIndex = new Map(data.areas.map((a) => [a.key, a.index]));
+    const indexOf = (id: string) => areaIndex.get(byId.get(id)!.area) ?? 0;
+
+    // ---------------------------------------------------------------- the unit map: cards and lines
+
+    const cardOf = new Map([...chart.querySelectorAll<HTMLAnchorElement>('[data-card]')].map((el) => [el.dataset.card!, el]));
+    const afterOf = new Map([...cardOf].map(([id, el]) => [id, el.dataset.after!.split(' ').filter(Boolean)]));
+    const unitEdges = [...afterOf].flatMap(([to, after]) => after.map((from) => ({ from, to })));
+
+    /** Draws the lines between the cards where they now stand. */
+    function drawLines() {
+      if (!chart.clientWidth) return;
+      const narrow = getComputedStyle(chart).getPropertyValue('--narrow').trim() === '1';
+      const cards = [...cardOf].map(([id, el]): Card => {
+        const at = (name: string) => Number(el.style.getPropertyValue(name)) - 1;
+        return {
+          id,
+          col: at(narrow ? '--cn' : '--c'),
+          row: at(narrow ? '--rn' : '--r'),
+          left: el.offsetLeft,
+          right: el.offsetLeft + el.offsetWidth,
+          top: el.offsetTop,
+          bottom: el.offsetTop + el.offsetHeight,
+        };
+      });
+      const routes = routeEdges(cards, unitEdges, chart.clientWidth);
+      lines.setAttribute('viewBox', `0 0 ${chart.clientWidth} ${chart.clientHeight}`);
+      lines.innerHTML = unitEdges
+        .map((e, i) => {
+          const [x, y] = routes[i][routes[i].length - 1];
+          return `<g data-from="${e.from}" data-to="${e.to}"><path d="${roundedPath(routes[i])}"/><path class="head" d="M${x - 3.5} ${y - 6}h7l-3.5 6z"/></g>`;
+        })
+        .join('');
+      paintLines();
+    }
+
+    let picked: string | null = null;
+    /** Everything unit `id` needs, itself included. */
+    function unitsBefore(id: string): Set<string> {
+      const seen = new Set([id]);
+      for (const v of seen) for (const a of afterOf.get(v) ?? []) seen.add(a);
+      return seen;
+    }
+    /** Lights the lines of the picked unit's whole path, or else the lines that touch the card under the pointer. */
+    function paintLines(hovered?: string) {
+      const path = picked ? unitsBefore(picked) : null;
+      for (const g of [...lines.children] as SVGGElement[]) {
+        const { from, to } = g.dataset as { from: string; to: string };
+        const lit = path ? path.has(to) : hovered === from || hovered === to;
+        g.classList.toggle('lit', lit);
+        if (lit) lines.append(g); // lit lines lie over the others
+      }
+      lines.classList.toggle('has-path', Boolean(path));
+    }
+    function pickUnit(id: string | null) {
+      picked = id;
+      const path = id ? unitsBefore(id) : null;
+      for (const [c, el] of cardOf) {
+        el.classList.toggle('faded', Boolean(path && !path.has(c)));
+        el.classList.toggle('picked', c === id);
+        el.classList.remove('match');
+      }
+      paintLines();
+    }
+    chart.addEventListener('click', (e) => {
+      const card = (e.target as Element).closest<HTMLAnchorElement>('[data-card]');
+      if (!card) return clear();
+      // The first click picks a unit; a second one, or a click meant for a new tab, follows the link.
+      const id = card.dataset.card!;
+      if (!unitById.has(id) || id === picked || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      select(id);
+      // On a phone the panel covers the lower part of the screen: keep the picked card above it.
+      const top = getComputedStyle(info).position === 'fixed' ? info.getBoundingClientRect().top - 24 : Infinity;
+      const under = card.getBoundingClientRect().bottom - top;
+      if (under > 0) window.scrollBy({ top: under, behavior: 'smooth' });
+    });
+    chart.addEventListener('pointerover', (e) => {
+      if (e.pointerType === 'mouse' && !picked) paintLines((e.target as Element).closest<HTMLElement>('[data-card]')?.dataset.card);
+    });
+    chart.addEventListener('pointerleave', () => !picked && paintLines());
+    new ResizeObserver(drawLines).observe(chart);
+    document.fonts.ready.then(drawLines);
+
+    // ---------------------------------------------------------------- the page maps, on a canvas
+
+    // Edges point from prerequisite to the thing that uses it (reading order), so the graph flows down to FLT.
+    const pageElements = (): cytoscape.ElementDefinition[] => [
+      ...data.nodes.map((n) => ({ group: 'nodes' as const, data: { id: n.id, label: n.title } })),
+      ...data.edges.map((e) => ({
+        group: 'edges' as const,
+        data: { id: `${e.to}->${e.from}:${e.type}`, source: e.to, target: e.from, type: e.type },
+      })),
+    ];
+    /** One unit's pages, plus the pages from other units that they directly need (shown faint). */
+    const oneUnitElements = (unitId: string): cytoscape.ElementDefinition[] => {
+      const inside = new Set(data.nodes.filter((n) => n.unit === unitId).map((n) => n.id));
+      const edges = data.edges.filter((e) => e.type === 'requires' && inside.has(e.from));
+      const outside = new Set(edges.map((e) => e.to).filter((id) => !inside.has(id)));
+      const label = (id: string) => {
+        const n = byId.get(id)!;
+        return inside.has(id) ? n.title : `${n.title} (${unitById.get(n.unit)?.title ?? ''})`;
+      };
+      return [
+        ...[...inside, ...outside].map((id) => ({ group: 'nodes' as const, data: { id, label: label(id), ...(outside.has(id) ? { outside: 'yes' } : {}) } })),
+        ...edges.map((e) => ({ group: 'edges' as const, data: { id: `${e.to}->${e.from}:requires`, source: e.to, target: e.from, type: 'requires' } })),
+      ];
+    };
+    function stylesheet(): cytoscape.StylesheetJson {
+      const ink = css('--ink');
+      const ink3 = css('--ink-3');
+      const accent = css('--accent');
+      // From far off a title is only a smudge: draw plain blocks of colour instead.
+      const colour = (ele: cytoscape.NodeSingular) => areaColour(indexOf(ele.id()));
+      const fill = (ele: cytoscape.NodeSingular) => (farOff ? colour(ele) : areaFill(indexOf(ele.id())));
+      return [
+        {
+          selector: 'node',
+          style: {
+            shape: 'round-rectangle',
+            width: farOff ? 196 : 176,
+            height: farOff ? 104 : 54,
+            'background-color': fill,
+            'border-width': 1.25,
+            'border-color': colour,
+            label: farOff ? '' : 'data(label)',
+            'text-wrap': 'wrap',
+            'text-max-width': '158px',
+            'text-valign': 'center',
+            'text-halign': 'center',
+            'font-family': '"STIX Two Text", Georgia, serif',
+            'font-size': 14,
+            'line-height': 1.1,
+            color: ink,
+            'transition-property': 'opacity',
+            'transition-duration': 150,
+          },
+        },
+        { selector: 'node[outside]', style: { 'border-style': 'dashed', 'background-color': css('--paper'), color: ink3, 'font-size': 12.5 } },
+        {
+          selector: 'edge',
+          style: {
+            width: farOff ? 5 : 1.2,
+            'line-color': ink3,
+            'target-arrow-color': ink3,
+            'target-arrow-shape': 'triangle',
+            'arrow-scale': 0.7,
+            'curve-style': 'bezier',
+            opacity: farOff ? 0.2 : 0.45,
+          },
+        },
+        { selector: 'edge[type = "recommended"]', style: { 'line-style': 'dashed', opacity: 0.35, display: showRecommended.checked ? 'element' : 'none' } },
+        {
+          selector: `node[id = "${data.centre}"]`,
+          style: { 'background-color': accent, 'border-color': accent, color: css('--paper'), 'font-weight': 'bold' },
+        },
+        { selector: '.faded', style: { opacity: 0.12 } },
+        { selector: 'edge.faded', style: { opacity: 0.05 } },
+        { selector: 'node.path', style: { 'border-width': 2 } },
+        { selector: 'edge.path', style: { 'line-color': accent, 'target-arrow-color': accent, width: 2.2, opacity: 0.9 } },
+        { selector: 'node.focus', style: { 'border-width': 3.5, 'border-color': accent, 'font-weight': 'bold' } },
+        { selector: 'node.match', style: { 'underlay-color': accent, 'underlay-opacity': 0.25, 'underlay-padding': 6 } as any },
+      ];
+    }
+
+    /** Zoomed out so far that titles cannot be read. */
+    let farOff = false;
+    let cy: cytoscape.Core;
+    /** The graph library is large, so it is fetched only when a page map is first shown. */
+    async function startCanvas() {
+      if (cy) return;
+      const [{ default: cytoscape }, { default: elk }] = await Promise.all([
+        import('cytoscape'),
+        import('cytoscape-elk'),
+        // Canvas text needs the web font to be loaded before the first draw.
+        document.fonts.load("14px 'STIX Two Text'").catch(() => undefined),
+      ]);
+      if (cy) return;
+      cytoscape.use(elk);
+      cy = cytoscape({
+        container: document.getElementById('cy'),
+        elements: [],
+        style: stylesheet(),
+        minZoom: 0.02,
+        maxZoom: 1.6,
+        wheelSensitivity: 0.25,
+        boxSelectionEnabled: false,
+        autoungrabify: true,
+      });
+      cy.on('zoom', () => {
+        const far = cy.zoom() < 0.3;
+        if (far === farOff) return;
+        farOff = far;
+        cy.style(stylesheet());
+      });
+      cy.on('tap', 'node', (e) => select(e.target.id()));
+      cy.on('dbltap', 'node', (e) => {
+        const url = byId.get(e.target.id())?.url;
+        if (url) location.href = url;
+      });
+      cy.on('tap', (e) => {
+        if (e.target === cy) clear();
+      });
+      cy.on('mouseover', 'node', () => (cy.container()!.style.cursor = 'pointer'));
+      cy.on('mouseout', 'node', () => (cy.container()!.style.cursor = ''));
+    }
+
+    const hint = () =>
+      view === 'units'
+        ? '<p class="hint">Choose a unit to see what it covers and which units it needs.</p>'
+        : '<p class="hint">Choose a page to see every page it needs.</p>';
+
+    let shows = 0;
+    /** Show `next` view; `then` runs once it is laid out. */
+    async function showView(next: View, then?: () => void, unitId?: string) {
+      const turn = ++shows;
+      view = next;
+      if (unitId) openUnit = unitId;
+      if (view === 'unit' && !(openUnit && unitById.has(openUnit))) view = 'units';
+      const pressed = view === 'pages' ? 'pages' : 'units';
+      document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.view === pressed)));
+      shell.dataset.map = view;
+      document.getElementById('map-heading')!.textContent = view === 'pages' ? 'Map of the pages' : 'Map of the units';
+      recommendedLabel.style.display = view === 'pages' ? 'flex' : 'none';
+      renderLegend();
+      pickUnit(null);
+      showInfo(hint(), false);
+      setParam(view === 'unit' ? 'unit' : null, openUnit);
+      if (view === 'units') {
+        loading.hidden = true;
+        drawLines();
+        then?.();
+        return;
+      }
+
+      loading.hidden = false;
+      cy?.elements().remove();
+      try {
+        await startCanvas();
+      } catch {
+        loading.textContent = 'The page map could not be loaded. Check your connection and try again.';
+        return;
+      }
+      if (turn !== shows) return; // another view was chosen meanwhile
+      cy.resize();
+      cy.add(view === 'unit' ? oneUnitElements(openUnit!) : pageElements());
+      cy.style(stylesheet());
+      const layout = cy.elements('node, edge[type = "requires"]').layout({
+        name: 'elk',
+        fit: false,
+        padding: 40,
+        nodeDimensionsIncludeLabels: false,
+        elk: {
+          algorithm: 'layered',
+          'elk.direction': 'DOWN',
+          'elk.layered.spacing.nodeNodeBetweenLayers': 70,
+          'elk.spacing.nodeNode': 28,
+          'elk.layered.nodePlacement.strategy': 'BRANDES_KOEPF',
+          'elk.layered.crossingMinimization.strategy': 'LAYER_SWEEP',
+        },
+      } as any);
+      layout.on('layoutstop', () => {
+        if (turn !== shows) return;
+        loading.hidden = true;
+        if (view === 'unit') unitInfo(openUnit!);
+        if (then) then();
+        else if (view === 'unit') frame(cy.elements(), lastPageOf(openUnit!));
+        else showAround(data.centre);
+      });
+      layout.run();
+    }
+
+    /** Fills the panel. `chosen` says that something is selected: on a phone the panel then rises over the map. */
+    function showInfo(html: string, chosen: boolean) {
+      info.innerHTML = html;
+      info.scrollTop = 0;
+      info.classList.toggle('map-info--chosen', chosen);
+      clearButton.hidden = !chosen;
+    }
+
+    function renderLegend() {
+      const items =
+        view === 'units'
+          ? data.difficulties.map((d) => ({ colour: css(`--difficulty-${d.key}`), label: d.label, count: data.units.filter((u) => u.difficulty === d.key).length }))
+          : data.areas
+              .map((a) => ({
+                colour: areaColour(a.index),
+                label: a.label,
+                count: data.nodes.filter((n) => n.area === a.key && (view === 'pages' || n.unit === openUnit)).length,
+              }))
+              .filter((a) => a.count);
+      legend.replaceChildren(
+        ...items.map((it) => {
+          const li = document.createElement('li');
+          const sw = document.createElement('span');
+          sw.className = 'swatch';
+          sw.style.background = it.colour;
+          li.append(sw, `${it.label} (${it.count})`);
+          return li;
+        }),
+      );
+    }
+
+    const requiresOf = new Map<string, string[]>();
+    for (const e of data.edges) {
+      if (e.type === 'requires') requiresOf.set(e.from, [...(requiresOf.get(e.from) ?? []), e.to]);
+    }
+    /**
+     * Page `id` and all its transitive prerequisites in the whole course. The one-unit view draws only
+     * some of these, so counts and times must come from here and never from the elements on the canvas.
+     */
+    function fullPath(id: string): Set<string> {
+      const seen = new Set([id]);
+      for (const v of seen) for (const r of requiresOf.get(v) ?? []) seen.add(r);
+      return seen;
+    }
+
+    /** What to light up for page `id`: it and its prerequisites, as far as this view draws them, and the edges between them. */
+    function pathTo(id: string) {
+      const path = fullPath(id);
+      const nodes = cy.nodes().filter((n) => path.has(n.id()));
+      return { nodes, edges: nodes.edgesWith(nodes).filter('[type = "requires"]') };
+    }
+
+    function escapeHtml(s: string) {
+      return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+    }
+
+    const hoursLabel = (minutes: number) => (minutes >= 600 ? `${Math.round(minutes / 60)} hours` : minutes >= 60 ? `${Math.round((minutes / 60) * 10) / 10} hours` : `${minutes} min`);
+
+    /**
+     * Fit `eles`, but do not zoom in past the readable zoom when they are few. When they are so many
+     * that no title could be read, show the part around page `main` instead ("Whole map" shows the rest).
+     */
+    function frame(eles: cytoscape.CollectionReturnValue, main: string) {
+      cy.stop();
+      const before = { zoom: cy.zoom(), pan: { ...cy.pan() } };
+      cy.fit(eles, 60);
+      if (cy.zoom() < 0.5) {
+        cy.viewport(before);
+        showAround(main);
+        return;
+      }
+      if (cy.zoom() > readableZoom()) {
+        cy.zoom(readableZoom());
+        cy.center(eles);
+      }
+      const after = { zoom: cy.zoom(), pan: { ...cy.pan() } };
+      cy.viewport(before);
+      cy.animate({ ...after, duration: 350 });
+    }
+
+    /** Keeps the address in step with what is shown, so that it can be shared: see the end of this script. */
+    function setParam(key: 'unit' | 'focus' | null, value: string | null) {
+      const url = new URL(location.href);
+      for (const k of ['view', 'unit', 'focus']) url.searchParams.delete(k);
+      if (view === 'pages' && key !== 'focus') url.searchParams.set('view', 'pages');
+      if (view === 'units' && key) url.searchParams.set('view', 'units');
+      if (key && value) url.searchParams.set(key, value);
+      history.replaceState(null, '', url);
+    }
+
+    const closeButton = '<button type="button" class="map-info__close" aria-label="Close">×</button>';
+
+    /** Selects a unit on the unit map, or a page on a page map. `centre` also brings it into sight. */
+    function select(id: string, centre = false) {
+      if (view === 'units') {
+        const u = unitById.get(id);
+        if (!u) return;
+        pickUnit(id);
+        const before = unitsBefore(id).size - 1;
+        const pages = u.pages.map((p) => `<li><a href="${p.url}">${escapeHtml(p.title)}</a></li>`).join('');
+        showInfo(
+          `${closeButton}
+          <p class="eyebrow" style="margin:0"><span>${escapeHtml(u.code)}</span> <span>${escapeHtml(u.difficultyLabel)}</span></p>
+          <h2>${escapeHtml(u.title)}</h2>
+          <p>${escapeHtml(u.summary)}</p>
+          <p class="hint">${u.pages.length} page${u.pages.length === 1 ? '' : 's'}, about ${hoursLabel(u.minutes)}. ${before ? `Needs ${before} earlier unit${before === 1 ? '' : 's'}.` : 'Needs no other unit.'}</p>
+          <div class="map-buttons" style="margin-top:0.8rem">
+            <a class="btn btn--primary" href="${u.url}">Open unit <span class="btn__arrow" aria-hidden="true">→</span></a>
+            <button type="button" class="btn" id="map-expand">Show its pages</button>
+          </div>
+          <ol class="map-unit-pages">${pages}</ol>`,
+          true,
+        );
+        document.getElementById('map-expand')!.addEventListener('click', () => showView('unit', undefined, u.id));
+        setParam('unit', u.id);
+        if (centre) cardOf.get(id)!.scrollIntoView({ block: 'center' });
+        return;
+      }
+      if (cy.getElementById(id).empty()) return;
+      const { nodes, edges } = pathTo(id);
+      cy.batch(() => {
+        cy.elements().removeClass('path focus match').addClass('faded');
+        nodes.union(edges).removeClass('faded').addClass('path');
+        cy.getElementById(id).addClass('focus');
+      });
+      const n = byId.get(id)!;
+      if (view === 'unit') setParam('unit', openUnit);
+      const u = unitById.get(n.unit);
+      const path = fullPath(id);
+      const before = path.size - 1;
+      const minutes = [...path].reduce((s, x) => s + (byId.get(x)?.minutes ?? 0), 0);
+      const hidden = path.size - nodes.size();
+      showInfo(`${closeButton}
+        <p class="eyebrow" style="margin:0"><span>${escapeHtml(n.ref)}</span> <span>${escapeHtml(n.areaLabel)}</span></p>
+        <h2>${escapeHtml(n.title)}</h2>
+        <p>${escapeHtml(n.summary)}</p>
+        ${u ? `<p class="hint">Unit: <a href="${u.url}">${escapeHtml(u.code)} ${escapeHtml(u.title)}</a> (${escapeHtml(u.difficultyLabel)})</p>` : ''}
+        <p class="hint">${before ? `Needs ${before} earlier page${before === 1 ? '' : 's'}, about ${hoursLabel(minutes)} in all.` : `Needs no other page, about ${hoursLabel(minutes)}.`}${hidden ? ` ${hidden} of them ${hidden === 1 ? 'is' : 'are'} in earlier units. <a href="?focus=${id}">Show them all</a>` : ''}</p>
+        <div style="margin-top:0.8rem"><a class="btn btn--primary" href="${n.url}">Open page <span class="btn__arrow" aria-hidden="true">→</span></a></div>`, true);
+      if (view !== 'unit') setParam('focus', id);
+      if (centre) frame(nodes, id);
+    }
+
+    /** The side panel for the one-unit view. */
+    function unitInfo(unitId: string) {
+      const u = unitById.get(unitId);
+      if (!u) return;
+      showInfo(`
+        <p class="eyebrow" style="margin:0"><span>${escapeHtml(u.code)}</span> <span>${escapeHtml(u.difficultyLabel)}</span></p>
+        <h2>${escapeHtml(u.title)}</h2>
+        <p class="hint">Dashed boxes are pages from earlier units. Choose a page to see everything it needs.</p>
+        <div class="map-buttons" style="margin-top:0.8rem">
+          <a class="btn btn--primary" href="${u.url}">Open unit <span class="btn__arrow" aria-hidden="true">→</span></a>
+          <button type="button" class="btn" id="map-back-units">Back to units</button>
+        </div>`, false);
+      document.getElementById('map-back-units')!.addEventListener('click', () => showView('units', () => select(unitId, true)));
+    }
+
+    // Labels are readable from about this zoom; the whole graph at once is only a texture.
+    const readableZoom = () => (cy.width() < 600 ? 0.75 : 0.9);
+
+    /**
+     * The initial view: `id` at a readable zoom, centred across and low down, so that the nodes
+     * it needs (which lie above it) fill the rest of the screen. "Whole map" shows everything.
+     */
+    function showAround(id: string) {
+      const node = cy.getElementById(id);
+      if (node.empty()) {
+        cy.fit(undefined, 40);
+        return;
+      }
+      const zoom = readableZoom();
+      const p = (node as cytoscape.NodeSingular).position();
+      cy.viewport({ zoom, pan: { x: cy.width() / 2 - zoom * p.x, y: cy.height() * (cy.width() < 600 ? 0.5 : 0.72) - zoom * p.y } });
+    }
+
+    /** The page a unit's map opens on when it is too big to fit: the unit's last, with what leads to it above. */
+    const lastPageOf = (unitId: string) => unitById.get(unitId)!.pages.at(-1)!.id;
+
+    const zoomBy = (factor: number) => {
+      if (!cy) return;
+      const z = Math.min(cy.maxZoom(), Math.max(cy.minZoom(), cy.zoom() * factor));
+      cy.animate({ zoom: { level: z, renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } }, duration: 150 });
+    };
+    document.getElementById('map-zoom-in')!.addEventListener('click', () => zoomBy(1.4));
+    document.getElementById('map-zoom-out')!.addEventListener('click', () => zoomBy(1 / 1.4));
+
+    function clear() {
+      if (view === 'units') {
+        pickUnit(null);
+        showInfo(hint(), false);
+        setParam(null, null);
+        return;
+      }
+      if (!cy) return;
+      cy.elements().removeClass('faded path focus match');
+      if (view === 'unit') {
+        unitInfo(openUnit!);
+        setParam('unit', openUnit);
+      } else {
+        showInfo(hint(), false);
+        setParam(null, null);
+      }
+    }
+
+    info.addEventListener('click', (e) => {
+      if ((e.target as Element).closest('.map-info__close')) clear();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && clearButton.hidden === false) clear();
+    });
+
+    /** Search the current view: page titles, ids and references, or unit titles and codes. */
+    const norm = (x: string) => x.toLowerCase().replace(/\s+/g, '');
+    const items = () =>
+      view === 'units'
+        ? data.units.map((u) => ({ id: u.id, title: u.title, code: u.code, summary: u.summary }))
+        : data.nodes.filter((n) => view === 'pages' || cy?.getElementById(n.id).nonempty()).map((n) => ({ id: n.id, title: n.title, code: n.ref, summary: n.summary }));
+    const isExact = (x: { id: string; title: string; code: string }, q: string) =>
+      fold(x.title) === fold(q) || x.id === q.toUpperCase() || norm(x.code) === norm(q);
+    /** The best match first, ranked as in the search over the whole book. */
+    const findMatches = (q: string) => {
+      const type = view === 'units' ? ('unit' as const) : ('page' as const);
+      const records = items().map((n): SearchRecord => ({ id: n.id, type, kind: '', name: n.title, code: n.code, url: '', place: '', text: n.summary, uses: 0 }));
+      const hits = searchIndex(prepare(records), q);
+      return hits.partial ? [] : hits.records;
+    };
+    search.addEventListener('input', () => {
+      const q = search.value.trim();
+      if (!q) return clear();
+      // Picking a unit title from the list while on the pages view switches to the units view.
+      const unit = view !== 'units' && data.units.find((u) => isExact({ ...u, id: '' }, q));
+      const page = data.nodes.find((n) => isExact({ ...n, code: n.ref }, q));
+      if (unit && !page) {
+        showView('units', () => select(unit.id, true));
+        return;
+      }
+      const exact = items().find((n) => isExact(n, q));
+      if (exact) {
+        select(exact.id, true);
+        return;
+      }
+      if (view !== 'pages' && page) {
+        showView('pages', () => select(page.id, true));
+        return;
+      }
+      const matches = findMatches(q);
+      clear();
+      for (const m of matches) {
+        if (view === 'units') cardOf.get(m.id)!.classList.add('match');
+        else cy?.getElementById(m.id).addClass('match');
+      }
+      const what = view === 'units' ? 'unit' : 'page';
+      const count = matches.length === 1 ? `1 ${what} matches` : `${matches.length} ${what}s match`;
+      info.innerHTML = matches.length
+        ? `<p class="hint">${count}. Best match: ${escapeHtml(matches[0].name)}.</p>`
+        : `<p class="hint">No ${what} matches “${escapeHtml(q)}”. Try the search at the top of the page.</p>`;
+    });
+    search.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      const [first] = findMatches(search.value);
+      if (first) select(first.id, true);
+    });
+
+    const fitAll = () => cy?.animate({ fit: { eles: cy.elements(), padding: 40 }, duration: 300 });
+    document.getElementById('map-zoom-fit')!.addEventListener('click', fitAll);
+    document.getElementById('map-clear')!.addEventListener('click', () => {
+      search.value = '';
+      clear();
+    });
+    showRecommended.addEventListener('change', () => cy?.style(stylesheet()));
+
+    document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        if (btn.dataset.view !== view) showView(btn.dataset.view as View);
+      }),
+    );
+
+    const restyle = () => {
+      cy?.style(stylesheet());
+      renderLegend();
+    };
+    window.addEventListener('themechange', () => requestAnimationFrame(restyle));
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', restyle);
+
+    // First view, from the URL: nothing (the units), ?view=units&unit=<id> (that unit picked), ?unit=<id> (that
+    // unit's pages), ?view=pages (every page) or ?focus=<page id> (the path to that page).
+    {
+      const focus = startParams.get('focus');
+      const unit = startParams.get('unit');
+      showView(view, () => {
+        if (view === 'units') {
+          if (unit) select(unit, true);
+        } else if (view === 'unit') frame(cy.elements(), lastPageOf(openUnit!));
+        else if (focus && byId.has(focus)) select(focus, true);
+        else showAround(data.centre);
+      });
+    }
+  </script>
+</Base>

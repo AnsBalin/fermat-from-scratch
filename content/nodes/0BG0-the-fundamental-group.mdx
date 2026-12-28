@@ -1,0 +1,945 @@
+---
+id: "0BG0"
+title: "The fundamental group"
+summary: "Loops in a space up to continuous deformation form a group; simply connected spaces; and van Kampen's theorem, which computes the group of a union of two open sets."
+kind: theorem
+area: topology
+level: undergrad
+unit: surface-topology
+requires: ["00NM"]
+recommended: ["00NV"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 80
+sources:
+  - "munkres Ch. 9 and 11"
+  - "forster Ch. 1 §3"
+lean:
+  - "Path.Homotopic"
+  - "FundamentalGroup"
+  - "SimplyConnectedSpace"
+tags: []
+---
+
+Lay a closed loop of string on a table and pull it tight: it shrinks to a point. Now drive a nail into the
+table inside the loop, and pull again. The string catches on the nail. No amount of sliding along the
+table will free it, however the loop was laid out at the start. If the string was wound twice round the
+nail, then it stays wound twice round the nail, however we slide it. So the loop has discovered something about
+the table with its nail, namely that there is a hole in it.
+
+In the plane this observation is made precise by winding numbers: a loop in
+$\mathbb{C} \setminus \lbrace 0\rbrace$ goes round $0$ a certain number of times, and an integral computes how
+often (<Ref id="00NV" />). That integral refers to the plane in which the loop lies. The surfaces that we shall study later
+do not lie in the plane. On the surface of a doughnut there are loops that cannot be shrunk,
+such as the one that goes once through the hole and back round the outside, and there is no point
+"inside" the loop that we could blame for it. We need a way of recording loops that uses only the space
+itself.
+
+The idea is to take the loops themselves as the invariant. We fix a point of the space and consider all
+loops that begin and end there, regarding two loops as the same if one can be deformed continuously into
+the other. Two loops can be run through one after the other, and with this operation the deformation
+classes form a group. It is called the *fundamental group* of the space. It is trivial for a disc, and we
+shall see that it is trivial for a sphere; for the punctured plane it will turn out to be $\mathbb{Z}$,
+and for the doughnut $\mathbb{Z} \times \mathbb{Z}$.
+
+To find the group of a complicated space we shall cut the space into simpler pieces. The main theorem of this
+page, due to van Kampen, determines the group of a space from the groups of two overlapping open pieces of it.
+
+## Paths and their deformations
+
+Throughout, $X$ is a topological space. A *path* in $X$ from $x$ to $y$ is a continuous map
+$\alpha \colon [0, 1] \to X$ with $\alpha(0) = x$ and $\alpha(1) = y$ (<Ref id="01PA" />). A *loop at $x$* is a
+path from $x$ to $x$. We think of the parameter $t \in [0, 1]$ as time. A deformation of one path into
+another is a family of paths, indexed by a second parameter $s \in [0, 1]$, that varies continuously. All
+the paths of the family are required to have the same end points.
+
+For example, let $\alpha(t) = -\cos \pi t - i\sin \pi t$ and $\beta(t) = -\cos \pi t + i\sin \pi t$. These paths in
+$\mathbb{C}$ run from $-1$ to $1$, the first along the lower half of the unit circle and the second along the upper half.
+The formula
+$$
+H(t, s) = -\cos \pi t + (2s - 1)\,i\sin \pi t
+$$
+describes a family of paths from $-1$ to $1$ that begins with $\alpha$, for $s = 0$, and ends with $\beta$, for $s = 1$. For
+$s = \frac12$ the path runs along the real axis and passes through $0$. So this family deforms $\alpha$ into $\beta$ in the plane, but not in the
+punctured plane $\mathbb{C} \setminus \lbrace 0\rbrace$. Whether some cleverer family
+would do it in the punctured plane is a question that this one failure does not answer.
+
+<Definition id="0BI0" name="Homotopy of paths" notation="$\alpha \simeq \beta$">
+Let $\alpha$ and $\beta$ be paths in $X$ from $x$ to $y$. A *homotopy* from $\alpha$ to $\beta$ is a
+continuous map $H \colon [0, 1] \times [0, 1] \to X$, $(t, s) \mapsto H(t, s)$, with
+$$
+H(t, 0) = \alpha(t), \quad H(t, 1) = \beta(t), \quad H(0, s) = x, \quad H(1, s) = y
+$$
+for all $s, t \in [0, 1]$. If a homotopy exists, $\alpha$ and $\beta$ are *homotopic*, written
+$\alpha \simeq \beta$. A loop at $x$ is *null-homotopic* if it is homotopic to the constant path $c_x$ with
+$c_x(t) = x$ for all $t$.
+</Definition>
+
+<Diagram name="0BG0-homotopy-of-paths" alt="On the left a square with horizontal lines is mapped to a family of curves from x to y, its two vertical sides going to the points x and y. On the right an annulus with two paths from x to y, one passing above the hole and one below.">
+A homotopy maps the unit square to $X$. Horizontal lines go to the paths of the family, and the two vertical
+sides are crushed to the points $x$ and $y$. In the annulus on the right the hole lies between the two paths,
+and once the group of the annulus is known (<Ref id="0BJD" />) one sees that no homotopy exists.
+</Diagram>
+
+Homotopy is an equivalence relation on the set of paths from $x$ to $y$. The constant family
+$H(t, s) = \alpha(t)$ shows $\alpha \simeq \alpha$. If $H$ is a homotopy from $\alpha$ to $\beta$, then
+$H(t, 1 - s)$ is one from $\beta$ to $\alpha$. If $H$ goes from $\alpha$ to $\beta$ and $K$ from $\beta$ to
+$\gamma$, then
+$$
+L(t, s) = \begin{cases} H(t, 2s) & \text{if } s \le \tfrac12, \\ K(t, 2s - 1) & \text{if } s \ge \tfrac12 \end{cases}
+$$
+is well defined, since both formulas give $\beta(t)$ for $s = \frac12$, and it is continuous because it is
+continuous on each of the two closed halves of the square (pasting, <Ref id="01PD" />, part 5). It is a
+homotopy from $\alpha$ to $\gamma$. The equivalence class of $\alpha$ is its *homotopy class* $[\alpha]$.
+
+If $f \colon X \to Y$ is continuous and $H$ is a homotopy from $\alpha$ to $\beta$, then $f \circ H$ is a homotopy
+from $f \circ \alpha$ to $f \circ \beta$. So $\alpha \simeq \beta$ implies $f \circ \alpha \simeq f \circ \beta$. We
+shall use this constantly.
+
+<Definition id="0BI1" name="Products and inverses of paths" notation="$\alpha \cdot \beta$, $\alpha^{-1}$, $c_x$">
+Let $\alpha$ be a path from $x$ to $y$ and $\beta$ a path from $y$ to $z$. Their *product*
+$\alpha \cdot \beta$ is the path from $x$ to $z$ that runs first through $\alpha$ and then through $\beta$, each
+at double speed:
+$$
+(\alpha \cdot \beta)(t) = \begin{cases} \alpha(2t) & \text{if } 0 \le t \le \tfrac12, \\ \beta(2t - 1) & \text{if } \tfrac12 \le t \le 1 . \end{cases}
+$$
+The *inverse path* of $\alpha$ is $\alpha^{-1}(t) = \alpha(1 - t)$, from $y$ to $x$.
+</Definition>
+
+The product is continuous by pasting, and it is defined only if $\beta$ begins where $\alpha$ ends. The order
+matters: **here and on the following pages the left factor is always run through first.** Some books use the opposite order. The
+inverse path has nothing to do with an inverse map; it is $\alpha$ run backwards. Two identities hold
+exactly, not only up to homotopy. For a continuous map $f \colon X \to Y$,
+$$
+f \circ (\alpha \cdot \beta) = (f \circ \alpha) \cdot (f \circ \beta), \qquad f \circ \alpha^{-1} = (f \circ \alpha)^{-1} , \tag{1}
+$$
+and $(\alpha \cdot \beta)^{-1} = \beta^{-1} \cdot \alpha^{-1}$: to undo two journeys, undo the last one first.
+
+Products respect homotopy. If $H$ is a homotopy from $\alpha$ to $\alpha'$ and $K$ one from $\beta$ to
+$\beta'$, then the map equal to $H(2t, s)$ for $t \le \frac12$ and to $K(2t - 1, s)$ for $t \ge \frac12$ is
+continuous by pasting, and it is a homotopy from $\alpha \cdot \beta$ to $\alpha' \cdot \beta'$. Likewise
+$H(1 - t, s)$ is a homotopy from $\alpha^{-1}$ to $\alpha'^{-1}$. So we may multiply and invert homotopy
+classes,
+$$
+[\alpha][\beta] = [\alpha \cdot \beta], \qquad [\alpha]^{-1} = [\alpha^{-1}] .
+$$
+
+### Homotopies in convex sets
+
+Let $\alpha$, $\beta$ and $\gamma$ be three paths, each beginning where the one before it ends. In general
+$(\alpha \cdot \beta) \cdot \gamma$ is not the same path as $\alpha \cdot (\beta \cdot \gamma)$. Both run through the three
+paths in turn, but at different speeds: $(\alpha \cdot \beta) \cdot \gamma$ reaches the beginning of $\gamma$ at time
+$\frac12$, and $\alpha \cdot (\beta \cdot \gamma)$ reaches it only at time $\frac34$. We want to see that they are homotopic.
+
+For this, and for several later arguments, it is best to separate the route from the timetable. The route consists of
+$\alpha$, $\beta$ and $\gamma$ laid end to end, and it is a map from the interval $[0, 3]$ to $X$. The timetable
+says which point of $[0, 3]$ has been reached at time $t$, so it is a path in an interval. The two products have the same route and
+different timetables. In an interval, as in every convex set, any two paths with the same end points are
+homotopic, and so one timetable can be deformed into the other.
+
+<Diagram name="0BG0-timetables" alt="Graphs of two piecewise linear functions from [0,1] to [0,3]. The solid one reaches 1 at time 1/4 and 2 at time 1/2; the dashed one reaches 1 at time 1/2 and 2 at time 3/4. Both start at 0 and end at 3. Vertical arrows lead from the first graph to the second.">
+The timetables of $(\alpha \cdot \beta) \cdot \gamma$ (solid) and $\alpha \cdot (\beta \cdot \gamma)$ (dashed). Moving each point
+along its vertical arrow deforms one into the other, and the two ends do not move. The names $\lambda_i$ are those
+of the proof of <Ref id="0BI3" />.
+</Diagram>
+
+Recall that $C \subseteq \mathbb{R}^n$ is *convex* if it contains the segment
+$\lbrace(1 - s)p + sq : 0 \le s \le 1\rbrace$ for all $p, q \in C$.
+
+<Theorem id="0BI2" name="Straight-line homotopies" label="Lemma">
+Let $C \subseteq \mathbb{R}^n$ be convex, and let $\rho$ and $\sigma$ be paths in $C$ with the same starting point
+and the same end point. Then $\rho \simeq \sigma$ in $C$. Consequently $f \circ \rho \simeq f \circ \sigma$ for
+every continuous map $f \colon C \to X$, by a homotopy with values in $f(C)$.
+</Theorem>
+
+<Proof>
+The map $H(t, s) = (1 - s)\rho(t) + s\sigma(t)$ is continuous, since its coordinates are built from continuous
+functions by addition and multiplication. Its values lie in $C$ because $C$ is convex. For
+$t = 0$ and for $t = 1$ the points $\rho(t)$ and $\sigma(t)$ coincide, so $H(t, s)$ does not depend on $s$.
+Hence $H$ is a homotopy from $\rho$ to $\sigma$, and $f \circ H$ is one from $f \circ \rho$ to $f \circ \sigma$.
+</Proof>
+
+<Theorem id="0BI3" name="Rules for products of paths" label="Proposition">
+Let $\alpha$, $\beta$, $\gamma$ be paths in $X$, from $x$ to $y$, from $y$ to $z$ and from $z$ to $w$. Then
+$$
+\begin{gathered}
+(\alpha \cdot \beta) \cdot \gamma \simeq \alpha \cdot (\beta \cdot \gamma), \qquad
+c_x \cdot \alpha \simeq \alpha \simeq \alpha \cdot c_y, \\
+\alpha \cdot \alpha^{-1} \simeq c_x, \qquad \alpha^{-1} \cdot \alpha \simeq c_y .
+\end{gathered}
+$$
+</Theorem>
+
+<Proof>
+Each time we write the two sides as $f \circ \rho$ and $f \circ \sigma$ for one map $f$ on an interval and two paths
+$\rho, \sigma$ in that interval with the same end points, and apply the lemma.
+
+*Associativity.* Define $f \colon [0, 3] \to X$ by $f(u) = \alpha(u)$ on $[0, 1]$, $f(u) = \beta(u - 1)$ on
+$[1, 2]$ and $f(u) = \gamma(u - 2)$ on $[2, 3]$; it is continuous by pasting. Let
+$\lambda_i(t) = i - 1 + t$, a path in $[0, 3]$ from $i - 1$ to $i$, for $i = 1, 2, 3$. Then
+$\alpha = f \circ \lambda_1$, $\beta = f \circ \lambda_2$ and $\gamma = f \circ \lambda_3$. By (1) the two sides are
+$f \circ ((\lambda_1 \cdot \lambda_2) \cdot \lambda_3)$ and $f \circ (\lambda_1 \cdot (\lambda_2 \cdot \lambda_3))$, and
+the two paths in the convex set $[0, 3]$ both go from $0$ to $3$.
+
+*Constant paths and inverses.* Let $\iota(t) = t$, a path in $[0, 1]$ from $0$ to $1$, so that
+$\alpha = \alpha \circ \iota$. Let $c_0, c_1$ be the constant paths in $[0, 1]$ at $0$ and $1$. By (1),
+$$
+\begin{gathered}
+c_x \cdot \alpha = \alpha \circ (c_0 \cdot \iota), \quad \alpha \cdot c_y = \alpha \circ (\iota \cdot c_1), \\
+\alpha \cdot \alpha^{-1} = \alpha \circ (\iota \cdot \iota^{-1}), \quad \alpha^{-1} \cdot \alpha = \alpha \circ (\iota^{-1} \cdot \iota) .
+\end{gathered}
+$$
+In the interval $[0, 1]$ the paths $c_0 \cdot \iota$ and $\iota \cdot c_1$ go from $0$ to $1$, like $\iota$; the path
+$\iota \cdot \iota^{-1}$ goes from $0$ to $0$, like $c_0$; and $\iota^{-1} \cdot \iota$ goes from $1$ to $1$, like
+$c_1$. The lemma applies to each pair.
+</Proof>
+
+Because of associativity, a product $[\alpha_1][\alpha_2] \cdots [\alpha_n]$ of homotopy classes needs no
+brackets. From now on we write $\alpha_1 \cdot \alpha_2 \cdots \alpha_n$ for a product of paths whenever only its
+homotopy class matters.
+
+### Cutting paths and squares
+
+Later we shall study a path by cutting it into short pieces, and a homotopy by cutting the square on which
+it is defined into small squares. Two more consequences of the lemma on convex sets prepare for this. The first says that
+a path is homotopic to the product of its pieces. The second compares the two ways of going from the lower left corner of a
+rectangle to the upper right corner along its sides.
+
+<Theorem id="0BI4" name="Cutting a path, and going round a square" label="Lemma">
+1. Let $\gamma$ be a path in $X$ and $0 = t_0 \lt t_1 \lt \dots \lt t_n = 1$. Let
+   $\gamma_i(t) = \gamma((1 - t)t_{i-1} + t\,t_i)$ be the part of $\gamma$ on $[t_{i-1}, t_i]$, run through in unit
+   time. Then $\gamma \simeq \gamma_1 \cdot \gamma_2 \cdots \gamma_n$, by a homotopy with values in
+   $\gamma([0, 1])$.
+2. Let $R = [p, p'] \times [q, q'] \subseteq \mathbb{R}^2$ be a rectangle and $f \colon R \to X$ continuous. Let
+   $b$ and $a$ be the paths in $X$ given by $f$ on the bottom and on the top side of $R$, run through from left
+   to right at constant speed, and let $l$ and $r$ be those given by $f$ on the left and on the right side, run
+   through upwards. Then
+   $$
+   b \cdot r \simeq l \cdot a ,
+   $$
+   by a homotopy with values in $f(R)$.
+</Theorem>
+
+<Proof>
+1. Let $\lambda_i(t) = (1 - t)t_{i-1} + t\,t_i$, a path in $[0, 1]$ from $t_{i-1}$ to $t_i$. Then
+$\gamma_i = \gamma \circ \lambda_i$, so by (1) $\gamma_1 \cdots \gamma_n = \gamma \circ (\lambda_1 \cdots \lambda_n)$
+for any fixed way of placing the brackets, the same on both sides. The path $\lambda_1 \cdots \lambda_n$ goes
+from $0$ to $1$ in $[0, 1]$, as does $\iota(t) = t$. By <Ref id="0BI2" />,
+$\gamma \circ (\lambda_1 \cdots \lambda_n) \simeq \gamma \circ \iota = \gamma$.
+
+2. Both sides are of the form $f \circ \rho$, where $\rho$ is a path in the convex set $R$ from the lower left
+corner to the upper right corner: along the bottom and the right side for $b \cdot r$, along the left side and
+the top for $l \cdot a$. Again <Ref id="0BI2" /> applies.
+</Proof>
+
+How small must the pieces be? In the applications $X$ is covered by open sets, and we want each piece to stay inside one
+of them. The next lemma says that this can always be achieved with finitely many pieces of equal size.
+
+<Theorem id="0BI5" name="Small pieces" label="Lemma">
+Let $K$ be the interval $[0, 1]$ or the square $[0, 1] \times [0, 1]$, let $f \colon K \to X$ be continuous, and
+let $(W_i)_{i \in I}$ be a family of open sets of $X$ with $f(K) \subseteq \bigcup_i W_i$. For every sufficiently
+large integer $n$, the map $f$ sends each interval $[\frac{k-1}{n}, \frac kn]$, or each square
+$[\frac{j-1}{n}, \frac jn] \times [\frac{k-1}{n}, \frac kn]$, into one of the sets $W_i$.
+</Theorem>
+
+<Proof>
+Give $K$ the metric $\lvert t - t'\rvert$, or $\max(\lvert t - t'\rvert, \lvert s - s'\rvert)$ for the square. Then
+$K$ is closed and bounded in $\mathbb{R}$ or $\mathbb{R}^2$, so it is compact (<Ref id="01P0" />) and hence
+sequentially compact (<Ref id="01OX" />). The sets $f^{-1}(W_i)$ form an open cover of $K$. By the Lebesgue number
+lemma (<Ref id="01OY" />) there is $\delta \gt 0$ such that every ball of radius $\delta$ in $K$ lies in some
+$f^{-1}(W_i)$. If $\frac1n \lt \delta$, each of the small intervals or squares lies in the ball of
+radius $\delta$ about any of its points.
+</Proof>
+
+## The fundamental group
+
+A product of two loops at the same point is always defined, and is again a loop at that point.
+
+<Definition id="0BI6" name="Fundamental group" notation="$\pi_1(X, x_0)$, $f_*$">
+Let $x_0 \in X$. The *fundamental group* $\pi_1(X, x_0)$ of $X$ with *base point* $x_0$ is the set of homotopy
+classes of loops in $X$ at $x_0$, with the multiplication $[\alpha][\beta] = [\alpha \cdot \beta]$.
+
+Let $f \colon X \to Y$ be continuous. The map *induced* by $f$ is
+$$
+f_* \colon \pi_1(X, x_0) \to \pi_1(Y, f(x_0)), \qquad f_*[\alpha] = [f \circ \alpha] .
+$$
+</Definition>
+
+<Theorem id="0BI7" name="The fundamental group is a functor" long="The fundamental group is a group, and depends functorially on the space">
+1. $\pi_1(X, x_0)$ is a group. Its identity is the class of the constant loop $c_{x_0}$, and the inverse of
+   $[\alpha]$ is $[\alpha^{-1}]$.
+2. For every continuous $f \colon X \to Y$, the map $f_*$ is a homomorphism of groups. If also
+   $g \colon Y \to Z$ is continuous, then $(g \circ f)_* = g_* \circ f_*$, and $(\operatorname{id}_X)_*$ is the
+   identity.
+3. If $f \colon X \to Y$ is a homeomorphism, then $f_*$ is an isomorphism.
+</Theorem>
+
+<Proof>
+1. The multiplication is well defined because products respect homotopy. The group axioms are
+the rules of <Ref id="0BI3" /> with $x = y = z = w = x_0$.
+
+2. The map $f_*$ is well defined because homotopies can be composed with $f$, and it is a homomorphism by (1).
+The other two claims hold because $(g \circ f) \circ \alpha = g \circ (f \circ \alpha)$ and
+$\operatorname{id}_X \circ\, \alpha = \alpha$.
+
+3. By 2, the homomorphisms induced by $f$ and by $f^{-1}$ are inverse to each other.
+</Proof>
+
+For example, let $C$ be a nonempty convex subset of $\mathbb{R}^n$ and $x_0 \in C$. By <Ref id="0BI2" /> every loop at $x_0$ in
+$C$ is homotopic to the constant loop, so $\pi_1(C, x_0)$ consists of the identity alone.
+
+The word "functor" in the name of the theorem refers to part 2: maps between spaces turn into homomorphisms
+between groups, and composites into composites.
+
+A loop at $x_0$ stays in the set of points that can be joined to $x_0$ by a path, so $\pi_1(X, x_0)$ says nothing
+about the rest of $X$. Within a path-connected space, how does the group depend on the base point? Given a
+loop at $x_0$ and a path $u$ from $x_0$ to $x_1$, we get a loop at $x_1$ by going back along $u$, round the
+loop, and out along $u$ again.
+
+<Diagram name="0BG0-base-point" alt="A region with a hole. A loop gamma at x_0 goes round the hole, and a dashed path u leads from x_0 to a second point x_1 on the right.">
+To turn the loop $\gamma$ at $x_0$ into a loop at $x_1$, walk from $x_1$ back to $x_0$ against the direction of
+$u$, go once round $\gamma$, and return to $x_1$ along $u$. This is the loop $u^{-1} \cdot \gamma \cdot u$.
+</Diagram>
+
+<Theorem id="0BI8" name="Change of base point" notation="$u_\#$">
+Let $u$ be a path in $X$ from $x_0$ to $x_1$.
+
+1. The map $u_\# \colon \pi_1(X, x_0) \to \pi_1(X, x_1)$, $u_\#[\gamma] = [u^{-1} \cdot \gamma \cdot u]$, is an
+   isomorphism of groups. It depends only on the homotopy class of $u$, its inverse is $(u^{-1})_\#$, and
+   $(u \cdot v)_\# = v_\# \circ u_\#$ for a path $v$ from $x_1$ to $x_2$.
+2. If $w$ is another path from $x_0$ to $x_1$ and $h = [u^{-1} \cdot w] \in \pi_1(X, x_1)$, then
+   $w_\#[\gamma] = h^{-1}\,u_\#[\gamma]\,h$. So the isomorphism is unique up to conjugation.
+3. For continuous $f \colon X \to Y$ we have $f_* \circ u_\# = (f \circ u)_\# \circ f_*$.
+</Theorem>
+
+<Proof>
+We compute with classes of paths, using <Ref id="0BI3" />.
+
+1. The class $[u]^{-1}[\gamma][u]$ depends only on $[\gamma]$ and $[u]$. The map is a homomorphism, since
+$$
+[u]^{-1}[\gamma][u]\,[u]^{-1}[\gamma'][u] = [u]^{-1}[\gamma][\gamma'][u] .
+$$
+We have $([u][v])^{-1}[\gamma][u][v] = [v]^{-1}\bigl([u]^{-1}[\gamma][u]\bigr)[v]$, which is the formula for
+$u \cdot v$. Taking $v = u^{-1}$, and noting that $c_{x_0}$ induces the identity, we see that $(u^{-1})_\#$ is
+a left inverse of $u_\#$; exchanging the roles of $u$ and $u^{-1}$, it is also a right inverse.
+
+2. Since $[u]h = [u][u]^{-1}[w] = [w]$, we get $h^{-1}[u]^{-1}[\gamma][u]h = [w]^{-1}[\gamma][w]$.
+
+3. This is (1), the compatibility of $f \circ {-}$ with products and inverses.
+</Proof>
+
+So for a path-connected space the group is determined up to isomorphism, and we sometimes write $\pi_1(X)$
+when the base point is irrelevant. The conjugation in part 2 should not be forgotten. Suppose that $\gamma$ is a loop at
+some other point $x_1$. To obtain an element of $\pi_1(X, x_0)$ from it, we must choose a path from $x_1$ to
+$x_0$, and by part 2 a different choice may give a conjugate element. So $\gamma$ determines only a conjugacy class in
+$\pi_1(X, x_0)$.
+
+For homomorphisms to an abelian group $A$ this ambiguity disappears. Such a homomorphism takes the same value on conjugate
+elements. So if $\psi \colon \pi_1(X, x_1) \to A$ is a homomorphism, then
+$\psi \circ u_\# \colon \pi_1(X, x_0) \to A$ is the same for all paths $u$ from $x_0$ to $x_1$, and in this way the homomorphisms to $A$ for
+different base points correspond to each other without any choice. The homology of surfaces will rest on this fact.
+
+There is a companion to this: when a loop is deformed with its base point moving as well, its class
+changes by $u_\#$, where $u$ is the path described by the base point.
+
+<Theorem id="0BI9" name="Moving loops" label="Proposition">
+Let $L \colon [0, 1] \times [0, 1] \to X$ be continuous with $L(0, s) = L(1, s)$ for all $s$. Put
+$\gamma_s(t) = L(t, s)$, a loop at $u(s) = L(0, s)$. Then
+$$
+[\gamma_1] = [u^{-1} \cdot \gamma_0 \cdot u] = u_\#[\gamma_0] \qquad\text{in } \pi_1(X, u(1)) .
+$$
+In particular $\gamma_1$ is null-homotopic if and only if $\gamma_0$ is.
+</Theorem>
+
+<Proof>
+In <Ref id="0BI4" />, part 2, take $f = L$ on the unit square. The bottom side gives $\gamma_0$, the top side
+$\gamma_1$, and both the left and the right side give $u$. So $\gamma_0 \cdot u \simeq u \cdot \gamma_1$, and
+multiplying by $[u]^{-1}$ on the left gives the formula. The last claim holds since $u_\#$ is an isomorphism.
+</Proof>
+
+For example, let $0 \lt r_0 \lt r_1$ and $L(t, s) = \bigl((1 - s)r_0 + sr_1\bigr)e^{2\pi it}$, a family of circles in
+$\mathbb{C} \setminus \lbrace 0\rbrace$ that grows from radius $r_0$ to radius $r_1$. The base points
+move along the segment $u$ of the real axis from $r_0$ to $r_1$. So the
+isomorphism $u_\#$ takes the class of the small circle to the class of the large one.
+
+<Diagram name="0BG0-moving-loops" alt="On the left a square with bottom side gamma_0, top side gamma_1 and both vertical sides labelled u. On the right concentric circles round the removed point 0, the inner one gamma_0 and the outer one gamma_1, with a radial segment u joining their base points.">
+Both vertical sides of the square are mapped to the path $u$ of the base points. Going along the bottom and up the right side
+gives $\gamma_0 \cdot u$, and going up the left side and along the top gives $u \cdot \gamma_1$.
+</Diagram>
+
+## Simply connected spaces
+
+<Definition id="0BIA" name="Simply connected space">
+A space $X$ is *simply connected* if it is nonempty and path-connected and $\pi_1(X, x_0)$ is the trivial group
+for one point $x_0 \in X$.
+</Definition>
+
+If $X$ is simply connected, then $\pi_1(X, x_0)$ is trivial for every $x_0 \in X$, by <Ref id="0BI8" />.
+
+The definition speaks of loops, but what one uses in practice is a statement about paths: in a simply
+connected space, a path can be replaced by any other with the same end points.
+
+<Theorem id="0BIB" name="Paths in a simply connected space" label="Proposition">
+A nonempty path-connected space $X$ is simply connected if and only if any two paths in $X$ with the same
+starting point and the same end point are homotopic.
+</Theorem>
+
+<Proof>
+Suppose $X$ is simply connected, and let $\alpha$ and $\beta$ go from $x$ to $y$. Then $\alpha \cdot \beta^{-1}$ is a
+loop at $x$, so $[\alpha][\beta]^{-1} = [c_x]$. Multiplying by $[\beta]$ on the right gives $[\alpha] = [\beta]$.
+Conversely, if the condition holds, every loop at $x_0$ is homotopic to $c_{x_0}$, as both go from $x_0$ to
+$x_0$.
+</Proof>
+
+A subset $S \subseteq \mathbb{R}^n$ is *star-shaped* if there is a point $z_* \in S$ such that the segment from
+$z_*$ to $z$ lies in $S$ for every $z \in S$. A nonempty convex set is star-shaped with respect to each of its
+points. The plane without the negative real axis and $0$ is star-shaped with respect to $1$, but not convex.
+
+<Theorem id="0BIC" name="Star-shaped sets are simply connected" label="Proposition">
+Every star-shaped subset of $\mathbb{R}^n$ is simply connected, and so is every space homeomorphic to one. In
+particular nonempty convex subsets of $\mathbb{R}^n$, open and closed discs, $\mathbb{R}^n$, half-planes, the upper half-plane $\mathbb{H}$, and all
+spaces homeomorphic to an open disc are simply connected.
+</Theorem>
+
+<Proof>
+Let $S$ be star-shaped with respect to $z_*$. Any two points of $S$ are joined by a path through $z_*$ made of
+two segments, so $S$ is path-connected. Let $\gamma$ be a loop in $S$ at $z_*$. The point
+$H(t, s) = (1 - s)\gamma(t) + sz_*$ lies on the segment from $\gamma(t)$ to $z_*$, hence in $S$. The map $H$ is
+continuous, $H(t, 0) = \gamma(t)$, $H(t, 1) = z_*$, and $H(0, s) = H(1, s) = z_*$. So $\gamma \simeq c_{z_*}$,
+and $\pi_1(S, z_*)$ is trivial. A homeomorphism preserves path-connectedness and induces isomorphisms of
+fundamental groups (<Ref id="0BI7" />).
+</Proof>
+
+<Aside kind="note">
+In <Ref id="00NV" /> an open subset of $\mathbb{C}$ is called simply connected if no closed path in it winds
+round a point of the complement. That definition is made for subsets of the plane, while the one here makes
+sense for every space, and it is the one used from now on. No argument will depend on a comparison of the two,
+but they are related. On <Ref id="0BG5" /> we shall see that the integral of a closed differential form along a path depends only on
+the homotopy class of the path. For $\frac{1}{2\pi i}\frac{dz}{z - a}$ this shows that an open set which is
+simply connected in the present sense is so in the earlier one.
+</Aside>
+
+## Deformation retractions
+
+The annulus $\lbrace \frac12 \lt \lvert z\rvert \lt 2\rbrace$ can be squeezed onto its middle circle by moving
+every point along its radius. The points of the circle need not move at all. Since loops are
+carried along by such a motion, the annulus and the circle have the same fundamental group. In the same way we shall often
+replace a space by a smaller and simpler one.
+
+<Definition id="0BID" name="Deformation retraction">
+Let $A$ be a subspace of $X$. A *deformation retraction* of $X$ onto $A$ is a continuous map
+$D \colon X \times [0, 1] \to X$ with
+$$
+\begin{gathered}
+D(x, 0) = x, \quad D(x, 1) \in A \quad \text{for all } x \in X, \\
+D(a, s) = a \quad\text{for all } a \in A,\ s \in [0, 1] .
+\end{gathered}
+$$
+</Definition>
+
+<Theorem id="0BIE" name="Deformation retractions preserve the fundamental group" label="Proposition">
+Let $D$ be a deformation retraction of $X$ onto $A$, let $x_0 \in A$, and let $i \colon A \to X$ be the inclusion.
+Then $i_* \colon \pi_1(A, x_0) \to \pi_1(X, x_0)$ is an isomorphism. Its inverse is $r_*$, where
+$r \colon X \to A$, $r(x) = D(x, 1)$.
+</Theorem>
+
+<Proof>
+Since $D(a, 1) = a$ for $a \in A$, we have $r \circ i = \operatorname{id}_A$, so $r_* \circ i_*$ is the identity
+(<Ref id="0BI7" />). Now let $\gamma$ be a loop in $X$ at $x_0$. The map
+$H(t, s) = D(\gamma(t), s)$ is continuous, $H(t, 0) = \gamma(t)$, and $H(t, 1) = i(r(\gamma(t)))$. Because
+$x_0 \in A$, also $H(0, s) = H(1, s) = D(x_0, s) = x_0$. So $H$ is a homotopy of loops from $\gamma$ to
+$i \circ r \circ \gamma$, and $i_* \circ r_*$ is the identity as well.
+</Proof>
+
+In particular, if $X$ has a deformation retraction onto a point $x_0$, then $\pi_1(X, x_0)$ is trivial, and $X$ is
+path-connected, since $s \mapsto D(x, s)$ joins $x$ to $x_0$. This is another way to look at the proof for
+star-shaped sets.
+
+## Van Kampen's theorem
+
+Suppose that $X$ is the union of two open sets $U$ and $V$ whose fundamental groups we know. What is
+the fundamental group of $X$? A loop in $X$ will in general wander back and forth between $U$ and $V$. But it can
+be cut into finitely many pieces, each of which lies in $U$ or in $V$. If $U \cap V$ is path-connected,
+we can join the division points to the base point inside $U \cap V$, and so write the loop as a product
+of loops, each in $U$ or in $V$. This is the picture to keep in mind.
+
+<Diagram name="0BG0-cutting-a-loop" alt="Two overlapping regions U and V with base point x_0 in the overlap. A loop is divided into three pieces, the first and third in U and the second in V. Dotted paths s_1 and s_2 in the overlap join x_0 to the two division points.">
+The loop $\gamma \simeq \gamma_1 \cdot \gamma_2 \cdot \gamma_3$ is homotopic to
+$(\gamma_1 \cdot s_1^{-1}) \cdot (s_1 \cdot \gamma_2 \cdot s_2^{-1}) \cdot (s_2 \cdot \gamma_3)$, a product of a
+loop in $U$, a loop in $V$ and a loop in $U$.
+</Diagram>
+
+So the images of $\pi_1(U)$ and $\pi_1(V)$ generate $\pi_1(X)$. It remains to describe the relations. One kind of
+relation is forced on us: a loop in $U \cap V$ gives an element of $\pi_1(U)$ and an element of $\pi_1(V)$, and
+the two become equal in $\pi_1(X)$. Van Kampen's theorem says that all relations follow from these. The
+clearest way to express this is to say which homomorphisms out of $\pi_1(X)$ exist: a homomorphism on
+$\pi_1(X)$ is the same as a homomorphism on $\pi_1(U)$ and one on $\pi_1(V)$ that agree on loops in $U \cap V$.
+
+<Theorem id="0BIF" name="Van Kampen's theorem" long="Van Kampen's theorem, as a mapping property">
+Let $X = U \cup V$ with $U$, $V$ and $U \cap V$ open in $X$ and path-connected, and let $x_0 \in U \cap V$. Write
+$i_U \colon U \to X$, $i_V \colon V \to X$, $j_U \colon U \cap V \to U$ and $j_V \colon U \cap V \to V$ for the
+inclusions.
+
+1. The group $\pi_1(X, x_0)$ is generated by the images of $(i_U)_*$ and $(i_V)_*$.
+2. Let $G$ be a group, and let $\varphi_U \colon \pi_1(U, x_0) \to G$ and $\varphi_V \colon \pi_1(V, x_0) \to G$ be
+   homomorphisms that agree on $\pi_1(U \cap V, x_0)$, that is,
+   $$
+   \varphi_U \circ (j_U)_* = \varphi_V \circ (j_V)_* .
+   $$
+   Then there is exactly one homomorphism $\Phi \colon \pi_1(X, x_0) \to G$ with $\Phi \circ (i_U)_* = \varphi_U$
+   and $\Phi \circ (i_V)_* = \varphi_V$.
+</Theorem>
+
+Uniqueness will follow from part 1. For existence we have no choice about the value of $\Phi$ on a loop: cut the
+loop into pieces as above, apply $\varphi_U$ or $\varphi_V$ to each of the resulting loops, and multiply. What has to be
+shown is that the result does not depend on how the loop was cut, nor on the loop within its homotopy class. For the first
+we compare two ways of cutting with a common refinement, and for the second we cut the square on which a homotopy
+is defined into small squares.
+
+<Proof>
+In this proof $W$ always stands for one of the two sets $U$ and $V$. For every point $x \in X$ we choose a path
+$s_x$ from $x_0$ to $x$, as follows: $s_x$ lies in $U \cap V$ if $x \in U \cap V$, in $U$ if $x \notin V$, and in $V$ if
+$x \notin U$; and $s_{x_0} = c_{x_0}$. This is possible because the three sets are path-connected.
+Then for every $W$ and every $x \in W$, the path $s_x$ lies in $W$.
+
+**Step 1: generation.** Let $\gamma$ be a loop in $X$ at $x_0$. By <Ref id="0BI5" /> there are
+$0 = t_0 \lt \dots \lt t_n = 1$ and $W_1, \dots, W_n \in \lbrace U, V\rbrace$ with
+$\gamma([t_{i-1}, t_i]) \subseteq W_i$. Let $\gamma_i$ be the part of $\gamma$ on $[t_{i-1}, t_i]$ as in
+<Ref id="0BI4" />, and $x_i = \gamma(t_i)$, so that $x_n = x_0$ is the base point again. In terms of classes of paths,
+$$
+[\gamma] = [\gamma_1][\gamma_2] \cdots [\gamma_n] = \prod_{i=1}^n [s_{x_{i-1}}][\gamma_i][s_{x_i}]^{-1} ,
+$$
+because $[s_{x_i}]^{-1}[s_{x_i}]$ cancels for $0 \lt i \lt n$, and $s_{x_0}$ is constant. The $i$-th factor is
+the class of a loop at $x_0$ in $W_i$. This proves part 1. Two homomorphisms that agree on generators are equal, so
+$\Phi$ is unique.
+
+**Step 2: values on short paths.** Let $\gamma$ be a path in $W$ from $x$ to $y$. It need not be a loop, but the
+chosen paths $s_x$ and $s_y$ complete it to a loop at $x_0$. We put
+$$
+\Phi_W(\gamma) = \varphi_W\bigl([s_x \cdot \gamma \cdot s_y^{-1}]\bigr) \in G ,
+$$
+where the loop $s_x \cdot \gamma \cdot s_y^{-1}$ lies in $W$ and the class is taken in $\pi_1(W, x_0)$. This has the
+following properties.
+
+- (a) If $\gamma \simeq \gamma'$ by a homotopy with values in $W$, then $\Phi_W(\gamma) = \Phi_W(\gamma')$.
+- (b) If $\gamma$ and $\delta$ are paths in $W$ and $\delta$ begins where $\gamma$ ends, then
+  $\Phi_W(\gamma \cdot \delta) = \Phi_W(\gamma)\,\Phi_W(\delta)$. Indeed, if $\gamma$ goes from $x$ to $y$ and $\delta$ from $y$
+  to $z$, then $[s_x \cdot \gamma \cdot \delta \cdot s_z^{-1}] = [s_x \cdot \gamma \cdot s_y^{-1}][s_y \cdot \delta \cdot s_z^{-1}]$ in
+  $\pi_1(W, x_0)$, and $\varphi_W$ is a homomorphism. For a constant path, $\Phi_W(c_x) = \varphi_W([s_x \cdot s_x^{-1}]) = 1$.
+- (c) If $\gamma$ lies in $U \cap V$, then $\Phi_U(\gamma) = \Phi_V(\gamma)$. Indeed, $s_x \cdot \gamma \cdot s_y^{-1}$ is then a loop in
+  $U \cap V$, and $\varphi_U$ and $\varphi_V$ agree on the classes of such loops.
+
+**Step 3: values on all paths.** Let $\gamma$ be any path in $X$. By a *division* of $\gamma$ we mean numbers
+$0 = t_0 \lt \dots \lt t_n = 1$ together with sets $W_1, \dots, W_n \in \lbrace U, V\rbrace$ such that
+$\gamma([t_{i-1}, t_i]) \subseteq W_i$ for every $i$. Divisions exist, as in Step 1. We claim that
+$$
+\Phi(\gamma) = \Phi_{W_1}(\gamma_1)\,\Phi_{W_2}(\gamma_2) \cdots \Phi_{W_n}(\gamma_n)
+$$
+is the same for all divisions of $\gamma$. If two divisions have the same numbers $t_i$, and $W_i \ne W_i'$ for some $i$,
+then $\gamma_i$ lies in $U \cap V$, and the $i$-th factors agree by (c). Next, insert one more number $t'$ between
+$t_{i-1}$ and $t_i$, using the set $W_i$ for both new intervals. The piece $\gamma_i$ is replaced by two pieces
+$\gamma_i'$ and $\gamma_i''$, and $\gamma_i \simeq \gamma_i' \cdot \gamma_i''$ by a homotopy in $W_i$ (<Ref id="0BI4" />, part 1, for the
+path $\gamma_i$). So $\Phi_{W_i}(\gamma_i) = \Phi_{W_i}(\gamma_i')\,\Phi_{W_i}(\gamma_i'')$ by (a) and (b), and the product does not
+change. Any two divisions can be refined, by inserting numbers in this way, to divisions with the same numbers
+$t_i$. Hence they give the same value.
+
+Now $\Phi(\gamma \cdot \delta) = \Phi(\gamma)\,\Phi(\delta)$ whenever $\gamma \cdot \delta$ is defined: divisions of $\gamma$ and
+of $\delta$, moved to $[0, \frac12]$ and $[\frac12, 1]$, form a division of $\gamma \cdot \delta$ with the same pieces.
+
+**Step 4: homotopic paths have the same value.** Let $H$ be a homotopy from $\gamma$ to $\gamma'$, two paths in
+$X$ from $x$ to $y$. By <Ref id="0BI5" /> we can choose $n$ such that $H$ maps each of the $n^2$ squares of
+side $\frac1n$ into $U$ or into $V$. Let $\gamma_k(t) = H(t, \frac kn)$, so $\gamma_0 = \gamma$ and
+$\gamma_n = \gamma'$. We show that $\Phi(\gamma_{k-1}) = \Phi(\gamma_k)$ for $1 \le k \le n$.
+
+<Diagram name="0BG0-one-row" alt="A row of four squares between the paths gamma_(k-1), along the bottom, and gamma_k, along the top. The bottom sides are b_1 to b_4, the top sides a_1 to a_4, the vertical sides v_0 to v_4, and the squares are labelled W_1 to W_4.">
+One row of the grid, for $n = 4$. Each square is mapped into one of $U$ and $V$. The two outer vertical sides
+are constant paths.
+</Diagram>
+
+Consider the $k$-th row of squares, $[\frac{i-1}{n}, \frac in] \times [\frac{k-1}{n}, \frac kn]$ for $i = 1, \dots, n$,
+and choose $W_i \in \lbrace U, V\rbrace$ containing the image of the $i$-th one. Let $b_i$ and $a_i$ be the paths
+given by $H$ on its bottom and top sides, from left to right, and let $v_{i-1}$ and $v_i$ be the paths
+given by its left and right sides, upwards. Since $v_i$, for $0 \lt i \lt n$, lies in $W_i \cap W_{i+1}$, the
+element $g_i = \Phi(v_i)$ of $G$ can be computed in either of these sets. By <Ref id="0BI4" />, part 2, we have
+$b_i \cdot v_i \simeq v_{i-1} \cdot a_i$ by a homotopy in $W_i$. So (a) and (b) give
+$$
+\Phi(b_i)\,g_i = g_{i-1}\,\Phi(a_i), \qquad\text{that is,}\qquad \Phi(b_i) = g_{i-1}\,\Phi(a_i)\,g_i^{-1} .
+$$
+The numbers $\frac in$ with the sets $W_i$ form a division of $\gamma_{k-1}$ with pieces $b_i$, and a
+division of $\gamma_k$ with pieces $a_i$. Therefore
+$$
+\Phi(\gamma_{k-1}) = \prod_{i=1}^n \Phi(b_i) = \prod_{i=1}^n g_{i-1}\,\Phi(a_i)\,g_i^{-1} = g_0\,\Phi(\gamma_k)\,g_n^{-1} .
+$$
+The end points stay fixed during the homotopy $H$, so $v_0$ and $v_n$ are constant paths, and
+$g_0 = g_n = 1$ by (b). Hence $\Phi(\gamma_{k-1}) = \Phi(\gamma_k)$.
+
+**Conclusion.** By Step 4, $\Phi([\gamma]) = \Phi(\gamma)$ is well defined on $\pi_1(X, x_0)$, and by Step 3 it is a
+homomorphism. If $\gamma$ is a loop at $x_0$ in $W$, then the division with $n = 1$ and $W_1 = W$ gives
+$\Phi(\gamma) = \varphi_W([s_{x_0} \cdot \gamma \cdot s_{x_0}^{-1}]) = \varphi_W([\gamma])$, since $s_{x_0}$ is constant. So
+$\Phi \circ (i_W)_* = \varphi_W$ for $W = U$ and $W = V$.
+</Proof>
+
+The openness of $U$ and $V$ was used in cutting the loop and the square, through the Lebesgue number. The path-connectedness
+of the three sets was used in choosing the paths $s_x$. For $U \cap V$ this hypothesis is easily overlooked, and
+Example 4 below shows that without it the theorem fails.
+
+Many books state the theorem as a formula for $\pi_1(X, x_0)$ in terms of
+"free products with amalgamation". The mapping property contains the same information, because it determines the group up to isomorphism. To see this, write
+$\Pi = \pi_1(X, x_0)$, and let $\Pi'$ be another group with homomorphisms from $\pi_1(U, x_0)$ and $\pi_1(V, x_0)$ that agree on
+$\pi_1(U \cap V, x_0)$ and have the property in part 2. The property of $\Pi$ gives a homomorphism $\Pi \to \Pi'$ compatible with the
+given homomorphisms, and the property of $\Pi'$ gives one $\Pi' \to \Pi$. The composite $\Pi \to \Pi' \to \Pi$ is
+compatible with $(i_U)_*$ and $(i_V)_*$. So is the identity of $\Pi$, and there is only one such homomorphism, so
+the composite is the identity. The same holds for the other composite, and the two groups are isomorphic. We shall always
+use the theorem in the form of the mapping property.
+
+## Attaching a simply connected piece
+
+The most frequent application is to the case where $V$ is simply connected. Then every loop of
+$U \cap V$ is null-homotopic in $V$, and so it is trivial in $\pi_1(X)$. We expect that $\pi_1(X)$ is the quotient of
+$\pi_1(U)$ in which these loops have been made trivial. A quotient of a group is formed by a normal subgroup, so we need the
+smallest normal subgroup that contains the classes of these loops.
+
+<Definition id="0BIG" name="Normal subgroup generated by a set">
+Let $\Pi$ be a group and $S \subseteq \Pi$ a subset. The *normal subgroup of $\Pi$ generated by $S$* is the
+intersection of all normal subgroups of $\Pi$ that contain $S$.
+</Definition>
+
+It is a normal subgroup, and the smallest one containing $S$. Explicitly, it consists of all finite products of
+elements $gsg^{-1}$ and $gs^{-1}g^{-1}$ with $g \in \Pi$ and $s \in S$ (the empty product being $1$). These products form a
+subgroup that is stable under conjugation and contains $S$, and every normal subgroup containing $S$ contains
+them. This may be larger than the subgroup generated by $S$. For example, let $\Pi = S_3$ and let $S$ consist of one
+transposition $s$. The subgroup generated by $S$ is $\lbrace 1, s\rbrace$. The normal subgroup generated by $S$ contains all conjugates of $s$, which are
+the three transpositions, and so it is the whole of $S_3$.
+
+By <Ref id="018Z" />, a homomorphism $\varphi \colon \Pi \to G$ factors through the quotient of
+$\Pi$ by the normal subgroup generated by $S$ if and only if $\varphi(s) = 1$ for every $s \in S$.
+
+<Theorem id="0BIH" name="Attaching a simply connected piece" label="Corollary">
+Let $X = U \cup V$ with $U$, $V$ and $U \cap V$ open in $X$ and path-connected, let $x_0 \in U \cap V$, and suppose that
+$V$ is simply connected. Then $(i_U)_* \colon \pi_1(U, x_0) \to \pi_1(X, x_0)$ is surjective, and its kernel is the normal
+subgroup of $\pi_1(U, x_0)$ generated by the image of $\pi_1(U \cap V, x_0)$. If $U$ is simply connected as well, then
+$X$ is simply connected.
+</Theorem>
+
+<Proof>
+By <Ref id="0BIF" />, part 1, the group $\pi_1(X, x_0)$ is generated by the images of $\pi_1(U, x_0)$ and of the trivial group
+$\pi_1(V, x_0)$, so $(i_U)_*$ is surjective.
+
+Let $N$ be the normal subgroup generated by the image of $\pi_1(U \cap V, x_0)$ in $\pi_1(U, x_0)$. A loop at $x_0$ in
+$U \cap V$ is null-homotopic in $V$, hence in $X$. So the kernel of $(i_U)_*$ contains the image of $\pi_1(U \cap V, x_0)$, and since it
+is a normal subgroup, it contains $N$.
+
+For the other inclusion we apply <Ref id="0BIF" />, part 2, to the group $G = \pi_1(U, x_0)/N$. Let
+$\varphi_U \colon \pi_1(U, x_0) \to G$ be the quotient map and $\varphi_V$ the trivial homomorphism on the trivial group
+$\pi_1(V, x_0)$. They agree on $\pi_1(U \cap V, x_0)$, because $\varphi_U$ maps its image in $\pi_1(U, x_0)$ to $1$. So
+there is a homomorphism $\Phi \colon \pi_1(X, x_0) \to G$ with $\Phi \circ (i_U)_* = \varphi_U$. If $(i_U)_*(a) = 1$, then
+$\varphi_U(a) = \Phi(1) = 1$, which means $a \in N$.
+
+Finally, $X$ is path-connected, being the union of two path-connected sets with the common point $x_0$. If
+$\pi_1(U, x_0)$ is trivial, so is its image $\pi_1(X, x_0)$.
+</Proof>
+
+On a sphere one might argue as follows: a loop misses some point, and the sphere without a
+point is a plane, in which the loop contracts. The first half of this argument is wrong as it
+stands, since there are continuous loops that pass through every point of the sphere. The corollary avoids
+the difficulty, because it cuts every loop into pieces that miss one of two chosen points.
+
+<Theorem id="0BII" name="The sphere is simply connected">
+The sphere $S^2 = \lbrace (a, b, c) \in \mathbb{R}^3 : a^2 + b^2 + c^2 = 1\rbrace$, and with it the Riemann sphere
+$\hat{\mathbb{C}}$, is simply connected.
+</Theorem>
+
+<Proof>
+Let $N = (0, 0, 1)$ and $S = (0, 0, -1)$, and let $U = S^2 \setminus \lbrace N\rbrace$ and
+$V = S^2 \setminus \lbrace S\rbrace$. These are open sets with union $S^2$. On <Ref id="00NM" /> (second example) it is shown
+that stereographic projection from $N$ extends to a homeomorphism $S^2 \to \hat{\mathbb{C}}$ with $N \mapsto \infty$. It restricts to a
+homeomorphism $\sigma \colon U \to \mathbb{C}$, $\sigma(a, b, c) = (a + ib)/(1 - c)$, and $\sigma(S) = 0$. So $U$
+is simply connected (<Ref id="0BIC" />). The reflection $(a, b, c) \mapsto (a, b, -c)$ is a homeomorphism of $S^2$ that exchanges $U$ and
+$V$, so $V$ is simply connected too.
+
+The map $\sigma$ sends $U \cap V$ homeomorphically onto $\mathbb{C} \setminus \lbrace 0\rbrace$. This set is
+path-connected: given $z, w \ne 0$, choose $p \in \mathbb{C}$ that is a real multiple neither of $z$ nor of $w$; then the segments from $z$ to
+$p$ and from $p$ to $w$ avoid $0$. Now <Ref id="0BIH" /> applies.
+</Proof>
+
+## Examples
+
+**Example 1: the punctured plane.** Let $\mathbb{C}^\times = \mathbb{C} \setminus \lbrace 0\rbrace$ and let
+$S^1 = \lbrace \lvert z\rvert = 1\rbrace$. The map
+$$
+D(z, s) = (1 - s)z + s\frac{z}{\lvert z\rvert} = \Bigl(1 - s + \frac{s}{\lvert z\rvert}\Bigr)z
+$$
+moves $z$ along its ray to the unit circle. The factor in brackets is positive, so $D$ takes values in $\mathbb{C}^\times$, and
+$D(z, s) = z$ if $\lvert z\rvert = 1$. So $D$ is a deformation retraction, and $\pi_1(S^1, 1) \to \pi_1(\mathbb{C}^\times, 1)$ is an
+isomorphism. The same formula works for every annulus $\lbrace r \lt \lvert z\rvert \lt R\rbrace$ with
+$0 \le r \lt 1 \lt R$, because the segment from $z$ to $z/\lvert z\rvert$ consists of points whose absolute value lies between
+$\lvert z\rvert$ and $1$. All these spaces therefore have the fundamental group of a circle. We have not yet computed that
+group. In <Ref id="0BJD" /> we shall
+prove that it is infinite cyclic, generated by the class of the loop $t \mapsto e^{2\pi it}$; for that, one needs an argument that
+detects loops which are *not* null-homotopic, and coverings will provide it.
+
+**Example 2: filling the puncture.** Take $X = \mathbb{C}$, with $U = \mathbb{C}^\times$ and $V$ the open unit disc. Then
+$U \cap V$ is the punctured disc, and we take a base point in it. By <Ref id="0BIH" />, the kernel of
+$\pi_1(\mathbb{C}^\times) \to \pi_1(\mathbb{C})$ is the normal subgroup generated by the loops in the punctured disc. But
+$\pi_1(\mathbb{C})$ is trivial. So the loops near the puncture generate $\pi_1(\mathbb{C}^\times)$ as a normal subgroup. This fits with
+Example 1, where we saw that all loops can be pushed onto a circle. The same argument at a point of a surface
+will tell us how the fundamental group changes when points are removed.
+
+**Example 3: a figure eight.** Let $C_1$ and $C_2$ be the circles in $\mathbb{C}$ with radius $1$ and centres $-1$ and $1$. They touch
+at $0$. Let $X = C_1 \cup C_2$ and $x_0 = 0$.
+
+<Diagram name="0BG0-figure-eight" alt="Three pictures: two circles touching at 0; the same with the point 2 removed and arrows along the opened right-hand circle towards 0; the same with the point -2 removed and arrows along the opened left-hand circle towards 0.">
+With the point $2$ removed, the right-hand circle becomes an open arc, which can be drawn in to the point
+$0$. What remains is $C_1$. With the point $-2$ removed, the roles of the two circles are exchanged.
+</Diagram>
+
+The sets $U = X \setminus \lbrace 2\rbrace$ and $V = X \setminus \lbrace -2\rbrace$ are open in $X$. The points of $C_2 \setminus \lbrace 2\rbrace$
+are the numbers $1 - e^{i\theta}$ with $-\pi \lt \theta \lt \pi$, and $\theta = 0$ gives $0$. Let $D$ be the map that fixes the points of $C_1$ and sends
+$(1 - e^{i\theta}, s)$ to $1 - e^{i(1-s)\theta}$. It is continuous on the closed subsets $C_1 \times [0, 1]$ and
+$(C_2 \setminus \lbrace 2\rbrace) \times [0, 1]$ of $U \times [0, 1]$, because $\theta$ is a continuous function on
+$C_2 \setminus \lbrace 2\rbrace$. The two definitions agree for the point $0$, so $D$ is continuous, and it is a deformation retraction of $U$ onto
+$C_1$. By symmetry $V$ has a deformation retraction onto $C_2$. Doing both at once contracts $U \cap V$ to the point $0$, so
+$U \cap V$ is simply connected. The sets $U$ and $V$ are path-connected, since the deformations join each of their points to a point of the circle
+$C_1$ or $C_2$, and a circle is path-connected.
+
+The agreement condition in <Ref id="0BIF" /> is now empty. Identifying $\pi_1(U, 0)$ with $\pi_1(C_1, 0)$ and
+$\pi_1(V, 0)$ with $\pi_1(C_2, 0)$ by <Ref id="0BIE" />, we conclude: *for every group $G$ and every pair of homomorphisms
+$\pi_1(C_1, 0) \to G$ and $\pi_1(C_2, 0) \to G$ there is exactly one homomorphism $\pi_1(X, 0) \to G$ inducing both.* Once we know
+that $\pi_1(C_1, 0)$ and $\pi_1(C_2, 0)$ are infinite cyclic, we can choose generators. Let $a$ and $b$ be their images in $\pi_1(X, 0)$, the classes of loops that run once
+round $C_1$ and once round $C_2$. The statement then says that for any elements $g, h$ of any group
+$G$ there is exactly one homomorphism $\pi_1(X, 0) \to G$ with $a \mapsto g$ and $b \mapsto h$. Taking two elements
+$g, h$ that do not commute, for instance two different transpositions in $S_3$, we see that $a$ and $b$ do not commute, since
+otherwise their images would commute too. So
+fundamental groups need not be abelian.
+
+**Example 4: why the intersection must be connected.** The circle $S^1$ is the union of the open arcs
+$U = S^1 \setminus \lbrace i\rbrace$ and $V = S^1 \setminus \lbrace -i\rbrace$. Each is homeomorphic to an open interval, so both are simply connected.
+If van Kampen's theorem applied, $\pi_1(S^1)$ would be trivial, but it is infinite cyclic (<Ref id="0BJD" />). The theorem does not apply, since $U \cap V$ consists of two
+disjoint arcs, the right half and the left half of the circle, and is not path-connected. <Ref id="0BIO" /> looks at the step of the proof that breaks down.
+
+## Exercises
+
+<Exercise id="0BIJ" difficulty="1" about="0BIC">
+Let $\gamma$ be a loop in $\mathbb{C}^\times$ that never meets the negative real axis. Show that $\gamma$ is null-homotopic in
+$\mathbb{C}^\times$. Is the converse true?
+
+<Solution>
+
+The loop lies in $S = \mathbb{C} \setminus (-\infty, 0]$. This set is star-shaped with respect to $1$: if $z \in S$, a point
+$(1 - s)z + s$ with $0 \le s \le 1$ that is real satisfies $s = 1$ or $z \in \mathbb{R}$. In the first case it is $1$. In the second case $z \gt 0$, and
+the point is positive. So the segment avoids $(-\infty, 0]$. By <Ref id="0BIC" /> the space $S$ is simply connected, and
+$\gamma$ is null-homotopic in $S$, hence in $\mathbb{C}^\times$.
+
+The converse is false. The loop $t \mapsto -2 + e^{2\pi it}$ lies in the disc of radius $\frac32$ about $-2$, which is simply connected and
+does not contain $0$. So it is null-homotopic in $\mathbb{C}^\times$, but it passes through $-1$ and $-3$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0BIK" difficulty="2" name="Products of spaces" about="0BI7">
+Let $X$ and $Y$ be spaces with points $x_0$ and $y_0$. Show that the projections $X \times Y \to X$ and $X \times Y \to Y$ induce an isomorphism
+$$
+\pi_1(X \times Y, (x_0, y_0)) \to \pi_1(X, x_0) \times \pi_1(Y, y_0) ,
+$$
+where the group on the right consists of pairs, multiplied componentwise. Given that $\pi_1(S^1)$ is infinite cyclic, what is the fundamental
+group of the torus $S^1 \times S^1$?
+
+<Solution>
+
+Write $\operatorname{pr}_1, \operatorname{pr}_2$ for the projections. The map $\Theta[\gamma] = ([\operatorname{pr}_1 \circ \gamma], [\operatorname{pr}_2 \circ \gamma])$ is a
+homomorphism, because each component is one (<Ref id="0BI7" />).
+
+We use that a map to $X \times Y$ is continuous if and only if its two components are (<Ref id="01PN" />, part 2).
+
+*Surjective.* Given loops $\alpha$ at $x_0$ and $\beta$ at $y_0$, the map $\gamma(t) = (\alpha(t), \beta(t))$ is a loop at $(x_0, y_0)$, and
+$\Theta[\gamma] = ([\alpha], [\beta])$.
+
+*Injective.* Suppose $\Theta[\gamma]$ is trivial. Then there are homotopies $H_1$ from $\operatorname{pr}_1 \circ \gamma$ to $c_{x_0}$ and $H_2$ from
+$\operatorname{pr}_2 \circ \gamma$ to $c_{y_0}$. The map $(H_1, H_2)$ is a homotopy from $\gamma$ to the constant loop at
+$(x_0, y_0)$, since it is constant on the vertical sides of the square.
+
+For the torus we get $\mathbb{Z} \times \mathbb{Z}$, generated by the loops $t \mapsto (e^{2\pi it}, 1)$ and
+$t \mapsto (1, e^{2\pi it})$. In particular these two loops commute, in contrast to the figure eight.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0BIL" difficulty="2" name="Topological groups" about="0BI4">
+Let $G$ be a topological group with identity $e$ (<Ref id="01PM" />). Show that $\pi_1(G, e)$ is abelian, and that for loops $\alpha, \beta$ at $e$ the product
+$[\alpha][\beta]$ is also the class of the loop $t \mapsto \alpha(t)\beta(t)$, where the values are multiplied in $G$.
+
+<Hint>
+
+Consider the map $f(t, s) = \alpha(t)\beta(s)$ on the unit square. What are its four sides?
+
+</Hint>
+
+<Solution>
+
+The map $f(t, s) = \alpha(t)\beta(s)$ is continuous on $[0, 1] \times [0, 1]$, because multiplication in $G$ is. Since
+$\alpha$ and $\beta$ begin and end at $e$, the bottom side is $f(t, 0) = \alpha(t)$, the right side is $f(1, s) = \beta(s)$, the left side is
+$f(0, s) = \beta(s)$, and the top side is $f(t, 1) = \alpha(t)$. By <Ref id="0BI4" />, part 2,
+$\alpha \cdot \beta \simeq \beta \cdot \alpha$. So $\pi_1(G, e)$ is abelian.
+
+The loop $t \mapsto \alpha(t)\beta(t)$ is $f \circ \delta$, where $\delta(t) = (t, t)$ is the diagonal of the square. The loop
+$\alpha \cdot \beta$ is $f \circ \rho$, where $\rho$ runs along the bottom and then up the right side. Both $\delta$ and $\rho$ go from
+$(0, 0)$ to $(1, 1)$ in the convex square, so $f \circ \delta \simeq f \circ \rho$ by <Ref id="0BI2" />.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0BIM" difficulty="2" name="Loops that bound a disc" about="0BI0">
+Let $\bar{\mathbb{D}} = \lbrace z \in \mathbb{C} : \lvert z\rvert \le 1\rbrace$, and let $\gamma$ be a loop in $X$ at $x_0$. Show that $\gamma$ is
+null-homotopic if and only if there is a continuous map $F \colon \bar{\mathbb{D}} \to X$ with $F(e^{2\pi it}) = \gamma(t)$ for all $t \in [0, 1]$.
+
+<Hint>
+
+For one direction, consider $q(t, s) = (1 - s)e^{2\pi it} + s$, which maps the unit square onto the closed disc. Which points of the square have the same image?
+
+</Hint>
+
+<Solution>
+
+Suppose $F$ exists. In the convex set $\bar{\mathbb{D}}$ the loop $\omega(t) = e^{2\pi it}$ is homotopic to the constant loop at $1$, by
+<Ref id="0BI2" />. So $\gamma = F \circ \omega$ is homotopic to the constant loop at $F(1) = x_0$.
+
+Conversely, let $H$ be a homotopy from $\gamma$ to $c_{x_0}$. Consider $q(t, s) = (1 - s)e^{2\pi it} + s$. It is continuous on
+$[0, 1] \times [0, 1]$ with values in $\bar{\mathbb{D}}$, by convexity. For fixed $s \lt 1$ the points $q(t, s)$ form the circle with centre $s$ and radius
+$1 - s$, which passes through $1$.
+
+We have $q(t, s) = 1$ exactly if $s = 1$ or $t \in \lbrace 0, 1\rbrace$. On all these points $H = x_0$. Now let $z \in \bar{\mathbb{D}}$ with
+$z \ne 1$. The equation $q(t, s) = z$ requires $\lvert z - s\rvert = 1 - s$. Squaring gives
+$$
+\lvert z\rvert^2 - 2s\operatorname{Re} z = 1 - 2s, \qquad\text{so}\qquad s = \frac{1 - \lvert z\rvert^2}{2(1 - \operatorname{Re} z)} ,
+$$
+where $\operatorname{Re} z \lt 1$ because $\lvert z\rvert \le 1$ and $z \ne 1$. This number satisfies $0 \le s \lt 1$, the last inequality
+because $2(1 - \operatorname{Re} z) - (1 - \lvert z\rvert^2) = \lvert z - 1\rvert^2 \gt 0$. For it, $(z - s)/(1 - s)$ has absolute value $1$ and is not $1$, so it is
+$e^{2\pi it}$ for exactly one $t \in (0, 1)$. Hence $z$ has exactly one preimage.
+
+So $q$ is surjective, and $H$ is constant on the fibres of $q$. There is therefore a map $F \colon \bar{\mathbb{D}} \to X$ with $F \circ q = H$. The square is
+compact and $\bar{\mathbb{D}}$ is Hausdorff, so $q$ is a quotient map (<Ref id="01PU" />, part 5), and $F$ is continuous (<Ref id="01PO" />, part 1). Finally
+$F(e^{2\pi it}) = F(q(t, 0)) = H(t, 0) = \gamma(t)$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0BIN" difficulty="2" name="Homotopic maps" about="0BI9">
+Let $f, g \colon X \to Y$ be *homotopic* maps: there is a continuous $F \colon X \times [0, 1] \to Y$ with $F(x, 0) = f(x)$ and $F(x, 1) = g(x)$. Let
+$x_0 \in X$ and $u(s) = F(x_0, s)$, a path from $f(x_0)$ to $g(x_0)$.
+
+1. Show that $g_* = u_\# \circ f_*$ on $\pi_1(X, x_0)$.
+2. Let $h \colon X \to Y$ and $k \colon Y \to X$ be continuous maps such that $k \circ h$ is homotopic to $\operatorname{id}_X$ and $h \circ k$ is homotopic
+   to $\operatorname{id}_Y$. Show that $h_* \colon \pi_1(X, x_0) \to \pi_1(Y, h(x_0))$ is an isomorphism.
+
+<Solution>
+
+1. Let $\gamma$ be a loop in $X$ at $x_0$ and put $L(t, s) = F(\gamma(t), s)$. Then $L(0, s) = L(1, s) = u(s)$, the loop $L(\cdot, 0)$ is
+$f \circ \gamma$ and the loop $L(\cdot, 1)$ is $g \circ \gamma$. By <Ref id="0BI9" />, $[g \circ \gamma] = u_\#[f \circ \gamma]$.
+
+2. By part 1 with $f = \operatorname{id}_X$ and $g = k \circ h$, the homomorphism
+$k_* \circ h_* \colon \pi_1(X, x_0) \to \pi_1(X, k(h(x_0)))$ equals $u_\#$ for some path $u$. This is an isomorphism (<Ref id="0BI8" />), so
+$h_*$ is injective. In the same way, with the base point $h(x_0)$ of $Y$, the composite
+$$
+\pi_1(Y, h(x_0)) \xrightarrow{\ k_*\ } \pi_1(X, k(h(x_0))) \xrightarrow{\ h_*\ } \pi_1(Y, h(k(h(x_0))))
+$$
+is an isomorphism, so this $k_*$ is injective. The composite $k_* \circ h_*$ is surjective, so $k_*$ is surjective as well, hence bijective. Therefore
+$h_* = k_*^{-1} \circ (k_* \circ h_*)$ is an isomorphism.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0BIO" difficulty="2" name="Van Kampen on the circle" about="0BIF">
+In Example 4, let $x_0 = 1$ and let $\omega(t) = e^{2\pi it}$. Cut $\omega$ at $t = \frac12$ into $\omega_1$ and $\omega_2$. In which of the sets $U$, $V$ do the
+pieces lie? Which part of <Ref id="0BIF" /> is false in this situation (use that $\omega$ is not null-homotopic), and at which point does its proof break down?
+
+<Solution>
+
+The piece $\omega_1$ runs through the upper half of the circle from $1$ to $-1$. It passes through $i$, so it lies in $V = S^1 \setminus \lbrace -i\rbrace$ and
+not in $U$. The piece $\omega_2$ runs through the lower half from $-1$ back to $1$, and lies in $U$ but not in $V$.
+
+Part 1 is false. The groups $\pi_1(U, 1)$ and $\pi_1(V, 1)$ are trivial, so their images do not generate $\pi_1(S^1, 1)$, which contains
+$[\omega] \ne 1$.
+
+To write $\omega$ as a product of a loop in $V$ and a loop in $U$, the proof uses a path $s$ from $1$ to the division point $-1$, and the loops are
+$\omega_1 \cdot s^{-1}$ and $s \cdot \omega_2$. The first must lie in $V$ and the second in $U$, so $s$ must lie in $U \cap V$. But $1$ and $-1$ lie in different
+pieces of $U \cap V$, the arcs $\lbrace\operatorname{Re} z \gt 0\rbrace$ and $\lbrace\operatorname{Re} z \lt 0\rbrace$ of the circle, and no path in $U \cap V$ joins them. The proof therefore breaks down at its very first
+choice, that of the paths $s_x$ for $x \in U \cap V$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0BIP" difficulty="2" name="Increasing unions" about="0BI5">
+Let $U_1 \subseteq U_2 \subseteq U_3 \subseteq \dots$ be open subsets of $X$ with $X = \bigcup_n U_n$. Show that if every $U_n$ is simply connected, then so is $X$. More
+generally, let every $U_n$ be path-connected and let $x_0 \in U_1$. Show that an element of $\pi_1(U_1, x_0)$ that becomes trivial in
+$\pi_1(X, x_0)$ becomes trivial in $\pi_1(U_n, x_0)$ for some $n$.
+
+<Solution>
+
+A compact subset $K$ of $X$ is covered by the open sets $U_n$, hence by finitely many of them (<Ref id="01PU" />, part 1), and so it lies in the largest of these. The images of paths and of
+homotopies are compact, as images of compact sets under continuous maps (<Ref id="01PU" />, part 4). Therefore every path and every homotopy in $X$ lies in one of the $U_n$.
+
+For the second claim, let $\gamma$ be a loop in $U_1$ at $x_0$ and $H$ a homotopy in $X$ from $\gamma$ to $c_{x_0}$. Then $H$ has values in some $U_n$, so
+$\gamma$ is null-homotopic in $U_n$.
+
+For the first claim, two points of $X$ lie in a common $U_n$, and are joined by a path there, so $X$ is path-connected; it is not empty. A
+loop in $X$ at $x_0 \in U_1$ lies in some $U_n$, and is null-homotopic there, hence in $X$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0BIQ" difficulty="3" name="The plane without two points" about="0BIF 0BIE">
+Let $X = \mathbb{C} \setminus \lbrace 0, 2\rbrace$ and $x_0 = 1$. Assume that $\pi_1(S^1, 1)$ is infinite cyclic, generated by $t \mapsto e^{2\pi it}$. Let
+$a, b \in \pi_1(X, 1)$ be the classes of the loops
+$$
+\alpha(t) = e^{2\pi it}, \qquad \beta(t) = 2 - e^{2\pi it} ,
+$$
+which go once round $0$ and once round $2$. How many homomorphisms $\pi_1(X, 1) \to S_3$ are there? In how many of them do the images of $a$ and $b$ commute? What does the
+answer say about $\pi_1(X, 1)$?
+
+<Hint>
+
+Use the open sets $U = \lbrace z \in X : \operatorname{Re} z \lt \frac32\rbrace$ and $V = \lbrace z \in X : \operatorname{Re} z \gt \frac12\rbrace$.
+
+</Hint>
+
+<Hint>
+
+The number of pairs $(g, h)$ in $S_3 \times S_3$ with $gh = hg$ is the sum over $g$ of the number of elements that commute with $g$.
+
+</Hint>
+
+<Solution>
+
+Let $U$ and $V$ be as in the first hint. They are open with union $X$. The intersection is the strip $\frac12 \lt \operatorname{Re} z \lt \frac32$, from which no point
+has been removed. It is convex, so it is simply connected.
+
+We have $U = \lbrace z \ne 0 : \operatorname{Re} z \lt \frac32\rbrace$. The map $D(z, s) = (1 - s)z + sz/\lvert z\rvert$ of Example 1 is a deformation retraction of
+$U$ onto $S^1$: the points $z$ and $z/\lvert z\rvert$ both have real part less than $\frac32$, hence so does the segment between them, and it avoids $0$. In particular $U$ is path-connected, since every point is joined to the
+circle by a segment and any two points of the circle are joined by an arc. So
+$\pi_1(U, 1)$ is infinite cyclic, generated by the class of $\alpha$ (<Ref id="0BIE" />). The homeomorphism $z \mapsto 2 - z$ of $X$ fixes $1$, exchanges $U$ and $V$, and
+sends $\alpha$ to $\beta$. So $V$ is path-connected and $\pi_1(V, 1)$ is infinite cyclic, generated by the class of $\beta$.
+
+A homomorphism from an infinite cyclic group to a group $G$ is determined by the image of a generator, which can be any element of $G$. Since $U \cap V$ is
+simply connected, the agreement condition in <Ref id="0BIF" /> is empty. Hence for every pair $(g, h) \in G \times G$ there is exactly one
+homomorphism $\pi_1(X, 1) \to G$ with $a \mapsto g$ and $b \mapsto h$. For $G = S_3$ there are $6 \cdot 6 = 36$ homomorphisms.
+
+The images of $a$ and $b$ are $g$ and $h$. The identity commutes with all $6$ elements; each of the two $3$-cycles commutes with the $3$ powers of itself; each of the three transpositions
+commutes with $2$ elements, the identity and itself. So there are $6 + 2 \cdot 3 + 3 \cdot 2 = 18$ commuting pairs. In the
+other $18$ homomorphisms the images of $a$ and $b$ do not commute, so $ab \ne ba$ in $\pi_1(X, 1)$: this group is not abelian.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+- <Ref id="0DJS" /> studies covering maps. They turn a loop into a path whose end point can be read off, and this is how nontrivial fundamental groups
+  are computed. It also studies the
+  quotient $\Gamma \backslash Y$ of a space by a group $\Gamma$ for which every point of $Y$ has an open neighbourhood disjoint from all its translates by elements
+  $\gamma \ne 1$ of $\Gamma$. If $Y$ is simply connected, the fundamental group of the quotient is isomorphic to $\Gamma$.
+- <Ref id="0DJT" /> proves that the punctured plane has fundamental group $\mathbb{Z}$, and studies loops round a removed point.
+- <Ref id="0DJV" /> uses van Kampen's theorem and <Ref id="0BIH" /> for a polygon with its sides glued together, and finds the fundamental group of every
+  compact connected oriented surface that arises in this way.
+- <Ref id="0BG4" /> uses homomorphisms from the fundamental group to an abelian group to define the homology and cohomology of a surface, and
+  <Ref id="0BG5" /> integrates differential forms along elements of the fundamental group.
+- In <Ref id="0BG6" /> the group $\Gamma$ acts on the upper half-plane, which is simply connected by <Ref id="0BIC" />. This is the situation of modular curves.

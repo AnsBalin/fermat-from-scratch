@@ -1,0 +1,967 @@
+---
+id: "07J0"
+title: "Hilbert spaces and orthonormal bases"
+summary: "Orthogonal projection onto closed subspaces, the Riesz representation theorem, orthonormal bases with Parseval's identity, and Hilbert direct sums."
+kind: theorem
+area: analysis
+level: grad
+unit: fourier-analysis
+requires: ["0698", "0697", "00NM"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "folland-real-analysis Ch. 5 (§5.5)"
+  - "rudin-rca Ch. 4"
+  - "reed-simon-1 Ch. II"
+lean:
+  - "HilbertBasis"
+  - "InnerProductSpace.toDual"
+tags: []
+---
+
+An orthonormal basis $e_1, \dots, e_n$ of $\mathbb{R}^n$ turns geometry into arithmetic. The
+coordinate of a vector $v$ in the direction $e_i$ is the inner product $\langle v, e_i\rangle$, the
+vector is recovered as $v = \sum_i\langle v, e_i\rangle e_i$, and its length satisfies
+$\lVert v\rVert^2 = \sum_i\langle v, e_i\rangle^2$. No system of equations has to be solved: each
+coordinate is found separately from the others.
+
+We would like to treat functions in the same way. In $L^2([0, 1])$ the integral
+$\int_0^1f\bar g\,d\lambda$ is an inner product, and it makes sense to look for functions
+$e_1, e_2, \dots$ that are orthonormal for it and to write a given $f$ as
+$\sum_i\langle f, e_i\rangle e_i$. Now there are infinitely many coordinates, and new questions
+appear. Does the series converge? If it does, is the sum $f$? How do we recognise that a list of
+orthonormal functions is long enough, when we can no longer count up to the dimension?
+
+The answers rest on one geometric fact: from a point outside a closed subspace one can drop a
+perpendicular to it. In finite dimensions this can be read off from coordinates. In infinite
+dimensions the foot of the perpendicular has to be produced as a limit, and for this the space must be
+complete. That is why the theory is set in Hilbert spaces, and we shall see on the way what fails
+without completeness.
+
+## Orthogonal projection
+
+Throughout, $\mathbb{K}$ is $\mathbb{R}$ or $\mathbb{C}$, and all vector spaces are over $\mathbb{K}$. Inner
+products $\langle v, w\rangle$ are linear in $v$ and conjugate-linear in $w$, as in <Ref id="021P" />,
+and $\lVert v\rVert = \sqrt{\langle v, v\rangle}$. A *Hilbert space* is an inner product space that is
+complete for this norm (<Ref id="06QA" />). We put no condition on its dimension, which may be finite, countable or
+uncountable; the space $\lbrace 0\rbrace$ is allowed. Our main examples are the spaces $L^2(\mu)$
+(<Ref id="06QB" />) and among them $\ell^2(I)$, the functions $a \colon I \to \mathbb{K}$ on a set $I$ with
+$\sum_{i \in I}\lvert a_i\rvert^2 \lt \infty$, with $\langle a, b\rangle = \sum_{i \in I}a_i\overline{b_i}$.
+Every finite-dimensional inner product space is a Hilbert space too: in an orthonormal basis its norm is the norm
+$\lVert\cdot\rVert_2$ of $\mathbb{K}^n$, which is complete (<Ref id="01O6" />).
+
+We begin with three facts that hold in every inner product space, complete or not.
+
+<Theorem id="07K0" name="Parallelogram law, polarisation, continuity" label="Lemma">
+Let $V$ be an inner product space over $\mathbb{K}$ and $v, w \in V$.
+
+1. (Parallelogram law) $\lVert v + w\rVert^2 + \lVert v - w\rVert^2 = 2\lVert v\rVert^2 + 2\lVert w\rVert^2$.
+2. (Polarisation) If $\mathbb{K} = \mathbb{R}$, then
+   $\langle v, w\rangle = \frac14\bigl(\lVert v + w\rVert^2 - \lVert v - w\rVert^2\bigr)$. If $\mathbb{K} = \mathbb{C}$, then
+   $\langle v, w\rangle = \frac14\sum_{k=0}^3i^k\lVert v + i^kw\rVert^2$.
+3. (Continuity) If $v_n \to v$ and $w_n \to w$ in $V$, then $\langle v_n, w_n\rangle \to \langle v, w\rangle$.
+4. For every subset $S \subseteq V$, the set $S^\perp = \lbrace v \in V : \langle s, v\rangle = 0 \text{ for all } s \in S\rbrace$ is a
+   closed subspace of $V$. If $U$ is a subspace, then its closure $\overline{U}$ is a subspace and
+   $\overline{U}^\perp = U^\perp$.
+</Theorem>
+
+<Proof>
+For $c \in \mathbb{K}$ with $\lvert c\rvert = 1$, expanding the inner product gives
+$$
+\lVert v + cw\rVert^2 = \lVert v\rVert^2 + \lVert w\rVert^2 + \bar c\langle v, w\rangle + c\langle w, v\rangle . \tag{1}
+$$
+
+(1) Add (1) for $c = 1$ and $c = -1$.
+
+(2) If $\mathbb{K} = \mathbb{R}$, subtract (1) for $c = -1$ from (1) for $c = 1$; the result is $4\langle v, w\rangle$. If
+$\mathbb{K} = \mathbb{C}$, multiply (1) for $c = i^k$ by $i^k$. As $i^k\,\overline{i^k} = 1$, this gives
+$$
+i^k\lVert v + i^kw\rVert^2 = i^k\bigl(\lVert v\rVert^2 + \lVert w\rVert^2\bigr) + \langle v, w\rangle + (-1)^k\langle w, v\rangle .
+$$
+Now sum over $k = 0, 1, 2, 3$. Since $\sum_ki^k = 0$ and $\sum_k(-1)^k = 0$, the sum is $4\langle v, w\rangle$.
+
+(3) By the Cauchy-Schwarz inequality (<Ref id="021R" />),
+$$
+\begin{aligned}
+\lvert\langle v_n, w_n\rangle - \langle v, w\rangle\rvert &= \lvert\langle v_n - v, w_n\rangle + \langle v, w_n - w\rangle\rvert \\
+&\le \lVert v_n - v\rVert\,\lVert w_n\rVert + \lVert v\rVert\,\lVert w_n - w\rVert .
+\end{aligned}
+$$
+The sequence $\lVert w_n\rVert$ converges to $\lVert w\rVert$, so it is bounded, and the right-hand side tends to $0$.
+
+(4) The conditions $\langle s, v\rangle = 0$ are preserved by sums and scalar multiples of $v$, and by (3) they are
+preserved by limits. So $S^\perp$ is a subspace that contains the limit of every convergent sequence of its points, which
+means that it is closed (<Ref id="01O1" />). If $u_n \to u$ and $u_n' \to u'$ with $u_n, u_n' \in U$ and $a \in \mathbb{K}$, then
+$au_n + u_n' \in U$ converges to $au + u'$, so $\overline{U}$ is a subspace. Since $U \subseteq \overline{U}$, we have
+$\overline{U}^\perp \subseteq U^\perp$. Conversely, if $v \in U^\perp$ and $u_n \to u$ with $u_n \in U$, then
+$\langle u, v\rangle = \lim\langle u_n, v\rangle = 0$, so $v \in \overline{U}^\perp$.
+</Proof>
+
+Orthogonality is symmetric, since $\langle w, v\rangle = \overline{\langle v, w\rangle}$. We write $v \perp w$ for
+$\langle v, w\rangle = 0$, and $v \perp S$ for $v \in S^\perp$.
+
+A set $C$ in a vector space is *convex* if $(1 - t)c + tc' \in C$ whenever $c, c' \in C$ and $0 \le t \le 1$. Subspaces and
+their translates are convex. The next theorem is where completeness enters.
+
+<Theorem id="07K1" name="Closest point of a closed convex set">
+Let $H$ be a Hilbert space, $C \subseteq H$ a nonempty closed convex set and $v \in H$. There is exactly one point $c_0 \in C$
+with
+$$
+\lVert v - c_0\rVert = \inf_{c \in C}\lVert v - c\rVert .
+$$
+Moreover, every sequence $(c_n)$ in $C$ with $\lVert v - c_n\rVert \to \inf_{c \in C}\lVert v - c\rVert$ converges to $c_0$.
+</Theorem>
+
+The proof takes points of $C$ whose distance from $v$ is nearly minimal and shows that they are close to each other. If two such points were far apart, their
+midpoint, which lies in $C$ because $C$ is convex, would be too close to $v$. The parallelogram law makes this
+precise.
+
+<Diagram name="07J0-closest-point" alt="A convex set C to the right of a point v. Two points c and c' of C are joined to v and to each other. The midpoint of c and c' lies in C, and the segment from v through the midpoint, continued to twice its length, ends at c + c' - v, so that v, c, c + c' - v, c' is a parallelogram. A dashed circle about v touches C at the closest point.">
+Here $d$ is the infimum of the distances from $v$ to points of $C$. The midpoint of $c$ and $c'$ lies in $C$, so its distance from $v$ is at least $d$. The diagonal from $v$ therefore has length at
+least $2d$. If the sides from $v$ to $c$ and to $c'$ are only slightly longer than $d$, the parallelogram law leaves little length for the other diagonal, from $c$ to
+$c'$.
+</Diagram>
+
+<Proof>
+Let $d = \inf_{c \in C}\lVert v - c\rVert$. For $c, c' \in C$ apply the parallelogram law (<Ref id="07K0" number />, part 1) to $v - c$ and $v - c'$. Their
+difference is $c' - c$, and their sum is $2\bigl(v - \frac12(c + c')\bigr)$, so
+$$
+\begin{aligned}
+\lVert c - c'\rVert^2 &= 2\lVert v - c\rVert^2 + 2\lVert v - c'\rVert^2 - 4\bigl\lVert v - \tfrac12(c + c')\bigr\rVert^2 \\
+&\le 2\lVert v - c\rVert^2 + 2\lVert v - c'\rVert^2 - 4d^2 ,
+\end{aligned} \tag{2}
+$$
+because $\frac12(c + c') \in C$.
+
+*Uniqueness.* If $\lVert v - c\rVert = \lVert v - c'\rVert = d$, the right-hand side of (2) is $0$, so $c = c'$.
+
+*Existence.* Let $(c_n)$ be a sequence in $C$ with $d_n = \lVert v - c_n\rVert \to d$; such sequences exist by the definition of the
+infimum. By (2), $\lVert c_m - c_n\rVert^2 \le 2d_m^2 + 2d_n^2 - 4d^2$, which tends to $0$ as $m, n \to \infty$. So $(c_n)$ is a
+Cauchy sequence. Since $H$ is complete it has a limit $c_0$, and $c_0 \in C$ because $C$ is closed. The norm is continuous,
+so $\lVert v - c_0\rVert = \lim d_n = d$. By uniqueness, $c_0$ does not depend on the sequence.
+</Proof>
+
+The proof used only that $C$ itself is complete. So the theorem also holds for a nonempty complete convex subset of an inner product
+space that is not complete. A finite-dimensional subspace is an example, since it is a Hilbert space in its own right.
+
+<Exercise id="07K2" kind="check">
+Give $\mathbb{R}^2$ the norm $\lVert(x, y)\rVert_\infty = \max(\lvert x\rvert, \lvert y\rvert)$, for which it is complete, and let
+$C$ be the line $x = 1$. Which points of $C$ are closest to the origin?
+
+<Solution>
+The point $(1, y)$ has norm $\max(1, \lvert y\rvert)$, so every point with $\lvert y\rvert \le 1$ is at the minimal distance $1$. Uniqueness
+fails: this norm does not come from an inner product, and the parallelogram law, on which the proof rests, fails for it.
+</Solution>
+</Exercise>
+
+When the convex set is a subspace, the closest point is the foot of a perpendicular.
+
+<Theorem id="07K3" name="Orthogonal projection onto a closed subspace" notation="$P_M$">
+Let $H$ be a Hilbert space and $M \subseteq H$ a closed subspace.
+
+1. Every $v \in H$ can be written in exactly one way as $v = p + q$ with $p \in M$ and $q \in M^\perp$. That is,
+   $H = M \oplus M^\perp$. The vector $p$ is the unique point of $M$ closest to $v$.
+2. The map $P_M \colon H \to H$, $v \mapsto p$, called the *orthogonal projection* onto $M$, is linear, with image $M$ and
+   kernel $M^\perp$. It satisfies $P_M^2 = P_M$, $\lVert v\rVert^2 = \lVert P_Mv\rVert^2 + \lVert v - P_Mv\rVert^2$, hence
+   $\lVert P_Mv\rVert \le \lVert v\rVert$, and $\langle P_Mv, w\rangle = \langle v, P_Mw\rangle$ for all $v, w \in H$.
+3. $M^{\perp\perp} = M$, and $P_{M^\perp} = 1 - P_M$.
+4. For every subspace $U \subseteq H$, closed or not, $\overline{U} = U^{\perp\perp}$. In particular $U$ is dense in $H$ if and only
+   if $U^\perp = 0$.
+</Theorem>
+
+<Proof>
+(1) *Uniqueness.* If $p + q = p' + q'$ are two such decompositions, then $p - p' = q' - q$ lies in $M \cap M^\perp$. A vector in this
+intersection is orthogonal to itself, so it is $0$.
+
+*Existence.* The subspace $M$ is nonempty, closed and convex. Let $p$ be the point of $M$ closest to $v$ (<Ref id="07K1" />), and let $q = v - p$. We must
+show that $\langle q, m\rangle = 0$ for every nonzero $m \in M$. For every $a \in \mathbb{K}$ the vector $p + am$ lies in $M$, so it is not closer to
+$v$ than $p$ is:
+$$
+\lVert q\rVert^2 \le \lVert q - am\rVert^2 = \lVert q\rVert^2 - \bar a\langle q, m\rangle - a\langle m, q\rangle + \lvert a\rvert^2\lVert m\rVert^2 .
+$$
+We choose the $a$ for which the right-hand side is smallest, $a = \langle q, m\rangle/\lVert m\rVert^2$. Each of the last three terms then has absolute value $\lvert\langle q, m\rangle\rvert^2/\lVert m\rVert^2$, and
+the inequality becomes $0 \le -\lvert\langle q, m\rangle\rvert^2/\lVert m\rVert^2$. So $\langle q, m\rangle = 0$.
+
+(2) If $v = p + q$ and $v' = p' + q'$ are the decompositions of $v$ and $v'$, then $av + v' = (ap + p') + (aq + q')$ is a decomposition of
+the same kind, so by uniqueness $P_M(av + v') = aP_Mv + P_Mv'$. For $v \in M$ the decomposition is $v = v + 0$, so $P_Mv = v$; hence the
+image is $M$ and $P_M^2 = P_M$. We have $P_Mv = 0$ exactly when $v = q \in M^\perp$. The formula for $\lVert v\rVert^2$ is
+Pythagoras' theorem (<Ref id="021R" />) for $p \perp q$. Finally, for $v = p + q$ and $w = p' + q'$ as above,
+$\langle p, w\rangle = \langle p, p'\rangle = \langle v, p'\rangle$, since $p \perp q'$ and $q \perp p'$.
+
+(3) Every $m \in M$ is orthogonal to every element of $M^\perp$, so $M \subseteq M^{\perp\perp}$. Conversely let $v \in M^{\perp\perp}$ and write
+$v = p + q$ as in (1). Then $q = v - p$ lies in $M^{\perp\perp}$, since $p \in M \subseteq M^{\perp\perp}$, and it lies in $M^\perp$. So $q \perp q$, which gives $q = 0$ and
+$v = p \in M$. Now $v = q + p$ with $q \in M^\perp$ and $p \in M = (M^\perp)^\perp$ is the decomposition of $v$ for the closed subspace $M^\perp$, so
+$P_{M^\perp}v = q = v - P_Mv$.
+
+(4) By part 4 of <Ref id="07K0" />, $\overline{U}$ is a closed subspace with $\overline{U}^\perp = U^\perp$. So by (3),
+$\overline{U} = \overline{U}^{\perp\perp} = U^{\perp\perp}$. If $U^\perp = 0$ then $U^{\perp\perp} = H$, so $U$ is dense. If $U$ is dense then
+$U^\perp = \overline{U}^\perp = H^\perp = 0$.
+</Proof>
+
+<Diagram name="07J0-orthogonal-projection" alt="A plane M through the origin 0 in space. The vector v ends above the plane, and P_M v is the foot of the perpendicular from its end to the plane. The difference v - P_M v is parallel to the line M-perp. Another point m of the plane is joined to v and to P_M v, forming a triangle with a right angle at P_M v.">
+The difference $v - P_Mv$ is orthogonal to the whole of $M$, and so to the segment from $P_Mv$ to any other point $m$ of $M$. In the right-angled triangle
+with vertices $v$, $P_Mv$ and $m$, the hypotenuse from $v$ to $m$ is the longest side, so $m$ is further from $v$ than $P_Mv$ is.
+</Diagram>
+
+Part 4 is the form in which the theorem is used most often. To prove that a family of vectors has a dense span, it is enough to
+show that no nonzero vector is orthogonal to all of them.
+
+The hypothesis that $M$ is closed cannot be omitted. Let $H = \ell^2$, and let $E \subseteq \ell^2$ be the subspace of sequences with only finitely many
+nonzero terms. For $n \ge 1$ let $\delta_n \in E$ be the sequence with $n$-th term $1$ and all other terms $0$. If $a \perp E$, then
+$a_n = \langle a, \delta_n\rangle = 0$ for every $n$, so $E^\perp = 0$. But $E \ne \ell^2$, since $w = (1, \frac12, \frac13, \dots)$ lies in $\ell^2$ and not in $E$. So
+$E \oplus E^\perp = E$ is not all of $\ell^2$. The vector $w$ has no closest point in $E$ either. The sequences $(1, \frac12, \dots, \frac1N, 0, 0, \dots)$ lie in $E$ and converge to $w$, so the
+infimum of the distances from $w$ to points of $E$ is $0$. It is not attained, because $w \notin E$. In agreement with part 4, $E$ is dense in $\ell^2$.
+
+## Bounded functionals and extension by continuity
+
+Taking the inner product with a fixed vector $w$ is a linear map $H \to \mathbb{K}$, and it is continuous. We shall show that there are no other
+continuous linear maps to $\mathbb{K}$. First we record what continuity means for linear maps between normed spaces.
+
+<Definition id="07K4" name="Bounded linear maps and the operator norm" notation="$\lVert T\rVert$ $\mathcal{B}(V, W)$ $\mathcal{B}(H)$">
+Let $V$ and $W$ be normed spaces over $\mathbb{K}$. A linear map $T \colon V \to W$ is *bounded* if there is a real number $c \ge 0$ with
+$\lVert Tv\rVert \le c\lVert v\rVert$ for all $v \in V$. The *operator norm* of a bounded $T$ is
+$$
+\lVert T\rVert = \sup\lbrace\lVert Tv\rVert : v \in V,\ \lVert v\rVert \le 1\rbrace .
+$$
+The set of bounded linear maps $V \to W$ is written $\mathcal{B}(V, W)$, and $\mathcal{B}(V) = \mathcal{B}(V, V)$. Elements of $\mathcal{B}(V)$ are called
+*bounded operators* on $V$, and elements of $\mathcal{B}(V, \mathbb{K})$ *bounded linear functionals* on $V$.
+</Definition>
+
+<Theorem id="07K5" name="Bounded means continuous" label="Lemma">
+Let $V$, $W$ and $X$ be normed spaces and $T \colon V \to W$ a linear map.
+
+1. The following are equivalent: (a) $T$ is bounded; (b) $T$ is continuous; (c) $T$ is continuous at $0$.
+2. If $T$ is bounded, then $\lVert Tv\rVert \le \lVert T\rVert\,\lVert v\rVert$ for all $v \in V$, and $\lVert T\rVert$ is the smallest constant $c$ with
+   $\lVert Tv\rVert \le c\lVert v\rVert$ for all $v$. The kernel of $T$ is closed.
+3. $\mathcal{B}(V, W)$ is a vector space and $\lVert\cdot\rVert$ is a norm on it. For $T \in \mathcal{B}(V, W)$ and $S \in \mathcal{B}(W, X)$ we have
+   $ST \in \mathcal{B}(V, X)$ and $\lVert ST\rVert \le \lVert S\rVert\,\lVert T\rVert$.
+4. If $W$ is a Banach space, so is $\mathcal{B}(V, W)$.
+</Theorem>
+
+<Proof>
+(1) If $\lVert Tv\rVert \le c\lVert v\rVert$ for all $v$, then $\lVert Tv - Tv'\rVert = \lVert T(v - v')\rVert \le c\lVert v - v'\rVert$, so $T$ is Lipschitz, hence
+continuous. Continuity implies continuity at $0$. Suppose $T$ is continuous at $0$. There is $\delta \gt 0$ with $\lVert Tv\rVert \le 1$ whenever
+$\lVert v\rVert \le \delta$. For $v \ne 0$ the vector $\delta v/\lVert v\rVert$ has norm $\delta$, so $\lVert Tv\rVert \le \delta^{-1}\lVert v\rVert$. This also
+holds for $v = 0$.
+
+(2) For $v \ne 0$ the vector $v/\lVert v\rVert$ has norm $1$, so $\lVert Tv\rVert/\lVert v\rVert \le \lVert T\rVert$. If $c$ is any constant as in the definition,
+then $\lVert Tv\rVert \le c$ whenever $\lVert v\rVert \le 1$, so $\lVert T\rVert \le c$. The kernel is the preimage of the closed set $\lbrace 0\rbrace$ under a
+continuous map.
+
+(3) For $S, T \in \mathcal{B}(V, W)$ and $a \in \mathbb{K}$ we have $\lVert(S + T)v\rVert \le (\lVert S\rVert + \lVert T\rVert)\lVert v\rVert$, so $S + T$ is bounded with
+$\lVert S + T\rVert \le \lVert S\rVert + \lVert T\rVert$; and $\lVert aT\rVert = \lvert a\rvert\,\lVert T\rVert$ from the definition. If $\lVert T\rVert = 0$ then $T = 0$ by (2). For the
+composite, $\lVert STv\rVert \le \lVert S\rVert\,\lVert Tv\rVert \le \lVert S\rVert\,\lVert T\rVert\,\lVert v\rVert$.
+
+(4) Let $(T_n)$ be a Cauchy sequence in $\mathcal{B}(V, W)$. For each $v$, $\lVert T_mv - T_nv\rVert \le \lVert T_m - T_n\rVert\,\lVert v\rVert$, so $(T_nv)$ is a Cauchy sequence
+in $W$ and has a limit $Tv$. The map $T$ is linear, as a pointwise limit of linear maps. Given $\varepsilon \gt 0$, choose $N$ with
+$\lVert T_m - T_n\rVert \le \varepsilon$ for $m, n \ge N$. Letting $m \to \infty$ in $\lVert T_mv - T_nv\rVert \le \varepsilon\lVert v\rVert$ gives
+$\lVert Tv - T_nv\rVert \le \varepsilon\lVert v\rVert$ for all $v$ and all $n \ge N$. So $T - T_n$ is bounded, hence $T$ is, and $\lVert T - T_n\rVert \le \varepsilon$ for
+$n \ge N$.
+</Proof>
+
+In this language, the projection $P_M$ onto a closed subspace $M \ne 0$ of a Hilbert space is a bounded operator with $\lVert P_M\rVert = 1$: we have $\lVert P_Mv\rVert \le \lVert v\rVert$, with
+equality for $v \in M$.
+
+<Theorem id="07K6" name="Riesz representation theorem" long="Riesz representation theorem for Hilbert spaces">
+Let $H$ be a Hilbert space. For every bounded linear functional $\lambda \colon H \to \mathbb{K}$ there is exactly one $w \in H$ with
+$$
+\lambda(v) = \langle v, w\rangle \quad \text{for all } v \in H ,
+$$
+and $\lVert\lambda\rVert = \lVert w\rVert$. Conversely, for every $w \in H$ the map $v \mapsto \langle v, w\rangle$ is a bounded linear functional.
+</Theorem>
+
+The idea is that $\lambda$ is determined, up to a scalar, by its kernel, and that the vector $w$ we are looking for must be perpendicular to the kernel.
+
+<Proof>
+The converse holds because $\lvert\langle v, w\rangle\rvert \le \lVert w\rVert\,\lVert v\rVert$ by Cauchy-Schwarz. This shows also that
+$\lVert\lambda\rVert \le \lVert w\rVert$ if $\lambda = \langle\,\cdot\,, w\rangle$. For $w \ne 0$, the unit vector $v = w/\lVert w\rVert$ has $\lambda(v) = \lVert w\rVert$, so
+$\lVert\lambda\rVert = \lVert w\rVert$. For $w = 0$ both sides are $0$.
+
+*Uniqueness.* If $\langle v, w\rangle = \langle v, w'\rangle$ for all $v$, then $w - w'$ is orthogonal to every vector, in particular to itself, so $w = w'$.
+
+*Existence.* If $\lambda = 0$ take $w = 0$. Otherwise $M = \ker\lambda$ is a closed subspace (<Ref id="07K5" />) different from $H$, so $M^\perp \ne 0$, because
+$H = M \oplus M^\perp$ (<Ref id="07K3" />). Choose $u \in M^\perp$ with $\lVert u\rVert = 1$. For every $v \in H$, the vector $\lambda(v)u - \lambda(u)v$ is mapped to
+$\lambda(v)\lambda(u) - \lambda(u)\lambda(v) = 0$ by $\lambda$, so it lies in $M$ and is orthogonal to $u$. Therefore
+$$
+0 = \langle\lambda(v)u - \lambda(u)v, u\rangle = \lambda(v) - \lambda(u)\langle v, u\rangle ,
+$$
+and $\lambda(v) = \langle v, \overline{\lambda(u)}\,u\rangle$. So $w = \overline{\lambda(u)}\,u$ has the required property.
+</Proof>
+
+Completeness is needed here as well. On the inner product space $E$ of finite sequences considered above, $\lambda(a) = \sum_na_n/n$ is a bounded functional, since
+it is the inner product with $w = (1, \frac12, \frac13, \dots)$ in $\ell^2$. If it were the inner product with some $w' \in E$, then
+$\overline{w'_n} = \lambda(\delta_n) = \frac1n$ for all $n$, and $w'$ would have infinitely many nonzero terms.
+
+Among the bounded maps between Hilbert spaces, those that preserve length deserve a name.
+
+<Definition id="07K7" name="Unitary map">
+Let $H$ and $H'$ be Hilbert spaces. A linear map $T \colon H \to H'$ is *isometric* if $\lVert Tv\rVert = \lVert v\rVert$ for all $v \in H$. A *unitary* map, or
+*isomorphism of Hilbert spaces*, is an isometric linear map $H \to H'$ that is surjective.
+</Definition>
+
+An isometric linear map $T$ between inner product spaces satisfies $\langle Tv, Tw\rangle = \langle v, w\rangle$ for all $v$ and $w$, because by polarisation (<Ref id="07K0" number />, part 2) the inner
+product is computed from norms of linear combinations of $v$ and $w$. It is injective, so a unitary map is bijective, and its inverse is again linear, isometric and surjective.
+We also call a linear map between normed spaces isometric if it preserves the norm.
+
+Many operators on $L^2$ are given at first only on a dense subspace of well-behaved functions, by a formula that makes no sense for a general element of $L^2$. The
+following lemma extends such an operator to the whole space, provided that it is bounded.
+
+<Theorem id="07K8" name="Extension by continuity" label="Lemma">
+Let $V$ be a normed space, $E \subseteq V$ a dense subspace, $W$ a Banach space and $T \colon E \to W$ a bounded linear map.
+
+1. There is exactly one continuous map $\widetilde T \colon V \to W$ with $\widetilde T|_E = T$. It is linear and bounded, and
+   $\lVert\widetilde T\rVert = \lVert T\rVert$.
+2. If $\lVert Tv\rVert = \lVert v\rVert$ for all $v \in E$, then $\lVert\widetilde Tv\rVert = \lVert v\rVert$ for all $v \in V$.
+3. If $V$ and $W$ are Hilbert spaces, $T$ is isometric and $T(E)$ is dense in $W$, then $\widetilde T$ is unitary. In particular
+   $\langle\widetilde Tv, \widetilde Tv'\rangle = \langle v, v'\rangle$ for all $v, v' \in V$.
+</Theorem>
+
+<Proof>
+(1) The map $T$ is Lipschitz, hence uniformly continuous, and $W$ is complete. So there is exactly one continuous extension
+$\widetilde T \colon V \to W$ (<Ref id="01O9" />). Let $v, v' \in V$ and $a \in \mathbb{K}$, and choose $v_n \to v$ and $v_n' \to v'$ with $v_n, v_n' \in E$. Then
+$av_n + v_n' \to av + v'$, so
+$$
+\widetilde T(av + v') = \lim T(av_n + v_n') = a\lim Tv_n + \lim Tv_n' = a\widetilde Tv + \widetilde Tv' .
+$$
+Also $\lVert\widetilde Tv\rVert = \lim\lVert Tv_n\rVert \le \lim\lVert T\rVert\,\lVert v_n\rVert = \lVert T\rVert\,\lVert v\rVert$, so $\lVert\widetilde T\rVert \le \lVert T\rVert$. The
+opposite inequality holds because $\widetilde T$ extends $T$.
+
+(2) In the same notation $\lVert\widetilde Tv\rVert = \lim\lVert Tv_n\rVert = \lim\lVert v_n\rVert = \lVert v\rVert$.
+
+(3) By (2), $\widetilde T$ is an isometry of $V$ onto its image. Since $V$ is complete, so is the image, and a complete subset of a metric space is closed
+(<Ref id="01O6" />). The image contains the dense set $T(E)$, so it is all of $W$. The statement about inner products was shown before the lemma.
+</Proof>
+
+<Exercise id="07K9" kind="check">
+Find an isometric linear map $\ell^2 \to \ell^2$ that is not unitary.
+
+<Solution>
+The shift $(a_1, a_2, a_3, \dots) \mapsto (0, a_1, a_2, \dots)$ is linear and preserves the norm, but $\delta_1 = (1, 0, 0, \dots)$ is not in its image. On a
+finite-dimensional space this cannot happen, since an injective linear map of the space to itself is surjective.
+</Solution>
+</Exercise>
+
+## Orthogonal series
+
+To expand a vector in infinitely many orthogonal directions we need infinite sums of vectors. The families we meet do not always come with an order, and their index sets may be uncountable. So we
+define convergence without reference to an order. For numbers this was done in <Ref id="01M6" />.
+
+<Definition id="07KA" name="Unconditional convergence" notation="$\sum_{i \in I} v_i$">
+Let $V$ be a normed space and $(v_i)_{i \in I}$ a family in $V$, indexed by any set $I$. For a finite subset $F \subseteq I$ write $v_F = \sum_{i \in F}v_i$. The sum
+$\sum_{i \in I}v_i$ *converges unconditionally* to $s \in V$, written $\sum_{i \in I}v_i = s$, if for every $\varepsilon \gt 0$ there is a finite set
+$F_0 \subseteq I$ such that $\lVert s - v_F\rVert \lt \varepsilon$ for every finite $F$ with $F_0 \subseteq F \subseteq I$.
+</Definition>
+
+The following consequences are used without comment below.
+
+- The sum $s$ is unique. If $s$ and $s'$ both qualify, with finite sets $F_0$ and $F_0'$ for the same $\varepsilon$, take $F = F_0 \cup F_0'$ to get $\lVert s - s'\rVert \lt 2\varepsilon$.
+- If $i_1, i_2, \dots$ is an enumeration of $I$ without repetition, then $\sum_{n=1}^Nv_{i_n} \to s$ as $N \to \infty$, because the set
+  $\lbrace i_1, \dots, i_N\rbrace$ contains $F_0$ for all large $N$. So the series converges to the same sum in every order. Terms equal to $0$ may be inserted or left out without
+  changing the sum, so this applies whenever only countably many $v_i$ are nonzero.
+- If $T \colon V \to W$ is a bounded linear map, then $\sum_iTv_i = T\bigl(\sum_iv_i\bigr)$, because $\lVert Ts - Tv_F\rVert \le \lVert T\rVert\,\lVert s - v_F\rVert$. In particular, in an inner
+  product space, $\bigl\langle\sum_iv_i, w\bigr\rangle = \sum_i\langle v_i, w\rangle$.
+
+For a family of numbers $a_i \ge 0$ we write $\sum_ia_i \lt \infty$ if the finite partial sums $a_F$ are bounded. The sum then converges unconditionally to $\sup_Fa_F$
+(<Ref id="01MH" />).
+
+<Theorem id="07KB" name="Convergence of orthogonal series" label="Lemma">
+Let $H$ be a Hilbert space and $(v_i)_{i \in I}$ a family of pairwise orthogonal vectors in $H$. Then $\sum_{i \in I}v_i$ converges unconditionally if and only if
+$\sum_{i \in I}\lVert v_i\rVert^2 \lt \infty$, and in that case
+$$
+\Bigl\lVert\sum_{i \in I}v_i\Bigr\rVert^2 = \sum_{i \in I}\lVert v_i\rVert^2 .
+$$
+</Theorem>
+
+<Proof>
+Pythagoras' theorem, applied repeatedly, gives $\lVert v_F\rVert^2 = \sum_{i \in F}\lVert v_i\rVert^2$ for every finite $F \subseteq I$.
+
+Suppose the sum converges to $s$, and let $F_0$ be a finite set that serves for $\varepsilon = 1$. For every finite $F$,
+$$
+\sum_{i \in F}\lVert v_i\rVert^2 \le \sum_{i \in F \cup F_0}\lVert v_i\rVert^2 = \lVert v_{F \cup F_0}\rVert^2 \le (\lVert s\rVert + 1)^2 ,
+$$
+so $\sum\lVert v_i\rVert^2 \lt \infty$.
+
+For the converse, the idea is that a finite set of indices can be chosen that accounts for almost all of the sum of the $\lVert v_i\rVert^2$. By Pythagoras the remaining vectors
+then contribute very little, however many of them we add. Suppose that $\sigma = \sup_F\sum_{i \in F}\lVert v_i\rVert^2$ is finite. For $n \ge 1$ choose a finite set $F_n$ with $\sum_{i \in F_n}\lVert v_i\rVert^2 \gt \sigma - \frac1{n^2}$.
+Replacing $F_n$ by $F_1 \cup \dots \cup F_n$, we may assume that $F_1 \subseteq F_2 \subseteq \cdots$. If $F$ is a finite set containing $F_n$, then
+$$
+\lVert v_F - v_{F_n}\rVert^2 = \lVert v_{F \setminus F_n}\rVert^2 = \sum_{i \in F}\lVert v_i\rVert^2 - \sum_{i \in F_n}\lVert v_i\rVert^2 \lt \frac1{n^2} . \tag{3}
+$$
+In particular $\lVert v_{F_m} - v_{F_n}\rVert \lt \frac1n$ for $m \ge n$, so $(v_{F_n})$ is a Cauchy sequence and has a limit $s \in H$, with $\lVert s - v_{F_n}\rVert \le \frac1n$. Together with
+(3) this gives $\lVert s - v_F\rVert \le \frac2n$ for every finite $F \supseteq F_n$. So $\sum_iv_i = s$. Finally
+$\lVert s\rVert^2 = \lim_n\lVert v_{F_n}\rVert^2 = \sigma$, because $\sigma - \frac1{n^2} \lt \lVert v_{F_n}\rVert^2 \le \sigma$.
+</Proof>
+
+For orthogonal families, unconditional convergence is a weaker condition than the convergence of $\sum_i\lVert v_i\rVert$. In $\ell^2$ the series $\sum_n\frac1n\delta_n$ converges unconditionally, although $\sum_n\lVert\frac1n\delta_n\rVert = \sum_n\frac1n = \infty$.
+
+## Orthonormal bases
+
+<Definition id="07KC" name="Orthonormal family">
+A family $(e_i)_{i \in I}$ in an inner product space, indexed by any set $I$, is *orthonormal* if $\lVert e_i\rVert = 1$ for every $i$ and
+$\langle e_i, e_j\rangle = 0$ for $i \ne j$. The numbers $\langle v, e_i\rangle$ are the *coefficients* of $v$ with respect to the family.
+</Definition>
+
+<Theorem id="07KD" name="Bessel's inequality">
+Let $(e_i)_{i \in I}$ be an orthonormal family in an inner product space $V$ and $v \in V$. For every finite $F \subseteq I$,
+$$
+\Bigl\lVert v - \sum_{i \in F}\langle v, e_i\rangle e_i\Bigr\rVert^2 = \lVert v\rVert^2 - \sum_{i \in F}\lvert\langle v, e_i\rangle\rvert^2 .
+$$
+Consequently $\sum_{i \in I}\lvert\langle v, e_i\rangle\rvert^2 \le \lVert v\rVert^2$, and $\langle v, e_i\rangle \ne 0$ for at most countably many $i \in I$.
+</Theorem>
+
+<Proof>
+Let $p = \sum_{i \in F}\langle v, e_i\rangle e_i$. For $j \in F$ we have $\langle p, e_j\rangle = \langle v, e_j\rangle$, so $v - p$ is orthogonal to each $e_j$ with $j \in F$ and hence to $p$. By
+Pythagoras $\lVert v\rVert^2 = \lVert v - p\rVert^2 + \lVert p\rVert^2$, and $\lVert p\rVert^2 = \sum_{i \in F}\lvert\langle v, e_i\rangle\rvert^2$. This is the identity. It shows that every finite partial sum of
+$\sum_i\lvert\langle v, e_i\rangle\rvert^2$ is at most $\lVert v\rVert^2$. So for each $n \ge 1$ there are at most $n^2\lVert v\rVert^2$ indices $i$ with
+$\lvert\langle v, e_i\rangle\rvert \ge \frac1n$. The set of $i$ with $\langle v, e_i\rangle \ne 0$ is the union of these finite sets over all $n \ge 1$, so it is countable.
+</Proof>
+
+In a Hilbert space, Bessel's inequality and the lemma on orthogonal series (<Ref id="07KB" />) show that $\sum_i\langle v, e_i\rangle e_i$ always converges, whatever the orthonormal
+family. The remaining question is whether its sum is $v$.
+
+<Theorem id="07KE" name="Characterisations of orthonormal bases">
+Let $(e_i)_{i \in I}$ be an orthonormal family in a Hilbert space $H$. The following are equivalent.
+
+1. The span of the $e_i$, that is, the set of their finite linear combinations, is dense in $H$.
+2. If $v \in H$ is orthogonal to every $e_i$, then $v = 0$.
+3. For every $v \in H$, $\displaystyle v = \sum_{i \in I}\langle v, e_i\rangle e_i$, with unconditional convergence.
+4. (Parseval's identity) For every $v \in H$, $\displaystyle\lVert v\rVert^2 = \sum_{i \in I}\lvert\langle v, e_i\rangle\rvert^2$.
+5. For all $v, w \in H$, $\displaystyle\langle v, w\rangle = \sum_{i \in I}\langle v, e_i\rangle\,\overline{\langle w, e_i\rangle}$, and the family on the right is absolutely summable.
+</Theorem>
+
+<Proof>
+We show that $1 \Leftrightarrow 2$ and $2 \Rightarrow 3 \Rightarrow 5 \Rightarrow 4 \Rightarrow 1$.
+
+*$1 \Leftrightarrow 2$.* Let $U$ be the span of the $e_i$. A vector is orthogonal to every $e_i$ if and only if it lies in $U^\perp$, and $U$ is dense if and only if $U^\perp = 0$, by part 4 of
+<Ref id="07K3" />.
+
+*$2 \Rightarrow 3$.* Let $v \in H$. The vectors $\langle v, e_i\rangle e_i$ are pairwise orthogonal and the sum of the squares of their norms is finite by <Ref id="07KD" />, so
+$s = \sum_i\langle v, e_i\rangle e_i$ converges (<Ref id="07KB" />). For every $j$,
+$$
+\langle v - s, e_j\rangle = \langle v, e_j\rangle - \sum_i\langle v, e_i\rangle\langle e_i, e_j\rangle = \langle v, e_j\rangle - \langle v, e_j\rangle = 0 .
+$$
+By 2, $v = s$.
+
+*$3 \Rightarrow 5$.* Take the inner product of $v = \sum_i\langle v, e_i\rangle e_i$ with $w$, term by term, and use $\langle e_i, w\rangle = \overline{\langle w, e_i\rangle}$. The family is absolutely summable
+because $\lvert ab\rvert \le \frac12(\lvert a\rvert^2 + \lvert b\rvert^2)$ and both $\sum_i\lvert\langle v, e_i\rangle\rvert^2$ and $\sum_i\lvert\langle w, e_i\rangle\rvert^2$ are finite by Bessel's inequality.
+
+*$5 \Rightarrow 4$.* Take $w = v$.
+
+*$4 \Rightarrow 1$.* By the identity in <Ref id="07KD" />, $\bigl\lVert v - \sum_{i \in F}\langle v, e_i\rangle e_i\bigr\rVert^2 = \lVert v\rVert^2 - \sum_{i \in F}\lvert\langle v, e_i\rangle\rvert^2$. By 4 the
+right-hand side can be made as small as we like by choosing the finite set $F$. So $v$ is a limit of finite linear combinations of the $e_i$.
+</Proof>
+
+<Definition id="07KF" name="Orthonormal basis">
+An *orthonormal basis* of a Hilbert space $H$ is an orthonormal family in $H$ that satisfies the equivalent conditions of the theorem.
+</Definition>
+
+The word "basis" has changed its meaning. A basis of a vector space (<Ref id="00N0" />) expresses every vector as a *finite* linear combination, while an orthonormal basis of a Hilbert
+space allows infinite sums. When $H$ has infinite dimension, an orthonormal basis is never a basis of the underlying vector space, as an exercise below shows. In finite
+dimension the two notions of orthonormal basis agree. There every subspace is closed, so an orthonormal family has dense span only if it spans the whole space.
+
+<Theorem id="07KG" name="Projection in coordinates" label="Corollary">
+Let $M$ be a closed subspace of a Hilbert space $H$ and $(e_i)_{i \in I}$ an orthonormal basis of $M$. Then for every $v \in H$
+$$
+P_Mv = \sum_{i \in I}\langle v, e_i\rangle e_i , \qquad \lVert v - P_Mv\rVert^2 = \lVert v\rVert^2 - \sum_{i \in I}\lvert\langle v, e_i\rangle\rvert^2 .
+$$
+In particular, for any orthonormal family $(e_i)_{i \in I}$ in $H$, the sum $\sum_i\langle v, e_i\rangle e_i$ is the orthogonal projection of $v$ onto the closure of the span of the $e_i$.
+</Theorem>
+
+<Proof>
+The space $M$ is a Hilbert space, being a closed subset of a complete space (<Ref id="01O6" />), so $P_Mv = \sum_i\langle P_Mv, e_i\rangle e_i$ and
+$\lVert P_Mv\rVert^2 = \sum_i\lvert\langle P_Mv, e_i\rangle\rvert^2$. Since $v - P_Mv \perp e_i$, we have $\langle P_Mv, e_i\rangle = \langle v, e_i\rangle$. The second formula follows from
+$\lVert v\rVert^2 = \lVert P_Mv\rVert^2 + \lVert v - P_Mv\rVert^2$. For the last statement, an orthonormal family is an orthonormal basis of the closure of its span, by
+criterion 1 of <Ref id="07KE" />.
+</Proof>
+
+A Hilbert space may be given without any orthonormal family in sight, so we need to know that orthonormal bases exist. In general this takes Zorn's lemma. For most spaces that occur in
+practice it does not. A metric space is *separable* if it has a countable dense subset. (Here and below, countable includes finite.)
+
+<Theorem id="07KH" name="Existence of orthonormal bases">
+Let $H$ be a Hilbert space.
+
+1. Every orthonormal family in $H$ can be extended to an orthonormal basis of $H$. In particular $H$ has an orthonormal basis.
+2. $H$ is separable if and only if it has a countable orthonormal basis. In that case every orthonormal family in $H$ is countable.
+</Theorem>
+
+<Proof>
+(1) The members of an orthonormal family are distinct, since $\lVert e_i - e_j\rVert^2 = 2$ for $i \ne j$. So we may regard orthonormal families as subsets of $H$. Let $E_0$ be the
+given one, and let $\mathcal{P}$ be the set of all orthonormal subsets of $H$ that contain $E_0$, ordered by inclusion. It is not empty, as $E_0 \in \mathcal{P}$. The union of a
+nonempty chain in $\mathcal{P}$ is orthonormal, because any two of its elements lie in a common member of the chain; so it is an upper bound of the chain in
+$\mathcal{P}$. By Zorn's lemma (<Ref id="01PW" />), $\mathcal{P}$ has a maximal element $E$. If some $v \ne 0$ were orthogonal to every element of $E$, then $E \cup \lbrace v/\lVert v\rVert\rbrace$ would be a
+larger element of $\mathcal{P}$. So $E$ satisfies criterion 2 of <Ref id="07KE" /> and is an orthonormal basis. For the last sentence take $E_0 = \varnothing$.
+
+(2) Let $D$ be a countable dense subset of $H$, and list its elements as $d_1, d_2, \dots$ (a finite or infinite list). Go through the list and discard each $d_n$ that lies in
+the span of the preceding ones. The remaining vectors $v_1, v_2, \dots$ are linearly independent and have the same span as $D$. Apply the Gram-Schmidt process
+(<Ref id="021S" />) to them. The vector $e_j$ it produces depends only on $v_1, \dots, v_j$, so the process gives one orthonormal list $e_1, e_2, \dots$ such that $e_1, \dots, e_j$ and
+$v_1, \dots, v_j$ have the same span for every $j$. The span of all $e_j$ therefore contains $D$, so it is dense, and $(e_j)$ is a countable orthonormal basis by criterion 1.
+
+Conversely let $(e_i)_{i \in I}$ be a countable orthonormal basis. Let $\mathbb{K}_0 = \mathbb{Q}$ if $\mathbb{K} = \mathbb{R}$, and
+$\mathbb{K}_0 = \lbrace a + bi : a, b \in \mathbb{Q}\rbrace$ if $\mathbb{K} = \mathbb{C}$; this is a countable dense subset of $\mathbb{K}$. The set $D$ of finite linear combinations of the $e_i$ with coefficients
+in $\mathbb{K}_0$ is countable. A finite linear combination $\sum_{i \in F}a_ie_i$ with $a_i \in \mathbb{K}$ is a limit of elements of $D$, since
+$\bigl\lVert\sum_{i \in F}(a_i - b_i)e_i\bigr\rVert \le \sum_{i \in F}\lvert a_i - b_i\rvert$ and we may choose $b_i \in \mathbb{K}_0$ close to $a_i$. So the closure of $D$ contains the span
+of the $e_i$, which is dense, and $D$ is dense in $H$.
+
+Finally suppose that $H$ is separable, with countable dense subset $D$, and let $(e_i)_{i \in I}$ be any orthonormal family. For each $i$ the set of $d \in D$ with $\lVert e_i - d\rVert \lt \frac12\sqrt2$ is not empty;
+let $d(i)$ be the first such $d$ in a fixed enumeration of $D$. If $d(i) = d(j)$, then $\lVert e_i - e_j\rVert \lt \sqrt2$, which forces $i = j$. So $i \mapsto d(i)$ is an injective
+map $I \to D$, and $I$ is countable.
+</Proof>
+
+Once an orthonormal basis is chosen, the Hilbert space becomes a space of square-summable families.
+
+<Theorem id="07KI" name="Riesz-Fischer theorem" long="Riesz-Fischer theorem: coordinates in a Hilbert space">
+Let $(e_i)_{i \in I}$ be an orthonormal basis of a Hilbert space $H$ over $\mathbb{K}$. The map
+$$
+H \to \ell^2(I), \qquad v \mapsto \bigl(\langle v, e_i\rangle\bigr)_{i \in I}
+$$
+is unitary, with inverse $(a_i)_{i \in I} \mapsto \sum_{i \in I}a_ie_i$.
+</Theorem>
+
+<Proof>
+The map is linear, and by Parseval's identity (<Ref id="07KE" />) it takes values in $\ell^2(I)$ and preserves the norm. Let $(a_i) \in \ell^2(I)$. The vectors $a_ie_i$ are pairwise orthogonal with
+$\sum_i\lVert a_ie_i\rVert^2 = \sum_i\lvert a_i\rvert^2 \lt \infty$, so $v = \sum_ia_ie_i$ converges (<Ref id="07KB" />), and $\langle v, e_j\rangle = \sum_ia_i\langle e_i, e_j\rangle = a_j$. So the map is surjective, with the
+stated inverse.
+</Proof>
+
+The content of the theorem lies in the surjectivity: *every* square-summable family of numbers is the family of coefficients of some vector. For $H = L^2$ this gives functions whose existence
+would be hard to see otherwise. It also shows that all separable Hilbert spaces of infinite dimension over the same field are isomorphic, since they are isomorphic to
+$\ell^2$. In applications the interest is therefore not in the Hilbert space alone but in the basis, or in the operators that act on the space.
+
+## Hilbert direct sums
+
+It is often more natural to decompose a Hilbert space into orthogonal subspaces than into lines, for example into the eigenspaces of an operator. We first build a large
+Hilbert space from smaller ones, then recognise such a decomposition inside a given space.
+
+<Definition id="07KJ" name="Hilbert direct sum" notation="$\widehat{\bigoplus}_{i \in I} H_i$">
+Let $(H_i)_{i \in I}$ be a family of Hilbert spaces over $\mathbb{K}$. Their *Hilbert direct sum* $\widehat{\bigoplus}_{i \in I}H_i$ is the set of families $(v_i)_{i \in I}$ with $v_i \in H_i$ and
+$\sum_{i \in I}\lVert v_i\rVert^2 \lt \infty$, with componentwise operations and
+$$
+\bigl\langle(v_i), (w_i)\bigr\rangle = \sum_{i \in I}\langle v_i, w_i\rangle .
+$$
+</Definition>
+
+For $H_i = \mathbb{K}$ this is $\ell^2(I)$. If $I$ is finite, it is the ordinary direct sum with the sum of the inner products.
+
+<Theorem id="07KK" name="The Hilbert direct sum is a Hilbert space">
+The operations and the inner product in the definition are well defined and make $\widehat{\bigoplus}_{i \in I}H_i$ a Hilbert space. The families with only finitely many nonzero
+components form a dense subspace.
+</Theorem>
+
+<Proof>
+Let $S = \widehat{\bigoplus}_iH_i$, and let $(v_i), (w_i) \in S$. By the parallelogram law (<Ref id="07K0" number />) $\lVert v_i + w_i\rVert^2 \le 2\lVert v_i\rVert^2 + 2\lVert w_i\rVert^2$, so $(v_i + w_i) \in S$, and scalar
+multiples lie in $S$ as well. By Cauchy-Schwarz, $\lvert\langle v_i, w_i\rangle\rvert \le \lVert v_i\rVert\,\lVert w_i\rVert \le \frac12\lVert v_i\rVert^2 + \frac12\lVert w_i\rVert^2$, so the family of numbers
+$\langle v_i, w_i\rangle$ is absolutely summable and the inner product is defined. The axioms hold because they hold in each $H_i$. The norm is given by $\lVert(v_i)\rVert^2 = \sum_i\lVert v_i\rVert^2$.
+
+For completeness, let $v^{(n)} = (v^{(n)}_i)_i$, $n \ge 1$, be a Cauchy sequence in $S$. For each $i$ we have $\lVert v^{(m)}_i - v^{(n)}_i\rVert \le \lVert v^{(m)} - v^{(n)}\rVert$, so
+$(v^{(n)}_i)_n$ is a Cauchy sequence in $H_i$ and has a limit $v_i$. Given $\varepsilon \gt 0$, choose $N$ with $\lVert v^{(m)} - v^{(n)}\rVert \le \varepsilon$ for $m, n \ge N$. For
+every finite $F \subseteq I$ and $n \ge N$,
+$$
+\sum_{i \in F}\lVert v_i - v^{(n)}_i\rVert^2 = \lim_{m \to \infty}\sum_{i \in F}\lVert v^{(m)}_i - v^{(n)}_i\rVert^2 \le \varepsilon^2 .
+$$
+So the family $v - v^{(n)}$, where $v = (v_i)_i$, lies in $S$ and has norm at most $\varepsilon$. Hence $v = (v - v^{(n)}) + v^{(n)}$ lies in $S$, and $v^{(n)} \to v$.
+
+Finally, for $v \in S$ and $\varepsilon \gt 0$ there is a finite $F$ with $\sum_{i \notin F}\lVert v_i\rVert^2 \lt \varepsilon^2$. The family that agrees with $v$ on $F$ and is $0$ elsewhere is at distance less
+than $\varepsilon$ from $v$.
+</Proof>
+
+<Theorem id="07KL" name="Orthogonal decomposition of a Hilbert space">
+Let $H$ be a Hilbert space and $(M_i)_{i \in I}$ a family of closed subspaces that are pairwise orthogonal: $\langle v, w\rangle = 0$ for $v \in M_i$, $w \in M_j$, $i \ne j$. Suppose that their
+algebraic sum, the set of finite sums of elements of the $M_i$, is dense in $H$; equivalently, that only $0$ is orthogonal to every $M_i$.
+
+1. For every $v \in H$,
+   $$
+   v = \sum_{i \in I}P_{M_i}v \qquad\text{and}\qquad \lVert v\rVert^2 = \sum_{i \in I}\lVert P_{M_i}v\rVert^2 ,
+   $$
+   with unconditional convergence.
+2. The map $v \mapsto (P_{M_i}v)_{i \in I}$ is a unitary map $H \to \widehat{\bigoplus}_{i \in I}M_i$, with inverse $(m_i)_{i \in I} \mapsto \sum_{i \in I}m_i$.
+3. If $(e_{i,k})_{k \in K_i}$ is an orthonormal basis of $M_i$ for each $i$, then all the $e_{i,k}$ together form an orthonormal basis of $H$.
+</Theorem>
+
+<Proof>
+Let $U$ be the algebraic sum. A vector is orthogonal to every $M_i$ if and only if it lies in $U^\perp$, so the two forms of the hypothesis are equivalent by part 4 of
+<Ref id="07K3" />.
+
+(1) Let $v \in H$ and $v_i = P_{M_i}v$. For finite $F \subseteq I$ let $v_F = \sum_{i \in F}v_i$. If $j \in F$ and $m \in M_j$, then $\langle v_i, m\rangle = 0$ for $i \ne j$, so
+$\langle v - v_F, m\rangle = \langle v - v_j, m\rangle = 0$. Hence $v - v_F$ is orthogonal to $M_j$ for every $j \in F$, and so to $v_F$. By Pythagoras,
+$\sum_{i \in F}\lVert v_i\rVert^2 = \lVert v_F\rVert^2 \le \lVert v\rVert^2$. So $\sum_i\lVert v_i\rVert^2 \lt \infty$, and by <Ref id="07KB" /> the sum $s = \sum_iv_i$ converges, with
+$\lVert s\rVert^2 = \sum_i\lVert v_i\rVert^2$. For every $j$ and $m \in M_j$ we have $\langle v - s, m\rangle = \langle v, m\rangle - \sum_i\langle v_i, m\rangle = \langle v - v_j, m\rangle = 0$. So $v - s$ is orthogonal to every
+$M_j$, and $v = s$ by hypothesis.
+
+(2) Each $M_i$ is a Hilbert space, as a closed subspace of $H$. The map is linear and by (1) it preserves the norm. Given $(m_i) \in \widehat{\bigoplus}_iM_i$, the sum $s = \sum_im_i$
+converges by the same lemma. For $j \in I$ and $m \in M_j$ we get $\langle s - m_j, m\rangle = \sum_{i \ne j}\langle m_i, m\rangle = 0$, so $s - m_j \in M_j^\perp$ and $P_{M_j}s = m_j$. So the map is
+surjective, with the stated inverse.
+
+(3) The family is orthonormal. If $v$ is orthogonal to every $e_{i,k}$, then it is orthogonal to each $M_i$ by criterion 1 of <Ref id="07KE" /> in $M_i$ and the continuity of the inner product, so $v = 0$. This is criterion 2 in $H$.
+</Proof>
+
+In this situation we write $H = \widehat{\bigoplus}_{i \in I}M_i$, and we say that $H$ is the Hilbert direct sum of the subspaces $M_i$. For subspaces $M_i = \mathbb{K}e_i$ of dimension $1$ we recover the
+theorem on orthonormal bases (<Ref id="07KE" number />). Without the hypothesis of density, the theorem applies to the closure of the algebraic sum in place of $H$.
+
+## Bases of $L^2$ of a product
+
+Let $(X, \mathcal{M}, \mu)$ and $(Y, \mathcal{N}, \nu)$ be $\sigma$-finite measure spaces. For functions $a$ on $X$ and $b$ on $Y$ let $a \otimes b$ be the function
+$(x, y) \mapsto a(x)b(y)$ on $X \times Y$.
+
+<Theorem id="07KM" name="Orthonormal bases of L² of a product">
+Let $(X, \mathcal{M}, \mu)$ and $(Y, \mathcal{N}, \nu)$ be $\sigma$-finite measure spaces.
+
+1. For $a \in L^2(\mu)$ and $b \in L^2(\nu)$ the function $a \otimes b$ defines an element of $L^2(\mu \otimes \nu)$, which depends only on the classes of $a$ and $b$, and
+   $\langle a \otimes b, a' \otimes b'\rangle = \langle a, a'\rangle\langle b, b'\rangle$ for $a, a' \in L^2(\mu)$ and $b, b' \in L^2(\nu)$.
+2. If $(e_i)_{i \in I}$ is an orthonormal basis of $L^2(\mu)$ and $(f_j)_{j \in J}$ is an orthonormal basis of $L^2(\nu)$, then $(e_i \otimes f_j)_{(i, j) \in I \times J}$ is an orthonormal
+   basis of $L^2(\mu \otimes \nu)$.
+</Theorem>
+
+The orthonormality in part 2 follows from Fubini's theorem. To show that the $e_i \otimes f_j$ have dense span, one is tempted to fix $x$, expand the function $y \mapsto F(x, y)$ in the basis $(f_j)$, and then expand the coefficients
+as functions of $x$. Each coefficient is controlled only outside a null set that depends on $j$, and when $J$ is uncountable the union of these null sets need not be null. We avoid the difficulty by
+showing first that the closed span of the $e_i \otimes f_j$ contains the indicator functions of rectangles.
+
+<Proof>
+(1) The function $a \otimes b$ is a product of the measurable functions $(x, y) \mapsto a(x)$ and $(x, y) \mapsto b(y)$, so it is measurable. By Tonelli's theorem (<Ref id="06O7" />)
+$$
+\int\lvert a \otimes b\rvert^2\,d(\mu \otimes \nu) = \int_X\lvert a(x)\rvert^2\Bigl(\int_Y\lvert b(y)\rvert^2\,d\nu(y)\Bigr)d\mu(x) = \lVert a\rVert_2^2\,\lVert b\rVert_2^2 \lt \infty .
+$$
+If $a$ is changed on a $\mu$-null set $N$, then $a \otimes b$ changes only on $N \times Y$, which has measure $\mu(N)\nu(Y) = 0$ (with $0 \cdot \infty = 0$); similarly for $b$. The product
+$(a \otimes b)\,\overline{(a' \otimes b')}$ is integrable, as a product of two functions in $L^2$, and Fubini's theorem (<Ref id="06O8" />) gives
+$$
+\langle a \otimes b, a' \otimes b'\rangle = \int_Xa(x)\overline{a'(x)}\Bigl(\int_Yb(y)\overline{b'(y)}\,d\nu(y)\Bigr)d\mu(x) = \langle a, a'\rangle\langle b, b'\rangle .
+$$
+
+(2) By (1) the family $(e_i \otimes f_j)$ is orthonormal. Let $K$ be the closure of its span. We show that $K^\perp = 0$, which is criterion 2 of <Ref id="07KE" />.
+
+**Step 1: $a \otimes b \in K$ for all $a \in L^2(\mu)$ and $b \in L^2(\nu)$.** Fix $j$. The map $a \mapsto a \otimes f_j$ is linear, and by (1) it is isometric, hence continuous. The set of $a \in L^2(\mu)$ with
+$a \otimes f_j \in K$ is therefore a closed subspace. It contains every $e_i$, so it is all of $L^2(\mu)$. Now fix $a \in L^2(\mu)$. The map $b \mapsto a \otimes b$ is linear and bounded, with
+$\lVert a \otimes b\rVert = \lVert a\rVert\,\lVert b\rVert$. The set of $b$ with $a \otimes b \in K$ is a closed subspace of $L^2(\nu)$ containing every $f_j$, so it is all of $L^2(\nu)$.
+
+**Step 2: a function orthogonal to $K$ has integral $0$ over measurable subsets of rectangles.** Let $F \in L^2(\mu \otimes \nu)$ with $F \perp K$, and let $A \in \mathcal{M}$ and $B \in \mathcal{N}$ have
+finite measure. Then $F\mathbf{1}_{A \times B}$ is integrable, as a product of two functions in $L^2$. Let $\mathcal{D}$ be the set of $E \in \mathcal{M} \otimes \mathcal{N}$ with
+$\int_EF\mathbf{1}_{A \times B}\,d(\mu \otimes \nu) = 0$. If $E = C \times D$ is a measurable rectangle, then $\mathbf{1}_E\mathbf{1}_{A \times B} = \mathbf{1}_{C \cap A} \otimes \mathbf{1}_{D \cap B}$ is an element of $K$ by Step 1, so
+$$
+\int_EF\mathbf{1}_{A \times B}\,d(\mu \otimes \nu) = \langle F, \mathbf{1}_{C \cap A} \otimes \mathbf{1}_{D \cap B}\rangle = 0 .
+$$
+So $\mathcal{D}$ contains all measurable rectangles, among them $X \times Y$. It is closed under differences $E' \setminus E$ with $E \subseteq E'$, by linearity of the integral, and
+under increasing unions, by dominated convergence (<Ref id="06K0" />) with the dominating function $\lvert F\rvert\mathbf{1}_{A \times B}$. So $\mathcal{D}$ is a Dynkin system. The
+measurable rectangles form a $\pi$-system (<Ref id="06O1" />) that generates $\mathcal{M} \otimes \mathcal{N}$, so $\mathcal{D} = \mathcal{M} \otimes \mathcal{N}$ by Dynkin's theorem (<Ref id="06AI" />).
+
+**Step 3: conclusion.** An integrable function whose integral over every measurable set is $0$ vanishes almost everywhere (<Ref id="06ID" />). So $F = 0$ almost everywhere on $A \times B$. Since $\mu$ and $\nu$ are
+$\sigma$-finite, there are countably many sets $A_k$ covering $X$ and $B_l$ covering $Y$, all of finite measure, and $X \times Y$ is the union of the countably many rectangles $A_k \times B_l$. So $F = 0$ almost everywhere.
+</Proof>
+
+For Lebesgue measure one more remark is needed, since $\lambda_{m+n}$ on the Lebesgue measurable sets is not literally the product of $\lambda_m$ and $\lambda_n$, but its completion (<Ref id="06OA" />). Every
+Lebesgue measurable function on $\mathbb{R}^{m+n}$ equals a Borel function almost everywhere (<Ref id="06GF" />), and Borel functions on $\mathbb{R}^{m+n}$ are measurable for the product $\sigma$-algebra. Since functions that are equal
+almost everywhere define the same element of $L^2$, passing to the completion adds no new elements, and $L^2(\mathbb{R}^{m+n}) = L^2(\lambda_m \otimes \lambda_n)$. So if $(e_i)$ and $(f_j)$ are orthonormal bases of $L^2(\mathbb{R}^m)$ and $L^2(\mathbb{R}^n)$, then the functions $e_i(x)f_j(y)$ form an
+orthonormal basis of $L^2(\mathbb{R}^{m+n})$. The same argument applies to $L^2(A \times B)$ for Borel sets $A \subseteq \mathbb{R}^m$ and $B \subseteq \mathbb{R}^n$.
+
+## Two orthonormal bases of $L^2([0, 1])$
+
+The space $L^2([0, 1])$ for Lebesgue measure has many useful orthonormal bases, and we construct two of them. The first consists of step functions, the second of polynomials. In both cases orthonormality is a computation, and the work lies in
+showing that the span is dense. For $k \ge 0$ and $0 \le j \lt 2^k$ let
+$$
+I_{k,j} = \bigl[j2^{-k}, (j + 1)2^{-k}\bigr) .
+$$
+For fixed $k$ these intervals partition $[0, 1)$. Let $V_k$ be the span of the $2^k$ functions $\mathbf{1}_{I_{k,j}}$. Since $I_{k,j} = I_{k+1,2j} \cup I_{k+1,2j+1}$, we have
+$V_0 \subseteq V_1 \subseteq V_2 \subseteq \cdots$.
+
+<Theorem id="07KN" name="Step functions and polynomials are dense" label="Lemma">
+In $L^2([0, 1])$ the subspace $\bigcup_{k \ge 0}V_k$ is dense, and so is the subspace of polynomial functions with coefficients in $\mathbb{K}$.
+</Theorem>
+
+<Proof>
+*Step functions.* Let $f \in L^2([0, 1])$ and $\varepsilon \gt 0$. Since the end points form a null set, there is a continuous function $g$ on $[0, 1]$, with compact support in $(0, 1)$, such that
+$\lVert f - g\rVert_2 \lt \varepsilon$ (<Ref id="06QE" />). It is uniformly continuous (<Ref id="01P1" />), so for some $k$ we have $\lvert g(x) - g(y)\rvert \lt \varepsilon$ whenever
+$\lvert x - y\rvert \le 2^{-k}$. The function $s = \sum_jg(j2^{-k})\mathbf{1}_{I_{k,j}} \in V_k$ satisfies $\lvert g - s\rvert \lt \varepsilon$ on $[0, 1)$, so $\lVert g - s\rVert_2 \le \varepsilon$ and
+$\lVert f - s\rVert_2 \lt 2\varepsilon$.
+
+*Polynomials.* Let $\overline{P}$ be the closure of the subspace of polynomial functions. It is a closed subspace, so by the first part it is enough to show that it contains each $\mathbf{1}_{I_{k,j}}$. This
+function is a difference of two functions $\mathbf{1}_{[0, a)}$ with $0 \le a \le 1$. So let $0 \le a \le 1$, and put
+$$
+p(x) = \tfrac12(x - a + 1), \qquad q_n(x) = \bigl(1 - p(x)^n\bigr)^{2^n} \quad (n \ge 1) .
+$$
+For $0 \le x \le 1$ we have $0 \le p(x) \le 1$, and $p(x) \lt \frac12$ if and only if $x \lt a$. If $p(x) \lt \frac12$, then $p(x)^n$ is much smaller than $2^{-n}$ for large $n$, and raising $1 - p(x)^n$ to the power $2^n$
+changes it little. If $p(x) \gt \frac12$, then $p(x)^n$ is much larger than $2^{-n}$, and the same power is close to $0$. This is why $q_n$ approximates $\mathbf{1}_{[0, a)}$, and we now give the estimates.
+
+The polynomials $q_n$ take values in $[0, 1]$ on $[0, 1]$. We claim that $q_n(x) \to 1$ if $x \lt a$ and
+$q_n(x) \to 0$ if $x \gt a$. We use Bernoulli's inequality $(1 + t)^N \ge 1 + Nt$ for $t \ge -1$ and $N \ge 1$, which follows by induction on $N$. If $p = p(x) \lt \frac12$, then
+$$
+1 \ge q_n(x) \ge 1 - 2^np^n = 1 - (2p)^n \to 1 .
+$$
+If $p \gt \frac12$, then from $(1 - p^n)(1 + p^n) \le 1$ we get
+$$
+0 \le q_n(x) \le \frac1{(1 + p^n)^{2^n}} \le \frac1{1 + 2^np^n} \le \frac1{(2p)^n} \to 0 .
+$$
+So $q_n \to \mathbf{1}_{[0, a)}$ at every point of $[0, 1]$ except possibly $a$. Since $\lvert q_n - \mathbf{1}_{[0, a)}\rvert^2 \le 1$, dominated convergence gives $\lVert q_n - \mathbf{1}_{[0, a)}\rVert_2 \to 0$.
+So $\mathbf{1}_{[0, a)} \in \overline{P}$.
+</Proof>
+
+For $k \ge 0$ and $0 \le j \lt 2^k$ the *Haar function* $h_{k,j}$ is
+$$
+h_{k,j} = 2^{k/2}\bigl(\mathbf{1}_{I_{k+1,2j}} - \mathbf{1}_{I_{k+1,2j+1}}\bigr) .
+$$
+It is $2^{k/2}$ on the left half of $I_{k,j}$, $-2^{k/2}$ on the right half, and $0$ elsewhere.
+
+<Theorem id="07KO" name="The Haar basis" notation="$h_{k,j}$">
+The constant function $1$ and the functions $h_{k,j}$, for $k \ge 0$ and $0 \le j \lt 2^k$, form an orthonormal basis of $L^2([0, 1])$. For every $k \ge 0$, the function $1$ and the $h_{i,j}$ with $i \lt k$ form an orthonormal
+basis of $V_k$.
+</Theorem>
+
+<Proof>
+Each function has norm $1$: for $h_{k,j}$ the integral of the square is $2^k \cdot 2^{-k} = 1$. Next, $h_{k,j}$ is orthogonal to $V_k$. Indeed an interval $I_{k,l}$ with $l \ne j$ is disjoint from $I_{k,j}$, and the integral of
+$h_{k,j}$ over $I_{k,j}$ is $0$. The function $1$ and the functions $h_{i,l}$ with $i \lt k$ lie in $V_k$, since $h_{i,l} \in V_{i+1}$. So $h_{k,j}$ is orthogonal to all of them. Finally $h_{k,j}$ and $h_{k,l}$ with $j \ne l$ vanish outside
+disjoint intervals. This proves orthonormality.
+
+The function $1$ and the $h_{i,j}$ with $i \lt k$ are $1 + (1 + 2 + \dots + 2^{k-1}) = 2^k$ orthonormal vectors in $V_k$. They are linearly independent, and $V_k$ has dimension $2^k$, so they form a basis of $V_k$. Hence the span of the whole family is
+$\bigcup_kV_k$, which is dense by <Ref id="07KN" />.
+</Proof>
+
+<Diagram name="07J0-haar-functions" alt="Graphs of the eight functions 1, h_{0,0}, h_{1,0}, h_{1,1}, h_{2,0}, h_{2,1}, h_{2,2}, h_{2,3} on the unit interval. Each h_{k,j} is positive on the left half and negative on the right half of an interval of length 2 to the minus k, and zero elsewhere.">
+The function $1$ and the seven Haar functions with $k \le 2$, drawn on $[0, 1]$. They are a basis of the space $V_3$ of functions constant on each interval of length $\frac18$. A wider function is constant on the interval where a narrower one is not zero, so
+the integral of their product is $0$.
+</Diagram>
+
+A partial sum of the expansion in the Haar basis records the averages of $f$ over dyadic intervals, as an exercise below shows. For smooth functions, polynomials give much better approximations. Applying the Gram-Schmidt
+process to $1, x, x^2, \dots$ in $L^2([0, 1])$ gives an orthonormal list of polynomials, one of each degree, and there is a closed formula for them.
+
+<Theorem id="07KP" name="Legendre polynomials on the unit interval" notation="$L_n$">
+For $n \ge 0$ let
+$$
+L_n(x) = \frac{\sqrt{2n + 1}}{n!}\,\frac{d^n}{dx^n}(x^2 - x)^n .
+$$
+Then $L_n$ is a real polynomial of degree $n$ with positive leading coefficient, $L_0, \dots, L_n$ span the polynomials of degree at most $n$, and $(L_n)_{n \ge 0}$ is an orthonormal basis of $L^2([0, 1])$. It is the result of applying the
+Gram-Schmidt process to $1, x, x^2, \dots$.
+</Theorem>
+
+The formula is made for integration by parts. The function $(x^2 - x)^n$ vanishes to order $n$ at both ends of the interval, so in an integral against a polynomial $q$ all $n$ derivatives can be moved to $q$
+without boundary terms, and they annihilate $q$ if its degree is less than $n$.
+
+<Proof>
+Let $u(x) = (x^2 - x)^n = x^n(x - 1)^n$, and write $u^{(r)}$ for its $r$-th derivative. The leading term of $u^{(n)}$ is $\frac{(2n)!}{n!}x^n$, which gives the degree and the sign of the leading coefficient. Since $u$ has zeros of order $n$ at $0$ and $1$, $u^{(r)}$
+vanishes at both points for $r \lt n$. So for every real polynomial $q$, integrating by parts $n$ times (<Ref id="01NH" />) gives
+$$
+\int_0^1u^{(n)}(x)q(x)\,dx = (-1)^n\int_0^1u(x)q^{(n)}(x)\,dx . \tag{4}
+$$
+If $\deg q \lt n$ the right-hand side is $0$. So $L_n$ is orthogonal to every polynomial of lower degree (a complex polynomial is $q_1 + iq_2$ with $q_1, q_2$ real), in particular to $L_m$ for $m \lt n$. For $q = u^{(n)}$ we have $q^{(n)} = (2n)!$, and (4) becomes
+$$
+\int_0^1u^{(n)}(x)^2\,dx = (2n)!\int_0^1x^n(1 - x)^n\,dx .
+$$
+For integers $r, s \ge 0$ let $b(r, s) = \int_0^1x^r(1 - x)^s\,dx$. For $s \ge 1$, integration by parts gives $b(r, s) = \frac s{r + 1}\,b(r + 1, s - 1)$, and $b(r, 0) = \frac1{r + 1}$. Hence
+$$
+b(n, n) = \frac{n!}{(n + 1)(n + 2)\cdots(2n)} \cdot \frac1{2n + 1} = \frac{(n!)^2}{(2n + 1)!} .
+$$
+So $\int_0^1u^{(n)}(x)^2\,dx = (n!)^2/(2n + 1)$, and $\lVert L_n\rVert = 1$.
+
+The polynomials $L_0, \dots, L_n$ have degrees $0, \dots, n$, so they span the space of polynomials of degree at most $n$. The span of all $L_n$ is the space of all polynomials, which is dense by <Ref id="07KN" />. So $(L_n)$ is an orthonormal basis.
+
+Let $e_0, e_1, \dots$ be the result of the Gram-Schmidt process. Both $e_n$ and $L_n$ are polynomials of degree $n$ and norm $1$, orthogonal to all polynomials of lower degree. In the space of polynomials of degree at most $n$, of dimension $n + 1$, the vectors orthogonal to all
+polynomials of lower degree form a line, so $e_n = cL_n$ with $\lvert c\rvert = 1$. By the Gram-Schmidt formula, $e_n$ has positive leading coefficient, so $c = 1$.
+</Proof>
+
+The first four are
+$$
+\begin{gathered}
+L_0 = 1, \quad L_1 = \sqrt3\,(2x - 1), \quad L_2 = \sqrt5\,(6x^2 - 6x + 1), \\
+L_3 = \sqrt7\,(20x^3 - 30x^2 + 12x - 1) .
+\end{gathered}
+$$
+The name *Legendre polynomials* usually refers to the polynomials $P_n(t) = \frac1{2^nn!}\frac{d^n}{dt^n}(t^2 - 1)^n$, which are orthogonal on the interval $[-1, 1]$. The substitution $t = 2x - 1$, for which
+$t^2 - 1 = 4(x^2 - x)$, shows that $L_n(x) = \sqrt{2n + 1}\,P_n(2x - 1)$.
+
+## Examples
+
+**The standard basis of $\ell^2(I)$.** For $i \in I$ let $\delta_i \in \ell^2(I)$ be the function that is $1$ at $i$ and $0$ elsewhere. These functions are orthonormal, and $\langle a, \delta_i\rangle = a_i$. So only $a = 0$ is orthogonal to all of them, and
+$(\delta_i)_{i \in I}$ is an orthonormal basis. The expansion $a = \sum_ia_i\delta_i$ says that $a$ is the limit in the norm of its restrictions to finite sets. If $I$ is uncountable, for example $I = \mathbb{R}$, then $\ell^2(I)$ contains an uncountable orthonormal family, so it is
+not separable.
+
+**The function $x$ in the Haar basis.** Let $f(x) = x$ on $[0, 1]$. Then $\langle f, 1\rangle = \frac12$. The right half of $I_{k,j}$ is the left half moved by $2^{-k-1}$, and each half has length $2^{-k-1}$, so
+$$
+\langle f, h_{k,j}\rangle = -2^{k/2} \cdot 2^{-k-1} \cdot 2^{-k-1} = -\tfrac14\,2^{-3k/2} ,
+$$
+which does not depend on $j$. There are $2^k$ values of $j$, so Parseval's identity reads
+$$
+\frac13 = \int_0^1x^2\,dx = \frac14 + \sum_{k \ge 0}2^k \cdot \frac1{16}\,2^{-3k} = \frac14 + \frac1{16} \cdot \frac1{1 - \frac14} = \frac14 + \frac1{12} ,
+$$
+and the two sides agree.
+
+**Best approximation by a quadratic polynomial.** Which polynomial $q$ of degree at most $2$ makes $\int_0^1(e^x - q(x))^2\,dx$ smallest? The polynomials of degree at most $2$ form a finite-dimensional, hence closed, subspace of $L^2([0, 1])$ with orthonormal basis $L_0, L_1, L_2$. The answer is
+the projection $q = c_0L_0 + c_1L_1 + c_2L_2$ with $c_n = \int_0^1e^xL_n(x)\,dx$. From $\int_0^1e^x\,dx = e - 1$, $\int_0^1xe^x\,dx = 1$ and $\int_0^1x^2e^x\,dx = e - 2$ we get
+$$
+\begin{gathered}
+c_0 = e - 1 \approx 1.71828, \qquad c_1 = \sqrt3\,(3 - e) \approx 0.48795, \\
+c_2 = \sqrt5\,(7e - 19) \approx 0.06255 ,
+\end{gathered}
+$$
+and after collecting powers of $x$
+$$
+\begin{aligned}
+q(x) &= (39e - 105) + (588 - 216e)x + (210e - 570)x^2 \\
+&\approx 1.01299 + 0.85113x + 0.83918x^2 .
+\end{aligned}
+$$
+The error is given by <Ref id="07KG" />:
+$$
+\lVert e^x - q\rVert^2 = \lVert e^x\rVert^2 - c_0^2 - c_1^2 - c_2^2 , \qquad \lVert e^x\rVert^2 = \tfrac12(e^2 - 1) \approx 3.19453 ,
+$$
+which gives $\lVert e^x - q\rVert \approx 0.00528$. For comparison, the Taylor polynomial $1 + x + \frac12x^2$ has distance about $0.0797$ from $e^x$ in $L^2([0, 1])$. The Taylor polynomial is chosen to agree with $e^x$ closely near $0$, while the projection takes the whole interval into account. If we now want the best
+approximation of degree at most $3$, we keep $c_0, c_1, c_2$ and compute the one further coefficient $c_3 = \sqrt7\,(193 - 71e) \approx 0.00527$. The error drops to about $0.00033$.
+
+## Exercises
+
+<Exercise id="07KQ" difficulty="1" about="07KG" name="Best approximation of a cubic">
+Find the polynomial $q$ of degree at most $2$ for which $\int_0^1(x^3 - q(x))^2\,dx$ is smallest, and the value of the minimum.
+
+<Hint>
+
+The difference $x^3 - q$ is orthogonal to all polynomials of degree at most $2$, and it has leading coefficient $1$.
+
+</Hint>
+
+<Solution>
+
+By <Ref id="07K3" />, $x^3 - q$ is orthogonal to the polynomials of degree at most $2$. It has degree $3$, so it is a linear combination of $L_0, L_1, L_2, L_3$. The coefficients of $L_0$, $L_1$ and $L_2$ are $0$ by orthogonality, and it is a multiple of $L_3 = \sqrt7\,(20x^3 - 30x^2 + 12x - 1)$. Comparing leading coefficients,
+$$
+x^3 - q = \frac1{20\sqrt7}L_3 = x^3 - \tfrac32x^2 + \tfrac35x - \tfrac1{20} .
+$$
+So $q(x) = \frac32x^2 - \frac35x + \frac1{20}$. Since $\lVert L_3\rVert = 1$, the minimum is $\bigl(\frac1{20\sqrt7}\bigr)^2 = \frac1{2800}$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="07KR" difficulty="2" about="07K3" name="A closed hyperplane without a perpendicular">
+Let $E$ be the inner product space of sequences with finitely many nonzero terms, with the inner product of $\ell^2$, and let $M = \bigl\lbrace a \in E : \sum_n\frac{a_n}n = 0\bigr\rbrace$. Show that $M$ is a closed subspace of $E$ with $M \ne E$, and that no nonzero vector of $E$ is
+orthogonal to $M$. Which step in the proof that $H = M \oplus M^\perp$ fails for $E$?
+
+<Solution>
+
+The map $\lambda(a) = \sum_na_n/n$ is linear on $E$. It is bounded, since by Cauchy-Schwarz in $\ell^2$ we have $\lvert\lambda(a)\rvert \le \bigl(\sum_n\frac1{n^2}\bigr)^{1/2}\lVert a\rVert$. So $M = \ker\lambda$ is closed in $E$. It is not $E$, as
+$\lambda(\delta_1) = 1$.
+
+Let $b \in E$ be orthogonal to $M$. For all $m, n \ge 1$ the vector $m\delta_m - n\delta_n$ lies in $M$, so $m\overline{b_m} - n\overline{b_n} = 0$. So $mb_m$ has the same value for all $m$. It is $0$ for large $m$, because $b$ has finitely many nonzero terms. So $b = 0$.
+
+Thus $M \oplus M^\perp = M \ne E$. The step that fails is the existence of a closest point. A sequence in $M$ whose distances to $v \notin M$ approach the infimum is still a Cauchy sequence, but its limit in $\ell^2$ need not lie in $E$. In
+fact if $v \in E \setminus M$ had a closest point $p$ in $M$, the argument in the proof would show that $v - p$ is a nonzero vector orthogonal to $M$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="07KS" difficulty="2" about="07KO 07KG" name="Haar partial sums are averages">
+Let $f \in L^2([0, 1])$ and $k \ge 0$. Show that the sum of the terms of the Haar expansion of $f$ belonging to the function $1$ and to the $h_{i,j}$ with $i \lt k$ is the function that on each $I_{k,j}$ is constant, equal to the average $2^k\int_{I_{k,j}}f\,d\lambda$. Deduce
+that for continuous $f$ on $[0, 1]$ these sums converge to $f$ uniformly on $[0, 1)$ as $k \to \infty$.
+
+<Solution>
+
+By <Ref id="07KO" />, the functions in question are an orthonormal basis of $V_k$, which is finite-dimensional and so closed. By <Ref id="07KG" /> the sum is $P_{V_k}f$. Another orthonormal basis of $V_k$ is formed by the functions $2^{k/2}\mathbf{1}_{I_{k,j}}$ with $0 \le j \lt 2^k$, which
+have norm $1$ and disjoint supports. So
+$$
+P_{V_k}f = \sum_j\bigl\langle f, 2^{k/2}\mathbf{1}_{I_{k,j}}\bigr\rangle\,2^{k/2}\mathbf{1}_{I_{k,j}} = \sum_j\Bigl(2^k\int_{I_{k,j}}f\,d\lambda\Bigr)\mathbf{1}_{I_{k,j}} .
+$$
+If $f$ is continuous on $[0, 1]$, it is uniformly continuous. Given $\varepsilon \gt 0$, for all large $k$ any two values of $f$ on the same $I_{k,j}$ differ by less than $\varepsilon$. For $x \in I_{k,j}$ the average of $f$ over $I_{k,j}$ then differs from $f(x)$ by at most the average of
+$\lvert f(y) - f(x)\rvert$ over $y \in I_{k,j}$, which is at most $\varepsilon$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="07KT" difficulty="2" about="07KF" name="An orthonormal basis is not a vector space basis">
+Let $H$ be a Hilbert space of infinite dimension.
+
+1. Show that no orthonormal basis of $H$ is a basis of the vector space $H$.
+2. Show that the vector space $H$ has no countable basis.
+
+<Hint>
+
+Let $e_1, e_2, \dots$ be distinct members of an orthonormal family and consider $\sum_n\frac1ne_n$.
+
+</Hint>
+
+<Solution>
+
+(1) Let $(e_i)_{i \in I}$ be an orthonormal basis of $H$. The set $I$ is infinite, since otherwise the span of the $e_i$ would be finite-dimensional, hence closed, and equal to $H$. Choose distinct indices $i_1, i_2, \dots$ in $I$. As $\sum_n\frac1{n^2} \lt \infty$, the vector $s = \sum_n\frac1ne_{i_n}$ exists in $H$. It has
+infinitely many nonzero coefficients $\langle s, e_{i_n}\rangle = \frac1n$, while a finite linear combination of the $e_i$ has only finitely many. So $s$ is not in the span of the $e_i$.
+
+(2) Suppose $v_1, v_2, \dots$ is a countable basis of the vector space $H$; it is infinite, as $H$ has infinite dimension. The Gram-Schmidt process gives an orthonormal sequence $e_1, e_2, \dots$ such that $e_1, \dots, e_n$ and $v_1, \dots, v_n$ have the same span for every $n$. So
+the $e_n$ span $H$. Then they are an orthonormal basis of $H$ and also a basis of the vector space $H$, since orthonormal vectors are linearly independent. This contradicts (1).
+
+</Solution>
+</Exercise>
+
+<Exercise id="07KU" difficulty="2" about="07K6 07K8" name="Extending a functional without increasing its norm">
+Let $U$ be a subspace of a Hilbert space $H$, not necessarily closed, and $\lambda \colon U \to \mathbb{K}$ a bounded linear functional. Show that there is exactly one bounded linear functional $\Lambda$ on $H$ with $\Lambda|_U = \lambda$ and $\lVert\Lambda\rVert = \lVert\lambda\rVert$.
+
+<Solution>
+
+By <Ref id="07K8" />, $\lambda$ extends to a bounded functional on the closure $\overline{U}$ with the same norm. As $\overline{U}$ is a Hilbert space, by <Ref id="07K6" /> this extension is $v \mapsto \langle v, w\rangle$ for a vector $w \in \overline{U}$ with
+$\lVert w\rVert = \lVert\lambda\rVert$. Then $\Lambda(v) = \langle v, w\rangle$ for $v \in H$ is an extension of $\lambda$ to $H$ with $\lVert\Lambda\rVert = \lVert w\rVert = \lVert\lambda\rVert$.
+
+Let $\Lambda'$ be another functional with these properties, and write $\Lambda'(v) = \langle v, w'\rangle$. Since $\Lambda$ and $\Lambda'$ agree on $U$, the vector $z = w' - w$ is orthogonal to $U$, hence to $\overline{U}$, and in particular to $w$. By Pythagoras
+$$
+\lVert\lambda\rVert^2 = \lVert w'\rVert^2 = \lVert w\rVert^2 + \lVert z\rVert^2 = \lVert\lambda\rVert^2 + \lVert z\rVert^2 ,
+$$
+so $z = 0$ and $\Lambda' = \Lambda$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="07KV" difficulty="2" about="07KE" name="Small perturbations of an orthonormal basis">
+Let $(e_i)_{i \in I}$ be an orthonormal basis of a Hilbert space $H$ and $(f_i)_{i \in I}$ an orthonormal family with the same index set, such that $\sum_i\lVert e_i - f_i\rVert^2 \lt 1$. Show that $(f_i)$ is an orthonormal basis.
+
+<Hint>
+
+Suppose $v$ is orthogonal to every $f_i$, and apply Parseval's identity to $v$ in the basis $(e_i)$.
+
+</Hint>
+
+<Solution>
+
+Let $v$ be orthogonal to every $f_i$, and suppose $v \ne 0$. Then $\langle v, e_i\rangle = \langle v, e_i - f_i\rangle$, so by Parseval's identity and Cauchy-Schwarz
+$$
+\lVert v\rVert^2 = \sum_i\lvert\langle v, e_i - f_i\rangle\rvert^2 \le \lVert v\rVert^2\sum_i\lVert e_i - f_i\rVert^2 \lt \lVert v\rVert^2 ,
+$$
+a contradiction. So $v = 0$, and criterion 2 of <Ref id="07KE" /> holds.
+
+</Solution>
+</Exercise>
+
+<Exercise id="07KW" difficulty="3" about="07K3" name="The mean ergodic theorem">
+Let $H$ be a Hilbert space, $T \colon H \to H$ an isometric linear map, and $M = \lbrace v \in H : Tv = v\rbrace$. For $N \ge 1$ let $A_N = \frac1N\bigl(1 + T + T^2 + \dots + T^{N-1}\bigr)$. Show that $A_Nv \to P_Mv$ as $N \to \infty$, for every $v \in H$.
+
+<Hint>
+
+Let $R = \lbrace Tw - w : w \in H\rbrace$. What is $\lim A_Nv$ for $v \in M$, and for $v \in R$?
+
+</Hint>
+
+<Hint>
+
+Show that $R^\perp = M$. For one inclusion, compute $\lVert Tv - v\rVert^2$ for $v \in R^\perp$.
+
+</Hint>
+
+<Solution>
+
+The set $M$ is the kernel of the bounded map $T - 1$, so it is a closed subspace, and $R$ is a subspace.
+
+*$R^\perp = M$.* Let $v \in M$. For every $w$, $\langle v, Tw\rangle = \langle Tv, Tw\rangle = \langle v, w\rangle$, since $T$ preserves inner products. So $\langle v, Tw - w\rangle = 0$ and $v \in R^\perp$. Conversely let $v \in R^\perp$. Then $\langle v, Tv - v\rangle = 0$, so $\langle v, Tv\rangle = \lVert v\rVert^2$, and
+$$
+\lVert Tv - v\rVert^2 = \lVert Tv\rVert^2 + \lVert v\rVert^2 - 2\operatorname{Re}\langle v, Tv\rangle = 2\lVert v\rVert^2 - 2\lVert v\rVert^2 = 0 .
+$$
+So $v \in M$.
+
+It follows that $\overline{R} = R^{\perp\perp} = M^\perp$, and every $v \in H$ is $v = p + q$ with $p = P_Mv \in M$ and $q \in \overline{R}$.
+
+*Convergence.* We have $A_Np = p$ for all $N$. It remains to show that $A_Nq \to 0$. For $r = Tw - w \in R$ the sum telescopes, so
+$$
+\lVert A_Nr\rVert = \tfrac1N\lVert T^Nw - w\rVert \le \tfrac2N\lVert w\rVert \to 0 .
+$$
+Moreover $\lVert A_N\rVert \le \frac1N\sum_{n \lt N}\lVert T^n\rVert \le 1$. Given $\varepsilon \gt 0$, choose $r \in R$ with $\lVert q - r\rVert \lt \varepsilon$. Then $\lVert A_Nq\rVert \le \lVert A_N(q - r)\rVert + \lVert A_Nr\rVert \lt \varepsilon + \lVert A_Nr\rVert$, which is less than $2\varepsilon$ for all large
+$N$. Hence $A_Nv \to p = P_Mv$.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The most important example comes next: the functions $e^{2\pi inx}$, $n \in \mathbb{Z}$, form an orthonormal basis of $L^2(\mathbb{R}/\mathbb{Z})$, and the expansion of a function in this basis is its <Ref id="07J1">Fourier series</Ref>. On $\mathbb{R}^n$ there is no such basis of exponentials, since they are not square-integrable. There the
+Fourier transform is defined first on a dense subspace and then extended to a unitary map by <Ref id="07K8" />; this is <Ref id="07J5" />.
+
+In <Ref id="07J9" /> the Riesz representation theorem gives every bounded operator an adjoint, and a compact self-adjoint operator decomposes the space into the Hilbert direct sum of its eigenspaces. The theorem on bases of a product (<Ref id="07KM" />) identifies the operators given by square-integrable kernels in
+<Ref id="07JA" />. Finally, <Ref id="07JC" /> and <Ref id="0DID" /> decompose $L^2$ of a compact group into finite-dimensional pieces, a pattern that returns in the study of automorphic forms.

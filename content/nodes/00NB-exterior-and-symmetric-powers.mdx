@@ -1,0 +1,566 @@
+---
+id: "00NB"
+title: "Exterior and symmetric powers"
+summary: "Exterior powers of modules by their universal property, their bases for free modules, minors and the determinant as the top exterior power, the exterior algebra, and symmetric powers."
+kind: construction
+area: linear-algebra
+level: undergrad
+unit: linear-algebra
+requires: ["0122"]
+recommended: ["00N9"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "dummit-foote §11.5"
+  - "eisenbud Appendix A2"
+  - "lang-algebra Ch. XIX"
+lean:
+  - "ExteriorAlgebra"
+  - "ExteriorAlgebra.exteriorPower"
+  - "SymmetricAlgebra"
+tags: []
+---
+
+Two vectors in the plane span a parallelogram, and its signed area is one number, the determinant of the
+$2 \times 2$ matrix whose columns are the two vectors. Two vectors in space span a parallelogram as well, but a single
+number no longer describes it, because the parallelogram may be tilted in many ways. What should take the place of the determinant?
+
+Here is a natural attempt. Take
+$$
+v = (2, 0, 1), \qquad w = (1, 2, 2) .
+$$
+If we forget the third coordinate, we get two vectors $(2, 0)$ and $(1, 2)$ in the plane, and the parallelogram on them has signed area
+$2 \cdot 2 - 0 \cdot 1 = 4$. It is the shadow of our parallelogram on the floor, with light falling from straight above. We can also forget the second coordinate or the
+first, and measure the other two shadows:
+$$
+\begin{vmatrix} 2 & 1 \\ 0 & 2 \end{vmatrix} = 4, \qquad
+\begin{vmatrix} 2 & 1 \\ 1 & 2 \end{vmatrix} = 3, \qquad
+\begin{vmatrix} 0 & 2 \\ 1 & 2 \end{vmatrix} = -2 .
+$$
+
+<Diagram name="00NB-three-shadows" alt="Three coordinate planes side by side, each with the shadow of the parallelogram on v = (2, 0, 1) and w = (1, 2, 2). In the plane of the first and second coordinates the shadow has sides (2, 0) and (1, 2) and is labelled 4. In the plane of the first and third coordinates it has sides (2, 1) and (1, 2) and is labelled 3. In the plane of the second and third coordinates it has sides (0, 1) and (2, 2), is drawn with a dashed outline and is labelled minus 2; there w lies clockwise from v.">
+The three shadows of one parallelogram in space, with their signed areas. In the third plane the shadow of $w$ lies
+clockwise from the shadow of $v$, so the sign is negative.
+</Diagram>
+
+These three numbers are the $2 \times 2$ minors of the $3 \times 2$ matrix with columns $v$ and $w$. Together they behave as the determinant does in the plane.
+Each is linear in $v$ and linear in $w$, and all three are $0$ when $v = w$. A map with these properties is called *alternating*. The reader
+may also recognise the numbers, up to order and one sign, as the coordinates of the cross product $v \times w = (-2, -3, 4)$.
+
+In the plane, the determinant is the only alternating bilinear form up to a scalar factor (<Ref id="01JF" number />). In space there are many such forms, for
+instance each of the three shadows, or the sum of the first two. We shall see that every one of them is a combination of the
+three shadows. More is true: *every* alternating bilinear map on $R^3$, for any commutative ring $R$ and with values in any $R$-module, is obtained by first taking the
+three shadows and then applying a linear map. So the triple of shadows does for alternating maps what the
+table $xy^{\mathsf{T}}$ did for all bilinear maps in <Ref id="0122" />.
+
+In this chapter we construct, for any module $M$ and any $k \ge 0$, a module $\bigwedge^k M$ that plays this
+part for alternating maps in $k$ variables. It is called the $k$-th *exterior power* of $M$. The main reward is a new view of the
+determinant, from which $\det(AB) = \det(A)\det(B)$ follows in a few lines, with an extension to matrices that are not square. A parallel construction for symmetric maps, the *symmetric power*,
+turns out to describe polynomials.
+
+## Alternating and symmetric maps
+
+Throughout, $R$ is a commutative ring with $1$, $M$, $N$ and $P$ are $R$-modules, and $k \ge 0$ is an
+integer. We write $M^k$ for the product of $k$ copies of $M$, whose elements are the lists $(m_1, \dots, m_k)$.
+
+<Definition id="01LD" name="Alternating and symmetric maps">
+A map $f \colon M^k \to P$ is *$k$-linear* if it is $R$-linear in each argument when the others are
+fixed. It is *alternating* if it is $k$-linear and $f(m_1, \dots, m_k) = 0$ whenever $m_i = m_j$ for some $i \neq j$, and
+*symmetric* if it is $k$-linear and unchanged by swapping any two arguments.
+</Definition>
+
+The determinant of an $n \times n$ matrix, as a function of its $n$ columns, is alternating. The dot product is symmetric, with $k = 2$. The product
+$(f, g, h) \mapsto fgh$ of three polynomials is symmetric, with $k = 3$.
+
+Swapping two arguments of an alternating map changes the sign of its value. We have seen this for determinants, and the
+argument is the same. Write $f(m, m')$ for the value with $m$ in place $i$ and $m'$ in place $j$, the other arguments being
+fixed. Then
+$$
+0 = f(m + m', m + m') = f(m, m) + f(m, m') + f(m', m) + f(m', m') = f(m, m') + f(m', m) ,
+$$
+because $f$ vanishes when two arguments are equal. So $f(m', m) = -f(m, m')$. Every permutation $\sigma$ of the arguments is a product of swaps (part 1 of <Ref id="01JK" />), so it
+multiplies the value by $\operatorname{sgn}(\sigma)$.
+
+The converse can fail. If swapping changes the sign, then $f(m, m) = -f(m, m)$, so $2f(m, m) = 0$, and we may conclude that $f(m, m) = 0$ only if we can divide by $2$. Over
+$\mathbb{F}_2$ we have $-1 = 1$, so the symmetric dot product satisfies $y \cdot x = -(x \cdot y)$, but
+$e_1 \cdot e_1 = 1$. That is why "alternating" is defined by the vanishing condition.
+
+## Exterior and symmetric powers
+
+We now ask for one alternating map through which all the others pass.
+
+<Definition id="01LE" name="Exterior and symmetric powers">
+The *$k$-th exterior power* of $M$ is an $R$-module $\bigwedge^k M$ with an alternating $k$-linear
+map $(m_1, \dots, m_k) \mapsto m_1 \wedge \dots \wedge m_k$ such that for every $R$-module $P$ and every alternating $k$-linear
+$f \colon M^k \to P$ there is exactly one linear $\bar f \colon \bigwedge^k M \to P$ with
+$\bar f(m_1 \wedge \dots \wedge m_k) = f(m_1, \dots, m_k)$ for all $m_1, \dots, m_k$. The *$k$-th symmetric power* $\operatorname{Sym}^k M$, with
+$(m_1, \dots, m_k) \mapsto m_1 \cdots m_k$, is defined in the same way with symmetric maps in
+place of alternating ones.
+</Definition>
+
+The symbol $\wedge$ is read "wedge". In words, taking the wedge is itself alternating
+and $k$-linear, and every other alternating $k$-linear map out of $M^k$ is this one followed by a
+linear map, in exactly one way. As for tensor products, the rules of calculation are the properties of the fixed map. For $k = 2$ they are
+$$
+(am + m') \wedge n = a(m \wedge n) + m' \wedge n, \qquad m \wedge m = 0, \qquad n \wedge m = -(m \wedge n) ,
+$$
+and the first rule holds in the second variable too. In $\operatorname{Sym}^2 M$ the last two rules are replaced by $nm = mn$.
+
+Let us calculate with the vectors of the opening, using only these rules. Write $v = 2e_1 + e_3$ and
+$w = e_1 + 2e_2 + 2e_3$. Expanding $v \wedge w$ gives six terms:
+$$
+2\,e_1 \wedge e_1 + 4\,e_1 \wedge e_2 + 4\,e_1 \wedge e_3 + e_3 \wedge e_1 + 2\,e_3 \wedge e_2 + 2\,e_3 \wedge e_3 .
+$$
+The first and the last are $0$. In the fourth and fifth we swap the factors, at the cost of a sign. The result is
+$$
+v \wedge w = 4\,e_1 \wedge e_2 + 3\,e_1 \wedge e_3 - 2\,e_2 \wedge e_3 .
+$$
+The coefficients are the areas of the three shadows. We did not put the determinants in; the rules produced them.
+
+The small cases are easy to describe. For $k = 1$ no argument can be repeated or swapped, so every linear map counts as
+alternating and as symmetric, and both powers are $M$ itself. For $k = 0$ the product $M^0$
+has a single element, the empty list, so a map $M^0 \to P$ is just a choice of an element of $P$. A linear map $R \to P$ is also a choice of an element of $P$, namely the image of $1$. So both powers are $R$, and the empty wedge is $1$.
+The notation $\operatorname{Sym}^k M$ is not to be confused with the permutation group $\operatorname{Sym}(X)$ of a set.
+
+<Theorem id="01LF" name="Existence and functoriality">
+Exterior and symmetric powers exist, are unique up to unique isomorphism, and are spanned by the
+elements $m_1 \wedge \dots \wedge m_k$ (respectively $m_1 \cdots m_k$). A linear map
+$L \colon M \to N$ induces linear maps $\bigwedge^k L$ and $\operatorname{Sym}^k L$ with
+$$
+{\textstyle\bigwedge^k} L(m_1 \wedge \dots \wedge m_k) = L(m_1) \wedge \dots \wedge L(m_k),
+$$
+and $\bigwedge^k(L'L) = \bigwedge^k L' \circ \bigwedge^k L$ for a further linear map $L'$ out of $N$, and likewise for $\operatorname{Sym}^k$.
+</Theorem>
+
+The construction is the one we used for the tensor product (<Ref id="021X" />). We take one symbol for each list $(m_1, \dots, m_k)$ and divide by the relations we want.
+
+<Proof>
+**Construction.** Take the free module $L_k$ on the set $M^k$, with basis elements
+$[m_1, \dots, m_k]$. Let $K$ be the submodule generated by two kinds of elements:
+
+- $[\dots, am + m', \dots] - a[\dots, m, \dots] - [\dots, m', \dots]$, for each place in the list, where the other entries are the same in all three terms;
+- $[m_1, \dots, m_k]$, whenever two of the entries are equal.
+
+Put $\bigwedge^k M = L_k/K$, and let $m_1 \wedge \dots \wedge m_k$ be the class of $[m_1, \dots, m_k]$. The first kind of relation makes this
+map $k$-linear and the second makes it alternating. The classes of the basis elements span the quotient, which is the statement about spanning.
+
+**The universal property.** Let $f \colon M^k \to P$ be alternating and $k$-linear. The linear map $L_k \to P$ with $[m_1, \dots, m_k] \mapsto f(m_1, \dots, m_k)$ is
+$0$ on the first kind of generators of $K$ because $f$ is $k$-linear, and on the second kind because $f$ is alternating. So it induces a
+linear map $\bar f$ on the quotient (part 1 of <Ref id="01KE" />). It is the only one with the required values, because the elements $m_1 \wedge \dots \wedge m_k$ span.
+
+**Uniqueness of the power.** Suppose that $E$ and $E'$ both have the universal property. That of $E$, applied to the wedge map of $E'$, gives a linear map $\theta \colon E \to E'$ which
+matches the wedges. That of $E'$ gives $\theta' \colon E' \to E$ in the same way. The composite $\theta'\theta$ fixes every wedge in $E$, and so does the identity. By the uniqueness in the
+universal property of $E$, they are equal. In the same way $\theta\theta' = \mathrm{id}$. So $\theta$ is an isomorphism, and it is the only linear map that matches the wedges.
+
+**Symmetric powers.** Replace the second kind of generators by the differences
+$[\dots, m_i, \dots, m_j, \dots] - [\dots, m_j, \dots, m_i, \dots]$ of two lists that differ by a swap. The rest of the argument is the same.
+
+**Induced maps.** The map $(m_1, \dots, m_k) \mapsto L(m_1) \wedge \dots \wedge L(m_k)$ is
+$k$-linear, because $L$ is linear, and it is alternating, because $m_i = m_j$ implies $L(m_i) = L(m_j)$. So it induces the linear map $\bigwedge^k L$. Both sides of the
+composition rule send $m_1 \wedge \dots \wedge m_k$ to $L'L(m_1) \wedge \dots \wedge L'L(m_k)$, and these elements span. The same argument works for $\operatorname{Sym}^k$.
+</Proof>
+
+We call elements of the form $m_1 \wedge \dots \wedge m_k$ *pure*, by analogy with pure tensors. The two working rules for tensor products
+carry over. To define a linear map out of $\bigwedge^k M$, write down an alternating $k$-linear map on $M^k$. To show that two linear maps
+out of $\bigwedge^k M$ are equal, check them on pure elements.
+
+<Exercise id="1UT8" kind="check">
+Simplify $(e_1 + e_2) \wedge (e_1 - e_2)$ in $\bigwedge^2 R^2$, and $(e_1 + e_2)(e_1 - e_2)$ in $\operatorname{Sym}^2 R^2$.
+
+<Solution>
+
+The first is $-e_1 \wedge e_2 + e_2 \wedge e_1 = -2\,e_1 \wedge e_2$. The second is $e_1^2 - e_1e_2 + e_2e_1 - e_2^2 = e_1^2 - e_2^2$.
+
+</Solution>
+</Exercise>
+
+## Bases of exterior powers
+
+For a free module we can find a basis. The calculation of $v \wedge w$ shows how. After expanding, a wedge of basis vectors with a repeated vector is $0$, and
+reordering the vectors only changes the sign. So the natural candidates are the wedges of distinct
+basis vectors taken in increasing order. For $R^3$ and $k = 2$ they are $e_1 \wedge e_2$, $e_1 \wedge e_3$ and $e_2 \wedge e_3$.
+
+<Theorem id="01LG" name="Bases of exterior powers">
+Let $M$ be free with basis $e_1, \dots, e_n$. For $J = \lbrace j_1 \lt \dots \lt j_k \rbrace \subseteq \lbrace 1, \dots, n \rbrace$ write
+$e_J = e_{j_1} \wedge \dots \wedge e_{j_k}$. Then $\bigwedge^k M$ is free with basis the $e_J$,
+of rank $\binom{n}{k}$; in particular $\bigwedge^k M = 0$ for $k \gt n$.
+</Theorem>
+
+As for tensor products, spanning is quick and independence is the point. We need linear maps out of $\bigwedge^k M$ that read off the coefficients, and
+so we need alternating maps on $M^k$. The shadows of the opening are what we want: for each $J$, we take the determinant of the rows in $J$.
+
+<Proof>
+For $k = 0$ the power is $R$, and the only $e_J$ is the empty wedge $1$. So let $k \ge 1$.
+
+**Spanning.** Write each $m_r = \sum_i a_{ri}e_i$ and expand
+$m_1 \wedge \dots \wedge m_k$ by linearity in each place. The result is a sum of terms
+$a\, e_{i_1} \wedge \dots \wedge e_{i_k}$ with $a \in R$. A term with two equal indices is $0$. In any other term,
+putting the factors in increasing order changes only the sign, and gives $\pm a\,e_J$. So every pure element is a
+combination of the $e_J$, and pure elements span. If $k \gt n$, every term has a repeated index, so $\bigwedge^k M = 0$.
+
+**Independence.** Let $k \le n$. For each $J$ we build a linear map $\bar c_J \colon \bigwedge^k M \to R$ that
+takes the value $1$ at $e_J$ and $0$ at every other $e_I$. For $m_1, \dots, m_k \in M$, let $C(m_1, \dots, m_k)$ be the
+$n \times k$ matrix whose $r$-th column holds the coordinates of $m_r$. Let
+$c_J(m_1, \dots, m_k)$ be the determinant of the $k \times k$ matrix formed by the rows of $C(m_1, \dots, m_k)$ with numbers in $J$. The determinant is linear in each column and vanishes when
+two columns are equal (<Ref id="01JF" number />). So $c_J$ is $k$-linear and alternating, and it induces a
+linear map $\bar c_J \colon \bigwedge^k M \to R$.
+
+Now let $I = \lbrace i_1 \lt \dots \lt i_k \rbrace$. The matrix $C(e_{i_1}, \dots, e_{i_k})$ has the standard vectors $e_{i_1}, \dots, e_{i_k}$ as its columns. If
+$I = J$, its rows in $J$ form the identity matrix, so $\bar c_J(e_J) = 1$. If $I \neq J$, then some $j \in J$ is not in $I$, because the two sets have the same size. Row
+$j$ of the matrix is then zero, so $\bar c_J(e_I) = 0$.
+
+Suppose that $\sum_I r_Ie_I = 0$ with $r_I \in R$. Applying $\bar c_J$ gives $r_J = 0$. This holds for every $J$, so the $e_J$ are independent. There are $\binom nk$ of them, one for
+each $k$-element subset of $\lbrace 1, \dots, n \rbrace$.
+</Proof>
+
+For $n = 3$ the ranks of $\bigwedge^0, \bigwedge^1, \bigwedge^2, \bigwedge^3$ are $1, 3, 3, 1$. In general they form a row of Pascal's triangle, and
+from $k = n + 1$ on the powers are zero. The top power $\bigwedge^n R^n$ has rank $1$, with basis $e_1 \wedge \dots \wedge e_n$.
+
+The proof gives a little more than the statement, and we shall use it. The coefficient of $e_J$ in an element $x$ of $\bigwedge^k M$ is $\bar c_J(x)$. For a pure element $m_1 \wedge \dots \wedge m_k$ it is the minor
+$c_J(m_1, \dots, m_k)$. This explains why the calculation of $v \wedge w$ had to produce the three shadows.
+
+## Minors and the determinant
+
+What does the map $\bigwedge^k L$ look like in these bases? Its entries turn out to be minors of the
+matrix of $L$. Here a *$k \times k$ minor* of a matrix is the determinant of a square submatrix
+formed by choosing $k$ of its rows and $k$ of its columns.
+
+<Theorem id="01LH" name="Minors and the determinant">
+Let $L \colon R^n \to R^m$ have matrix $A$. For subsets $I$ of $\lbrace 1, \dots, m \rbrace$ and
+$J$ of $\lbrace 1, \dots, n \rbrace$ with $k$ elements, write $A_{I,J}$ for the $k \times k$
+submatrix with rows $I$ and columns $J$. Then
+$$
+{\textstyle\bigwedge^k} L(e_J) = \sum_{I} \det(A_{I,J})\, e_I .
+$$
+For $m = n = k$, $\bigwedge^n L$ is multiplication by $\det A$ on the free rank-one module
+$\bigwedge^n R^n$. Consequently $\det(AB) = \det(A)\det(B)$ for $A, B \in M_n(R)$.
+</Theorem>
+
+<Proof>
+**The formula.** For $k = 0$ it says that $\bigwedge^0 L$ sends the empty wedge $1$ to $1$, with the usual convention that the determinant of the empty matrix is $1$. This holds,
+because $\bigwedge^0 L$ takes the empty wedge to the empty wedge. Let $k \ge 1$ and $J = \lbrace j_1 \lt \dots \lt j_k \rbrace$. By definition
+$\bigwedge^k L(e_J) = Ae_{j_1} \wedge \dots \wedge Ae_{j_k}$. This is a pure element of $\bigwedge^k R^m$, so the coefficient of $e_I$ is the determinant of the rows $I$ of the matrix with columns
+$Ae_{j_1}, \dots, Ae_{j_k}$. These columns are the columns of $A$ with numbers in $J$. So the matrix formed by the rows $I$ is $A_{I,J}$.
+
+**The top power.** Let $m = n = k$. The only $n$-element subset of $\lbrace 1, \dots, n \rbrace$ is the whole set. The module $\bigwedge^n R^n$ is free with the single
+basis element $e = e_1 \wedge \dots \wedge e_n$, and the formula reads
+$\bigwedge^n L(e) = \det(A)\, e$. Every element of the module is $re$ with $r \in R$, and it is sent to $r\det(A)\,e = \det(A)\,re$. So
+$\bigwedge^n L$ is multiplication by $\det A$.
+
+**The product rule.** Let $A, B \in M_n(R)$. By <Ref id="01LF" />,
+$\bigwedge^n(AB) = \bigwedge^n A \circ \bigwedge^n B$. The left side multiplies $e$ by $\det(AB)$. The right side multiplies it first by $\det(B)$ and then by $\det(A)$. Since $e$ is a basis, the two scalars are equal.
+</Proof>
+
+The product rule was proved in <Ref id="00N3" /> by another route. The argument here did not use it, only the fact that the determinant is alternating and multilinear, so this is an independent second proof. It also gives the determinant a
+meaning that does not mention matrices. If $M$ is a free module of rank $n$ and $L \colon M \to M$ is linear, then $\bigwedge^n M$ has rank one, so $\bigwedge^n L$ is multiplication by a scalar, and that scalar is $\det L$. No basis was chosen. For
+$M = \mathbb{R}^n$ we may read $m_1 \wedge \dots \wedge m_n$ as the signed volume of the box spanned by $m_1, \dots, m_n$, measured in units of the
+box on $e_1, \dots, e_n$. The theorem then says that $L$ multiplies all signed volumes by the same factor $\det L$.
+
+For a matrix that is not square there is no determinant, but the smaller powers still carry information. For the $3 \times 2$ matrix with columns $v$ and $w$, the map $\bigwedge^2 L \colon \bigwedge^2 R^2 \to \bigwedge^2 R^3$
+sends $e_1 \wedge e_2$ to $v \wedge w$, and its matrix is the column of the three minors $4, 3, -2$. Exercise 4 uses this to extend the product rule to products such as a $2 \times 3$ matrix times a $3 \times 2$
+matrix.
+
+## Base change
+
+Exterior powers are compatible with extension of scalars (<Ref id="021W" number />): it makes no difference whether we first take the power and then change the ring, or the other way round. To state this we
+write $\bigwedge^k_R$ for the exterior power of an $R$-module and $\bigwedge^k_S$ for that of an
+$S$-module. A typical use is a matrix over $\mathbb{Z}$ whose minors we want to know modulo a prime.
+
+<Theorem id="01LI" name="Base change">
+Let $\varphi \colon R \to S$ be a homomorphism of commutative rings and $M$ free of finite rank
+$n$ with basis $(e_i)$. Then $S \otimes_R \bigwedge^k_R M \cong \bigwedge^k_S(S \otimes_R M)$ by
+$1 \otimes e_J \mapsto (1 \otimes e_{j_1}) \wedge \dots \wedge (1 \otimes e_{j_k})$, and this
+isomorphism carries $1 \otimes \bigwedge^k L$ to $\bigwedge^k(1 \otimes L)$ for every linear
+$L \colon M \to M$.
+</Theorem>
+
+<Proof>
+**The isomorphism.** By <Ref id="01LG" />, $\bigwedge^k_R M$ is free over $R$ with basis the $e_J$. So
+$S \otimes_R \bigwedge^k_R M$ is free over $S$ with basis the $1 \otimes e_J$ (<Ref id="0221" number />).
+For the other side, $S \otimes_R M$ is free over $S$ with basis the $1 \otimes e_i$, by the same result. So
+$\bigwedge^k_S(S \otimes_R M)$ is free over $S$, and its basis consists of the wedges $(1 \otimes e_{j_1}) \wedge \dots \wedge (1 \otimes e_{j_k})$ with
+$j_1 \lt \dots \lt j_k$. The stated map matches these two bases one to one, so it is an isomorphism of $S$-modules.
+
+**The maps.** For $k = 0$ both maps are the identity of $S$. Let $k \ge 1$ and let $A$ be the matrix of $L$. We compare matrices in the two bases. By <Ref id="01LH" />, $\bigwedge^k L$ has the entries $\det(A_{I,J})$, so $1 \otimes \bigwedge^k L$ has
+the entries $\varphi(\det(A_{I,J}))$ (<Ref id="0221" number />). On the other side $1 \otimes L$ has the matrix $\varphi(A)$, so $\bigwedge^k(1 \otimes L)$ has the entries
+$\det(\varphi(A)_{I,J})$. The two agree, because a ring
+homomorphism commutes with determinants (part 4 of <Ref id="01JG" />).
+</Proof>
+
+## The exterior algebra
+
+So far each power $\bigwedge^k M$ has stood on its own. They can also be multiplied with one another. Putting a wedge of $k$ vectors next to a wedge of $l$ vectors gives a wedge
+of $k + l$ vectors.
+
+<Theorem id="01LJ" name="The exterior algebra">
+There is a unique bilinear product $\bigwedge^k M \times \bigwedge^l M \to \bigwedge^{k+l} M$,
+written $(x, y) \mapsto x \wedge y$, with
+$(m_1 \wedge \dots \wedge m_k) \wedge (n_1 \wedge \dots \wedge n_l) = m_1 \wedge \dots \wedge m_k \wedge n_1 \wedge \dots \wedge n_l$.
+It is associative, and $y \wedge x = (-1)^{kl}x \wedge y$. The direct sum
+$\bigwedge^\bullet M = \bigoplus_{k \ge 0}\bigwedge^k M$ with this product is the *exterior algebra*.
+</Theorem>
+
+The formula prescribes the product of pure elements, and as with tensors we must make sure that such a prescription is consistent. We do it one factor at a time, using the
+universal property twice.
+
+<Proof>
+**Uniqueness.** Pure elements span both powers, so a bilinear product is determined by its values on pairs of pure elements.
+
+**The first factor.** Fix $n_1, \dots, n_l \in M$ and write $n = (n_1, \dots, n_l)$. The map
+$(m_1, \dots, m_k) \mapsto m_1 \wedge \dots \wedge m_k \wedge n_1 \wedge \dots \wedge n_l$ is
+$k$-linear and alternating, so it induces a linear map $\rho_n \colon \bigwedge^k M \to \bigwedge^{k+l} M$.
+
+**The second factor.** Now fix $x \in \bigwedge^k M$ and let $n$ vary. Write $x$ as a linear combination of pure elements $m_1 \wedge \dots \wedge m_k$.
+Then $\rho_n(x)$ is the same linear combination of the corresponding elements $m_1 \wedge \dots \wedge m_k \wedge n_1 \wedge \dots \wedge n_l$. Each of these is $l$-linear and alternating in
+$(n_1, \dots, n_l)$, and so is this linear combination. So $(n_1, \dots, n_l) \mapsto \rho_n(x)$ induces a linear map $\bigwedge^l M \to \bigwedge^{k+l} M$, and we write
+$x \wedge y$ for the image of $y$.
+
+**It is bilinear, with the right values.** By construction $x \wedge y$ is linear in $y$. For a pure
+$y = n_1 \wedge \dots \wedge n_l$ it equals $\rho_n(x)$, which is linear in $x$. Every $y$ is a linear
+combination of pure elements, so $x \wedge y$ is linear in $x$ for every $y$. For pure $x$ and $y$, the value $\rho_n(x)$ is the long wedge in the statement.
+
+**Associativity and signs.** For pure elements, $(x \wedge y) \wedge z$ and $x \wedge (y \wedge z)$ are the same long wedge. Both sides are linear in
+each of $x$, $y$, $z$, so they agree always. For the last rule we may again take $x = m_1 \wedge \dots \wedge m_k$ and
+$y = n_1 \wedge \dots \wedge n_l$. To turn $m_1 \wedge \dots \wedge m_k \wedge n_1 \wedge \dots \wedge n_l$ into $n_1 \wedge \dots \wedge n_l \wedge m_1 \wedge \dots \wedge m_k$, move $n_1$ to the left past the $k$ vectors
+$m_k, \dots, m_1$, then $n_2$, and so on. That takes $kl$ swaps of neighbours, and each changes the sign.
+</Proof>
+
+Here is an application. Not every element of an exterior power is pure, just as not every tensor is. Let $F$ be a field and consider
+$$
+z = e_1 \wedge e_2 + e_3 \wedge e_4 \in \textstyle\bigwedge^2 F^4 .
+$$
+If $z$ were pure, say $z = v \wedge w$, then $v \wedge z = v \wedge v \wedge w = 0$. But for $v = (v_1, v_2, v_3, v_4)$ we compute
+$$
+v \wedge z = v_3\, e_1 \wedge e_2 \wedge e_3 + v_4\, e_1 \wedge e_2 \wedge e_4 + v_1\, e_1 \wedge e_3 \wedge e_4 + v_2\, e_2 \wedge e_3 \wedge e_4 .
+$$
+In the first two terms we moved $e_3$ or $e_4$ past two vectors, which does not change the sign. The four wedges form a basis of $\bigwedge^3 F^4$ (<Ref id="01LG" />), so $v \wedge z = 0$ forces
+$v = 0$. Then $z = 0 \wedge w = 0$, which is false. So $z$ is not pure.
+
+## Bases of symmetric powers
+
+In a symmetric power a repeated factor is allowed, and the order does not matter. So a product of basis vectors is described by how often each of them
+occurs. That is what a monomial is.
+
+<Theorem id="01LK" name="Bases of symmetric powers">
+Let $M$ be free with basis $e_1, \dots, e_n$. Then $\operatorname{Sym}^k M$ is free with basis the
+monomials $e_1^{a_1} \cdots e_n^{a_n}$ with $a_i \ge 0$ and $a_1 + \dots + a_n = k$, of rank
+$\binom{n + k - 1}{k}$.
+</Theorem>
+
+To prove independence we again need a symmetric map that separates the candidates. This time a single one is enough: multiplication of polynomials.
+
+<Proof>
+**Spanning.** Expanding $m_1 \cdots m_k$ by linearity in each place gives a
+combination of products $e_{i_1} \cdots e_{i_k}$. The order of the factors does not matter, so such a product equals the monomial in which the exponent $a_i$ is
+the number of times $i$ occurs among $i_1, \dots, i_k$.
+
+**Independence.** Let $\lambda \colon M \to R[X_1, \dots, X_n]$ be the linear map with
+$\lambda(e_i) = X_i$. The map $(m_1, \dots, m_k) \mapsto \lambda(m_1)\cdots\lambda(m_k)$ is $k$-linear, and it is
+symmetric because multiplication of polynomials is commutative. So it induces a linear map
+$\operatorname{Sym}^k M \to R[X_1, \dots, X_n]$, which sends $e_1^{a_1} \cdots e_n^{a_n}$ to
+$X_1^{a_1} \cdots X_n^{a_n}$. Distinct monomials are linearly independent in the polynomial ring. A relation between the monomials in $\operatorname{Sym}^k M$ would be sent to a relation between
+these, so its coefficients are all $0$.
+
+**The rank.** If $n = 0$, then $M = 0$. The only monomial is the empty one, for $k = 0$, which agrees with the formula if we read $\binom{-1}{0}$ as $1$. So let $n \ge 1$. We count the lists $(a_1, \dots, a_n)$ of integers $a_i \ge 0$ with sum $k$. Draw $a_1$ dots, then a bar, then $a_2$ dots, then a bar, and so on, ending with $a_n$ dots. This gives
+a row of $k$ dots and $n - 1$ bars, and every such row comes from exactly one list. A row is determined by which $k$ of its $n + k - 1$ places hold dots, so there are $\binom{n + k - 1}{k}$ of them.
+</Proof>
+
+The proof identifies $\operatorname{Sym}^k R^n$ with the homogeneous polynomials of degree $k$ in
+$n$ variables, with $e_i$ corresponding to $X_i$. For $n = 3$ the ranks for $k = 0, 1, 2, 3$ are $1, 3, 6, 10$. Unlike the exterior powers, the symmetric powers of a
+nonzero free module never become zero.
+
+## Examples
+
+**The plane.** For $M = R^2$, $\bigwedge^2 R^2$ is free with basis $e_1 \wedge e_2$, and
+$$
+(a e_1 + c e_2) \wedge (b e_1 + d e_2) = ad\, e_1 \wedge e_2 + cb\, e_2 \wedge e_1 = (ad - bc)\, e_1 \wedge e_2 .
+$$
+If we identify $\bigwedge^2 R^2$ with $R$ through this basis, the wedge of two vectors is their determinant. By the universal property, an alternating
+bilinear form $f$ on $R^2$ is $\bar f$ applied to this wedge. A linear map $\bar f \colon R \to R$ is multiplication by a scalar $c$, so $f = c\det$, and we have recovered a fact from <Ref id="00N3" />.
+
+**The cross product.** For $M = R^3$, the coefficients of $v \wedge w$ are the $2 \times 2$
+minors of the matrix with columns $v$ and $w$:
+$$
+v \wedge w = (v_2w_3 - v_3w_2)\, e_2 \wedge e_3 + (v_1w_3 - v_3w_1)\, e_1 \wedge e_3 + (v_1w_2 - v_2w_1)\, e_1 \wedge e_2 .
+$$
+The cross product is
+$v \times w = (v_2w_3 - v_3w_2,\ v_3w_1 - v_1w_3,\ v_1w_2 - v_2w_1)$. Its coordinates are these three coefficients, with the middle one negated. So the linear isomorphism
+$\bigwedge^2 R^3 \to R^3$ that sends $e_2 \wedge e_3$ to $e_1$, $e_1 \wedge e_3$ to
+$-e_2$, and $e_1 \wedge e_2$ to $e_3$ carries $v \wedge w$ to $v \times w$. For the vectors of the opening it carries $4\,e_1 \wedge e_2 + 3\,e_1 \wedge e_3 - 2\,e_2 \wedge e_3$ to
+$(-2, -3, 4)$. By the universal property, every alternating
+bilinear map on $R^3$ is $(v, w) \mapsto v \wedge w$ followed by a linear map. So it is also the
+cross product followed by a linear map.
+
+This isomorphism is special to dimension $3$, where $\bigwedge^2$ happens to have the same rank as the space itself, since $\binom32 = 3$. In dimension $4$ the wedge of two vectors
+has $\binom42 = 6$ coordinates, and it cannot be recorded by a vector in the same space.
+
+**A module that is not free.** Over $\mathbb{Z}$, let $M = \mathbb{Z}/2 \oplus \mathbb{Z}/2$, with
+generators $e_1 = (\bar1, \bar0)$, $e_2 = (\bar0, \bar1)$. The spanning argument uses only that $e_1, e_2$ generate $M$,
+so $\bigwedge^2 M$ is generated by $e_1 \wedge e_2$. Moreover
+$2(e_1 \wedge e_2) = (2e_1) \wedge e_2 = 0$. So $\bigwedge^2 M$ has at most two elements. To see that $e_1 \wedge e_2 \neq 0$, we need an alternating map that does not vanish on $(e_1, e_2)$. The determinant over
+$\mathbb{F}_2$ of the matrix with the two elements of $M$ as columns is an alternating bilinear map
+$M \times M \to \mathbb{Z}/2$ sending $(e_1, e_2)$ to $\bar1$. So $\bigwedge^2 M \cong \mathbb{Z}/2$.
+
+For a cyclic module the second exterior power is always zero. If $g$ generates $R/I$, then every pure element of $\bigwedge^2(R/I)$ is
+$(ag) \wedge (bg) = ab(g \wedge g) = 0$. So $\mathbb{Z}/4$ and $\mathbb{Z}/2 \oplus \mathbb{Z}/2$, which both have four elements, are told apart by $\bigwedge^2$.
+
+## Exercises
+
+<Exercise id="02YD" difficulty="1">
+Show that $v_1, \dots, v_n \in R^n$ form a basis if and only if
+$v_1 \wedge \dots \wedge v_n = u\, e_1 \wedge \dots \wedge e_n$ for a unit $u \in R^\times$.
+
+<Solution>
+
+Let $A$ be the matrix with columns $v_1, \dots, v_n$, so $v_i = Ae_i$. By <Ref id="01LH" />,
+$$
+v_1 \wedge \dots \wedge v_n = {\textstyle\bigwedge^n} A(e_1 \wedge \dots \wedge e_n) = \det(A)\, e_1 \wedge \dots \wedge e_n .
+$$
+Since $e_1 \wedge \dots \wedge e_n$ is a basis of $\bigwedge^n R^n$, the coefficient is determined by the element. So the condition says that $\det A$ is a unit. This holds exactly when $A$ is invertible
+(<Ref id="01JH" number />), that is, when $x \mapsto Ax$ is an isomorphism $R^n \to R^n$. And this map sends $e_i$ to $v_i$, so it is an isomorphism exactly when
+the $v_i$ form a basis.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02YE" difficulty="2">
+Let $V$ be a finite-dimensional vector space over a field $F$. Show that $v_1, \dots, v_k \in V$ are
+linearly independent if and only if $v_1 \wedge \dots \wedge v_k \neq 0$ in $\bigwedge^k V$. Why
+does "independent" not mean "part of a basis" over $\mathbb{Z}$, and how does the previous exercise
+show the difference?
+
+<Solution>
+
+If the vectors are dependent, one of them, say $v_r$, is a combination $\sum_{s \neq r} a_sv_s$ of
+the others. Substitute this in place $r$ and expand. Each term has some $v_s$ in two places,
+so it is $0$, and the wedge is $0$.
+
+If they are independent, extend them to a basis $v_1, \dots, v_n$ of $V$ (<Ref id="01IJ" number />). By
+<Ref id="01LG" />, applied to this basis, $v_1 \wedge \dots \wedge v_k$ is one of
+the basis vectors of $\bigwedge^k V$, so it is not zero.
+
+Over $\mathbb{Z}$, the element $2$ of the module $\mathbb{Z}$ is independent, because $a \cdot 2 = 0$ forces $a = 0$. But it is not part of a basis. A basis of $\mathbb{Z}$ has one element, and $2$ alone
+does not generate $\mathbb{Z}$. The proof above breaks at the extension step. In the
+language of the previous exercise, $2 = 2 \cdot e_1$ in $\bigwedge^1\mathbb{Z} = \mathbb{Z}$ is a
+nonzero multiple of the basis vector, but not a unit multiple. Over a field the two conditions agree, because every nonzero scalar is a unit.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02YF" difficulty="2">
+Show that for $A \in M_2(R)$ the matrix of $\operatorname{Sym}^2 A$ on $\operatorname{Sym}^2 R^2$, in
+the basis $e_1^2, e_1e_2, e_2^2$, is
+$$
+\begin{pmatrix} a^2 & ab & b^2 \\ 2ac & ad + bc & 2bd \\ c^2 & cd & d^2 \end{pmatrix}
+\quad \text{for} \quad A = \begin{pmatrix} a & b \\ c & d \end{pmatrix},
+$$
+and that its determinant is $(ad - bc)^3$.
+
+<Solution>
+
+We have $Ae_1 = ae_1 + ce_2$ and $Ae_2 = be_1 + de_2$. The products in $\operatorname{Sym}^2$ are commutative, so
+$$
+\begin{aligned}
+\operatorname{Sym}^2 A(e_1^2) &= (ae_1 + ce_2)^2 = a^2e_1^2 + 2ac\,e_1e_2 + c^2e_2^2, \\
+\operatorname{Sym}^2 A(e_1e_2) &= (ae_1 + ce_2)(be_1 + de_2) = ab\,e_1^2 + (ad + bc)\,e_1e_2 + cd\,e_2^2, \\
+\operatorname{Sym}^2 A(e_2^2) &= (be_1 + de_2)^2 = b^2e_1^2 + 2bd\,e_1e_2 + d^2e_2^2 .
+\end{aligned}
+$$
+The coefficients are the three columns of the matrix.
+
+For the determinant, expand along the first row. The three $2 \times 2$ minors that multiply $a^2$, $-ab$ and $b^2$ are
+$$
+\begin{aligned}
+(ad + bc)d^2 - 2bd \cdot cd &= d^2(ad - bc), \\
+2ac \cdot d^2 - 2bd \cdot c^2 &= 2cd(ad - bc), \\
+2ac \cdot cd - (ad + bc)c^2 &= c^2(ad - bc) .
+\end{aligned}
+$$
+So the determinant is
+$$
+\bigl(a^2d^2 - ab \cdot 2cd + b^2c^2\bigr)(ad - bc) = (ad - bc)^2(ad - bc) = (ad - bc)^3 .
+$$
+This is the case $k = 2$ of the rule $\det \operatorname{Sym}^k A = \det(A)^{k(k+1)/2}$ for $2 \times 2$ matrices, which we do not prove here.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02YG" difficulty="3">
+Prove the Cauchy-Binet formula: for $A \in M_{m \times n}(R)$ and $B \in M_{n \times m}(R)$,
+$$
+\det(AB) = \sum_{J} \det(A_{\lbrace 1, \dots, m \rbrace, J})\det(B_{J, \lbrace 1, \dots, m \rbrace}),
+$$
+the sum over $m$-element subsets $J \subseteq \lbrace 1, \dots, n \rbrace$. What happens when
+$m \gt n$? Check the formula for
+$A = \begin{pmatrix} 1 & 2 & 0 \\ 0 & 1 & 3 \end{pmatrix}$ and
+$B = \begin{pmatrix} 1 & 0 \\ 2 & 1 \\ 1 & 1 \end{pmatrix}$.
+
+<Hint>
+
+View $AB$ as the composite $R^m \to R^n \to R^m$, and apply $\bigwedge^m$ to it.
+
+</Hint>
+
+<Solution>
+
+Write $[m] = \lbrace 1, \dots, m \rbrace$ and $e = e_1 \wedge \dots \wedge e_m \in \bigwedge^m R^m$. The matrix $B$ gives a map $R^m \to R^n$, and $A$ gives a map $R^n \to R^m$. By <Ref id="01LH" />,
+$$
+{\textstyle\bigwedge^m} B(e) = \sum_J \det(B_{J, [m]})\, e_J, \qquad
+{\textstyle\bigwedge^m} A(e_J) = \det(A_{[m], J})\, e .
+$$
+In the second formula there is only one term, since the only $m$-element subset of $[m]$ is $[m]$ itself. By <Ref id="01LF" />,
+$\bigwedge^m(AB) = \bigwedge^m A \circ \bigwedge^m B$. Applied to $e$, the left side gives $\det(AB)\,e$, and the right side gives
+$\sum_J \det(B_{J,[m]})\det(A_{[m],J})\,e$. Comparing the coefficients of the basis element $e$ proves the formula. For $m = n$ it is the product rule.
+
+If $m \gt n$, there are no $m$-element subsets of $\lbrace 1, \dots, n \rbrace$, so the sum is empty and
+$\det(AB) = 0$. In terms of exterior powers, the composite passes through $\bigwedge^m R^n = 0$.
+
+For the example, $AB = \begin{pmatrix} 5 & 2 \\ 5 & 4 \end{pmatrix}$ has determinant $20 - 10 = 10$. For the subsets
+$\lbrace 1, 2 \rbrace$, $\lbrace 1, 3 \rbrace$, $\lbrace 2, 3 \rbrace$ in this order, the minors of $A$ are $1$, $3$, $6$, and the minors of $B$ are $1$, $1$, $1$. The sum of the
+products is $1 + 3 + 6 = 10$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="1UT9" difficulty="2">
+For $v, w \in \mathbb{R}^3$ show that
+$$
+\lVert v\rVert^2\lVert w\rVert^2 - (v \cdot w)^2 = s_{12}^2 + s_{13}^2 + s_{23}^2 ,
+$$
+where $s_{ij} = v_iw_j - v_jw_i$ are the coefficients of $v \wedge w$. Conclude that the area of the parallelogram on $v$ and $w$ is the square root of the sum of the
+squares of the areas of its three shadows. Find the area for the vectors of the opening.
+
+<Hint>
+
+Apply the Cauchy-Binet formula to $C^{\mathsf{T}}C$, where $C$ is the matrix with columns $v$ and $w$.
+
+</Hint>
+
+<Solution>
+
+The entries of the $2 \times 2$ matrix $C^{\mathsf{T}}C$ are the dot products of the columns of $C$:
+$$
+C^{\mathsf{T}}C = \begin{pmatrix} v \cdot v & v \cdot w \\ v \cdot w & w \cdot w \end{pmatrix}, \qquad
+\det(C^{\mathsf{T}}C) = \lVert v\rVert^2\lVert w\rVert^2 - (v \cdot w)^2 .
+$$
+By the previous exercise this determinant is $\sum_J \det\bigl((C^{\mathsf{T}})_{\lbrace 1, 2\rbrace, J}\bigr)\det\bigl(C_{J, \lbrace 1, 2\rbrace}\bigr)$, the sum over the two-element subsets $J$ of $\lbrace 1, 2, 3 \rbrace$. The first
+submatrix is the transpose of the second, so the two determinants are equal. For $J = \lbrace i, j\rbrace$ with $i \lt j$ they are $v_iw_j - v_jw_i = s_{ij}$. This proves the formula.
+
+The parallelogram has area $\lVert v\rVert\lVert w\rVert\sin\theta$, where $\theta$ is the angle between $v$ and $w$. Since $v \cdot w = \lVert v\rVert\lVert w\rVert\cos\theta$, the square of the area is
+$\lVert v\rVert^2\lVert w\rVert^2(1 - \cos^2\theta) = \lVert v\rVert^2\lVert w\rVert^2 - (v \cdot w)^2$, which is the left side.
+
+For $v = (2, 0, 1)$ and $w = (1, 2, 2)$ the right side is $4^2 + 3^2 + (-2)^2 = 29$. As a check, the left side is $5 \cdot 9 - 4^2 = 29$. The area is $\sqrt{29}$.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+- The commutative algebra chapters use exterior powers of modules over local rings, and build
+  the Koszul complex from them.
+- The determinant of a two-dimensional Galois representation is its action on $\bigwedge^2$. For an
+  elliptic curve $E$, the Weil pairing identifies $\bigwedge^2 T_\ell E$ with $\mathbb{Z}_\ell(1)$.
+- The Eichler-Shimura construction for modular forms of weight $k$ uses the symmetric power
+  $\operatorname{Sym}^{k-2}$ of the standard two-dimensional representation.

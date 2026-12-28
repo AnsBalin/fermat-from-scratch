@@ -1,0 +1,821 @@
+---
+id: "00AK"
+title: "Semidirect products"
+summary: "How a group is built from a normal subgroup N and a complement H acting on it by automorphisms: dihedral, symmetric and affine groups, groups of order pq, and when two actions give the same group."
+kind: construction
+area: group-theory
+level: undergrad
+unit: groups
+requires: ["00A4", "00A8", "00B0", "00AH"]
+recommended: ["0086"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 80
+sources:
+  - "dummit-foote §5.5"
+  - "artin-algebra §7.10 exercises"
+lean:
+  - "SemidirectProduct"
+  - "SemidirectProduct.inl"
+  - "SemidirectProduct.inr"
+  - "SemidirectProduct.rightHom"
+tags: ["groups", "semidirect-products"]
+---
+
+In <Ref id="00AC" /> we described each symmetry of a regular $n$-gon by what it does to the
+corners, which we labelled by the residues in $\mathbb{Z}/n$. Every symmetry turned out to be a
+rotation $i \mapsto k + i$ or a reflection $i \mapsto k - i$. Both kinds fit a single formula,
+$$
+i \mapsto k + \varepsilon i ,
+$$
+where $k$ is a residue and $\varepsilon$ is $1$ or $-1$. So a symmetry is recorded by a pair
+$(k, \varepsilon)$, in the same way that an element of a direct product is a pair.
+
+What happens to the pairs when we compose two symmetries? Take $(k, \varepsilon)$ and
+$(k', \varepsilon')$. Doing $(k', \varepsilon')$ first and then $(k, \varepsilon)$ sends the corner
+$i$ first to $k' + \varepsilon' i$ and then to
+$$
+k + \varepsilon(k' + \varepsilon' i) = (k + \varepsilon k') + \varepsilon\varepsilon' i .
+$$
+The result has the same form, with the pair $(k + \varepsilon k', \varepsilon\varepsilon')$. So the
+rule for multiplying pairs is
+$$
+(k, \varepsilon)\,(k', \varepsilon') = (k + \varepsilon k',\; \varepsilon\varepsilon') . \tag{1}
+$$
+The signs multiply, as they would in the direct product $\mathbb{Z}/n \times \{\pm 1\}$. The
+residues do not simply add. Before $k'$ is added to $k$, it is multiplied by the sign $\varepsilon$
+that stands to its left.
+
+The square shows the difference in a single case. With $n = 4$, the rotation $r$ is the pair
+$(1, 1)$ and the reflection $s$ is $(0, -1)$. Rule (1) gives
+$$
+s\,r = (0 + (-1)\cdot 1,\; -1) = (3, -1), \qquad r\,s = (1 + 1 \cdot 0,\; -1) = (1, -1) .
+$$
+In a direct product both products would be $(1, -1)$. Here $sr$ is the pair of $r^3 s$, which is
+the relation $sr = r^{-1}s$ that we found in <Ref id="00AC" />.
+
+Nothing in rule (1) needs the multiplier to be $\pm 1$. Work in $\mathbb{Z}/7$ and allow the
+multipliers $\bar 1, \bar 2, \bar 4$. These are the powers of $\bar 2$, since $2^3 = 8 \equiv 1
+\pmod 7$, and the product of any two of them is again one of them. Consider the maps
+$$
+x \mapsto ax + b \qquad (a \in \{\bar 1, \bar 2, \bar 4\},\ b \in \mathbb{Z}/7)
+$$
+from $\mathbb{Z}/7$ to itself. Doing $x \mapsto a'x + b'$ first and then $x \mapsto ax + b$ gives
+$x \mapsto a(a'x + b') + b = aa'x + (b + ab')$, which is again on the list. Each map has an inverse
+on the list, namely $x \mapsto a^{-1}x - a^{-1}b$, because $a^{-1}$ is again a power of $\bar 2$. So
+these $7 \cdot 3 = 21$ maps form a group under composition. Writing the map $x \mapsto ax + b$ as
+the pair $(b, a)$, the multiplication is
+$$
+(b, a)\,(b', a') = (b + ab',\; aa') ,
+$$
+which is rule (1) with new ingredients. This group is not abelian: the translation $x \mapsto x + 1$
+and the map $x \mapsto 2x$ give $x \mapsto 2x + 1$ in one order and $x \mapsto 2x + 2$ in the other.
+None of the groups we have met so far is a non-abelian group of order $21$.
+
+Each of the two examples is built from three ingredients. There is a group of translations,
+$\mathbb{Z}/n$ or $\mathbb{Z}/7$ under addition. There is a group of multipliers, $\{\pm 1\}$ or
+$\{\bar 1, \bar 2, \bar 4\}$. And there is a rule by which each multiplier acts on the translations,
+here multiplication. On this page we carry out the same construction with any two groups and any
+suitable rule. The groups it produces are called *semidirect products*. We then learn to recognise a
+semidirect product from inside a group we are given, and to tell when two different rules produce
+the same group. The group of order $21$ will come back at each stage.
+
+## Actions by automorphisms
+
+Throughout, $N$ and $H$ are groups, and we write $e$ for the identity of each. Recall from
+<Ref id="00A7" /> that the automorphisms of $N$ form a group $\operatorname{Aut}(N)$ under
+composition (<Ref id="01B6" />).
+
+What did the multipliers in the opening have to satisfy? Each one acted on the translations by a
+map that respects addition, since $a(x + y) = ax + ay$, and that map is a bijection because $a$ is a
+unit. So each multiplier acted by an automorphism of $\mathbb{Z}/n$: it is the map $m_a$ of
+<Ref id="01B9" />. And multiplying by $a'$ and then by $a$ is the same as multiplying by $aa'$. These
+two properties are what we ask for in general.
+
+<Definition id="01D2" name="Action by automorphisms">
+An *action of $H$ on $N$ by automorphisms* is a homomorphism
+$\theta \colon H \to \operatorname{Aut}(N)$, $h \mapsto \theta_h$. Explicitly, each $\theta_h$ is an
+automorphism of $N$, and $\theta_{hh'} = \theta_h \circ \theta_{h'}$ for all $h, h' \in H$. The
+action is *trivial* if $\theta_h = \mathrm{id}_N$ for every $h \in H$.
+</Definition>
+
+In words, each element $h$ of $H$ is turned into a symmetry $\theta_h$ of the group $N$, and doing
+$\theta_{h'}$ and then $\theta_h$ has the same effect as $\theta_{hh'}$. Since $\theta$ is a
+homomorphism, it sends the identity to the identity and inverses to inverses
+(<Ref id="018U" />, part 1). So $\theta_e = \mathrm{id}_N$ and $\theta_{h^{-1}} = \theta_h^{-1}$.
+
+Here are the actions we will use most.
+
+- **Signs on $\mathbb{Z}/n$.** Let $H = \{\pm 1\}$ under multiplication and $\theta_\varepsilon = m_\varepsilon$,
+  that is $\theta_\varepsilon(x) = \varepsilon x$. Each $m_\varepsilon$ is an automorphism because
+  $\pm 1$ are units, and $\theta_{\varepsilon\varepsilon'}(x) = \varepsilon\varepsilon' x =
+  \theta_\varepsilon(\theta_{\varepsilon'}(x))$.
+- **Multipliers on $\mathbb{Z}/n$.** Let $H$ be any subgroup of $(\mathbb{Z}/n)^\times$ and
+  $\theta_a = m_a$. By <Ref id="01B9" />, the map $\bar a \mapsto m_a$ is an isomorphism
+  $(\mathbb{Z}/n)^\times \to \operatorname{Aut}(\mathbb{Z}/n)$. Its restriction to $H$ is still a
+  homomorphism, so this is an action. The group of order $21$ uses $n = 7$ and
+  $H = \{\bar 1, \bar 2, \bar 4\}$.
+- **Conjugation.** If $G$ is a group with a normal subgroup $N$ and any subgroup $H$, then each
+  $h \in H$ acts on $N$ by $n \mapsto hnh^{-1}$. We prove that this is an action in
+  <Ref id="01D6" />. It is the source of almost every action in practice.
+- **The trivial action** exists for any $N$ and $H$.
+
+<Exercise id="04G5" kind="check">
+Let $H = \{\pm 1\}$ and $N = \mathbb{Z}/5$. Put $\theta_1 = \mathrm{id}$ and $\theta_{-1} = m_2$,
+multiplication by $\bar 2$. Each of these is an automorphism of $\mathbb{Z}/5$. Is $\theta$ an action?
+
+<Solution>
+
+No. Since $(-1)(-1) = 1$, an action would need $\theta_{-1} \circ \theta_{-1} = \theta_1 = \mathrm{id}$.
+But $\theta_{-1} \circ \theta_{-1} = m_4$, and $4 \not\equiv 1 \pmod 5$.
+
+</Solution>
+</Exercise>
+
+## The semidirect product
+
+<Definition id="01D3" name="External semidirect product">
+Let $\theta \colon H \to \operatorname{Aut}(N)$ be an action by automorphisms. The *semidirect
+product* $N \rtimes_\theta H$ is the set $N \times H$ of pairs, with the operation
+$$
+(n, h)\,(n', h') = \bigl(n\,\theta_h(n'),\; hh'\bigr).
+$$
+</Definition>
+
+The second coordinates multiply as in $H$. In the first coordinate, $n'$ is moved past $h$ on its
+way to meet $n$, and it is changed into $\theta_h(n')$ as it goes. For the $n$-gon, take
+$N = \mathbb{Z}/n$ and $H = \{\pm 1\}$ with the sign action: the definition gives rule (1). For the
+group of order $21$, take $N = \mathbb{Z}/7$ and $H = \{\bar 1, \bar 2, \bar 4\}$ acting by
+multiplication: the definition gives $(b, a)(b', a') = (b + ab', aa')$. When the action is clear
+from the context we drop it from the notation and write $N \rtimes H$. The small triangle inside the
+symbol $\rtimes$ is the one in $N \trianglelefteq G$, and it points towards $N$, the factor that
+will turn out to be normal.
+
+It is not obvious that this operation makes a group, and it is worth seeing that it can fail when
+the ingredients are wrong. Take the rule of the quick check above, $N = \mathbb{Z}/5$ and
+$H = \{\pm 1\}$ with $\theta_1 = \mathrm{id}$ and $\theta_{-1} = m_2$, which is not a homomorphism.
+Use the formula of the definition anyway. Then
+$$
+\bigl((0, -1)(0, -1)\bigr)(1, 1) = (0, 1)(1, 1) = (1, 1),
+$$
+while
+$$
+(0, -1)\bigl((0, -1)(1, 1)\bigr) = (0, -1)(2, -1) = (0 + \theta_{-1}(2),\; 1) = (4, 1).
+$$
+The operation is not associative. The proof below shows exactly where the two conditions on
+$\theta$ are needed: that each $\theta_h$ respects the operation of $N$, and that
+$\theta_{hh'} = \theta_h \circ \theta_{h'}$.
+
+<Theorem id="01D5" name="The semidirect product is a group">
+Let $\theta \colon H \to \operatorname{Aut}(N)$ be an action by automorphisms and
+$G = N \rtimes_\theta H$.
+
+1. $G$ is a group with identity $(e, e)$, in which
+   $(n, h)^{-1} = \bigl(\theta_{h^{-1}}(n^{-1}),\, h^{-1}\bigr)$. If $N$ and $H$ are finite, then
+   $\#G = \#N \cdot \#H$.
+2. The maps $n \mapsto (n, e)$ and $h \mapsto (e, h)$ are injective homomorphisms $N \to G$ and
+   $H \to G$. Write $\hat N$ and $\hat H$ for their images. The projection
+   $\pi \colon G \to H$, $(n, h) \mapsto h$, is a homomorphism with kernel $\hat N$, so
+   $\hat N \trianglelefteq G$. Moreover $\hat N \cap \hat H = \{(e, e)\}$, and every element of $G$
+   is a product of an element of $\hat N$ and an element of $\hat H$.
+3. Conjugation by $\hat H$ on $\hat N$ is the action $\theta$:
+   $$
+   (e, h)\,(n, e)\,(e, h)^{-1} = (\theta_h(n), e).
+   $$
+4. The following are equivalent: (a) $\theta$ is trivial; (b) $\hat H \trianglelefteq G$;
+   (c) the operation of $G$ is that of the direct product $N \times H$ of <Ref id="01AR" />.
+</Theorem>
+
+<Proof>
+We check the group axioms first, then the statements about $\hat N$ and $\hat H$.
+
+**Step 1: associativity.** Take three elements $(n, h)$, $(n', h')$, $(n'', h'')$. Multiplying the
+first two and then the third,
+$$
+\bigl((n, h)(n', h')\bigr)(n'', h'') = \bigl(n\,\theta_h(n'),\; hh'\bigr)(n'', h'')
+= \bigl(n\,\theta_h(n')\,\theta_{hh'}(n''),\; hh'h''\bigr).
+$$
+Multiplying the last two first,
+$$
+(n, h)\bigl((n', h')(n'', h'')\bigr) = (n, h)\bigl(n'\,\theta_{h'}(n''),\; h'h''\bigr)
+= \bigl(n\,\theta_h\bigl(n'\,\theta_{h'}(n'')\bigr),\; hh'h''\bigr).
+$$
+The second coordinates agree by associativity in $H$. For the first coordinates, we use that
+$\theta_h$ is a homomorphism of $N$ to split the product:
+$$
+\theta_h\bigl(n'\,\theta_{h'}(n'')\bigr) = \theta_h(n')\;\theta_h\bigl(\theta_{h'}(n'')\bigr) .
+$$
+Then we use that $\theta$ is a homomorphism of $H$: $\theta_h \circ \theta_{h'} = \theta_{hh'}$, so
+the last factor is $\theta_{hh'}(n'')$. So both first coordinates equal
+$n\,\theta_h(n')\,\theta_{hh'}(n'')$. These are the two places where the hypotheses on $\theta$
+enter, and in the failed example above the second one is what broke.
+
+**Step 2: identity.** Since $\theta_e = \mathrm{id}_N$, we get
+$(e, e)(n, h) = (e\,\theta_e(n),\, eh) = (n, h)$. Since $\theta_h$ is a homomorphism, $\theta_h(e) = e$,
+and so $(n, h)(e, e) = (n\,\theta_h(e),\, he) = (n, h)$.
+
+**Step 3: inverses.** Put $x = \bigl(\theta_{h^{-1}}(n^{-1}),\, h^{-1}\bigr)$. Then
+$$
+(n, h)\,x = \bigl(n\,\theta_h(\theta_{h^{-1}}(n^{-1})),\; hh^{-1}\bigr) = \bigl(n\,\theta_e(n^{-1}),\; e\bigr)
+= (nn^{-1}, e) = (e, e),
+$$
+using $\theta_h \circ \theta_{h^{-1}} = \theta_{hh^{-1}} = \theta_e$. In the other order,
+$$
+x\,(n, h) = \bigl(\theta_{h^{-1}}(n^{-1})\,\theta_{h^{-1}}(n),\; h^{-1}h\bigr)
+= \bigl(\theta_{h^{-1}}(n^{-1}n),\; e\bigr) = \bigl(\theta_{h^{-1}}(e), e\bigr) = (e, e),
+$$
+using that $\theta_{h^{-1}}$ is a homomorphism. So $G$ is a group. Its underlying set is
+$N \times H$, so $\#G = \#N \cdot \#H$ when both are finite. This proves (1).
+
+**Step 4: the two copies.** For $n, n' \in N$ we have
+$(n, e)(n', e) = (n\,\theta_e(n'),\, e) = (nn', e)$, and for $h, h' \in H$ we have
+$(e, h)(e, h') = (e\,\theta_h(e),\, hh') = (e, hh')$. So both maps are homomorphisms. They are
+injective, because $n$ can be read off from $(n, e)$ and $h$ from $(e, h)$. The projection $\pi$ is a
+homomorphism because the second coordinate of a product is the product $hh'$ of the second
+coordinates. Its kernel is the set of pairs with second coordinate $e$, which is $\hat N$, and a
+kernel is a normal subgroup (<Ref id="018U" />, part 3). The only pair lying in both $\hat N$ and
+$\hat H$ is $(e, e)$. Finally
+$$
+(n, e)(e, h) = (n\,\theta_e(e),\; h) = (n, h),
+$$
+so every element of $G$ is a product of an element of $\hat N$ and one of $\hat H$. This proves (2).
+
+**Step 5: conjugation.** We compute $(e, h)(n, e) = (\theta_h(n), h)$. By Step 4 this equals
+$(\theta_h(n), e)(e, h)$. Multiplying both expressions on the right by $(e, h)^{-1}$ gives (3).
+
+**Step 6: when the action is trivial.** If $\theta$ is trivial, then $\theta_h(n') = n'$ and the
+defining formula reads $(n, h)(n', h') = (nn', hh')$, which is the direct product: (a) gives (c).
+If (c) holds, then $(n, h) \mapsto n$ is a homomorphism $G \to N$, because in the direct product the
+first coordinates multiply on their own. Its kernel is $\hat H$, so $\hat H$ is normal: (c) gives
+(b). Finally suppose (b), and take $n \in N$, $h \in H$. Using Step 4 and the formula for
+inverses,
+$$
+(n, e)\,(e, h)\,(n, e)^{-1} = (n, h)\,(n^{-1}, e) = \bigl(n\,\theta_h(n^{-1}),\; h\bigr) .
+$$
+Since $\hat H$ is normal, this lies in $\hat H$, so its first coordinate is $e$. That is,
+$n\,\theta_h(n)^{-1} = e$, so $\theta_h(n) = n$. This holds for every $n$ and $h$, which is (a).
+</Proof>
+
+Part 2 shows that the semidirect product contains copies of $N$ and of $H$, that the copy of $N$ is
+normal, and that the two copies together give every element exactly once: $(n, h)$ is the product
+$(n, e)(e, h)$, and no other product of this kind. Part 3 is the reason the construction is useful.
+Inside $N \rtimes_\theta H$, the abstract action $\theta$ becomes something we can compute with,
+namely conjugation.
+
+Let us see the theorem in the running examples. For the $n$-gon, $\hat N$ is the set of pairs
+$(k, 1)$, the rotations, and $\hat H = \{(0, 1), (0, -1)\} = \{e, s\}$. Part 3 with $h = -1$ says
+$s\,(k, 1)\,s^{-1} = (-k, 1)$, which is the relation $s r^k s^{-1} = r^{-k}$. Part 4 confirms that
+$\operatorname{Dih}_n$ is not the direct product of the rotations and $\{e, s\}$: the action is not
+trivial, because $-1 \not\equiv 1 \pmod n$ when $n \ge 3$.
+
+For the group of order $21$, the projection $\pi$ sends the map $x \mapsto ax + b$ to its multiplier
+$a$, and its kernel $\hat N$ is the set of translations $x \mapsto x + b$. The copy $\hat H$ is the
+set of the three maps $x \mapsto ax$, those that fix $0$. Part 3 says that conjugating the
+translation by $b$ by the map $x \mapsto ax$ gives the translation by $ab$. We can check this
+directly: undoing $x \mapsto ax$, then translating by $b$, then applying $x \mapsto ax$ sends $x$ to
+$a(a^{-1}x + b) = x + ab$.
+
+## Recognising a semidirect product
+
+The groups we meet are rarely handed to us as sets of pairs. A dihedral group is a group of
+permutations, and the group of upper triangular matrices is a group of matrices. Part 2 of the
+theorem tells us what to look for inside such a group: a normal subgroup, and a second subgroup
+that meets it only in $e$ and together with it gives every element.
+
+<Definition id="01D4" name="Internal semidirect product">
+Let $G$ be a group, $N \trianglelefteq G$ and $H \le G$. Write $NH = \{nh : n \in N, h \in H\}$.
+If $N \cap H = \{e\}$ and $NH = G$, then $H$ is a *complement* of $N$ in $G$, and $G$ is the
+*internal semidirect product* of $N$ and $H$.
+</Definition>
+
+In this language, part 2 of <Ref id="01D5" /> says that $\hat H$ is a complement of $\hat N$ in
+$N \rtimes_\theta H$. The next theorem goes the other way. It shows that whenever a normal subgroup
+has a complement, the group is isomorphic to a semidirect product, with the action given by
+conjugation.
+
+Everything rests on one computation. Suppose $N \trianglelefteq G$ and $H \le G$, and multiply two
+elements of the form $nh$ and $n'h'$. Inserting $h^{-1}h = e$ between $n'$ and $h'$,
+$$
+(nh)(n'h') = n\,(hn'h^{-1})\,hh' .
+$$
+The element $hn'h^{-1}$ lies in $N$ because $N$ is normal, so the right-hand side is again an
+element of $N$ times an element of $H$. To move $h$ to the right past $n'$, we have to replace $n'$
+by its conjugate $hn'h^{-1}$. This is the rule on which $N \rtimes_\theta H$ was built, with
+conjugation by $h$ in the part of $\theta_h$.
+
+<Theorem id="01D6" name="Recognising a semidirect product">
+Let $G$ be a group, $N \trianglelefteq G$ and $H \le G$ with $N \cap H = \{e\}$.
+
+1. Each element of $NH$ is $nh$ for exactly one pair $(n, h) \in N \times H$. In particular, if $G$
+   is finite and $\#G = \#N \cdot \#H$, then $NH = G$, so $H$ is a complement of $N$.
+2. For $h \in H$, conjugation $c_h$ restricts to an automorphism $\theta_h$ of $N$, and
+   $\theta \colon H \to \operatorname{Aut}(N)$, $h \mapsto \theta_h$, is a homomorphism.
+3. If $NH = G$, then
+   $$
+   \mu \colon N \rtimes_\theta H \to G, \qquad (n, h) \mapsto nh,
+   $$
+   is an isomorphism. If moreover $H \trianglelefteq G$, then $\theta$ is trivial and
+   $G \cong N \times H$.
+</Theorem>
+
+<Proof>
+(1) Suppose $nh = n'h'$ with $n, n' \in N$ and $h, h' \in H$. Multiplying on the left by $n'^{-1}$
+and on the right by $h^{-1}$ gives
+$$
+n'^{-1}n = h'h^{-1} .
+$$
+The left side lies in $N$ and the right side lies in $H$, so this element lies in
+$N \cap H = \{e\}$. Hence $n'^{-1}n = e$ and $h'h^{-1} = e$, that is $n = n'$ and $h = h'$. So
+$(n, h) \mapsto nh$ is a bijection from $N \times H$ onto $NH$, and $\#NH = \#N \cdot \#H$ when $N$
+and $H$ are finite. If this number equals $\#G$, then the subset $NH$ of the finite set $G$ has as
+many elements as $G$, so $NH = G$. This part did not use that $N$ is normal.
+
+(2) Let $h \in H$. The inner automorphism $c_h(x) = hxh^{-1}$ is an automorphism of $G$
+(<Ref id="01B7" />, part 2). Since $N$ is normal, $c_h(N) = hNh^{-1} = N$ (<Ref id="018V" />, condition
+(b)). So $c_h$ maps $N$ onto $N$, and its restriction $\theta_h \colon N \to N$ is a surjective
+homomorphism. It is injective because $c_h$ is. So $\theta_h \in \operatorname{Aut}(N)$. By
+<Ref id="01B7" />, part 2, we have $c_{hh'} = c_h \circ c_{h'}$ on $G$. Restricting both sides to $N$
+gives $\theta_{hh'} = \theta_h \circ \theta_{h'}$, so $\theta$ is a homomorphism.
+
+(3) By (2), $N \rtimes_\theta H$ is defined. For $(n, h)$ and $(n', h')$ in it, the computation
+before the theorem gives
+$$
+\mu(n, h)\,\mu(n', h') = (nh)(n'h') = n\,(hn'h^{-1})\,hh' = n\,\theta_h(n')\,hh'
+= \mu\bigl(n\,\theta_h(n'),\, hh'\bigr) = \mu\bigl((n, h)(n', h')\bigr).
+$$
+So $\mu$ is a homomorphism. By (1) it is a bijection onto $NH$, which is $G$ by hypothesis. So
+$\mu$ is an isomorphism.
+
+Now suppose also $H \trianglelefteq G$, and take $n \in N$ and $h \in H$. Consider the element
+$x = hnh^{-1}n^{-1}$. Grouped as $(hnh^{-1})\,n^{-1}$, it is a product of two elements of $N$,
+since $hnh^{-1} \in N$ by normality of $N$. Grouped as $h\,(nh^{-1}n^{-1})$, it is a product of two
+elements of $H$, since $nh^{-1}n^{-1} \in H$ by normality of $H$. So $x \in N \cap H = \{e\}$, which
+says $hnh^{-1} = n$. Thus $\theta_h(n) = n$ for all $n$ and $h$, the action is trivial, and
+$N \rtimes_\theta H$ is the direct product $N \times H$ by part 4 of <Ref id="01D5" />.
+</Proof>
+
+The hypothesis that $N$ is normal is what part 2 needs, and part 3 is built on part 2; part 1 does
+not use it. Without it, conjugation by $h$ need not send $N$ into $N$, and there is no action to
+build a semidirect product from. The
+hypothesis $N \cap H = \{e\}$ is what makes the factorisation $g = nh$ unique. When it fails, the
+map $\mu$ cannot be injective: if $x \ne e$ lies in $N \cap H$, then $(x, x^{-1})$ and $(e, e)$
+both go to $e$.
+
+A normal subgroup need not have a complement at all. In $\mathbb{Z}/4$ the subgroup
+$N = \{\bar 0, \bar 2\}$ is normal, as every subgroup of an abelian group is. A complement would
+have $4/2 = 2$ elements, so it would be $\{\bar 0, x\}$ with $x$ of order $2$. But $\bar 2$ is the
+only element of order $2$ in $\mathbb{Z}/4$, and it lies in $N$. So $N$ has no complement, and
+$\mathbb{Z}/4$ is not a semidirect product of two subgroups of order $2$. In the same way the
+quaternion group is not a semidirect product of smaller pieces (<Ref id="02T6" />).
+
+## Changing the action
+
+Different actions can produce isomorphic groups. The simplest way this happens is by
+relabelling. If we rename the elements of $N$ by an automorphism $\alpha$, or the elements of $H$
+by an automorphism $\beta$, the formula for the action changes but the group we build does not.
+
+<Theorem id="01D7" name="Changing the action">
+Let $\theta \colon H \to \operatorname{Aut}(N)$ be an action by automorphisms.
+
+1. Let $\alpha \in \operatorname{Aut}(N)$, and put $\psi_h = \alpha \circ \theta_h \circ \alpha^{-1}$
+   for $h \in H$. Then $\psi$ is an action by automorphisms, and
+   $(n, h) \mapsto (\alpha(n), h)$ is an isomorphism $N \rtimes_\theta H \to N \rtimes_\psi H$.
+2. Let $\beta \in \operatorname{Aut}(H)$. Then $\theta \circ \beta$ is an action by automorphisms,
+   and $(n, h) \mapsto (n, \beta(h))$ is an isomorphism
+   $N \rtimes_{\theta \circ \beta} H \to N \rtimes_\theta H$.
+</Theorem>
+
+<Proof>
+(1) The map $\sigma \mapsto \alpha\sigma\alpha^{-1}$ is the inner automorphism $c_\alpha$ of the
+group $\operatorname{Aut}(N)$, so it is a homomorphism (<Ref id="01B7" />, part 2). The map $\psi$ is its
+composite with $\theta$, and a composite of homomorphisms is a homomorphism (<Ref id="018U" />,
+part 2). So $\psi$ is an action.
+
+Put $\Phi(n, h) = (\alpha(n), h)$. The definition of $\psi_h$ says $\psi_h \circ \alpha = \alpha \circ \theta_h$.
+So, computing the product in $N \rtimes_\theta H$ and then applying $\Phi$,
+$$
+\Phi\bigl((n, h)(n', h')\bigr) = \Phi\bigl(n\,\theta_h(n'),\, hh'\bigr)
+= \bigl(\alpha(n)\,\alpha(\theta_h(n')),\; hh'\bigr)
+= \bigl(\alpha(n)\,\psi_h(\alpha(n')),\; hh'\bigr),
+$$
+where the second step uses that $\alpha$ is a homomorphism. The last expression is the product
+$(\alpha(n), h)(\alpha(n'), h')$ in $N \rtimes_\psi H$, which is $\Phi(n, h)\,\Phi(n', h')$. So $\Phi$
+is a homomorphism. It is a bijection, with inverse $(n, h) \mapsto (\alpha^{-1}(n), h)$.
+
+(2) The composite $\theta \circ \beta$ of two homomorphisms is a homomorphism, so it is an action.
+Put $\Psi(n, h) = (n, \beta(h))$, a bijection with inverse $(n, h) \mapsto (n, \beta^{-1}(h))$. In
+$N \rtimes_{\theta\circ\beta} H$ the product $(n, h)(n', h')$ is $(n\,\theta_{\beta(h)}(n'),\, hh')$.
+Applying $\Psi$ and using that $\beta$ is a homomorphism,
+$$
+\Psi\bigl((n, h)(n', h')\bigr) = \bigl(n\,\theta_{\beta(h)}(n'),\; \beta(h)\beta(h')\bigr)
+= (n, \beta(h))\,(n', \beta(h')) ,
+$$
+where the product on the right is taken in $N \rtimes_\theta H$. This is $\Psi(n, h)\,\Psi(n', h')$.
+</Proof>
+
+The most common case has both groups cyclic, and then every action can be written down. Let
+$n, m \ge 1$. Suppose $\theta$ is an action of $\mathbb{Z}/m$ on $\mathbb{Z}/n$. By
+<Ref id="01B9" />, the automorphism $\theta_{\bar 1}$ is $m_a$ for some unit $\bar a$ modulo $n$.
+Since $\bar k$ is the sum of $k$ copies of $\bar 1$ and $\theta$ is a homomorphism, $\theta_{\bar k}$
+is $m_a$ composed with itself $k$ times, which is $m_{a^k}$ (<Ref id="018U" />, part 1). In
+particular $\bar m = \bar 0$ in $\mathbb{Z}/m$, so $m_{a^m} = \theta_{\bar 0} = \mathrm{id}$, which
+says
+$$
+a^m \equiv 1 \pmod n .
+$$
+Conversely, let $a$ be an integer with $\gcd(a, n) = 1$ and $a^m \equiv 1 \pmod n$, and set
+$\theta_{\bar k} = m_{a^k}$. This is well defined: if $k \equiv k' \pmod m$, say $k' = k + qm$ with
+$q \ge 0$, then $a^{k'} = a^k (a^m)^q \equiv a^k \pmod n$, and the case $q < 0$ follows by
+exchanging $k$ and $k'$. It is a homomorphism, because $m_{a^{k+l}} = m_{a^k} \circ m_{a^l}$. We
+write
+$$
+\mathbb{Z}/n \rtimes_a \mathbb{Z}/m
+$$
+for the resulting group, in which
+$$
+(x, k)\,(y, l) = (x + a^k y,\; k + l).
+$$
+So the actions of $\mathbb{Z}/m$ on $\mathbb{Z}/n$ correspond to the units $\bar a$ modulo $n$ with
+$a^m \equiv 1$. The condition $a^m \equiv 1$ cannot be dropped. With $m = 2$, $n = 5$ and $a = 2$ we
+have $2^2 = 4 \not\equiv 1 \pmod 5$, and this is the rule that failed to be associative earlier.
+
+The group of order $21$ is $\mathbb{Z}/7 \rtimes_2 \mathbb{Z}/3$: its multipliers
+$\bar 1, \bar 2, \bar 4$ are $\bar 2^{\,0}, \bar 2^{\,1}, \bar 2^{\,2}$, and we label them by the
+exponent $k \in \mathbb{Z}/3$. We could equally have used $a = 4$, since $4^3 = 64 \equiv 1 \pmod 7$.
+The two actions are different: the generator $\bar 1$ of $\mathbb{Z}/3$ acts by multiplication by
+$\bar 2$ in one and by $\bar 4$ in the other. The picture below shows why they should nevertheless
+give the same group.
+
+<Diagram name="00AK-times-two-on-z7" alt="The seven elements of Z/7: zero at the centre of a circle, and the six nonzero classes at the corners of a regular hexagon in the order 1, 3, 2, 6, 4, 5. Solid arrows run 1 to 2 to 4 to 1, and dashed arrows run 3 to 6 to 5 to 3.">
+Multiplication by $\bar 2$ on $\mathbb{Z}/7$. With the nonzero classes placed around the hexagon
+in the order of the powers of $\bar 3$, multiplication by $\bar 2 = \bar 3^{\,2}$ turns the picture
+a third of a turn: it fixes $\bar 0$ and moves the two triangles $\{\bar 1, \bar 2, \bar 4\}$ (solid)
+and $\{\bar 3, \bar 6, \bar 5\}$ (dashed) round. Multiplication by $\bar 4 = \bar 2^{-1}$ runs every
+arrow backwards.
+</Diagram>
+
+Multiplication by $\bar 4$ undoes multiplication by $\bar 2$, since $2 \cdot 4 = 8 \equiv 1$. So the
+action with $a = 4$ is the action with $a = 2$ run backwards: the generator $\bar 1$ of
+$\mathbb{Z}/3$ now does what $\bar 2 = -\bar 1$ did before. Renaming the elements of $\mathbb{Z}/3$
+by the automorphism $k \mapsto -k$ turns one action into the other, and part 2 of
+<Ref id="01D7" /> says that such a renaming does not change the group. The next corollary makes this general.
+
+<Theorem id="01D8" name="Cyclic actions with the same image" label="Corollary">
+Let $n, m \ge 1$, let $a$ be an integer with $\gcd(a, n) = 1$ and $a^m \equiv 1 \pmod n$, and let
+$b \equiv a^j \pmod n$ for an integer $j$ with $\gcd(j, m) = 1$. Then
+$\mathbb{Z}/n \rtimes_b \mathbb{Z}/m \cong \mathbb{Z}/n \rtimes_a \mathbb{Z}/m$.
+</Theorem>
+
+<Proof>
+First, $b$ is a legitimate choice: $\gcd(b, n) = 1$ because $\bar b = \bar a^{\,j}$ is a unit, and
+$b^m \equiv (a^m)^j \equiv 1 \pmod n$. Since $\gcd(j, m) = 1$, the class $\bar j$ is a unit modulo
+$m$, so multiplication by $j$ is an automorphism $\beta$ of $\mathbb{Z}/m$ (<Ref id="01B9" />). Let
+$\theta$ be the action attached to $a$. Then
+$$
+(\theta \circ \beta)_{\bar k} = \theta_{\overline{jk}} = m_{a^{jk}} = m_{b^k},
+$$
+which is the action attached to $b$. Part 2 of <Ref id="01D7" /> gives the isomorphism.
+</Proof>
+
+For the group of order $21$, take $a = 2$, $j = 2$ and $b = 4$; then $\gcd(2, 3) = 1$, and the
+corollary says $\mathbb{Z}/7 \rtimes_4 \mathbb{Z}/3 \cong \mathbb{Z}/7 \rtimes_2 \mathbb{Z}/3$.
+The hypothesis $\gcd(j, m) = 1$ matters. With $j = 3$ we get $b \equiv 2^3 \equiv 1$, the trivial
+action, and $\mathbb{Z}/7 \rtimes_1 \mathbb{Z}/3$ is the direct product $\mathbb{Z}/7 \times
+\mathbb{Z}/3$, which is abelian, while $\mathbb{Z}/7 \rtimes_2 \mathbb{Z}/3$ is not. When
+$\bar a$ has order exactly $m$, as $\bar 2$ does modulo $7$, the units $\bar a^{\,j}$ with
+$\gcd(j, m) = 1$ are exactly the generators of the cyclic group $\langle \bar a \rangle$
+(<Ref id="018L" />, part 3), so in that case the corollary says: the group depends only on the subgroup
+$\langle \bar a\rangle$ of $(\mathbb{Z}/n)^\times$, the image of the action, and not on which
+generator of it we use.
+
+## Examples
+
+**Dihedral groups.** Let $n \ge 3$. In $\operatorname{Dih}_n$ the rotations
+$N = \langle r\rangle$ form a normal subgroup of order $n$, and $H = \langle s\rangle = \{e, s\}$
+has order $2$ (<Ref id="01BY" />). Since $s$ is not a rotation, $N \cap H = \{e\}$, and
+$\#N \cdot \#H = 2n = \#\operatorname{Dih}_n$. By <Ref id="01D6" />, $\operatorname{Dih}_n$ is the
+internal semidirect product of $N$ and $H$. The action is conjugation, and conjugation by $s$ sends
+each rotation $r^k$ to its inverse $r^{-k}$. Identifying $\langle r\rangle$ with $\mathbb{Z}/n$ by
+$r^k \mapsto \bar k$, and $H$ with $\mathbb{Z}/2$ by $s \mapsto \bar 1$, we get
+$$
+\operatorname{Dih}_n \cong \mathbb{Z}/n \rtimes_{-1} \mathbb{Z}/2 .
+$$
+This is the opening computation seen from inside the group. Since $-1 \not\equiv 1 \pmod n$ for
+$n \ge 3$, the action is not trivial, and $\operatorname{Dih}_n$ is not a direct product of $N$
+and $H$.
+
+**Symmetric groups.** Let $n \ge 2$, let $A_n$ be the alternating group and
+$H = \{e, (1\,2)\}$. By <Ref id="018W" />, $A_n$ is a normal subgroup of $S_n$ of order $n!/2$,
+and $\operatorname{sgn}(1\,2) = -1$, so $(1\,2) \notin A_n$ and $A_n \cap H = \{e\}$. Since
+$\#A_n \cdot \#H = n!$, the recognition theorem gives
+$$
+S_n \cong A_n \rtimes_\theta \mathbb{Z}/2 ,
+$$
+where the nonzero element of $\mathbb{Z}/2$ acts on $A_n$ by conjugation by $(1\,2)$. For $n = 2$
+this is just $\{e\} \times \mathbb{Z}/2$. For $n \ge 3$ the subgroup $H$ is not normal, since
+$$
+(1\,3)(1\,2)(1\,3) = (2\,3) \notin H .
+$$
+To check this product, follow each of $1, 2, 3$ through the three factors from right to left:
+$1 \mapsto 3 \mapsto 3 \mapsto 1$, then $2 \mapsto 2 \mapsto 1 \mapsto 3$, then
+$3 \mapsto 1 \mapsto 2 \mapsto 2$. So for $n \ge 3$ the group $S_n$ is not the direct product of
+$A_n$ and $H$. For $n = 3$ we have $A_3 = \langle (1\,2\,3)\rangle \cong \mathbb{Z}/3$, so
+$S_3 \cong \mathbb{Z}/3 \rtimes \mathbb{Z}/2$, the case $n = 3$ of the dihedral example.
+
+**The affine group and the holomorph.** For any group $N$, the identity map
+$\operatorname{Aut}(N) \to \operatorname{Aut}(N)$ is an action, and
+$\operatorname{Hol}(N) = N \rtimes_{\mathrm{id}} \operatorname{Aut}(N)$ is called the *holomorph*
+of $N$. For $N = \mathbb{Z}/n$, <Ref id="01B9" /> identifies $\operatorname{Aut}(\mathbb{Z}/n)$ with
+$(\mathbb{Z}/n)^\times$ by $\bar a \mapsto m_a$, so $\operatorname{Hol}(\mathbb{Z}/n)$ becomes the
+set of pairs $(b, a)$ with $b \in \mathbb{Z}/n$ and $a \in (\mathbb{Z}/n)^\times$, and
+$$
+(b, a)\,(b', a') = (b + ab',\; aa').
+$$
+As in the opening, this is how the *affine maps* $T_{b,a}(x) = ax + b$ of $\mathbb{Z}/n$ compose:
+$$
+T_{b,a}(T_{b',a'}(x)) = a(a'x + b') + b = aa'x + (b + ab'),
+$$
+so $T_{b,a} \circ T_{b',a'} = T_{b + ab',\, aa'}$. The map $T_{b,a}$ determines $b = T_{b,a}(0)$
+and $a = T_{b,a}(1) - b$. So $(b, a) \mapsto T_{b,a}$ is an injective homomorphism into
+$\operatorname{Sym}(\mathbb{Z}/n)$. Its image, the *affine group* of $\mathbb{Z}/n$, is isomorphic to
+$\mathbb{Z}/n \rtimes (\mathbb{Z}/n)^\times$ and has $n\,\varphi(n)$ elements. The group of order
+$21$ is the subgroup with $a \in \{\bar 1, \bar 2, \bar 4\}$ of the affine group of $\mathbb{Z}/7$,
+which has $42$ elements.
+
+For a prime $p$, the affine group of $\mathbb{F}_p$ has $p(p - 1)$ elements. For $p = 3$ it is a
+group of permutations of the three points of $\mathbb{F}_3$ with $6 = 3!$ elements, so it is all of
+$\operatorname{Sym}(\mathbb{F}_3) \cong S_3$. For $p \ge 3$ its centre is trivial. Suppose $(b, a)$
+commutes with every element. Comparing
+$$
+(b, a)(1, 1) = (b + a,\; a) \qquad\text{and}\qquad (1, 1)(b, a) = (1 + b,\; a)
+$$
+gives $a = 1$. Then comparing $(b, 1)(0, 2) = (b, 2)$ with $(0, 2)(b, 1) = (2b, 2)$ gives $2b = b$,
+so $b = 0$. Here $\bar 2$ is a unit because $p \ne 2$. For $p = 2$ the affine group has
+$2 \cdot 1 = 2$ elements and is abelian, so the condition $p \ge 3$ is needed.
+
+**Non-abelian groups of order $pq$.** The group of order $21$ is one of a family. Let $p < q$ be
+primes, and suppose $(\mathbb{Z}/q)^\times$, a group of order $q - 1$ (<Ref id="0188" />), has an
+element $\bar a$ of order $p$. By Lagrange's theorem this forces $p \mid q - 1$. Conversely,
+Cauchy's theorem (<Ref id="01AQ" />) provides such an element whenever $p \mid q - 1$. Then
+$a^p \equiv 1 \pmod q$, and
+$$
+G_{p,q} = \mathbb{Z}/q \rtimes_a \mathbb{Z}/p
+$$
+is a group of order $pq$. By <Ref id="01D8" />, replacing $a$ by any other generator $a^j$
+($p \nmid j$) of $\langle \bar a\rangle$ gives an isomorphic group, so $G_{p,q}$ does not depend on
+the choice of $a$. It is not abelian: $(0, 1)(1, 0) = (a, 1)$, while $(1, 0)(0, 1) = (1, 1)$, and
+these differ because $a \not\equiv 1 \pmod q$.
+
+In fact its centre is trivial. If $(x, k)$ commutes with $(1, 0)$, then
+$(x + a^k, k) = (1 + x, k)$, so $a^k \equiv 1$ and $p \mid k$, that is $k = \bar 0$. If $(x, 0)$
+also commutes with $(0, 1)$, then $(x, 1) = (ax, 1)$, so $(a - 1)x \equiv 0 \pmod q$. As
+$a \not\equiv 1$ and $\mathbb{Z}/q$ is a field (<Ref id="0186" />), this gives $x = 0$. For $p = 3$
+and $q = 7$ we may take $a = 2$, and $G_{3,7}$ is the group of order $21$ from the opening. It has
+$6$ elements of order $7$ and $14$ of order $3$, as an exercise below shows. When $p \nmid q - 1$ there is
+no such $a$, and every group of order $pq$ is cyclic, by the Sylow theorems (<Ref id="01CH" />);
+<Ref id="02T7" /> proves this and more.
+
+**The Borel subgroup.** Let $p$ be prime and let $B \le \operatorname{GL}_2(\mathbb{F}_p)$ be the
+group of invertible upper triangular matrices. Inside it are
+$$
+U = \left\{\begin{pmatrix} 1 & x \\ 0 & 1 \end{pmatrix} : x \in \mathbb{F}_p\right\}
+\qquad\text{and}\qquad
+T = \left\{\begin{pmatrix} a & 0 \\ 0 & d \end{pmatrix} : a, d \in \mathbb{F}_p^\times\right\}.
+$$
+Multiplying two upper triangular matrices,
+$$
+\begin{pmatrix} a & b \\ 0 & d \end{pmatrix}\begin{pmatrix} a' & b' \\ 0 & d' \end{pmatrix}
+= \begin{pmatrix} aa' & ab' + bd' \\ 0 & dd' \end{pmatrix},
+$$
+so the diagonal of a product is the product of the diagonals. Hence taking the diagonal is a
+homomorphism $B \to T$. Its kernel is $U$, so $U \trianglelefteq B$. The only diagonal matrix in
+$U$ is $I$, so $U \cap T = \{I\}$. And $UT = B$, because for $a, d \ne 0$
+$$
+\begin{pmatrix} 1 & b/d \\ 0 & 1 \end{pmatrix}\begin{pmatrix} a & 0 \\ 0 & d \end{pmatrix}
+= \begin{pmatrix} a & b \\ 0 & d \end{pmatrix}.
+$$
+So $B \cong U \rtimes T$ by the recognition theorem. In particular $\#B = \#U \cdot \#T = p\,(p - 1)^2$. The action is
+conjugation:
+$$
+\begin{pmatrix} a & 0 \\ 0 & d \end{pmatrix}\begin{pmatrix} 1 & x \\ 0 & 1 \end{pmatrix}
+\begin{pmatrix} a^{-1} & 0 \\ 0 & d^{-1} \end{pmatrix}
+= \begin{pmatrix} a & ax \\ 0 & d \end{pmatrix}\begin{pmatrix} a^{-1} & 0 \\ 0 & d^{-1} \end{pmatrix}
+= \begin{pmatrix} 1 & ad^{-1}x \\ 0 & 1 \end{pmatrix}.
+$$
+If we identify $U$ with $\mathbb{F}_p$ by sending the matrix with corner entry $x$ to $x$, the
+diagonal matrix with entries $a, d$ acts by multiplication by $a/d$. The matrices with $d = 1$ form
+a subgroup of $T$ isomorphic to $\mathbb{F}_p^\times$, which acts on $U$ by multiplication by $a$.
+So the upper triangular matrices with lower right entry $1$ form a copy of the affine group of
+$\mathbb{F}_p$, and the map $x \mapsto ax + b$ becomes the matrix with rows $(a, b)$ and $(0, 1)$.
+
+## Exercises
+
+<Exercise id="02T4" difficulty="1" about="01D5">
+Show that $N \rtimes_\theta H$ is abelian if and only if $N$ and $H$ are abelian and $\theta$ is
+trivial.
+
+<Solution>
+
+Suppose $N$ and $H$ are abelian and $\theta$ is trivial. By part 4 of <Ref id="01D5" />, the
+group is the direct product $N \times H$, whose operation is computed coordinate by coordinate.
+Each coordinate multiplies commutatively, so $N \times H$ is abelian.
+
+Conversely, suppose $N \rtimes_\theta H$ is abelian. Its subgroups $\hat N$ and $\hat H$ are then
+abelian, and they are isomorphic to $N$ and $H$ by part 2 of <Ref id="01D5" />, so $N$ and $H$ are
+abelian. In an abelian group every subgroup is normal (<Ref id="018V" />, part 1). In particular
+$\hat H$ is normal, so $\theta$ is trivial by part 4 of <Ref id="01D5" />.
+
+</Solution>
+</Exercise>
+
+<Exercise id="04G6" difficulty="2" about="01D3">
+Let $p < q$ be primes with $p \mid q - 1$, and let $G_{p,q} = \mathbb{Z}/q \rtimes_a \mathbb{Z}/p$
+as in the examples, where $\bar a$ has order $p$ in $(\mathbb{Z}/q)^\times$.
+
+(a) Compute $(x, k)^2$ and $(x, k)^3$, and guess a formula for $(x, k)^r$.
+
+(b) Show that every element $(x, k)$ with $k \ne \bar 0$ has order $p$, and that every element
+$(x, \bar 0)$ with $x \ne \bar 0$ has order $q$. How many elements of each order does $G_{p,q}$ have?
+Check your answer for $G_{3,7}$ against the triangles of the figure.
+
+<Hint>
+
+For $b \ne 1$ in a field, $1 + b + \dots + b^{p-1} = (b^p - 1)/(b - 1)$.
+
+</Hint>
+
+<Solution>
+
+(a) By the multiplication rule $(x, k)(y, l) = (x + a^k y,\, k + l)$,
+$$
+(x, k)^2 = (x + a^k x,\; 2k), \qquad (x, k)^3 = (x + a^k x + a^{2k} x,\; 3k).
+$$
+By induction on $r \ge 1$,
+$$
+(x, k)^r = \bigl((1 + a^k + a^{2k} + \dots + a^{(r-1)k})\,x,\; rk\bigr):
+$$
+multiplying the right-hand side by $(x, k)$ on the right adds $a^{rk}x$ to the first coordinate and
+$k$ to the second.
+
+(b) First let $k = \bar 0$. Then $a^0 = 1$ and $(x, \bar 0)^r = (rx, \bar 0)$. For $x \ne \bar 0$,
+this is the identity exactly when $q \mid r$, since $q$ is prime and $q \nmid x$
+(<Ref id="0186" />). So $(x, \bar 0)$ has order $q$.
+
+Now let $k \ne \bar 0$ and put $b = a^k$. As $\bar a$ has order $p$ and $p \nmid k$, the order of
+$\bar b$ is $p/\gcd(p, k) = p$ (<Ref id="018L" />), so $\bar b \ne \bar 1$ and $\bar b^{\,p} = \bar 1$.
+In the field $\mathbb{F}_q$,
+$$
+(b - 1)(1 + b + \dots + b^{p-1}) = b^p - 1 = 0 ,
+$$
+and $b - 1 \ne 0$, so $1 + b + \dots + b^{p-1} = 0$ (<Ref id="0186" />). By (a),
+$(x, k)^p = (0, pk) = (0, \bar 0)$. Since $(x, k)$ is not the identity and $p$ is prime, its order
+is $p$.
+
+So there are $q - 1$ elements of order $q$, the elements $(x, \bar 0)$ with $x \ne \bar 0$, and
+$pq - q = q(p - 1)$ elements of order $p$, the elements with $k \ne \bar 0$. Together with the
+identity this accounts for $1 + (q - 1) + q(p - 1) = pq$ elements. For $G_{3,7}$ we get $6$
+elements of order $7$ and $14$ of order $3$. In the figure, the map $x \mapsto 2x$ has order $3$:
+three steps round either triangle bring every point back.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02T5" difficulty="1" about="01D6">
+Let $V = \{e, (1\,2)(3\,4), (1\,3)(2\,4), (1\,4)(2\,3)\} \le S_4$ and let $K \cong S_3$ be the
+set of permutations in $S_4$ that fix $4$. Show that $S_4$ is the internal semidirect product of
+$V$ and $K$, so $S_4 \cong V \rtimes S_3$. Is it a direct product?
+
+<Hint>
+
+The normal subgroups of $S_4$ are found in <Ref id="00B0" />.
+
+</Hint>
+
+<Solution>
+
+By the examples in <Ref id="00B0" />, $V$ is a normal subgroup of $S_4$.
+
+*Complement.* Every element of $V$ other than $e$ moves $4$, and every element of $K$ fixes $4$, so
+$V \cap K = \{e\}$. As $\#V \cdot \#K = 4 \cdot 6 = 24 = \#S_4$, part 1 of <Ref id="01D6" /> shows
+that $K$ is a complement of $V$, and part 3 gives $S_4 \cong V \rtimes K \cong V \rtimes S_3$.
+
+*Not a direct product.* If it were, then by part 4 of <Ref id="01D5" /> the subgroup $K$ would be
+normal. It is not: following $1, 2, 4$ through the factors from right to left shows
+$(1\,4)(1\,2)(1\,4) = (2\,4)$, which moves $4$ and so is not in $K$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02T6" difficulty="2" about="01D4">
+Show that the quaternion group $Q_8$ of <Ref id="00A8" /> is not an internal semidirect product of
+two subgroups $N$, $H$ that are both different from $\{I\}$.
+
+<Solution>
+
+By <Ref id="00A8" />, $\mathbf{i}^2 = \mathbf{j}^2 = \mathbf{k}^2 = -I$, so the six elements
+$\pm\mathbf{i}, \pm\mathbf{j}, \pm\mathbf{k}$ all square to $-I$. Let $S \le Q_8$ with
+$S \ne \{I\}$, and take $x \in S$ with $x \ne I$. The elements of $Q_8$ other than $I$ are $-I$ and
+the six just listed. So either $x = -I$, or $x^2 = -I$. In both cases $-I \in S$, since $S$ is
+closed under multiplication.
+
+So any two subgroups different from $\{I\}$ both contain $-I$, and their intersection is not
+$\{I\}$. The condition $N \cap H = \{I\}$ in the definition of a complement therefore fails unless
+$N$ or $H$ is $\{I\}$. Compare $\mathbb{Z}/4$ in the section on recognising semidirect products,
+which fails for the same reason: there is only one element of order $2$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02T7" difficulty="3" about="01D6 01D8">
+Let $p < q$ be primes and $G$ a group of order $pq$.
+
+(a) Explain why $G$ has exactly one subgroup $Q$ of order $q$, and why $Q \trianglelefteq G$.
+
+(b) Show that $G \cong \mathbb{Z}/q \rtimes_a \mathbb{Z}/p$ for some integer $a$ with
+$a^p \equiv 1 \pmod q$.
+
+(c) If $p \nmid q - 1$, show that the action in (b) is trivial, and recover the result of
+<Ref id="00AH" /> that $G$ is cyclic.
+
+(d) If $p \mid q - 1$, show that $G$ is cyclic or isomorphic to $G_{p,q}$ from the examples.
+
+<Hint>
+
+For (a), use the Sylow theorems (<Ref id="01CH" />).
+
+</Hint>
+
+<Hint>
+
+For (d), factor $x^p - 1$ over the field $\mathbb{F}_q$ using the $p$ roots you already know. (A
+polynomial of degree $d$ over a field has at most $d$ roots, <Ref id="0086" />; here we need only this
+one case.)
+
+</Hint>
+
+<Solution>
+
+(a) Since $p < q$, the largest power of $q$ dividing $pq$ is $q$, so a subgroup of order $q$ is a
+Sylow $q$-subgroup. By the Sylow theorems (<Ref id="01CH" />), at least one exists, and their
+number $n_q$ divides $p$ and satisfies $n_q \equiv 1 \pmod q$. The divisors of $p$ are $1$ and
+$p$, and $p \not\equiv 1 \pmod q$ because $2 \le p < q$. So $n_q = 1$. A Sylow subgroup that is the
+only one of its order is normal (<Ref id="01CI" />). (This is the first half of the example on
+groups of order $pq$ in <Ref id="00AH" />, which does not use $p \nmid q - 1$.)
+
+(b) Cauchy's theorem (<Ref id="01AQ" />) gives an element of order $p$, and so a subgroup $P \le G$
+of order $p$. The order of $P \cap Q$ divides both $p$ and $q$ by Lagrange's theorem, so it is $1$
+and $P \cap Q = \{e\}$. Also $\#Q \cdot \#P = pq = \#G$, so by <Ref id="01D6" /> the map
+$(x, y) \mapsto xy$ is an isomorphism $Q \rtimes_\theta P \to G$, where $\theta$ is conjugation.
+
+Both $Q$ and $P$ have prime order, so they are cyclic. Choosing generators identifies $Q$ with
+$\mathbb{Z}/q$ and $P$ with $\mathbb{Z}/p$, and transports $\theta$ to an action of $\mathbb{Z}/p$
+on $\mathbb{Z}/q$. By the discussion of cyclic actions before <Ref id="01D8" />, this action is
+$\theta_{\bar k} = m_{a^k}$ for some $a$ prime to $q$ with $a^p \equiv 1 \pmod q$. So
+$G \cong \mathbb{Z}/q \rtimes_a \mathbb{Z}/p$.
+
+(c) By Fermat's little theorem (<Ref id="018A" />), $a^{q-1} \equiv 1 \pmod q$. So the order of
+$\bar a$ in $(\mathbb{Z}/q)^\times$ divides both $p$ and $q - 1$. These are coprime, since $p$ is a
+prime not dividing $q - 1$. So the order is $1$, $\bar a = \bar 1$, and the action is trivial. By
+part 4 of <Ref id="01D5" />, $G \cong \mathbb{Z}/q \times \mathbb{Z}/p$, and this is isomorphic to
+$\mathbb{Z}/pq$ by the Chinese remainder theorem (<Ref id="01AS" />), since $\gcd(p, q) = 1$.
+
+(d) If $\bar a = \bar 1$, then $G$ is cyclic as in (c). Otherwise $\bar a$ has order $p$, because
+its order divides the prime $p$ and is not $1$. Let $\bar c$ be the element of order $p$ used to
+build $G_{p,q}$. Its $p$ powers $r_i = \bar c^{\,i}$, $0 \le i \le p - 1$, are distinct
+(<Ref id="018L" />), and each is a root of $x^p - 1$ in $\mathbb{F}_q$. If $f$ is a polynomial over
+$\mathbb{F}_q$ of degree $d \ge 1$ and $f(r) = 0$, then $f(x) = f(x) - f(r)$ is a combination of the
+differences $x^k - r^k = (x - r)(x^{k-1} + x^{k-2}r + \dots + r^{k-1})$, so $f(x) = (x - r)g(x)$
+with $g$ of degree $d - 1$ and the same leading coefficient. Apply this to $x^p - 1$ and $r_0$; then
+$g(r_1) = 0$, because $(r_1 - r_0)g(r_1) = 0$ and $r_1 \ne r_0$ in the field $\mathbb{F}_q$
+(<Ref id="0186" />). Repeating $p$ times gives
+$$
+x^p - 1 = (x - r_0)(x - r_1)\cdots(x - r_{p-1}) .
+$$
+Since $\bar a^{\,p} = \bar 1$, putting $x = \bar a$ makes the left side $0$, so some factor
+$\bar a - r_j$ is $0$ (<Ref id="0186" />). Thus $\bar a = \bar c^{\,j}$ for some $0 \le j < p$. As $\bar a \ne \bar 1$, we have $j \ne 0$, so
+$\gcd(j, p) = 1$. By <Ref id="01D8" />, $G \cong \mathbb{Z}/q \rtimes_c \mathbb{Z}/p = G_{p,q}$.
+
+For example, every group of order $15$ is cyclic, because $3 \nmid 4$. There are exactly two groups
+of order $21$ up to isomorphism, $\mathbb{Z}/21$ and $G_{3,7}$, and they are not isomorphic because
+one is abelian and the other is not.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The semidirect product gives us a way to build groups from smaller ones, and the recognition
+theorem lets us take a group apart: find a normal subgroup, find a complement, and read off the
+action by conjugation.
+
+- <Ref id="00AJ" /> studies the Borel subgroup $U \rtimes T$ of $\operatorname{GL}_2$ over a finite
+  field. It returns much later in the book: when a group acts on $\mathbb{F}_p^2$ by matrices and
+  keeps one line fixed, a basis starting on that line makes all its matrices upper triangular, so
+  the group lands in $B$.
+- <Ref id="02T7" /> is the first case of classifying groups with the Sylow theorems
+  (<Ref id="00AH" />) and semidirect products together. The same three steps (a normal subgroup, a
+  complement, the possible actions) classify many other small groups.
+- Solvable groups (<Ref id="00AE" />) are built from abelian pieces. Semidirect products such as
+  $S_3 \cong \mathbb{Z}/3 \rtimes \mathbb{Z}/2$, $S_4 \cong V \rtimes S_3$ and the affine groups
+  $\mathbb{F}_p \rtimes \mathbb{F}_p^\times$ are the basic examples.

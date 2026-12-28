@@ -1,0 +1,496 @@
+---
+id: "0050"
+title: "Divisibility and division with remainder"
+summary: "Divisibility of integers, and division with a unique remainder."
+kind: theorem
+area: foundations
+level: undergrad
+unit: number-theory
+requires: []
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 45
+sources:
+  - "hardy-wright Ch. I-II"
+  - "ireland-rosen Ch. 1 §1"
+lean:
+  - "Int.emod_add_mul_ediv"
+  - "Int.emod_nonneg"
+  - "Int.emod_lt_of_pos"
+tags: ["divisibility", "division-algorithm", "parity"]
+---
+
+Share $17$ sweets among $5$ children. Each child gets $3$, and $2$ are left over:
+$$
+17 = 3 \cdot 5 + 2 .
+$$
+The number left over is smaller than $5$. If it were not, there would be enough sweets for another
+round. That is all there is to division with remainder: take away as many copies of $5$ as
+possible, and what is left is less than $5$.
+
+Negative numbers can be divided in the same way, provided we never allow the remainder to be
+negative. To divide $-17$ by $5$, we step down to the multiple of $5$ at or just below $-17$, which
+is $-20 = (-4) \cdot 5$. From $-20$ up to $-17$ is a distance of $3$, so
+$$
+-17 = (-4) \cdot 5 + 3 .
+$$
+A picture on the number line shows what is going on. The multiples of $5$ cut the integers into
+blocks of five consecutive numbers, each block starting at a multiple of $5$. Every integer lies in
+exactly one block, and its remainder is its distance from the start of that block.
+
+<Diagram name="0050-blocks-of-five" alt="The integers from -20 to 19 as dots on a line, grouped into eight boxes of five dots each. Each box starts at a multiple of 5, drawn as a larger dot and labelled -20, -15, ..., 15. The dot for 17 is circled, with an arrow of length 2 from 15 to it; the dot for -17 is circled, with an arrow of length 3 from -20 to it.">
+Every integer lies in exactly one block, and its remainder on division by $5$ is its distance from
+the start of its block: $17$ is $2$ past $15$, and $-17$ is $3$ past $-20$.
+</Diagram>
+
+When the remainder is $0$, the division comes out exactly, and we say that $5$ *divides* the
+number. Asking whether one number divides another, and if not what is left over, is where number
+theory begins.
+
+Even these simple questions turn up patterns that need explaining. Here are the first few odd
+squares, each with $1$ taken away:
+$$
+\begin{aligned}
+1^2 - 1 &= 0, & 3^2 - 1 &= 8, & 5^2 - 1 &= 24, \\
+7^2 - 1 &= 48, & 9^2 - 1 &= 80, & 11^2 - 1 &= 120 .
+\end{aligned}
+$$
+Every number on the right is a multiple of $8$: they are $8$ times $0, 1, 3, 6, 10, 15$. So each
+odd square leaves remainder $1$ on division by $8$, at least as far as we have looked. Checking more
+squares would not tell us whether the pattern goes on for ever. By the end of this page we will have
+proved that it does, and the proof will use nothing beyond the ideas just described.
+
+Fermat's Last Theorem says that $a^n + b^n = c^n$ has no solution in positive integers once
+$n \ge 3$. Its proof is long, but it leans at many points on small facts about remainders of this
+kind. For example, before the main argument starts, a supposed solution is put into a standard
+shape, and that shape is described by which of $a, b, c$ are even and by their remainders on
+division by $4$. This page makes "divides" and "remainder" precise, and proves that the remainder
+always exists and is unique.
+
+## Divisibility
+
+Throughout, $\mathbb{Z} = \{\dots, -2, -1, 0, 1, 2, \dots\}$ is the set of integers.
+
+<Definition id="017I" name="Divisibility">
+Let $a, b \in \mathbb{Z}$. We say that $a$ *divides* $b$, and write $a \mid b$, if there is an integer
+$k$ with $b = ka$. We then call $a$ a *divisor* of $b$ and $b$ a *multiple* of $a$. If $a$ does not
+divide $b$ we write $a \nmid b$. An integer is *even* if $2$ divides it and *odd* otherwise.
+</Definition>
+
+For instance $8 \mid 48$, because $48 = 6 \cdot 8$. Also $-8 \mid 48$, because $48 = (-6) \cdot (-8)$,
+so signs do not affect divisibility. On the other hand $8 \nmid 50$: the multiples of $8$ near $50$
+are $48$ and $56$, and $50$ is neither. The pattern in the opening can now be stated in this
+language: it says that $8 \mid n^2 - 1$ for every odd integer $n$.
+
+The symbol $a \mid b$ is a statement, which is either true or false. It is not a number, and it
+should not be confused with the fraction $a/b$. For example, $3 \mid 6$ is true and $4 \mid 6$ is
+false, whereas $6/3$ and $6/4$ are the numbers $2$ and $\tfrac32$.
+
+Two edge cases deserve a look. Every integer $a$ divides $0$, because $0 = 0 \cdot a$. On the other
+hand, $0$ divides only $0$: if $0 \mid b$, then $b = k \cdot 0 = 0$ for some $k$. So $0$ is a
+multiple of everything, and a divisor of nothing except itself.
+
+<Exercise id="1UR5" kind="check">
+Which of these are true: $6 \mid -42$; $\;-6 \mid 42$; $\;0 \mid 6$; $\;6 \mid 0$; $\;0 \mid 0$?
+
+<Solution>
+All except $0 \mid 6$. We have $-42 = (-7) \cdot 6$, $42 = (-7) \cdot (-6)$, $0 = 0 \cdot 6$ and
+$0 = 1 \cdot 0$. But $k \cdot 0 = 0 \ne 6$ for every integer $k$, so $0 \nmid 6$.
+</Solution>
+</Exercise>
+
+A handful of rules let us work with divisibility without returning to the definition every time.
+Later pages refer to them by number.
+
+<Theorem id="017J" name="Rules for divisibility" label="Lemma">
+Let $a, b, c, x, y$ be integers.
+
+1. $a \mid a$, $\;1 \mid a$ and $a \mid 0$.
+2. If $a \mid b$ and $b \mid c$, then $a \mid c$.
+3. If $a \mid b$ and $a \mid c$, then $a \mid bx + cy$.
+4. If $a \mid b$ and $b \neq 0$, then $|a| \le |b|$.
+5. If $a \mid b$ and $b \mid a$, then $a = \pm b$.
+</Theorem>
+
+<Proof>
+Each rule comes from writing out the definition and finding the integer $k$ it asks for.
+
+**Rule 1.** We have $a = 1 \cdot a$, so $a \mid a$ (with $k = 1$). We have $a = a \cdot 1$, so
+$1 \mid a$ (with $k = a$). And $0 = 0 \cdot a$, so $a \mid 0$ (with $k = 0$).
+
+**Rule 2.** Suppose $b = ka$ and $c = lb$ with $k, l \in \mathbb{Z}$. Substituting the first
+equation into the second gives $c = l(ka) = (lk)a$. Since $lk$ is an integer, $a \mid c$.
+
+**Rule 3.** Suppose $b = ka$ and $c = la$. Then
+$$
+bx + cy = (ka)x + (la)y = (kx + ly)a ,
+$$
+and $kx + ly$ is an integer, so $a \mid bx + cy$.
+
+**Rule 4.** Suppose $b = ka$ with $b \ne 0$. Then $k \ne 0$, since otherwise $b = 0 \cdot a = 0$.
+A nonzero integer has absolute value at least $1$, so $|k| \ge 1$. Taking absolute values in
+$b = ka$ gives
+$$
+|b| = |k| \cdot |a| \ge 1 \cdot |a| = |a| .
+$$
+
+**Rule 5.** Suppose $a \mid b$ and $b \mid a$. If $a = 0$, then $a \mid b$ says that $0$ divides
+$b$, which forces $b = 0$, and so $a = b$. If $a \ne 0$, then also $b \ne 0$, because $b \mid a$
+and $0$ divides only $0$. Rule 4 now applies in both directions: $a \mid b$ with $b \ne 0$ gives
+$|a| \le |b|$, and $b \mid a$ with $a \ne 0$ gives $|b| \le |a|$. So $|a| = |b|$, which means
+$a = b$ or $a = -b$.
+</Proof>
+
+Rule 3 is the one used most often. In words: a common divisor of two numbers divides every
+combination of them with integer coefficients. For example, $7$ divides $21$ and $35$, so $7$
+divides $21x + 35y$ for every choice of integers $x$ and $y$, such as $2 \cdot 21 - 35 = 7$ or
+$21 - 35 = -14$. Most uses take $x = 1$ and $y = \pm 1$: a common divisor of $b$ and $c$ divides
+their sum and their difference.
+
+The hypothesis $b \neq 0$ in rule 4 is needed, because every integer divides $0$: we have
+$5 \mid 0$, but not $5 \le 0$. And rule 5 cannot conclude $a = b$, since $3 \mid -3$ and
+$-3 \mid 3$. Divisibility cannot tell a number from its negative.
+
+## Division with remainder
+
+In the opening we divided $17$ by $5$ by taking away copies of $5$ until fewer than $5$ were left.
+To prove that this always works, we need to know that the process stops: that among the numbers we
+reach there is a smallest non-negative one. That is a property of the integers that we take as
+a starting point.
+
+<Theorem id="1UR6" name="Well-ordering principle" label="Principle">
+Every nonempty set of non-negative integers has a least element.
+</Theorem>
+
+Here is why it is believable. If $S$ is a nonempty set of non-negative integers, pick any
+$n \in S$. Then test the numbers $0, 1, 2, \dots, n$ in turn, asking of each whether it lies in $S$.
+There are only finitely many to test, and at least one of them, $n$, lies in $S$. The first one
+found to lie in $S$ is the least element of $S$. This argument already takes for granted how the
+integers are built, and the principle is equivalent to proof by induction; we take it as a basic
+property of $\mathbb{Z}$.
+
+Both conditions in the principle matter. The set of all integers has no least element, because
+below every integer there is a smaller one. And the set of positive fractions has no least
+element, because half of a positive fraction is a smaller positive fraction. What the principle
+captures is that the non-negative integers cannot be descended for ever.
+
+<Theorem id="017K" name="Division with remainder">
+Let $a$ and $b$ be integers with $b \ge 1$. There are unique integers $q$ and $r$ with
+$$
+a = qb + r \qquad \text{and} \qquad 0 \le r < b .
+$$
+We call $q$ the *quotient* and $r$ the *remainder* of $a$ on division by $b$. In particular,
+$b \mid a$ if and only if $r = 0$.
+</Theorem>
+
+Before the proof, let us watch its idea at work on the examples from the opening. Starting from $a$,
+we may subtract copies of $b$, or add them, as often as we like. Among all the non-negative numbers
+reached in this way we take the smallest. For $a = 17$ and $b = 5$, the non-negative numbers of
+the form $17 - 5q$ are $17, 12, 7, 2$ (for $q = 0, 1, 2, 3$) and $22, 27, 32, \dots$ (for
+$q = -1, -2, -3, \dots$). The smallest is $2$, reached at $q = 3$. For $a = -17$ the non-negative numbers of the form
+$-17 - 5q$ are $3, 8, 13, \dots$, for $q = -4, -5, -6, \dots$, and the smallest is $3$, reached at
+$q = -4$. In both cases the smallest is less than $5$. The proof shows that it always is.
+
+<Proof>
+We prove existence, then uniqueness, then the final sentence.
+
+**Existence.** Consider the set
+$$
+S = \{\, a - qb \;:\; q \in \mathbb{Z} \text{ and } a - qb \ge 0 \,\} .
+$$
+Its elements are non-negative integers. It is nonempty: take $q = -|a|$. Then
+$a - qb = a + |a|\,b$, and since $b \ge 1$ we have $|a|\,b \ge |a|$, so
+$$
+a + |a|\,b \;\ge\; a + |a| \;\ge\; 0 .
+$$
+The last inequality holds because $|a| \ge -a$. So $a + |a|\,b$ lies in $S$.
+
+By the well-ordering principle, $S$ has a least element. Call it $r$, and choose $q$ with
+$r = a - qb$. Then $a = qb + r$, and $r \ge 0$ because $r \in S$. It remains to show that $r < b$.
+Suppose instead that $r \ge b$. Then
+$$
+r - b = a - (q + 1)b \ge 0 ,
+$$
+so $r - b$ is also an element of $S$. But $r - b < r$, because $b \ge 1$. This contradicts the
+choice of $r$ as the least element of $S$. So $r < b$.
+
+**Uniqueness.** Suppose $a = qb + r$ and $a = q'b + r'$, where $0 \le r < b$ and $0 \le r' < b$.
+Subtracting the two equations gives
+$$
+(q - q')\,b = r' - r .
+$$
+Since $0 \le r < b$ and $0 \le r' < b$, the difference satisfies $-b < r' - r < b$, so
+$|r' - r| < b$. The left-hand side shows that $b$ divides
+$r' - r$. If $r' - r$ were not $0$, rule 4 of the divisibility lemma would give $b \le |r' - r|$,
+which is false. So $r' - r = 0$, that is, $r = r'$. Then $(q - q')\,b = 0$, and since $b \ne 0$ this
+gives $q = q'$.
+
+**The final sentence.** If $r = 0$, then $a = qb$, so $b \mid a$. Conversely, suppose $b \mid a$,
+say $a = kb$. Then $a = kb + 0$ with $0 \le 0 < b$, which is a division of $a$ by $b$ with
+remainder $0$. By uniqueness it is the only one, so $r = 0$.
+</Proof>
+
+The hypothesis $b \ge 1$ was used twice: to show that $S$ is nonempty, and to show that $r - b$ is
+smaller than $r$. Division by $0$ makes no sense, since no integer $r$ satisfies $0 \le r < 0$.
+Division by a negative $b$ does work, with the condition $0 \le r < |b|$ on the remainder, as
+<Ref id="02OM" /> shows.
+
+The theorem also tells us how to find $q$ in practice. The two inequalities $0 \le r$ and $r < b$,
+with $r = a - qb$, say that
+$$
+qb \le a < (q + 1)b .
+$$
+So $q$ is the largest integer whose multiple $qb$ is at most $a$, and the remainder is what is
+left: $r = a - qb$. On the number line, $qb$ is the start of the block containing $a$.
+
+## Even and odd numbers
+
+Division by $2$ is the case we use most. The possible remainders are $0$ and $1$, so every integer
+$n$ can be written as $n = 2k$ or as $n = 2k + 1$ for some integer $k$, and by uniqueness not both.
+By the last sentence of the theorem, $n$ is even exactly when the remainder is $0$. So the odd
+integers are exactly those of the form $2k + 1$. For example $-7 = 2 \cdot (-4) + 1$ is odd.
+
+This gives a useful fact about consecutive integers.
+
+<Theorem id="1UR7" name="Products of consecutive integers are even" label="Lemma">
+For every integer $k$, the product $k(k + 1)$ is even.
+</Theorem>
+
+<Proof>
+Either $k$ is even or it is odd. If $k$ is even, say $k = 2m$, then $k(k + 1) = 2 \cdot m(k + 1)$,
+which is even. If $k$ is odd, say $k = 2m + 1$, then $k + 1 = 2m + 2 = 2(m + 1)$, and
+$k(k + 1) = 2 \cdot k(m + 1)$, which is even. In both cases $2 \mid k(k + 1)$.
+</Proof>
+
+Now we can settle the pattern from the opening.
+
+<Theorem id="1UR8" name="Odd squares" label="Proposition">
+If $n$ is an odd integer, then $8 \mid n^2 - 1$. In other words, every odd square leaves remainder
+$1$ on division by $8$.
+</Theorem>
+
+<Proof>
+The idea is to write $n$ in the form that "odd" now has, and expand the square.
+
+Since $n$ is odd, $n = 2k + 1$ for some integer $k$. Then
+$$
+n^2 - 1 = (2k + 1)^2 - 1 = 4k^2 + 4k + 1 - 1 = 4k(k + 1) .
+$$
+By the lemma, $k(k + 1) = 2m$ for some integer $m$. So $n^2 - 1 = 4 \cdot 2m = 8m$, and
+$8 \mid n^2 - 1$. Equivalently $n^2 = 8m + 1$ with $0 \le 1 < 8$, so by the uniqueness part of
+division with remainder, the remainder of $n^2$ on division by $8$ is $1$.
+</Proof>
+
+The proof also explains the multipliers $0, 1, 3, 6, 10, 15$ that we saw in the opening. They are
+the values of $m = k(k + 1)/2$ for $k = 0, 1, 2, 3, 4, 5$, and these are the numbers of dots in
+triangles with sides $k$: $0$, $1$, $1 + 2$, $1 + 2 + 3$, and so on.
+
+Squares of even numbers behave differently: if $n = 2k$, then $n^2 = 4k^2$ is a multiple of $4$.
+So a square leaves remainder $0$ or $1$ on division by $4$, and never $2$ or $3$. This small fact
+has real consequences, which <Ref id="02OL" /> explores.
+
+## Examples
+
+**Negative numbers and conventions.** Dividing $100$ by $7$ gives $100 = 14 \cdot 7 + 2$. The
+largest multiple of $7$ at most $-100$ is $-105 = (-15) \cdot 7$, so dividing $-100$ by $7$ gives
+$$
+-100 = (-15) \cdot 7 + 5 .
+$$
+The answer is not $-100 = (-14) \cdot 7 - 2$, because the remainder must lie in
+$\{0, 1, \dots, 6\}$. Some calculators and programming languages do return $-2$ here, so it is worth
+knowing which convention a tool uses. Ours is the number-line picture: the remainder is the
+distance from $a$ down to the nearest multiple of $b$ at or below it. Notice also that
+$2 + 5 = 7$. The remainders of $a$ and $-a$ add up to $b$ whenever they are not $0$, and
+<Ref id="02OJ" /> explains why.
+
+**The remainder must be less than $b$.** Suppose we allowed $0 \le r \le b$ instead of
+$0 \le r < b$. Then $10 = 2 \cdot 5 + 0$ and $10 = 1 \cdot 5 + 5$ would both be divisions of $10$
+by $5$, with different quotients and different remainders. The strict inequality is what makes
+$q$ and $r$ unique. Uniqueness is not a technicality. It lets us read off a remainder from any
+equation of the right shape, without dividing again. In the proposition on odd squares, once we
+had $n^2 = 8m + 1$ with $0 \le 1 < 8$, uniqueness told us that the remainder of $n^2$ is $1$.
+
+**A large number that is not a sum of two squares.** Is $1\,000\,003$ a sum of two squares? Trying
+all pairs would take a while. Instead, divide by $4$: $1\,000\,003 = 250\,000 \cdot 4 + 3$, so the
+remainder is $3$. Every square leaves remainder $0$ or $1$ on division by $4$, as we saw above.
+<Ref id="02OL" /> shows that a sum of two squares therefore leaves remainder $0$, $1$ or $2$, never
+$3$. So $1\,000\,003$ is not a sum of two squares, and we did not have to try a single pair.
+
+**Divisibility and size.** Rule 4 says that a nonzero multiple of $b$ is at least as large as $b$
+in absolute value. Turned around: an integer strictly between $-b$ and $b$ that is divisible by
+$b$ must be $0$. This form is used in the uniqueness proof above, and again whenever we want to show
+that two numbers are equal by showing that their difference is a small multiple of something.
+
+## Exercises
+
+<Exercise id="02OJ" difficulty="1" about="017K">
+Find the quotient and remainder of $2026$ and of $-2026$ on division by $37$.
+
+<Solution>
+
+The quotient is the largest $q$ with $37q \le 2026$. We have $37 \cdot 54 = 1998$ and
+$37 \cdot 55 = 2035$, so $q = 54$. Then $r = 2026 - 1998 = 28$, and
+$2026 = 54 \cdot 37 + 28$ with $0 \le 28 < 37$: quotient $54$, remainder $28$.
+
+For $-2026$ we need the largest $q$ with $37q \le -2026$. Since $37 \cdot (-55) = -2035 \le -2026$
+and $37 \cdot (-54) = -1998 > -2026$, we take $q = -55$. Then $r = -2026 + 2035 = 9$, so
+$-2026 = (-55) \cdot 37 + 9$: quotient $-55$, remainder $9$.
+
+Note that $9 = 37 - 28$. This always happens when the remainder $r$ of $a$ on division by $b$ is
+not $0$. From $a = qb + r$ we get
+$$
+-a = -qb - r = (-q - 1)b + (b - r) ,
+$$
+and $0 < b - r < b$ because $0 < r < b$. By uniqueness, $b - r$ is the remainder of $-a$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02OK" difficulty="1" about="017J">
+Show that if an integer $d$ divides both $n$ and $n + 1$, then $d = 1$ or $d = -1$.
+
+<Solution>
+
+By rule 3 of the divisibility lemma with $x = -1$ and $y = 1$, the integer $d$ divides
+$(n + 1) - n = 1$. By rule 4 with $b = 1 \ne 0$, we get $|d| \le 1$. Also $d \ne 0$, because $0$
+divides only $0$ and $1 \ne 0$. So $|d| = 1$, that is, $d = \pm 1$. In the language of
+<Ref id="0051" />, consecutive integers are coprime; we will use this repeatedly.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02OL" difficulty="2" about="017K">
+(a) Show that the remainder of a perfect square on division by $4$ is $0$ or $1$.
+
+(b) Deduce that no integer that leaves remainder $3$ on division by $4$ is a sum of two squares.
+
+(c) Show that $n^3 - n$ is divisible by $3$ for every integer $n$.
+
+<Solution>
+
+(a) Every integer is $2k$ or $2k + 1$ for some integer $k$. In the first case $(2k)^2 = 4k^2$, with
+remainder $0$. In the second case $(2k + 1)^2 = 4(k^2 + k) + 1$, with remainder $1$.
+
+(b) By (a), we can write $x^2 = 4s + i$ and $y^2 = 4t + j$ with integers $s, t$ and with
+$i, j \in \{0, 1\}$. Then
+$$
+x^2 + y^2 = 4(s + t) + (i + j) , \qquad i + j \in \{0, 1, 2\} .
+$$
+Since $0 \le i + j < 4$, the uniqueness part of division with remainder says that the remainder
+of $x^2 + y^2$ on division by $4$ is $i + j$, which is never $3$. So $3, 7, 11, 15, \dots$ are not
+sums of two squares.
+
+(c) Factor $n^3 - n = (n - 1)\,n\,(n + 1)$, and divide $n$ by $3$: $n = 3k + r$ with
+$r \in \{0, 1, 2\}$. If $r = 0$, then $3 \mid n$. If $r = 1$, then $n - 1 = 3k$, so $3 \mid n - 1$.
+If $r = 2$, then $n + 1 = 3(k + 1)$, so $3 \mid n + 1$. In every case $3$ divides one of the three
+factors. A divisor of one factor divides the product: if $3 \mid u$, then $u \mid uv$ (as
+$uv = v \cdot u$), so $3 \mid uv$ by rule 2. Hence $3 \mid n^3 - n$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02OM" difficulty="2" about="017K">
+Let $a, b$ be integers with $b \ne 0$. Show that there are unique integers $q, r$ with
+$a = qb + r$ and $0 \le r < |b|$.
+
+<Solution>
+
+The idea is to divide by $|b|$, which is positive, and then fix the sign of the quotient.
+
+If $b > 0$, then $|b| = b$ and this is the theorem. Suppose $b < 0$. Then $|b| = -b \ge 1$, and the
+theorem applied to $a$ and $|b|$ gives integers $q_0, r$ with
+$$
+a = q_0|b| + r = (-q_0)b + r , \qquad 0 \le r < |b| .
+$$
+So $q = -q_0$ and this $r$ work.
+
+For uniqueness, suppose $a = qb + r = q'b + r'$ with $0 \le r, r' < |b|$. Since $b = -|b|$, these
+read $a = (-q)|b| + r = (-q')|b| + r'$. They are two divisions of $a$ by the positive integer $|b|$,
+so the uniqueness in the theorem gives $r = r'$ and $-q = -q'$, that is, $q = q'$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="1UR9" difficulty="2" about="017K">
+Let $b \ge 1$. Show that for every integer $a$ there are integers $q, s$ with
+$$
+a = qb + s \qquad\text{and}\qquad -\tfrac{b}{2} < s \le \tfrac{b}{2} .
+$$
+Show that $q$ and $s$ are unique. What goes wrong with uniqueness if the condition is relaxed to
+$|s| \le \tfrac b2$? This "least absolute remainder" is used when dividing in rings where the
+remainder is measured by a size rather than by being non-negative.
+
+<Solution>
+
+**Existence.** Divide in the usual way: $a = q_0 b + r$ with $0 \le r < b$. If $r \le \tfrac b2$,
+take $q = q_0$ and $s = r$; then $-\tfrac b2 < 0 \le s \le \tfrac b2$. If $r > \tfrac b2$, take
+$q = q_0 + 1$ and $s = r - b$. Then $a = (q_0 + 1)b + (r - b)$, and from $\tfrac b2 < r < b$ we get
+$-\tfrac b2 < r - b < 0$, so $s$ is in range.
+
+**Uniqueness.** Suppose $a = qb + s = q'b + s'$ with both $s, s'$ in the half-open interval
+$\left(-\tfrac b2, \tfrac b2\right]$. Then $(q - q')b = s' - s$, so $b \mid s' - s$. Both $s$ and
+$s'$ lie in an interval of length $b$ that contains only one of its two endpoints, so
+$|s' - s| < b$. By rule 4, $s' - s = 0$, and then $q = q'$ because $b \ne 0$.
+
+**The relaxed condition.** With $|s| \le \tfrac b2$, the interval contains both endpoints. If $b$ is
+even, both $s = \tfrac b2$ and $s' = -\tfrac b2$ are allowed, and they differ by $b$. For instance,
+with $b = 4$ we get $6 = 1 \cdot 4 + 2 = 2 \cdot 4 + (-2)$, two different answers. Repeating the
+uniqueness argument shows that this is the only way it can fail: $|s' - s| \le b$ with equality
+only when $s$ and $s'$ are $\tfrac b2$ and $-\tfrac b2$. So uniqueness fails exactly when $b$ is
+even and the ordinary remainder of $a$ is $\tfrac b2$. If $b$ is odd, $\pm\tfrac b2$ are not
+integers and the two conditions agree.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02ON" difficulty="3" about="017K">
+Let $n \ge 1$. Show that among any $n$ consecutive integers $m + 1, m + 2, \dots, m + n$, exactly one
+is divisible by $n$. Deduce that the product of any $n$ consecutive integers is divisible by $n$.
+
+<Hint>
+
+Look at the block of the number line, in the sense of the opening, that contains $m$.
+
+</Hint>
+
+<Solution>
+
+The idea is that $n$ consecutive integers fill exactly one block's length on the number line, so
+they meet exactly one multiple of $n$.
+
+Divide $m$ by $n$: $m = qn + r$ with $0 \le r \le n - 1$. Put $j = n - r$. Then $1 \le j \le n$,
+and
+$$
+m + j = qn + r + n - r = (q + 1)n
+$$
+is divisible by $n$. So at least one of the integers is a multiple of $n$.
+
+Suppose $m + i$ and $m + j$ are both multiples of $n$, with $1 \le i < j \le n$. By rule 3, $n$
+divides their difference $(m + j) - (m + i) = j - i$. But $1 \le j - i \le n - 1$, so $j - i$ is
+not $0$ and is smaller than $n$, which contradicts rule 4. So exactly one of the integers is
+divisible by $n$.
+
+For the product: if $n \mid m + j$, then $n$ divides the product, because the product is $m + j$
+times the product of the other factors, and a divisor of one factor divides the product (rule 2,
+as in <Ref id="02OL" />). With $n = 2$ this gives a second proof that $k(k + 1)$ is always even, and
+with $n = 3$ it gives (c) of <Ref id="02OL" /> again, since $n^3 - n = (n - 1)n(n + 1)$.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+- <Ref id="0051" /> repeats division with remainder until the remainder is zero. The last nonzero
+  remainder is the greatest common divisor of the two numbers we started with, and this is how we
+  compute it. The well-ordering principle returns in <Ref id="0052" />, to find the smallest
+  positive combination $ax + by$.
+- Congruences (<Ref id="0055" />) collect the integers with the same remainder into a single object.
+  This gives a new number system, $\mathbb{Z}/n$, in which the statement "$n$ divides $a$" becomes
+  "$a$ is zero". The facts about squares on this page become statements about squares in
+  $\mathbb{Z}/4$ and $\mathbb{Z}/8$.
+- Much later there is the same theorem for polynomials over a field: dividing $f$ by $g$ leaves a
+  remainder of smaller degree than $g$. This is what makes polynomial rings behave like
+  $\mathbb{Z}$. The analogy runs all the way to the rings of integers in which Kummer attacked
+  Fermat's Last Theorem.

@@ -1,0 +1,1014 @@
+---
+id: "00NF"
+title: "The Riemann integral"
+summary: "The Riemann integral on a closed interval, integrability of continuous and monotone functions, the fundamental theorem of calculus, and improper integrals."
+kind: theorem
+area: analysis
+level: undergrad
+unit: analysis
+requires: ["00NE"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "rudin-pma Ch. 6"
+  - "abbott Ch. 7"
+tags: []
+---
+
+How large is the region under the parabola $y = x^2$, above the $x$-axis, between $x = 0$ and $x = 1$? It
+has a curved side, so we cannot cut it into finitely many rectangles. But we can compare it with
+rectangles. Cut $[0, 1]$ into five strips of width $1/5$. On each strip the parabola rises. A rectangle as
+high as the curve at the left end of the strip fits under the curve, and a rectangle as high as the curve
+at the right end covers it. The rectangles below have total area
+$$
+\frac15\Bigl(0 + \frac1{25} + \frac4{25} + \frac9{25} + \frac{16}{25}\Bigr) = 0.24 ,
+\quad\text{and those above}\quad
+\frac15\Bigl(\frac1{25} + \frac4{25} + \frac9{25} + \frac{16}{25} + 1\Bigr) = 0.44 .
+$$
+So the area should lie between $0.24$ and $0.44$. With ten strips the same computation gives $0.285$ and
+$0.385$.
+
+<Diagram name="00NF-parabola-sums" alt="Two pictures of the parabola y = x squared over the interval from 0 to 1, side by side. In the left one the interval is cut into 5 strips, in the right one into 10. On each strip a rectangle under the curve is shaded in one colour, and a second rectangle on top of it, reaching just above the curve, in another colour. The boxes that contain the curve are much smaller in the right picture.">
+Five strips and ten strips. The boxes along the curve are the difference between the sum from above and the
+sum from below. Slid sideways, they stack up to a single column of height $1$, whose width is that of one
+strip.
+</Diagram>
+
+What happens with $n$ strips? The $k$-th strip runs from $(k - 1)/n$ to $k/n$, and
+$$
+\frac{1}{n}\sum_{k=1}^{n} \Bigl(\frac{k - 1}{n}\Bigr)^2 \;\le\; \text{area} \;\le\; \frac{1}{n}\sum_{k=1}^{n} \Bigl(\frac{k}{n}\Bigr)^2 .
+$$
+Subtract the left sum from the right one. The difference is the sum of the terms
+$\frac1n\bigl((k/n)^2 - ((k - 1)/n)^2\bigr)$ for $k = 1, \dots, n$. Each square appears once with a plus
+sign and once with a minus sign, except the largest, $(n/n)^2 = 1$, and the smallest, $(0/n)^2 = 0$. So the
+two sums differ by exactly $\frac1n(1 - 0) = 1/n$. They come together as $n$ grows. We shall compute below
+that both tend to $1/3$. Whatever the area is, it is trapped between them for every $n$, so it can only be
+$1/3$.
+
+This is the idea of the Riemann integral. We trap the area between a sum of rectangles below and a sum of
+rectangles above, and we call the function integrable when the trap can be made as tight as we like. In
+fact we have not defined what "area" means for a region with a curved side. The definition will not mention
+it. It defines the number that the area ought to be.
+
+Computing with rectangles is laborious, and for most functions we could not find the limit of the sums at
+all. But there is another way to the answer. The function $x^3/3$ has derivative $x^2$, and the difference
+of its values at $1$ and at $0$ is $1/3$. This is not a coincidence. The fundamental theorem of calculus,
+the main result of this chapter, says that integration and differentiation undo each other. Its proof rests
+on the mean value theorem (<Ref id="01N1" number />).
+
+The parabola will be our guiding example. We return to it after each of the main results.
+
+## Upper and lower sums
+
+Throughout, $a \lt b$ are real numbers and $f \colon [a, b] \to \mathbb{R}$ is a *bounded* function: there
+is $K$ with $\lvert f(x)\rvert \le K$ for all $x$. Suprema and infima are those of <Ref id="00NC" />, and
+continuity and derivatives are those of <Ref id="00NE" />.
+
+We first describe how an interval is cut into strips. The strips need not have the same width. It is useful
+to allow narrow strips where the function changes quickly and wide ones where it does not.
+
+<Definition id="01N7" name="Partitions">
+A *partition* of $[a, b]$ is a finite set $P = \lbrace x_0, x_1, \dots, x_n\rbrace$ with
+$$
+a = x_0 \lt x_1 \lt \dots \lt x_n = b .
+$$
+Its pieces are the intervals $[x_{k-1}, x_k]$, of lengths $\Delta x_k = x_k - x_{k-1}$, for
+$1 \le k \le n$. Its *mesh* is the largest $\Delta x_k$. A partition $P'$ is a *refinement* of $P$ if
+$P \subseteq P'$.
+</Definition>
+
+Any two partitions $P_1, P_2$ have a common refinement, namely $P_1 \cup P_2$. The partition into $n$ equal
+pieces, $x_k = a + k(b - a)/n$, has mesh $(b - a)/n$, which is as small as we like for large $n$ by the
+Archimedean property.
+
+For the parabola, the lowest and the highest rectangle on a strip had the heights of the curve at the two
+ends. A general function need not be monotone, and it need not have a largest or a smallest value on a
+strip. For this reason we use suprema and infima.
+
+<Definition id="01N8" name="Upper and lower sums">
+For a partition $P$ as above, let
+$$
+M_k = \sup \lbrace f(x) : x_{k-1} \le x \le x_k\rbrace, \qquad m_k = \inf \lbrace f(x) : x_{k-1} \le x \le x_k\rbrace .
+$$
+The *upper sum* and the *lower sum* of $f$ for $P$ are
+$$
+U(f, P) = \sum_{k=1}^n M_k\,\Delta x_k , \qquad L(f, P) = \sum_{k=1}^n m_k\,\Delta x_k .
+$$
+</Definition>
+
+The suprema and infima exist because $f$ is bounded. This is why boundedness is assumed. If $f$ is not
+bounded above, for instance, then on some piece the values have no upper bound, and there is no rectangle
+that covers the graph. Since $m_k \le M_k$, we have $L(f, P) \le U(f, P)$. Also $-K(b - a) \le L(f, P)$ and
+$U(f, P) \le K(b - a)$, because the lengths $\Delta x_k$ add up to $b - a$.
+
+The numbers in the opening are such sums. For $f(x) = x^2$ on $[0, 1]$ and the partition $P_5$ into five
+equal pieces, $L(f, P_5) = 0.24$ and $U(f, P_5) = 0.44$.
+
+What happens when we refine a partition? A rectangle over a piece is as tall as the supremum of $f$ on that
+piece. When the piece is cut in two, each half has a supremum that is no larger. So adding points to a
+partition can only lower the upper sum, and in the same way it can only raise the lower sum. Everything
+about upper and lower sums rests on this observation.
+
+<Theorem id="01NK" name="Refinement" label="Lemma">
+If $P'$ is a refinement of $P$, then $L(f, P) \le L(f, P') \le U(f, P') \le U(f, P)$. For any two
+partitions $P_1, P_2$, $L(f, P_1) \le U(f, P_2)$.
+</Theorem>
+
+<Proof>
+**Adding one point.** Since $P'$ is obtained from $P$ by adding finitely many points one at a time, it is
+enough to treat the case of one new point $y$. Say $x_{k-1} \lt y \lt x_k$. Only the $k$-th term of the
+upper sum changes: it is replaced by $M'\,(y - x_{k-1}) + M''\,(x_k - y)$, where $M'$ and $M''$ are the
+suprema of $f$ over $[x_{k-1}, y]$ and $[y, x_k]$. Each of these sets lies inside $[x_{k-1}, x_k]$, so
+$M', M'' \le M_k$, and the new term is at most $M_k\,\Delta x_k$. So $U(f, P') \le U(f, P)$. The same
+argument with infima gives $L(f, P') \ge L(f, P)$, and $L(f, P') \le U(f, P')$ was noted after the
+definition.
+
+**Two partitions.** For the last claim we compare both with their common refinement. Let
+$P' = P_1 \cup P_2$; then $L(f, P_1) \le L(f, P') \le U(f, P') \le U(f, P_2)$.
+</Proof>
+
+The last claim is stronger than it may look. The two partitions have nothing to do with each other, and yet
+no lower sum exceeds any upper sum. So all lower sums lie to the left of all upper sums on the number line.
+
+## The Riemann integral
+
+We look for a number that is $\ge$ every lower sum and $\le$ every upper sum. The best candidates are the
+supremum of the lower sums and the infimum of the upper sums. If the two agree, there is exactly one such
+number, and we call it the integral.
+
+<Definition id="01N9" name="The Riemann integral">
+The *upper integral* and *lower integral* of $f$ are
+$$
+\overline{\int_a^b} f = \inf_P U(f, P), \qquad \underline{\int_a^b} f = \sup_P L(f, P),
+$$
+the infimum and supremum running over all partitions of $[a, b]$. The function $f$ is *Riemann integrable*
+on $[a, b]$, or simply *integrable*, if the two are equal. Their common value is the *integral* of $f$,
+written $\int_a^b f$ or $\int_a^b f(x)\,dx$.
+</Definition>
+
+The infimum and the supremum exist because all these sums lie between $-K(b - a)$ and $K(b - a)$. The
+letter $x$ in $\int_a^b f(x)\,dx$ is a dummy variable, like the index of a sum: $\int_a^b f(t)\,dt$ is the
+same number.
+
+**The parabola.** Let $f(x) = x^2$ on $[0, 1]$, and let $P_n$ be the partition into $n$ equal pieces. Since
+$f$ is increasing on $[0, 1]$, $m_k = ((k - 1)/n)^2$ and $M_k = (k/n)^2$. We use the formula
+$\sum_{k=1}^{n} k^2 = n(n + 1)(2n + 1)/6$, which follows by induction on $n$: adding $(n + 1)^2$ to the
+right side gives $(n + 1)\bigl(2n^2 + 7n + 6\bigr)/6 = (n + 1)(n + 2)(2n + 3)/6$. So
+$$
+L(f, P_n) = \frac{1}{n^3}\sum_{k=0}^{n-1} k^2 = \frac{(n - 1)(2n - 1)}{6n^2}, \qquad U(f, P_n) = \frac{1}{n^3}\sum_{k=1}^{n} k^2 = \frac{(n + 1)(2n + 1)}{6n^2} .
+$$
+Multiplying out,
+$$
+L(f, P_n) = \frac13 - \frac{1}{2n} + \frac{1}{6n^2} , \qquad U(f, P_n) = \frac13 + \frac{1}{2n} + \frac{1}{6n^2} .
+$$
+Both tend to $1/3$. The supremum of all lower sums is at least each $L(f, P_n)$, so
+$\underline{\int_0^1} f \ge 1/3$. In the same way $\overline{\int_0^1} f \le 1/3$. By the refinement lemma
+no lower sum exceeds any upper sum, so $\underline{\int_0^1} f \le \overline{\int_0^1} f$. Hence both are
+equal to $1/3$, and $\int_0^1 x^2\,dx = 1/3$.
+
+**A function that is not integrable.** Let $f(x) = 1$ for rational $x \in [0, 1]$ and $f(x) = 0$ for
+irrational $x \in [0, 1]$. Every piece of every partition has positive length, so it contains a rational
+and an irrational number; both come arbitrarily close to every real number, as we saw in the Examples of
+<Ref id="00NE" />. So $M_k = 1$ and $m_k = 0$ on every piece. For every partition $P$ we get $U(f, P) = 1$
+and $L(f, P) = 0$. The upper integral is $1$ and the lower integral is $0$. So a bounded function need not
+be integrable. This one varies too wildly on every interval, however short.
+
+In both examples we had to consider upper and lower integrals, which are an infimum and a supremum over
+*all* partitions. The next theorem saves us from this. To prove that a function is integrable it is enough
+to exhibit, for each $\varepsilon$, one partition whose upper and lower sums are within $\varepsilon$ of
+each other.
+
+<Theorem id="01ND" name="Riemann's criterion">
+For every partition $P$, $L(f, P) \le \underline{\int_a^b} f \le \overline{\int_a^b} f \le U(f, P)$. The
+bounded function $f$ is integrable if and only if for every $\varepsilon \gt 0$ there is a partition $P$
+with
+$$
+U(f, P) - L(f, P) \lt \varepsilon .
+$$
+If $f$ is integrable, then $L(f, P) \le \int_a^b f \le U(f, P)$ for every partition $P$.
+</Theorem>
+
+<Proof>
+**The chain of inequalities.** Fix a partition $P_2$. By <Ref id="01NK" number />, $U(f, P_2)$ is an upper
+bound for all lower sums, so $\underline{\int} f \le U(f, P_2)$. Since $P_2$ was arbitrary,
+$\underline{\int} f$ is a lower bound for all upper sums, so $\underline{\int} f \le \overline{\int} f$.
+Together with $L(f, P) \le \underline{\int} f$ and $\overline{\int} f \le U(f, P)$, which hold by the
+definitions of supremum and infimum, this is the chain of inequalities.
+
+**The criterion.** If for every $\varepsilon$ some $P$ has $U(f, P) - L(f, P) \lt \varepsilon$, then
+$0 \le \overline{\int} f - \underline{\int} f \le U(f, P) - L(f, P) \lt \varepsilon$ for every
+$\varepsilon \gt 0$, so the upper and lower integrals are equal.
+
+Conversely, let $f$ be integrable with integral $I$ and let $\varepsilon \gt 0$. There are partitions $P_1$
+with $L(f, P_1) \gt I - \varepsilon/2$ and $P_2$ with $U(f, P_2) \lt I + \varepsilon/2$. Their common
+refinement $P$ satisfies $U(f, P) - L(f, P) \le U(f, P_2) - L(f, P_1) \lt \varepsilon$ by the refinement
+lemma.
+
+The last sentence of the theorem is the chain of inequalities with both middle terms equal to $I$.
+</Proof>
+
+For $x^2$ on $[0, 1]$ the opening showed $U(f, P_n) - L(f, P_n) = 1/n$. By the criterion this alone proves
+that $x^2$ is integrable, before we know the value of the integral. The two questions, whether the integral
+exists and what it is, are now separate. We take them in this order.
+
+<Exercise id="1UU4" kind="check">
+For $f(x) = x^2$ on $[0, 1]$, how many equal pieces guarantee that every number between $L(f, P_n)$ and
+$U(f, P_n)$ is within $1/1000$ of the integral?
+<Solution>
+The integral also lies between the two sums, and they are $1/n$ apart. So $n = 1000$ is enough.
+</Solution>
+</Exercise>
+
+## Integrable functions
+
+By the criterion we have to make $U(f, P) - L(f, P)$ small. This difference is the total area of the boxes
+along the curve in the figure of the opening. The box over the $k$-th piece has height $M_k - m_k$, which
+measures how much $f$ varies there. The next lemma expresses this height by differences of values of $f$,
+which are easier to estimate than suprema.
+
+<Theorem id="01NL" name="Oscillation" label="Lemma">
+For a bounded $h \colon S \to \mathbb{R}$ on a nonempty set $S$,
+$$
+\sup_S h - \inf_S h = \sup \lbrace \lvert h(s) - h(t)\rvert : s, t \in S\rbrace .
+$$
+Call this number the *oscillation* $\operatorname{osc}_S h$. Then
+$U(f, P) - L(f, P) = \sum_k \operatorname{osc}_k(f)\,\Delta x_k$, where $\operatorname{osc}_k$ is the
+oscillation on the $k$-th piece.
+</Theorem>
+
+<Proof>
+Let $M = \sup_S h$ and $m = \inf_S h$. For $s, t \in S$ we have $h(s) - h(t) \le M - m$, and the same with
+$s$ and $t$ swapped, so $\lvert h(s) - h(t)\rvert \le M - m$. Conversely, given $\varepsilon \gt 0$, choose
+$s$ with $h(s) \gt M - \varepsilon/2$ and $t$ with $h(t) \lt m + \varepsilon/2$; then
+$h(s) - h(t) \gt M - m - \varepsilon$. So $M - m$ is the least upper bound. The formula for $U - L$ follows
+from $M_k - m_k = \operatorname{osc}_k(f)$, summed.
+</Proof>
+
+There are two simple reasons why the boxes can have small total area. For a continuous function, every box
+is low when the pieces are short. For a monotone function, some boxes may be high, but their heights add up
+to $\lvert f(b) - f(a)\rvert$, so not many can be.
+
+<Theorem id="01NE" name="Continuous and monotone functions are integrable">
+1. Every continuous $f \colon [a, b] \to \mathbb{R}$ is integrable. Moreover, for every $\varepsilon \gt 0$
+   there is $\delta \gt 0$ such that for every partition $P$ of mesh less than $\delta$, and every choice
+   of points $t_k \in [x_{k-1}, x_k]$,
+   $$
+   \Bigl\lvert \sum_{k=1}^n f(t_k)\,\Delta x_k - \int_a^b f \Bigr\rvert \lt \varepsilon .
+   $$
+2. Every monotone $f \colon [a, b] \to \mathbb{R}$ is integrable.
+</Theorem>
+
+The sums $\sum f(t_k)\,\Delta x_k$ in part 1 are called *Riemann sums*. To compute them we need only one
+value of $f$ on each piece, and no supremum.
+
+<Proof>
+**Part 1, integrability.** On a short piece a continuous function hardly varies, and uniform continuity
+makes "short" mean the same everywhere. Let $\varepsilon \gt 0$. By uniform continuity on $[a, b]$
+(<Ref id="01MX" number />) there is $\delta \gt 0$ with $\lvert f(s) - f(t)\rvert \lt \varepsilon/(b - a)$
+whenever $\lvert s - t\rvert \lt \delta$. Let $P$ have mesh less than $\delta$. By the extreme value
+theorem (<Ref id="01MW" number />), $f$ takes a largest and a smallest value on the $k$-th piece, at points
+$s$ and $t$ say. So $\operatorname{osc}_k(f) = f(s) - f(t)$. The points $s$ and $t$ are less than $\delta$
+apart, so $\operatorname{osc}_k(f) \lt \varepsilon/(b - a)$. Hence
+$$
+U(f, P) - L(f, P) = \sum_k \operatorname{osc}_k(f)\,\Delta x_k \lt \frac{\varepsilon}{b - a}\sum_k \Delta x_k = \varepsilon .
+$$
+Partitions with mesh less than $\delta$ exist, so $f$ is integrable by <Ref id="01ND" number />.
+
+**Part 1, Riemann sums.** Let $P$ still have mesh less than $\delta$. From $m_k \le f(t_k) \le M_k$ we get
+$L(f, P) \le \sum f(t_k)\,\Delta x_k \le U(f, P)$. The integral lies between the same two numbers. They are
+less than $\varepsilon$ apart, so the Riemann sum and the integral differ by less than $\varepsilon$.
+
+**Part 2.** Suppose $f$ is increasing. On the piece $[x_{k-1}, x_k]$ every value lies between $f(x_{k-1})$
+and $f(x_k)$, and these two values are attained. So $m_k = f(x_{k-1})$ and $M_k = f(x_k)$. For the
+partition into $n$ equal pieces, neighbouring terms cancel as in the opening:
+$$
+U(f, P) - L(f, P) = \frac{b - a}{n}\sum_{k=1}^n \bigl(f(x_k) - f(x_{k-1})\bigr) = \frac{(b - a)\bigl(f(b) - f(a)\bigr)}{n} .
+$$
+This is less than any given $\varepsilon \gt 0$ for large $n$, so $f$ is integrable. If $f$ is decreasing,
+then $M_k = f(x_{k-1})$ and $m_k = f(x_k)$, and the same computation gives
+$(b - a)\bigl(f(a) - f(b)\bigr)/n$.
+</Proof>
+
+For the parabola, take the midpoint $t_k = (k - \frac12)/n$ of each piece. With ten pieces the Riemann sum
+is $0.3325$. This is much closer to $1/3$ than the lower sum $0.285$ or the upper sum $0.385$. The theorem
+promises only that it lies between them.
+
+A monotone function may have many jumps, and part 2 still applies. The simplest case is a single jump.
+
+**A jump.** Let $f$ be $0$ on $[0, 1/2)$ and $1$ on $[1/2, 1]$. It is increasing, hence integrable. To find
+the integral, take $0 \lt \eta \lt 1/2$ and the partition $\lbrace 0, 1/2 - \eta, 1/2, 1\rbrace$. On the
+first piece $f$ is $0$, and on the last it is $1$. On the short piece in the middle the infimum is $0$ and
+the supremum is $1$. So $L(f, P) = 1/2$ and $U(f, P) = \eta + 1/2$. Since $\eta$ can be as small as we
+like, $\int_0^1 f = 1/2$. The jump does no harm, because we can enclose it in a very short piece.
+
+## Properties of the integral
+
+We have defined $\int_a^b f$ only for $a \lt b$. It is convenient to allow the ends in either order.
+
+<Definition id="01NA" name="Oriented integrals">
+If $f$ is integrable on $[a, b]$, we put $\int_b^a f = -\int_a^b f$, and $\int_c^c f = 0$ for every $c$.
+</Definition>
+
+With this convention, $\int_p^q f$ makes sense for any $p, q$ in an interval on which $f$ is integrable. If
+$f$ describes a velocity, the integral from $p$ to $q$ is the change of position between the times $p$ and
+$q$. Going back in time reverses the sign.
+
+The next theorem collects the rules of calculation. For areas they are familiar. When two functions are
+added, the areas under their graphs add up. A larger function has a larger area. A region cut by a vertical
+line has as area the sum of its two parts.
+
+<Theorem id="01NF" name="Properties of the integral">
+Let $f, g \colon [a, b] \to \mathbb{R}$ be integrable and $c \in \mathbb{R}$.
+
+1. (Linearity) $f + g$ and $cf$ are integrable, with $\int_a^b (f + g) = \int_a^b f + \int_a^b g$ and
+   $\int_a^b cf = c\int_a^b f$. A constant function $c$ has $\int_a^b c = c(b - a)$.
+2. (Monotonicity) If $f(x) \le g(x)$ for all $x$, then $\int_a^b f \le \int_a^b g$.
+3. (Additivity) Let $a \lt p \lt b$. A bounded function on $[a, b]$ is integrable on $[a, b]$ if and only
+   if it is integrable on $[a, p]$ and on $[p, b]$, and then $\int_a^b f = \int_a^p f + \int_p^b f$.
+   Consequently $f$ is integrable on every closed subinterval of $[a, b]$, and
+   $$
+   \int_p^r f = \int_p^q f + \int_q^r f \quad \text{for all } p, q, r \in [a, b],
+   $$
+   in any order, with the convention for oriented integrals.
+4. (Absolute values) $\lvert f\rvert$ is integrable, and
+   $\bigl\lvert \int_a^b f\bigr\rvert \le \int_a^b \lvert f\rvert \le K(b - a)$ whenever
+   $\lvert f\rvert \le K$ on $[a, b]$.
+</Theorem>
+
+For sums, the point to notice is that on each piece the supremum of $f + g$ is *at most* the sum of the two
+suprema, and need not be equal to it, because $f$ and $g$ may be large at different places. The same holds
+for infima, with "at least". So the upper and lower sums of $f + g$ are trapped between
+$L(f, P) + L(g, P)$ and $U(f, P) + U(g, P)$, and this is enough.
+
+<Proof>
+**Part 1, sums.** On any piece, $f(x) + g(x) \le M_k(f) + M_k(g)$ for every $x$, so
+$M_k(f + g) \le M_k(f) + M_k(g)$; similarly $m_k(f + g) \ge m_k(f) + m_k(g)$. Multiplying by $\Delta x_k$
+and adding up,
+$$
+L(f, P) + L(g, P) \le L(f + g, P) \le U(f + g, P) \le U(f, P) + U(g, P) .
+$$
+Given $\varepsilon \gt 0$, Riemann's criterion (<Ref id="01ND" number />) gives partitions for $f$ and for
+$g$ with upper and lower sums within $\varepsilon/2$. Their common refinement $P$ works for both, by the
+refinement lemma, so $U(f + g, P) - L(f + g, P) \lt \varepsilon$ and $f + g$ is integrable. Both
+$\int (f + g)$ and $\int f + \int g$ lie between $L(f, P) + L(g, P)$ and $U(f, P) + U(g, P)$, numbers less
+than $\varepsilon$ apart. As $\varepsilon$ was arbitrary, the two are equal.
+
+**Part 1, scalars.** If $c \ge 0$, then $M_k(cf) = cM_k(f)$ and $m_k(cf) = cm_k(f)$, so
+$U(cf, P) = cU(f, P)$ and $L(cf, P) = cL(f, P)$, which gives the claim. For $c = -1$, $M_k(-f) = -m_k(f)$,
+so $U(-f, P) = -L(f, P)$ and $L(-f, P) = -U(f, P)$; the criterion holds for $-f$, and $\int(-f) = -\int f$.
+A general $c \lt 0$ is $(-1) \cdot \lvert c\rvert$. A constant function $c$ has $M_k = m_k = c$, so every
+upper and lower sum is $c(b - a)$.
+
+**Part 2.** If $f \le g$, then $m_k(f) \le m_k(g)$ for each piece, so $L(f, P) \le L(g, P) \le \int g$ for
+every $P$. Taking the supremum over $P$ gives $\int f \le \int g$.
+
+**Part 3, two halves.** If $f$ is integrable on $[a, b]$ and $\varepsilon \gt 0$, choose $P$ with
+$U - L \lt \varepsilon$, and add the point $p$, which keeps $U - L \lt \varepsilon$ by the refinement
+lemma. The pieces left of $p$ form a partition $P_1$ of $[a, p]$, and those to the right form a partition
+$P_2$ of $[p, b]$, and
+$$
+U(f, P) - L(f, P) = \bigl(U(f, P_1) - L(f, P_1)\bigr) + \bigl(U(f, P_2) - L(f, P_2)\bigr) .
+$$
+Both brackets are $\ge 0$, so each is less than $\varepsilon$, and $f$ is integrable on both halves.
+Conversely, if partitions $P_1, P_2$ of the halves have $U - L \lt \varepsilon/2$, then $P = P_1 \cup P_2$
+is a partition of $[a, b]$ with $U - L \lt \varepsilon$. In either case $\int_a^b f$ and
+$\int_a^p f + \int_p^b f$ both lie between $L(f, P_1) + L(f, P_2) = L(f, P)$ and $U(f, P)$, so they are
+equal, as in part 1.
+
+**Part 3, arbitrary points.** Applying this twice, $f$ is integrable on every $[p, q] \subseteq [a, b]$
+with $p \lt q$. For the identity with arbitrary $p, q, r$, write $J(p, q) = \int_p^q f$, so that
+$J(q, p) = -J(p, q)$ by the convention, and put $S(p, q, r) = J(p, q) + J(q, r) + J(r, p)$. The identity
+says exactly that $S(p, q, r) = 0$. If two of $p, q, r$ coincide, this holds by the convention. If
+$p \lt q \lt r$, it is the additivity just proved. Now $S$ is unchanged by the cyclic shift
+$S(q, r, p) = S(p, q, r)$, and changes sign when the order is reversed, since
+$S(r, q, p) = J(r, q) + J(q, p) + J(p, r) = -S(p, q, r)$. Every arrangement of three distinct numbers is a
+cyclic shift of the increasing one or of its reverse, so $S = 0$ in all cases.
+
+**Part 4.** For $s, t$ in one piece,
+$\bigl\lvert \lvert f(s)\rvert - \lvert f(t)\rvert\bigr\rvert \le \lvert f(s) - f(t)\rvert$ by the triangle
+inequality (<Ref id="01LR" number />). By <Ref id="01NL" number />,
+$\operatorname{osc}_k \lvert f\rvert \le \operatorname{osc}_k f$, hence
+$U(\lvert f\rvert, P) - L(\lvert f\rvert, P) \le U(f, P) - L(f, P)$, and $\lvert f\rvert$ is integrable by
+the criterion. From $-\lvert f\rvert \le f \le \lvert f\rvert$ and monotonicity,
+$-\int \lvert f\rvert \le \int f \le \int \lvert f\rvert$, which is the first inequality. The second is
+monotonicity applied to $\lvert f\rvert \le K$, with $\int_a^b K = K(b - a)$.
+</Proof>
+
+For example, $\int_0^1 (3x^2 + 2)\,dx = 3 \cdot \frac13 + 2 = 3$.
+
+In part 4 the converse is false: $\lvert f\rvert$ may be integrable when $f$ is not. Let $f(x) = 1$ for
+rational $x$ and $f(x) = -1$ for irrational $x$. Then $\lvert f\rvert = 1$ is constant, but every upper sum
+of $f$ on $[0, 1]$ is $1$ and every lower sum is $-1$.
+
+## The fundamental theorem of calculus
+
+We now let the upper end of the integral move. For the parabola, let $F(x) = \int_0^x t^2\,dt$ be the area
+up to the point $x$. How fast does $F(x)$ grow when $x$ moves to the right? When $x$ passes $c$ and moves
+on a little, the area gains a thin strip. The strip is nearly a rectangle of height $c^2$ and width
+$x - c$. So the area grows, per unit of width, by about $c^2$. This suggests that $F'(c) = c^2$: the
+derivative of the area function is the height of the curve.
+
+<Diagram name="00NF-area-strip" alt="The graph of a function f above an interval. The region under the graph from a to c is shaded and labelled F(c). Next to it, between c and x, is a thin strip in another colour. A dashed horizontal line across the strip at the height f(c) shows that the strip is a little taller than a rectangle of that height.">
+The strip between $c$ and $x$ has area $F(x) - F(c)$. The rectangle under the dashed line has area
+$f(c)(x - c)$. The two differ by the small region above the dashed line.
+</Diagram>
+
+<Theorem id="01NG" name="Fundamental theorem of calculus">
+1. Let $f \colon [a, b] \to \mathbb{R}$ be integrable, with $\lvert f\rvert \le K$, and let
+   $F(x) = \int_a^x f$ for $x \in [a, b]$. Then $\lvert F(y) - F(x)\rvert \le K\lvert y - x\rvert$ for all
+   $x, y \in [a, b]$, so $F$ is continuous. If $f$ is continuous at $c \in [a, b]$, then $F$ is
+   differentiable at $c$ with $F'(c) = f(c)$. In particular, if $f$ is continuous on $[a, b]$, then
+   $F' = f$ on $[a, b]$.
+2. Let $F \colon [a, b] \to \mathbb{R}$ be continuous on $[a, b]$ and differentiable on $(a, b)$, and let
+   $f \colon [a, b] \to \mathbb{R}$ be integrable with $F'(x) = f(x)$ for $a \lt x \lt b$. Then
+   $$
+   \int_a^b f = F(b) - F(a) .
+   $$
+</Theorem>
+
+At the endpoints, $F'(a)$ and $F'(b)$ in part 1 are one-sided derivatives, as in the definition of
+<Ref id="00NE" />. We write $F(b) - F(a) = \bigl[F\bigr]_a^b$. A function $F$ is *continuously
+differentiable* on $[a, b]$ if it is differentiable on $[a, b]$ and $F'$ is continuous there.
+
+The proof of part 1 makes the picture precise. We have to show that the average height of the strip tends
+to $f(c)$, and this is where continuity at $c$ is used. For part 2 we compare $F(b) - F(a)$ with upper and
+lower sums. The change of $F$ from $a$ to $b$ is the sum of its changes over the pieces of a partition, and
+the mean value theorem expresses the change over one piece as a height times a width.
+
+<Proof>
+**Part 1, continuity.** Let $x, y \in [a, b]$. By additivity, $F(y) - F(x) = \int_x^y f$. If $x \lt y$,
+part 4 of <Ref id="01NF" number /> gives $\lvert \int_x^y f\rvert \le K(y - x)$; if $y \lt x$, the oriented
+integral is $-\int_y^x f$, with the same bound; and if $x = y$ it is $0$. So
+$\lvert F(y) - F(x)\rvert \le K\lvert y - x\rvert$. Continuity follows with $\delta = \varepsilon/K$ (any
+$\delta$ if $K = 0$).
+
+**Part 1, the derivative.** Now let $f$ be continuous at $c$ and let $\varepsilon \gt 0$. Choose
+$\delta \gt 0$ with $\lvert f(t) - f(c)\rvert \lt \varepsilon/2$ for $t \in [a, b]$,
+$\lvert t - c\rvert \lt \delta$. Let $x \in [a, b]$ with $0 \lt \lvert x - c\rvert \lt \delta$. The
+constant $f(c)$ has integral $\int_c^x f(c)\,dt = f(c)(x - c)$, for $x \lt c$ by the convention on oriented
+integrals. So by linearity
+$$
+\frac{F(x) - F(c)}{x - c} - f(c) = \frac{1}{x - c}\int_c^x \bigl(f(t) - f(c)\bigr)\,dt .
+$$
+Every $t$ between $c$ and $x$ satisfies $\lvert t - c\rvert \le \lvert x - c\rvert \lt \delta$, so the
+integrand has absolute value at most $\varepsilon/2$ there, and the integral has absolute value at most
+$(\varepsilon/2)\lvert x - c\rvert$ by part 4 of the same theorem. So the left side has absolute value at
+most $\varepsilon/2 \lt \varepsilon$. This says $\lim_{x \to c}(F(x) - F(c))/(x - c) = f(c)$.
+
+**Part 2.** Let $P$ be any partition. On each piece, $F$ is continuous on $[x_{k-1}, x_k]$ and
+differentiable on $(x_{k-1}, x_k)$, so the mean value theorem (<Ref id="01N1" number />) gives
+$\xi_k \in (x_{k-1}, x_k)$ with
+$$
+F(x_k) - F(x_{k-1}) = F'(\xi_k)\,\Delta x_k = f(\xi_k)\,\Delta x_k .
+$$
+Since $m_k \le f(\xi_k) \le M_k$, summing over $k$ and telescoping gives
+$L(f, P) \le F(b) - F(a) \le U(f, P)$. The integral $\int_a^b f$ lies in the same interval. By Riemann's
+criterion the interval can be made shorter than any $\varepsilon \gt 0$, so $F(b) - F(a) = \int_a^b f$.
+</Proof>
+
+**The parabola once more.** The function $F(x) = x^3/3$ is differentiable with $F'(x) = x^2$. Part 2 gives
+$$
+\int_0^1 x^2\,dx = \Bigl[\frac{x^3}{3}\Bigr]_0^1 = \frac13 ,
+$$
+without any sums. For every $n \ge 1$ we get $\int_0^1 x^n\,dx = 1/(n + 1)$ in the same way. By part 1,
+*every* continuous function $f$ on $[a, b]$ is a derivative, namely that of $x \mapsto \int_a^x f$. Such a
+function whose derivative is $f$ is called an *antiderivative* of $f$. Any two of them differ by a constant
+(<Ref id="01N2" number />, part 1).
+
+Each hypothesis is needed.
+
+- *Continuity at $c$, in part 1.* For the jump function met above, $F(x) = \int_0^x f$ is $0$ for
+  $x \le 1/2$ and $x - 1/2$ for $x \ge 1/2$, by additivity. It is continuous, as the theorem says. At
+  $1/2$, where $f$ jumps, it has a corner, with slopes $0$ on the left and $1$ on the right, and it is not
+  differentiable.
+- *Continuity of $F$ at the endpoints, in part 2.* Let $F(x) = 0$ for $0 \le x \lt 1$ and $F(1) = 1$. Then
+  $F' = 0$ on $(0, 1)$, and $\int_0^1 0 = 0$, but $F(1) - F(0) = 1$.
+- *Integrability of $f$, in part 2.* The function $F(x) = 2\sqrt x$ is continuous on $[0, 1]$ and has
+  derivative $1/\sqrt x$ on $(0, 1)$. This is unbounded, so whatever value we choose at the ends, it has no
+  Riemann integral on $[0, 1]$. We shall come back to this example under improper integrals.
+
+<Exercise id="1UU5" kind="check">
+Let $G(x) = \int_x^1 t^2\,dt$ for $x \in [0, 1]$. What is $G'(x)$?
+<Solution>
+By additivity $G(x) = \int_0^1 t^2\,dt - \int_0^x t^2\,dt$, so $G'(x) = -x^2$. This is negative, because
+the area shrinks when the lower end moves to the right.
+</Solution>
+</Exercise>
+
+The fundamental theorem turns every rule for derivatives into a rule for integrals. The product rule
+becomes integration by parts, and the chain rule becomes substitution.
+
+<Theorem id="01NH" name="Integration by parts and substitution" label="Corollary">
+1. If $F, G \colon [a, b] \to \mathbb{R}$ are continuously differentiable, then
+   $$
+   \int_a^b F'G = \bigl[FG\bigr]_a^b - \int_a^b FG' .
+   $$
+2. Let $\alpha \lt \beta$, let $\varphi \colon [\alpha, \beta] \to \mathbb{R}$ be continuously
+   differentiable, let $c \lt d$ with $\varphi([\alpha, \beta]) \subseteq [c, d]$, and let
+   $f \colon [c, d] \to \mathbb{R}$ be continuous. Then
+   $$
+   \int_\alpha^\beta f(\varphi(t))\,\varphi'(t)\,dt = \int_{\varphi(\alpha)}^{\varphi(\beta)} f(x)\,dx .
+   $$
+</Theorem>
+
+<Proof>
+**Part 1.** Differentiable functions are continuous, so $F$, $G$, $F'$, $G'$ are continuous on $[a, b]$. By
+the product rule, $FG$ is differentiable with $(FG)' = F'G + FG'$, which is continuous and therefore
+integrable. Part 2 of <Ref id="01NG" number /> gives $\int_a^b (F'G + FG') = [FG]_a^b$, and linearity
+splits the left side.
+
+**Part 2.** Let $F(x) = \int_c^x f$ for $x \in [c, d]$. Since $f$ is continuous, part 1 of the fundamental
+theorem gives $F' = f$ on $[c, d]$. The chain rule (<Ref id="01MZ" number />), applied with the
+nondegenerate interval $[c, d]$ containing $\varphi([\alpha, \beta])$, shows that $F \circ \varphi$ is
+differentiable on $[\alpha, \beta]$ with $(F \circ \varphi)'(t) = f(\varphi(t))\,\varphi'(t)$. This is
+continuous, as a product of continuous functions, hence integrable. By part 2 of the fundamental theorem
+and additivity,
+$$
+\int_\alpha^\beta f(\varphi(t))\,\varphi'(t)\,dt = F(\varphi(\beta)) - F(\varphi(\alpha)) = \int_c^{\varphi(\beta)} f - \int_c^{\varphi(\alpha)} f = \int_{\varphi(\alpha)}^{\varphi(\beta)} f .
+$$
+</Proof>
+
+**Two short examples.** Let $n \ge 1$. To compute $\int_0^1 x(1 - x)^n\,dx$, put $G(x) = x$ and
+$F(x) = -(1 - x)^{n+1}/(n + 1)$, so that $F'(x) = (1 - x)^n$. The product $FG$ vanishes at $0$ and at $1$.
+So integration by parts gives
+$$
+\int_0^1 x(1 - x)^n\,dx = \frac{1}{n + 1}\int_0^1 (1 - x)^{n+1}\,dx = \frac{1}{(n + 1)(n + 2)} .
+$$
+The last step uses the antiderivative $-(1 - x)^{n+2}/(n + 2)$. For the second example, put
+$\varphi(t) = 1 + t^2$. Then $\varphi'(t) = 2t$, and
+$$
+\int_0^1 (1 + t^2)^2 \cdot 2t\,dt = \int_1^2 x^2\,dx = \frac{8 - 1}{3} = \frac73 .
+$$
+Substitution has turned the integral into one under our parabola.
+
+## Complex-valued integrands
+
+Later in the book we integrate along curves in the complex plane, and the integrals that arise have
+complex-valued functions on an interval $[a, b]$ as integrands. No new idea is needed to define them: a
+complex number is a pair of real numbers, and we integrate the two parts separately.
+
+We use the complex numbers $z = u + iv$ of <Ref id="00ND" />, with their real and imaginary parts
+$\operatorname{Re} z = u$ and $\operatorname{Im} z = v$, the conjugate $\bar z = u - iv$, and the modulus
+$\lvert z\rvert = \sqrt{u^2 + v^2}$, which for real $z$ is the absolute value. The facts about the modulus
+that we need are those of <Ref id="01M7" number />: $\lvert zw\rvert = \lvert z\rvert\,\lvert w\rvert$,
+$\lvert \operatorname{Re} z\rvert, \lvert \operatorname{Im} z\rvert \le \lvert z\rvert \le \lvert \operatorname{Re} z\rvert + \lvert \operatorname{Im} z\rvert$,
+and the triangle inequality in both of its forms.
+
+<Definition id="01NB" name="Complex-valued integrands">
+A function $f \colon [a, b] \to \mathbb{C}$ is *integrable* if $u = \operatorname{Re} f$ and
+$v = \operatorname{Im} f$ are integrable on $[a, b]$, and then
+$$
+\int_a^b f = \int_a^b u + i \int_a^b v .
+$$
+The function $\lvert f\rvert \colon [a, b] \to \mathbb{R}$ is $x \mapsto \lvert f(x)\rvert$.
+</Definition>
+
+**An example.** Let $f(t) = (1 + it)^2 = (1 - t^2) + 2it$ on $[0, 1]$. Then
+$$
+\int_0^1 f = \int_0^1 (1 - t^2)\,dt + i\int_0^1 2t\,dt = \frac23 + i .
+$$
+
+<Theorem id="01NI" name="Complex-valued integrands">
+Let $f, g \colon [a, b] \to \mathbb{C}$ be integrable and $\lambda \in \mathbb{C}$.
+
+1. $\lambda f + g$ is integrable and $\int_a^b (\lambda f + g) = \lambda\int_a^b f + \int_a^b g$.
+2. $\lvert f\rvert$ is integrable, and
+   $\displaystyle \Bigl\lvert \int_a^b f \Bigr\rvert \le \int_a^b \lvert f\rvert$.
+3. If $F \colon [a, b] \to \mathbb{C}$ has real and imaginary parts that are continuous on $[a, b]$ and
+   differentiable on $(a, b)$, and $F' = (\operatorname{Re} F)' + i(\operatorname{Im} F)'$ equals $f$ on
+   $(a, b)$, then $\int_a^b f = F(b) - F(a)$.
+</Theorem>
+
+Parts 1 and 3 follow by looking at real and imaginary parts. Part 2 is different. Splitting into parts
+gives only $\bigl\lvert \int f\bigr\rvert \le \int \lvert u\rvert + \int \lvert v\rvert$, which is weaker
+than what we want, because $\lvert u\rvert + \lvert v\rvert$ can be larger than $\lvert f\rvert$. The way
+out is to rotate. Multiplying $f$ by a complex number of modulus $1$ does not change $\lvert f\rvert$, and
+a suitable rotation makes $\int f$ a nonnegative real number. To this number the real inequality applies.
+
+<Proof>
+Write $f = u + iv$ and $g = u_1 + iv_1$.
+
+**Part 1.** Let $\lambda = p + iq$. Then $\lambda f + g = (pu - qv + u_1) + i(pv + qu + v_1)$. Both parts
+are integrable by real linearity, and
+$$
+\int (\lambda f + g) = \Bigl(p\int u - q\int v + \int u_1\Bigr) + i\Bigl(p\int v + q\int u + \int v_1\Bigr) = (p + iq)\Bigl(\int u + i\int v\Bigr) + \int g .
+$$
+
+**Part 2, integrability.** For $s, t$ in one piece of a partition, <Ref id="01M7" number /> gives
+$$
+\bigl\lvert \lvert f(s)\rvert - \lvert f(t)\rvert\bigr\rvert \le \lvert f(s) - f(t)\rvert \le \lvert u(s) - u(t)\rvert + \lvert v(s) - v(t)\rvert \le \operatorname{osc}_k u + \operatorname{osc}_k v .
+$$
+So $\operatorname{osc}_k \lvert f\rvert \le \operatorname{osc}_k u + \operatorname{osc}_k v$, and $U - L$
+for $\lvert f\rvert$ is at most the sum of $U - L$ for $u$ and for $v$. Taking a common refinement of
+partitions that make these small, $\lvert f\rvert$ is integrable.
+
+**Part 2, the inequality.** Let $I = \int_a^b f$. If $I = 0$ there is nothing to prove. Otherwise let
+$\theta = \bar I/\lvert I\rvert$, so that $\lvert \theta\rvert = 1$ and
+$\theta I = \lvert I\rvert^2/\lvert I\rvert = \lvert I\rvert$. By part 1,
+$$
+\lvert I\rvert = \theta I = \int_a^b \theta f = \int_a^b \operatorname{Re}(\theta f) + i\int_a^b \operatorname{Im}(\theta f) .
+$$
+The left side is real, so the imaginary part on the right is $0$ and
+$\lvert I\rvert = \int \operatorname{Re}(\theta f)$. Pointwise,
+$\operatorname{Re}(\theta f(x)) \le \lvert \theta f(x)\rvert = \lvert f(x)\rvert$ by
+<Ref id="01M7" number />. Monotonicity gives $\lvert I\rvert \le \int_a^b \lvert f\rvert$.
+
+**Part 3.** Apply part 2 of the fundamental theorem to $\operatorname{Re} F$, whose derivative on $(a, b)$
+is $u$, and to $\operatorname{Im} F$, whose derivative is $v$, and combine.
+</Proof>
+
+In the example, $\int_0^1 f = \frac23 + i$ has modulus $\sqrt{4/9 + 1} = \sqrt{13}/3 \approx 1.202$. On the
+other side, $\lvert f(t)\rvert = \lvert 1 + it\rvert^2 = 1 + t^2$, because the modulus is multiplicative,
+and $\int_0^1 (1 + t^2)\,dt = 4/3 \approx 1.333$. So the inequality holds, and it is strict. The reason is
+that the values $f(t)$ point in different directions in the plane, from $f(0) = 1$ to $f(1) = 2i$. When
+they are added up, they partly cancel. The same happens for real numbers of different signs.
+
+## Improper integrals
+
+What is the area under the curve $1/x^2$ to the right of $x = 1$? The region is infinitely long, and our
+definition does not cover it, since no finite partition of $[1, \infty)$ has bounded pieces only. But up to
+any finite point $R$ we can compute. The function $-1/x$ has derivative $1/x^2$, so
+$$
+\int_1^R \frac{dx}{x^2} = \Bigl[-\frac1x\Bigr]_1^R = 1 - \frac1R .
+$$
+As $R$ grows this tends to $1$, and it is reasonable to say that the whole region has area $1$. The same
+idea serves when the function is unbounded near one end of the interval. We stay away from that end,
+integrate, and then let the cut move towards it.
+
+<Definition id="01NC" name="Improper integrals">
+Let $f \colon [a, \infty) \to \mathbb{C}$ be integrable on $[a, R]$ for every $R \gt a$. The improper
+integral $\int_a^\infty f$ *converges* to $I \in \mathbb{C}$ if for every $\varepsilon \gt 0$ there is
+$R_0 \ge a$ with
+$$
+\Bigl\lvert \int_a^R f - I \Bigr\rvert \lt \varepsilon \quad \text{for every } R \ge R_0 ,
+$$
+and then we write $\int_a^\infty f = I$. Otherwise it *diverges*.
+
+Similarly, let $f \colon (a, b] \to \mathbb{C}$ be integrable on $[c, b]$ for every $c \in (a, b)$. Then
+$\int_a^b f$ *converges* to $I$ if for every $\varepsilon \gt 0$ there is $\delta \gt 0$ with
+$\lvert \int_c^b f - I\rvert \lt \varepsilon$ for every $c \in (a, b)$ with $c \lt a + \delta$. Integrals
+over $[a, b)$ and over $(-\infty, b]$ are defined in the same way.
+
+An improper integral of $f$ *converges absolutely* if the improper integral of $\lvert f\rvert$ converges.
+</Definition>
+
+The definition has the same form as the sum of a series: $\int_a^R f$ plays the part of the partial sums.
+As for series, convergence means that there is a limit, and absolute convergence is a stronger property.
+
+An improper integral of a complex $f$ converges if and only if those of $\operatorname{Re} f$ and
+$\operatorname{Im} f$ do, with $I = I_u + i I_v$. This follows from the inequalities
+$\lvert \operatorname{Re} z\rvert, \lvert \operatorname{Im} z\rvert \le \lvert z\rvert \le \lvert \operatorname{Re} z\rvert + \lvert \operatorname{Im} z\rvert$
+of <Ref id="01M7" number />.
+
+The new definition does not conflict with the old one. If $f$ is integrable on all of $[a, b]$, with
+$\lvert f\rvert \le K$, then the improper integral over $(a, b]$ converges to the ordinary integral. By
+additivity the difference $\int_a^b f - \int_c^b f$ is $\int_a^c f$, which has absolute value at most
+$K(c - a)$, and this tends to $0$ as $c \to a$.
+
+**Both ends at once.** Sometimes an integral is improper at both ends, as $\int_{-\infty}^\infty f$, or
+$\int_0^\infty f$ with $f$ unbounded near $0$. We then choose a point $p$ in between and say that the
+integral *converges* if the two integrals on either side of $p$ converge. Its value is their sum. By
+additivity, moving $p$ to $p'$ adds $\int_p^{p'} f$ to one part and subtracts it from the other. So neither
+the convergence nor the value depends on $p$. The two ends must be treated separately. For example,
+$\int_{-R}^R x\,dx = 0$ for every $R$, but $\int_{-\infty}^\infty x\,dx$ does not converge, since
+$\int_0^R x\,dx = R^2/2$ is unbounded.
+
+**An unbounded integrand.** The function $1/\sqrt x$ is unbounded on $(0, 1]$. By the Examples of
+<Ref id="00NE" />, $2\sqrt x$ has derivative $1/\sqrt x$ for $x \gt 0$. So for $0 \lt c \lt 1$,
+$$
+\int_c^1 \frac{dx}{\sqrt x} = 2 - 2\sqrt c ,
+$$
+which tends to $2$ as $c \to 0$, because the square root is continuous at $0$. So the improper integral
+$\int_0^1 dx/\sqrt x$ converges, with value $2$. This is $F(1) - F(0)$ for $F(x) = 2\sqrt x$, so the
+formula of the fundamental theorem survives for this $F$ if we read the integral as an improper one.
+
+In these examples we knew an antiderivative. Often we do not, and we only want to know *whether* an
+integral converges. As for series, the main tool is comparison with something known. For integer points the
+two theories can even be compared with each other.
+
+<Diagram name="00NF-integral-test" alt="The graph of a decreasing positive function from x = 1 to x = 6. On each interval from n to n+1 there is a shaded rectangle under the graph with height f(n+1), and a dashed taller rectangle with height f(n) that reaches above the graph.">
+A decreasing function on $[1, 6]$. The shaded rectangles have heights $f(2), \dots, f(6)$ and lie under the
+graph. The dashed ones have heights $f(1), \dots, f(5)$ and cover it. All have width $1$, so their areas
+add up to the two sums in part 4 of the next theorem.
+</Diagram>
+
+<Theorem id="01NJ" name="Improper integrals">
+Let $a \in \mathbb{R}$, and let all functions below be integrable on $[a, R]$ for every $R \gt a$.
+
+1. (Nonnegative integrands) If $f \ge 0$, then $\int_a^\infty f$ converges if and only if the numbers
+   $\int_a^R f$ $(R \gt a)$ are bounded above, and then $\int_a^\infty f$ is their supremum.
+2. (Comparison) If $0 \le f \le g$ and $\int_a^\infty g$ converges, then $\int_a^\infty f$ converges and
+   $\int_a^\infty f \le \int_a^\infty g$.
+3. (Absolute convergence) If $f$ is complex-valued and $\int_a^\infty \lvert f\rvert$ converges, then
+   $\int_a^\infty f$ converges and
+   $\bigl\lvert \int_a^\infty f\bigr\rvert \le \int_a^\infty \lvert f\rvert$.
+4. (Integral test) If $f \colon [1, \infty) \to \mathbb{R}$ is decreasing and $f \ge 0$, then for every
+   integer $N \ge 2$
+   $$
+   \sum_{n=2}^{N} f(n) \le \int_1^N f \le \sum_{n=1}^{N-1} f(n) ,
+   $$
+   and the series $\sum_{n \ge 1} f(n)$ converges if and only if $\int_1^\infty f$ converges.
+
+Parts 1 to 3 hold in the same way for integrals over $(a, b]$, with $\int_c^b f$ and $c \to a$ in place of
+$\int_a^R f$ and $R \to \infty$.
+</Theorem>
+
+The first three parts are the counterparts of facts about series (<Ref id="01MD" number />, parts 3 to 5).
+The key is part 1. For $f \ge 0$ the integral $\int_a^R f$ can only increase with $R$, so the only way to
+fail to converge is to grow beyond every bound.
+
+<Proof>
+**Part 1.** Let $\Phi(R) = \int_a^R f$. For $a \lt R \lt R'$, additivity gives
+$\Phi(R') - \Phi(R) = \int_R^{R'} f \ge 0$, so $\Phi$ is increasing. Suppose $\Phi$ is bounded above, with
+supremum $S$. Given $\varepsilon \gt 0$, there is $R_0$ with $\Phi(R_0) \gt S - \varepsilon$, and then
+$S - \varepsilon \lt \Phi(R_0) \le \Phi(R) \le S$ for every $R \ge R_0$. So the integral converges to $S$.
+Conversely, if it converges to $I$, then with $\varepsilon = 1$ we get $\Phi(R) \lt I + 1$ for $R \ge R_0$,
+and $\Phi(R) \le \Phi(R_0) \lt I + 1$ for $R \lt R_0$, so $\Phi$ is bounded above.
+
+**Part 1 over $(a, b]$.** Put $\Psi(c) = \int_c^b f$ for $a \lt c \lt b$. If $c \lt c'$, then
+$\Psi(c) - \Psi(c') = \int_c^{c'} f \ge 0$, so $\Psi$ increases as $c$ decreases towards $a$. If $\Psi$ is
+bounded above with supremum $S$, choose $c_0$ with $\Psi(c_0) \gt S - \varepsilon$; then every
+$c \in (a, c_0)$ has $S - \varepsilon \lt \Psi(c) \le S$, and $\delta = c_0 - a$ works. The converse is as
+before.
+
+**Part 2.** By monotonicity and part 1 applied to $g$, $\int_a^R f \le \int_a^R g \le \int_a^\infty g$ for
+every $R$. So the numbers $\int_a^R f$ are bounded above by $\int_a^\infty g$, and part 1 gives convergence
+with supremum at most $\int_a^\infty g$.
+
+**Part 3, real $f$.** We write $f$ as a difference of two nonnegative functions. Put
+$f^+ = (\lvert f\rvert + f)/2$ and $f^- = (\lvert f\rvert - f)/2$. They are integrable on each $[a, R]$ by
+linearity and part 4 of <Ref id="01NF" number />, and $0 \le f^\pm \le \lvert f\rvert$. By part 2,
+$\int_a^\infty f^+$ and $\int_a^\infty f^-$ converge, to $I^+$ and $I^-$ say. Since $f = f^+ - f^-$, for
+$R$ large enough that both are within $\varepsilon/2$ of their limits,
+$\lvert \int_a^R f - (I^+ - I^-)\rvert \lt \varepsilon$. So $\int_a^\infty f$ converges.
+
+**Part 3, complex $f = u + iv$.** By <Ref id="01M7" number />,
+$\lvert u\rvert, \lvert v\rvert \le \lvert f\rvert$, so $\int_a^\infty \lvert u\rvert$ and
+$\int_a^\infty \lvert v\rvert$ converge by part 2, and the real case shows that $\int_a^\infty u$ and
+$\int_a^\infty v$ converge, to $I_u$ and $I_v$. Then
+$\lvert \int_a^R f - (I_u + iI_v)\rvert \le \lvert \int_a^R u - I_u\rvert + \lvert \int_a^R v - I_v\rvert$,
+which is small for large $R$. So $\int_a^\infty f$ converges to $I = I_u + iI_v$.
+
+**Part 3, the inequality.** For every $R$, the complex triangle inequality gives
+$\lvert \int_a^R f\rvert \le \int_a^R \lvert f\rvert \le \int_a^\infty \lvert f\rvert$. For every
+$\varepsilon \gt 0$ and $R$ large,
+$\lvert I\rvert \le \lvert I - \int_a^R f\rvert + \lvert \int_a^R f\rvert \lt \varepsilon + \int_a^\infty \lvert f\rvert$.
+Since $\varepsilon$ is arbitrary, $\lvert I\rvert \le \int_a^\infty \lvert f\rvert$.
+
+The same arguments, with $\Psi$ in place of $\Phi$, prove parts 2 and 3 over $(a, b]$.
+
+**Part 4, the inequalities.** A monotone function is integrable on each $[1, R]$, by
+<Ref id="01NE" number />. For each integer $n \ge 1$ and $x \in [n, n + 1]$ we have
+$f(n + 1) \le f(x) \le f(n)$, because $f$ is decreasing. By monotonicity of the integral,
+$f(n + 1) \le \int_n^{n+1} f \le f(n)$. Summing over $n = 1, \dots, N - 1$ and using additivity gives the
+displayed inequalities.
+
+**Part 4, convergence.** If $\int_1^\infty f$ converges, then by the left-hand inequality and part 1, every
+partial sum satisfies $\sum_{n=1}^N f(n) \le f(1) + \int_1^N f \le f(1) + \int_1^\infty f$. A series of
+nonnegative terms with bounded partial sums converges, because the partial sums form a bounded increasing
+sequence (<Ref id="01MD" number />, part 3). Conversely, if $\sum f(n)$ converges with sum $S$, then for
+any $R \ge 1$ choose an integer $N \ge \max(R, 2)$; since $f \ge 0$,
+$\int_1^R f \le \int_1^N f \le \sum_{n=1}^{N-1} f(n) \le S$. So the integrals are bounded, and
+$\int_1^\infty f$ converges by part 1.
+</Proof>
+
+The converse of part 3 is false, just as for series. Let $f(x) = (-1)^{n+1}/n$ for $n \le x \lt n + 1$,
+$n = 1, 2, 3, \dots$ On $[n, n + 1]$ this function is constant except at the right endpoint. So it is
+monotone there, hence integrable, and its integral is $(-1)^{n+1}/n$ by the fundamental theorem, applied
+with $F(x) = (-1)^{n+1}x/n$. So $\int_1^N f$ is a partial sum of the alternating series
+$1 - \frac12 + \frac13 - \cdots$ of <Ref id="00ND" />, which converges. For $N \le R \lt N + 1$ the
+integrals $\int_1^R f$ and $\int_1^N f$ differ by at most $1/N$. So $\int_1^\infty f$ converges. But
+$\int_1^N \lvert f\rvert = \sum_{n=1}^{N-1} \frac1n$ is unbounded, so the convergence is not absolute.
+
+In the integral test, $f$ has to be decreasing, for otherwise its values at the integers say nothing about
+the values in between. The function that is $1$ at every integer and $0$ elsewhere has $\int_1^R f = 0$ for
+every $R$ (see the last of the Examples), but $\sum f(n)$ diverges.
+
+## Examples
+
+**Powers over $[1, \infty)$.** Let $k \ge 2$ be an integer. On $[1, \infty)$, the quotient rule shows that
+$x^{1-k} = 1/x^{k-1}$ has derivative $-(k - 1)x^{k-2}/x^{2k-2} = (1 - k)x^{-k}$. By the fundamental
+theorem,
+$$
+\int_1^R x^{-k}\,dx = \Bigl[\frac{x^{1-k}}{1 - k}\Bigr]_1^R = \frac{1 - R^{1-k}}{k - 1} .
+$$
+Since $0 \lt R^{1-k} \le 1/R$ for $R \ge 1$, this tends to $1/(k - 1)$, so
+$\int_1^\infty x^{-k}\,dx = 1/(k - 1)$.
+
+For $k = 1$ the integral diverges. We do not yet have a function with derivative $1/x$ whose values we
+know. But the integral test settles the question: $1/x$ is positive and decreasing, and $\sum 1/n$ diverges
+(<Ref id="01MG" number />), so $\int_1^\infty dx/x$ diverges.
+
+**Bounds for sums of reciprocal powers.** The integral test also works in the other direction. For
+$k \ge 2$ and every $N$,
+$$
+\sum_{n=1}^N \frac{1}{n^k} \le 1 + \int_1^\infty \frac{dx}{x^k} = 1 + \frac{1}{k - 1} = \frac{k}{k - 1} .
+$$
+So we have a second proof that $\sum 1/n^k$ converges, together with a bound for the sum. For $k = 2$ the
+bound is $2$. The integral also tells us how good a partial sum is. For $M \gt N \ge 1$, comparing $1/n^2$
+with the integral over $[n - 1, n]$ gives
+$$
+\sum_{n=N+1}^{M} \frac{1}{n^2} \le \int_N^M \frac{dx}{x^2} \le \frac1N .
+$$
+So the first $1000$ terms of $\sum 1/n^2$ give its sum with an error of at most $1/1000$.
+
+**Changing a function at one point.** Let $f$ be integrable on $[a, b]$, and let $g$ agree with $f$ except
+at one point $p$. Then $g$ is integrable, with the same integral. It is enough to show that $h = g - f$ is
+integrable with integral $0$, since $g = f + h$. The function $h$ is $0$ except at $p$. Given $\eta \gt 0$,
+take a partition whose pieces all have length at most $\eta$. The point $p$ lies in at most two pieces, and
+on all others the supremum and infimum of $h$ are $0$. So all upper and lower sums of this partition lie
+between $-2\eta\lvert h(p)\rvert$ and $2\eta\lvert h(p)\rvert$. As $\eta$ was arbitrary, $h$ is integrable
+by the criterion, and its integral is $0$. Repeating this, we may change $f$ at finitely many points. In
+particular, the values of $f$ at the endpoints play no part.
+
+## Exercises
+
+<Exercise id="02YX" difficulty="2">
+Let $n \ge 1$ be an integer. Compute $\int_0^1 x^n\,dx$ from upper and lower sums, without the fundamental
+theorem.
+
+<Hint>
+
+For integers $k \ge 1$, show that $(k - 1)^n \le \frac{k^{n+1} - (k - 1)^{n+1}}{n + 1} \le k^n$, and sum
+over $k$.
+
+</Hint>
+
+<Solution>
+Put $A = k$ and $B = k - 1$, so $0 \le B \lt A$ and $A - B = 1$. Then
+$$
+A^{n+1} - B^{n+1} = (A - B)\sum_{j=0}^{n} A^j B^{n-j} = \sum_{j=0}^{n} A^j B^{n-j} .
+$$
+Each of the $n + 1$ terms lies between $B^n$ and $A^n$, because $B \le A$ and both are nonnegative. So
+$(n + 1)B^n \le A^{n+1} - B^{n+1} \le (n + 1)A^n$, which is the hint. Summing over $k = 1, \dots, N$, the
+middle terms telescope to $N^{n+1}/(n + 1)$:
+$$
+\sum_{k=1}^{N} (k - 1)^n \le \frac{N^{n+1}}{n + 1} \le \sum_{k=1}^{N} k^n .
+$$
+Now let $P_N$ be the partition of $[0, 1]$ into $N$ equal pieces. Since $x^n$ is increasing on $[0, 1]$,
+$m_k = ((k - 1)/N)^n$ and $M_k = (k/N)^n$, so dividing the display by $N^{n+1}$ gives
+$$
+L(x^n, P_N) \le \frac{1}{n + 1} \le U(x^n, P_N) .
+$$
+The integral also lies between these sums, and $U(x^n, P_N) - L(x^n, P_N) = (1^n - 0^n)/N = 1/N$ by
+telescoping. So the integral and $1/(n + 1)$ differ by at most $1/N$ for every $N$, and
+$\int_0^1 x^n\,dx = 1/(n + 1)$. This agrees with the fundamental theorem, since $x^{n+1}/(n + 1)$ has
+derivative $x^n$.
+</Solution>
+</Exercise>
+
+<Exercise id="02YY" difficulty="1">
+Let $f \colon [a, b] \to \mathbb{R}$ be continuous with $f \ge 0$ and $\int_a^b f = 0$. Show that
+$f(x) = 0$ for every $x$. Show by an example that the conclusion fails if $f$ is only assumed integrable.
+
+<Solution>
+Suppose $f(c) \gt 0$ for some $c$. By continuity there is $\delta \gt 0$ with $f(x) \gt f(c)/2$ for
+$x \in [a, b]$, $\lvert x - c\rvert \lt \delta$. Since $a \lt b$, at least one of the intervals
+$[c, \min(c + \delta/2, b)]$ and $[\max(c - \delta/2, a), c]$ has positive length; call it $[p, q]$. By
+additivity, $f \ge 0$ and monotonicity,
+$$
+\int_a^b f = \int_a^p f + \int_p^q f + \int_q^b f \ge \int_p^q f \ge \frac{f(c)}{2}(q - p) \gt 0 ,
+$$
+a contradiction. So $f = 0$.
+
+Without continuity: let $f(b) = 1$ and $f(x) = 0$ for $a \le x \lt b$. For $0 \lt \eta \lt b - a$, the
+partition $\lbrace a, b - \eta, b\rbrace$ has $L(f, P) = 0$ and $U(f, P) = \eta$. So $f$ is integrable with
+$\int_a^b f = 0$, but $f \ne 0$. Continuity was used to spread positivity at one point over an interval of
+positive length.
+</Solution>
+</Exercise>
+
+<Exercise id="02YZ" difficulty="2">
+Show that the product of two integrable functions $f, g \colon [a, b] \to \mathbb{R}$ is integrable. Deduce
+that integration by parts holds whenever $F$ and $G$ are continuous on $[a, b]$ and differentiable on
+$(a, b)$, and $F'$ and $G'$ extend to integrable functions on $[a, b]$.
+
+<Solution>
+Let $K$ bound $\lvert f\rvert$ and $\lvert g\rvert$. For $s, t$ in one piece of a partition,
+$$
+f(s)g(s) - f(t)g(t) = f(s)\bigl(g(s) - g(t)\bigr) + g(t)\bigl(f(s) - f(t)\bigr) ,
+$$
+so $\lvert f(s)g(s) - f(t)g(t)\rvert \le K\operatorname{osc}_k g + K\operatorname{osc}_k f$. By the
+oscillation lemma, $\operatorname{osc}_k(fg) \le K(\operatorname{osc}_k f + \operatorname{osc}_k g)$, and
+multiplying by $\Delta x_k$ and summing,
+$$
+U(fg, P) - L(fg, P) \le K\bigl(U(f, P) - L(f, P)\bigr) + K\bigl(U(g, P) - L(g, P)\bigr) .
+$$
+A common refinement of partitions that make both brackets smaller than $\varepsilon/(2K + 1)$ makes the
+right side smaller than $\varepsilon$, so $fg$ is integrable.
+
+For integration by parts, let $f, g$ be the integrable extensions of $F'$ and $G'$. The function $FG$ is
+continuous on $[a, b]$ and differentiable on $(a, b)$ with $(FG)' = F'G + FG'$, which agrees on $(a, b)$
+with $fG + Fg$. That function is integrable, since $F, G$ are continuous and products and sums of
+integrable functions are integrable. Part (2) of the fundamental theorem gives
+$\int_a^b (fG + Fg) = [FG]_a^b$, and linearity splits the left side.
+</Solution>
+</Exercise>
+
+<Exercise id="02Z0" difficulty="1">
+(Mean value theorem for integrals) Let $f \colon [a, b] \to \mathbb{R}$ be continuous. Show that
+$\int_a^b f = f(c)(b - a)$ for some $c \in [a, b]$. Does this hold for the jump function that is $0$ on
+$[0, 1/2)$ and $1$ on $[1/2, 1]$?
+
+<Solution>
+By the extreme value theorem (<Ref id="01MW" number />), $f$ has a minimum value $m$ and a maximum value
+$M$. Since $m \le f \le M$, monotonicity gives $m(b - a) \le \int_a^b f \le M(b - a)$, so
+$y = \frac{1}{b - a}\int_a^b f$ lies between $m$ and $M$. These are values of $f$, so the intermediate
+value theorem, applied on the closed interval between a minimum point and a maximum point, gives $c$ with
+$f(c) = y$. (If some minimum point is also a maximum point, then $m = M$, so $f$ is constant and every $c$
+works.)
+
+For the jump function on $[0, 1]$, the integral is $1/2$, but $f$ takes only the values $0$ and $1$. So no
+$c$ works: continuity is needed for the intermediate value step.
+</Solution>
+</Exercise>
+
+<Exercise id="02Z1" difficulty="2">
+(a) Show that $\int_0^\infty \frac{dx}{1 + x^2}$ converges, with value at most $2$.
+
+(b) Show that the improper integral $\int_0^1 \frac{dx}{x}$ diverges.
+
+<Hint>
+
+For (b), substitute $x = 1/t$ in $\int_{1/N}^1 \frac{dx}{x}$.
+
+</Hint>
+
+<Solution>
+(a) The integrand $f(x) = 1/(1 + x^2)$ is continuous and positive. By additivity,
+$\int_0^R f = \int_0^1 f + \int_1^R f$ for $R \gt 1$. On $[0, 1]$, $f \le 1$, so $\int_0^1 f \le 1$. On
+$[1, \infty)$, $f(x) \le 1/x^2$, and $\int_1^\infty x^{-2}\,dx = 1$ (Examples), so $\int_1^R f \le 1$ by
+monotonicity. So $\int_0^R f \le 2$ for every $R$, and by part (1) of the theorem on improper integrals,
+$\int_0^\infty f$ converges with value at most $2$. (Its value is $\pi/2 \approx 1.571$, which we shall not
+need.)
+
+(b) Let $N \ge 2$ be an integer and $\varphi(t) = 1/t$ on $[1, N]$, which is continuously differentiable
+with $\varphi'(t) = -1/t^2$ and maps $[1, N]$ into $[1/N, 1]$. With $f(x) = 1/x$, continuous on $[1/N, 1]$,
+we have $f(\varphi(t))\varphi'(t) = t \cdot (-1/t^2) = -1/t$. The substitution rule gives
+$$
+\int_1^N \Bigl(-\frac1t\Bigr)dt = \int_{1}^{1/N} \frac{dx}{x}, \quad\text{that is,}\quad \int_{1/N}^1 \frac{dx}{x} = \int_1^N \frac{dt}{t} .
+$$
+By the integral test inequality, the right side is at least $\sum_{n=2}^N 1/n$, which is unbounded as $N$
+grows because the harmonic series diverges (<Ref id="01MG" number />). Since $1/x \ge 0$, part (1) of the
+theorem on improper integrals (for $(0, 1]$) shows that the integral diverges. The substitution has turned
+a singularity at $0$ into an infinite interval, and the same comparison settles both.
+</Solution>
+</Exercise>
+
+<Exercise id="1UU6" difficulty="2">
+For $x \gt 0$ let $\ell(x) = \int_1^x \frac{dt}{t}$.
+
+(a) Show that $\ell$ is differentiable on $(0, \infty)$ with $\ell'(x) = 1/x$, and that it is strictly
+increasing.
+
+(b) Show that $\ell(xy) = \ell(x) + \ell(y)$ for all $x, y \gt 0$.
+
+(c) Deduce that $\ell(2^n) = n\,\ell(2)$ for every integer $n \ge 1$, and again that
+$\int_1^\infty \frac{dt}{t}$ diverges.
+
+<Hint>
+
+For (b), fix $y$ and differentiate $x \mapsto \ell(xy) - \ell(x)$.
+
+</Hint>
+
+<Solution>
+(a) Let $c \gt 0$, and choose $0 \lt a \lt b$ such that $1$ and $c$ lie in $(a, b)$. On $[a, b]$ the
+function $1/t$ is continuous. By additivity, $\ell(x) = \int_a^x \frac{dt}{t} - \int_a^1 \frac{dt}{t}$ for
+every $x \in [a, b]$, for $x \lt 1$ by the convention on oriented integrals. The second integral is a
+constant. So part (1) of the fundamental theorem gives $\ell'(c) = 1/c$. Since $1/x \gt 0$, the function is
+strictly increasing (<Ref id="01N2" number />).
+
+(b) Fix $y \gt 0$ and let $g(x) = \ell(xy) - \ell(x)$ for $x \gt 0$. By the chain rule,
+$$
+g'(x) = \frac{1}{xy} \cdot y - \frac1x = 0 .
+$$
+A function with derivative $0$ on an interval is constant, so $g(x) = g(1) = \ell(y) - \ell(1) = \ell(y)$
+for all $x \gt 0$.
+
+(c) The formula holds for $n = 1$. If it holds for $n$, then
+$\ell(2^{n+1}) = \ell(2^n) + \ell(2) = (n + 1)\ell(2)$ by (b). Since $\ell$ is strictly increasing,
+$\ell(2) \gt \ell(1) = 0$. So the numbers $\ell(2^n) = n\,\ell(2)$ are unbounded, and the integral diverges
+by part 1 of the theorem on improper integrals.
+
+The function $\ell$ turns products into sums. It is the logarithm, which <Ref id="00NI" /> introduces in
+another way.
+</Solution>
+</Exercise>
+
+## Where this leads
+
+When is the integral of a limit of functions the limit of their integrals? <Ref id="00NI" /> gives a condition,
+and uses it to integrate power series term by term. The logarithm is also defined there, and by the
+fundamental theorem it satisfies $\log x = \int_1^x dt/t$. Integrals over rectangles and regions of
+$\mathbb{R}^n$, and the change of variables formula that extends substitution, are the subject of
+<Ref id="00NO" />.
+
+Complex analysis integrates along a path $\gamma \colon [a, b] \to \mathbb{C}$ by setting
+$\int_\gamma f(z)\,dz = \int_a^b f(\gamma(t))\gamma'(t)\,dt$, an integral of a complex-valued function on
+an interval of exactly the kind treated here. The estimate $\lvert \int f\rvert \le \int \lvert f\rvert$
+becomes the basic bound on contour integrals in <Ref id="00NR" />, and improper integrals reappear in the
+Gamma function of <Ref id="00NY" />.

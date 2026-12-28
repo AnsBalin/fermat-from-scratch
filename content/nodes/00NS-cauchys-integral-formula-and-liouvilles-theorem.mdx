@@ -1,0 +1,778 @@
+---
+id: "00NS"
+title: "Cauchy's integral formula and Liouville's theorem"
+summary: "Cauchy's integral formula in a disc, power series expansions of holomorphic functions, Cauchy's estimates, Liouville's theorem, the fundamental theorem of algebra and Morera's theorem."
+kind: theorem
+area: complex-analysis
+level: undergrad
+unit: complex-analysis
+requires: ["00NR"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "ahlfors Ch. 4 §§2-3"
+  - "stein-shakarchi Ch. 2 §4-5"
+tags: []
+---
+
+Take a polynomial, say $f(z) = z^n$, a point $c \in \mathbb{C}$ and a radius $r \gt 0$, and
+average the values of $f$ round the circle of radius $r$ about $c$. The points of the circle are
+$c + re^{it}$ for $0 \le t \le 2\pi$, and the binomial theorem gives
+$$
+(c + re^{it})^n = \sum_{k=0}^{n} \binom{n}{k} c^{n-k} r^k e^{ikt} .
+$$
+For an integer $k \ne 0$ the function $e^{ikt}$ has the primitive $e^{ikt}/(ik)$, which takes the
+same value at $t = 0$ and $t = 2\pi$, so $\int_0^{2\pi} e^{ikt}\,dt = 0$. Only the term $k = 0$
+survives, and
+$$
+\frac{1}{2\pi}\int_0^{2\pi} (c + re^{it})^n \, dt = c^n = f(c) .
+$$
+So the value of $z^n$ at the centre of a circle is the average of its values on the circle, and by
+linearity the same is true of every polynomial.
+
+Nothing of the kind holds for functions that are merely differentiable in the real sense. The
+function $z \mapsto \lvert z\rvert^2$ is $1$ at every point of the unit circle, so its average there is
+$1$, but its value at the centre is $0$. We could change its values near the centre in any smooth
+way we liked, and the circle would not notice.
+
+Is the averaging property special to polynomials? Let us test a holomorphic function that is not one:
+$$
+f(z) = \frac{1}{2 - z}, \qquad z \ne 2 .
+$$
+On the unit circle $z = e^{it}$, and the geometric series gives
+$$
+\frac{1}{2 - e^{it}} = \frac12 \cdot \frac{1}{1 - e^{it}/2} = \sum_{n \ge 0} \frac{e^{int}}{2^{n+1}} .
+$$
+The terms have modulus $1/2^{n+1}$ whatever $t$ is, so the series converges uniformly in $t$ and we
+may integrate it term by term (<Ref id="01OK" number />). Again only the term with $n = 0$ survives,
+and the average is $\tfrac12$, which is $f(0)$.
+
+In this chapter we show that every holomorphic function has this property, and a much stronger one. Its
+values on a circle determine its values at *every* point inside the circle, not only at the centre, by an
+explicit integral called *Cauchy's integral formula*. The rest of the chapter is drawn out of that one
+formula. We shall keep $1/(2 - z)$ beside us as we go, because everything about it can be computed by hand:
+each theorem will say something about it that we can check.
+
+## A margin around a compact set
+
+Throughout, $U$ is an open subset of $\mathbb{C}$. We use the open and closed discs $B(c, r)$ and
+$\bar B(c, r)$ of <Ref id="00NP" />, and we allow $r = \infty$ in $B(c, \infty) = \mathbb{C}$. From
+<Ref id="00NR" /> we take paths and the integrals along them, the length estimate, Cauchy's theorem for
+star-shaped sets and winding numbers. In particular:
+
+- $[a, b]$ is the segment path from $a$ to $b$;
+- $\int_{\lvert w - c\rvert = r} g(w)\,dw$ is the integral along the positively oriented circle
+  $t \mapsto c + re^{it}$, $0 \le t \le 2\pi$, a path of length $2\pi r$;
+- $\Delta$ denotes a closed solid triangle, which may be degenerate, and $\partial\Delta$ its boundary path.
+
+In this chapter we shall often know that a closed disc lies in $U$ and want a slightly larger disc that still
+does. For one point there is no difficulty: that a point of $U$ has some room around it is the definition of
+an open set. But different points have different amounts of room. In $U = B(0, 1)$ the point $z$ has room
+$1 - \lvert z\rvert$, and this shrinks to $0$ as $z$ moves towards the edge. The next lemma says that over
+a *compact* subset the amount of room cannot shrink to $0$: one margin $\delta$ serves for all points
+at once. We need it several times here and in the next chapters.
+
+<Theorem id="01RQ" name="A margin around a compact set" label="Lemma">
+Let $K$ be a compact subset of the open set $U \subseteq \mathbb{C}$. There is $\delta \gt 0$ such that
+the set
+$$
+K^\delta = \lbrace w \in \mathbb{C} : \lvert w - z\rvert \le \delta \text{ for some } z \in K \rbrace
+$$
+is compact and contained in $U$. If $K = \bar B(c, r)$, then $B(c, r + \delta) \subseteq K^\delta$.
+</Theorem>
+
+<Diagram name="00NS-margin" alt="A large dashed region labelled U contains a smaller solid region labelled K. Around K is a shaded band of constant width, whose outer edge is still inside U. A point z on the edge of K has a small circle of radius delta drawn round it, and the disc inside that circle stays within the band and K.">
+The shaded set is $K^\delta$. Every disc of radius $\delta$ about a point $z$ of $K$ stays inside it, and so
+stays inside $U$. The same $\delta$ works for every $z$, including those closest to the edge of $U$.
+</Diagram>
+
+<Proof>
+**Step 1: finding $\delta$.** We look for $\delta \gt 0$ such that $\lvert w - z\rvert \le \delta$ and
+$z \in K$ imply $w \in U$. Suppose there is none. Then for every $n \ge 1$ the choice $\delta = 1/n$ fails, so
+there are $z_n \in K$ and $w_n \notin U$ with $\lvert w_n - z_n\rvert \le 1/n$. Since $K$ is compact, it is
+sequentially compact (<Ref id="01OX" number />), so a subsequence $z_{n_j}$ converges to
+some $z \in K$. Then
+$$
+\lvert w_{n_j} - z\rvert \le \frac{1}{n_j} + \lvert z_{n_j} - z\rvert \to 0 ,
+$$
+so $w_{n_j} \to z$ as well. The complement $\mathbb{C} \setminus U$ is closed and contains every $w_{n_j}$, so it
+contains their limit $z$ (<Ref id="01O1" number />, part 4). This contradicts $z \in K \subseteq U$.
+
+Fix such a $\delta$. By its choice, $K^\delta \subseteq U$.
+
+**Step 2: $K^\delta$ is compact.** It is bounded, since $K$ is bounded (<Ref id="01OZ" number />) and every point
+of $K^\delta$ is within $\delta$ of $K$. It is also closed. Indeed, let $w_n \in K^\delta$ converge to $w$, and
+choose $z_n \in K$ with $\lvert w_n - z_n\rvert \le \delta$. Pass to a subsequence with
+$z_{n_j} \to z \in K$. Taking limits in $\lvert w_{n_j} - z_{n_j}\rvert \le \delta$ gives
+$\lvert w - z\rvert \le \delta$, so $w \in K^\delta$. A closed and bounded subset of $\mathbb{C}$ is compact, by
+the Heine-Borel theorem (<Ref id="01P0" number />).
+
+**Step 3: a disc.** Let $K = \bar B(c, r)$ and $\lvert w - c\rvert \lt r + \delta$. If
+$\lvert w - c\rvert \le r$, then $w \in K$. Otherwise walk from $c$ towards $w$ and stop at distance $r$, at the point
+$z = c + r(w - c)/\lvert w - c\rvert$. Then $z \in K$ and $\lvert w - z\rvert = \lvert w - c\rvert - r \lt \delta$.
+In both cases $w \in K^\delta$.
+</Proof>
+
+We use the last sentence of the lemma in this form: *if $\bar B(c, r) \subseteq U$, then
+$B(c, R) \subseteq U$ for some $R \gt r$.* For a set that is not compact this can fail. The open disc
+$B(0, 1)$ is contained in the open set $U = B(0, 1)$, and there is no margin at all.
+
+## Cauchy's integral formula
+
+Fix a circle and a point $z$ inside it. The formula recovers $f(z)$ from the values $f(w)$ on the circle.
+It weights each value by $1/(w - z)$, so the points of the circle close to $z$ count for more.
+
+<Theorem id="01RR" name="Cauchy's integral formula">
+Let $f$ be holomorphic on an open set $U$ that contains the closed disc $\bar B(c, r)$, where
+$r \gt 0$. Then for every $z$ with $\lvert z - c\rvert \lt r$,
+$$
+f(z) = \frac{1}{2\pi i} \int_{\lvert w - c\rvert = r} \frac{f(w)}{w - z}\,dw .
+$$
+</Theorem>
+
+At the centre $z = c$ this is the averaging property of the opening. There $w - c = re^{it}$ and
+$dw = ire^{it}\,dt$, so
+$$
+f(c) = \frac{1}{2\pi i}\int_0^{2\pi} \frac{f(c + re^{it})}{re^{it}}\,ire^{it}\,dt
+= \frac{1}{2\pi}\int_0^{2\pi} f(c + re^{it})\,dt . \tag{1}
+$$
+This is called the *mean value property* of holomorphic functions.
+
+Before the proof, let us check the formula for $f(w) = 1/(2 - w)$ on the unit circle, at a point $z$ with
+$\lvert z\rvert \lt 1$. We subtract the number $f(z)$ from $f(w)$ and divide by $w - z$:
+$$
+f(w) - f(z) = \frac{1}{2 - w} - \frac{1}{2 - z} = \frac{w - z}{(2 - w)(2 - z)} ,
+\qquad\text{so}\qquad
+\frac{f(w) - f(z)}{w - z} = \frac{1}{(2 - w)(2 - z)} .
+$$
+The factor $w - z$ has cancelled, and what is left is holomorphic in $w$ on the whole disc $B(0, 2)$. By
+Cauchy's theorem its integral round the unit circle is $0$. So
+$$
+\int_{\lvert w\rvert = 1} \frac{f(w)}{w - z}\,dw = f(z) \int_{\lvert w\rvert = 1} \frac{dw}{w - z} ,
+$$
+and the last integral is $2\pi i$ times the winding number of the circle about $z$, which is $1$. That
+is the formula. The proof in general is the same. The one difference is that we can no longer see the factor $w - z$
+cancel, so we must argue that the difference quotient causes no trouble at $w = z$.
+
+<Proof>
+The idea is to apply Cauchy's theorem not to $f$ but to the
+difference quotient of $f$ at $z$. That function is holomorphic except perhaps at the one point
+$z$, where it is still continuous, and this is exactly the generality in which <Ref id="00NR" />
+proves Cauchy's theorem.
+
+**Step 1: the difference quotient.** By the margin lemma (<Ref id="01RQ" number />) there is
+$\delta \gt 0$ with $V = B(c, r + \delta) \subseteq U$. Fix $z$ with
+$\lvert z - c\rvert \lt r$ and define $g \colon V \to \mathbb{C}$ by
+$$
+g(w) = \frac{f(w) - f(z)}{w - z} \quad (w \ne z), \qquad g(z) = f'(z) .
+$$
+On $V \setminus \lbrace z\rbrace$ the function $g$ is a quotient of holomorphic functions with
+nonvanishing denominator, so it is holomorphic there (<Ref id="01R0" number />). At $w = z$ it is
+continuous, because $g(w) \to f'(z)$ as $w \to z$ is the definition of $f'(z)$.
+
+**Step 2: Cauchy's theorem.** The disc $V$ is convex, hence star-shaped, so Cauchy's theorem
+(<Ref id="01RN" number />, in its form for functions continuous on $V$ and holomorphic off one point) gives
+$\int_\gamma g = 0$ for every closed path $\gamma$ in $V$. We take for $\gamma$ the circle
+$\lvert w - c\rvert = r$, which lies in $V$ and does not pass through $z$. On it
+$g(w) = (f(w) - f(z))/(w - z)$, so by linearity of the integral
+$$
+0 = \int_{\lvert w - c\rvert = r} \frac{f(w)}{w - z}\,dw - f(z) \int_{\lvert w - c\rvert = r} \frac{dw}{w - z} .
+$$
+
+**Step 3: the remaining integral.** It remains to show that $\int_{\lvert w - c\rvert = r} dw/(w - z) = 2\pi i$,
+that is, that the winding number of the circle about $z$ is $1$. The winding number is constant on each
+connected component of the complement of the circle (<Ref id="01RO" number />, part 2). The open disc
+$B(c, r)$ is convex, hence path-connected and so connected (<Ref id="01PI" number />), and it does not meet the
+circle; so it lies inside one component of the complement (<Ref id="01PH" number />). Therefore the winding
+number takes the same value at $z$ and at $c$. At $c$ it is $1$, since
+$\int_{\lvert w - c\rvert = r} dw/(w - c) = 2\pi i$ (<Ref id="01RL" number />). Substituting this into the
+previous display and dividing by $2\pi i$ gives the formula.
+</Proof>
+
+Each hypothesis has a job. The function must be holomorphic at every point *inside* the circle, not only near the
+circle itself. Take $f(w) = 1/w$ on the unit circle and $0 \lt \lvert z\rvert \lt 1$. Since
+$$
+\frac{1}{w(w - z)} = \frac1z\Bigl(\frac{1}{w - z} - \frac{1}{w}\Bigr) ,
+$$
+and both terms in the bracket have integral $2\pi i$ round the circle, the right-hand side of Cauchy's formula is
+$0$, while $f(z) = 1/z$ is not. The function $f$ fails to be holomorphic at the single point $0$, and the formula fails with
+it. The point $z$ must also be *inside* the circle. If $\lvert z - c\rvert \gt r$, then $f(w)/(w - z)$ is a holomorphic
+function of $w$ on some disc $B(c, R)$ with $R \gt r$, namely one that lies in $U$ and does not reach $z$. So its integral
+round the circle is $0$ by Cauchy's theorem, whatever $f(z)$ may be.
+
+Everything that follows comes from this formula in one of two ways: by expanding the factor $1/(w - z)$ in a
+geometric series, or by estimating the size of the integral.
+
+<Exercise id="030S" kind="check">
+Without parametrising, compute $\int_{\lvert w\rvert = 3} \frac{w^2 + 1}{w - 2}\,dw$ and
+$\int_{\lvert w - 5\rvert = 1} \frac{w^2 + 1}{w - 2}\,dw$.
+<Solution>
+For the first, $f(w) = w^2 + 1$ is entire and $2$ lies inside $\lvert w\rvert = 3$, so the integral is
+$2\pi i f(2) = 10\pi i$. For the second, the function $w \mapsto (w^2 + 1)/(w - 2)$ is holomorphic on
+the convex set $B(5, 2)$, which contains the circle $\lvert w - 5\rvert = 1$, so Cauchy's theorem
+(<Ref id="01RN" number />) gives $0$.
+</Solution>
+</Exercise>
+
+## Holomorphic functions are power series
+
+Look at the integrand $f(w)/(w - z)$ once more. The point $z$ appears in only one place, the factor
+$1/(w - z)$, and there in the simplest possible way. In the opening we expanded $1/(2 - z)$ in powers of $z$ as a
+geometric series. We can do the same with $1/(w - z)$, for each $w$ on the circle, in powers of $z - c$. Then
+the integral becomes a power series in $z - c$, and its coefficients are integrals that no longer
+involve $z$. So *every* holomorphic function is given near each point by a power series.
+
+<Theorem id="01RS" name="Holomorphic functions are power series">
+Let $f$ be holomorphic on $U$, let $c \in U$, and let $R \in (0, \infty]$ with $B(c, R) \subseteq U$.
+For $n \ge 0$ and $0 \lt r \lt R$ put
+$$
+a_n = \frac{1}{2\pi i} \int_{\lvert w - c\rvert = r} \frac{f(w)}{(w - c)^{n+1}}\,dw .
+$$
+
+1. The number $a_n$ does not depend on $r$.
+2. The power series $\sum_{n \ge 0} a_n (z - c)^n$ has radius of convergence at least $R$, and
+   its sum is $f(z)$ for every $z \in B(c, R)$.
+3. The derivative $f'$ is again holomorphic on $U$. Hence $f$ has complex derivatives
+   $f^{(n)}$ of every order on $U$, all holomorphic, and
+   $$
+   f^{(n)}(c) = n!\,a_n = \frac{n!}{2\pi i} \int_{\lvert w - c\rvert = r} \frac{f(w)}{(w - c)^{n+1}}\,dw
+   \qquad (0 \lt r \lt R).
+   $$
+</Theorem>
+
+The disc in the theorem is as large as it could be: any disc about $c$ that fits inside $U$ will do, and the
+series converges to $f$ on all of it. Nothing has to be made small.
+
+<Proof>
+The idea is that the factor $1/(w - z)$ in Cauchy's formula is a geometric
+series in $z - c$ when $w$ is on the circle and $z$ is inside it.
+
+**Step 1: expansion on one disc.** Fix $r$ with $0 \lt r \lt R$. The closed disc $\bar B(c, r)$ lies in
+the open set $B(c, R) \subseteq U$, so Cauchy's formula applies to it. Fix $z$ with
+$\lvert z - c\rvert \lt r$ and put $\rho = \lvert z - c\rvert/r$, so that $\rho \lt 1$. For $w$ on the circle,
+write $w - z = (w - c) - (z - c)$ and take out the larger term:
+$$
+\frac{1}{w - z} = \frac{1}{(w - c)\bigl(1 - \frac{z - c}{w - c}\bigr)}
+= \sum_{n \ge 0} \frac{(z - c)^n}{(w - c)^{n+1}} .
+$$
+This is a geometric series whose ratio has modulus $\lvert z - c\rvert/\lvert w - c\rvert = \rho$
+(<Ref id="01MD" number />).
+
+We want to multiply by $f(w)$ and integrate term by term, so we check uniform convergence. In the
+parametrisation $w = c + re^{it}$, multiply the series by $f(w)\,ire^{it}/(2\pi i)$.
+The $n$-th term becomes a continuous function of $t \in [0, 2\pi]$ of modulus at most
+$$
+\frac{1}{2\pi}\cdot M \cdot \frac{\lvert z - c\rvert^n}{r^{n+1}} \cdot r = \frac{M \rho^n}{2\pi},
+$$
+where $M$ is the maximum of $\lvert f\rvert$ on the circle, which exists because the circle is
+compact and $f$ is continuous (<Ref id="01P1" number />). Since $\sum \rho^n$ converges,
+the Weierstrass M-test (<Ref id="01OH" number />) shows that the series of functions of $t$ converges
+uniformly on $[0, 2\pi]$, and the theorem on limits of integrals (<Ref id="01OK" number />) lets us
+integrate term by term. With Cauchy's formula this gives
+$$
+f(z) = \frac{1}{2\pi i}\int_{\lvert w - c\rvert = r} \frac{f(w)}{w - z}\,dw
+= \sum_{n \ge 0} a_n(r)\,(z - c)^n ,
+$$
+where we temporarily write $a_n(r)$ for the coefficient $a_n$ computed with radius $r$.
+
+**Step 2: the coefficients do not depend on $r$.** Let $0 \lt r_1 \lt r_2 \lt R$. By Step 1, both
+power series $\sum a_n(r_1)(z - c)^n$ and $\sum a_n(r_2)(z - c)^n$ converge to $f(z)$ at every $z$
+in $B(c, r_1)$. A power series that converges at a point $z$ has radius of convergence at least
+$\lvert z - c\rvert$, since it diverges at every point beyond its radius (<Ref id="01ON" number />, part 2). So
+both series have radius at least $r_1$.
+
+A power series with positive radius is holomorphic inside its disc of convergence, and its $n$-th coefficient is
+its $n$-th derivative at the centre divided by $n!$ (<Ref id="01R7" number />, part 3). Both series have the same
+sum $f$ on $B(c, r_1)$, and complex derivatives at a point depend only on the values of the function near that
+point. So $f$ has derivatives of all orders at $c$, equal to those of either sum, and
+$a_n(r_1) = f^{(n)}(c)/n! = a_n(r_2)$ for every $n$. This proves part 1 of the theorem, and we
+drop the $r$ from the notation.
+
+**Step 3: the whole disc.** Every $z \in B(c, R)$ satisfies $\lvert z - c\rvert \lt r$ for some
+$r \lt R$, so by Step 1 the series $\sum a_n (z - c)^n$ converges at $z$ with sum $f(z)$. Since
+it converges at every point of $B(c, R)$, its radius of convergence is at least $R$, as in Step 2.
+This is part 2.
+
+**Step 4: derivatives.** The sum of a power series is holomorphic on its open
+disc of convergence, and its derivative is the termwise derived series, which is again a power
+series with the same radius (<Ref id="01R7" number />). On $B(c, R)$ the function $f$ equals such a sum, so $f'$
+equals a power series on $B(c, R)$, and therefore $f'$ is itself holomorphic on $B(c, R)$. Every point of $U$ is the
+centre of such a disc, so $f'$ is holomorphic on $U$. Applying this to $f'$, then to $f''$, and so
+on, every $f^{(n)}$ exists and is holomorphic on $U$. The formula $f^{(n)}(c) = n!\,a_n$ was
+obtained in Step 2. This is part 3.
+</Proof>
+
+For $f(z) = 1/(2 - z)$, on $U = \mathbb{C} \setminus \lbrace 2\rbrace$ with $c = 0$, the largest disc
+that fits is $B(0, 2)$. There
+$$
+\frac{1}{2 - z} = \sum_{n \ge 0} \frac{z^n}{2^{n+1}} \qquad (\lvert z\rvert \lt 2),
+$$
+the same geometric series as in the opening. So $a_n = 1/2^{n+1}$ and $f^{(n)}(0) = n!/2^{n+1}$. The theorem
+predicts convergence on $B(0, 2)$, and the series does no better: at $z = 2$ every term is $\tfrac12$. The disc of
+convergence reaches exactly as far as the point where $f$ is undefined.
+
+In general, since $U$ is open, every $c \in U$ has some disc $B(c, R)$ inside $U$. The union of all such discs
+is again such a disc, so there is a largest one, of radius
+$R_c = \sup\lbrace R : B(c, R) \subseteq U\rbrace$ (which is $\infty$ when $U = \mathbb{C}$). The
+series
+$$
+\sum_{n \ge 0} \frac{f^{(n)}(c)}{n!}(z - c)^n
+$$
+is called the *Taylor series* of $f$ at $c$, and the theorem says that it converges to $f$ on all of
+$B(c, R_c)$. A function that is given near each point of its domain by a convergent power series is called
+*analytic*. So holomorphic functions are analytic, and conversely analytic functions are holomorphic by
+<Ref id="01R7" number />.
+
+It is worth pausing over how much came from how little. We assumed only that $f'$ exists at every point. We did not even
+assume that it is continuous. We conclude that $f$ has derivatives of every order and is the sum of its Taylor series.
+Real functions behave quite differently. The function $x\lvert x\rvert$ is differentiable on $\mathbb{R}$, with
+derivative $2\lvert x\rvert$, and that derivative is not differentiable at $0$.
+
+<Exercise id="1UUJ" kind="check">
+Without computing any coefficients, find a disc on which the Taylor series of $\dfrac{e^z}{z^2 - 9}$ at $c = 1$
+converges to the function.
+<Solution>
+The function is holomorphic on $U = \mathbb{C} \setminus \lbrace 3, -3\rbrace$. The distance from $1$ to $3$ is $2$ and
+the distance from $1$ to $-3$ is $4$, so $B(1, 2) \subseteq U$. The series converges to the function on $B(1, 2)$.
+</Solution>
+</Exercise>
+
+## Cauchy's estimates and Liouville's theorem
+
+We turn to the second use of the formula: estimating. The derivative of a real function is not controlled by the
+size of the function. For example $\sin(nx)$ never exceeds $1$ in absolute value, but its derivative at $0$ is $n$, as
+large as we like. For a holomorphic function, a bound on a circle does bound the derivatives at the centre.
+
+<Theorem id="01RT" name="Cauchy's estimates" label="Corollary">
+Let $f$ be holomorphic on an open set containing $\bar B(c, r)$, where $r \gt 0$, and suppose
+$\lvert f(w)\rvert \le M$ for every $w$ with $\lvert w - c\rvert = r$. Then for every $n \ge 0$,
+$$
+\lvert f^{(n)}(c)\rvert \le \frac{n!\,M}{r^n} .
+$$
+</Theorem>
+
+<Proof>
+By the margin lemma (<Ref id="01RQ" number />), $f$ is holomorphic on some disc $B(c, R)$ with
+$R \gt r$. So part 3 of the power series theorem (<Ref id="01RS" number />) applies with this $r$:
+$$
+f^{(n)}(c) = \frac{n!}{2\pi i}\int_{\lvert w - c\rvert = r} \frac{f(w)}{(w - c)^{n+1}}\,dw .
+$$
+The path has length $2\pi r$, and on it the
+integrand has modulus $\lvert f(w)\rvert/r^{n+1} \le M/r^{n+1}$. The length estimate
+(<Ref id="01RJ" number />, part 5) gives
+$$
+\lvert f^{(n)}(c)\rvert \le \frac{n!}{2\pi}\cdot 2\pi r \cdot \frac{M}{r^{n+1}} = \frac{n!\,M}{r^n} .
+$$
+</Proof>
+
+The bound cannot be improved in general: for $f(z) = z^n$ and $c = 0$ we have $M = r^n$ and $f^{(n)}(0) = n!$, so
+both sides are $n!$. For $f(z) = 1/(2 - z)$ and a radius $r \lt 2$, we have $\lvert 2 - w\rvert \ge 2 - r$ on
+$\lvert w\rvert = r$, so $M = 1/(2 - r)$ will do. The estimate says
+$$
+\frac{n!}{2^{n+1}} = \lvert f^{(n)}(0)\rvert \le \frac{n!}{(2 - r)\,r^n} .
+$$
+With $r = 1$ this is only $n!$. A larger circle brings a larger power $r^n$ in the denominator, but
+$M$ grows too, and as $r \to 2$ it grows without bound. The estimate is a compromise between the two.
+
+What does the estimate say if the function stays bounded however large the circle is? Then $M$ stays fixed while
+$r^n$ grows, and nothing is left of the derivatives. A function that is holomorphic on all of $\mathbb{C}$ is called
+*entire* (<Ref id="01QY" number />); polynomials and $\exp$ are entire, and $1/(2 - z)$ is not.
+
+<Theorem id="01RU" name="Liouville's theorem">
+1. A bounded entire function is constant.
+2. More generally, let $k \ge 0$ be an integer and $C \ge 0$ a real number. If $f$ is entire and
+   $\lvert f(z)\rvert \le C(1 + \lvert z\rvert)^k$ for every $z \in \mathbb{C}$, then $f$ is a
+   polynomial of degree at most $k$.
+</Theorem>
+
+<Proof>
+The idea is to let the radius in Cauchy's estimates tend to infinity. We
+prove part 2; part 1 is the case $k = 0$, with $C$ a bound for $\lvert f\rvert$.
+
+Since $f$ is entire, the power series theorem (<Ref id="01RS" number />) applies with $c = 0$ and $R = \infty$. It
+gives $f(z) = \sum_{n \ge 0} a_n z^n$ for every $z \in \mathbb{C}$, with $a_n = f^{(n)}(0)/n!$. Let $r \gt 0$. On
+the circle $\lvert w\rvert = r$ we have $\lvert f(w)\rvert \le C(1 + r)^k$, so Cauchy's estimates give
+$$
+\lvert a_n\rvert = \frac{\lvert f^{(n)}(0)\rvert}{n!} \le \frac{C(1 + r)^k}{r^n} .
+$$
+Let $n \gt k$. For $r \ge 1$ we have $1 + r \le 2r$, so the right-hand side is at most
+$2^k C r^{k - n}$, which tends to $0$ as $r \to \infty$ because $k - n \lt 0$. The left-hand side does not
+depend on $r$, so $a_n = 0$. This holds for every $n \gt k$, so $f(z) = \sum_{n=0}^{k} a_n z^n$ is a polynomial of
+degree at most $k$. For $k = 0$ this says that $f$ is the constant $a_0$.
+</Proof>
+
+Both conditions in part 1 are needed. The function $1/(2 - z)$ is bounded outside $B(2, 1)$, where its modulus is
+at most $1$, but it is not entire, and it is not constant. The function $\exp$ is entire, but it is not bounded.
+And the theorem is about the whole plane, not the real line: $\sin x$ is bounded on $\mathbb{R}$ and is not
+constant. Its extension to $\mathbb{C}$ is entire, so
+Liouville's theorem says that it must be unbounded somewhere off the real line. Example 3 below shows where.
+
+Liouville's theorem gives a way to prove that something exists. Suppose that some object did not exist. Build
+from its absence a bounded entire function that is not constant, and we have a contradiction. The next section is the
+most famous use of this plan.
+
+## The fundamental theorem of algebra
+
+The polynomial $x^2 + 1$ has no root in $\mathbb{R}$. We enlarge $\mathbb{R}$ to $\mathbb{C}$ to give it one, and it
+might seem that further polynomials, now with complex coefficients, would force us to enlarge $\mathbb{C}$ again.
+They do not.
+
+<Theorem id="01RV" name="Fundamental theorem of algebra">
+Every polynomial of degree $d \ge 1$ with complex coefficients has a root in $\mathbb{C}$.
+Consequently every such polynomial is a product
+$$
+p(z) = a(z - \alpha_1)(z - \alpha_2)\cdots(z - \alpha_d)
+$$
+with $a \in \mathbb{C}^\times$ and $\alpha_1, \dots, \alpha_d \in \mathbb{C}$.
+</Theorem>
+
+Our guiding example shows the mechanism. The polynomial $p(z) = 2 - z$ has the reciprocal $1/(2 - z)$. This tends to
+$0$ as $\lvert z\rvert \to \infty$, so the only thing that prevents it from being a bounded entire function is the point
+$z = 2$, where $p$ has its root. A polynomial without a root would have no such point.
+
+<Proof>
+**The plan.** A polynomial without roots would have an entire reciprocal, and the reciprocal would be bounded because
+$\lvert p(z)\rvert$ grows with $\lvert z\rvert$. Liouville's theorem then says that the reciprocal is constant,
+which is absurd. So there is a root; dividing it out and repeating gives the factorisation.
+
+**Step 1: the reciprocal.** Let $p(z) = \sum_{j=0}^{d} c_j z^j$ with $d \ge 1$ and $c_d \ne 0$, and suppose that $p$
+has no root. Then $g = 1/p$ is entire, as a quotient of entire functions with nonvanishing denominator
+(<Ref id="01R0" number />).
+
+**Step 2: $\lvert p(z)\rvert$ is large when $\lvert z\rvert$ is large.** For $z \ne 0$ we take out the leading power
+and use the triangle inequality:
+$$
+\lvert p(z)\rvert = \lvert z\rvert^d \Bigl\lvert c_d + \sum_{j=0}^{d-1} c_j z^{j - d} \Bigr\rvert
+\ge \lvert z\rvert^d \Bigl( \lvert c_d\rvert - \sum_{j=0}^{d-1} \lvert c_j\rvert\,\lvert z\rvert^{j - d} \Bigr) .
+$$
+Put $S = \sum_{j \lt d} \lvert c_j\rvert$ and $\rho = \max(1, 2S/\lvert c_d\rvert)$, and let
+$\lvert z\rvert \ge \rho$. Each exponent $j - d$ is at most $-1$ and $\lvert z\rvert \ge 1$, so
+$\lvert z\rvert^{j - d} \le \lvert z\rvert^{-1}$. Therefore the bracket is at least
+$\lvert c_d\rvert - S/\lvert z\rvert$, and this is at least $\lvert c_d\rvert/2$ because
+$\lvert z\rvert \ge 2S/\lvert c_d\rvert$. Hence $\lvert p(z)\rvert \ge \lvert c_d\rvert\rho^d/2$.
+
+**Step 3: $g$ is bounded.** By Step 2, $\lvert g(z)\rvert \le 2/(\lvert c_d\rvert\rho^d)$ for
+$\lvert z\rvert \ge \rho$. On the compact disc $\bar B(0, \rho)$ the continuous function $\lvert g\rvert$ is
+bounded (<Ref id="01P1" number />). So $g$ is bounded on $\mathbb{C}$.
+
+**Step 4: the contradiction.** By Liouville's theorem $g$ is constant, so $p = 1/g$ is constant. But then every
+derivative of $p$ is $0$, while $p^{(d)} = d!\,c_d \ne 0$ and $d \ge 1$. This contradiction shows that $p$ has a root.
+
+**Step 5: the factorisation.** We use induction on $d$. Let $\alpha$ be a root of $p$. For every $j \ge 1$,
+$$
+z^j - \alpha^j = (z - \alpha)(z^{j-1} + z^{j-2}\alpha + \cdots + \alpha^{j-1}),
+$$
+so
+$$
+p(z) = p(z) - p(\alpha) = \sum_{j = 1}^{d} c_j(z^j - \alpha^j) = (z - \alpha)q(z),
+$$
+where $q$ is a polynomial of degree $d - 1$ with leading coefficient $c_d$. If $d = 1$, then $q = c_d$ is constant and
+$p(z) = c_d(z - \alpha)$. If $d \ge 2$, the induction hypothesis factorises $q$, and hence $p$.
+</Proof>
+
+In the language of field theory, the first sentence of the theorem says that $\mathbb{C}$ is *algebraically
+closed*. The proof does not tell us how to find the roots. It shows only that their absence is impossible.
+
+## Morera's theorem
+
+The last result runs Cauchy's theorem backwards. Goursat's theorem (<Ref id="01RM" number />) says that the integral
+of a holomorphic function round every triangle vanishes. Morera's theorem says that a continuous function
+with this property is holomorphic.
+
+The value of such a converse is practical. Many functions are built as limits of other functions, or as integrals
+depending on a parameter. For these it is hard to check directly that the limit defining $f'(z)$ exists. It is often
+easy to compute the integral round a triangle, because integrals can be exchanged with uniform limits and with
+other integrals.
+
+<Theorem id="01RW" name="Morera's theorem">
+Let $f \colon U \to \mathbb{C}$ be continuous, and suppose that $\int_{\partial\Delta} f(z)\,dz = 0$
+for every closed triangle $\Delta \subseteq U$. Then $f$ is holomorphic on $U$.
+</Theorem>
+
+<Proof>
+The idea is to build a primitive $F$ of $f$ on each disc in $U$ exactly as for
+Cauchy's theorem in <Ref id="00NR" />, using the hypothesis on triangles in place of Goursat's
+theorem. The function $F$ is holomorphic, so by the power series theorem its derivative $f$ is
+holomorphic too.
+
+**Step 1: defining $F$.** Whether $f$ is holomorphic at a point depends only on its values near that point, so it
+suffices to show that $f$ is holomorphic on every open disc $D = B(c, R) \subseteq U$. For $z \in D$ define
+$$
+F(z) = \int_{[c, z]} f(w)\,dw ,
+$$
+which makes sense because $D$ is convex, so $[c, z] \subseteq D$.
+
+**Step 2: the increment of $F$.** Fix $z \in D$ and let $h \ne 0$
+be so small that $z + h \in D$. The closed triangle with vertices $c$, $z$, $z + h$ lies in the
+convex set $D$, so by hypothesis
+$$
+\int_{[c, z]} f + \int_{[z, z + h]} f + \int_{[z + h, c]} f = 0 .
+$$
+Reversing the last segment changes the sign of its integral (<Ref id="01RJ" number />, part 3), so
+$F(z + h) - F(z) = \int_{[z, z + h]} f$.
+
+**Step 3: $F' = f$.** The constant $f(z)$ has the primitive $w \mapsto f(z)w$, so
+$\int_{[z, z + h]} f(z)\,dw = f(z)h$, and
+$$
+\frac{F(z + h) - F(z)}{h} - f(z) = \frac{1}{h}\int_{[z, z + h]} \bigl(f(w) - f(z)\bigr)\,dw .
+$$
+The segment has length $\lvert h\rvert$, so by the length estimate the right-hand side has modulus
+at most
+$$
+\sup\lbrace \lvert f(w) - f(z)\rvert : w \in [z, z + h] \rbrace .
+$$
+This tends to $0$ as $h \to 0$ because $f$ is continuous at $z$. Hence $F$ is holomorphic on $D$ with
+$F' = f$.
+
+**Step 4: conclusion.** The derivative of a holomorphic function is
+holomorphic (<Ref id="01RS" number />, part 3), so $f = F'$ is holomorphic on $D$.
+</Proof>
+
+Continuity cannot be dropped. Let $f$ be $1$ at the point $0$ and $0$ everywhere else. Changing a function at one point
+does not change its integral along a segment, so all the integrals round triangles are $0$, but $f$ is not even continuous at $0$.
+
+Degenerate triangles cost nothing in the hypothesis. For them the integral vanishes for every
+continuous $f$, by reversal and joining of paths (<Ref id="01RJ" number />, parts 3 and 4); this is Step 0
+of the proof of Goursat's theorem in <Ref id="00NR" />. So it is enough to check the condition on triangles whose
+vertices do not lie on a line.
+
+Here is a first application. Goursat's theorem allowed one exceptional point $p$, at which $f$ was assumed only to be
+continuous, and still concluded that all triangle integrals vanish. By Morera's theorem such an $f$ is holomorphic on all
+of $U$, including at $p$. So the exceptional point was never exceptional. For instance, the difference quotient $g$ in the proof
+of Cauchy's formula is holomorphic at $z$ after all, just as we saw by cancellation in the case of $1/(2 - w)$.
+
+## Examples
+
+**Example 1 (computing integrals with the formula).** Cauchy's formula evaluates integrals that
+would be unpleasant to compute from the parametrisation. Take $f = \exp$, which is entire, and the
+circle $\lvert w\rvert = 2$, which contains the point $1$ in its interior. Then
+$$
+\int_{\lvert w\rvert = 2} \frac{e^w}{w - 1}\,dw = 2\pi i\, e^1 = 2\pi i e .
+$$
+For the derivative formula, take the circle $\lvert w\rvert = 1$ centred at $0$ and $n = 2$:
+$$
+\int_{\lvert w\rvert = 1} \frac{e^w}{w^3}\,dw = \frac{2\pi i}{2!}\,\exp''(0) = \pi i .
+$$
+
+**Example 2 (where a Taylor series stops converging).** On the real line the function
+$x \mapsto 1/(1 + x^2)$ is defined and infinitely differentiable everywhere, yet its Taylor series
+at $0$,
+$$
+\frac{1}{1 + x^2} = \sum_{n \ge 0} (-1)^n x^{2n},
+$$
+converges only for $\lvert x\rvert \lt 1$. Nothing visible on the real line explains why it stops at
+$1$. In the complex plane the reason is in plain sight. The function $f(z) = 1/(1 + z^2)$ is holomorphic on
+$U = \mathbb{C} \setminus \lbrace i, -i\rbrace$, and the largest disc about $0$ inside $U$ is
+$B(0, 1)$, since $\lvert \pm i\rvert = 1$. By the power series theorem the Taylor series at $0$
+converges at least on $B(0, 1)$.
+
+It cannot have a radius $R \gt 1$. Its sum $s$ would then be
+continuous on $B(0, R)$, which contains $i$, and so bounded near $i$. But $s = f$ on $B(0, 1)$, and
+$\lvert f(ti)\rvert = 1/(1 - t^2) \to \infty$ as $t \to 1$ with $0 \le t \lt 1$. So the radius of
+convergence is exactly $1$, the distance from $0$ to the nearest point where $f$ is not
+defined.
+
+The same reasoning at a centre $c \in \mathbb{R}$ shows that the Taylor series of $1/(1 + x^2)$ at $c$
+has radius of convergence $\lvert c - i\rvert = \sqrt{1 + c^2}$.
+
+<Diagram name="00NS-taylor-discs" alt="The complex plane with crosses at i and minus i. A circle of radius 1 is centred at 0 and a dashed circle of radius square root of 2 is centred at 1. Both circles pass through the two crosses.">
+The discs of convergence of the Taylor series of $1/(1 + z^2)$ at $0$ (solid) and at $1$ (dashed). Each
+grows until it meets the points $\pm i$. The real line, where the function has no fault at all, only shows us where the
+discs cross it.
+</Diagram>
+
+**Example 3 (sine is unbounded on $\mathbb{C}$).** Liouville's theorem predicts that the entire
+function $\sin z = (e^{iz} - e^{-iz})/(2i)$ (<Ref id="01R9" number />) is unbounded, since it is not constant.
+We can see this directly: for real $y$,
+$$
+\sin(iy) = \frac{e^{-y} - e^{y}}{2i} , \qquad \lvert\sin(iy)\rvert = \frac{e^{\lvert y\rvert} - e^{-\lvert y\rvert}}{2} ,
+$$
+and this tends to $\infty$ as $\lvert y\rvert \to \infty$. Sine is bounded along the real axis and grows
+exponentially along the imaginary axis.
+
+**Example 4 (the hypotheses of Liouville's theorem).** The function $f(z) = 1/z$ is holomorphic
+and bounded on $\lbrace \lvert z\rvert \gt 1\rbrace$, and $f(z) = z/(1 + \lvert z\rvert)$ is bounded on
+$\mathbb{C}$. Neither is constant, and neither contradicts Liouville's theorem. The first is not
+defined on all of $\mathbb{C}$. The second is bounded and not constant, so it cannot be entire:
+Liouville's theorem itself tells us that it fails to be complex differentiable somewhere.
+
+In the second part of Liouville's theorem the growth exponent controls the degree. The function $f(z) = z^2$
+satisfies $\lvert f(z)\rvert \le (1 + \lvert z\rvert)^2$, so $k = 2$ is allowed. The bound
+$\lvert z^2\rvert \le C(1 + \lvert z\rvert)$ fails for large $\lvert z\rvert$ whatever $C$ is, as it must, since $z^2$ is
+not a polynomial of degree at most $1$.
+
+## Exercises
+
+<Exercise id="030T" difficulty="1">
+Compute $\displaystyle\int_{\lvert w\rvert = 2} \frac{\cos w}{w(w - 1)}\,dw$.
+
+<Hint>
+
+Use partial fractions.
+
+</Hint>
+
+<Solution>
+For $w \ne 0, 1$,
+$$
+\frac{1}{w(w - 1)} = \frac{1}{w - 1} - \frac{1}{w},
+$$
+as one sees by putting the right-hand side over the common denominator $w(w - 1)$. So the integral
+is the difference of two integrals to which Cauchy's formula applies with the entire function
+$f = \cos$ (<Ref id="01R9" number />, part 1) and the circle $\lvert w\rvert = 2$, which contains both $1$ and $0$
+in its interior:
+$$
+\int_{\lvert w\rvert = 2} \frac{\cos w}{w - 1}\,dw - \int_{\lvert w\rvert = 2} \frac{\cos w}{w}\,dw
+= 2\pi i\cos 1 - 2\pi i \cos 0 = 2\pi i(\cos 1 - 1) .
+$$
+Numerically this is about $-2.8884\,i$.
+</Solution>
+</Exercise>
+
+<Exercise id="030U" difficulty="2">
+Let $f$ be entire, and suppose there is a real $M$ with $\operatorname{Re} f(z) \le M$ for every
+$z$. Show that $f$ is constant.
+
+<Solution>
+The idea is that $\lvert e^{f}\rvert$ depends only on $\operatorname{Re} f$. Put $g = \exp \circ f$, which is entire as a composite of entire functions (<Ref id="01R0" number />, part 3). Write
+$f = u + iv$. By <Ref id="01R9" number />, part 4, $e^{u + iv} = e^u(\cos v + i\sin v)$, and
+$\cos^2 v + \sin^2 v = 1$, so
+$$
+\lvert g(z)\rvert = e^{u(z)} \le e^M .
+$$
+So $g$ is bounded and entire, hence constant by Liouville's theorem. By the chain rule
+(<Ref id="01R0" number />, part 3), $0 = g' = f' \cdot (\exp \circ f)$. The exponential never vanishes
+(<Ref id="01R9" number />, part 5: it takes values in $\mathbb{C}^\times$), so $f' = 0$ on $\mathbb{C}$. Since $\mathbb{C}$
+is connected, $f$ is constant (<Ref id="01R4" number />).
+
+The same argument applied to $-f$, $if$ or $-if$ shows that $f$ is constant if $\operatorname{Re} f$ is
+bounded below, or $\operatorname{Im} f$ is bounded on one side. More generally, every open half-plane
+is $\lbrace w : \operatorname{Re}(e^{i\theta}w) \gt M\rbrace$ for some real $\theta$ and $M$, and applying the
+argument to $e^{i\theta}f$ shows that the image of a nonconstant entire function meets every open
+half-plane.
+</Solution>
+</Exercise>
+
+<Exercise id="030V" difficulty="2">
+Let $f$ be entire with $f(z + 1) = f(z)$ and $f(z + i) = f(z)$ for every $z$. Show that $f$ is
+constant.
+
+<Solution>
+First, $f(z + m + ni) = f(z)$ for all integers $m, n$. For $m \ge 0$ this follows from
+$f(z + 1) = f(z)$ by induction on $m$; for $m \lt 0$ apply that case at the point $z + m$:
+$f(z) = f((z + m) + \lvert m\rvert) = f(z + m)$. The same argument handles $n$, using
+$f(z + i) = f(z)$.
+
+Let $Q = \lbrace x + iy : 0 \le x \le 1, \ 0 \le y \le 1\rbrace$. It is closed and bounded, hence
+compact (<Ref id="01P0" number />), so the continuous function $\lvert f\rvert$ has a maximum $M$ on $Q$. Any
+$z = x + iy$ can be written $z = z_0 + m + ni$ with $m = \lfloor x\rfloor$, $n = \lfloor y\rfloor$ and
+$z_0 = (x - m) + i(y - n) \in Q$. Then $\lvert f(z)\rvert = \lvert f(z_0)\rvert \le M$. So $f$ is
+bounded and entire, hence constant by Liouville's theorem.
+
+This is a first glimpse of a theme of the later chapters on elliptic curves. A function on
+$\mathbb{C}$ with two independent periods, such as $1$ and $i$, cannot be holomorphic everywhere unless
+it is constant; the interesting doubly periodic functions are allowed to become infinite at some
+points.
+</Solution>
+</Exercise>
+
+<Exercise id="030W" difficulty="2">
+Let $f$ be entire with $\lvert f(z)\rvert \le \sqrt{\lvert z\rvert}$ for every $z \in \mathbb{C}$. Show that
+$f = 0$. Does the conclusion survive if the bound is only assumed for $\lvert z\rvert \ge 1$?
+
+<Solution>
+Since $\sqrt{\lvert z\rvert} \le 1 + \lvert z\rvert$, part 2 of Liouville's theorem with $k = 1$ shows
+that $f(z) = a_0 + a_1 z$. We sharpen this with Cauchy's estimates. For every $r \gt 0$, on the
+circle $\lvert w\rvert = r$ we have $\lvert f\rvert \le \sqrt r$, so
+$\lvert a_1\rvert = \lvert f'(0)\rvert \le \sqrt r/r = r^{-1/2}$, which tends to $0$ as $r \to \infty$.
+So $a_1 = 0$ and $f = a_0$. Finally $\lvert a_0\rvert = \lvert f(0)\rvert \le \sqrt 0 = 0$.
+
+If the bound is assumed only for $\lvert z\rvert \ge 1$, Cauchy's estimates still apply on every
+circle $\lvert w\rvert = r$ with $r \ge 1$. Writing $f(z) = \sum_{n \ge 0} a_n z^n$ on $\mathbb{C}$
+(<Ref id="01RS" number />), they give $\lvert a_n\rvert \le \sqrt r/r^n$ for every $n \ge 1$, which tends to $0$ as
+$r \to \infty$. So $a_n = 0$ for $n \ge 1$, and $f$ is constant. But the last step
+used the bound at $z = 0$. Indeed every constant $f = a_0$ with $\lvert a_0\rvert \le 1$ satisfies
+$\lvert f(z)\rvert \le 1 \le \sqrt{\lvert z\rvert}$ for $\lvert z\rvert \ge 1$. So the conclusion becomes
+"$f$ is a constant of modulus at most $1$".
+</Solution>
+</Exercise>
+
+<Exercise id="030X" difficulty="3">
+Let $f$ be holomorphic on the open unit disc $B(0, 1)$ with
+$\lvert f(z)\rvert \le 1/(1 - \lvert z\rvert)$ for every $z$ in it. Show that for every $n \ge 1$,
+$$
+\lvert f^{(n)}(0)\rvert \le n!\,\frac{(n + 1)^{n+1}}{n^n} \le e\,(n + 1)\,n! .
+$$
+Explain why Cauchy's estimates cannot simply be applied on the unit circle itself.
+
+<Hint>
+
+Apply Cauchy's estimates on a circle of radius $r \lt 1$ and choose $r$ well.
+
+</Hint>
+
+<Solution>
+Cauchy's estimates require $f$ to be holomorphic on an open set containing the closed disc of the
+chosen radius. The closed unit disc is not contained in $B(0, 1)$, and $f$ need not even be
+defined or bounded on the unit circle; the bound $1/(1 - \lvert z\rvert)$ blows up there. So we use
+circles of radius $r$ with $0 \lt r \lt 1$: the closed disc $\bar B(0, r)$ lies in $B(0, 1)$, and on
+the circle $\lvert f\rvert \le 1/(1 - r)$. Cauchy's estimates give
+$$
+\lvert f^{(n)}(0)\rvert \le \frac{n!}{r^n(1 - r)} \qquad (0 \lt r \lt 1).
+$$
+To make the bound small we make $\phi(r) = r^n(1 - r)$ large. Its derivative
+$\phi'(r) = r^{n-1}(n - (n + 1)r)$ is positive for $r \lt n/(n + 1)$ and negative after, so the
+maximum on $(0, 1)$ is at $r = n/(n + 1)$, where
+$$
+\phi\Bigl(\frac{n}{n + 1}\Bigr) = \frac{n^n}{(n + 1)^n}\cdot\frac{1}{n + 1} = \frac{n^n}{(n + 1)^{n+1}} .
+$$
+This gives the first inequality. For the second,
+$(n + 1)^{n+1}/n^n = (n + 1)(1 + 1/n)^n$, and $(1 + 1/n)^n \le e$ because
+$n\log(1 + 1/n) \le n \cdot (1/n) = 1$, using $\log(1 + x) \le x$ for $x \gt -1$ (the tangent line at
+$0$ lies above the concave function $\log(1 + x)$; equivalently $e^x \ge 1 + x$, which for $x \ge 0$
+is visible from the series for $\exp$ in <Ref id="00NI" />). Multiplying by $n!$ gives the second inequality.
+
+The bound is of the right size: $f(z) = 1/(1 - z)$ satisfies the hypothesis, since
+$\lvert 1 - z\rvert \ge 1 - \lvert z\rvert$, and $f^{(n)}(0) = n!$. So the factor $e(n + 1)$ cannot be
+replaced by anything smaller than $1$: the largest possible value of $\lvert f^{(n)}(0)\rvert$ lies between $n!$ and $e(n + 1)n!$.
+</Solution>
+</Exercise>
+
+<Exercise id="1UUK" difficulty="2">
+Let $f$ be a nonconstant entire function. Show that the values of $f$ come arbitrarily close to every complex number: for
+every $w_0 \in \mathbb{C}$ and $\varepsilon \gt 0$ there is $z \in \mathbb{C}$ with $\lvert f(z) - w_0\rvert \lt \varepsilon$.
+
+<Hint>
+
+Suppose not, and look for a bounded entire function, as in the proof of the fundamental theorem of algebra.
+
+</Hint>
+
+<Solution>
+Suppose that $\lvert f(z) - w_0\rvert \ge \varepsilon$ for every $z$. Then $f - w_0$ has no zeros, so $g = 1/(f - w_0)$ is
+entire, and $\lvert g(z)\rvert \le 1/\varepsilon$ for every $z$. By Liouville's theorem $g$ is constant. It is not $0$, being a
+reciprocal, so $f = w_0 + 1/g$ is constant too, which contradicts the hypothesis.
+
+A value can still be missed: $\exp$ never takes the value $0$, although it comes as close to $0$ as we like, for example
+at large negative real numbers.
+</Solution>
+</Exercise>
+
+## Where this leads
+
+Cauchy's integral formula turned a single hypothesis, complex differentiability, into infinite
+differentiability and local power series expansions. The next two chapters use this. In
+<Ref id="00NT" /> the power series show that zeros of a nonconstant holomorphic function on a connected open set are
+isolated, which leads to the identity theorem, the open mapping theorem and the maximum modulus
+principle. In <Ref id="00NU" /> Morera's theorem and Cauchy's estimates show that locally uniform
+limits of holomorphic functions, and integrals depending holomorphically on a parameter, are again
+holomorphic. In <Ref id="00NV" /> the formula is extended from discs to general closed paths.
+
+Further on, Liouville's theorem is the key to the theory of elliptic functions. A holomorphic
+function on $\mathbb{C}$ that is periodic with respect to a lattice is bounded, hence constant, so
+the interesting doubly periodic functions, such as the Weierstrass $\wp$-function, must have poles.
+The fundamental theorem of algebra guarantees that every square matrix over $\mathbb{C}$ has an
+eigenvalue, a fact that the theory of complex representations of finite groups uses from the start.

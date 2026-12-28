@@ -1,0 +1,628 @@
+---
+id: "00Q9"
+title: "Complete discretely valued fields and Hensel's lemma"
+summary: "Complete discretely valued fields, local fields, Teichmüller representatives and Hensel's lemma: a simple root modulo the maximal ideal lifts uniquely to a root."
+kind: theorem
+area: algebraic-number-theory
+level: grad
+unit: algebraic-number-theory
+requires: ["00Q8", "00PG", "00O8"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 90
+sources:
+  - "serre-local-fields Ch. I-II"
+  - "neukirch Ch. II §4-5"
+lean: []
+tags: []
+---
+
+In $\mathbb{Q}_2$, apply Newton's method to $f(x) = x^2 + 7$, starting from $a_0 = 1$. The rule
+$a_{n+1} = a_n - f(a_n)/f'(a_n)$ gives
+$$
+a_0 = 1, \quad a_1 = -3, \quad a_2 = -\tfrac13, \quad a_3 = \tfrac{31}{3}, \quad a_4 = \tfrac{449}{93}, \quad \dots
+$$
+These are rational numbers, and $2$-adically they approach the square root $\alpha$ of $-7$ in
+$\mathbb{Z}_2$ found on <Ref id="00Q8" />: $a_n$ agrees with $\alpha$ modulo $2^2, 2^3, 2^5, 2^9, 2^{17}$
+for $n = 0, 1, 2, 3, 4$. The number of correct binary digits roughly doubles at
+each step, exactly as Newton's method behaves over $\mathbb{R}$ near a simple root. The difference is
+that over $\mathbb{R}$ convergence depends on a good starting point and on bounds for the second
+derivative, while here a single inequality at the starting point guarantees it. Hensel's lemma is that
+inequality, made into a theorem.
+
+Our treatment of commutative algebra proved one form of Hensel's lemma already, for complete local rings
+(<Ref id="00PG" />): a factorisation of a monic polynomial into coprime monic factors modulo the
+maximal ideal lifts. This chapter works with fields that are complete for a discrete absolute value,
+the setting of $\mathbb{Q}_p$ and of its finite extensions, where the absolute value lets us measure
+how good an approximate root is. That gives a stronger lifting theorem, which applies to $x^2 + 7$
+over $\mathbb{Q}_2$ although $x^2 + 7 \equiv (x + 1)^2$ has a double root modulo $2$. We then use it
+to describe the units of a local field, the roots of unity in $\mathbb{Q}_p$, and the squares in
+$\mathbb{Q}_p$, with $p = 2$ treated in full.
+
+## Complete discretely valued fields
+
+Throughout, $K$ is a field with a discrete valuation $v \colon K \to \mathbb{Z} \cup \lbrace\infty\rbrace$
+in the sense of <Ref id="02C0" />: $v(xy) = v(x) + v(y)$,
+$v(x + y) \ge \min(v(x), v(y))$, and $v(K^\times) = \mathbb{Z}$. We write $\mathcal{O}_K$ for its
+valuation ring $\lbrace v \ge 0\rbrace$, which is a discrete valuation ring, $\mathfrak{m}_K$ for its
+maximal ideal $\lbrace v \gt 0\rbrace$, $k = \mathcal{O}_K/\mathfrak{m}_K$ for the residue field, and
+$\pi$ for a uniformiser, an element with $v(\pi) = 1$. By the structure theorem for discrete valuation
+rings (<Ref id="02C3" />), $\mathfrak{m}_K^n = \pi^n\mathcal{O}_K = \lbrace v \ge n\rbrace$
+for $n \ge 0$, and every $x \in K^\times$ is $u\pi^{v(x)}$ with $u \in \mathcal{O}_K^\times$. For
+$x \in \mathcal{O}_K$ we write $\bar x$ for its image in $k$, and for a polynomial $f \in \mathcal{O}_K[X]$
+we write $\bar f \in k[X]$ for the polynomial with reduced coefficients.
+
+Fix a real number $c$ with $0 \lt c \lt 1$ and put $\lvert x\rvert = c^{v(x)}$. This is a discrete
+non-archimedean absolute value (<Ref id="03L6" /> and the remark after it), with valuation ring
+$\mathcal{O}_K$ and maximal ideal $\mathfrak{m}_K$. Another choice of $c$ gives an equivalent absolute
+value $\lvert\cdot\rvert^s$ (<Ref id="03L4" />), which has the same Cauchy sequences and the same
+convergent sequences, because $\lvert x_m - x_n\rvert^s \to 0$ exactly when $\lvert x_m - x_n\rvert \to 0$.
+So the following definition does not depend on $c$.
+
+<Definition id="03LS" name="Complete discretely valued field, local field">
+A *complete discretely valued field* is a field $K$ with a discrete valuation $v$ such that $K$ is
+complete for the metric $\lvert x - y\rvert$, where $\lvert x\rvert = c^{v(x)}$ for some $0 \lt c \lt 1$.
+A *local field* (more precisely, a non-archimedean local field) is a complete discretely valued field
+whose residue field $k$ is finite. If $k$ has $q$ elements, the *normalised absolute value* of a local
+field is $\lvert x\rvert = q^{-v(x)}$.
+</Definition>
+
+The field $\mathbb{Q}_p$ with $v = v_p$ is a local field with $k = \mathbb{F}_p$, and its normalised
+absolute value is $\lvert\cdot\rvert_p$ (<Ref id="03LH" />). More generally, completing any field with a
+discrete valuation gives a complete discretely valued field with the same residue field and the same
+uniformiser (<Ref id="03LF" />, part 2). Finite extensions of $\mathbb{Q}_p$ are local fields too; that
+is proved in <Ref id="00QA" />. The examples below add the field of formal Laurent series.
+
+<Theorem id="03LT" name="The ring of integers of a complete discretely valued field">
+Let $K$ be a complete discretely valued field, with $\mathcal{O}_K$, $\mathfrak{m}_K$, $k$ and $\pi$ as
+above.
+
+1. $\mathcal{O}_K$ is complete and separated for its $\mathfrak{m}_K$-adic topology: the map
+   $\mathcal{O}_K \to \varprojlim_n \mathcal{O}_K/\mathfrak{m}_K^n$, $x \mapsto (x + \mathfrak{m}_K^n)_n$, is
+   bijective. It is a ring isomorphism and a homeomorphism, when the finite or infinite discrete sets
+   $\mathcal{O}_K/\mathfrak{m}_K^n$ are given the discrete topology and the limit the topology of
+   <Ref id="00NM" />.
+2. Let $S \subseteq \mathcal{O}_K$ be a set containing $0$ that contains exactly one element of each
+   residue class modulo $\mathfrak{m}_K$. Every $x \in K^\times$ has exactly one expansion
+   $x = \sum_{i \ge v(x)} s_i\pi^i$ with $s_i \in S$ and $s_{v(x)} \ne 0$, and every such series converges.
+3. If $k$ is finite with $q$ elements, then $\mathcal{O}_K/\mathfrak{m}_K^n$ has $q^n$ elements,
+   $\mathcal{O}_K$ is compact, and $K$ is locally compact.
+</Theorem>
+
+<Proof>
+(2) This is the proof of <Ref id="03LK" /> with $\pi$ in place of $p$ and $S$ in place of
+$\lbrace 0, \dots, p - 1\rbrace$. Series $\sum s_i\pi^i$ converge by <Ref id="03LJ" />, since
+$\lvert s_i\pi^i\rvert \le c^i \to 0$. For existence, take $x \in \mathcal{O}_K$, let $s_0 \in S$ be the
+representative of $\bar x$, and put $x_1 = (x - s_0)/\pi \in \mathcal{O}_K$; repeating gives
+$x = \sum_{i \lt n} s_i\pi^i + \pi^nx_n$ with $x_n \in \mathcal{O}_K$, so the partial sums converge to $x$;
+for general $x$ apply this to $\pi^{-v(x)}x$, a unit, whose first digit is then nonzero. For uniqueness,
+if two expansions first differ at index $j$, then $s_j - s'_j \notin \mathfrak{m}_K$ because $s_j$ and
+$s'_j$ are distinct representatives, so $\lvert(s_j - s'_j)\pi^j\rvert = c^j$, while the remaining terms
+of the difference have absolute value at most $c^{j+1}$. By part 1 of <Ref id="01NZ" /> the difference
+has absolute value $c^j \ne 0$.
+
+(1) By (2), the finite sums $\sum_{i \lt n} s_i\pi^i$ with $s_i \in S$ represent each class of
+$\mathcal{O}_K/\mathfrak{m}_K^n$ exactly once: every $x$ is congruent modulo $\pi^n\mathcal{O}_K$ to the
+truncation of its expansion, and two different finite sums differ, at their first differing digit $j \lt n$,
+by an element of valuation $j \lt n$. The map to the inverse limit is a ring homomorphism. It is injective,
+since an $x$ in every $\mathfrak{m}_K^n$ has $\lvert x\rvert \le c^n$ for all $n$. It is surjective: a
+compatible family $(y_n + \mathfrak{m}_K^n)$ with $y_n \in \mathcal{O}_K$ has
+$\lvert y_m - y_n\rvert \le c^n$ for $m \ge n$, so $(y_n)$ is Cauchy and converges to some $y$, which lies
+in the closed ball $\mathcal{O}_K$ and satisfies $\lvert y - y_n\rvert \le c^n$, that is,
+$y \equiv y_n \pmod{\mathfrak{m}_K^n}$. The preimage of the basic open set of families with $n$-th entry
+$y_n + \mathfrak{m}_K^n$ is the ball $y_n + \pi^n\mathcal{O}_K$, which is open;
+and these balls, for all $y_n$ and $n$, form a basis of the topology of $\mathcal{O}_K$, since every open
+ball about $y$ contains $y + \pi^n\mathcal{O}_K$ for large $n$. The sets of families with a prescribed $n$-th entry form a basis of the topology of
+the limit: this is part 5 of <Ref id="01Q2" /> when $k$ is finite, and when $k$ is infinite the proof of that
+part applies unchanged, since it uses only that each $\mathcal{O}_K/\mathfrak{m}_K^n$ is discrete. So the
+bijection is continuous and open.
+
+(3) By the first sentence of the proof of (1), $\mathcal{O}_K/\mathfrak{m}_K^n$ is in bijection with $S^n$,
+which has $q^n$ elements. Then $\mathcal{O}_K$ is homeomorphic to an inverse limit of finite discrete
+spaces, which is compact (<Ref id="01Q2" />, part 5). Every $x \in K$ has the compact open neighbourhood
+$x + \mathcal{O}_K$.
+</Proof>
+
+Part 1 says that $\mathcal{O}_K$ is complete in the sense of commutative algebra
+(<Ref id="02E5" />: the canonical map to the $\mathfrak{m}_K$-adic completion is
+bijective). Since $\mathcal{O}_K$ is a local ring with maximal ideal $\mathfrak{m}_K$, the version of
+Hensel's lemma proved there applies to it. The theorems below strengthen that version, using what the
+absolute value adds: a way to measure how good an approximate root or factorisation is.
+
+## Hensel's lemma
+
+The proofs below expand polynomials around a point. For $f \in \mathcal{O}_K[X]$ we use the derivative
+$f'$, defined by the usual formula $\bigl(\sum_j c_jX^j\bigr)' = \sum_j jc_jX^{j-1}$.
+
+<Theorem id="03LU" name="Taylor expansion over the valuation ring" label="Lemma">
+Let $f \in \mathcal{O}_K[X]$. There is a polynomial $G \in \mathcal{O}_K[X, Y]$ with
+$$
+f(X + Y) = f(X) + f'(X)\,Y + G(X, Y)\,Y^2 .
+$$
+Consequently, for $x, h \in \mathcal{O}_K$: $\lvert f(x + h) - f(x) - f'(x)h\rvert \le \lvert h\rvert^2$
+and $\lvert f'(x + h) - f'(x)\rvert \le \lvert h\rvert$.
+</Theorem>
+
+<Proof>
+It suffices to treat $f = X^j$, by linearity. The binomial theorem gives
+$(X + Y)^j = X^j + jX^{j-1}Y + \sum_{i=2}^{j}\binom ji X^{j-i}Y^i$, and the binomial coefficients are
+integers, so the last sum is $Y^2$ times a polynomial with coefficients in $\mathcal{O}_K$. For the
+inequalities, substitute $X = x$, $Y = h$: then $\lvert G(x, h)\rvert \le 1$, as it is an element of
+$\mathcal{O}_K$. Applying the first part to $f'$ in place of $f$ shows $f'(x + h) - f'(x) = h \cdot H$ with
+$H \in \mathcal{O}_K$, which gives the second inequality.
+</Proof>
+
+<Theorem id="03LV" name="Hensel's lemma, Newton form">
+Let $K$ be a complete discretely valued field, $f \in \mathcal{O}_K[X]$ and $a_0 \in \mathcal{O}_K$ with
+$$
+\lvert f(a_0)\rvert \lt \lvert f'(a_0)\rvert^2 .
+$$
+Then $f$ has exactly one root $a \in K$ with $\lvert a - a_0\rvert \lt \lvert f'(a_0)\rvert$. Moreover
+$a \in \mathcal{O}_K$, $\lvert a - a_0\rvert \le \lvert f(a_0)/f'(a_0)\rvert$, $\lvert f'(a)\rvert = \lvert f'(a_0)\rvert$,
+and the Newton iterates $a_{n+1} = a_n - f(a_n)/f'(a_n)$ are defined, lie in $\mathcal{O}_K$, and converge
+to $a$ with
+$$
+\lvert a_n - a\rvert \le \lvert f'(a_0)\rvert\,t^{2^n}, \qquad t = \frac{\lvert f(a_0)\rvert}{\lvert f'(a_0)\rvert^2} \lt 1 .
+$$
+</Theorem>
+
+The hypothesis forces $f'(a_0) \ne 0$. The idea of the proof is as follows. The correction
+$h_n = -f(a_n)/f'(a_n)$ is chosen so that $f(a_n) + f'(a_n)h_n = 0$, so in the Taylor expansion of
+$f(a_n + h_n)$ only the terms of order $h_n^2$ and higher remain, and $\lvert f(a_{n+1})\rvert \le \lvert h_n\rvert^2$. At the same time $h_n$ is too small to change $\lvert f'\rvert$. Together these square the ratio $t$
+at each step.
+
+<Proof>
+Write $\delta = \lvert f'(a_0)\rvert$, so $0 \lt \delta \le 1$ and $\lvert f(a_0)\rvert = t\delta^2$.
+
+**Step 1: the iteration.** We show by induction on $n$ that $a_n \in \mathcal{O}_K$ is defined,
+$\lvert f'(a_n)\rvert = \delta$ and $\lvert f(a_n)\rvert \le t^{2^n}\delta^2$. For $n = 0$ this is the
+hypothesis. Given it for $n$, put $h_n = -f(a_n)/f'(a_n)$. Then
+$\lvert h_n\rvert = \lvert f(a_n)\rvert/\delta \le t^{2^n}\delta \lt \delta \le 1$, so
+$a_{n+1} = a_n + h_n \in \mathcal{O}_K$. By <Ref id="03LU" />,
+$\lvert f'(a_{n+1}) - f'(a_n)\rvert \le \lvert h_n\rvert \lt \delta = \lvert f'(a_n)\rvert$, so
+$\lvert f'(a_{n+1})\rvert = \delta$ by part 1 of <Ref id="01NZ" />. Also by <Ref id="03LU" />, since
+$f(a_n) + f'(a_n)h_n = 0$,
+$$
+\lvert f(a_{n+1})\rvert \le \lvert h_n\rvert^2 \le t^{2^{n+1}}\delta^2 .
+$$
+
+**Step 2: convergence.** Since $\lvert h_n\rvert \le t^{2^n}\delta \to 0$, the series $\sum h_n$ converges
+(<Ref id="03LJ" />), that is, $a_n \to a$ for some $a$, which lies in the closed set $\mathcal{O}_K$.
+Polynomials are continuous, so $f(a) = \lim f(a_n) = 0$, and $\lvert f'(a)\rvert = \lim\lvert f'(a_n)\rvert = \delta$.
+By <Ref id="03LJ" /> again, $\lvert a - a_n\rvert = \bigl\lvert\sum_{m \ge n} h_m\bigr\rvert \le \max_{m \ge n}\lvert h_m\rvert \le t^{2^n}\delta$;
+for $n = 0$, $\lvert a - a_0\rvert \le \max_m \lvert h_m\rvert = \lvert h_0\rvert = \lvert f(a_0)/f'(a_0)\rvert$,
+since $t^{2^m} \le t$ for all $m$. In particular $\lvert a - a_0\rvert \le t\delta \lt \delta$.
+
+**Step 3: uniqueness.** Let $b \in K$ with $f(b) = 0$ and $\lvert b - a_0\rvert \lt \delta$. Then
+$b \in \mathcal{O}_K$ and $\lvert b - a\rvert \le \max(\lvert b - a_0\rvert, \lvert a - a_0\rvert) \lt \delta$. Put
+$h = b - a$. By <Ref id="03LU" />, $0 = f(b) - f(a) = h\bigl(f'(a) + hG(a, h)\bigr)$. If $h \ne 0$, then
+$f'(a) = -hG(a, h)$, so $\delta = \lvert f'(a)\rvert \le \lvert h\rvert \lt \delta$, which is impossible.
+So $b = a$.
+</Proof>
+
+The most common case is a simple root modulo $\mathfrak{m}_K$, when $\lvert f'(a_0)\rvert = 1$.
+
+<Theorem id="03LW" name="Lifting simple roots" label="Corollary">
+Let $K$ be a complete discretely valued field and $f \in \mathcal{O}_K[X]$. If $\alpha \in k$ satisfies
+$\bar f(\alpha) = 0$ and $\bar f'(\alpha) \ne 0$, there is exactly one $a \in \mathcal{O}_K$ with $f(a) = 0$
+and $\bar a = \alpha$.
+</Theorem>
+
+<Proof>
+Choose $a_0 \in \mathcal{O}_K$ with $\bar a_0 = \alpha$. Then $\lvert f(a_0)\rvert \lt 1$ and
+$\lvert f'(a_0)\rvert = 1$, because reduction modulo $\mathfrak{m}_K$ commutes with evaluating polynomials
+and with taking derivatives. By <Ref id="03LV" /> there is a root $a$ with $\lvert a - a_0\rvert \lt 1$, that
+is, $\bar a = \alpha$; and any root $b \in \mathcal{O}_K$ with $\bar b = \alpha$ has $\lvert b - a_0\rvert \lt 1$,
+so $b = a$ by the uniqueness in <Ref id="03LV" />.
+</Proof>
+
+For monic $f$ this is <Ref id="02EY" />; here $f$ need not be monic. The Newton form
+says more: for $x^2 + 7$ over $\mathbb{Q}_2$ the root $1$ of $\bar f = (x + 1)^2$ is double, and neither the
+corollary nor the factorisation form of <Ref id="00PG" /> applies, but $\lvert f(1)\rvert_2 = 2^{-3}$ is smaller
+than $\lvert f'(1)\rvert_2^2 = 2^{-2}$.
+
+The factorisation form proved in commutative algebra is for monic polynomials. Over a complete
+discretely valued field we can drop that hypothesis, which we need for the corollary that follows it.
+
+<Theorem id="03LX" name="Hensel's lemma, factorisation form">
+Let $K$ be a complete discretely valued field and $f \in \mathcal{O}_K[X]$ of degree $n$. Suppose
+$\bar f = g_0h_0$ in $k[X]$, where $g_0$ is monic of degree $r$ and $g_0$, $h_0$ are coprime. Then there are
+$g, h \in \mathcal{O}_K[X]$ with $f = gh$, $g$ monic of degree $r$, $\deg h = n - r$, $\bar g = g_0$ and
+$\bar h = h_0$.
+</Theorem>
+
+The idea is the same as for monic polynomials: improve an approximate factorisation one power of $\pi$ at a
+time, solving a linear congruence in $k[X]$ at each step. The care needed is in the degrees. The factor $g$ is
+kept monic of degree $r$, and the correction to $h$ is chosen of degree at most $n - r$, although
+$\deg h_0$ may be smaller than $n - r$ when the leading coefficient of $f$ lies in $\mathfrak{m}_K$.
+
+<Proof>
+"Modulo $\pi^j$" below means coefficientwise modulo $\pi^j\mathcal{O}_K$. Since $\bar f = g_0h_0$ has degree
+at most $n$, $\deg h_0 \le n - r$.
+
+**Setting up.** Choose $g_1 \in \mathcal{O}_K[X]$ monic of degree $r$ with $\bar g_1 = g_0$, and
+$h_1 \in \mathcal{O}_K[X]$ with $\bar h_1 = h_0$ and $\deg h_1 = \deg h_0$. Since $k[X]$ is a principal ideal
+domain and $g_0, h_0$ are coprime, there are $\bar a, \bar b \in k[X]$ with $\bar ag_0 + \bar bh_0 = 1$
+(<Ref id="019V" />); lift them to $a, b \in \mathcal{O}_K[X]$. Then $ag + bh \equiv 1 \pmod\pi$ for every
+$g \equiv g_1$, $h \equiv h_1 \pmod \pi$.
+
+**Induction.** We construct $g_j, h_j \in \mathcal{O}_K[X]$ for $j \ge 1$, with $g_j$ monic of degree $r$,
+$\deg h_j \le n - r$, $g_j \equiv g_1$ and $h_j \equiv h_1 \pmod\pi$, $f \equiv g_jh_j \pmod{\pi^j}$, and
+$g_{j+1} \equiv g_j$, $h_{j+1} \equiv h_j \pmod{\pi^j}$. For $j = 1$, $f \equiv g_1h_1$ is
+$\bar f = g_0h_0$. Given $g_j, h_j$, write $f - g_jh_j = \pi^j\delta$ with $\delta \in \mathcal{O}_K[X]$ of
+degree at most $n$. Divide $b\delta$ by the monic $g_j$ (<Ref id="02EV" />, part 2):
+$b\delta = qg_j + \rho$ with $q, \rho \in \mathcal{O}_K[X]$ and $\deg\rho \lt r$. Then, modulo $\pi$,
+$$
+\delta - h_j\rho = \delta(1 - bh_j) + qg_jh_j \equiv g_j\,(a\delta + qh_j),
+$$
+using $1 - bh_j \equiv ag_j$. Reducing, $\bar\delta - h_0\bar\rho = g_0\tau$ in $k[X]$, where $\tau$ is the
+reduction of $a\delta + qh_j$. The left side has degree at most $\max(n, (n - r) + (r - 1)) = n$ and $g_0$ is
+monic of degree $r$, so $\tau = 0$ or $\deg\tau \le n - r$. Lift $\tau$ to $\sigma \in \mathcal{O}_K[X]$ of the
+same degree, and put
+$$
+g_{j+1} = g_j + \pi^j\rho, \qquad h_{j+1} = h_j + \pi^j\sigma .
+$$
+Then $g_{j+1}$ is monic of degree $r$ (as $\deg\rho \lt r$), $\deg h_{j+1} \le n - r$, and
+$$
+f - g_{j+1}h_{j+1} = \pi^j\bigl(\delta - h_j\rho - g_j\sigma\bigr) - \pi^{2j}\rho\sigma .
+$$
+Here $\delta - h_j\rho - g_j\sigma \equiv g_j(\tau' - \sigma) \equiv 0 \pmod\pi$, where $\tau' = a\delta + qh_j$
+reduces to $\tau = \bar\sigma$; and $2j \ge j + 1$. So $f \equiv g_{j+1}h_{j+1} \pmod{\pi^{j+1}}$.
+
+**Passing to the limit.** For each power $X^i$, the coefficients of $X^i$ in $g_1, g_2, \dots$ form a Cauchy
+sequence, since consecutive ones differ by an element of $\pi^j\mathcal{O}_K$. Let $g$ and $h$ be the
+polynomials whose coefficients are the limits; only degrees up to $r$, respectively $n - r$, occur. As in the
+proof of <Ref id="03LT" />, $g \equiv g_j$ and $h \equiv h_j \pmod{\pi^j}$ for every $j$, so
+$f - gh \equiv f - g_jh_j \equiv 0 \pmod{\pi^j}$ for every $j$, and $f = gh$. The coefficient of $X^r$ in
+every $g_j$ is $1$, so $g$ is monic of degree $r$; then $\deg h = n - r$ since degrees add in the domain
+$K[X]$. Finally $\bar g = \bar g_1 = g_0$ and $\bar h = \bar h_1 = h_0$.
+</Proof>
+
+For a polynomial $f = \sum_i a_iX^i \in K[X]$ write $\lvert f\rvert = \max_i\lvert a_i\rvert$. The factorisation
+form controls the coefficients of irreducible polynomials.
+
+<Theorem id="03LY" name="Coefficients of irreducible polynomials" label="Corollary">
+Let $K$ be a complete discretely valued field and $f = a_0 + a_1X + \dots + a_nX^n \in K[X]$ irreducible, with
+$n \ge 1$. Then $\lvert f\rvert = \max(\lvert a_0\rvert, \lvert a_n\rvert)$. In particular, a monic irreducible
+polynomial over $K$ whose constant term lies in $\mathcal{O}_K$ has all its coefficients in $\mathcal{O}_K$.
+</Theorem>
+
+<Proof>
+For $n = 1$ there is nothing to prove, so let $n \ge 2$; then $a_0 \ne 0$, since otherwise $X$ divides $f$.
+Multiplying $f$ by a constant does not affect irreducibility or the claim, so we may assume $\lvert f\rvert = 1$,
+that is, $f \in \mathcal{O}_K[X]$ and some coefficient is a unit. Suppose
+$\max(\lvert a_0\rvert, \lvert a_n\rvert) \lt 1$, and let $r$ be the smallest index with $\lvert a_r\rvert = 1$;
+then $0 \lt r \lt n$. In $k[X]$,
+$$
+\bar f = X^r\bigl(\bar a_r + \bar a_{r+1}X + \dots + \bar a_nX^{n-r}\bigr) = X^r h_0 ,
+$$
+with $h_0(0) = \bar a_r \ne 0$, so the monic $X^r$ and $h_0$ are coprime (the only monic irreducible factor of
+$X^r$ is $X$, which does not divide $h_0$). By <Ref id="03LX" />, $f = gh$ with $\deg g = r$ and
+$\deg h = n - r$, both positive. This contradicts the irreducibility of $f$. For the last claim, if $f$ is monic
+then $\lvert f\rvert = \max(\lvert a_0\rvert, 1) = 1$ when $a_0 \in \mathcal{O}_K$.
+</Proof>
+
+## Teichmüller representatives and the units of a local field
+
+For the rest of this section $K$ is a local field, $k$ has $q$ elements, and $p$ is the characteristic of $k$, so
+$q$ is a power of $p$. For $n \ge 1$ put $U^{(n)} = 1 + \mathfrak{m}_K^n$, a subgroup of $\mathcal{O}_K^\times$.
+<Ref id="00OH" /> and <Ref id="00PG" /> showed for $\mathbb{Z}_p$ that the $(p - 1)$-th roots of unity split off
+the units; here is the general statement, with what it says about torsion.
+
+<Theorem id="03LZ" name="Teichmüller representatives and the unit group" notation="$\omega$">
+Let $K$ be a local field with residue field $k$ of $q$ elements and characteristic $p$.
+
+1. For each $\alpha \in k^\times$ there is exactly one $\omega(\alpha) \in \mathcal{O}_K$ with
+   $\omega(\alpha)^{q-1} = 1$ and $\overline{\omega(\alpha)} = \alpha$. The map
+   $\omega \colon k^\times \to \mathcal{O}_K^\times$ is an injective homomorphism whose image is the group
+   $\mu_{q-1}(K)$ of all $(q - 1)$-th roots of unity in $K$, which is cyclic of order $q - 1$.
+2. $\mathcal{O}_K^\times = \mu_{q-1}(K) \times U^{(1)}$, and
+   $K^\times = \pi^{\mathbb{Z}} \times \mu_{q-1}(K) \times U^{(1)}$ (internal direct products).
+3. For $n \ge 1$, $1 + \pi^nx \mapsto \bar x$ induces an isomorphism $U^{(n)}/U^{(n+1)} \cong (k, +)$, and
+   reduction induces $\mathcal{O}_K^\times/U^{(1)} \cong k^\times$.
+4. Every element of finite order in $U^{(1)}$ has order a power of $p$. The roots of unity in $K$ of order
+   prime to $p$ are exactly the elements of $\mu_{q-1}(K)$.
+</Theorem>
+
+The element $\omega(\alpha)$ is the *Teichmüller representative* of $\alpha$; putting $\omega(0) = 0$ gives a
+set of representatives of $k$ that is closed under multiplication, a convenient choice of $S$ in
+<Ref id="03LT" />.
+
+<Proof>
+(1) Let $f = X^{q-1} - 1$. Every $\alpha \in k^\times$ is a root of $\bar f$, since $k^\times$ has order $q - 1$,
+and $\bar f'(\alpha) = (q - 1)\alpha^{q-2} = -\alpha^{q-2} \ne 0$, since $q \equiv 0$ in $k$. By
+<Ref id="03LW" /> there is exactly one root $\omega(\alpha)$ of $f$ reducing to $\alpha$. For
+$\alpha, \beta \in k^\times$, $\omega(\alpha)\omega(\beta)$ is a root of $f$ reducing to $\alpha\beta$, so it
+equals $\omega(\alpha\beta)$ by uniqueness: $\omega$ is a homomorphism, and injective because reducing
+$\omega(\alpha)$ gives back $\alpha$. Its image consists of $(q-1)$-th roots of unity. Conversely, if
+$\zeta \in K$ has $\zeta^{q-1} = 1$, then $\lvert\zeta\rvert = 1$ (<Ref id="03L1" />), so
+$\zeta \in \mathcal{O}_K^\times$, $\bar\zeta \in k^\times$, and $\zeta = \omega(\bar\zeta)$ by uniqueness. So
+$\mu_{q-1}(K) = \omega(k^\times) \cong k^\times$, which is cyclic (<Ref id="01W2" />).
+
+(2) Reduction $\mathcal{O}_K^\times \to k^\times$ is a surjective homomorphism with kernel $U^{(1)}$, and $\omega$
+is a homomorphism in the other direction with $\overline{\omega(\alpha)} = \alpha$. Every unit $u$ is
+$\omega(\bar u) \cdot \omega(\bar u)^{-1}u$ with the second factor in $U^{(1)}$, and
+$\mu_{q-1}(K) \cap U^{(1)} = \lbrace 1\rbrace$, because $\omega(\alpha) \in U^{(1)}$ means $\alpha = 1$. As the
+group is abelian, it is the direct product of the two subgroups. The statement for $K^\times$ follows from
+$K^\times = \pi^{\mathbb{Z}} \times \mathcal{O}_K^\times$, which is the unique factorisation $x = u\pi^{v(x)}$.
+
+(3) Every element of $U^{(n)}$ is $1 + \pi^nx$ for exactly one $x \in \mathcal{O}_K$. For two of them,
+$(1 + \pi^nx)(1 + \pi^ny) = 1 + \pi^n(x + y + \pi^nxy)$, and $\pi^nxy \in \mathfrak{m}_K$ as $n \ge 1$; so
+$1 + \pi^nx \mapsto \bar x$ is a homomorphism $U^{(n)} \to k$. It is surjective, and its kernel is the set where
+$x \in \mathfrak{m}_K$, which is $U^{(n+1)}$. The second isomorphism is reduction, as in (2).
+
+(4) Let $u = 1 + x \in U^{(1)}$, $u \ne 1$, and let $m \ge 1$ be prime to $p$. Then
+$u^m - 1 = \sum_{j=1}^{m}\binom mj x^j = x\,(m + xy)$ with $y \in \mathcal{O}_K$. The integer $m$ is a unit of
+$\mathcal{O}_K$, since its image in $k$ is nonzero, while $\lvert xy\rvert \lt 1$; so $\lvert m + xy\rvert = 1$
+and $u^m \ne 1$. Now if $u \in U^{(1)}$ has finite order $p^am'$ with $p \nmid m'$, then $u^{p^a}$ lies in
+$U^{(1)}$ and has order $m'$, so by what we just showed $m' = 1$. For the second statement, elements of
+$\mu_{q-1}(K)$ have order dividing $q - 1$, which is prime to $p$. Conversely, let $\zeta \in K$ have finite
+order $m$ prime to $p$. Then $\zeta \in \mathcal{O}_K^\times$, and by (2) $\zeta = \omega u$ with
+$\omega \in \mu_{q-1}(K)$, $u \in U^{(1)}$. Then $u = \omega^{-1}\zeta$ has order dividing $m(q - 1)$, which
+is prime to $p$, so $u = 1$ and $\zeta = \omega$.
+</Proof>
+
+## Roots of unity and squares in Q_p
+
+For $\mathbb{Q}_p$ we can say exactly which roots of unity of $p$-power order exist. The answer depends on $p$
+being odd, and the reason is a valuation count.
+
+<Theorem id="03M0" name="p-th powers near 1" label="Lemma">
+Let $u \in \mathbb{Z}_p$ with $v_p(u - 1) = k$, where $k \ge 1$ if $p$ is odd and $k \ge 2$ if $p = 2$. Then
+$v_p(u^p - 1) = k + 1$. In particular $u^p \ne 1$.
+</Theorem>
+
+<Proof>
+Put $x = u - 1$. By the binomial theorem
+$u^p - 1 = px + \sum_{j=2}^{p-1}\binom pj x^j + x^p$. The first term has valuation $k + 1$. For
+$2 \le j \le p - 1$ the integer $\binom pj$ is divisible by $p$, so those terms have valuation at least
+$1 + jk \gt k + 1$. The last term has valuation $pk$, and $pk \gt k + 1$ because $(p - 1)k \gt 1$: for $p$ odd,
+$p - 1 \ge 2$ and $k \ge 1$; for $p = 2$, $k \ge 2$. A sum in which one term has strictly smaller valuation
+than all others has that valuation (part 1 of <Ref id="01NZ" />), so $v_p(u^p - 1) = k + 1$.
+</Proof>
+
+For $p = 2$ the condition $k \ge 2$ is needed: $u = -1$ has $v_2(u - 1) = 1$ and $u^2 = 1$.
+
+<Theorem id="03M1" name="Roots of unity in Q_p">
+If $p$ is odd, the roots of unity in $\mathbb{Q}_p$ are the elements of $\mu_{p-1}(\mathbb{Q}_p)$, a cyclic group of
+order $p - 1$. The roots of unity in $\mathbb{Q}_2$ are $\pm1$.
+</Theorem>
+
+<Proof>
+Every root of unity has absolute value $1$, so lies in $\mathbb{Z}_p^\times = \mu_{p-1}(\mathbb{Q}_p) \times U^{(1)}$
+(<Ref id="03LZ" />, with $q = p$), and its component in $U^{(1)}$ has finite order, a power of $p$ by part 4 of
+<Ref id="03LZ" />. Let $w \in U^{(1)}$ have order $p^a$ with $a \ge 1$. Then $u = w^{p^{a-1}}$ has order $p$.
+
+If $p$ is odd, <Ref id="03M0" /> applied to $u \in U^{(1)}$, $u \ne 1$, gives $u^p \ne 1$, a contradiction. So
+the $U^{(1)}$-component is $1$, and the roots of unity are exactly $\mu_{p-1}(\mathbb{Q}_p)$, cyclic of order
+$p - 1$ by <Ref id="03LZ" />.
+
+If $p = 2$, then $\mu_1 = \lbrace 1\rbrace$ and every root of unity $\zeta$ lies in $U^{(1)} = \mathbb{Z}_2^\times$,
+with order a power of $2$. Either $\zeta \equiv 1$ or $\zeta \equiv 3 \pmod 4$, and in the second case
+$-\zeta \equiv 1 \pmod 4$; so $\varepsilon\zeta \in U^{(2)}$ for a sign $\varepsilon = \pm1$, and
+$\varepsilon\zeta$ again has order a power of $2$. If it were not $1$, a power of it would have order exactly
+$2$ and lie in $U^{(2)}$, contradicting <Ref id="03M0" /> with $k \ge 2$. So $\varepsilon\zeta = 1$ and
+$\zeta = \pm1$.
+</Proof>
+
+In particular, a primitive $p$-th root of unity $\zeta_p$ does not lie in $\mathbb{Q}_p$ for any odd $p$ (for $p = 2$,
+$\zeta_2 = -1$ does, but $\zeta_4 = i$ does not), so $\mathbb{Q}_p(\zeta_p)$ is a proper extension of $\mathbb{Q}_p$
+for $p$ odd; <Ref id="00QA" /> computes it. The $(p - 1)$-th roots of unity are always there.
+
+Squares are the next question, and here $p = 2$ is genuinely different.
+
+<Theorem id="03M2" name="Squares in Q_p">
+1. Let $p$ be odd. A unit $u \in \mathbb{Z}_p^\times$ is a square in $\mathbb{Q}_p$ if and only if $\bar u$ is a square in
+   $\mathbb{F}_p$. The group $\mathbb{Q}_p^\times/\mathbb{Q}_p^{\times 2}$ has order $4$, with representatives
+   $1, \varepsilon, p, \varepsilon p$, where $\varepsilon \in \mathbb{Z}_p^\times$ is any unit whose residue is not a
+   square.
+2. A unit $u \in \mathbb{Z}_2^\times$ is a square in $\mathbb{Q}_2$ if and only if $u \equiv 1 \pmod 8$. The group
+   $\mathbb{Q}_2^\times/\mathbb{Q}_2^{\times 2}$ has order $8$, with representatives $\pm1, \pm5, \pm2, \pm10$.
+</Theorem>
+
+<Proof>
+First a reduction that works for every $p$. If $x = p^nu$ with $u \in \mathbb{Z}_p^\times$ is a square $y^2$, with
+$y = p^mw$, then $p^nu = p^{2m}w^2$, so $n = 2m$ is even and $u = w^2$ is the square of a unit, by the
+uniqueness in <Ref id="03LH" />. Conversely $p^{2m}w^2$ is a square. So $x$ is a square exactly when $v_p(x)$ is
+even and its unit part is the square of a unit, and the map
+$$
+\mathbb{Q}_p^\times \to \mathbb{Z}/2 \times \mathbb{Z}_p^\times/\mathbb{Z}_p^{\times 2}, \qquad p^nu \mapsto (n \bmod 2,\ u\,\mathbb{Z}_p^{\times 2}),
+$$
+is a surjective homomorphism with kernel $\mathbb{Q}_p^{\times 2}$. Hence
+$\#\mathbb{Q}_p^\times/\mathbb{Q}_p^{\times 2} = 2 \cdot \#\mathbb{Z}_p^\times/\mathbb{Z}_p^{\times 2}$.
+
+(1) If $u = w^2$ then $\bar u = \bar w^2$. Conversely, if $\bar u = \beta^2$ with $\beta \in \mathbb{F}_p^\times$, apply
+<Ref id="03LW" /> to $f = X^2 - u$: $\bar f(\beta) = 0$ and $\bar f'(\beta) = 2\beta \ne 0$ because $p$ is odd. So
+$u$ is a square. Hence reduction induces an isomorphism
+$\mathbb{Z}_p^\times/\mathbb{Z}_p^{\times 2} \cong \mathbb{F}_p^\times/\mathbb{F}_p^{\times 2}$. The group $\mathbb{F}_p^\times$
+is cyclic of even order $p - 1$ (<Ref id="01W2" />), so its squares form a subgroup of index $2$. Therefore
+$\#\mathbb{Q}_p^\times/\mathbb{Q}_p^{\times 2} = 4$, and $1, \varepsilon, p, \varepsilon p$ map to the four elements
+$(0, 1), (0, \bar\varepsilon), (1, 1), (1, \bar\varepsilon)$ of the target.
+
+(2) Let $w \in \mathbb{Z}_2^\times$ and write $w = 1 + 2y$ with $y \in \mathbb{Z}_2$. Then $w^2 = 1 + 4y(y + 1)$, and
+$y(y + 1) \in 2\mathbb{Z}_2$ because one of $y$, $y + 1$ lies in $2\mathbb{Z}_2$ (their residues modulo $2$ are $0$
+and $1$ in some order). So squares of units are $\equiv 1 \pmod 8$. Conversely, let $u \equiv 1 \pmod 8$ and
+$f = X^2 - u$. Then $\lvert f(1)\rvert_2 = \lvert 1 - u\rvert_2 \le 2^{-3} \lt 2^{-2} = \lvert f'(1)\rvert_2^2$, and
+<Ref id="03LV" /> gives a root. So the squares in $\mathbb{Z}_2^\times$ are exactly $U^{(3)} = 1 + 8\mathbb{Z}_2$, the
+kernel of the surjection $\mathbb{Z}_2^\times \to (\mathbb{Z}/8)^\times$ (<Ref id="03LL" />). Hence
+$\mathbb{Z}_2^\times/\mathbb{Z}_2^{\times 2} \cong (\mathbb{Z}/8)^\times = \lbrace 1, 3, 5, 7\rbrace$, of order $4$, with
+representatives $1, -5, 5, -1$ (as $-5 \equiv 3$ and $-1 \equiv 7$). So
+$\#\mathbb{Q}_2^\times/\mathbb{Q}_2^{\times 2} = 8$, represented by $\pm1, \pm5$ and $2$ times these.
+</Proof>
+
+The case $p = 2$ shows why the Newton form is needed. Modulo $2$, $X^2 - u = (X - 1)^2$ for every unit $u$,
+so <Ref id="03LW" /> never applies, and the factorisation form fails for lack of coprimality; the extra
+precision $u \equiv 1 \pmod 8$, measured against $\lvert f'(1)\rvert_2^2 = 1/4$, is what makes the root exist.
+
+## Examples
+
+**The square root of $-7$ in $\mathbb{Q}_2$, again.** For $f = X^2 + 7$ and $a_0 = 1$, $\lvert f(1)\rvert_2 = 2^{-3}$
+and $\lvert f'(1)\rvert_2 = 2^{-1}$, so $t = 2^{-3}/2^{-2} = 1/2$. <Ref id="03LV" /> gives a root $\alpha$ with
+$\lvert\alpha - 1\rvert_2 \le \lvert 8/2\rvert_2 = 2^{-2}$, that is $\alpha \equiv 1 \pmod 4$, which is the
+unique root with $\lvert\alpha - 1\rvert_2 \lt 1/2$; the other root $-\alpha$ is $\equiv 3 \pmod 4$. The theorem
+promises $\lvert a_n - \alpha\rvert_2 \le 2^{-1} \cdot 2^{-2^n}$, that is, agreement modulo $2^{2^n + 1}$: modulo
+$2^2, 2^3, 2^5, 2^9, 2^{17}$ for $n = 0, \dots, 4$, which is exactly what the computation in the opening found.
+This is the dashed and solid pair of paths in the figure on <Ref id="00Q8" />.
+
+**The strict inequality is needed.** Take $f = X^2 - 5$ over $\mathbb{Q}_2$ and $a_0 = 1$. Then
+$\lvert f(1)\rvert_2 = \lvert -4\rvert_2 = 2^{-2} = \lvert f'(1)\rvert_2^2$, so the hypothesis of <Ref id="03LV" /> just
+fails, and indeed $5 \not\equiv 1 \pmod 8$ is not a square in $\mathbb{Q}_2$ by <Ref id="03M2" />. Newton's
+method from $1$ gives $a_1 = 1 - (-4)/2 = 3$, then $a_2 = 3 - 4/6 = 7/3$, and $\lvert f(a_n)\rvert_2$ never drops
+below $2^{-2}$: since $x^2 \equiv 1 \pmod 8$ for every unit $x$, $x^2 - 5 \equiv 4 \pmod 8$.
+
+**Square roots of $2$.** Since the squares in $\mathbb{F}_3$ are $0, 1$ and in $\mathbb{F}_5$ are $0, 1, 4$, the
+number $2$ is not a square in $\mathbb{Q}_3$ or in $\mathbb{Q}_5$, and $X^2 - 2$ is irreducible over both
+(a quadratic with no root). In $\mathbb{F}_7$, $3^2 = 2$, so $2$ has a square root in $\mathbb{Z}_7$ congruent to $3$.
+Its $7$-adic digits begin $3, 1, 2, 6, 1, 2$; it is $\equiv 10 \pmod{49}$ and $\equiv 108 \pmod{343}$
+(for instance $108^2 = 11664 = 34 \cdot 343 + 2$). Over $\mathbb{Q}_2$, $2$ is not a square
+because its valuation is odd.
+
+**Square roots of $-1$.** By <Ref id="03M1" />, $i \in \mathbb{Q}_p$ exactly when $\mu(\mathbb{Q}_p)$ has an element of
+order $4$, that is, when $4 \mid p - 1$. The same answer comes from <Ref id="03M2" />: for odd $p$, $-1$ is a
+square modulo $p$ exactly when $p \equiv 1 \pmod 4$ (an element of order $4$ in the cyclic group
+$\mathbb{F}_p^\times$), and for $p = 2$, $-1 \equiv 7 \pmod 8$ is not a square.
+
+**Teichmüller representatives in $\mathbb{Z}_7$.** Here $q - 1 = 6$, and $\mu_6(\mathbb{Q}_7)$ is cyclic of order $6$,
+generated by $\omega(3)$, since $3$ generates $\mathbb{F}_7^\times$. Computing
+$\omega(\alpha) = \lim_n a^{7^n}$ for an integer $a$ reducing to $\alpha$ (the method of the exercises on
+<Ref id="00PG" />) gives the digits
+$$
+\omega(2) = 2 + 4 \cdot 7 + 6 \cdot 7^2 + 3 \cdot 7^3 + 0 \cdot 7^4 + \cdots, \qquad
+\omega(3) = 3 + 4 \cdot 7 + 6 \cdot 7^2 + 3 \cdot 7^3 + 0 \cdot 7^4 + \cdots,
+$$
+with $\omega(3)^2 = \omega(2)$, a primitive cube root of unity, and $\omega(3)^3 = \omega(6) = \omega(-1) = -1$.
+
+**Laurent series.** Let $k$ be any field and $k((t))$ the set of formal series $f = \sum_{i \ge N} c_it^i$ with
+$N \in \mathbb{Z}$ and $c_i \in k$, added and multiplied as power series. A nonzero $f$ with first nonzero
+coefficient $c_N$ is $t^N g$ with $g \in k[[t]]$ of constant term $c_N \ne 0$, and $g$ is a unit of $k[[t]]$
+(<Ref id="02G2" />); so $k((t))$ is a field and $v(f) = N$ is a discrete valuation with
+valuation ring $k[[t]]$, uniformiser $t$ and residue field $k$.
+
+The field $k((t))$ is complete: if $(f_n)$ is Cauchy for
+$\lvert f\rvert = c^{v(f)}$, then for each $M$ the coefficients of $t^i$, $i \lt M$, of $f_n$ are eventually
+constant (as $v(f_m - f_n) \ge M$ for large $m, n$), and they are $0$ for $i$ below a bound independent of $n$
+(a Cauchy sequence is bounded); the series $f$ with these eventual coefficients satisfies
+$v(f - f_n) \ge M$ for large $n$, so $f_n \to f$. The subfield $k(t)$, embedded by expanding
+$1/h = t^{-m}(h/t^m)^{-1}$ for a polynomial $h$ of order $m$ at $0$, is dense, since every Laurent series is the
+limit of its truncations, which are in $k[t, t^{-1}]$. So $k((t))$ is the completion of $k(t)$ for the order of
+vanishing at $0$ (<Ref id="01OA" />).
+
+For $k = \mathbb{F}_q$ it is a local field of characteristic $p$, and
+everything in the section on units applies to it: for instance $\mathbb{F}_q((t))^\times = t^{\mathbb{Z}} \times
+\mathbb{F}_q^\times \times (1 + t\mathbb{F}_q[[t]])$, the Teichmüller representatives being the constants.
+
+## Exercises
+
+<Exercise id="03M3" difficulty="1" about="03M2">
+Which of $2, 3, -1, 17, -7, 10$ are squares in $\mathbb{Q}_7$? Which are squares in $\mathbb{Q}_2$?
+
+<Solution>
+*In $\mathbb{Q}_7$.* The nonzero squares in $\mathbb{F}_7$ are $1, 2, 4$. The units $2$, $3$, $-1 \equiv 6$, $17 \equiv 3$
+and $10 \equiv 3$ have residues $2, 3, 6, 3, 3$, so by <Ref id="03M2" /> only $2$ is a square. The number
+$-7 = 7 \cdot (-1)$ has odd valuation, so it is not a square.
+
+*In $\mathbb{Q}_2$.* The numbers $2$ and $10 = 2 \cdot 5$ have odd valuation and are not squares. Among the units,
+$3 \equiv 3$, $-1 \equiv 7$, $17 \equiv 1$ and $-7 \equiv 1 \pmod 8$; so $17$ and $-7$ are squares and $3$, $-1$ are
+not.
+</Solution>
+</Exercise>
+
+<Exercise id="03M4" difficulty="2" about="03LW">
+Show that $X^3 - 2$ has exactly one root in $\mathbb{Q}_5$, and find it modulo $125$. Show that $X^3 - 2$ is
+irreducible over $\mathbb{Q}_7$.
+
+<Solution>
+*Over $\mathbb{Q}_5$.* A root $a$ has $\lvert a\rvert_5^3 = \lvert 2\rvert_5 = 1$, so $a \in \mathbb{Z}_5^\times$. Cubing
+permutes $\mathbb{F}_5$ ($0, 1, 2, 3, 4 \mapsto 0, 1, 3, 2, 4$), because $\gcd(3, 4) = 1$, so $\bar a = 3$ is forced,
+and $\bar f'(3) = 3 \cdot 9 = 27 \equiv 2 \ne 0$. By <Ref id="03LW" /> there is exactly one root reducing to $3$,
+hence exactly one root. Modulo $25$: $(3 + 5s)^3 \equiv 27 + 135s \equiv 2 + 10s$, so $s = 0$. Modulo $125$:
+$(3 + 25s)^3 \equiv 27 + 675s \equiv 27 + 50s \pmod{125}$, and $27 + 50s \equiv 2$ means $25(1 + 2s) \equiv 0$, so
+$s \equiv 2 \pmod 5$ and $a \equiv 53 \pmod{125}$. Check: $53^3 = 148877 = 1191 \cdot 125 + 2$.
+
+*Over $\mathbb{Q}_7$.* The cubes in $\mathbb{F}_7^\times$ are $\pm1$ (the cube map on the cyclic group of order $6$ has
+image of order $2$), so $2$ is not a cube modulo $7$. A root $a \in \mathbb{Q}_7$ would be a unit with
+$\bar a^3 = 2$, which is impossible. A cubic with no root in a field is irreducible over it, since any
+factorisation would include a linear factor.
+</Solution>
+</Exercise>
+
+<Exercise id="03M5" difficulty="2" about="03LV">
+Let $K$ be a complete discretely valued field and $m \ge 1$ an integer whose image in the residue field $k$ is
+nonzero. Show that $x \mapsto x^m$ is a bijection from $U^{(1)} = 1 + \mathfrak{m}_K$ to itself. Deduce that for
+$p$ odd every element of $1 + p\mathbb{Z}_p$ has a unique square root in $1 + p\mathbb{Z}_p$, and give an element of
+$1 + 2\mathbb{Z}_2$ that is not a square.
+
+<Solution>
+If $x \in U^{(1)}$, then $x^m \in U^{(1)}$, as $U^{(1)}$ is a group. Let $u \in U^{(1)}$ and $f = X^m - u$. Then
+$\lvert f(1)\rvert = \lvert 1 - u\rvert \lt 1$ and $f'(1) = m$, a unit of $\mathcal{O}_K$, so
+$\lvert f(1)\rvert \lt 1 = \lvert f'(1)\rvert^2$. By <Ref id="03LV" /> there is exactly one root $a$ of $f$ with
+$\lvert a - 1\rvert \lt 1$, that is, exactly one $a \in U^{(1)}$ with $a^m = u$. So the map is bijective.
+
+For $K = \mathbb{Q}_p$, $p$ odd, and $m = 2$: $2 \ne 0$ in $\mathbb{F}_p$, so squaring is a bijection of
+$1 + p\mathbb{Z}_p$. For $p = 2$ the hypothesis fails, and so does the conclusion: $3 \in 1 + 2\mathbb{Z}_2$ is not a
+square by <Ref id="03M2" />, and neither is $-1$; the squares of $1 + 2\mathbb{Z}_2$ are only
+$1 + 8\mathbb{Z}_2$.
+</Solution>
+</Exercise>
+
+<Exercise id="03M6" difficulty="2" about="03LY">
+Let $p$ be a prime and $f = pX^2 + X + p \in \mathbb{Q}_p[X]$. Show that $f$ has two roots in $\mathbb{Q}_p$ and that
+their valuations are $1$ and $-1$.
+
+<Solution>
+Here $\lvert f\rvert_p = \lvert 1\rvert_p = 1$ while $\max(\lvert p\rvert_p, \lvert p\rvert_p) = 1/p$. By
+<Ref id="03LY" />, $f$ is not irreducible, so as a quadratic it has a root in $\mathbb{Q}_p$, and then both roots
+$\alpha, \beta$ lie in $\mathbb{Q}_p$. From $f = p(X - \alpha)(X - \beta)$ we get $\alpha\beta = 1$ and
+$\alpha + \beta = -1/p$. So $v_p(\alpha) + v_p(\beta) = 0$. If $v_p(\alpha) = v_p(\beta)$, both would be $0$, and
+then $v_p(\alpha + \beta) \ge 0$, contradicting $v_p(-1/p) = -1$. So the valuations differ,
+$\min(v_p(\alpha), v_p(\beta)) = v_p(\alpha + \beta) = -1$ (part 1 of <Ref id="01NZ" />), and the other valuation
+is $1$.
+</Solution>
+</Exercise>
+
+<Exercise id="03M7" difficulty="3" about="03M2">
+Show that the only field automorphism of $\mathbb{Q}_p$ is the identity.
+
+<Hint>
+
+Put $c = p$ if $p$ is odd and $c = 8$ if $p = 2$. Show first that $x \in \mathbb{Z}_p$ if and only if
+$1 + cx^2$ is a square in $\mathbb{Q}_p$. Use this to show that an automorphism maps $\mathbb{Z}_p$ to itself.
+
+</Hint>
+
+<Solution>
+*Step 1: a description of $\mathbb{Z}_p$ by squares.* Let $c$ be as in the hint, and $x \in \mathbb{Q}_p$.
+
+If $x \in \mathbb{Z}_p$, then $1 + cx^2 \equiv 1 \pmod c$. For $p$ odd its residue is $1$, a square in
+$\mathbb{F}_p$; for $p = 2$ it is $\equiv 1 \pmod 8$. Either way it is a square by <Ref id="03M2" />.
+
+If $x \notin \mathbb{Z}_p$, let $v_p(x) = -k$ with $k \ge 1$. For $p$ odd, $v_p(px^2) = 1 - 2k$ is negative and
+odd, so $v_p(1 + px^2) = 1 - 2k$ is odd and $1 + px^2$ is not a square (squares have even valuation, as in the
+proof of <Ref id="03M2" />). For $p = 2$ and $k \ge 2$, $v_2(8x^2) = 3 - 2k$ is negative and odd, and the same
+argument applies. For $p = 2$ and $k = 1$, write $x = w/2$ with $w$ a unit; then $1 + 8x^2 = 1 + 2w^2$ is a unit
+with $1 + 2w^2 \equiv 3 \pmod 4$, so it is not $\equiv 1 \pmod 8$ and not a square.
+
+*Step 2: automorphisms preserve $\mathbb{Z}_p$ and $\lvert\cdot\rvert_p$.* Let $\sigma$ be a field automorphism.
+It fixes $1$, hence every rational number, in particular $c$. It maps squares to squares, and so does
+$\sigma^{-1}$. By Step 1, $x \in \mathbb{Z}_p$ exactly when $1 + cx^2$ is a square, exactly when
+$\sigma(1 + cx^2) = 1 + c\sigma(x)^2$ is a square, exactly when $\sigma(x) \in \mathbb{Z}_p$. So
+$\sigma(\mathbb{Z}_p) = \mathbb{Z}_p$, hence $\sigma(\mathbb{Z}_p^\times) = \mathbb{Z}_p^\times$, and
+$\sigma(p^nu) = p^n\sigma(u)$ shows $\lvert\sigma(x)\rvert_p = \lvert x\rvert_p$ for all $x$.
+
+*Step 3: conclusion.* An automorphism preserving $\lvert\cdot\rvert_p$ is an isometry, so continuous. It fixes the
+dense subfield $\mathbb{Q}$ pointwise, and the identity is another continuous map that does; by the uniqueness of
+continuous extensions (<Ref id="01O9" />), $\sigma$ is the identity.
+</Solution>
+</Exercise>
+
+## Where this leads
+
+<Ref id="00QA" /> extends the absolute value of a complete discretely valued field to every finite extension, by
+showing that the integral closure of $\mathcal{O}_K$ is again a discrete valuation ring; the corollary on coefficients
+of irreducible polynomials gives a second view of its criterion for integrality. On
+<Ref id="00QC" /> Hensel's lemma and roots of unity of order prime to $p$ build the unramified extensions of a local
+field, whose residue fields are the finite extensions of $k$. The Tate curve (<Ref id="00G2" />) is built over a
+complete discretely valued field, and its analysis uses Hensel's lemma to recognise squares in $K$, exactly as in
+the theorem on squares above.

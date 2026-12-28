@@ -1,0 +1,342 @@
+---
+id: "00VO"
+title: "Component classes of divisors on semistable curves"
+summary: "The component of the Néron model in which the class of a divisor lands is read off from how deep its points sit in the nodes, also for points over ramified extensions."
+kind: theorem
+area: algebraic-geometry
+level: research
+unit: neron-models
+requires: ["00RL"]
+recommended: ["00G3", "0047"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 80
+sources:
+  - "raynaud1970"
+  - "blr Ch. 9"
+  - "edixhoven1991"
+  - "ribet1990"
+# The Lean statement is the principal-divisor case, specialised to X_0(Nq) with q >= 5.
+lean:
+  - "ModularCurve.PlaceSpecialization.depthDual_add_mem_range_gramMap_of_isPrincipal"
+tags: []
+---
+
+Let $E$ be a Tate curve over a $p$-adic field, with parameter $q$ of valuation $n \ge 2$. Its Weierstrass model has a node of thickness $n$, and the Néron model has $n$ components. Tate's uniformisation writes every point as $\psi_q(z)$ with $z \in \overline K^\times$, and a $K$-rational point $\psi_q(z)$ lands in the component numbered $v(z) \bmod n$ (<Ref id="0A2L" />). There is a geometric picture behind this. When $0 \lt v(z) \lt n$ the point reduces to the node, and on the regular model, where the node has been replaced by a chain of $n - 1$ projective lines, it passes through the line with number $v(z)$. The valuation of $z$ measures how deep the point sits inside the node.
+
+For the Jacobian of any semistable curve, <Ref id="0HD6" /> gives the component class of a difference of two sections of the regular model: draw a path in the subdivided dual graph between the two components that the sections meet, and pair it with the cycles of the graph. That is enough for $K$-rational points. It is not enough for what we need next. A Hecke operator sends a rational point to a divisor whose points are only defined over finite extensions of $K$, often ramified ones. Over a ramified extension of ramification index $d$ the thickness of every node is multiplied by $d$, the chains of lines become longer, and the regular model over $K$ no longer sees where such a point goes.
+
+This page removes that restriction. To every point over $\overline K$ we attach a point of the dual graph viewed as a metric space, each edge a segment whose length is the thickness. A point that reduces to a node sits on the corresponding segment at a rational distance from its end, computed from the valuation of a local coordinate. Integrating along a path to that position gives a homomorphism on the cycles, the *depth functional*, and the component class of a Galois-stable divisor of degree $0$ is the sum of the depth functionals of its points. The key ingredients are a local computation on the resolution of $uv = \varpi^e$ and the observation that a ramified base change multiplies the component class by $d$.
+
+On the next page this is applied to $J_0(Nq)$ at a prime $q$ exactly dividing the level, in every residue characteristic, to compute the action of the Hecke operators on the component group. The outcome, that the component group is Eisenstein, is what allows Ribet's argument to lower the level of the Frey representation, and it is used again when $p$ is removed from the level in Wiles's argument.
+
+## The setting and the metric graph
+
+Throughout, $R$ is a strictly henselian discrete valuation ring with algebraically closed residue field $k$, uniformiser $\varpi$ and fraction field $K$, and we assume that $K$ has characteristic $0$. This covers every ring to which the page is applied in this book (strict henselisations of localisations of rings of integers, and rings of Witt vectors), and it keeps finite extensions of $K$ separable. We fix an algebraic closure $\overline K$ and write $G_K = \operatorname{Gal}(\overline K/K)$.
+
+Let $X$ be a semistable curve over $R$ (<Ref id="0H55" />) with dual graph $\mathcal G$, vertex set $\mathcal I$ (the vertex $i$ standing for the component $\Gamma_i$ of $X_k$), edge set $\mathcal E$ and thicknesses $e_x$ (<Ref id="0H57" />), and fix an orientation (<Ref id="08C0" />), so that each node $x$ has a source $s(x)$, a target $t(x)$, and two points $x_s, x_t$ over it in the normalisation $\widetilde C$ of $X_k$. The graph is connected, because $X_k$ is (<Ref id="0H32" />, part 3). Let $H = H_1(\mathcal G, \mathbb Z)$ with the length pairing $\langle\ ,\ \rangle$ (<Ref id="0H5E" />), and for $x \in \mathcal E$ let $x^* \in \operatorname{Hom}(H, \mathbb Z)$ be the coefficient of $x$, $\gamma \mapsto \gamma_x$. We write $\langle H\rangle$ for the image of $H$ in $\operatorname{Hom}(H, \mathbb Z)$ under $\gamma' \mapsto \langle \gamma', \cdot\,\rangle$. Since $H$ is free of finite rank (<Ref id="0H5F" />, part 1), we regard $\operatorname{Hom}(H, \mathbb Z)$ as a lattice in $\operatorname{Hom}(H, \mathbb Q)$.
+
+Let $J$ be the Jacobian of $X_K$, $\mathcal J$ its Néron model, $\Phi$ the component group, and $c \colon J(K) = \mathcal J(R) \to \Phi$ the map that sends a point to the component of its reduction (<Ref id="0H19" />). Let $\widetilde X \to X$ be the resolution (<Ref id="0H5A" />), whose dual graph is the subdivision $\widetilde{\mathcal G}$ (<Ref id="0H5B" />), and let
+$$
+\psi \colon \Phi \to \operatorname{Hom}(H, \mathbb Z)/\langle H\rangle
+$$
+be the isomorphism of <Ref id="0HD6" />, part 2. Recall its normalisation: if $\epsilon, \epsilon' \in \widetilde X(R)$ meet the components belonging to the vertices $w$ and $w'$ of $\widetilde{\mathcal G}$, then $\psi$ sends the class of $\mathcal O(\epsilon_K - \epsilon'_K)$ to the class of $\gamma \mapsto \sum_y c_y\widetilde\gamma_y$, where $c$ is a path in $\widetilde{\mathcal G}$ from $w'$ to $w$, the sum runs over the edges of $\widetilde{\mathcal G}$, and $\widetilde\gamma$ is the image of $\gamma$ in $H_1(\widetilde{\mathcal G}, \mathbb Z)$ (<Ref id="0H5F" />, part 2). By <Ref id="0HD5" />, part 3, and <Ref id="0H37" />, part 1, these classes generate $\Phi$, so the property determines $\psi$.
+
+We first record what a finite extension of $K$ does to $R$.
+
+<Theorem id="0V80" name="Finite extensions of the base" label="Lemma">
+Let $K'$ be a finite extension of $K$ inside $\overline K$, and let $R'$ be the integral closure of $R$ in $K'$.
+
+1. The ring $R'$ is a strictly henselian discrete valuation ring, finite over $R$, with residue field $k$, and $R \to R'$ is an injective local homomorphism. There is an integer $d \ge 1$, the *ramification index*, with $v_{R'}(\varpi) = d$.
+2. There is exactly one homomorphism $v \colon \overline K^\times \to \mathbb Q$ such that $v = v_{R'}/d$ on $K'^\times$ for every such $K'$. It satisfies $v(\varpi) = 1$ and $v(\sigma a) = v(a)$ for $\sigma \in G_K$.
+</Theorem>
+
+<Proof>
+(1) As $K$ has characteristic $0$, the extension $K'/K$ is separable, and $R'$ is a Dedekind domain that is finite over $R$ (<Ref id="02CT" />). A finite algebra over the henselian ring $R$ is a finite product of local rings (<Ref id="0C83" />, (a)), and $R'$ is a domain, so it is local. The element $\varpi$ is not a unit of $R'$: otherwise $\varpi^{-1} \in K$ would be integral over the integrally closed ring $R$. So $R'$ is not a field, it is a discrete valuation ring (<Ref id="02C9" />), and $R \to R'$ is local. It is strictly henselian by <Ref id="0C84" />, part 3. Its residue field is finite over the algebraically closed field $k$, hence equal to $k$.
+
+(2) Let $K'' \supseteq K'$ be a second finite extension with ring $R''$ and index $d''$. Then $R'' \cap K' = R'$, so the restriction of $v_{R''}$ to $K'^\times$ is a homomorphism to $\mathbb Z$ whose valuation ring is $R'$. It is therefore $m\,v_{R'}$ with $m = v_{R''}(\varpi') \ge 1$ for a uniformiser $\varpi'$ of $R'$, and $d'' = v_{R''}(\varpi) = md$. Hence $v_{R''}/d'' = v_{R'}/d$ on $K'^\times$, and these functions fit together on $\overline K^\times = \bigcup K'^\times$. For $\sigma \in G_K$ and $a \in K'$ we may take $K'$ Galois over $K$. Then $\sigma(R') = R'$, so $v_{R'} \circ \sigma$ is a discrete valuation with valuation ring $R'$ and the same value $d$ at $\varpi$, and it equals $v_{R'}$.
+</Proof>
+
+By <Ref id="0H58" />, part 3, the base change $X' = X_{R'}$ is a semistable curve over $R'$ with the same special fibre $X_k$, the same dual graph and orientation, and thicknesses $de_x$. Its resolution therefore has the subdivision of $\mathcal G$ with lengths $de_x$ as dual graph: the edge $x$ is cut into $de_x$ pieces. If we think of the edge $x$ as a segment of length $e_x$, every piece has length $1/d$, and the new vertices sit at the points of the segment whose distance from $s(x)$ lies in $\frac1d\mathbb Z$. Measured in this way, the vertices for different $d$ all lie on one and the same segment, and the next definition collects them.
+
+<Definition id="0V81" name="Metric graph and its subdivisions" notation="$\lvert\mathcal G\rvert$ $\widetilde{\mathcal G}^{(m)}$">
+The *metric graph* $\lvert\mathcal G\rvert$ is the set consisting of the vertices $i \in \mathcal I$ and of the pairs $(x, \tau)$ with $x \in \mathcal E$ and $\tau \in \mathbb Q$, $0 \lt \tau \lt e_x$. For $m \ge 1$, $\widetilde{\mathcal G}^{(m)}$ is the subdivision of $\mathcal G$ with the lengths $me_x$ and the induced orientation. Its vertices are identified with points of $\lvert\mathcal G\rvert$: a vertex of $\mathcal G$ is itself, and the $j$-th new vertex on the edge $x$, counted from $s(x)$, is $(x, j/m)$ for $1 \le j \le me_x - 1$.
+</Definition>
+
+We call $(x, \tau)$ the point of the edge $x$ at distance $\tau$ from $s(x)$. Only rational distances occur, and $\widetilde{\mathcal G}^{(1)}$ is the subdivision $\widetilde{\mathcal G}$ of <Ref id="0H5B" />. Over a node $x$ of thickness $e \ge 2$ the resolution contains the chain $E_1, \dots, E_{e-1}$ of <Ref id="0H5A" />, part 2, numbered as in part 3 there, so that $E_1$ passes through the image of $x_s$. We identify $E_j$ with the vertex $(x, j)$ of $\widetilde{\mathcal G}$. For $X'$ over $R'$ the chain over $x$ has $de_x - 1$ lines, and its $j$-th line is the point $(x, j/d)$.
+
+## Sections through a node
+
+Which line of the chain does a section through a node meet? The answer is local, so we first describe the coordinates. Let $x$ be a node of thickness $e$. By <Ref id="0H56" /> there is an isomorphism of $R$-algebras
+$$
+\widehat{\mathcal O}_{X,x} \cong \widehat R[[u_s, u_t]]/(u_su_t - \varpi^e) .
+$$
+Modulo $\varpi$ this is $k[[u_s, u_t]]/(u_su_t)$, and by the proof of <Ref id="0H52" /> the completed local rings of $\widetilde C$ at the two points over $x$ are its quotients $k[[u_s]]$ and $k[[u_t]]$, by $u_t$ and by $u_s$. After exchanging the two coordinates if necessary, we may and do assume that $u_t$ maps to $0$ in the completed local ring of $\widetilde C$ at $x_s$. Then $u_s$ is a uniformiser there: the coordinate $u_s$ runs along the branch through $x_s$, and it vanishes on the branch through $x_t$. We call such an isomorphism an *oriented presentation* at $x$.
+
+A section $P \in X(R)$ with $P_k = x$ defines a local homomorphism $\mathcal O_{X,x} \to R$. It maps the $j$-th power of the maximal ideal into $\varpi^jR$, so it extends to a continuous homomorphism $\widehat P \colon \widehat{\mathcal O}_{X,x} \to \widehat R$. We write $u_s(P) = \widehat P(u_s)$ and $u_t(P) = \widehat P(u_t)$, and $v$ for the normalised valuation of $\widehat R$.
+
+<Theorem id="0V82" name="Sections through a node">
+Let $X$ be a semistable curve over $R$, let $x$ be a node of thickness $e$, choose an oriented presentation at $x$, and let $P \in X(R)$ be a section with $P_k = x$. Put $j = v(u_s(P))$. Then $1 \le j \le e - 1$, and the section $\widetilde P \in \widetilde X(R)$ with $\widetilde P_K = P_K$ meets $\widetilde X_k$ in a point that lies on the line $E_j$ and on no other component.
+</Theorem>
+
+<Proof>
+The homomorphism $\widehat P$ is local, so $u_s(P)$ and $u_t(P)$ lie in $\varpi\widehat R$. Their product is $\varpi^e$, so their valuations are $j \ge 1$ and $e - j \ge 1$. This proves the bounds, and it shows that no section passes through a node of thickness $1$. The section $\widetilde P$ exists and is unique because $\widetilde X$ is projective over $R$ (<Ref id="0CMT" />). We prove the rest by induction on $e$, for all semistable curves and all their nodes at once. Let $e \ge 2$.
+
+**The first blow-up.** Let $X_1 \to X$ be the first round of the construction of <Ref id="0H5A" />. Over the open set $X \setminus (Z \setminus \lbrace x \rbrace)$, where $Z$ is the set of nodes of thickness at least $2$, it is the blow-up at $x$, as in the proof of that theorem. Let $P_1 \in X_1(R)$ be the section with generic fibre $P_K$ (<Ref id="0CMT" />). Put $A = \widehat{\mathcal O}_{X,x}$ with maximal ideal $\mathfrak m = (\varpi, u_s, u_t)$, and $Y = X_1 \times_X \operatorname{Spec} A$. As in the proof of <Ref id="0H59" />, $Y$ is the blow-up of $\operatorname{Spec} A$ at its closed point, and also the base change to $A$ of the blow-up $\widetilde X_e$ of $X_e = \operatorname{Spec} R[x, y]/(xy - \varpi^e)$ at the origin, along $x \mapsto u_s$, $y \mapsto u_t$. Over the closed point of $\operatorname{Spec} A$ this identifies the fibre of $X_1$ over $x$ with the exceptional divisor of $\widetilde X_e$, and it identifies completed local rings at corresponding points (equation (3) of that proof).
+
+**Where $P_1$ goes.** The pair $(P_1, \widehat P)$ defines an $\widehat R$-point $\widehat P_1$ of $Y$ over $\widehat P$, whose closed point maps to the closed point of $P_1$. The inverse image of $\mathfrak m$ in $\widehat R$ is $\varpi\widehat R$, an effective Cartier divisor, so $\widehat P$ has exactly one lift to the blow-up $Y$ (<Ref id="0D47" />). We exhibit it. The homomorphism $\widehat P$ extends to $A[1/\varpi] \to \widehat R[1/\varpi]$, and it maps the subring $A[\mathfrak m/\varpi]$ into $\widehat R$, because $u_s(P)/\varpi$ and $u_t(P)/\varpi$ lie in $\widehat R$. This gives a morphism from $\operatorname{Spec}\widehat R$ to the chart $\operatorname{Spec} A[\mathfrak m/\varpi] = D_+(\varpi t)$ of $Y$ (<Ref id="0D45" />, part 1), which is a lift of $\widehat P$, hence equal to $\widehat P_1$. Under the identification with $\widetilde X_e$ this chart corresponds to the chart $U_\pi$ of <Ref id="0D4J" />, with coordinates $x_1 \leftrightarrow u_s/\varpi$ and $y_1 \leftrightarrow u_t/\varpi$. So the closed point of $P_1$ is the point of the exceptional fibre in $U_\pi$ with coordinates
+$$
+x_1 = \overline{u_s(P)/\varpi}, \qquad y_1 = \overline{u_t(P)/\varpi} ,
+$$
+residue classes of elements of valuations $j - 1$ and $e - j - 1$. The special fibre of $U_\pi$ lies in the exceptional divisor (<Ref id="0D45" />, part 3), and it is given by $x_1y_1 = 0$ if $e \ge 3$ and by $x_1y_1 = 1$ if $e = 2$.
+
+**Which line.** The branch through $x_s$ is $u_t = 0$, which corresponds to the line $L_1 \colon y = 0$ of <Ref id="0D4J" />. By part 5 there, the strict transform of $L_1$ meets the exceptional divisor on the component $E_1$ of part 4, so this $E_1$ is the line through the image of $x_s$, the first line of the chain in the numbering of <Ref id="0H5A" />. If $e \ge 3$, then $E_1$ is $y_1 = 0$ and $E_2$ is $x_1 = 0$ in $U_\pi$, and they meet only in the origin $o_1$, a node of thickness $e - 2$.
+
+- If $e = 2$, then $j = 1$, $x_1y_1 = 1$, and the special fibre of $U_\pi$ is the regular curve $\operatorname{Spec} k[x_1, x_1^{-1}]$, an open part of the single line $E$ over $x$.
+- If $e \ge 3$ and $j = 1$, then $x_1 \ne 0$ and $y_1 = 0$: the point lies on $E_1$, not on $E_2$, and is a regular point of the special fibre. If $j = e - 1$, it lies on $E_2$ only, in the same way.
+
+In these cases $X_1$ is smooth over $R$ at the closed point of $P_1$, and the remaining blow-ups are isomorphisms near it (<Ref id="0H5A" />, part 1, applied to $X_1$). So $\widetilde P$ meets the strict transform of $E_1$, respectively of $E_2$, at a point on no other component. In the chain over $x$ these are the lines $E_1$ and $E_{e-1}$ (proof of <Ref id="0H5A" />, which shows that the chain is $E_1, F_1, \dots, F_{e-3}, E_2$ with $F_1, \dots, F_{e-3}$ the chain over $o_1$).
+
+**Induction.** If $2 \le j \le e - 2$, then $e \ge 4$, and $P_1$ passes through $o_1$. The completed local ring of $X_1$ at $o_1$ is that of $\widetilde X_e$ at the origin of $U_\pi$, namely $\widehat R[[x_1, y_1]]/(x_1y_1 - \varpi^{e-2})$, and the homomorphism to $\widehat R$ defined by $P_1$ sends $x_1$ to $u_s(P)/\varpi$, since it is computed by $\widehat P_1$ on the chart. The branch of $E_1$ at $o_1$ is $y_1 = 0$. So, if we orient the edge $o_1$ of the dual graph of $X_1$ from $E_1$ to $E_2$, this is an oriented presentation at $o_1$, and $v(x_1(P_1)) = j - 1$. The resolution of $X_1$ is $\widetilde X$, because its rounds are the remaining rounds for $X$. By induction, $\widetilde P$ meets $F_{j-1}$, numbered from the side of $E_1$, on no other component, and $F_{j-1}$ is the $j$-th line of the chain $E_1, F_1, \dots, F_{e-3}, E_2$.
+</Proof>
+
+In particular $v(u_s(P))$ does not depend on the oriented presentation, since $\widetilde P$ does not. The same statement is <Ref id="08C2" />, set as an exercise there. Figure 1 shows what changes when the base is enlarged.
+
+<Diagram name="00VO-depth-on-an-edge" alt="Top: a chain of lines between two components Gamma_s and Gamma_t, five lines for an edge of thickness 3 after a base change of ramification index 2, with a section drawn as a curve meeting the third line. Bottom: a segment from s(x) to t(x) of length 3 with ticks at 0, 1/2, 1, ..., 3; filled ticks at the integers, hollow ticks at the half-integers, and the point 3/2 marked.">
+
+A node of thickness $3$ after a base change with $d = 2$: the chain has $5$ lines $E'_1, \dots, E'_5$, and they correspond to the ticks at $\frac12, 1, \dots, \frac52$ of a segment of length $3$. A section with $v(u_s) = \frac32$ meets the third line. The filled ticks are the vertices of $\widetilde{\mathcal G}$, the two components and the two lines over $x$ in the resolution over $R$. The hollow ticks appear only after the base change.
+
+</Diagram>
+
+## The reduction point of an algebraic point
+
+Let $P \in X(\overline K)$. The image of $\operatorname{Spec}\overline K \to X_K$ is a closed point, and $P$ gives an embedding of its residue field into $\overline K$. The image of this embedding is a finite extension $K(P)$ of $K$, the field of definition of $P$. For a finite extension $K' \supseteq K(P)$ inside $\overline K$, with ring $R'$ and ramification index $d$ as in the lemma, $P$ is a point of $X(K')$ and extends to a section $P' \in X'(R')$ (<Ref id="0CMT" />). Let $\widetilde P'$ be the section of the resolution of $X'$ with the same generic fibre. That resolution is regular, so $\widetilde P'$ meets its special fibre in a smooth point (<Ref id="0H37" />, part 2), which lies on exactly one component, a vertex of $\widetilde{\mathcal G}^{(d)}$.
+
+<Definition id="0V83" name="Reduction point in the metric graph" notation="$r(P)$">
+For $P \in X(\overline K)$ let $K' = K(P)$, with ramification index $d$. The *reduction point* $r(P) \in \lvert\mathcal G\rvert$ is the vertex of $\widetilde{\mathcal G}^{(d)}$, regarded as a point of $\lvert\mathcal G\rvert$, whose component is met by the section $\widetilde P'$ of the resolution of $X_{R'}$ with generic fibre $P$.
+</Definition>
+
+The point $P'_k \in X_k(k)$ does not depend on $K'$: for a larger field $K''$ with ring $R''$, the section $P''$ is the composite of $P'$ with $\operatorname{Spec} R'' \to \operatorname{Spec} R'$, by the uniqueness of the extension (<Ref id="0CMT" />), and both residue fields are $k$. We call $P'_k$ the reduction of $P$. If it is a node $x$ and an oriented presentation at $x$ is chosen, the homomorphism $\mathcal O_{X,x} \to R'$ defined by $P'$ extends to $\widehat P \colon \widehat{\mathcal O}_{X,x} \to \widehat R'$, and we write $u_s(P) = \widehat P(u_s)$. The valuation $v$ extends to $\widehat R'$ with the same values. Enlarging $K'$ replaces $\widehat P$ by its composite with $\widehat R' \to \widehat R''$, which does not change $v(u_s(P))$.
+
+<Theorem id="0V84" name="Reduction points">
+Let $P \in X(\overline K)$, let $K' \supseteq K(P)$ be any finite extension inside $\overline K$, and let $d$ be its ramification index.
+
+1. The vertex of $\widetilde{\mathcal G}^{(d)}$ met by $\widetilde P'$ is $r(P)$.
+2. If the reduction of $P$ is a smooth point of $X_k$ on $\Gamma_i$, then $r(P) = i$.
+3. If the reduction of $P$ is a node $x$, then for every oriented presentation at $x$ we have $0 \lt v(u_s(P)) \lt e_x$ and $r(P) = \bigl(x, v(u_s(P))\bigr)$.
+4. For every $\sigma \in G_K$, $r(\sigma P) = r(P)$.
+</Theorem>
+
+<Proof>
+We prove 2 and 3 with the vertex met by $\widetilde P'$ in place of $r(P)$. The answers do not involve $K'$, and for $K' = K(P)$ they are $r(P)$, which proves 1 as well.
+
+(2) The resolution of $X'$ is an isomorphism over the smooth locus of $X'_k$ (<Ref id="0H5A" />, part 1), so $\widetilde P'$ meets the strict transform of $\Gamma_i$ and no other component.
+
+(3) Write $e = e_x$. The proof of <Ref id="0H58" />, part 3, shows that the natural map $\widehat{\mathcal O}_{X,x} \to \widehat{\mathcal O}_{X',x}$ induces an isomorphism from $\widehat R'[[u_s, u_t]]/(u_su_t - \varpi^e)$, with $u_s, u_t$ now denoting their images. Let $\varpi'$ be a uniformiser of $R'$ and $\varpi = c\varpi'^d$ with $c \in R'^\times$. With $u'_s = c^{-e}u_s$ we obtain $\widehat{\mathcal O}_{X',x} \cong \widehat R'[[u'_s, u_t]]/(u'_su_t - \varpi'^{de})$. The special fibre and its normalisation have not changed, so $u_t$ still vanishes on the branch through $x_s$, and this is an oriented presentation for $X'$ at a node of thickness $de$. By the theorem on sections through a node, applied over $R'$ to $P'$, the integer $j = v_{R'}(u'_s(P)) = v_{R'}(u_s(P)) = d\,v(u_s(P))$ satisfies $1 \le j \le de - 1$, and $\widetilde P'$ meets the $j$-th line of the chain over $x$, which is the vertex $(x, j/d) = (x, v(u_s(P)))$.
+
+(4) Take $K'$ Galois over $K$ and containing $K(P)$. Then $\sigma(R') = R'$, and $\sigma P'$, defined by the composite of $\mathcal O_X \to R'$ with $\sigma$, is the section extending $\sigma P$. Every element of $R'$ is congruent modulo the maximal ideal to an element of $R$, because both residue fields are $k$, and $\sigma$ fixes $R$. So $\sigma$ induces the identity on $k$, and $\sigma P'$ has the same reduction as $P'$. If it is a node, then $u_s(\sigma P) = \sigma(u_s(P))$ for the continuous extension of $\sigma$ to $\widehat R'$, and this has the same valuation by part 2 of the lemma. So 2 and 3 give $r(\sigma P) = r(P)$.
+</Proof>
+
+## The depth functional
+
+A position on the metric graph now becomes a homomorphism on cycles, by pairing a path to that position with the cycles. Fix a base vertex $i_0 \in \mathcal I$.
+
+<Definition id="0V85" name="Depth functional" notation="$\delta_r$ $\delta_P$">
+For a vertex $i$ let $\delta_i \in \operatorname{Hom}(H, \mathbb Q)/\langle H\rangle$ be the class of $\gamma \mapsto \langle c, \gamma\rangle = \sum_x e_xc_x\gamma_x$, where $c \in \mathbb Z^{\mathcal E}$ is any element with $\partial c = [i] - [i_0]$. For a point $(x, \tau)$ of $\lvert\mathcal G\rvert$ put $\delta_{(x, \tau)} = \delta_{s(x)} + \tau x^*$. For $P \in X(\overline K)$ the *depth functional* of $P$ is $\delta_P = \delta_{r(P)}$.
+</Definition>
+
+The class $\delta_i$ is well defined: $c$ exists because $\mathcal G$ is connected, and two choices differ by an element of $\ker\partial = H$, which changes $\langle c, \cdot\,\rangle$ by an element of $\langle H\rangle$. The term $\tau x^*$ is the pairing with a fraction $\tau/e_x$ of the edge $x$, since $e_x \cdot \frac{\tau}{e_x}\gamma_x = \tau\gamma_x$. At $\tau = e_x$ the formula gives $\delta_{s(x)} + e_xx^* = \delta_{t(x)}$, because $c + x$ is a path to $t(x)$ if $c$ is one to $s(x)$. So $\delta$ varies continuously along each edge. Another base vertex changes every $\delta_r$ by the same element of $\operatorname{Hom}(H, \mathbb Z)/\langle H\rangle$, which cancels in the sums $\sum n_P\delta_P$ with $\sum n_P = 0$ that we shall meet.
+
+<Exercise id="0V86" kind="check">
+For the graph with one vertex and one loop $x$ of length $n$, identify $\operatorname{Hom}(H, \mathbb Q)/\langle H\rangle$ with $\mathbb Q/n\mathbb Z$ by $\lambda \mapsto \lambda(x)$. What is $\delta_{(x, \tau)}$?
+
+<Solution>
+The only vertex is the base vertex, so $\delta_{s(x)} = 0$, and $\delta_{(x, \tau)} = \tau x^*$ corresponds to $\tau \bmod n$.
+</Solution>
+</Exercise>
+
+The next lemma says that paths in every subdivision compute the depth functional, scaled by $m$.
+
+<Theorem id="0V87" name="Paths in subdivisions" label="Lemma">
+Let $m \ge 1$, and let $\gamma \mapsto \widetilde\gamma$ be the isomorphism $H \to H_1(\widetilde{\mathcal G}^{(m)}, \mathbb Z)$ of <Ref id="0H5F" />, part 2. Let $w, w'$ be vertices of $\widetilde{\mathcal G}^{(m)}$ and $c$ an integral combination of its edges $y$ with $\partial c = [w] - [w']$. Then the homomorphism $\gamma \mapsto \sum_y c_y\widetilde\gamma_y$ lies in the class $m(\delta_w - \delta_{w'})$ modulo $m\langle H\rangle$.
+</Theorem>
+
+<Proof>
+Recall that $\widetilde\gamma$ has the coefficient $\gamma_x$ on each of the $me_x$ pieces of $x$. Let $w$ be a vertex, either a vertex of $\mathcal G$ or $(x, j/m)$. Choose $c_{\mathcal G} \in \mathbb Z^{\mathcal E}$ with $\partial c_{\mathcal G} = [s(x)] - [i_0]$ (or $[w] - [i_0]$ if $w$ is a vertex of $\mathcal G$, and then $j = 0$). Replace every edge in $c_{\mathcal G}$ by the sum of its pieces and add the first $j$ pieces of $x$. The result $c_w$ satisfies $\partial c_w = [w] - [i_0]$, and
+$$
+\sum_y (c_w)_y\widetilde\gamma_y = \sum_{x'} (c_{\mathcal G})_{x'}\,me_{x'}\gamma_{x'} + j\gamma_x
+= m\Bigl(\langle c_{\mathcal G}, \gamma\rangle + \tfrac jm\gamma_x\Bigr) ,
+$$
+which is $m$ times a representative of $\delta_w$. For a general $c$ as in the statement, $c - c_w + c_{w'}$ has boundary $0$, so it equals $\widetilde{\gamma'}$ for some $\gamma' \in H$. By <Ref id="0H5F" />, part 2, applied with the lengths $me_x$, the pairing with unit lengths on $\widetilde{\mathcal G}^{(m)}$ satisfies $\sum_y \widetilde{\gamma'}_y\widetilde\gamma_y = m\langle\gamma', \gamma\rangle$. So $\sum_y c_y\widetilde\gamma_y$ differs from $m(\delta_w - \delta_{w'})$ by an element of $m\langle H\rangle$.
+</Proof>
+
+For $m = 1$ and vertices $w, w'$ of $\widetilde{\mathcal G}$, the lemma turns the normalisation of $\psi$ into a formula in terms of depth: if $\epsilon, \epsilon' \in \widetilde X(R)$ meet $w$ and $w'$, then $\psi$ maps the class of $\mathcal O(\epsilon_K - \epsilon'_K)$ to $\delta_w - \delta_{w'}$. Here $w = r(\epsilon_K)$, because $K(\epsilon_K) = K$.
+
+## Ramified base change of the component group
+
+Let $K' \subseteq \overline K$ be a finite extension of $K$ with ring $R'$ and ramification index $d$, let $X' = X_{R'}$, and let $J' = J_{K'}$, which is the Jacobian of $X'_{K'}$ (<Ref id="0GBB" />, part 1). Let $\mathcal J'$, $\Phi'$ and $c' \colon J(K') \to \Phi'$ be its Néron model, component group and component map. The graph of $X'$ is $\mathcal G$ with lengths $de_x$, so its length pairing is $d\langle\ ,\ \rangle$, the image of $H$ is $d\langle H\rangle$, and <Ref id="0HD6" /> gives an isomorphism $\psi' \colon \Phi' \to \operatorname{Hom}(H, \mathbb Z)/d\langle H\rangle$.
+
+<Theorem id="0V88" name="Ramified base change of component groups">
+1. The identity of $J_{K'}$ extends to exactly one morphism $f \colon \mathcal J \times_R R' \to \mathcal J'$. It is a homomorphism of group schemes, and it induces a homomorphism $f_\Phi \colon \Phi \to \Phi'$ with $f_\Phi(c(a)) = c'(a)$ for every $a \in J(K) \subseteq J(K')$.
+2. If $\psi(\phi)$ is the class of $\lambda \in \operatorname{Hom}(H, \mathbb Z)$, then $\psi'(f_\Phi(\phi))$ is the class of $d\lambda$.
+3. The homomorphism $f_\Phi$ is injective.
+</Theorem>
+
+<Proof>
+(1) The scheme $\mathcal J \times_R R'$ is smooth, separated and of finite type over $R'$ with generic fibre $J_{K'}$, so the mapping property of $\mathcal J'$ (<Ref id="0H10" />) gives $f$. The two morphisms $f \circ m$ and $m \circ (f \times f)$ from $(\mathcal J \times_R \mathcal J) \times_R R'$, where $m$ denotes the group laws, agree on the generic fibre. The source is flat over $R'$ and $\mathcal J'$ is separated, so they are equal (<Ref id="0COA" />). The special fibre of $f$ is a homomorphism $\mathcal J_k \to \mathcal J'_k$ of group schemes over $k$, the residue field of $R'$ being $k$. It maps the connected group $(\mathcal J_k)^0$ into $(\mathcal J'_k)^0$, and so it induces $f_\Phi$ on component groups. For $a \in J(K) = \mathcal J(R)$, the section $f \circ (a \times_R R')$ of $\mathcal J'$ has generic fibre $a \in J(K')$, so it is the point $a$ of $\mathcal J'(R') = J(K')$. Its reduction is the image of the reduction of $a$, which gives $f_\Phi(c(a)) = c'(a)$.
+
+(2) Both sides are additive in $\phi$, and by the remarks on $\psi$ above $\Phi$ is generated by the classes $\phi = c(a)$ of the points $a = \mathcal O(\epsilon_K - \epsilon'_K)$ with $\epsilon, \epsilon' \in \widetilde X(R)$. For these, $\psi(\phi) = \delta_w - \delta_{w'}$ with $w = r(\epsilon_K)$ and $w' = r(\epsilon'_K)$. The point $a$ of $J(K')$ is represented by $\mathcal O(\epsilon_{K'} - \epsilon'_{K'})$. The sections of the resolution of $X'$ that extend $\epsilon_{K'}$ and $\epsilon'_{K'}$ meet the vertices $r(\epsilon_K) = w$ and $w'$ of $\widetilde{\mathcal G}^{(d)}$, by part 1 of the theorem on reduction points. So <Ref id="0HD6" />, part 2, for $X'$ and the lemma on paths with $m = d$ give $\psi'(c'(a)) = d(\delta_w - \delta_{w'})$ modulo $d\langle H\rangle$. By part 1 this is $\psi'(f_\Phi(\phi))$.
+
+(3) If $d\lambda \in d\langle H\rangle$, then $\lambda \in \langle H\rangle$, because $\operatorname{Hom}(H, \mathbb Z)$ has no torsion.
+</Proof>
+
+The map $f_\Phi$ is not surjective when $d \ge 2$ and $H \ne 0$: new components appear, and they are reached by points whose reduction points have non-integral distances. An exercise identifies the cokernel.
+
+## The component class of a divisor
+
+A divisor $D = \sum_P n_PP$ on $X_{\overline K}$ is *$G_K$-stable* if $n_{\sigma P} = n_P$ for all $\sigma \in G_K$ and all $P$. If $D$ has degree $0$, its class $[D] \in \operatorname{Pic}^0(X_{\overline K}) = J(\overline K)$ is fixed by $G_K$, so it lies in $J(K)$ (<Ref id="0GBB" />, part 3; here $\overline K = K^{\mathrm{sep}}$). By part 4 of the theorem on reduction points, $\delta_P$ is constant on $G_K$-orbits.
+
+<Theorem id="0V89" name="Component class of a divisor">
+Let $D = \sum_P n_PP$ be a divisor of degree $0$ on $X_{\overline K}$.
+
+1. Let $K' \subseteq \overline K$ be a finite extension of $K$ such that $P \in X(K')$ whenever $n_P \ne 0$, let $d$ be its ramification index, and let $c'$ and $\psi'$ be as in the base change theorem. Then
+$$
+\psi'\bigl(c'([D])\bigr) = d\sum_P n_P\,\delta_P \pmod{d\langle H\rangle} .
+$$
+2. Suppose that $D$ is $G_K$-stable. Then the class $\sum_P n_P\delta_P$ in $\operatorname{Hom}(H, \mathbb Q)/\langle H\rangle$ lies in $\operatorname{Hom}(H, \mathbb Z)/\langle H\rangle$, and
+$$
+\psi\bigl(c([D])\bigr) = \sum_P n_P\,\delta_P .
+$$
+In particular, if $D$ is principal, then $\sum_P n_P\delta_P \in \langle H\rangle$.
+</Theorem>
+
+<Proof>
+The idea is to pass to an extension over which all points of $D$ are rational, apply <Ref id="0HD6" /> there, and divide by $d$ using the base change theorem.
+
+(1) Let $R'$ be the ring of $K'$ and $X' = X_{R'}$. Choose $Q \in X(K)$, which exists by <Ref id="0H37" />, part 1. Since $\sum n_P = 0$, we have $D = \sum_P n_P(P - Q)$, and in $J(K') = \operatorname{Pic}^0(X_{K'})$ (<Ref id="0GBB" />, part 2)
+$$
+[D] = \sum_P n_P\,[P - Q] .
+$$
+Let $\widetilde P'$ and $\widetilde Q'$ be the sections of the resolution of $X'$ that extend $P$ and $Q$. By part 1 of the theorem on reduction points they meet the vertices $r(P)$ and $r(Q)$ of $\widetilde{\mathcal G}^{(d)}$. By <Ref id="0HD6" />, part 2, for $X'$ and the lemma on paths with $m = d$, $\psi'(c'([P - Q])) = d(\delta_P - \delta_Q)$ modulo $d\langle H\rangle$. Summing, and using $\sum n_P = 0$, gives the formula.
+
+(2) As remarked before the theorem, $[D]$ lies in $J(K)$. Let $K'$ be a finite extension of $K$ inside $\overline K$ that contains $K(P)$ for the finitely many $P$ with $n_P \ne 0$. By the base change theorem $\psi'(c'([D])) = \psi'(f_\Phi(c([D])))$ is the class of $d\lambda$, where $\lambda \in \operatorname{Hom}(H, \mathbb Z)$ represents $\psi(c([D]))$. Let $\mu \in \operatorname{Hom}(H, \mathbb Q)$ represent $\sum n_P\delta_P$. By part 1, $d\lambda - d\mu \in d\langle H\rangle$, so $\lambda - \mu \in \langle H\rangle$. Hence $\mu \in \operatorname{Hom}(H, \mathbb Z)$, and its class is $\psi(c([D]))$. If $D$ is principal, then $[D] = 0$, and $\mu \in \langle H\rangle$.
+</Proof>
+
+The hypothesis that $D$ is $G_K$-stable cannot be dropped: a single point over a ramified extension can have a non-integral depth functional, as an exercise shows. We now package the theorem for endomorphisms of $J$, such as Hecke operators, that are described by what they do to points. An endomorphism $u$ of $J$ extends to $\mathcal J$ and induces an endomorphism $u_\Phi$ of $\Phi$ with $u_\Phi(c(a)) = c(u(a))$ (<Ref id="0HD9" />).
+
+<Theorem id="0V8A" name="Endomorphisms acting on depth functionals" label="Corollary">
+Let $u$ be an endomorphism of $J$, and let $\beta$ be an endomorphism of the $\mathbb Q$-vector space $\operatorname{Hom}(H, \mathbb Q)$ with $\beta(\operatorname{Hom}(H, \mathbb Z)) \subseteq \operatorname{Hom}(H, \mathbb Z)$ and $\beta(\langle H\rangle) \subseteq \langle H\rangle$. Let $\mathcal P \subseteq X(K)$ be a set that contains, for every vertex $w$ of $\widetilde{\mathcal G}$, a point $P$ with $r(P) = w$. Suppose that to every $P \in \mathcal P$ a $G_K$-stable divisor $u_*P = \sum_Q m_{P,Q}\,Q$ on $X_{\overline K}$ is attached, such that:
+
+1. all the divisors $u_*P$ have the same degree, and $u([P - P']) = [u_*P - u_*P']$ for all $P, P' \in \mathcal P$;
+2. there is $\mu \in \operatorname{Hom}(H, \mathbb Q)$ such that for every $P \in \mathcal P$
+$$
+\sum_Q m_{P,Q}\,\delta_Q \equiv \beta(\delta_P) + \mu \pmod{\langle H\rangle} .
+$$
+
+Then $\psi \circ u_\Phi = \bar\beta \circ \psi$, where $\bar\beta$ is the endomorphism of $\operatorname{Hom}(H, \mathbb Z)/\langle H\rangle$ induced by $\beta$.
+</Theorem>
+
+<Proof>
+The expression $\beta(\delta_P)$ is well defined because $\beta(\langle H\rangle) \subseteq \langle H\rangle$. For $P, P' \in \mathcal P$ the divisors $P - P'$ and $u_*P - u_*P'$ are $G_K$-stable of degree $0$. By part 2 of the theorem, applied twice, and by condition 2,
+$$
+\begin{aligned}
+\psi\bigl(c(u[P - P'])\bigr) &= \sum_Q (m_{P,Q} - m_{P',Q})\,\delta_Q \equiv \beta(\delta_P - \delta_{P'}) \\
+&= \bar\beta\bigl(\psi(c[P - P'])\bigr) ,
+\end{aligned}
+$$
+and the left side is $\psi(u_\Phi(c[P - P']))$. So the two homomorphisms $\psi \circ u_\Phi$ and $\bar\beta \circ \psi$ agree on the classes $c([P - P'])$. For each vertex $w$ of $\widetilde{\mathcal G}$ pick $P_w \in \mathcal P$ with $r(P_w) = w$, and a section $\epsilon_w \in \widetilde X(R)$ through $w$ (<Ref id="0H37" />, part 1). By part 2 of the theorem $c([P_w - P_{w'}])$ and $c(\mathcal O(\epsilon_{w,K} - \epsilon_{w',K}))$ have the same image $\delta_w - \delta_{w'}$ under $\psi$, so they are equal, and the latter classes generate $\Phi$ (<Ref id="0HD5" />, part 3). Hence the two homomorphisms agree on $\Phi$.
+</Proof>
+
+The set $\mathcal P = X(K)$ always satisfies the hypothesis: every component of $\widetilde X_k$ is met by a section (<Ref id="0H37" />, part 1), and $\widetilde X(R) = X(K)$. The constant $\mu$ absorbs the choice of the base vertex. In the application to Hecke operators $u_*P$ is the divisor $T_\ell(P)$ of the $\ell + 1$ points attached to $P$ by the correspondence, $\beta$ is the transpose of a Brandt matrix, and the work lies in computing the depths of the points of $T_\ell(P)$.
+
+## Examples
+
+**The Tate curve.** Let $K_0$ be a finite extension of $\mathbb Q_p$ with normalised valuation $v$, let $q \in K_0$ with $n = v(q) \ge 1$, and let $R$ be the strict henselisation of the ring of integers of $K_0$, so that $v$ is also the normalised valuation of $R$. The Tate curve $E_q \colon y^2 + xy = x^3 + a_4x + a_6$ has coefficients in $q\mathbb Z[[q]]$, with $a_6 = -q - 23q^2 - \cdots$ (<Ref id="01FO" /> and the expansion after it), so $v(a_4) \ge n$ and $v(a_6) = n$. Its Weierstrass model $W$ over $R$ reduces to $y^2 + xy = x^3$, with a node $o$ at the origin whose tangents $y = 0$ and $y = -x$ are distinct. By <Ref id="0HDA" /> and <Ref id="01FS" />, $W$ is semistable with one node of thickness $n$. The graph is one vertex with one loop, the edge $o$ (we do not call it $x$, because $x$ is a coordinate here). Then $H = \mathbb Zo$, $\langle o, o\rangle = n$, and $\lambda \mapsto \lambda(o)$ identifies $\operatorname{Hom}(H, \mathbb Z)/\langle H\rangle$ with $\mathbb Z/n$.
+
+We find an oriented presentation. Let $S = x - x^2 + 2x^3 - 5x^4 + \cdots \in \mathbb Z[[x]]$ be the power series determined by $S = x - S^2$, and put
+$$
+U = y - xS, \qquad V = y + x + xS .
+$$
+The roots of $T^2 + T - x$ are $S$ and $-1 - S$, so $UV = y^2 + xy - x^3$, and on $W$
+$$
+UV = a_4x + a_6 = a_6\,\eta, \qquad \eta = 1 + (a_4/a_6)\,x .
+$$
+Here $a_4/a_6 \in R$, so $\eta$ is a unit of the completed local ring $\widehat R[[x, y]]/(F)$ at the node, where $F = y^2 + xy - x^3 - a_4x - a_6 = \eta(\eta^{-1}U \cdot V - a_6)$. The linear parts of $\eta^{-1}U$ and $V$ are $y$ and $y + x$, which are linearly independent, so $(x, y) \mapsto (\eta^{-1}U, V)$ is an automorphism of $\widehat R[[x, y]]$ (as in the second paragraph of the proof of <Ref id="0H51" />). Hence $\widehat{\mathcal O}_{W,o} \cong \widehat R[[\eta^{-1}U, V]]/(\eta^{-1}U \cdot V - a_6)$. Orient the loop so that $o_s$ lies on the branch $U = 0$, which is tangent to $y = 0$. Then $u_s = V$ and $u_t = \eta^{-1}U$, after absorbing the unit $a_6/\varpi^n$ into $u_t$.
+
+Now let $z \in \overline K^\times$ with $0 \lt a = v(z) \lt n$, and $P = \psi_q(z) = (X(z), Y(z))$, where $\psi_q$ is Tate's map, written $\psi$ on <Ref id="01FU" />; on this page $\psi$ is the isomorphism of <Ref id="0HD6" />. We compute in the complete field $K_0(z)$. With $w = q/z$, which has valuation $n - a$, the terms with index $0$ and $-1$ of the series for $X$ and $Y$ give
+$$
+\begin{gathered}
+X(z) = \alpha + \beta + c_X, \qquad Y(z) = \alpha' - \beta' + c_Y, \\
+\alpha = \tfrac{z}{(1 - z)^2},\ \alpha' = \tfrac{z^2}{(1 - z)^3},\ \beta = \tfrac{w}{(1 - w)^2},\ \beta' = \tfrac{w}{(1 - w)^3} ,
+\end{gathered}
+$$
+where $c_X$ and $c_Y$ collect the remaining terms of the two series together with $-2s_1(q)$ and $s_1(q)$. The terms with index $m \ge 1$ have valuation at least $n + a$, those with index $m \le -2$ at least $2n - a \gt n$, and $s_1(q) \in q\mathbb Z[[q]]$, so $c_X$ and $c_Y$ have valuation at least $n$. Both coordinates have positive valuation, so $P$ reduces to the node. Write $V = y + g(x)$ with $g = x + xS \in \mathbb Z[[x]]$. The equation $T^2 + T = \alpha$ has the two roots $T$ and $-1 - T$, of which exactly one has positive valuation. Both $S(\alpha)$ and $z/(1 - z)$ are roots of positive valuation, so $S(\alpha) = z/(1 - z)$, and in the same way $S(\beta) = w/(1 - w)$. Hence $g(\alpha) = \alpha + \alpha z/(1 - z)$ and $g(\beta) = \beta + \beta w/(1 - w) = \beta'$. Expanding $g(\alpha + \beta + c_X) - g(\alpha) - g(\beta)$, every term contains $c_X$ or the product $\alpha\beta$ of valuation $n$. Hence, modulo elements of valuation at least $n$,
+$$
+V(P) \equiv \alpha' + g(\alpha) - \beta' + g(\beta) = \frac{z + z^2}{(1 - z)^3} ,
+$$
+which has valuation $a \lt n$. So $v(u_s(P)) = v(z)$, and $r(\psi_q(z)) = (o, v(z))$. A point $\psi_q(z)$ with $v(z) = 0$ reduces to a smooth point (<Ref id="0A2L" />, over $K_0(z)$), and $\psi_q(qz) = \psi_q(z)$. Altogether $\delta_{\psi_q(z)} = v(z) \bmod n$ for every $z \in \overline K^\times$. For $z \in K^\times$ the theorem on component classes, applied to $\psi_q(z) - O$, gives $\psi_q(c(\psi_q(z))) = v(z) \bmod n$, in agreement with <Ref id="0A2L" />.
+
+**The curve $X_0(11)$ at $11$.** Over the strict henselisation $R$ of $\mathbb Z_{(11)}$, the model of $X_0(11)$ is semistable with components $C_F$ and $C_V$ meeting in two nodes $x_0$ and $x_1$, the supersingular points with $j = 0$ and $j = 1728$, of thicknesses $3$ and $2$ (<Ref id="0LB6" />). The cusps $\infty$ and $0$ are sections through $C_F$ and $C_V$. Orient both edges from $C_F$ to $C_V$ and take $i_0 = C_F$. Then $H = \mathbb Z\gamma$ with $\gamma = x_0 - x_1$, $\langle\gamma, \gamma\rangle = 3 + 2 = 5$, and $\lambda \mapsto \lambda(\gamma)$ identifies $\operatorname{Hom}(H, \mathbb Z)/\langle H\rangle$ with $\mathbb Z/5$. The depth functionals are
+$$
+\delta_{C_F} = 0, \qquad \delta_{C_V} = \langle x_0, \gamma\rangle = 3, \qquad \delta_{(x_0, \tau)} = \tau, \qquad \delta_{(x_1, \tau)} = -\tau .
+$$
+The five vertices $C_F, (x_0, 1), (x_0, 2), C_V, (x_1, 1)$ of the pentagon $\widetilde{\mathcal G}$ get the classes $0, 1, 2, 3, 4$, so rational points through the five components give all of $\Phi = \mathbb Z/5$. The cuspidal divisor $(0) - (\infty)$ has class $3$, so its order in $J_0(11)(\mathbb Q)$ is infinite or divisible by $5$.
+
+Over $K' = K(\sqrt{11})$, with $d = 2$, the thicknesses become $6$ and $4$, $\Phi' \cong \mathbb Z/10$, and $f_\Phi$ is multiplication by $2$. The cuspidal class goes to $6$, and the path from $C_F$ to $C_V$ along $x_0$ in $\widetilde{\mathcal G}^{(2)}$ indeed has six pieces. A $K'$-rational point with reduction point $(x_0, \frac12)$ has class $2 \cdot \frac12 = 1$ in $\Phi'$, outside the image of $\Phi$.
+
+## Exercises
+
+<Exercise id="0V8B" difficulty="1" name="Square roots of the Tate parameter">
+In the Tate curve example, let $z \in \overline K$ with $z^2 = q$, and put $P_\pm = \psi_q(\pm z)$.
+
+1. Find $r(P_+)$ and $r(P_-)$, and check the theorem on component classes for $D = P_+ + P_- - 2O$.
+2. Suppose $n$ is odd. Show that $P_+$ is not $K$-rational and that $\delta_{P_+}$ does not lie in $\operatorname{Hom}(H, \mathbb Z)/\langle H\rangle$.
+
+<Solution>
+1. Both $\pm z$ have valuation $n/2$, with $0 \lt n/2 \lt n$. By the example, $r(P_\pm) = (o, n/2)$ and $\delta_{P_\pm} = n/2 \bmod n$. The divisor $D$ is $G_K$-stable, since $G_K$ permutes $\pm z$ and Tate's map $\psi_q$ is Galois-equivariant, and it has degree $0$. The sum of depth functionals is $n/2 + n/2 - 0 = n \equiv 0$. On the other hand $[D] = \psi_q(z) + \psi_q(-z) = \psi_q(-z^2) = \psi_q(-q) = \psi_q(-1)$, because $\psi_q$ is a homomorphism and $\psi_q(q) = O$. As $v(-1) = 0$, this point reduces to a smooth point, the identity component, and its class is $0$, in agreement with the theorem.
+2. If $n$ is odd, then $v(z) = n/2 \notin \mathbb Z$, so $z \notin K$, and $K(z)/K$ is ramified of degree $2$. Then $\psi_q(z) \notin E_q(K)$: an element $\sigma \in G_K$ that is non-trivial on $K(z)$ maps $z$ to $-z$, so $\sigma\psi_q(z) = \psi_q(-z)$, and this differs from $\psi_q(z)$ because $\psi_q$ is injective on $\overline K^\times/q^{\mathbb Z}$ and $-1 \notin q^{\mathbb Z}$. Under $\operatorname{Hom}(H, \mathbb Q)/\langle H\rangle \cong \mathbb Q/n\mathbb Z$ the class $\delta_{P_+} = n/2$ is not in $\mathbb Z/n\mathbb Z$. So the integrality in the theorem needs $G_K$-stability.
+</Solution>
+</Exercise>
+
+<Exercise id="0V8C" difficulty="1" name="Orientation and base vertex">
+Show that $\delta_r$ does not depend on the orientation of the edge on which $r$ lies, when $(x, \tau)$ for one orientation is written $(x, e_x - \tau)$ for the other, and that replacing $i_0$ by $i_1$ subtracts $\delta_{i_1}$ (computed with base $i_0$) from every $\delta_r$.
+
+<Solution>
+Reversing $x$ replaces the coefficient $\gamma_x$ by $-\gamma_x$, so $x^*$ becomes $-x^*$, and exchanges $s(x)$ and $t(x)$. For the reversed orientation the point is $(x, e_x - \tau)$ and
+$$
+\delta_{t(x)} + (e_x - \tau)(-x^*) = \delta_{t(x)} - e_xx^* + \tau x^* = \delta_{s(x)} + \tau x^* ,
+$$
+using $\delta_{t(x)} = \delta_{s(x)} + e_xx^*$, which holds because $c + x$ is a path to $t(x)$ when $c$ is one to $s(x)$. The vertices are not affected by the orientation of $x$, since a path can be rewritten with $-x$ in place of $x$ without changing $\langle c, \gamma\rangle$. For the base point: if $c_1$ is a path from $i_0$ to $i_1$ and $c$ one from $i_0$ to $i$, then $c - c_1$ is a path from $i_1$ to $i$, so the new $\delta_i$ is $\delta_i - \delta_{i_1}$. The formula for $(x, \tau)$ is affine in $\delta_{s(x)}$, so the same holds for all points.
+</Solution>
+</Exercise>
+
+<Exercise id="0V8D" difficulty="2" name="New components after ramification">
+In the base change theorem, show that the cokernel of $f_\Phi \colon \Phi \to \Phi'$ is isomorphic to $(\mathbb Z/d)^t$, where $t$ is the rank of $H$. For $X_0(11)$ at $11$ and $d = 2$, which components of $\mathcal J'_k$ are not met by the image of $\mathcal J_k$, and which points of $\lvert\mathcal G\rvert$ do the corresponding sections reduce to?
+
+<Solution>
+Under $\psi$ and $\psi'$ the map is $\operatorname{Hom}(H, \mathbb Z)/\langle H\rangle \to \operatorname{Hom}(H, \mathbb Z)/d\langle H\rangle$, $\lambda \mapsto d\lambda$. Its image is $d\operatorname{Hom}(H, \mathbb Z)/d\langle H\rangle$, so the cokernel is $\operatorname{Hom}(H, \mathbb Z)/d\operatorname{Hom}(H, \mathbb Z) \cong (\mathbb Z/d)^t$, as $\operatorname{Hom}(H, \mathbb Z) \cong \mathbb Z^t$.
+
+For $X_0(11)$, $\Phi' = \mathbb Z/10$ and the image is $\lbrace 0, 2, 4, 6, 8\rbrace$. With $\lambda \mapsto \lambda(\gamma)$ the class of a section of the resolution of $X'$ through the vertex $r$ is $2\delta_r$: the vertices $(x_0, \frac12), (x_0, \frac32), (x_0, \frac52)$ give $1, 3, 5$, and $(x_1, \frac12), (x_1, \frac32)$ give $-1, -3$, that is $9, 7$. These are the five odd classes, the components not in the image, and they are met exactly by the $K'$-points whose reduction points have half-integral distance.
+</Solution>
+</Exercise>
+
+<Exercise id="0V8E" difficulty="3" name="An involution that exchanges the branches">
+Let $X$ be a semistable curve over $R$ whose graph has two vertices $A, B$ and edges $x_1, \dots, x_m$ oriented from $A$ to $B$. Let $\varphi$ be an automorphism of $X$ over $R$ that maps every node to itself and exchanges the components $A$ and $B$, and let $u$ be the automorphism of $J$ that sends the class of a divisor $D$ to the class of $\varphi(D)$.
+
+1. Show that $r(\varphi(P)) = (x_i, e_{x_i} - \tau)$ if $r(P) = (x_i, \tau)$.
+2. Deduce that $u$ acts on $\Phi$ as $-1$.
+
+<Hint>
+For part 1, pull an oriented presentation back along $\varphi$.
+</Hint>
+
+<Solution>
+1. Let $x = x_i$, $e = e_x$, and let $\varphi^\# \colon \widehat{\mathcal O}_{X,x} \to \widehat{\mathcal O}_{X,x}$ be the automorphism induced by $\varphi$, so that $(\varphi^\#f)(P) = f(\varphi(P))$ for the homomorphisms of the theorem on reduction points. The branch through $x_s$ lies on $A$ and the branch through $x_t$ on $B$, and $\varphi$ exchanges them, since it exchanges $A$ and $B$ and fixes $x$. A function $f$ vanishes on the branch through $x_s$ exactly when $\varphi^\#$ of it vanishes on the branch through $x_t$, and conversely. Given an oriented presentation $(u_s, u_t)$, the pair $(\varphi^\#u_t, \varphi^\#u_s)$ is therefore again one: $\varphi^\#u_s$ vanishes on the branch through $x_s$, the product is $\varphi^\#(\varpi^e) = \varpi^e$ because $\varphi$ is an $R$-morphism, and $\varphi^\#$ is an automorphism. If $r(P) = (x, \tau)$, part 3 of the theorem on reduction points with this presentation gives $\tau = v((\varphi^\#u_t)(P)) = v(u_t(\varphi P))$. Since $u_s(\varphi P)u_t(\varphi P) = \varpi^e$, $v(u_s(\varphi P)) = e - \tau$, and $r(\varphi P) = (x, e - \tau)$. Points reducing to smooth points of $A$ go to $B$ and conversely.
+2. Take $i_0 = A$. Then $\delta_B = e_{x_i}x_i^*$ for every $i$, all these being congruent modulo $\langle H\rangle$, and $\delta_{(x_i, \tau)} = \tau x_i^*$. By part 1, $\delta_{\varphi P} = (e_{x_i} - \tau)x_i^* \equiv \delta_B - \delta_P$, and also $\delta_{\varphi P} = \delta_B - \delta_P$ for $r(P) \in \lbrace A, B\rbrace$. Apply the corollary on endomorphisms with $\mathcal P = X(K)$, $u_*P = \varphi(P)$, $\beta = -1$ and $\mu = \delta_B$. Condition 1 holds by the definition of $u$, and condition 2 was just shown. So $\psi \circ u_\Phi = -\psi$, and $u_\Phi = -1$. For $X_0(11)$ at $11$ the Atkin-Lehner involution $w_{11}$ is such a $\varphi$: it exchanges $C_F$ and $C_V$ and maps the node of $E$ to the node of $E^{(11)}$, which is the same node because both supersingular $j$-invariants lie in $\mathbb F_{11}$. So $w_{11}$ acts on $\Phi = \mathbb Z/5$ as $-1$.
+</Solution>
+</Exercise>
+
+## Where this leads
+
+On <Ref id="00VQ" /> the corollary on endomorphisms is applied to the Hecke operators $T_\ell$ on $J_0(Nq)$ at $q$: the points of $T_\ell(P)$ near a supersingular node are computed on a fine moduli problem, and their depth functionals show that $T_\ell$ acts on the component group through the transposed Brandt matrix. That page deduces that the component group is Eisenstein, which feeds into Mazur's principle on <Ref id="00VV" /> and into the removal of $p$ from the level on <Ref id="000W" />. The same method applies to the Jacobians of Shimura curves at the primes where they have semistable reduction, in the second half of Ribet's argument.

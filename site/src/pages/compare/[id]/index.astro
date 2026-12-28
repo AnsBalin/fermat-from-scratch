@@ -1,0 +1,156 @@
+---
+// Temporary: an original page and its rewritten version side by side (src/lib/rewrites.ts). Each is
+// its own real page in a frame, so both look exactly as a reader sees them at that width.
+// On a narrow screen one shows at a time, and a switch swaps them at the same place in the text.
+import Base from '../../../layouts/Base.astro';
+import { minutesLabel, readingMinutes, nodeUrl, withBase, type NodeEntry } from '../../../lib/graph';
+import { compareUrl, getRewrites, rewriteUrl, rewrittenUnits } from '../../../lib/rewrites';
+import { renderInlineTex, texToPlain } from '../../../lib/tex';
+
+export async function getStaticPaths() {
+  const pages = (await rewrittenUnits()).flatMap((u) => u.pages);
+  return pages.map((node, i) => ({ params: { id: node.id }, props: { node, prev: pages[i - 1], next: pages[i + 1] } }));
+}
+
+interface Props {
+  node: NodeEntry;
+  prev?: NodeEntry;
+  next?: NodeEntry;
+}
+
+const { node, prev, next } = Astro.props;
+const rewrites = await getRewrites();
+const rewrite = rewrites.get(node.id)!;
+const title = texToPlain(node.data.title);
+---
+
+<Base title={`Compare: ${node.data.title}`} description="The original page beside its rewritten version." width="compare" noindex>
+  <div class="compare" data-compare data-show="new" data-pairs={[...rewrites.keys()].join(' ')} data-base={withBase('/')}>
+    <div class="compare__bar">
+      <h1 class="compare__title" set:html={renderInlineTex(node.data.title)} />
+      <nav class="compare__nav" aria-label="Pages to compare">
+        {prev && <a href={compareUrl(prev.id)} rel="prev" title={texToPlain(prev.data.title)} aria-label={`Previous: ${texToPlain(prev.data.title)}`}>←</a>}
+        <a href={withBase('/compare/')}>All pages</a>
+        {next && <a href={compareUrl(next.id)} rel="next" title={texToPlain(next.data.title)} aria-label={`Next: ${texToPlain(next.data.title)}`}>→</a>}
+      </nav>
+      <div class="compare__switch" role="group" aria-label="Version to show">
+        <button type="button" data-pane="old" aria-pressed="false">Original <small>{minutesLabel(readingMinutes(node))}</small></button>
+        <button type="button" data-pane="new" aria-pressed="true">Rewrite <small>{minutesLabel(readingMinutes(rewrite))}</small></button>
+      </div>
+      <label class="compare__sync"><input type="checkbox" checked /> Scroll together</label>
+    </div>
+    <div class="compare__panes">
+      <section class="compare__pane" data-pane="old">
+        <p class="compare__label">Original <small>{minutesLabel(readingMinutes(node))}</small></p>
+        <iframe src={nodeUrl(node.id)} title={`Original: ${title}`}></iframe>
+      </section>
+      <section class="compare__pane" data-pane="new">
+        <p class="compare__label">Rewrite <small>{minutesLabel(readingMinutes(rewrite))}</small></p>
+        <iframe src={rewriteUrl(node.id)} title={`Rewrite: ${title}`}></iframe>
+      </section>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { place, sharedMarks, type Mark } from '../../../lib/compare-scroll';
+
+  type Side = 'old' | 'new';
+  const box = document.querySelector<HTMLElement>('[data-compare]')!;
+  const pairs = new Set(box.dataset.pairs!.split(' '));
+  const base = box.dataset.base!;
+  const frames = Object.fromEntries(
+    (['old', 'new'] as const).map((s) => [s, box.querySelector<HTMLIFrameElement>(`section[data-pane="${s}"] iframe`)!]),
+  ) as Record<Side, HTMLIFrameElement>;
+  const other = (s: Side): Side => (s === 'old' ? 'new' : 'old');
+  const together = box.querySelector<HTMLInputElement>('.compare__sync input')!;
+  const oneAtATime = window.matchMedia('(max-width: 56rem)');
+  const ready = { old: false, new: false };
+
+  /** Line of the window that is kept level between the two versions. */
+  const LEVEL = 90;
+
+  // The places that both versions have: results, exercises and headings, which keep their ids.
+  const marks = (s: Side): Mark[] => {
+    const w = frames[s].contentWindow!;
+    const found = [...w.document.querySelectorAll<HTMLElement>('.prose [id^="r-"], .prose h2[id]')];
+    return found.map((el) => ({ id: el.id, y: el.getBoundingClientRect().top + w.scrollY }));
+  };
+  const bottom = (s: Side) => frames[s].contentDocument!.documentElement.scrollHeight;
+
+  let driving: Side = 'new';
+  /** Bring the other version to the place that `from` shows. */
+  const follow = (from: Side) => {
+    if (!ready.old || !ready.new) return;
+    const to = other(from);
+    const a = frames[from].contentWindow!;
+    const b = frames[to].contentWindow!;
+    const y = a.scrollY < 4 ? 0 : place(a.scrollY + LEVEL, sharedMarks(marks(from), marks(to)), bottom(from), bottom(to)) - LEVEL;
+    b.scrollTo({ top: y, behavior: 'instant' });
+  };
+
+  const show = (s: Side) => {
+    const before = box.dataset.show as Side;
+    if (before !== s && oneAtATime.matches) follow(before);
+    box.dataset.show = s;
+    driving = s;
+    for (const b of box.querySelectorAll('button[data-pane]')) b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.pane === s));
+  };
+  for (const b of box.querySelectorAll<HTMLButtonElement>('button[data-pane]')) b.addEventListener('click', () => show(b.dataset.pane as Side));
+  together.addEventListener('change', () => together.checked && follow(driving));
+
+  /** Follow a link out of a frame: to the comparison of that page if there is one, else to the page itself. */
+  const leave = (url: URL) => {
+    const id = url.pathname.match(/\/(?:nodes|compare)\/([0-9A-Z]{4})\//)?.[1];
+    location.href = id && pairs.has(id) ? `${base}compare/${id}/${url.hash}` : url.href;
+  };
+
+  const theme = () => {
+    for (const f of Object.values(frames)) {
+      const el = f.contentDocument?.documentElement;
+      if (!el) continue;
+      if (document.documentElement.dataset.theme) el.dataset.theme = document.documentElement.dataset.theme;
+      else delete el.dataset.theme;
+    }
+  };
+  window.addEventListener('themechange', theme);
+
+  const setUp = (s: Side) => {
+    const f = frames[s];
+    const w = f.contentWindow;
+    const doc = f.contentDocument;
+    // Before its page arrives, a frame holds an empty document that is complete already.
+    if (!w || !doc?.querySelector('.prose') || doc.documentElement.classList.contains('in-compare')) return;
+    doc.documentElement.classList.add('in-compare');
+    theme();
+    const lead = () => (driving = s);
+    for (const type of ['pointerdown', 'pointermove', 'wheel', 'touchstart', 'keydown', 'focusin']) doc.addEventListener(type, lead, { passive: true });
+    let queued = false;
+    w.addEventListener(
+      'scroll',
+      () => {
+        if (queued || driving !== s || !together.checked || oneAtATime.matches) return;
+        queued = true;
+        requestAnimationFrame(() => {
+          queued = false;
+          if (driving === s) follow(s);
+        });
+      },
+      { passive: true },
+    );
+    doc.addEventListener('click', (e) => {
+      const a = (e.target as Element | null)?.closest?.('a');
+      if (!a?.href || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const url = new URL(a.href, w.location.href);
+      if (url.origin === location.origin && url.pathname === w.location.pathname && url.hash) return; // a place on this page
+      e.preventDefault();
+      leave(url);
+    });
+    ready[s] = true;
+    if (location.hash.length > 1) doc.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ behavior: 'instant' });
+  };
+  for (const s of ['old', 'new'] as const) {
+    frames[s].addEventListener('load', () => setUp(s));
+    if (frames[s].contentDocument?.readyState === 'complete') setUp(s);
+  }
+</script>

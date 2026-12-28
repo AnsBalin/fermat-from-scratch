@@ -1,0 +1,489 @@
+---
+id: "00VF"
+title: "Drinfeld's upper half-plane"
+summary: "Deligne's functor of compatible line quotients indexed by lattices is represented by a q-adic formal scheme glued from edge charts; its special fibre is a tree of projective lines."
+kind: construction
+area: algebraic-geometry
+level: research
+unit: cerednik-drinfeld
+requires: ["0043", "00VE", "0VI0"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 90
+sources:
+  - "boutot-carayol1991 Ch. I"
+  - "drinfeld1976"
+  - "lean-flt"
+lean:
+  - "CerednikDrinfeld.FormalOmega.DeligneDatum.existsUnique_algHom_chartERing_line_eq_and_natural_of_inEdgeChart"
+  - "CerednikDrinfeld.FormalOmega.Omega.exists_scheme_equiv_nilpPoints_and_isOpenImmersion_of_isNoetherianRing"
+  - "CerednikDrinfeld.FormalOmega.exists_algHom_chartERing_chartVRing_isLocalization_away"
+tags: []
+---
+
+The complex upper half-plane is half of $\mathbb{P}^1(\mathbb{C}) \smallsetminus \mathbb{P}^1(\mathbb{R})$, and modular and Shimura curves are its quotients by arithmetic groups. Drinfeld's $q$-adic analogue, for a prime $q$, removes from the projective line all points rational over $\mathbb{Q}_q$. What remains is not an algebraic variety, but it has a model over $\mathbb{Z}_q$, the subject of this page. Its reduction modulo $q$ is a configuration of projective lines, one for each vertex of the Bruhat–Tits tree of <Ref id="00VE" />, two of them meeting in one point exactly when the vertices are adjacent.
+
+To see where the tree comes from, take $z \notin \mathbb{Q}_q$ in a finite extension $K$ of $\mathbb{Q}_q$, and the form $\lambda_z(x, y) = x - zy$, which kills no nonzero vector of $\mathbb{Q}_q^2$. Restrict $\lambda_z$ to a lattice $M \subset \mathbb{Q}_q^2$, rescale it so that its values generate the ring of integers $\mathcal{O}_K$, and reduce modulo the maximal ideal. We get a linear map from $M/qM \cong \mathbb{F}_q^2$ to the residue field, and we ask whether it is still injective.
+
+For $q = 3$, $K = \mathbb{Q}_3(i)$ with $i^2 = -1$, and $z = i$, take $M = \mathbb{Z}_3^2$. The values of $\lambda_i$ on $M$ generate $\mathcal{O}_K$, and the reduction $(x, y) \mapsto \bar x - \bar\imath\,\bar y$ is injective on $\mathbb{F}_3^2$ because $\bar\imath \notin \mathbb{F}_3$. For the neighbouring lattice $M' = 3\mathbb{Z}_3 \oplus \mathbb{Z}_3$ the values again generate $\mathcal{O}_K$, but the reduction kills the class of $(3, 0)$. In fact $\mathbb{Z}_3^2$ is the only lattice class with an injective reduction, so $i$ singles out a vertex of the tree. For $z = \sqrt 3$ no lattice class has an injective reduction. The two lattices $\mathbb{Z}_3^2 \supset 3\mathbb{Z}_3 \oplus \mathbb{Z}_3$ satisfy a weaker condition instead: the reduced form of each is nonzero on every vector of that lattice which does not lie in the other one (for the smaller lattice, in $3\mathbb{Z}_3^2$). This condition singles out the edge between them.
+
+Following Deligne, we turn this into a moduli problem over rings in which $q$ is nilpotent: a point is a family of rank-one quotients indexed by all lattices, compatible with inclusions and scaling, and nondegenerate in the sense just described. It is represented by a system of schemes over the rings $\mathbb{Z}/q^n$, glued from affine charts, one for each edge of the tree. For Fermat's Last Theorem this is the local building block of Čerednik and Drinfeld's description of a Shimura curve at a prime $q$ of the discriminant, as a quotient of this space by a group from a definite quaternion algebra; the dual graph of its special fibre is a quotient of the tree. Ribet compares such graphs to lower the level of the Frey representation to $2$.
+
+<Aside kind="note">
+
+In the literature the space described here is the formal model of Drinfeld's rigid-analytic upper half-plane $\mathbb{P}^1 \smallsetminus \mathbb{P}^1(\mathbb{Q}_q)$ <Cite key="boutot-carayol1991" at="Ch. I" />. We never use rigid geometry: everything below is algebra over $\mathbb{Z}/q^n$, and "formal scheme" means a compatible system of schemes in the sense of <Ref id="0WG0" />.
+
+</Aside>
+
+## Deligne's functor
+
+Throughout, $q$ is any prime. We write $V = \mathbb{Q}_q^2$, with vectors written as pairs $(x, y)$, and $b_0 = (1, 0)$, $b_1 = (0, 1)$ for the standard basis. A *lattice* is a $\mathbb{Z}_q$-submodule $M \subset V$ that is free of rank $2$ and spans $V$. As in <Ref id="0WH0" />, the vertices of the tree $\mathcal{T}$ are the homothety classes $[M]$, and the edges are the unordered pairs $\lbrace [M], [M'] \rbrace$ with $qM \subsetneq M' \subsetneq M$. We write $\mathcal{T}^0$ and $\mathcal{T}^1$ for the sets of vertices and edges. The neighbours of $[M]$ correspond to the lines in $M/qM$, so there are $q + 1$ of them (<Ref id="0WH1" />). We fix
+$$
+M_0 = \mathbb{Z}_q^2, \qquad M_1 = q\mathbb{Z}_q \oplus \mathbb{Z}_q = \lbrace (x, y) \in M_0 : q \mid x \rbrace ,
+$$
+the vertices $v_0 = [M_0]$ and $v_1 = [M_1]$, and the edge $e_{01} = \lbrace v_0, v_1 \rbrace$.
+
+<Aside kind="note">
+
+The second vertex of the standard edge in <Ref id="00VE" /> is the class of $\mathbb{Z}_q \oplus q\mathbb{Z}_q$, not of our $M_1$. The matrix $\left(\begin{smallmatrix} 0 & 1 \\ 1 & 0 \end{smallmatrix}\right)$, which exchanges the two coordinates, fixes $v_0$ and maps $M_1$ to $\mathbb{Z}_q \oplus q\mathbb{Z}_q$. Conjugation by it carries the group $\mathcal{I}$ and the element $w$ of the section on edge stabilisers below to the Iwahori subgroup $I$ and the element $w$ of <Ref id="00VE" />. Every statement on this page passes to the other convention by applying this matrix.
+
+</Aside>
+
+For $n \ge 1$ let $\mathcal{C}_n$ be the category of $\mathbb{Z}/q^n$-schemes (<Ref id="0VI0" />). For an object $T$ and a lattice $M$ we write $\mathcal{O}_T \otimes M$ for $\mathcal{O}_T \otimes_{\mathbb{Z}_q} M$, a free $\mathcal{O}_T$-module of rank $2$. For a homomorphism $\alpha \colon \mathcal{O}_T \otimes M \to \mathcal{L}$ and $m \in M$ we write $\alpha(m)$ for the global section $\alpha(1 \otimes m)$ of $\mathcal{L}$, and $\alpha(m)(t) \in \mathcal{L}(t)$ for its value at a point $t \in T$. Since $q$ is nilpotent on $T$, it vanishes in every residue field $\kappa(t)$.
+
+<Definition id="0WI0" name="Deligne datum" notation="$(\mathcal{L}_M, \alpha_M)_M$">
+
+Let $T$ be an object of $\mathcal{C}_n$. A *Deligne datum* on $T$ is a family $(\mathcal{L}_M, \alpha_M)$, indexed by all lattices $M \subset V$, of invertible $\mathcal{O}_T$-modules $\mathcal{L}_M$ and surjective homomorphisms $\alpha_M \colon \mathcal{O}_T \otimes M \to \mathcal{L}_M$, with the following properties.
+
+1. For lattices $M' \subseteq M$ there is a homomorphism $\phi_{M,M'} \colon \mathcal{L}_{M'} \to \mathcal{L}_M$ with $\phi_{M,M'}(\alpha_{M'}(m)) = \alpha_M(m)$ for all $m \in M'$.
+2. For every lattice $M$ and every $c \in \mathbb{Q}_q^\times$ there is an isomorphism $\psi \colon \mathcal{L}_M \to \mathcal{L}_{cM}$ with $\psi(\alpha_M(m)) = \alpha_{cM}(cm)$ for all $m \in M$.
+3. For every point $t \in T$ there are lattices $qM \subsetneq M' \subsetneq M$ such that the datum is nondegenerate at $(M, M')$ at $t$.
+
+Here, for lattices $qM \subsetneq M' \subsetneq M$ and a point $t$, the datum is *nondegenerate at $(M, M')$ at $t$* if $\alpha_M(m)(t) \ne 0$ for every $m \in M \smallsetminus M'$ and $\alpha_{M'}(m')(t) \ne 0$ for every $m' \in M' \smallsetminus qM$. It is *nondegenerate at the lattice $M$ at $t$* if $\alpha_M(m)(t) \ne 0$ for every $m \in M \smallsetminus qM$. Two Deligne data $(\mathcal{L}_M, \alpha_M)$ and $(\mathcal{L}'_M, \alpha'_M)$ on $T$ are *equivalent* if for every $M$ there is an isomorphism $\theta_M \colon \mathcal{L}_M \to \mathcal{L}'_M$ with $\theta_M \circ \alpha_M = \alpha'_M$.
+
+</Definition>
+
+Since each $\alpha_M$ is surjective, $\phi_{M,M'}$, $\psi$ and $\theta_M$ are unique when they exist, and two data are equivalent exactly when the kernels of $\alpha_M$ and $\alpha'_M$ agree for every $M$. After a choice of basis of $M$, each $\alpha_M$ is a quotient of rank $1$ of $\mathcal{O}_T^2$ in the sense of <Ref id="0VR9" />, that is, a morphism $T \to \mathbb{P}^1$.
+
+<Definition id="0WI1" name="Deligne's functor" notation="$\mathcal{F}_n$ $\mathcal{F}_{n,e}$ $\mathcal{F}_{n,v}$">
+
+For $n \ge 1$, *Deligne's functor* $\mathcal{F}_n \colon \mathcal{C}_n^{\mathrm{op}} \to \mathrm{Sets}$ sends $T$ to the set of equivalence classes of Deligne data on $T$, and a morphism $u \colon T' \to T$ to the map $[(\mathcal{L}_M, \alpha_M)] \mapsto [(u^*\mathcal{L}_M, u^*\alpha_M)]$. For an edge $e$ and a vertex $v$ of $\mathcal{T}$, the subfunctors $\mathcal{F}_{n,e}$ and $\mathcal{F}_{n,v}$ consist of the classes of data that are nondegenerate at $e$, respectively at $v$, at every point of $T$.
+
+</Definition>
+
+The phrases "nondegenerate at $e$" and "at $v$" are justified by the next lemma, which shows that the conditions depend only on the edge and on the vertex. Pull-back preserves the three conditions: it preserves surjectivity, invertibility and the maps $\phi$, $\psi$, and $(u^*\alpha_M)(m)(t')$ is the image of $\alpha_M(m)(u(t'))$ under the field extension $\kappa(u(t')) \to \kappa(t')$, so vanishes exactly when it does. A Deligne datum on an object of $\mathcal{C}_n$ is the same thing whether we regard the object in $\mathcal{C}_n$ or in $\mathcal{C}_{n+1}$, so $\mathcal{F}_n$ is the restriction of $\mathcal{F}_{n+1}$ to $\mathcal{C}_n$.
+
+<Theorem id="0WI2" name="Nondegeneracy depends only on vertices and edges" label="Lemma">
+
+Let $(\mathcal{L}_M, \alpha_M)$ be a Deligne datum on $T$ and $t \in T$.
+
+1. For every lattice $M$, the value $\alpha_M(m)(t)$ depends only on the class of $m$ in $M/qM$, and the map $M/qM \to \mathcal{L}_M(t)$ so obtained is $\mathbb{F}_q$-linear.
+2. Let $qM \subsetneq M' \subsetneq M$. The datum is nondegenerate at $(M, M')$ at $t$ if and only if it is nondegenerate at $(M', qM)$ at $t$, if and only if it is nondegenerate at $(cM, cM')$ at $t$ for some, or every, $c \in \mathbb{Q}_q^\times$. So nondegeneracy at $(M, M')$ depends only on the edge $\lbrace [M], [M'] \rbrace$.
+3. Nondegeneracy at the lattice $M$ depends only on $[M]$. If the datum is nondegenerate at $[M]$ at $t$, it is nondegenerate at $t$ at every edge containing $[M]$.
+
+</Theorem>
+
+<Proof>
+
+(1) The map $m \mapsto \alpha_M(m)(t)$ is $\mathbb{Z}_q$-linear, and $\alpha_M(qm)(t) = q \cdot \alpha_M(m)(t) = 0$ because $q = 0$ in $\kappa(t)$.
+
+(2) The second half of nondegeneracy at $(M, M')$ is the first half at $(M', qM)$. The second half of nondegeneracy at $(M', qM)$ asks that $\alpha_{qM}(qm)(t) \ne 0$ for $m \in M \smallsetminus M'$, since the elements of $qM \smallsetminus qM'$ are the $qm$ with $m \in M \smallsetminus M'$. By the isomorphism $\psi$ of condition 2 with $c = q$, this holds exactly when $\alpha_M(m)(t) \ne 0$, which is the first half of nondegeneracy at $(M, M')$. In the same way, condition 2 for an arbitrary $c$ shows that nondegeneracy at $(M, M')$ and at $(cM, cM')$ are equivalent. Finally, every pair $(N, N')$ of lattices with $qN \subsetneq N' \subsetneq N$ representing the edge $\lbrace [M], [M'] \rbrace$ is $(cM, cM')$ or $(cM', cqM)$ for some $c$. Indeed, if $N = cM$, then $N' = c'M'$ lies strictly between $cqM$ and $cM$, and the only lattice in the class $[M']$ strictly between $qM$ and $M$ is $M'$ itself, because $q^jM' \subseteq M$ forces $j \ge 0$ (as $M' \not\subseteq qM$) and $q^jM' \not\subseteq qM$ forces $j \le 0$. If $N = cM'$, the same argument with the pair $(M', qM)$ gives $N' = cqM$.
+
+(3) The first statement follows from condition 2, as in (2). Suppose the datum is nondegenerate at $M$ at $t$, and let $qM \subsetneq M' \subsetneq M$. Every $m \in M \smallsetminus M'$ lies in $M \smallsetminus qM$, so $\alpha_M(m)(t) \ne 0$. Let $m' \in M' \smallsetminus qM$. Then $\phi_{M,M'}(\alpha_{M'}(m')) = \alpha_M(m')$ has nonzero value at $t$, and a homomorphism of invertible sheaves carries a section vanishing at $t$ to one vanishing at $t$, so $\alpha_{M'}(m')(t) \ne 0$. By (2) the edges containing $[M]$ are exactly those represented by such pairs $(M, M')$.
+
+</Proof>
+
+The group $\operatorname{GL}_2(\mathbb{Q}_q)$ acts on lattices, and it acts on Deligne data by moving the index. For $g \in \operatorname{GL}_2(\mathbb{Q}_q)$ and a datum $d = (\mathcal{L}_M, \alpha_M)$ put
+$$
+\begin{gathered}
+(gd)_M = \bigl(\mathcal{L}_{g^{-1}M},\ \alpha_{g^{-1}M} \circ (1 \otimes g^{-1})\bigr), \\
+\text{so that } (gd)_M(m) = \alpha_{g^{-1}M}(g^{-1}m) .
+\end{gathered}
+$$
+Conditions 1 and 2 for $gd$ are those for $d$ at the lattices $g^{-1}M' \subseteq g^{-1}M$ and $g^{-1}M$, $cg^{-1}M$. The datum $gd$ is nondegenerate at $(M, M')$ at $t$ exactly when $d$ is nondegenerate at $(g^{-1}M, g^{-1}M')$ at $t$, so condition 3 holds and $g$ maps $\mathcal{F}_{n,e}$ onto $\mathcal{F}_{n,ge}$ and $\mathcal{F}_{n,v}$ onto $\mathcal{F}_{n,gv}$. The formula gives $(gh)d = g(hd)$, and the action commutes with pull-back. A scalar $c$ acts trivially, because by condition 2 the quotient $\alpha_{c^{-1}M} \circ (1 \otimes c^{-1})$ of $\mathcal{O}_T \otimes M$ is equivalent to $\alpha_M$. So $\operatorname{PGL}_2(\mathbb{Q}_q)$ acts on each $\mathcal{F}_n$.
+
+<Theorem id="0WI3" name="Deligne's functor is a Zariski sheaf covered by the edge subfunctors" label="Lemma">
+
+Let $n \ge 1$.
+
+1. For every edge $e$ and every vertex $v$, the subfunctors $\mathcal{F}_{n,e}$ and $\mathcal{F}_{n,v}$ of $\mathcal{F}_n$ are open in the sense of <Ref id="0VR7" />. For a datum $d$ on $T$ the corresponding open sets $T_e(d)$ and $T_v(d)$ are the sets of points at which $d$ is nondegenerate at $e$, respectively at $v$.
+2. The family $(\mathcal{F}_{n,e})_{e \in \mathcal{T}^1}$ covers $\mathcal{F}_n$.
+3. $\mathcal{F}_n$ is a Zariski sheaf.
+
+</Theorem>
+
+<Proof>
+
+(1) Let $e = \lbrace [M], [M'] \rbrace$ with $qM \subsetneq M' \subsetneq M$. By part 1 of <Ref id="0WI2" />, nondegeneracy at $(M, M')$ at $t$ asks that finitely many sections do not vanish at $t$: one $\alpha_M(m)$ for each class in $(M \smallsetminus M')/qM$, and one $\alpha_{M'}(m')$ for each class in $(M' \smallsetminus qM)/qM'$. The set of points where a section of an invertible sheaf does not vanish is open (on an open set where the sheaf is trivial the section is a function $f$, and the set is $D(f)$). So $T_e(d)$ is a finite intersection of open sets. For $u \colon T' \to T$, the datum $u^*d$ is nondegenerate at $e$ at $t'$ exactly when $d$ is nondegenerate at $e$ at $u(t')$, as noted after <Ref id="0WI1" />. So $u^*d \in \mathcal{F}_{n,e}(T')$ if and only if $u(T') \subseteq T_e(d)$, which is the definition of an open subfunctor. The vertex case is the same.
+
+(2) This is condition 3 of <Ref id="0WI0" />, together with part 2 of <Ref id="0WI2" />.
+
+(3) Let $T = \bigcup_\beta T_\beta$ be an open cover and $d_\beta$ data on $T_\beta$ whose restrictions to $T_\beta \cap T_\gamma$ are equivalent. Fix a lattice $M$ and a basis of it. The quotients $\alpha_{M,\beta}$ are rank-one quotients of $\mathcal{O}^2$ whose classes agree on the overlaps, so by <Ref id="0VRA" /> there is exactly one class of quotients $\alpha_M \colon \mathcal{O}_T \otimes M \to \mathcal{L}_M$ restricting to them. Conditions 1 and 2 of <Ref id="0WI0" /> say that the kernel of $\alpha_{M'}$ maps into the kernel of $\alpha_M$, and that multiplication by $c$ carries the kernel of $\alpha_M$ onto that of $\alpha_{cM}$. Both are statements about subsheaves and hold if they hold on each $T_\beta$. Condition 3 is a condition at each point. So the glued family is a Deligne datum, and it is the only one up to equivalence that restricts to the $d_\beta$.
+
+</Proof>
+
+## The edge chart
+
+We now represent one edge subfunctor. On the standard edge a datum is determined by a coordinate $\xi$ read off at $M_0$ and a coordinate $\eta$ read off at $M_1$, and the inclusions $M_1 \subset M_0$ and $qM_0 \subset M_1$ force $\xi\eta = q$. In the example of the opening, $\xi = z$ and $\eta = q/z$.
+
+<Definition id="0WI4" name="Edge and vertex chart rings" notation="$A_n$ $V_n$">
+
+For $n \ge 1$ the *edge chart ring* and the *vertex chart ring* are
+$$
+\begin{gathered}
+A_n = (\mathbb{Z}/q^n)[\xi, \eta]\big/(\xi\eta - q)\,\Bigl[\frac{1}{(\xi^{q-1} - 1)(\eta^{q-1} - 1)}\Bigr], \\
+V_n = (\mathbb{Z}/q^n)[\zeta]\Bigl[\frac{1}{\zeta^q - \zeta}\Bigr] .
+\end{gathered}
+$$
+
+</Definition>
+
+Over $\mathbb{F}_q$ the polynomial $x^{q-1} - 1$ is the product of the $x - c$ over $c \in \mathbb{F}_q^\times$. So the special fibre of $\operatorname{Spec} V_1$ is the affine line with its $q$ rational points removed, that is, $\mathbb{P}^1$ minus its $q + 1$ rational points. The special fibre of $\operatorname{Spec} A_1$ is the union of the two lines $\eta = 0$ and $\xi = 0$, each with the $q - 1$ points of $\mathbb{F}_q^\times$ removed, crossing at the origin.
+
+<Theorem id="0WI5" name="Units on a base where q is nilpotent" label="Lemma">
+
+Let $T$ be an object of $\mathcal{C}_n$ and $x \in \Gamma(T, \mathcal{O}_T)$. Then $x^{q-1} - 1$ is a unit if and only if $x(t) \notin \mathbb{F}_q^\times$ for every $t \in T$. In that case $a - bx$ is a unit for all $a \in \mathbb{Z}_q^\times$ and $b \in \mathbb{Z}_q$.
+
+</Theorem>
+
+<Proof>
+
+A global function is a unit exactly when it does not vanish at any point: on an affine open set $\operatorname{Spec} B$ a function lying in no prime ideal is a unit of $B$, and the local inverses glue. At $t$ we have $(x^{q-1} - 1)(t) = \prod_{c \in \mathbb{F}_q^\times} (x(t) - c)$, since $q = 0$ in $\kappa(t)$; this vanishes exactly when $x(t) \in \mathbb{F}_q^\times$. For the second statement, $(a - bx)(t) = \bar a - \bar b\,x(t)$ with $\bar a \ne 0$. If $\bar b = 0$ this is nonzero; if $\bar b \ne 0$, it vanishes only if $x(t) = \bar a/\bar b \in \mathbb{F}_q^\times$, which is excluded.
+
+</Proof>
+
+Now let $T$ be an object of $\mathcal{C}_n$ and $\xi, \eta \in \Gamma(T, \mathcal{O}_T)$ with $\xi\eta = q$ and $\xi^{q-1} - 1$, $\eta^{q-1} - 1$ units. Define $\mathbb{Z}_q$-linear forms
+$$
+\begin{gathered}
+\lambda_0 \colon M_0 \to \Gamma(T, \mathcal{O}_T), \quad (x, y) \mapsto x - \xi y, \\
+\lambda_1 \colon M_1 \to \Gamma(T, \mathcal{O}_T), \quad (x, y) \mapsto y - \tfrac{x}{q}\,\eta ,
+\end{gathered}
+$$
+where $x/q \in \mathbb{Z}_q$ because $q \mid x$ on $M_1$. They are related by two identities, which we check on the generators: for $(x, y) \in M_1$ and $(x', y') \in M_0$,
+$$
+\lambda_0(x, y) = -\xi\,\lambda_1(x, y), \qquad \lambda_1(qx', qy') = -\eta\,\lambda_0(x', y') . \tag{1}
+$$
+Indeed $x - \xi y = \xi\eta\tfrac{x}{q} - \xi y = -\xi\bigl(y - \tfrac{x}{q}\eta\bigr)$, and $qy' - x'\eta = \xi\eta y' - x'\eta = -\eta(x' - \xi y')$.
+
+Call a lattice $N$ *of the first kind* if $N \subseteq M_0$ and $N \not\subseteq M_1$, and *of the second kind* if $N \subseteq M_1$ and $N \not\subseteq qM_0$. Every lattice is $q^kN$ for exactly one $k \in \mathbb{Z}$ and exactly one $N$ of the first or second kind. Indeed, there is exactly one $k$ with $q^{-k}N' \subseteq M_0$ and $q^{-k}N' \not\subseteq qM_0$ for a given lattice $N'$, and the lattice $N = q^{-k}N'$ so obtained is of the first kind if $N \not\subseteq M_1$ and of the second kind if $N \subseteq M_1$; conversely a lattice of either kind is contained in $M_0$ and not in $qM_0$. We define, for $N$ of the first kind, of the second kind, and for every $k$,
+$$
+\alpha_N = \lambda_0\vert_N, \qquad \alpha_N = \lambda_1\vert_N, \qquad \alpha_{q^kN}(q^km) = \alpha_N(m) \quad (m \in N), \tag{2}
+$$
+each with values in $\mathcal{L}_{q^kN} = \mathcal{O}_T$, and extended $\mathcal{O}_T$-linearly to $\mathcal{O}_T \otimes q^kN$. We write $d(\xi, \eta)$ for the family $(\mathcal{O}_T, \alpha_M)_M$.
+
+<Theorem id="0WI6" name="The standard edge chart" long="The edge chart represents the standard edge subfunctor" label="Proposition" lean="CerednikDrinfeld.FormalOmega.DeligneDatum.existsUnique_algHom_chartERing_line_eq_and_natural_of_inEdgeChart">
+
+Let $n \ge 1$ and let $T$, $\xi$, $\eta$ be as above.
+
+1. The family $d(\xi, \eta)$ is a Deligne datum on $T$ that is nondegenerate at $e_{01}$ at every point. It is nondegenerate at $M_0$ at $t$ if and only if $\xi(t) \ne 0$, and at $M_1$ at $t$ if and only if $\eta(t) \ne 0$.
+2. The map $(\xi, \eta) \mapsto [d(\xi, \eta)]$ is a bijection from $\operatorname{Hom}(T, \operatorname{Spec} A_n)$ onto $\mathcal{F}_{n, e_{01}}(T)$, natural in $T$. So $\mathcal{F}_{n,e_{01}}$ is represented by $\operatorname{Spec} A_n$.
+
+</Theorem>
+
+<Proof>
+
+A morphism $T \to \operatorname{Spec} A_n$ is the same as a pair $(\xi, \eta)$ of global functions with $\xi\eta = q$ and $\xi^{q-1} - 1$, $\eta^{q-1} - 1$ units, so the map in (2) is defined once (1) is proved. Naturality is clear from the formulas (2), which commute with pull-back.
+
+**Step 1: surjectivity of each $\alpha_M$.** Let $N$ be of the first kind. Since $N \not\subseteq M_1$, it contains some $(a, b)$ with $a \in \mathbb{Z}_q^\times$, and $\lambda_0(a, b) = a - b\xi$ is a unit by <Ref id="0WI5" />. Let $N$ be of the second kind. Since $N \not\subseteq qM_0$, it contains some $(x, y)$ with $y \in \mathbb{Z}_q^\times$, and $\lambda_1(x, y) = y - \tfrac{x}{q}\eta$ is a unit by the same lemma applied to $\eta$. So every $\alpha_M$ takes a unit value and is surjective.
+
+**Step 2: condition 2.** Let $M = q^kN$ as above and $c = uq^j$ with $u \in \mathbb{Z}_q^\times$. Then $cM = q^{k+j}N$, and by (2) we have $\alpha_{cM}(cm) = u\,\alpha_M(m)$. So $\psi$ is multiplication by the unit $u$.
+
+**Step 3: condition 1.** Let $M' \subseteq M$. By Step 2 we may scale both by the same power of $q$ and assume that $M = N$ is of the first or second kind; write $M' = q^kN'$ with $N'$ of either kind. We show that $\alpha_N(q^km) = c\,\alpha_{N'}(m)$ for all $m \in N'$, with a global function $c$; then $\phi_{M,M'}$ is multiplication by $c$. There are four cases.
+
+- Both of the first kind. Since $q^kN' \subseteq M_0$ and $N' \not\subseteq qM_0$, we have $k \ge 0$, and $\alpha_N(q^km) = \lambda_0(q^km) = q^k\alpha_{N'}(m)$, so $c = q^k$.
+- Both of the second kind. Since $q^kN' \subseteq M_1$ and $N' \not\subseteq qM_0 \supseteq qM_1$, again $k \ge 0$, and $c = q^k$.
+- $N$ of the first kind, $N'$ of the second. Here $q^kN' \subseteq M_0$ and $N' \not\subseteq qM_0$ give $k \ge 0$. By (1), $\lambda_0(q^km) = q^k\lambda_0(m) = -q^k\xi\,\lambda_1(m)$, so $c = -q^k\xi$.
+- $N$ of the second kind, $N'$ of the first. Here $q^kN' \subseteq M_1$ while $N' \not\subseteq M_1$, so $k \ge 1$. By (1), $\lambda_1(q^km) = q^{k-1}\lambda_1(qm) = -q^{k-1}\eta\,\lambda_0(m)$, so $c = -q^{k-1}\eta$.
+
+**Step 4: nondegeneracy.** The elements of $M_0 \smallsetminus M_1$ are the $(a, b)$ with $a \in \mathbb{Z}_q^\times$, and those of $M_1 \smallsetminus qM_0$ are the $(x, y) \in M_1$ with $y \in \mathbb{Z}_q^\times$. Step 1 showed that $\alpha_{M_0}$ and $\alpha_{M_1}$ take unit values on them, so $d(\xi, \eta)$ is nondegenerate at $(M_0, M_1)$ at every point. At $t$, the form $\alpha_{M_0}$ induces $(\bar x, \bar y) \mapsto \bar x - \xi(t)\bar y$ on $\mathbb{F}_q^2$. It has no nonzero zero exactly when $\xi(t) \notin \mathbb{F}_q$, and since $\xi(t) \notin \mathbb{F}_q^\times$ this means $\xi(t) \ne 0$. The same argument with $\lambda_1$ gives the statement for $M_1$. This proves (1).
+
+**Step 5: every datum in $\mathcal{F}_{n,e_{01}}(T)$ is some $d(\xi, \eta)$.** Let $(\mathcal{L}_M, \alpha_M)$ be nondegenerate at $e_{01}$ at every point. Since $b_0 \in M_0 \smallsetminus M_1$, the section $s_0 = \alpha_{M_0}(b_0)$ vanishes nowhere. By Nakayama's lemma for sheaves (<Ref id="0CSK" />, part 2) it generates $\mathcal{L}_{M_0}$, so $\mathcal{O}_T \to \mathcal{L}_{M_0}$, $1 \mapsto s_0$, is a surjection of invertible sheaves, hence an isomorphism (locally it is a surjection $\mathcal{O} \to \mathcal{O}$, multiplication by a unit). Likewise $b_1 \in M_1 \smallsetminus qM_0$, and $s_1 = \alpha_{M_1}(b_1)$ is a basis of $\mathcal{L}_{M_1}$. Define $\xi$ and $\eta$ by
+$$
+\alpha_{M_0}(b_1) = -\xi s_0, \qquad \alpha_{M_1}(qb_0) = -\eta s_1 .
+$$
+The homomorphism $\phi = \phi_{M_0,M_1}$ sends $s_1$ to $\alpha_{M_0}(b_1) = -\xi s_0$, and it sends $\alpha_{M_1}(qb_0) = -\eta s_1$ to $\alpha_{M_0}(qb_0) = qs_0$. So $\xi\eta s_0 = qs_0$, and $\xi\eta = q$. For $c \in \mathbb{F}_q^\times$ with lift $\tilde c \in \mathbb{Z}_q$, the vector $(\tilde c, 1)$ lies in $M_0 \smallsetminus M_1$ and $\alpha_{M_0}(\tilde c, 1) = (\tilde c - \xi)s_0$, so nondegeneracy gives $\xi(t) \ne c$ at every point. Similarly $(q\tilde c, 1) \in M_1 \smallsetminus qM_0$ and $\alpha_{M_1}(q\tilde c, 1) = (1 - \tilde c\eta)s_1$, so $\eta(t) \ne c^{-1}$. By <Ref id="0WI5" />, $(\xi, \eta)$ is a $T$-point of $\operatorname{Spec} A_n$.
+
+In the bases $s_0$ and $s_1$ the forms $\alpha_{M_0}$ and $\alpha_{M_1}$ are $\lambda_0$ and $\lambda_1$. Let $N$ be of the first kind. Then $N$ contains some $m = (a, b)$ with $a$ a unit, and $\phi_{M_0,N}(\alpha_N(m)) = \alpha_{M_0}(m) = (a - b\xi)s_0$, a basis of $\mathcal{L}_{M_0}$ by <Ref id="0WI5" />. So $\phi_{M_0,N}$ is a surjection of invertible sheaves, hence an isomorphism, and it identifies $\alpha_N$ with $\lambda_0\vert_N$. The same argument with $M_1$ treats the lattices of the second kind, and condition 2 treats $q^kN$. So for every $M$ the kernel of $\alpha_M$ equals that of the corresponding form of $d(\xi, \eta)$, and the two data are equivalent.
+
+**Step 6: injectivity.** In $d(\xi, \eta)$ we have $\alpha_{M_0}(b_1) = -\xi\,\alpha_{M_0}(b_0)$ and $\alpha_{M_1}(qb_0) = -\eta\,\alpha_{M_1}(b_1)$. An equivalence multiplies $\alpha_{M_0}$ and $\alpha_{M_1}$ by units, which does not change these ratios, so equivalent data $d(\xi, \eta)$ and $d(\xi', \eta')$ have $\xi = \xi'$ and $\eta = \eta'$.
+
+</Proof>
+
+The next lemma says where the points of an arbitrary datum sit.
+
+<Theorem id="0WI7" name="Points over a field" label="Lemma">
+
+Let $k$ be a field of characteristic $q$ and $d$ a Deligne datum on $\operatorname{Spec} k$. Then exactly one of the following holds.
+
+1. There is exactly one vertex $v$ at which $d$ is nondegenerate, and the edges at which $d$ is nondegenerate are the $q + 1$ edges containing $v$.
+2. There is no vertex at which $d$ is nondegenerate, and exactly one edge at which it is.
+
+</Theorem>
+
+The proof attaches to each vertex at which $d$ is degenerate a neighbouring vertex. If $d$ is degenerate at a lattice $N$, the form $\alpha_N$ kills exactly one line of $N/qN$, and the preimage of that line in $N$ represents a neighbour of $[N]$; we say that $[N]$ points to it. At an edge where $d$ is nondegenerate and both ends are degenerate, the two ends point at each other. In the chart of the standard edge we shall see that every vertex other than $v_0$ and $v_1$ points one step closer to the standard edge, so no other edge can have two ends pointing at each other.
+
+<Proof>
+
+By part 2 of <Ref id="0WI3" />, $d$ lies in $\mathcal{F}_{1,e}(\operatorname{Spec} k)$ for some edge $e$; here and below we regard $\operatorname{Spec} k$ as an object of $\mathcal{C}_1$. Choose $g \in \operatorname{GL}_2(\mathbb{Q}_q)$ with $ge_{01} = e$; such $g$ exists because, for a pair $qM \subsetneq M' \subsetneq M$, an element $m_1 \in M' \smallsetminus qM$ extends to a basis $(m_0, m_1)$ of $M$ by Nakayama's lemma (<Ref id="024G" />), and the matrix $g$ with columns $m_0, m_1$ has $gM_0 = M$ and $gM_1 = q\mathbb{Z}_qm_0 + \mathbb{Z}_qm_1 = M'$ (the latter lattice lies in $M'$ and has the same index $q$ in $M$). Since the action of $g^{-1}$ moves nondegeneracy along with the lattices, we may assume $e = e_{01}$. By <Ref id="0WI6" />, $d$ is equivalent to $d(\xi, \eta)$ with $\xi, \eta \in k$, $\xi\eta = 0$ and $\xi, \eta \notin \mathbb{F}_q^\times$.
+
+**Step 1: pointers.** By <Ref id="0WI2" />, part 1, $\alpha_N$ induces an $\mathbb{F}_q$-linear map $N/qN \to k$. It is not zero, since $\alpha_N$ is surjective onto a one-dimensional space and kills $qN$. If $d$ is degenerate at $N$, its kernel is therefore a line, and we let $p(N)$ be its preimage in $N$, so that $qN \subsetneq p(N) \subsetneq N$; the class $[p(N)]$ depends only on $[N]$. If $d$ is nondegenerate at $(N, N')$ and degenerate at $N$, then every $m \in N \smallsetminus N'$ has $\alpha_N(m) \ne 0$, so the kernel lies in $N'/qN$ and equals it: $p(N) = N'$. Applying this to the pair $(N', qN)$ (part 2 of <Ref id="0WI2" />) shows that if moreover $d$ is degenerate at $N'$, then $p(N') = qN$. So at an edge where $d$ is nondegenerate and both ends are degenerate, each end points at the other.
+
+**Step 2: pointers in the chart.** Let $N \ne M_0$ be of the first kind. If $N \cap qM_0 \subseteq qN$, then $N/qN \to M_0/qM_0$ is injective, hence bijective, and $N + qM_0 = M_0$ gives $N = M_0$ by Nakayama's lemma; so $N \cap qM_0$ has nonzero image in $N/qN$. On $qM_0$ the form $\lambda_0$ takes values in $qk = 0$. So $d$ is degenerate at $N$, and $p(N) = (N \cap qM_0) + qN$. The lattice $N^+ = q^{-1}p(N)$ contains $N$ with index $q$ and lies in $M_0$, so it is again of the first kind, with $[M_0 : N^+] = [M_0 : N]/q$. In the same way, every $N \ne M_1$ of the second kind is degenerate, and $q^{-1}p(N)$ is of the second kind with $[M_1 : q^{-1}p(N)] = [M_1 : N]/q$. Finally, by <Ref id="0WI6" /> $d$ is degenerate at $M_0$ exactly when $\xi = 0$, and then $\lambda_0(x, y) = x$ kills the class of $b_1$, so $p(M_0) = M_1$; and $d$ is degenerate at $M_1$ exactly when $\eta = 0$, and then $p(M_1) = qM_0$.
+
+**Step 3: conclusion.** Since $\xi\eta = 0$, at most one of $\xi$, $\eta$ is nonzero, so by Step 2 there is at most one vertex where $d$ is nondegenerate, namely $v_0$ if $\xi \ne 0$ and $v_1$ if $\eta \ne 0$. Let $e'$ be an edge at which $d$ is nondegenerate and whose ends are both degenerate. By Step 1 its ends $w, w'$ satisfy $[p(w)] = w'$ and $[p(w')] = w$. If $w$ is the class of a lattice $N \ne M_0$ of the first kind, then $w' = [N^+]$ is the class of a lattice of the first kind of smaller index in $M_0$. Either $w' \ne v_0$, and then $[p(w')]$ has smaller index still and cannot be $w$; or $w' = v_0$, and then $[p(w')] = v_1$, which is not of the first kind. Both are impossible, and likewise for the second kind. So $\lbrace w, w' \rbrace = \lbrace v_0, v_1 \rbrace$, that is, $e' = e_{01}$.
+
+If $\xi = \eta = 0$, no vertex is nondegenerate and every nondegenerate edge equals $e_{01}$, at which $d$ is nondegenerate: this is case 2. If $\xi \ne 0$, then $d$ is nondegenerate at $v_0$ only. By <Ref id="0WI2" />, part 3, it is nondegenerate at every edge containing $v_0$. An edge not containing $v_0$ has both ends degenerate, so if $d$ were nondegenerate there it would be $e_{01}$, which contains $v_0$. So the nondegenerate edges are exactly the $q + 1$ edges at $v_0$: this is case 1. The case $\eta \ne 0$ is the same with $v_1$.
+
+</Proof>
+
+## Representability
+
+For each edge $e$ we fix $g_e \in \operatorname{GL}_2(\mathbb{Q}_q)$ with $g_ee_{01} = e$, as in the proof of <Ref id="0WI7" />.
+
+<Theorem id="0WI8" name="Representability of Deligne's functor" lean="CerednikDrinfeld.FormalOmega.Omega.exists_scheme_equiv_nilpPoints_and_isOpenImmersion_of_isNoetherianRing" source="adapted from boutot-carayol1991 Ch. I, Proposition 4.2; adapted from drinfeld1976">
+
+Let $n \ge 1$.
+
+1. $\mathcal{F}_n$ is represented by a $\mathbb{Z}/q^n$-scheme $\widehat\Omega_n$. For every edge $e$ the open subfunctor $\mathcal{F}_{n,e}$ is represented by an open subscheme $U_e \subseteq \widehat\Omega_n$, and the classifying morphism of the datum $g_e\,d(\xi, \eta)$ on $\operatorname{Spec} A_n$ is an isomorphism $\operatorname{Spec} A_n \to U_e$. The $U_e$ cover $\widehat\Omega_n$.
+2. $\widehat\Omega_n$ is locally of finite type and flat over $\mathbb{Z}/q^n$.
+3. There is a canonical isomorphism $\widehat\Omega_n \cong \widehat\Omega_{n+1} \times_{\mathbb{Z}/q^{n+1}} \mathbb{Z}/q^n$ carrying $U_e$ to the preimage of $U_e$.
+4. $\operatorname{GL}_2(\mathbb{Q}_q)$ acts on $\widehat\Omega_n$ through $\operatorname{PGL}_2(\mathbb{Q}_q)$, compatibly with the isomorphisms of part 3, by $g \cdot [d] = [gd]$ on points, and $g(U_e) = U_{ge}$.
+
+</Theorem>
+
+<Proof>
+
+(1) By <Ref id="0WI6" />, $\mathcal{F}_{n,e_{01}}$ is represented by $\operatorname{Spec} A_n$ with universal element $d(\xi, \eta)$. The action of $g_e$ is an isomorphism of functors $\mathcal{F}_{n,e_{01}} \to \mathcal{F}_{n,e}$, so $\mathcal{F}_{n,e}$ is represented by $\operatorname{Spec} A_n$ with universal element $g_e\,d(\xi, \eta)$. By <Ref id="0WI3" /> these are open subfunctors that cover the Zariski sheaf $\mathcal{F}_n$, and <Ref id="0VR8" />, for the category $\mathcal{C}_n$ of all $\operatorname{Spec}\mathbb{Z}/q^n$-schemes, gives the scheme $\widehat\Omega_n$ with the open cover by the $U_e$.
+
+(2) The rings $A_n$ are finitely generated $\mathbb{Z}/q^n$-algebras. For flatness, the ring $R = \mathbb{Z}_q[\xi, \eta]/(\xi\eta - q)$ is spanned over $\mathbb{Z}_q$ by $1$, the $\xi^i$ and the $\eta^j$ ($i, j \ge 1$), since $\xi^i\eta^j$ equals $q^j\xi^{i-j}$ or $q^i\eta^{j-i}$. These elements are linearly independent, because the homomorphism $R \to \mathbb{Q}_q[\xi, \xi^{-1}]$ with $\eta \mapsto q\xi^{-1}$ sends them to $1$, $\xi^i$, $q^j\xi^{-j}$. So $R$ is a free $\mathbb{Z}_q$-module, $R/q^nR$ is a free $\mathbb{Z}/q^n$-module, and its localisation $A_n$ is flat over $\mathbb{Z}/q^n$.
+
+(3) By the universal property of the fibre product, $\widehat\Omega_{n+1} \times_{\mathbb{Z}/q^{n+1}} \mathbb{Z}/q^n$ represents the restriction of $\mathcal{F}_{n+1}$ to $\mathcal{C}_n$, which is $\mathcal{F}_n$, so it is canonically isomorphic to $\widehat\Omega_n$ (Yoneda); since $\mathcal{F}_{n,e}$ is the restriction of $\mathcal{F}_{n+1,e}$, the open subschemes $U_e$ correspond.
+
+(4) Each $g$ acts on $\mathcal{F}_n$ by an automorphism of functors, hence on $\widehat\Omega_n$ by an automorphism (Yoneda), and scalars act trivially. Since $g\mathcal{F}_{n,e} = \mathcal{F}_{n,ge}$, the automorphism maps $U_e$ onto $U_{ge}$. The action on $\mathcal{F}_n$ is the restriction of that on $\mathcal{F}_{n+1}$, which gives the compatibility with (3).
+
+</Proof>
+
+<Definition id="0WI9" name="Drinfeld's upper half-plane" notation="$\widehat\Omega$ $\widehat\Omega_W$">
+
+*Drinfeld's upper half-plane* is the formal scheme $\widehat\Omega = (\widehat\Omega_n)_{n \ge 1}$ over $\mathbb{Z}_q$, with the transition isomorphisms of <Ref id="0WI8" />, part 3, and the action of $\operatorname{PGL}_2(\mathbb{Q}_q)$ of part 4. With $W = W(\overline{\mathbb{F}}_q)$ and $W_n = W/q^n$, its base change to $W$ is the system $\widehat\Omega_W = (\widehat\Omega_n \times_{\mathbb{Z}/q^n} W_n)_{n \ge 1}$.
+
+</Definition>
+
+By the universal property of the fibre product, $\widehat\Omega_n \times_{\mathbb{Z}/q^n} W_n$ represents the restriction of $\mathcal{F}_n$ to $W_n$-schemes; here $W_n$ is the ring of Witt vectors of length $n$ of $\overline{\mathbb{F}}_q$.
+
+<Theorem id="0WIA" name="Vertex charts and intersections of charts" label="Proposition" lean="CerednikDrinfeld.FormalOmega.exists_algHom_chartERing_chartVRing_isLocalization_away">
+
+Let $n \ge 1$.
+
+1. For every vertex $v$, the open subfunctor $\mathcal{F}_{n,v}$ is represented by an open subscheme $U_v \subseteq \widehat\Omega_n$, contained in $U_e$ for every edge $e$ at $v$. Under $U_{e_{01}} \cong \operatorname{Spec} A_n$ we have $U_{v_0} = D(\xi)$ and $U_{v_1} = D(\eta)$, and $\zeta \mapsto \xi$ is an isomorphism $V_n \to A_n[1/\xi]$. So $U_v \cong \operatorname{Spec} V_n$.
+2. For distinct edges $e$, $e'$ we have $U_e \cap U_{e'} = U_v$ if $e$ and $e'$ have the common vertex $v$, and $U_e \cap U_{e'} = \emptyset$ if they have no common vertex.
+3. $\widehat\Omega_n$ is separated over $\mathbb{Z}/q^n$.
+
+</Theorem>
+
+<Proof>
+
+(1) By part 3 of <Ref id="0WI2" />, $\mathcal{F}_{n,v} \subseteq \mathcal{F}_{n,e}$ for every edge $e$ at $v$, and by <Ref id="0WI3" /> it is open. So it is represented by the open subset of $U_e$ where the universal datum is nondegenerate at $v$. For $e = e_{01}$ and $v = v_0$, this is the set where $\xi$ does not vanish, by <Ref id="0WI6" />, part 1, that is, $D(\xi)$; likewise $U_{v_1} = D(\eta)$. In $A_n[1/\xi]$ the element $\eta = q\xi^{-1}$ is nilpotent, so $\eta^{q-1} - 1$ is already a unit, and eliminating $\eta$ gives $A_n[1/\xi] = (\mathbb{Z}/q^n)[\xi, \xi^{-1}, (\xi^{q-1} - 1)^{-1}]$. Since $\xi^q - \xi = \xi(\xi^{q-1} - 1)$, this is $V_n$ with $\zeta = \xi$. Other vertices are moved to $v_0$ by an element of $\operatorname{GL}_2(\mathbb{Q}_q)$.
+
+(2) An open subscheme is determined by its underlying set, so we compare points. A point $t$ of $\widehat\Omega_n$ lies in $U_e$ exactly when the universal datum, pulled back to $\operatorname{Spec}\kappa(t)$, is nondegenerate at $e$, and in $U_v$ exactly when it is nondegenerate at $v$. If $t \in U_e \cap U_{e'}$ with $e \ne e'$, case 2 of <Ref id="0WI7" /> is excluded, so we are in case 1, and $e$, $e'$ both contain the unique nondegenerate vertex $v$. Hence $e$, $e'$ have a common vertex $v$ and $t \in U_v$. Conversely $U_v \subseteq U_e \cap U_{e'}$ by (1).
+
+(3) We apply the affine criterion <Ref id="0CMI" />, part 2, to the cover by the affine open sets $U_e$. For $e = e'$ the multiplication map $\mathcal{O}(U_e) \otimes \mathcal{O}(U_e) \to \mathcal{O}(U_e)$ is surjective, and for edges without common vertex the intersection is empty. Let $e \ne e'$ have the common vertex $v$. The stabiliser $\operatorname{GL}_2(\mathbb{Z}_q)$ of $M_0$ acts on the lines of $M_0/qM_0$ through $\operatorname{GL}_2(\mathbb{F}_q)$, which is transitive on ordered pairs of distinct lines. Using also an element moving $v$ to $v_0$, we may assume $e = e_{01}$ and $e' = e_{0\infty} := \lbrace v_0, [M_\infty] \rbrace$, $M_\infty = \mathbb{Z}_q \oplus q\mathbb{Z}_q$. With $w_0 = \left(\begin{smallmatrix} 0 & 1 \\ 1 & 0 \end{smallmatrix}\right)$ we have $w_0e_{01} = e_{0\infty}$, so $U_{e_{0\infty}} = w_0U_{e_{01}}$, and on the datum $w_0d(\xi', \eta')$ the form at $M_0$ is $(x, y) \mapsto y - \xi'x$. On $U_{v_0}$, where this form is a unit multiple of $x - \xi y$, this gives $\xi' = \xi^{-1}$. So the image of $\mathcal{O}(U_{e_{01}}) \otimes \mathcal{O}(U_{e_{0\infty}})$ in $\mathcal{O}(U_{v_0}) = (\mathbb{Z}/q^n)[\xi, \xi^{-1}, (\xi^{q-1} - 1)^{-1}]$ contains $\xi$, $(\xi^{q-1} - 1)^{-1}$ and $\xi^{-1}$, which generate it. Hence $\widehat\Omega_n$ is separated.
+
+</Proof>
+
+## The special fibre
+
+Since $\widehat\Omega_1$ is a scheme over $\mathbb{F}_q$ and $\widehat\Omega_n \times_{\mathbb{Z}/q^n} \mathbb{F}_q = \widehat\Omega_1$, the special fibre of $\widehat\Omega$ is $\widehat\Omega_1$. Over $\mathbb{F}_q$ the forms $\alpha_M$ kill $qM$, so the datum at a lattice $M$ is a rank-one quotient of $\mathcal{O} \otimes M/qM$, that is, a morphism to the projective line of $M/qM$. For a vertex $v = [M]$ and a basis $(f_0, f_1)$ of $M$, let $p_v \colon \widehat\Omega_1 \to \mathbb{P}^1_{\mathbb{F}_q}$ be the morphism given by the invertible sheaf $\mathcal{L}_M$ of the universal datum with the generating sections $(-\alpha_M(f_1), \alpha_M(f_0))$ (<Ref id="0D2A" />). At a point with values in a field, $(-\alpha_M(f_1) : \alpha_M(f_0))$ are the coordinates of the line killed by $\alpha_M$, so $p_v$ records the kernel line.
+
+Let $C_v \subseteq \widehat\Omega_1$ be the closure of $U_v \cap \widehat\Omega_1$, with its reduced structure, and for an edge $e$ let $x_e$ be the point of $U_e$ corresponding to $\xi = \eta = 0$ under $U_{e} \cong \operatorname{Spec} A_1$ (the ideal $(\xi, \eta)$ of $A_1$ is maximal with residue field $\mathbb{F}_q$, since the localising element becomes $(-1)(-1) = 1$).
+
+<Diagram name="00VF-special-fibre-q2" alt="Left: a thick horizontal line labelled C_{v_0}, crossed by three vertical lines C_{v_1}, C_{v_2}, C_{v_3} at three marked points; each vertical line is crossed by two shorter horizontal lines, each of which carries two dashed stubs where further lines would cross. Right: a tree with a central vertex v_0 joined to v_1, v_2, v_3, each of which has two further neighbours.">For $q = 2$ the component $C_{v_0}$ meets the three components of the neighbours of $v_0$, at its three $\mathbb{F}_2$-points. Each of those meets two further components, and so on: the components and their crossing points form a copy of the tree, drawn on the right to depth $2$.</Diagram>
+
+<Theorem id="0WIB" name="The special fibre of Drinfeld's upper half-plane">
+
+1. $\widehat\Omega_1$ is reduced, and it is the union of the closed subschemes $C_v$, $v \in \mathcal{T}^0$, which are its irreducible components. The component $C_v$ meets $U_e$ only if $v \in e$, and under $U_{e_{01}} \cong \operatorname{Spec} A_1$ we have $C_{v_0} \cap U_{e_{01}} = V(\eta)$ and $C_{v_1} \cap U_{e_{01}} = V(\xi)$.
+2. Let $v = [M]$ and let $(f_0, f_1)$ be a basis of $M$. Then $p_v$ restricts to an isomorphism $C_v \to \mathbb{P}^1_{\mathbb{F}_q}$. It maps $C_v \cap U_v$ onto the complement of the $q + 1$ rational points, and for each edge $e = \lbrace [M], [M'] \rbrace$ with $qM \subsetneq M' \subsetneq M$ it maps $x_e$ to the rational point corresponding to the line $M'/qM$ of $M/qM$.
+3. For vertices $v \ne w$, the intersection $C_v \cap C_w$ is empty unless $v$ and $w$ are adjacent. If $e = \lbrace v, w \rbrace$ is an edge, then $C_v \cap C_w = \lbrace x_e \rbrace$, and the scheme-theoretic intersection is $\operatorname{Spec}\mathbb{F}_q$.
+4. Let $k$ be an algebraically closed field of characteristic $q$. Every $k$-point of $\widehat\Omega_1$ lies either in exactly one $U_v$, or is the point $x_e$ for exactly one edge $e$; and $p_v$ maps $U_v(k)$ bijectively onto $\mathbb{P}^1(k) \smallsetminus \mathbb{P}^1(\mathbb{F}_q)$.
+
+</Theorem>
+
+<Proof>
+
+(1) The ring $\mathbb{F}_q[\xi, \eta]/(\xi\eta)$ is reduced, because $(\xi\eta) = (\xi) \cap (\eta)$ is an intersection of prime ideals, so its localisation $A_1$ is reduced; hence $\widehat\Omega_1$ is reduced. By <Ref id="0WIA" />, part 2, $U_v \cap U_e = \emptyset$ unless $v \in e$, so $C_v \cap U_e$, the closure of $U_v \cap U_e$ in $U_e$, is empty unless $v \in e$. In $\operatorname{Spec} A_1$ we have $U_{v_0} = D(\xi) \subseteq V(\eta)$, since $\xi\eta = 0$. The ring $A_1/(\eta) = \mathbb{F}_q[\xi][(\xi^{q-1} - 1)^{-1}]$ is a domain, so $V(\eta)$ is irreducible and reduced, and its nonempty open subset $D(\xi)$ is dense. So $C_{v_0} \cap U_{e_{01}} = V(\eta)$, and by symmetry $C_{v_1} \cap U_{e_{01}} = V(\xi)$. Since $V(\xi) \cup V(\eta) = V(\xi\eta) = \operatorname{Spec} A_1$, the chart $U_{e_{01}}$ lies in $C_{v_0} \cup C_{v_1}$. Moving by $g_e$ (which maps $C_v$ to $C_{g_ev}$), every $U_e$ lies in the union of the components of its two ends. So the $C_v$ cover $\widehat\Omega_1$. They are irreducible by (2), and by (3) each meets the union of the others in finitely many points, so they are the irreducible components.
+
+(2) Choose $g \in \operatorname{GL}_2(\mathbb{Q}_q)$ with columns $f_0$, $f_1$. Then $gM_0 = M$ and $(gd)_M(f_i) = \alpha_{M_0}(b_i)$ for every datum $d$, so $p_v \circ g = p_{v_0}$, where $p_{v_0}$ is formed with the basis $(b_0, b_1)$, and $g$ maps $C_{v_0}$, $U_{v_0}$, $x_{e}$ to $C_v$, $U_v$, $x_{ge}$. So we may assume $M = M_0$ and $(f_0, f_1) = (b_0, b_1)$. For $\ell \in \mathbb{P}^1(\mathbb{F}_q)$, viewed as a line of $M_0/qM_0$, let $M_\ell$ be its preimage, $e_\ell = \lbrace v_0, [M_\ell] \rbrace$, and $W_\ell = \mathbb{P}^1_{\mathbb{F}_q} \smallsetminus (\mathbb{P}^1(\mathbb{F}_q) \smallsetminus \lbrace \ell \rbrace)$. The $q + 1$ open sets $W_\ell$ cover $\mathbb{P}^1_{\mathbb{F}_q}$.
+
+On $C_{v_0} \cap U_{e_{01}} = \operatorname{Spec}\mathbb{F}_q[\xi][(\xi^{q-1} - 1)^{-1}]$ the sections are $(-\alpha_{M_0}(b_1), \alpha_{M_0}(b_0)) = (\xi, 1)$, so $p_{v_0}$ is the morphism to $D_+(x_1) = \operatorname{Spec}\mathbb{F}_q[x_0/x_1]$ with $x_0/x_1 \mapsto \xi$. It is an open immersion with image $D_+(x_1)$ minus the points $(c : 1)$, $c \in \mathbb{F}_q^\times$, which is $W_{\ell_1}$ for the line $\ell_1 = (0 : 1)$ spanned by $\bar b_1$; note $M_{\ell_1} = M_1$, and $x_{e_{01}}$, where $\xi = 0$, maps to $(0 : 1)$. For another $\ell$ choose $h \in \operatorname{GL}_2(\mathbb{Z}_q)$ with $h\ell_1 = \ell$; then $hM_0 = M_0$ and $hM_1 = M_\ell$. Writing $h^{-1} = \left(\begin{smallmatrix} \alpha & \beta \\ \gamma & \delta \end{smallmatrix}\right)$ and $a_i = \alpha_{M_0}(b_i)$, the datum $hd$ has $(hd)_{M_0}(b_0) = \alpha a_0 + \gamma a_1$ and $(hd)_{M_0}(b_1) = \beta a_0 + \delta a_1$, so its pair of sections is $(\delta s_0 - \beta s_1, -\gamma s_0 + \alpha s_1) = \det(h^{-1})\,h(s_0, s_1)$ in terms of the pair $(s_0, s_1) = (-a_1, a_0)$ of $d$. Hence $p_{v_0} \circ h = \bar h \circ p_{v_0}$, with $\bar h$ the automorphism of $\mathbb{P}^1_{\mathbb{F}_q}$ given by the reduction of $h$, and $p_{v_0}$ maps $C_{v_0} \cap U_{e_\ell} = h(C_{v_0} \cap U_{e_{01}})$ isomorphically onto $\bar hW_{\ell_1} = W_\ell$, sending $x_{e_\ell}$ to $\ell$.
+
+We claim that $p_{v_0}^{-1}(W_\ell) \cap C_{v_0} = C_{v_0} \cap U_{e_\ell}$. By (1) every point $y$ of $C_{v_0}$ lies in some $C_{v_0} \cap U_{e_{\ell'}}$, and this set is $U_{v_0} \cup \lbrace x_{e_{\ell'}} \rbrace$, since $V(\eta) \smallsetminus V(\xi) = D(\xi)$ in $\operatorname{Spec} A_1$. If $y \in U_{v_0}$, then $y \in U_{e_\ell}$. If $y = x_{e_{\ell'}}$ with $\ell' \ne \ell$, then $p_{v_0}(y) = \ell' \notin W_\ell$. This proves the claim. So over each $W_\ell$ the restriction of $p_{v_0}$ to $C_{v_0}$ is an isomorphism, and therefore $p_{v_0}\vert_{C_{v_0}}$ is an isomorphism. The image of $U_{v_0}$ is $\bigcap_\ell W_\ell$, the complement of the rational points.
+
+(3) By the proof of (2), every point of $C_v$ lies in $U_v$ or is $x_e$ for an edge $e$ at $v$. The sets $U_v$ and $U_w$ are disjoint for $v \ne w$, and no $x_e$ lies in any $U_u$, by <Ref id="0WI7" />: at $x_{e_{01}}$ the datum is $d(0, 0)$, nondegenerate at no vertex by <Ref id="0WI6" />, and moving by $g_e$ treats every $x_e$. Also $x_e \ne x_{e'}$ for $e \ne e'$, since $e$ is the only edge at which the datum at $x_e$ is nondegenerate. So $C_v \cap C_w$ consists of the $x_e$ with $v, w \in e$: it is empty unless $v$ and $w$ are adjacent, and $\lbrace x_e \rbrace$ if $e = \lbrace v, w\rbrace$. Inside $U_e \cong \operatorname{Spec} A_1$ (after moving $e$ to $e_{01}$) the intersection is $V(\xi) \cap V(\eta) = \operatorname{Spec} A_1/(\xi, \eta) = \operatorname{Spec}\mathbb{F}_q$.
+
+(4) A $k$-point is a Deligne datum on $\operatorname{Spec} k$. In case 1 of <Ref id="0WI7" /> it lies in $U_v$ for exactly one $v$. In case 2 it is nondegenerate at exactly one edge $e$ and at no vertex; after moving $e$ to $e_{01}$ it corresponds to $(\xi, \eta) \in k^2$ with $\xi = \eta = 0$ by <Ref id="0WI6" />, part 1, that is, to $x_e$. Finally $U_v(k) \cong \operatorname{Hom}(V_1, k) = \lbrace \zeta \in k : \zeta^q \ne \zeta \rbrace = k \smallsetminus \mathbb{F}_q$, and in the chart $p_v$ is $\zeta \mapsto (\zeta : 1)$, whose image is $\mathbb{P}^1(k) \smallsetminus \mathbb{P}^1(\mathbb{F}_q)$.
+
+</Proof>
+
+The next proposition shows that the double points are ordinary double points, and that over $W_n$ the local equation at a double point is $xy = q$. Since $\widehat\Omega_{W,1} = \widehat\Omega_1 \times_{\mathbb{F}_q} \overline{\mathbb{F}}_q$, the closed points of $\widehat\Omega_{W,n}$ are the $\overline{\mathbb{F}}_q$-points of $\widehat\Omega_1$, described in part 4.
+
+<Theorem id="0WIC" name="Complete local rings of Drinfeld's upper half-plane" label="Proposition">
+
+Let $n \ge 1$ and let $s$ be a closed point of $\widehat\Omega_{W,n} = \widehat\Omega_n \times_{\mathbb{Z}/q^n} W_n$.
+
+1. If $s = x_e$ for an edge $e$, then the completed local ring of $\widehat\Omega_{W,n}$ at $s$ is isomorphic to $W_n[[x, y]]/(xy - q)$, with $x$, $y$ the images of $\xi$, $\eta$ under the chart $\operatorname{Spec} A_n \to U_e$ of any $g$ with $ge_{01} = e$. In particular the completed local ring of $\widehat\Omega_1 \times_{\mathbb{F}_q} \overline{\mathbb{F}}_q$ at $x_e$ is $\overline{\mathbb{F}}_q[[x, y]]/(xy)$.
+2. Otherwise $s \in U_v$ for a vertex $v$, and the completed local ring is isomorphic to $W_n[[t]]$.
+
+These isomorphisms are compatible with the transition maps of <Ref id="0WI8" />, part 3.
+
+</Theorem>
+
+<Proof>
+
+For a ring $B$ and a maximal ideal $\mathfrak m$, each $B/\mathfrak m^k$ is local and equals $B_{\mathfrak m}/\mathfrak m^kB_{\mathfrak m}$, so the completion of $B_{\mathfrak m}$ is the $\mathfrak m$-adic completion of $B$, and inverting an element outside $\mathfrak m$ does not change it.
+
+(1) After moving $e$ to $e_{01}$, the point $s$ is the maximal ideal $\mathfrak m = (\xi, \eta)$ of $A_n \otimes W_n$ (it contains $q = \xi\eta$, and the quotient is $\overline{\mathbb{F}}_q$). The localising element is a unit modulo $\mathfrak m$, so the completion is that of $B = W_n[\xi, \eta]/(\xi\eta - q)$ at $(\xi, \eta)$. By <Ref id="02G6" /> this is $B[[X, Y]]/(X - \xi, Y - \eta) \cong W_n[[X, Y]]/(XY - q)$. For $n = 1$ and base $\overline{\mathbb{F}}_q$ this is $\overline{\mathbb{F}}_q[[X, Y]]/(XY)$.
+
+(2) By <Ref id="0WIA" /> and part 4 of <Ref id="0WIB" />, $s$ lies in $U_v \times W_n \cong \operatorname{Spec} W_n[\zeta, (\zeta^q - \zeta)^{-1}]$ and corresponds to $\zeta \mapsto a$ with $a \in \overline{\mathbb{F}}_q \smallsetminus \mathbb{F}_q$. Choose $\tilde a \in W$ lifting $a$ and put $t = \zeta - \tilde a$. The maximal ideal is $(q, t)$, and since $q$ is nilpotent the $(q, t)$-adic and $(t)$-adic topologies on $W_n[t]$ agree ($(q, t)^{n+k} \subseteq (t)^{k+1}$). By <Ref id="02G6" /> the completion is $W_n[t][[X]]/(X - t) \cong W_n[[X]]$.
+
+The compatibility in $n$ holds because all identifications are made through the same charts.
+
+</Proof>
+
+## Stabilisers of an edge
+
+When a group acting on $\widehat\Omega$ fixes an edge, the thickness of the image of its double point in the quotient depends on how the stabiliser of the edge acts on the completed local ring there. We record this action for the standard edge. Let $\mathcal{I}$ be the group of $g = \left(\begin{smallmatrix} a & b \\ c & d \end{smallmatrix}\right) \in \operatorname{GL}_2(\mathbb{Z}_q)$ with $q \mid b$, and let $w = \left(\begin{smallmatrix} 0 & q \\ 1 & 0 \end{smallmatrix}\right)$.
+
+<Theorem id="0WID" name="The stabiliser of an edge on its chart" label="Proposition">
+
+1. The elements of $\operatorname{GL}_2(\mathbb{Q}_q)$ fixing both $v_0$ and $v_1$ form the group $\mathbb{Q}_q^\times\mathcal{I}$, and $w$ exchanges $v_0$ and $v_1$.
+2. Let $g \in \mathcal{I}$ and put $u_g = \bigl(a + \tfrac{b}{q}\eta\bigr)(c\xi + d)^{-1}$, a unit of $A_n$. Then $g$ maps $U_{e_{01}}$ to itself, and under $U_{e_{01}} \cong \operatorname{Spec} A_n$ it is the automorphism with $\xi \mapsto u_g\xi$ and $\eta \mapsto u_g^{-1}\eta$. The element $w$ maps $U_{e_{01}}$ to itself by $\xi \mapsto \eta$, $\eta \mapsto \xi$.
+3. At $x_{e_{01}}$ the induced automorphism of $W_n[[x, y]]/(xy - q)$ is $x \mapsto u_gx$, $y \mapsto u_g^{-1}y$, and $u_g(x_{e_{01}}) = \bar a/\bar d \in \mathbb{F}_q^\times$. If $g \in \mathcal{I}$ acts trivially on these rings for every $n$, then $g$ is a scalar.
+
+</Theorem>
+
+<Proof>
+
+(1) If $g$ fixes $v_0$, then $gM_0 = q^jM_0$ for some $j$, so $q^{-j}g \in \operatorname{GL}_2(\mathbb{Z}_q)$. A matrix in $\operatorname{GL}_2(\mathbb{Z}_q)$ maps $M_1 = \lbrace (x, y) : q \mid x \rbrace$ into itself exactly when its first row sends $b_1$ into $q\mathbb{Z}_q$, that is, when $q \mid b$. Conversely such matrices and scalars fix both vertices. Finally $wM_0 = M_1$ and $wM_1 = qM_0$.
+
+(2) Since $q \mid b$ and $\det g$ is a unit, $a$ and $d$ are units, so $a + \tfrac bq\eta$ and $c\xi + d$ are units by <Ref id="0WI5" />. Let $\Delta = ad - bc$. For $(x, y) \in M_0$ we have $g^{-1}(x, y) = \Delta^{-1}(dx - by, -cx + ay)$, so
+$$
+\begin{gathered}
+(g\,d(\xi, \eta))_{M_0}(x, y) = \Delta^{-1}\bigl((d + c\xi)x - (b + a\xi)y\bigr) = \Delta^{-1}(c\xi + d)\bigl(x - \xi'y\bigr), \\
+\xi' = \frac{a\xi + b}{c\xi + d} .
+\end{gathered}
+$$
+Since $b = \tfrac bq\xi\eta$, we get $\xi' = \xi(a + \tfrac bq\eta)(c\xi + d)^{-1} = u_g\xi$. In the same way, for $(x, y) \in M_1$ the form at $M_1$ is $\Delta^{-1}(a + \tfrac bq\eta)\bigl(y - \tfrac xq\eta'\bigr)$ with $\eta' = (cq + d\eta)(a + \tfrac bq\eta)^{-1} = u_g^{-1}\eta$. So $g\,d(\xi, \eta)$ is equivalent to $d(u_g\xi, u_g^{-1}\eta)$ by Steps 5 and 6 of the proof of <Ref id="0WI6" />, which is the claim. For $w$, one computes $w^{-1}M_0 = q^{-1}M_1$ and $(w\,d(\xi, \eta))_{M_0}(x, y) = \lambda_1(qy, x) = x - \eta y$, and $(w\,d(\xi, \eta))_{M_1}(x, y) = \lambda_0(y, \tfrac xq) = y - \tfrac xq\xi$.
+
+(3) The first statement follows from (2) and <Ref id="0WIC" />, and at $\xi = \eta = 0$ the unit $u_g$ takes the value $\bar a/\bar d$. Suppose $g$ acts trivially for every $n$. Then $u_gx = x$, that is, $\bigl((a - d) + \tfrac bq y - cx\bigr)(cx + d)^{-1}x = 0$ in $W_n[[x, y]]/(xy - q)$ for every $n$; we do not try to cancel $x$. Let $\mathcal{O}' = W[\varpi]$ with $\varpi^2 = q$, a discrete valuation ring with uniformiser $\varpi$. For $u \in W^\times$ there is a homomorphism $W_n[[x, y]]/(xy - q) \to \mathcal{O}'/q^n$ with $x \mapsto u\varpi$, $y \mapsto u^{-1}\varpi$, since $\varpi$ is nilpotent in $\mathcal{O}'/q^n$ and $u\varpi \cdot u^{-1}\varpi = q$. It sends $cx + d$ to a unit, so the element $\delta_u = (a - d) + \varpi(\tfrac bq u^{-1} - cu)$ of $\mathcal{O}'$ satisfies $\delta_u\varpi \in q^n\mathcal{O}' = \varpi^{2n}\mathcal{O}'$, that is, $\delta_u \in \varpi^{2n-1}\mathcal{O}'$. As this holds for every $n$, $\delta_u = 0$. So $a = d$ and $\tfrac bq = cu^2$ for every $u \in W^\times$. Taking $u = 1$ and $u$ the Teichmüller lift of an element $\theta \in \overline{\mathbb{F}}_q^\times$ with $\theta^2 \ne 1$ (so that $u^2 - 1$ is a unit) gives $c = 0 = b$. So $g = a \cdot 1$.
+
+</Proof>
+
+## Quotients by groups acting freely on the tree
+
+The Shimura curves of later pages are quotients of $\widehat\Omega$ by discrete groups. Here we treat groups that act freely on the tree and preserve types. Recall from <Ref id="0WH2" /> that the type of $[gM_0]$ is $v_q(\det g) \bmod 2$. If $qM \subsetneq M' \subsetneq M$ with $M = gM_0$ and $M' = g'M_0$, then $[M : M'] = q$ gives $v_q(\det g') = v_q(\det g) + 1$, so adjacent vertices have different types.
+
+<Theorem id="0WIE" name="Quotients of Drinfeld's upper half-plane by free type-preserving actions" label="Corollary">
+
+Let $\Gamma$ be a group acting on $\widehat\Omega$ through a homomorphism $\Gamma \to \operatorname{PGL}_2(\mathbb{Q}_q)$, such that $\Gamma \backslash \mathcal{T}^1$ is finite, no element $\gamma \ne 1$ fixes a vertex of $\mathcal{T}$, and every element preserves the types of vertices.
+
+1. The quotient system $\Gamma \backslash \widehat\Omega = (\Gamma \backslash \widehat\Omega_n)_n$ of <Ref id="0WGD" /> exists, and for every edge $e$ the quotient morphism $\pi_n \colon \widehat\Omega_n \to \Gamma \backslash \widehat\Omega_n$ restricts to an open immersion on $U_e$. Each $\Gamma \backslash \widehat\Omega_n$ is covered by the finitely many open subschemes $\pi_n(U_e)$, $e \in \Gamma \backslash \mathcal{T}^1$, each isomorphic to $\operatorname{Spec} A_n$; it is flat and of finite type over $\mathbb{Z}/q^n$.
+2. The special fibre $Y = \Gamma \backslash \widehat\Omega_1$ is reduced. For every vertex $v$, the restriction of $\pi_1$ to $C_v$ is a closed immersion, so $\pi_1(C_v) \cong \mathbb{P}^1_{\mathbb{F}_q}$; and $\pi_1(C_v) = \pi_1(C_{v'})$ if and only if $v' \in \Gamma v$. The scheme $Y$ is the union of the finitely many components $\pi_1(C_v)$, $v \in \Gamma \backslash \mathcal{T}^0$. The points $\pi_1(x_e)$, $e \in \Gamma \backslash \mathcal{T}^1$, are pairwise distinct and $\mathbb{F}_q$-rational; $\pi_1(x_e)$ lies on the components of the two ends of $e$, which are distinct; and two components $\pi_1(C_v) \ne \pi_1(C_w)$ meet exactly in the points $\pi_1(x_e)$ for the edges $e$ joining $\Gamma v$ to $\Gamma w$.
+3. The completed local rings of $\Gamma \backslash \widehat\Omega_{n} \times_{\mathbb{Z}/q^n} W_n$ at its closed points are those of <Ref id="0WIC" />: $W_n[[x, y]]/(xy - q)$ at the points $\pi(x_e)$ and $W_n[[t]]$ elsewhere.
+4. If $Y$ is separated over $\mathbb{F}_q$, then $Y$ is proper over $\mathbb{F}_q$.
+
+</Theorem>
+
+<Proof>
+
+**The action.** If $\gamma \ne 1$ maps an edge $e$ to an edge sharing a vertex with $e$, then either $\gamma$ fixes that vertex, which is excluded, or $\gamma$ maps one end of $e$ to the other end, which changes its type. So $\gamma e$ and $e$ have no common vertex, and $\gamma U_e \cap U_e = U_{\gamma e} \cap U_e = \emptyset$ by <Ref id="0WIA" />. Since every point lies in some $U_e$, no point is fixed by an element $\gamma \ne 1$. Each $\widehat\Omega_n$ is covered by the translates of the finitely many affine open sets $U_e$ with $e$ in a set of representatives of $\Gamma \backslash \mathcal{T}^1$, and $\gamma U_e \cap U_e = \emptyset$ for $\gamma \ne 1$. These are the hypotheses of <Ref id="0WGD" />, which gives the quotient system with $\pi_n$ a local isomorphism whose fibres are the $\Gamma$-orbits.
+
+(1) The restriction of $\pi_n$ to $U_e$ is injective, because $\gamma U_e \cap U_e = \emptyset$ for $\gamma \ne 1$. An injective local isomorphism is an open immersion. The $\pi_n(U_e)$, for $e$ in a set of representatives of $\Gamma \backslash \mathcal{T}^1$, cover the quotient. Flatness and finite type follow from <Ref id="0WI8" />, part 2, since the quotient is covered by finitely many copies of $\operatorname{Spec} A_n$.
+
+(2) $Y$ is reduced because it is locally isomorphic to $\widehat\Omega_1$. Let $v$ be a vertex. If $y, y' \in C_v$ and $\pi_1(y) = \pi_1(y')$, then $y' = \gamma y \in C_v \cap C_{\gamma v}$ for some $\gamma$. If $\gamma \ne 1$, then $\gamma v \ne v$ and $\gamma v$ has the type of $v$, so it is not adjacent to $v$, and $C_v \cap C_{\gamma v} = \emptyset$ by <Ref id="0WIB" />, part 3. So $\pi_1$ is injective on $C_v$. For the closed immersion, cover $Y$ by the $\pi_1(U_e)$. Now $\pi_1^{-1}(\pi_1(U_e)) = \bigcup_\gamma \gamma U_e$, and $C_v$ meets $\gamma U_e$ only if $v \in \gamma e$. If $v \in \gamma e$ and $v \in \gamma' e$, then $\gamma e$ and $\gamma' e$ share the vertex $v$, so $\gamma = \gamma'$ by the first paragraph. So $\pi_1(C_v) \cap \pi_1(U_e)$ is either empty or $\pi_1(C_v \cap \gamma U_e)$ for a single $\gamma$, and since $\pi_1$ maps $\gamma U_e$ isomorphically onto $\pi_1(U_e)$, it is a closed subscheme of $\pi_1(U_e)$ isomorphic to $C_v \cap \gamma U_e$. So $\pi_1\vert_{C_v}$ is a closed immersion, locally on the target, and $\pi_1(C_v) \cong C_v \cong \mathbb{P}^1_{\mathbb{F}_q}$ by <Ref id="0WIB" />, part 2.
+
+The components $\pi_1(C_v)$ cover $Y$ by part 1 of <Ref id="0WIB" />, and $\pi_1(C_v) = \pi_1(C_{\gamma v})$. Conversely, if $\pi_1(C_v) = \pi_1(C_{v'})$, then a point of $U_v$ is $\gamma$ times a point of $C_{v'}$, hence lies in $U_v \cap C_{\gamma v'}$, which forces $\gamma v' = v$ by part 3 of <Ref id="0WIB" /> (a point of $U_v$ lies on no other component). The points $x_e$ and $x_{e'}$ have the same image exactly when $x_{e'} = \gamma x_e = x_{\gamma e}$, that is, $e' = \gamma e$. They are $\mathbb{F}_q$-rational, and the components through $\pi_1(x_e)$ are the images of the components through the $x_{\gamma e}$, namely those of the ends of $e$; these are distinct because the two ends of $e$ have different types and so lie in different orbits. Two components $\pi_1(C_v) \ne \pi_1(C_w)$ meet in $\pi_1(y)$ only if $y \in C_v \cap C_{\gamma w}$ for some $\gamma$, that is, $y = x_e$ with $e = \lbrace v, \gamma w \rbrace$.
+
+(3) The morphism $\pi_n$ is a local isomorphism, and remains one after base change to $W_n$, so completed local rings are unchanged.
+
+(4) The morphism $\coprod_{v} C_v \to Y$, over a set of representatives of $\Gamma \backslash \mathcal{T}^0$, is surjective from a proper $\mathbb{F}_q$-scheme (a finite disjoint union of projective lines). If $Y$ is separated, it is of finite type and separated, so by <Ref id="0CMO" /> its reduced closed subscheme with underlying set $Y$ is proper. As $Y$ is reduced, this subscheme is $Y$.
+
+</Proof>
+
+In the applications $Y$ is open in a separated scheme, so part 4 applies. The hypotheses on $\Gamma$ are needed in part 2: an element that moves a vertex to an adjacent one glues two distinct points of one component (see the exercises), and an element inverting an edge exchanges the two branches at a double point, whose invariants $k[[x + y]]$ in $k[[x, y]]/(xy)$ form a regular ring. The hypothesis that $\Gamma \backslash \mathcal{T}^1$ is finite holds for the groups of quaternion units in <Ref id="0WHA" />, part 2.
+
+## Examples
+
+**The case $q = 2$.** By part 2 of <Ref id="0WIB" />, $p_{v_0}$ identifies $C_{v_0}$ with $\mathbb{P}^1_{\mathbb{F}_2}$, and its three rational points $0 = (0 : 1)$, $1 = (1 : 1)$, $\infty = (1 : 0)$ are the double points on the edges to $[M_1] = [2\mathbb{Z}_2 \oplus \mathbb{Z}_2]$, to $[\mathbb{Z}_2(1, 1) + 2M_0]$ and to $[M_\infty] = [\mathbb{Z}_2 \oplus 2\mathbb{Z}_2]$. The other points of $C_{v_0}$ form $U_{v_0} = \operatorname{Spec}\mathbb{F}_2[\zeta, (\zeta^2 - \zeta)^{-1}]$, which has no $\mathbb{F}_2$-point. Over $\mathbb{F}_4 = \mathbb{F}_2(\omega)$, with $\omega^2 + \omega + 1 = 0$, it has the two points $\zeta = \omega$ and $\zeta = \omega^2$, because $\zeta^2 - \zeta = \zeta^2 + \zeta \ne 0$ exactly for $\zeta \notin \mathbb{F}_2$.
+
+**Points with values in a $q$-adic field.** Let $K$ be a finite extension of $\mathbb{Q}_q$ with ring of integers $\mathcal{O}_K$ and residue field $k_K$, and let $z \in \mathcal{O}_K$ with $q/z \in \mathcal{O}_K$, $\bar z \notin \mathbb{F}_q^\times$ and $\overline{q/z} \notin \mathbb{F}_q^\times$. By <Ref id="0WI5" /> the images of $z$ and $q/z$ in $\mathcal{O}_K/q^n$ satisfy the conditions of <Ref id="0WI6" />, so $d(z, q/z)$ is a point $x_z \in \widehat\Omega_n(\mathcal{O}_K/q^n)$, compatible in $n$. At $M_0$ its form is $x - zy$, which kills $(z, 1)$: this is the form $\lambda_z$ of the opening. The closed point of $\operatorname{Spec}\mathcal{O}_K/q^n$ maps to the point $(\bar z, \overline{q/z})$ of $\operatorname{Spec} A_1 \otimes k_K$. There are three cases.
+
+- If $\lvert z\rvert = 1$ and $\bar z \notin \mathbb{F}_q$, then $\overline{q/z} = 0$ and $\bar z \ne 0$: the point lies on $C_{v_0}$ and on no other component, with $p_{v_0}$-coordinate $\bar z$. For $q = 3$ and $z = i$ this is the first case of the opening.
+- If $\lvert q\rvert \lt \lvert z\rvert \lt 1$, then $\bar z = \overline{q/z} = 0$, and the point is the double point $x_{e_{01}}$. For $z = \sqrt 3$ this is the second case of the opening.
+- If $\lvert z\rvert = \lvert q\rvert$ and $\overline{q/z} \notin \mathbb{F}_q$, the point lies on $C_{v_1}$ only.
+
+## Exercises
+
+<Exercise id="0WIF" difficulty="1" name="Rational points of the special fibre">
+
+Show that $D(\xi) \cap D(\eta) = \emptyset$ in $\operatorname{Spec} A_1$, and that the complement of $D(\xi) \cup D(\eta)$ is the single point $x_{e_{01}}$. Deduce that every $\mathbb{F}_q$-point of $\widehat\Omega_1$ is a double point, so that $\widehat\Omega_1(\mathbb{F}_q)$ is in bijection with $\mathcal{T}^1$.
+
+<Solution>
+
+In $A_1$ we have $\xi\eta = q = 0$, so $D(\xi) \cap D(\eta) = D(\xi\eta) = \emptyset$. The complement of $D(\xi) \cup D(\eta)$ is $V(\xi, \eta) = \operatorname{Spec} A_1/(\xi, \eta)$. In $A_1/(\xi, \eta)$ the localising element becomes $(0 - 1)(0 - 1) = 1$, so $A_1/(\xi, \eta) = \mathbb{F}_q$, a single point, which is $x_{e_{01}}$ by definition.
+
+An $\mathbb{F}_q$-point of $\widehat\Omega_1$ is a Deligne datum on $\operatorname{Spec}\mathbb{F}_q$. In case 1 of <Ref id="0WI7" /> it would be an $\mathbb{F}_q$-point of some $U_v \cong \operatorname{Spec} V_1$, that is, some $\zeta \in \mathbb{F}_q$ with $\zeta^q \ne \zeta$, and there is none. So it is in case 2, nondegenerate at exactly one edge $e$, and moving $e$ to $e_{01}$ it is an $\mathbb{F}_q$-point of $\operatorname{Spec} A_1$ outside $D(\xi) \cup D(\eta)$, that is, $x_e$. Conversely each $x_e$ is an $\mathbb{F}_q$-point, and distinct edges give distinct points by part 3 of <Ref id="0WIB" />.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0WIG" difficulty="2" name="Two elements acting on the points x_z">
+
+Keep the notation of the second example, and let $z \in \mathcal{O}_K^\times$ with $\bar z \notin \mathbb{F}_q$. Show that $h = \left(\begin{smallmatrix} 1 & 1 \\ 0 & 1 \end{smallmatrix}\right)$ maps $x_z$ to $x_{z + 1}$, and that $g = \left(\begin{smallmatrix} q & 0 \\ 0 & 1 \end{smallmatrix}\right)$ maps $x_z$ to $x_{qz}$. On which components do $x_z$ and $x_{qz}$ lie?
+
+<Hint>
+
+Compute the forms of $h\,d(z, q/z)$ and $g\,d(z, q/z)$ at $M_0$ and at $M_1$, and use Steps 5 and 6 of the proof of <Ref id="0WI6" />.
+
+</Hint>
+
+<Solution>
+
+Write $\xi = z$ and $\eta = q/z$ in $\mathcal{O}_K/q^n$. Since $\bar z + 1 \notin \mathbb{F}_q$, $x_{z+1}$ is defined; also $\overline{q/(qz)} = \bar z^{-1} \notin \mathbb{F}_q$, so $x_{qz}$ is defined.
+
+As $h \notin \mathcal{I}$, we compute directly: $h^{-1}M_0 = M_0$ and $h^{-1}(x, y) = (x - y, y)$, so the form of $h\,d(\xi, \eta)$ at $M_0$ is $\lambda_0(x - y, y) = x - (z + 1)y$. Since $\bar z \ne 0$, the datum $d(\xi, \eta)$ is nondegenerate at $v_0$ by part 1 of <Ref id="0WI6" />, so $h\,d(\xi, \eta)$ is nondegenerate at $hv_0 = v_0$, hence at $e_{01}$ by part 3 of <Ref id="0WI2" />. By Steps 5 and 6 of the proof of <Ref id="0WI6" /> it is $d(\xi', \eta')$, where $\xi' = z + 1$ is read off from the form at $M_0$ and $\eta' = q/\xi' = \tfrac{q}{z + 1}$, as $\xi'$ is a unit. So $hx_z = x_{z+1}$.
+
+For $g$, we have $g^{-1}M_1 = M_0$, and for $(x, y) \in M_1$ the form of $g\,d(\xi, \eta)$ at $M_1$ is $\lambda_0(g^{-1}(x, y)) = \lambda_0(\tfrac xq, y) = \tfrac xq - \xi y = -\xi\bigl(y - \tfrac xq\xi^{-1}\bigr)$. Since $\xi$ is a unit, comparing with $\lambda_1$ gives the coordinate $\eta' = \xi^{-1} = z^{-1}$ at $M_1$. The datum $g\,d(\xi, \eta)$ is nondegenerate at $g e_{01}$, an edge containing $gM_0 = M_1$; since it is nondegenerate at the vertex $gv_0 = v_1$, it is nondegenerate at $e_{01}$ too by part 3 of <Ref id="0WI2" />. So it is $d(\xi', \eta')$ with $\eta' = z^{-1}$ and $\xi' = q/\eta' = qz$, that is, $gx_z = x_{qz}$. By the second example, $x_z$ lies only on $C_{v_0}$ and $x_{qz}$ only on $C_{v_1}$, in accordance with $gv_0 = v_1$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0WIH" difficulty="2" name="The kernel of the action on the special fibre">
+
+Let $g = \left(\begin{smallmatrix} a & b \\ c & d \end{smallmatrix}\right) \in \mathcal{I}$. Show that $g$ acts trivially on the completed local ring $\overline{\mathbb{F}}_q[[x, y]]/(xy)$ of $\widehat\Omega_1 \times \overline{\mathbb{F}}_q$ at $x_{e_{01}}$ if and only if $q^2 \mid b$, $q \mid c$ and $a \equiv d \pmod q$. Compare with part 3 of <Ref id="0WID" />.
+
+<Solution>
+
+By <Ref id="0WID" />, $g$ acts by $x \mapsto u_gx$, $y \mapsto u_g^{-1}y$ with $u_g = (\bar a + \overline{b/q}\,y)(\bar cx + \bar d)^{-1}$. The ring $R = \overline{\mathbb{F}}_q[[x, y]]/(xy)$ consists of the series $\alpha_0 + \sum_{i \ge 1}(\alpha_ix^i + \beta_iy^i)$ with unique coefficients, since the monomials $x^iy^j$ with $i, j \ge 1$ span the ideal $(xy)$. In $R$ we have $u_gx = \bar a x(\bar cx + \bar d)^{-1}$, because $yx = 0$. So $u_gx = x$ means $\bar ax = x(\bar cx + \bar d)$, that is, $\bar a = \bar d$ and $\bar c = 0$. Similarly $u_g^{-1}y = (\bar d y)(\bar a + \overline{b/q}\,y)^{-1}$, and $u_g^{-1}y = y$ means $\bar d = \bar a$ and $\overline{b/q} = 0$. Together: $a \equiv d$, $q \mid c$ and $q^2 \mid b$.
+
+So non-scalar elements such as $1 + q\left(\begin{smallmatrix} 0 & q\beta \\ \gamma & 0 \end{smallmatrix}\right)$ act trivially on $R$, whereas by part 3 of <Ref id="0WID" /> the rings $W_n[[x, y]]/(xy - q)$, for all $n$, detect them.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0WII" difficulty="2" name="Why the quotient theorem asks for type-preserving groups">
+
+Let $\gamma = \left(\begin{smallmatrix} q & 0 \\ 0 & 1 \end{smallmatrix}\right)$. Show that $\gamma$ fixes no vertex of $\mathcal{T}$ and maps no edge to itself. Show that $\gamma^{-1}e_{01} = e_{0\infty}$, and deduce that $\gamma$ maps the point $x_{e_{0\infty}}$ of $C_{v_0}$ to the point $x_{e_{01}}$ of $C_{v_0}$. Conclude that for a group containing $\gamma$, the restriction of a quotient map to $C_{v_0}$ is not injective.
+
+<Solution>
+
+Since $v_q(\det\gamma) = 1$ is odd, $\gamma$ changes the type of every vertex, so it fixes no vertex. If $\gamma$ mapped an edge $\lbrace v, w\rbrace$ to itself, it would exchange $v$ and $w$, and $\gamma^2 = \operatorname{diag}(q^2, 1)$ would fix $v = [M]$. Then $q^{-1}\gamma^2 = \operatorname{diag}(q, q^{-1})$ would map $M$ to itself (comparing determinants, $\gamma^2M = qM$), so it would be conjugate to an element of $\operatorname{GL}_2(\mathbb{Z}_q)$ and have eigenvalues in $\mathbb{Z}_q^\times$. Its eigenvalues are $q$ and $q^{-1}$, a contradiction.
+
+We have $\gamma^{-1}M_1 = \gamma^{-1}(q\mathbb{Z}_q \oplus \mathbb{Z}_q) = M_0$ and $\gamma^{-1}M_0 = q^{-1}\mathbb{Z}_q \oplus \mathbb{Z}_q = q^{-1}M_\infty$. So $\gamma^{-1}e_{01} = \lbrace [M_\infty], v_0 \rbrace = e_{0\infty}$. By part 4 of <Ref id="0WI8" />, $\gamma$ maps $U_{e_{0\infty}}$ onto $U_{e_{01}}$, and it maps $x_{e_{0\infty}}$, the unique point of $U_{e_{0\infty}}$ at which the datum is nondegenerate at no vertex, to the unique such point of $U_{e_{01}}$, which is $x_{e_{01}}$. Both points lie on $C_{v_0}$ (part 3 of <Ref id="0WIB" />), and $p_{v_0}$ maps them to the distinct points $\infty$ and $0$. A quotient map $\pi$ with $\pi \circ \gamma = \pi$ identifies them, so $\pi\vert_{C_{v_0}}$ is not injective. Since $\gamma$ fixes no vertex or edge, it is exactly the type condition of <Ref id="0WIE" /> that fails.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+On <Ref id="00VI" /> the $\overline{\mathbb{F}}_q$-points of Drinfeld's moduli problem of special formal $\mathcal{O}_{D_q}$-modules are identified with those of $\widehat\Omega_W \times \mathbb{Z}$, which part 4 of <Ref id="0WIB" /> describes. We shall not need Drinfeld's theorem that it is represented by $\widehat\Omega_W \times \mathbb{Z}$. Its deformation rings are compared with the completed local rings of <Ref id="0WIC" /> on <Ref id="00VJ" />, and families of special formal modules over the components of the special fibre described in <Ref id="0WIB" /> are built on <Ref id="0VIO" />. The uniformisation morphism of <Ref id="00VL" /> and the proper model of <Ref id="0VI8" /> use the quotients of <Ref id="0WIE" />, and the semistable model of the Shimura curve at $q$ (<Ref id="0042" />) computes the thicknesses of its double points from the action of edge stabilisers in <Ref id="0WID" />.

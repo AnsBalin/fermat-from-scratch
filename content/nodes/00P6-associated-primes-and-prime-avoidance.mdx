@@ -1,0 +1,529 @@
+---
+id: "00P6"
+title: "Associated primes and prime avoidance"
+summary: "Associated primes of a module over a Noetherian ring: there are finitely many, and their union is the set of zero-divisors; and prime avoidance."
+kind: theorem
+area: commutative-algebra
+level: grad
+unit: commutative-algebra
+requires: ["00P5", "00P4"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 60
+sources:
+  - "matsumura §6"
+  - "eisenbud Ch. 3"
+lean:
+  - "associatedPrimes"
+  - "Ideal.subset_union_prime"
+tags: []
+---
+
+Which integers $a$ satisfy $au = 0$ for some nonzero $u$ in $\mathbb{Z}/12$? When $au = 0$ we say
+that $a$ *kills* $u$. The class of $6$ is killed by $2$, and the class of $4$ by $3$; so every multiple of $2$ and every multiple of $3$ kills something. An
+integer $a$ coprime to $12$ kills nothing, since multiplication by $a$ is a bijection of
+$\mathbb{Z}/12$. So the integers that kill a nonzero element are exactly those in $(2) \cup (3)$, a
+union of two prime ideals. Each of these primes is the full set of integers killing one particular
+element: $\lbrace a : 6a \equiv 0 \rbrace = (2)$ and $\lbrace a : 4a \equiv 0 \rbrace = (3)$.
+
+This page shows that the same picture holds for every finitely generated module over a Noetherian
+ring. The elements that kill something form a finite union of primes, and each of those primes is
+the annihilator of a single element. Combined with *prime avoidance*, the fact that an ideal inside
+a finite union of primes lies inside one of them, this gives a way to find elements that kill
+nothing, and finding such elements is how the theory of regular sequences and depth begins later in
+the book.
+
+## Associated primes
+
+Throughout, $A$ is a commutative ring and $M$ an $A$-module. For $u \in M$ we write
+$\operatorname{Ann}_A(u) = \lbrace a \in A : au = 0 \rbrace$, an ideal of $A$, and recall that
+$Au \cong A/\operatorname{Ann}_A(u)$ (<Ref id="01KF" />).
+
+<Definition id="028B" name="Zero-divisors and associated primes" lean="associatedPrimes">
+An element $a \in A$ is a *zero-divisor on $M$* if $au = 0$ for some nonzero $u \in M$; otherwise
+$a$ is *$M$-regular*, which means that multiplication by $a$ is injective on $M$. A prime ideal
+$\mathfrak p$ of $A$ is an *associated prime* of $M$ if $\mathfrak p = \operatorname{Ann}_A(u)$ for
+some $u \in M$. The set of associated primes is written $\operatorname{Ass}_A(M)$, or
+$\operatorname{Ass}(M)$.
+</Definition>
+
+An element $u$ with prime annihilator is automatically nonzero, since $\operatorname{Ann}_A(0) = A$
+is not prime. For $M = A$, the zero-divisors on $A$ are the zero-divisors of the ring in the usual
+sense, together with $0$ when $A \ne 0$.
+
+<Theorem id="028C" name="Associated primes and submodules" label="Lemma">
+1. A prime $\mathfrak p$ lies in $\operatorname{Ass}(M)$ if and only if $M$ has a submodule
+   isomorphic to $A/\mathfrak p$.
+2. For a prime $\mathfrak p$, $\operatorname{Ass}(A/\mathfrak p) = \lbrace \mathfrak p \rbrace$.
+3. If $0 \to M' \to M \to M'' \to 0$ is a short exact sequence, then
+   $\operatorname{Ass}(M') \subseteq \operatorname{Ass}(M) \subseteq \operatorname{Ass}(M') \cup
+   \operatorname{Ass}(M'')$.
+</Theorem>
+
+<Proof>
+(1) If $\mathfrak p = \operatorname{Ann}_A(u)$, then $Au \cong A/\mathfrak p$. Conversely, if
+$\iota \colon A/\mathfrak p \to M$ is injective and $u = \iota(1 + \mathfrak p)$, then $au = 0$ if
+and only if $\iota(a + \mathfrak p) = 0$, if and only if $a \in \mathfrak p$; so
+$\operatorname{Ann}_A(u) = \mathfrak p$.
+
+(2) The class of $1$ has annihilator $\mathfrak p$. If $u + \mathfrak p$ is any nonzero class, then
+$u \notin \mathfrak p$, and $a(u + \mathfrak p) = 0$ means $au \in \mathfrak p$, which holds if and
+only if $a \in \mathfrak p$ because $\mathfrak p$ is prime. So every nonzero element has annihilator
+$\mathfrak p$, and the zero element has annihilator $A$, which is not prime.
+
+(3) We regard $M'$ as a submodule of $M$. An element of $M'$ has the same annihilator in $M'$ as in
+$M$, which gives the first inclusion. Now let $\mathfrak p = \operatorname{Ann}_A(u)$ with $u \in M$,
+so $Au \cong A/\mathfrak p$. If $Au \cap M' \ne 0$, pick a nonzero $v = au$ in it. Then
+$a \notin \mathfrak p$, and $bv = 0$ means $ba \in \mathfrak p$, which by primality means
+$b \in \mathfrak p$. So $\operatorname{Ann}_A(v) = \mathfrak p$ and $\mathfrak p \in \operatorname{Ass}(M')$.
+If $Au \cap M' = 0$, the map $M \to M'' \cong M/M'$ is injective on $Au$, so the image $\bar u$ of $u$
+satisfies $b\bar u = 0$ if and only if $bu \in M' \cap Au = 0$; then
+$\operatorname{Ann}_A(\bar u) = \mathfrak p$ and $\mathfrak p \in \operatorname{Ass}(M'')$.
+</Proof>
+
+Nothing so far guarantees that associated primes exist at all, and over a ring that is not
+Noetherian a nonzero module can have none (<Ref id="0382" />). Over a Noetherian ring they exist, and they
+account for all zero-divisors. The idea is to make an annihilator as large as possible: a maximal
+annihilator has no room to fail to be prime.
+
+<Theorem id="028D" name="Existence of associated primes">
+Let $A$ be Noetherian and $M$ an $A$-module.
+
+1. Every maximal element of the set $\lbrace \operatorname{Ann}_A(u) : u \in M,\ u \ne 0 \rbrace$ is
+   a prime ideal, hence an associated prime of $M$.
+2. If $M \ne 0$, then $\operatorname{Ass}(M) \ne \emptyset$.
+3. The set of zero-divisors on $M$ is the union of the associated primes of $M$.
+</Theorem>
+
+<Proof>
+(1) Let $I = \operatorname{Ann}_A(u)$ be maximal in the set, with $u \ne 0$. Then $I \ne A$, since
+$1 \cdot u \ne 0$. Suppose $ab \in I$ and $b \notin I$. Then $bu \ne 0$, and
+$\operatorname{Ann}_A(bu)$ is in the set and contains $I$, since $xu = 0$ implies $x(bu) = 0$. By
+maximality $\operatorname{Ann}_A(bu) = I$. But $a(bu) = (ab)u = 0$, so $a \in I$. Hence $I$ is prime.
+
+(2) If $M \ne 0$ the set in (1) is nonempty. As $A$ is Noetherian, it has a maximal element
+(<Ref id="0281" />, form 2 applied to the module $A$), which is an associated prime by (1).
+
+(3) If $a$ lies in $\mathfrak p = \operatorname{Ann}_A(u) \in \operatorname{Ass}(M)$, then $au = 0$
+with $u \ne 0$, so $a$ is a zero-divisor. Conversely, let $au = 0$ with $u \ne 0$. The set of
+annihilators of nonzero elements containing $\operatorname{Ann}_A(u)$ is nonempty, so it has a
+maximal element $\operatorname{Ann}_A(v)$; this is also maximal in the set of (1), since anything
+larger would contain $\operatorname{Ann}_A(u)$ as well. By (1) it is an associated prime, and it
+contains $a$.
+</Proof>
+
+## Finiteness for finitely generated modules
+
+<Theorem id="028E" name="Prime filtrations and finiteness" lean="associatedPrimes.finite">
+Let $A$ be Noetherian and $M$ a finitely generated $A$-module. There is a chain of submodules
+$$
+0 = M_0 \subsetneq M_1 \subsetneq \dots \subsetneq M_n = M
+$$
+and prime ideals $\mathfrak p_1, \dots, \mathfrak p_n$ with $M_i/M_{i-1} \cong A/\mathfrak p_i$ for
+each $i$. For any such chain, $\operatorname{Ass}(M) \subseteq \lbrace \mathfrak p_1, \dots, \mathfrak p_n \rbrace$.
+In particular $\operatorname{Ass}(M)$ is finite.
+</Theorem>
+
+<Proof>
+**Existence.** If $M = 0$ take $n = 0$. Otherwise we build the chain step by step. Suppose
+$M_0 \subsetneq \dots \subsetneq M_i$ have been found with the required quotients and $M_i \ne M$.
+Then $M/M_i \ne 0$, so it has an associated prime $\mathfrak p_{i+1}$ (part 2 of <Ref id="028D" />),
+and by part 1 of <Ref id="028C" /> a submodule isomorphic to $A/\mathfrak p_{i+1}$. Its preimage
+$M_{i+1}$ in $M$ strictly contains $M_i$, and $M_{i+1}/M_i \cong A/\mathfrak p_{i+1}$. The module $M$
+is Noetherian (<Ref id="0283" />), so the strictly increasing chain cannot go on forever, and the
+construction must stop with some $M_n = M$.
+
+**The bound.** By part 3 of <Ref id="028C" /> applied to $0 \to M_{i-1} \to M_i \to A/\mathfrak p_i \to 0$,
+and part 2,
+$$
+\operatorname{Ass}(M_i) \subseteq \operatorname{Ass}(M_{i-1}) \cup \lbrace \mathfrak p_i \rbrace.
+$$
+Starting from $\operatorname{Ass}(M_0) = \emptyset$, induction on $i$ gives
+$\operatorname{Ass}(M_i) \subseteq \lbrace \mathfrak p_1, \dots, \mathfrak p_i \rbrace$, and $i = n$ is
+the claim.
+</Proof>
+
+The inclusion can be strict. For $M = \mathbb{Z}$ the chain $0 \subsetneq 2\mathbb{Z} \subsetneq \mathbb{Z}$
+has quotients $2\mathbb{Z} \cong \mathbb{Z}/(0)$ and $\mathbb{Z}/2\mathbb{Z}$, so the primes $(0)$
+and $(2)$ appear, but $\operatorname{Ass}(\mathbb{Z}) = \lbrace (0) \rbrace$ by part 2 of the lemma.
+
+<Theorem id="028F" name="Zero-divisors on a finitely generated module" label="Corollary">
+Let $A$ be Noetherian and $M$ a finitely generated $A$-module. The zero-divisors on $M$ form a
+finite union $\mathfrak p_1 \cup \dots \cup \mathfrak p_r$ of prime ideals, namely the associated
+primes of $M$, and each $\mathfrak p_i = \operatorname{Ann}_A(u_i)$ for some nonzero $u_i \in M$.
+</Theorem>
+
+<Proof>
+Combine part 3 of <Ref id="028D" /> with <Ref id="028E" />.
+</Proof>
+
+## Prime avoidance
+
+<Theorem id="028G" name="Prime avoidance" lean="Ideal.subset_union_prime">
+Let $A$ be any commutative ring, $I$ an ideal and $\mathfrak p_1, \dots, \mathfrak p_r$ prime
+ideals, $r \ge 1$. If $I \subseteq \mathfrak p_1 \cup \dots \cup \mathfrak p_r$, then
+$I \subseteq \mathfrak p_i$ for some $i$.
+</Theorem>
+
+The plan is an induction on $r$. If $I$ escaped every $\mathfrak p_i$, we would find elements of $I$
+lying in exactly one prime each, and a clever combination of them would lie in none.
+
+<Proof>
+For $r = 1$ there is nothing to prove. Let $r \ge 2$ and assume the result for $r - 1$ primes. If
+$I$ is contained in the union of some $r - 1$ of the primes, the induction hypothesis finishes the
+proof. So suppose that for each $i$ there is $x_i \in I$ lying in no $\mathfrak p_j$ with $j \ne i$.
+Since $x_i \in I$ lies in the union, $x_i \in \mathfrak p_i$. Put
+$$
+y = x_r + x_1 x_2 \cdots x_{r-1} \in I.
+$$
+Then $y \in \mathfrak p_i$ for some $i$, and we show that each case is impossible.
+
+If $i < r$, then $x_1 \cdots x_{r-1} \in \mathfrak p_i$ because the factor $x_i$ is, so
+$x_r = y - x_1 \cdots x_{r-1} \in \mathfrak p_i$, contradicting the choice of $x_r$.
+
+If $i = r$, then $x_r \in \mathfrak p_r$ gives $x_1 \cdots x_{r-1} = y - x_r \in \mathfrak p_r$. As
+$\mathfrak p_r$ is prime, some factor $x_j$ with $j < r$ lies in $\mathfrak p_r$, contradicting the
+choice of $x_j$.
+
+So the supposition fails, and $I$ lies in the union of $r - 1$ of the primes, hence in one of them.
+</Proof>
+
+Look at where primality entered. The case $i < r$ did not use it. In the case $i = r$ with $r = 2$,
+the product $x_1 \cdots x_{r-1}$ is just $x_1$, and $x_1 \in \mathfrak p_2$ already contradicts the
+choice of $x_1$. So the step from $r - 1$ to $r$ uses only that $\mathfrak p_r$ is prime, and only
+when $r \ge 3$. <Ref id="037Z" /> turns this remark into a sharper statement and shows that it cannot be pushed
+further.
+
+<Theorem id="028H" name="Ideals of zero-divisors" label="Corollary">
+Let $A$ be Noetherian, $M$ a finitely generated $A$-module and $I$ an ideal of $A$. If every element
+of $I$ is a zero-divisor on $M$, then $I \subseteq \mathfrak p$ for some
+$\mathfrak p \in \operatorname{Ass}(M)$, and so there is a nonzero $u \in M$ with $Iu = 0$.
+Equivalently, if $I$ is contained in no associated prime of $M$, then $I$ contains an $M$-regular
+element.
+</Theorem>
+
+<Proof>
+If every element of $I$ is a zero-divisor on $M$, then $M \ne 0$ (since $0 \in I$), and by
+<Ref id="028F" /> $I \subseteq \mathfrak p_1 \cup \dots \cup \mathfrak p_r$, where
+$\mathfrak p_1, \dots, \mathfrak p_r$ are the associated primes of $M$ and $r \ge 1$. By <Ref id="028G" />
+$I \subseteq \mathfrak p_i = \operatorname{Ann}_A(u_i)$ for some $i$, with $u_i \ne 0$, so
+$Iu_i = 0$. The second sentence is the contrapositive of the first.
+</Proof>
+
+Both hypotheses matter. Without finite generation there can be infinitely many associated primes
+(<Ref id="037Y" />), and prime avoidance says nothing about infinite unions. For instance every nonzero
+element of $\mathbb{Z}$ lies in some nonzero prime $(p)$, so the ideal $\mathbb{Z}$ lies in the
+union of $(0)$ and all the $(p)$, but in none of them.
+
+## Associated primes and localisation
+
+Recall from <Ref id="00P4" /> that for a multiplicative set $S \subseteq A$, the elements of
+$S^{-1}M$ are fractions $u/s$ with $u \in M$, $s \in S$, and that $u/s = 0$ if and only if $tu = 0$
+for some $t \in S$ (part 3 of <Ref id="026F" />). To transport associated primes to a localisation
+we first need the localisation of a Noetherian ring to be Noetherian.
+
+<Theorem id="028I" name="Localisations of Noetherian rings" label="Lemma">
+If $A$ is Noetherian and $S \subseteq A$ is multiplicative, then $S^{-1}A$ is Noetherian. In
+particular $A_\mathfrak p$ is Noetherian for every prime $\mathfrak p$.
+</Theorem>
+
+<Proof>
+Let $J$ be an ideal of $S^{-1}A$ and $J' = \lbrace a \in A : a/1 \in J \rbrace$, an ideal of $A$
+(the preimage of $J$ under the ring homomorphism $a \mapsto a/1$). It is generated by finitely many
+elements $a_1, \dots, a_r$. If $a/s \in J$, then $a/1 = (s/1)(a/s) \in J$, so $a \in J'$ and
+$a = \sum_i c_i a_i$ with $c_i \in A$; hence $a/s = \sum_i (c_i/s)(a_i/1)$. So
+$a_1/1, \dots, a_r/1$ generate $J$, and every ideal of $S^{-1}A$ is finitely generated.
+</Proof>
+
+We also use the description of the primes of $S^{-1}A$ in <Ref id="026M" />. For a prime
+$\mathfrak p$ of $A$ with $\mathfrak p \cap S = \emptyset$, the ideal $S^{-1}\mathfrak p$ consists of the
+fractions $a/s$ with $a \in \mathfrak p$ and $s \in S$, and it is a prime of $S^{-1}A$. Every prime $P$
+of $S^{-1}A$ arises in this way from exactly one such $\mathfrak p$, namely its preimage
+$\lbrace a \in A : a/1 \in P \rbrace$.
+
+<Theorem id="028J" name="Associated primes localise">
+Let $A$ be Noetherian, $M$ an $A$-module and $S \subseteq A$ multiplicative. Then
+$\mathfrak p \mapsto S^{-1}\mathfrak p$ is a bijection from the associated primes of $M$ that do not
+meet $S$ to $\operatorname{Ass}_{S^{-1}A}(S^{-1}M)$, with inverse
+$P \mapsto \lbrace a \in A : a/1 \in P \rbrace$.
+</Theorem>
+
+<Proof>
+**From $M$ to $S^{-1}M$.** Let $\mathfrak p = \operatorname{Ann}_A(u)$ with $\mathfrak p \cap S = \emptyset$.
+For $a \in A$ and $s \in S$, the fraction $a/s$ kills $u/1$ exactly when $au/s = 0$, that is, when
+$tau = 0$ for some $t \in S$ (part 3 of <Ref id="026F" />), that is, when $ta \in \mathfrak p$ for some
+$t \in S$. Since $t \notin \mathfrak p$ and $\mathfrak p$ is prime, this happens exactly when
+$a \in \mathfrak p$. So the annihilator of $u/1$ in $S^{-1}A$ is the set of fractions with numerator in
+$\mathfrak p$, which is $S^{-1}\mathfrak p$. This is a prime of $S^{-1}A$ by <Ref id="026M" />, so
+$S^{-1}\mathfrak p \in \operatorname{Ass}_{S^{-1}A}(S^{-1}M)$, and its preimage in $A$ is
+$\mathfrak p$ by the same theorem.
+
+**From $S^{-1}M$ to $M$.** Let $P = \operatorname{Ann}_{S^{-1}A}(u/s)$ be prime and
+$\mathfrak p = \lbrace a \in A : a/1 \in P \rbrace$. By <Ref id="026M" />, $\mathfrak p$ is a prime of
+$A$ that does not meet $S$, and $P = S^{-1}\mathfrak p$. Since $s/1$ is a unit of $S^{-1}A$, $P$ is
+also the annihilator of $u/1 = (s/1)(u/s)$. Since $A$ is Noetherian,
+$\mathfrak p = (a_1, \dots, a_r)$ for some $a_1, \dots, a_r$. For each $i$ we have $a_i/1 \in P$,
+so $a_i u/1 = 0$, so $t_i a_i u = 0$ for some $t_i \in S$. Put $t = t_1 \cdots t_r$ and $v = tu$.
+Then $a_i v = 0$ for all $i$, so $\mathfrak p \subseteq \operatorname{Ann}_A(v)$. Conversely, if
+$bv = 0$ then $(b/1)(u/1) = btu/t = 0$ in $S^{-1}M$, so $b/1 \in P$ and $b \in \mathfrak p$. Hence
+$\mathfrak p = \operatorname{Ann}_A(v)$ is an associated prime of $M$ not meeting $S$, and it maps
+to $S^{-1}\mathfrak p = P$.
+
+The first step shows that the map $\mathfrak p \mapsto S^{-1}\mathfrak p$ lands in
+$\operatorname{Ass}_{S^{-1}A}(S^{-1}M)$ and that the preimage map undoes it; the second shows that
+the preimage map lands among the associated primes of $M$ not meeting $S$ and that
+$\mathfrak p \mapsto S^{-1}\mathfrak p$ undoes it. So the two maps are inverse bijections.
+</Proof>
+
+## Support and minimal primes
+
+<Definition id="028K" name="Support">
+The *support* of an $A$-module $M$ is the set $\operatorname{Supp}(M)$ of prime ideals $\mathfrak p$
+of $A$ with $M_\mathfrak p \ne 0$.
+</Definition>
+
+For example $\operatorname{Supp}(A)$ is the set of all primes when $A \ne 0$, since $1/1 = 0$ in
+$A_\mathfrak p$ would need $t \cdot 1 = 0$ for some $t \notin \mathfrak p$, and $t = 0$ lies in
+$\mathfrak p$. And $\operatorname{Supp}_{\mathbb{Z}}(\mathbb{Z}/12) = \lbrace (2), (3) \rbrace$:
+localising at a prime $\mathfrak p$ inverts every integer outside $\mathfrak p$, and $\mathbb{Z}/12$
+becomes $0$ as soon as $12$ is inverted, that is, unless $\mathfrak p$ contains $12$. At
+$\mathfrak p = (2)$ the localisation is nonzero: $1/1 = 0$ would need $t \cdot 1 \equiv 0 \pmod{12}$
+for some $t \notin (2)$, but every multiple of $12$ is even. The same argument works at $(3)$.
+
+<Theorem id="028L" name="Minimal primes of the support are associated">
+Let $A$ be Noetherian and $M$ an $A$-module.
+
+1. $\operatorname{Ass}(M) \subseteq \operatorname{Supp}(M)$, and every prime in $\operatorname{Supp}(M)$
+   contains some associated prime of $M$.
+2. The minimal elements of $\operatorname{Supp}(M)$ are exactly the minimal elements of
+   $\operatorname{Ass}(M)$; in particular they are associated primes.
+3. If $M$ is finitely generated, then $\operatorname{Supp}(M)$ has finitely many minimal elements,
+   and every prime in $\operatorname{Supp}(M)$ contains one of them.
+
+In particular, if $A \ne 0$, every minimal prime of $A$ is an associated prime of $A$, and so
+consists of zero-divisors.
+</Theorem>
+
+<Proof>
+(1) Let $\mathfrak p = \operatorname{Ann}_A(u)$. If $u/1 = 0$ in $M_\mathfrak p$, then $tu = 0$ for
+some $t \notin \mathfrak p$, contradicting $\operatorname{Ann}_A(u) = \mathfrak p$. So
+$M_\mathfrak p \ne 0$. Now let $\mathfrak p \in \operatorname{Supp}(M)$. The ring $A_\mathfrak p$ is
+Noetherian by <Ref id="028I" /> and $M_\mathfrak p \ne 0$, so $M_\mathfrak p$ has an
+associated prime (<Ref id="028D" />, part 2). By <Ref id="028J" /> with
+$S = A \setminus \mathfrak p$, it is $S^{-1}\mathfrak q$ for some $\mathfrak q \in \operatorname{Ass}(M)$
+with $\mathfrak q \cap S = \emptyset$, that is, $\mathfrak q \subseteq \mathfrak p$.
+
+(2) Let $\mathfrak p$ be minimal in $\operatorname{Supp}(M)$. By (1) it contains some
+$\mathfrak q \in \operatorname{Ass}(M) \subseteq \operatorname{Supp}(M)$, so $\mathfrak q = \mathfrak p$
+by minimality, and $\mathfrak p$ is associated. Any associated prime inside $\mathfrak p$ lies in the
+support, so equals $\mathfrak p$; so $\mathfrak p$ is minimal in $\operatorname{Ass}(M)$. Conversely,
+let $\mathfrak q$ be minimal in $\operatorname{Ass}(M)$, and let $\mathfrak p' \in \operatorname{Supp}(M)$
+with $\mathfrak p' \subseteq \mathfrak q$. By (1), $\mathfrak p'$ contains some associated
+$\mathfrak q'$, and $\mathfrak q' \subseteq \mathfrak q$ forces $\mathfrak q' = \mathfrak q$, hence
+$\mathfrak p' = \mathfrak q$. So $\mathfrak q$ is minimal in $\operatorname{Supp}(M)$.
+
+(3) Now $\operatorname{Ass}(M)$ is finite by <Ref id="028E" />. A finite set of primes has
+finitely many minimal elements, and each of its members contains one of them. Combine with (1) and
+(2).
+
+For the last sentence take $M = A$: a minimal prime of $A$ is a minimal element of
+$\operatorname{Supp}(A)$, the set of all primes, hence associated, and associated primes consist of
+zero-divisors by the existence theorem.
+</Proof>
+
+Associated primes that are not minimal in $\operatorname{Ass}(M)$ are called *embedded*. By
+part 2, the minimal elements of the support are the minimal associated primes, so an embedded prime
+never shows up among them. It can show up in the set of zero-divisors, by adding zero-divisors that
+the minimal associated primes do not account for, as the second example below shows.
+
+## Examples
+
+**The integers modulo $12$.** The annihilator of the class of $u$ in $\mathbb{Z}/12$ is
+$(12/\gcd(u, 12))$, so the annihilators of nonzero elements are $(2), (3), (4), (6)$ and $(12)$,
+attained at $u = 6, 4, 3, 2, 1$. Only $(2)$ and $(3)$ are prime, so
+$\operatorname{Ass}(\mathbb{Z}/12) = \lbrace (2), (3) \rbrace$. The maximal annihilators, $(2)$ and
+$(3)$, are exactly these primes, as the existence theorem predicts. A prime filtration is
+$$
+0 \subsetneq 6\mathbb{Z}/12\mathbb{Z} \subsetneq 3\mathbb{Z}/12\mathbb{Z} \subsetneq \mathbb{Z}/12\mathbb{Z},
+$$
+with quotients of orders $2$, $2$ and $3$, isomorphic to $\mathbb{Z}/(2)$, $\mathbb{Z}/(2)$ and
+$\mathbb{Z}/(3)$. The prime $(2)$ appears twice in it, and the finiteness theorem gives the bound
+$\lbrace (2), (3) \rbrace$, which is sharp here.
+
+**An embedded prime.** Let $k$ be a field and $B = k[x, y]/(x^2, xy)$; write $\bar f$ for the class of
+$f$. We compute the associated primes of $B$ as a $k[x, y]$-module. Those of $B$ as a module over
+itself are their images in $B$. Indeed, the annihilator in $B$ of an element is the image of its
+annihilator in $k[x, y]$, which contains $(x^2, xy)$; and the primes of $B$ are the images of the
+primes of $k[x, y]$ containing $(x^2, xy)$. The class $\bar x$ is nonzero (every element of $(x^2, xy)$ has all its monomials divisible by
+$x^2$ or $xy$) and is killed by $x$ and $y$, so its annihilator contains $(x, y)$. The annihilator is
+not all of $k[x, y]$, so it is the maximal ideal $(x, y)$, which is therefore associated. Next,
+$\bar y$ is killed by $x$. A polynomial $f$ kills $\bar y$ when $fy \in (x^2, xy) = x(x, y)$, which
+forces $x \mid fy$ and so $x \mid f$ (compare the monomials of $f$ that do not involve $x$: they
+would give monomials of $fy$ not divisible by $x$). So $\operatorname{Ann}(\bar y) = (x)$, a prime
+since $k[x, y]/(x) \cong k[y]$ is a domain. Hence $(x)$ and $(x, y)$ are associated. There are no
+others: the submodule $B\bar x \cong k[x, y]/(x, y)$ and the quotient $B/B\bar x \cong k[x, y]/(x)$
+give, by part 3 of the lemma,
+$\operatorname{Ass}(B) \subseteq \lbrace (x, y) \rbrace \cup \lbrace (x) \rbrace$. So
+$\operatorname{Ass}(B) = \lbrace (x), (x, y) \rbrace$, where $(x, y)$ is embedded. By part 2 of <Ref id="028L" />, the
+minimal prime $(x)$ is the only minimal element of the support, but the zero-divisors on $B$ form $(x) \cup (x, y) = (x, y)$:
+every element of $(x, y)$ kills $\bar x$. Geometrically, $B$ is the line $x = 0$ with extra
+infinitesimal structure at the origin.
+
+<Diagram name="00P6-embedded-prime-monomials" alt="A grid of monomials x to the a, y to the b. The monomials in the ideal generated by x squared and x y are hollow circles. The surviving monomials are the filled column 1, y, y squared and so on, joined by a dashed line, and one extra square at x. Arrows show that multiplying x by x or by y lands on hollow circles, that is, on zero.">
+The classes of the monomials outside $(x^2, xy)$ form a $k$-basis of $B$: the column
+$1, y, y^2, \dots$, a copy of $k[y]$ that carries the minimal prime $(x)$, and the single class
+$\bar x$. Multiplying $x$ by $x$ or by $y$ gives a monomial in $(x^2, xy)$, so $\bar x$ is killed
+by $(x, y)$: this one extra basis vector is what the embedded prime $(x, y)$ records.
+</Diagram>
+
+**The integers.** $\operatorname{Ass}_{\mathbb{Z}}(\mathbb{Z}) = \lbrace (0) \rbrace$ and the
+zero-divisors on $\mathbb{Z}$ are just $\lbrace 0 \rbrace$. For a prime $p$ and $M = \mathbb{Z} \oplus \mathbb{Z}/p$, the exact sequence
+$0 \to \mathbb{Z} \to M \to \mathbb{Z}/p \to 0$ and parts 2 and 3 of the lemma give
+$\operatorname{Ass}(M) \subseteq \lbrace (0), (p) \rbrace$. Both occur, as the annihilators of
+$(1, 0)$ and $(0, 1)$. So $\operatorname{Ass}(M) = \lbrace (0), (p) \rbrace$, and the ideal
+$(p)$ consists of zero-divisors on $M$ and kills the nonzero element $(0, 1)$, as the corollary on
+ideals of zero-divisors says it must.
+
+## Exercises
+
+<Exercise id="037Y" difficulty="1" about="028B 028E">
+(a) For an integer $n \ge 2$, show that $\operatorname{Ass}_{\mathbb{Z}}(\mathbb{Z}/n)$ is the set of
+$(p)$ with $p$ a prime dividing $n$.
+
+(b) Show that $\operatorname{Ass}_{\mathbb{Z}}(\mathbb{Q}/\mathbb{Z})$ is the set of all $(p)$ with
+$p$ prime. Why does this not contradict the finiteness theorem?
+
+<Solution>
+
+(a) The annihilator of the class of $u$ is $(n/\gcd(u, n))$, as in the example. A divisor $d$ of $n$
+with $d > 1$ arises this way (take $u = n/d$), and $(d)$ is prime exactly when $d$ is prime. The value
+$d = 1$, from $u \equiv 0$, gives $\mathbb{Z}$, which is not prime. So the associated primes are the
+$(p)$ with $p \mid n$.
+
+(b) The class of $1/p$ is killed by $a$ exactly when $a/p \in \mathbb{Z}$, so its annihilator is
+$(p)$. Conversely every element of $\mathbb{Q}/\mathbb{Z}$ is killed by some positive integer (its
+denominator), so every annihilator is a nonzero ideal and $(0)$ is not associated. Hence the
+associated primes are exactly the $(p)$, infinitely many. There is no contradiction because
+$\mathbb{Q}/\mathbb{Z}$ is not finitely generated: finitely many elements have a common denominator
+$d$, and generate a subgroup killed by $d$, while $1/(2d)$ is not killed by $d$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="037Z" difficulty="2" about="028G">
+(a) Let $I, J_1, \dots, J_r$ be ideals of a commutative ring with $r \ge 1$, and suppose that at most
+two of the $J_i$ are not prime. Show that $I \subseteq J_1 \cup \dots \cup J_r$ implies
+$I \subseteq J_i$ for some $i$.
+
+(b) Let $A = \mathbb{F}_2[x, y]/(x, y)^2$ and let $\mathfrak m$ be the image of $(x, y)$. Show that
+$\mathfrak m$ is the union of the three ideals generated by $x$, by $y$ and by $x + y$, but is
+contained in none of them.
+
+<Solution>
+
+(a) Number the ideals so that $J_3, \dots, J_r$ are prime. Run the proof of prime avoidance by
+induction on $r$. For $r = 1$ there is nothing to do. For $r = 2$, suppose $x_1 \in I \setminus J_2$
+and $x_2 \in I \setminus J_1$; then $x_1 \in J_1$ and $x_2 \in J_2$, and $y = x_1 + x_2 \in I$ lies
+in $J_1$ or $J_2$. If $y \in J_1$ then $x_2 = y - x_1 \in J_1$; if $y \in J_2$ then
+$x_1 = y - x_2 \in J_2$; either is a contradiction, and no primality was used. For $r \ge 3$ the proof
+in the text applies word for word: the induction hypothesis is applied to $r - 1$ of the ideals,
+among which at most two are not prime, and the only primality used is that of $J_r$, which is prime
+as $r \ge 3$.
+
+(b) The monomials of degree at least $2$ vanish in $A$, so $A$ has $\mathbb{F}_2$-basis
+$1, x, y$ and $\mathfrak m = \lbrace 0, x, y, x + y \rbrace$. The ideal generated by $x$ is
+$\lbrace ax : a \in A \rbrace = \lbrace 0, x \rbrace$, since $x \cdot x = x \cdot y = 0$. Likewise
+the ideals generated by $y$ and by $x + y$ are $\lbrace 0, y \rbrace$ and $\lbrace 0, x + y \rbrace$.
+Their union is $\mathfrak m$, but each has two elements and $\mathfrak m$ has four. None of the three
+is prime ($x \cdot x = 0$ although $x \notin (y)$, and similarly), as (a) says it must be.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0380" difficulty="2" about="028L">
+Let $A$ be a reduced Noetherian ring. Show that the associated primes of $A$ are exactly its minimal
+primes, and deduce that the zero-divisors of $A$ are the union of its minimal primes.
+
+<Solution>
+
+Minimal primes are associated by <Ref id="028L" />. Conversely, let
+$\mathfrak p = \operatorname{Ann}_A(u)$ be associated, so $u \ne 0$. Since $A$ is reduced, $\sqrt 0 = 0$
+is the intersection of the finitely many minimal primes $\mathfrak q_1, \dots, \mathfrak q_n$ of $A$
+(<Ref id="028A" />). As $u \ne 0$, some $\mathfrak q_j$ does not contain $u$. Now
+$\mathfrak p u = 0 \subseteq \mathfrak q_j$, and $u \notin \mathfrak q_j$, so primality of
+$\mathfrak q_j$ gives $\mathfrak p \subseteq \mathfrak q_j$. As $\mathfrak q_j$ is a minimal prime,
+$\mathfrak p = \mathfrak q_j$. The last claim follows from part 3 of <Ref id="028D" />.
+
+The hypothesis is needed: in $k[x, y]/(x^2, xy)$ the associated prime $(x, y)$ is not minimal.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0381" difficulty="2" about="028K">
+Let $M$ be a finitely generated $A$-module, for any commutative ring $A$.
+
+(a) Show that $\operatorname{Supp}(M)$ is the set of primes containing $\operatorname{Ann}_A(M)$.
+
+(b) Show that (a) fails for the $\mathbb{Z}$-module $\bigoplus_p \mathbb{Z}/p$, the direct sum over
+all primes.
+
+<Solution>
+
+(a) If $\mathfrak p \not\supseteq \operatorname{Ann}_A(M)$, pick $a \in \operatorname{Ann}_A(M)$ with
+$a \notin \mathfrak p$. For $u \in M$ we have $au = 0$, so $u/s = 0$ in $M_\mathfrak p$; hence
+$M_\mathfrak p = 0$. Conversely suppose $M_\mathfrak p = 0$, and let $u_1, \dots, u_n$ generate $M$.
+Each $u_i/1 = 0$, so $t_i u_i = 0$ for some $t_i \notin \mathfrak p$. Then $t = t_1 \cdots t_n$ kills
+every generator, hence $M$, and $t \notin \mathfrak p$ since $\mathfrak p$ is prime. So
+$\mathfrak p \not\supseteq \operatorname{Ann}_A(M)$.
+
+(b) An integer killing every $\mathbb{Z}/p$ is divisible by every prime, so it is $0$, and
+$\operatorname{Ann}(M) = 0$, contained in every prime. But $M_{(0)} = 0$: each element of $M$ has
+finitely many nonzero coordinates and is killed by the product $N$ of the corresponding primes, a
+nonzero integer, which lies outside $(0)$. So $(0) \notin \operatorname{Supp}(M)$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0382" difficulty="3" about="028D">
+Let $k$ be a field and $A = k[x_1, x_2, \dots]/(x_1^2, x_2^2, \dots)$, the polynomial ring in
+infinitely many variables modulo the squares of all of them. Show that $A \ne 0$ but
+$\operatorname{Ass}_A(A) = \emptyset$. Which hypothesis of the existence theorem fails?
+
+<Hint>
+
+Show that $A$ has a $k$-basis of squarefree monomials and only one prime ideal.
+
+</Hint>
+
+<Solution>
+
+The ideal $(x_1^2, x_2^2, \dots)$ consists of the $k$-combinations of monomials in which some
+variable occurs with exponent at least $2$. So the classes of the *squarefree* monomials
+$x_{i_1} \cdots x_{i_m}$ ($i_1 < \dots < i_m$, including the empty product $1$) form a $k$-basis of
+$A$; in particular $A \ne 0$.
+
+Every $\bar x_i$ is nilpotent, so it lies in every prime ideal (<Ref id="0288" />). The ideal
+$\mathfrak m$ generated by all $\bar x_i$ is the kernel of the surjection $A \to k$ sending each
+$x_i$ to $0$, so it is maximal; being contained in every prime, it is the only prime of $A$.
+
+So an associated prime would have to be $\mathfrak m = \operatorname{Ann}_A(u)$ for some $u \ne 0$.
+Write $u$ in the basis; only finitely many variables occur, say all have index less than $N$. Then
+$\bar x_N u$ is obtained by multiplying each basis monomial of $u$ by $x_N$, which sends distinct
+squarefree monomials not involving $x_N$ to distinct squarefree monomials. So $\bar x_N u \ne 0$,
+and $\bar x_N \in \mathfrak m$ does not kill $u$. Hence $\operatorname{Ass}_A(A) = \emptyset$. The ring
+$A$ is not Noetherian (the ideals $(\bar x_1, \dots, \bar x_n)$ increase strictly), and that is the
+hypothesis that fails: the set of annihilators of nonzero elements has no maximal element.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+- <Ref id="00H0" /> builds regular sequences and depth on the corollary on ideals of zero-divisors:
+  if no element of the maximal ideal of a Noetherian local ring is regular on $M$, some nonzero
+  element of $M$ is killed by the whole maximal ideal. The Auslander-Buchsbaum formula
+  (<Ref id="00H1" />) uses prime avoidance to find an element regular on two modules at once.
+- Associated primes are also the starting point of primary decomposition, which this book does not
+  need in general; the one-dimensional case appears with Dedekind domains (<Ref id="00PC" />).

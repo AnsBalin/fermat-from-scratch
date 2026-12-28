@@ -1,0 +1,332 @@
+---
+id: "0054"
+title: "Coprime factors of squares and higher powers"
+summary: "Products of coprime integers that are perfect $k$-th powers, and their factors as $k$-th powers up to sign."
+kind: theorem
+area: foundations
+level: undergrad
+unit: number-theory
+requires: ["0053"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 40
+sources:
+  - "hardy-wright §§2.10-2.11 and §13.3"
+  - "ireland-rosen Ch. 17 §2"
+lean:
+  - "Int.sq_of_isCoprime"
+  - "exists_associated_pow_of_mul_eq_pow"
+tags: ["coprime", "squares", "descent"]
+---
+
+The number $36 = 6^2$ can be written as a product of two positive integers in several ways. One of
+them is $36 = 4 \cdot 9$, and here both factors are squares: $4 = 2^2$ and $9 = 3^2$. Two others are
+$36 = 3 \cdot 12$ and $36 = 2 \cdot 18$, and here neither factor is a square. What makes the first
+splitting different?
+
+One difference is easy to spot. The factors $4$ and $9$ have no common factor, while $3$ and $12$
+share the factor $3$, and $2$ and $18$ share the factor $2$. To see why this matters, look at the
+primes. Write $36 = 2 \cdot 2 \cdot 3 \cdot 3$. In $4 \cdot 9$, both $2$s go into the first factor
+and both $3$s into the second. In $3 \cdot 12 = 3 \cdot (2 \cdot 2 \cdot 3)$, the two $3$s are
+separated, one going to each factor. In $2 \cdot 18 = 2 \cdot (2 \cdot 3 \cdot 3)$, the two $2$s are
+separated. Figure 1 shows the three splittings side by side.
+
+<Diagram name="0054-splitting-36" alt="Three rows, one for each of 36 = 4 times 9, 36 = 3 times 12 and 36 = 2 times 18. Each row shows the four prime factors 2, 2, 3, 3 as boxes, with the boxes going to the first factor shaded and marked a and the others marked b. A bracket joins the two 2s and another joins the two 3s. In the first row both brackets are solid and each pair goes wholly to one side. In the second row the bracket over the 3s is dashed because they go to different sides; in the third row the bracket over the 2s is dashed.">
+The prime factors $2, 2, 3, 3$ of $36$ shared out between $a$ and $b$. Only when each pair of equal
+primes goes wholly to one side, as in $4 \cdot 9$, are both factors squares. In the other two rows
+a pair is split, and the factors share that prime.
+</Diagram>
+
+Here is the principle behind the picture. A positive integer is a perfect square exactly when every
+prime occurs in it an even number of times; for $36 = 2^2 \cdot 3^2$ each prime occurs twice. If
+$36 = ab$ with $a$ and $b$ coprime, then no prime divides both factors. So each prime of $36$ goes
+entirely into $a$ or entirely into $b$, taking its full, even, exponent with it, and both $a$ and
+$b$ come out as squares. When the factors share a prime, that prime's exponent can be divided
+unevenly between them, as $2^2$ is divided into $2^1 \cdot 2^1$ in $2 \cdot 18$, and then the
+conclusion fails.
+
+This small observation drives Fermat's own proof of the case $n = 4$ of his theorem. He argued by
+*infinite descent*: from a supposed solution in positive integers he built a smaller one. Positive
+integers cannot decrease for ever, so no solution can exist. Each step of the descent writes a
+perfect square as a product of two coprime numbers and concludes that each of them is itself a
+square. The same move classifies the Pythagorean triples, the solutions of $x^2 + y^2 = z^2$
+(<Ref id="0002" />), and those are the first ingredient of the descent.
+
+In this chapter we prove the observation for $k$-th powers as well as squares. We also allow the
+factors to be negative, and then a sign can appear.
+
+## Coprime factors of a power
+
+Throughout, $k \ge 1$ is an integer. We use the fundamental theorem of arithmetic
+(<Ref id="017W" />) and the valuations $v_p$ (<Ref id="017X" />) from <Ref id="0053" />. Two facts
+about valuations do almost all the work, both from the valuations corollary
+(<Ref id="017Y" number />): $v_p(mn) = v_p(m) + v_p(n)$ for nonzero $m, n$ (part 1), and two
+nonzero integers are coprime exactly when no prime divides both (part 3). We also use that a
+positive integer is determined by its valuations, as that page explains: it is the product
+$\prod_p p^{v_p(n)}$.
+
+From part 1, $v_p(c^k) = k\,v_p(c)$ for every nonzero $c$. So a positive integer $n$ is a $k$-th
+power exactly when every $v_p(n)$ is a multiple of $k$. If $n = c^k$ the exponents are
+$k\,v_p(c)$; and if every $v_p(n)$ is a multiple of $k$, then $n = \bigl(\prod_p p^{v_p(n)/k}\bigr)^k$.
+For $k = 2$ this is the description of squares used above.
+
+<Theorem id="017Z" name="Coprime factors of a power, positive version">
+Let $a, b$ be positive integers with $\gcd(a, b) = 1$, and suppose $ab = c^k$ for some integer $c$.
+Then there are positive integers $u, v$ with
+$$
+a = u^k, \qquad b = v^k, \qquad uv = |c| .
+$$
+</Theorem>
+
+For $k = 1$ the theorem says nothing new: take $u = a$ and $v = b$. The interesting cases are
+$k \ge 2$.
+
+<Proof>
+The idea is to compare the exponent of each prime on the two sides of $ab = c^k$. Coprimality
+forces all of that exponent onto one side.
+
+**Step 1: the exponents.** Since $a, b \ge 1$, we have $ab \ge 1$, so $c \ne 0$. Fix a prime $p$.
+By part 1 of the valuations corollary, applied on both sides of $ab = c^k$,
+$$
+v_p(a) + v_p(b) = v_p(ab) = v_p(c^k) = k\,v_p(c). \tag{1}
+$$
+Because $\gcd(a, b) = 1$, the prime $p$ does not divide both $a$ and $b$ (part 3 of the
+corollary). So at least one of $v_p(a)$, $v_p(b)$ is $0$. If $v_p(b) = 0$, then (1) says
+$v_p(a) = k\,v_p(c)$; if $v_p(a) = 0$, then (1) says $v_p(b) = k\,v_p(c)$. In either case both
+$v_p(a)$ and $v_p(b)$ are multiples of $k$, one of them being $0$.
+
+**Step 2: $a$ and $b$ are $k$-th powers.** Set
+$$
+u = \prod_p p^{v_p(a)/k}, \qquad v = \prod_p p^{v_p(b)/k},
+$$
+where each product runs over the finitely many primes dividing $a$ (respectively $b$). The
+exponents are non-negative integers by Step 1, so $u$ and $v$ are positive integers. Raising to the
+$k$-th power multiplies each exponent by $k$:
+$$
+u^k = \prod_p p^{v_p(a)} = a ,
+$$
+where the last equality is the fundamental theorem: the positive integer $a$ is the product of its
+prime powers. In the same way $v^k = b$.
+
+**Step 3: $uv = |c|$.** Now $(uv)^k = u^k v^k = ab = c^k$. Since $ab > 0$ we have $c^k = |c^k| = |c|^k$.
+So $(uv)^k = |c|^k$. Taking $v_p$ of both sides gives $k\,v_p(uv) = k\,v_p(|c|)$, and dividing by
+$k \ge 1$ gives $v_p(uv) = v_p(|c|)$ for every prime $p$. Two positive integers with the same
+valuation at every prime are equal, so $uv = |c|$.
+</Proof>
+
+Coprimality was used exactly once, in Step 1, to say that one of $v_p(a)$, $v_p(b)$ is zero. That is
+the step that fails for $2 \cdot 18 = 36$: there $v_2(2) = 1$ and $v_2(18) = 1$, both nonzero, and
+they add up to the even number $2$ without being even themselves.
+
+Run the proof on $36 = 4 \cdot 9$ with $k = 2$ and $c = 6$. At $p = 2$: $v_2(4) + v_2(9) = 2 + 0 = 2 = 2\,v_2(6)$.
+At $p = 3$: $v_3(4) + v_3(9) = 0 + 2 = 2 = 2\,v_3(6)$. So $u = 2^{2/2} = 2$ and $v = 3^{2/2} = 3$, and
+$uv = 6 = |c|$.
+
+Positivity matters when $k$ is even. For example, $(-1)(-4) = 4 = 2^2$ and $\gcd(-1, -4) = 1$, but
+neither $-1$ nor $-4$ is a square, because the square of an integer is never negative. So a version
+of the theorem for factors of either sign has to allow for a sign. For odd $k$ the problem does not
+arise, because a negative number can be a $k$-th power: $-8 = (-2)^3$.
+
+<Theorem id="0180" name="Coprime factors of a power, with signs">
+Let $a, b$ be nonzero integers with $\gcd(a, b) = 1$, and suppose $ab = c^k$ for some integer $c$.
+
+1. If $k$ is odd, there are integers $u, v$ with $a = u^k$ and $b = v^k$.
+2. If $k$ is even, there are positive integers $u, v$ and a sign $\varepsilon \in \{1, -1\}$ with
+   $a = \varepsilon u^k$ and $b = \varepsilon v^k$.
+</Theorem>
+
+<Proof>
+The idea is to apply the positive version to $|a|$ and $|b|$, and then put the signs back.
+
+**Reduction to the positive version.** The integers $|a|$ and $|b|$ are positive, since $a$ and $b$
+are nonzero. They are coprime: changing the sign of an integer does not change its set of divisors,
+so $|a|, |b|$ have the same common divisors as $a, b$, namely $\pm 1$. And
+$$
+|a|\,|b| = |ab| = |c^k| = |c|^k .
+$$
+So the positive version, with $|c|$ in place of $c$, gives positive integers $u, v$ with $|a| = u^k$
+and $|b| = v^k$.
+
+**Part 1: $k$ odd.** For odd $k$ we have $(-u)^k = (-1)^k u^k = -u^k$. If $a > 0$ then
+$a = |a| = u^k$. If $a < 0$ then $a = -|a| = -u^k = (-u)^k$. Either way $a$ is the $k$-th power of
+an integer ($u$ or $-u$). The same argument applies to $b$.
+
+**Part 2: $k$ even.** Write $k = 2m$. Then $c^k = (c^m)^2 \ge 0$, and $c^k = ab \ne 0$, so
+$ab > 0$. A product of two nonzero integers is positive exactly when they have the same sign. Let
+$\varepsilon$ be this common sign, so that $a = \varepsilon |a|$ and $b = \varepsilon |b|$. Then
+$a = \varepsilon u^k$ and $b = \varepsilon v^k$.
+</Proof>
+
+Each hypothesis was used once. Coprimality was needed for the positive version, the assumption that
+$a$ and $b$ are nonzero made $|a|$ and $|b|$ positive, and the parity of $k$ decided what happens to
+the signs.
+
+A *unit* of $\mathbb{Z}$ is an integer with an inverse in $\mathbb{Z}$, that is, an integer $e$ with
+$ef = 1$ for some integer $f$. The units are $1$ and $-1$: if $ef = 1$ then $e \mid 1$, so
+$|e| \le 1$ by rule 4 of the divisibility lemma (<Ref id="017J" number />), and $e \ne 0$. In this
+language, part 2 says that each factor is a $k$-th power *up to a unit*, that is, a $k$-th power
+times $\pm 1$. Part 1 is the special case where the unit can be absorbed, because $-1 = (-1)^k$ is
+itself a $k$-th power when $k$ is odd. In the even case both factors carry the same sign, because
+their product $c^k$ is positive.
+
+The statement extends to more than two factors, with the same proof (Exercise 4): if
+$a_1 a_2 \cdots a_m = c^k$ with the $a_i$ positive and *pairwise* coprime, each $a_i$ is a $k$-th
+power. Pairwise coprimality means that $\gcd(a_i, a_j) = 1$ whenever $i \ne j$. It is stronger than
+asking that no prime divides all of the $a_i$: for example $2$, $3$ and $6$ have no prime common to
+all three, and $2 \cdot 3 \cdot 6 = 36$ is a square, but none of the three factors is a square.
+
+## Examples
+
+**All coprime splittings of a square.** We have $3600 = 60^2 = 2^4 \cdot 3^2 \cdot 5^2$. In a
+splitting $3600 = ab$ into coprime positive factors, each of the three prime powers $2^4$, $3^2$ and
+$5^2$ must go wholly to $a$ or wholly to $b$, as in the figure. That makes $2^3 = 8$ choices, and so
+eight ordered splittings:
+$$
+\begin{gathered}
+(1, 3600),\ (9, 400),\ (16, 225),\ (25, 144), \\
+(144, 25),\ (225, 16),\ (400, 9),\ (3600, 1).
+\end{gathered}
+$$
+In every one, both factors are squares: $400 = 20^2$, $225 = 15^2$, $144 = 12^2$, and so on. In
+each case $uv = 60$; for instance $(16, 225)$ gives $u = 4$, $v = 15$.
+
+**A Pythagorean preview.** In the triple $5^2 + 12^2 = 13^2$ we can isolate the even square:
+$$
+12^2 = 13^2 - 5^2 = (13 - 5)(13 + 5) = 8 \cdot 18 .
+$$
+The factors $8$ and $18$ share the factor $2$, so the theorem does not apply to them directly. But
+both are even, and halving each gives $\tfrac{13 - 5}{2} = 4$ and $\tfrac{13 + 5}{2} = 9$, which
+are coprime, with product $36 = 6^2$. By the theorem both are squares, and indeed $4 = 2^2$ and
+$9 = 3^2$. Then $13 = 9 + 4 = 3^2 + 2^2$, $5 = 9 - 4 = 3^2 - 2^2$, and $12 = 2 \cdot 3 \cdot 2$. This
+is the parametrisation $m^2 + n^2,\ m^2 - n^2,\ 2mn$ of <Ref id="0002" />, with $m = 3$, $n = 2$.
+Notice that $36 = 4 \cdot 9$ is the splitting from the start of this chapter.
+
+**With an odd exponent no sign is left over.** We have $(-8) \cdot 27 = -216 = (-6)^3$, and
+$\gcd(-8, 27) = 1$. Part 1 of the theorem gives $-8 = (-2)^3$ and $27 = 3^3$. No separate sign is
+needed, because $-1 = (-1)^3$ is itself a cube, so a negative cube is the cube of a negative number.
+
+**Coprimality is needed.** The product $2 \cdot 32 = 64$ is both a square and a cube, since
+$64 = 8^2 = 4^3$. But $\gcd(2, 32) = 2$, and neither $2$ nor $32 = 2^5$ is a square or a cube. In the
+language of the proof: $v_2(2) + v_2(32) = 1 + 5 = 6$ is a multiple of both $2$ and $3$, but $1$ and
+$5$ are multiples of neither.
+
+## Exercises
+
+<Exercise id="02P2" difficulty="1">
+Let $a, b$ be coprime integers with $ab = -27$. What can you say about $a$ and $b$? And if $ab = 36$
+with $a, b$ coprime and both negative?
+
+<Solution>
+
+Here $-27 = (-3)^3$, with $k = 3$ odd, so part 1 of the theorem says that $a = u^3$ and $b = v^3$ for
+integers $u, v$. We can list the possibilities. The pairs of integers with product $-27$ are
+$(\pm 1, \mp 27)$, $(\pm 3, \mp 9)$, $(\pm 9, \mp 3)$ and $(\pm 27, \mp 1)$. The ones with a $3$ or a
+$9$ are excluded, because $\gcd(3, 9) = 3$. What is left is
+$$
+(a, b) = (1, -27),\ (-1, 27),\ (27, -1),\ (-27, 1),
+$$
+and in each case both entries are cubes: $1 = 1^3$, $-1 = (-1)^3$, $27 = 3^3$, $-27 = (-3)^3$.
+
+For $ab = 36 = 6^2$ with $k = 2$, part 2 gives $a = \varepsilon u^2$ and $b = \varepsilon v^2$, and
+both negative means $\varepsilon = -1$. The coprime splittings are
+$$
+(a, b) = (-1, -36),\ (-4, -9),\ (-9, -4),\ (-36, -1),
+$$
+each entry $-1$ times a square.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02P3" difficulty="2">
+Show that the product of two consecutive positive integers is never a perfect square.
+
+<Solution>
+
+Suppose $n(n + 1) = m^2$ with $n \ge 1$ and $m$ an integer. Consecutive integers are coprime
+(<Ref id="0051" />): a common divisor of $n$ and $n + 1$ divides their difference $1$. Both are
+positive, so the positive version with $k = 2$ gives $n = u^2$ and $n + 1 = v^2$ with $u, v \ge 1$.
+Then
+$$
+1 = (n + 1) - n = v^2 - u^2 = (v - u)(v + u).
+$$
+If a product of two integers equals $1$, each factor divides $1$, so each is $\pm 1$ by rule 4 of
+the divisibility lemma. But $v + u \ge 2$. This contradiction shows that no such $n$ exists.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02P4" difficulty="2">
+Find coprime nonzero integers $a, b$ and an integer $c$ with $ab = c^2$ such that neither $a$ nor $b$
+is a perfect square, and explain which hypothesis of the positive version fails.
+
+<Solution>
+
+Take $a = -1$, $b = -4$ and $c = 2$. Then $ab = 4 = c^2$ and $\gcd(-1, -4) = 1$. The square of an
+integer is never negative, so neither $-1$ nor $-4$ is a square. The positive version assumes
+$a, b > 0$, and that is the hypothesis that fails.
+
+The signed version still applies: $a = -1 \cdot 1^2$ and $b = -1 \cdot 2^2$, with the common sign
+$\varepsilon = -1$. In fact every example must look like this. By part 2 of the signed version,
+$a = \varepsilon u^2$ and $b = \varepsilon v^2$; if $\varepsilon = 1$ both would be squares, so
+$\varepsilon = -1$ and both factors are negative.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02P5" difficulty="3">
+(a) Let $a_1, \dots, a_m$ be positive integers that are pairwise coprime ($\gcd(a_i, a_j) = 1$ for
+$i \ne j$), with $a_1 \cdots a_m = c^k$. Show that every $a_i$ is a $k$-th power.
+
+(b) Show that for $k \ge 2$, the product of two consecutive positive integers is never a perfect
+$k$-th power.
+
+<Solution>
+
+(a) The valuation argument from the proof works with $m$ factors. Fix a prime $p$. By part 1 of the
+valuations corollary,
+$$
+v_p(a_1) + \cdots + v_p(a_m) = v_p(c^k) = k\,v_p(c) .
+$$
+If two of the terms on the left were positive, $p$ would divide two of the $a_i$, contradicting
+pairwise coprimality (part 3 of the corollary). So at most one term is nonzero, and that term then
+equals $k\,v_p(c)$. Either way every $v_p(a_i)$ is a multiple of $k$, and as in Step 2 of the proof,
+$a_i = \bigl(\prod_p p^{v_p(a_i)/k}\bigr)^k$.
+
+Alternatively, induct on $m$. The case $m = 1$ says $a_1 = c^k$, and $m = 2$ is the positive
+version. For $m \ge 3$, the integer $a_m$ is coprime to $a_1 \cdots a_{m-1}$, by part 1 of the
+products corollary (<Ref id="017R" number />) applied $m - 2$ times. So the two-factor version,
+applied to $(a_1 \cdots a_{m-1}) \cdot a_m = c^k$, shows that $a_m$ and $a_1 \cdots a_{m-1}$ are
+$k$-th powers, and the induction hypothesis applies to the second. The same argument with any
+$a_i$ in place of $a_m$ shows that each $a_i$ is a $k$-th power.
+
+(b) Suppose $n(n + 1) = c^k$ with $n \ge 1$. As in Exercise 2, $n$ and $n + 1$ are coprime and
+positive, so $n = u^k$ and $n + 1 = v^k$ with $u, v \ge 1$. Since $v^k > u^k$ we have $v > u$, that
+is, $v \ge u + 1$. Expanding $(u + 1)^k$ by the binomial theorem, its terms are $u^k$, then
+$k u^{k-1}$, then further non-negative terms ending with $1$; since $k \ge 2$, the terms
+$k u^{k-1}$ and $1$ are different terms. Keeping only these,
+$$
+\begin{aligned}
+v^k - u^k &\ge (u + 1)^k - u^k \\
+&\ge k\,u^{k-1} + 1 \ge k + 1 \ge 3,
+\end{aligned}
+$$
+using $u \ge 1$ in the third step. But $v^k - u^k = (n + 1) - n = 1$, a contradiction.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+- <Ref id="0002" /> applies the positive version with $k = 2$ to classify Pythagorean triples, and
+  <Ref id="0003" /> applies it again, twice in each step, in Fermat's descent for exponent $4$.
+- The sign $\varepsilon$ is the first appearance of *units*, the invertible elements of a ring.
+  In other rings the units can be much more varied than $\pm 1$.
+- The proof of Fermat's Last Theorem for exponent $3$ makes the same move in the ring
+  $\mathbb{Z}[\omega]$ of numbers $x + y\omega$ with $x, y$ integers, where
+  $\omega = e^{2\pi i/3}$. Unique factorisation still holds there, but there are six units instead
+  of two, and the sign $\varepsilon$ of part 2 becomes a sixth root of unity.
+- For a prime $p$, the same move fails in the ring $\mathbb{Z}[\zeta_p]$, because factorisation
+  there need not be unique. The class number measures how far it fails. Kummer's regular primes
+  (<Ref id="0008" />) are exactly those for which a version of the move can be rescued.

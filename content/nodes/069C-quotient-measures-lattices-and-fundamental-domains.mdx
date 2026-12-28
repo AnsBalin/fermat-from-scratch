@@ -1,0 +1,1054 @@
+---
+id: "069C"
+title: "Quotient measures, lattices and fundamental domains"
+summary: "Invariant measures on $G/H$ and Weil's integration formula, discrete subgroups, fundamental domains, covolume and unfolding sums over a lattice."
+kind: theorem
+area: analysis
+level: grad
+unit: measure-theory
+requires: ["069B"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 90
+sources:
+  - "folland-real-analysis §11.2 (homogeneous spaces)"
+  - "deitmar-echterhoff Ch. 1 (quotient integral formula)"
+  - "ramakrishnan-valenza Ch. 1"
+lean: []
+tags: []
+---
+
+The circle can be made from the real line by winding it up. The map $x \mapsto x + \mathbb{Z}$ sends
+$\mathbb{R}$ onto the group $\mathbb{R}/\mathbb{Z}$, and each interval $[n, n + 1)$ is wrapped round the
+circle exactly once. So the length of an arc of the circle ought to be the length of any interval of
+$\mathbb{R}$ that wraps onto it exactly once, and the whole circle ought to have length $1$.
+
+Integrals follow the same pattern. Let $f \colon \mathbb{R} \to [0, \infty)$ be continuous with compact
+support. Cut the real line into the intervals $[n, n + 1)$, and slide each piece of the graph of $f$ back
+over $[0, 1)$: the piece over $[n, n + 1)$ becomes the function $x \mapsto f(x + n)$ on $[0, 1)$. Since
+the intervals cover $\mathbb{R}$ without overlap, adding the areas of the pieces gives back the area under
+$f$:
+$$
+\int_{\mathbb{R}} f(x)\,dx = \sum_{n \in \mathbb{Z}}\int_0^1 f(x + n)\,dx = \int_0^1 \sum_{n \in \mathbb{Z}} f(x + n)\,dx .
+$$
+The inner sum $\sum_n f(x + n)$ has period $1$, so it is really a function on the circle, and the right
+side is an integral over the circle. The integral over the line has been *unfolded* into an integral over
+the circle of a sum over the subgroup $\mathbb{Z}$.
+
+<Diagram name="069C-unfolding-the-line" alt="Left: the graph of a bump function f on the real line, supported on the interval from -1 to 2, with the region under it cut by dashed lines at the integers into three pieces labelled A (over -1 to 0), B (over 0 to 1) and C (over 1 to 2). Right: the interval from 0 to 1, with the three pieces translated over it and stacked, B at the bottom, then A, then C; the top curve is the sum of f(x + n) over all integers n.">
+Each piece of the area under $f$ is moved by an integer onto $[0, 1)$. Stacked there, the pieces fill
+exactly the region under $\sum_n f(x + n)$, so the two areas agree. For legibility the right panel is
+stretched horizontally and compressed vertically, so areas cannot be compared between the two panels by
+eye.
+</Diagram>
+
+This chapter does the same for a closed subgroup $H$ of a locally compact group $G$, in place of
+$\mathbb{Z}$ inside $\mathbb{R}$. The space $G/H$ of left cosets is not a group in general, but $G$ still
+acts on it by left multiplication. We ask two questions. When does $G/H$ carry a measure that is invariant
+under this action? And how are integrals over $G$, over $H$ and over $G/H$ related? The answer to the
+second question is *Weil's formula*: integrating over $G$ is integrating over each coset $xH$ and then over
+the cosets. The answer to the first is a condition on modular functions, which is automatic in the cases
+that matter most to us.
+
+When $H$ is a discrete subgroup $\Gamma$, the integral over each coset becomes a sum, and Weil's formula
+becomes the unfolding identity above. A set that meets each coset $x\Gamma$ once, like $[0, 1)$, is a
+*fundamental domain*, and its measure, the *covolume* of $\Gamma$, does not depend on which fundamental
+domain we choose. Later in the book this is used for lattices in $\mathbb{R}^n$, for the group
+$\operatorname{SL}_2(\mathbb{Z})$ acting on the upper half-plane, and for the multiplicative group of a
+number field sitting inside its ideles.
+
+## Quotients of locally compact groups
+
+Throughout, a *locally compact group* is a topological group (<Ref id="01PM" />) whose topology is
+locally compact Hausdorff (<Ref id="01PZ" />). We write $e$ for the identity element. For a subgroup $H$ of
+$G$, the set $G/H$ of left cosets carries the quotient topology for $q \colon G \to G/H$, $q(x) = xH$, as on
+<Ref id="00NL" />. Left Haar measures are as in <Ref id="06U1" />, and $\Delta_G$ is the modular function of
+<Ref id="06W1" />, with the convention $\mu_G(Ex) = \Delta_G(x)\mu_G(E)$ for a left Haar measure $\mu_G$,
+a Borel set $E$ and $x \in G$. We use it in the integrated form
+$$
+\int_G f(yx)\,d\mu_G(y) = \Delta_G(x)^{-1}\int_G f\,d\mu_G \tag{1}
+$$
+for $x \in G$ and $f$ in $C_c(G)$ or Borel with $f \ge 0$, and the inversion formula
+$$
+\int_G f(y^{-1})\Delta_G(y^{-1})\,d\mu_G(y) = \int_G f\,d\mu_G , \tag{2}
+$$
+for $f \in C_c(G)$. These are part 2 of <Ref id="06W2" /> and the second form of part 1 of <Ref id="06W3" />.
+A group is *unimodular* if $\Delta_G = 1$; abelian, compact and discrete groups are unimodular
+(<Ref id="06W5" />).
+
+A topological space is *second countable* if its topology has a countable basis. Most of the groups in
+this book are second countable, and we shall need this hypothesis whenever we pass from continuous
+functions to arbitrary Borel functions. Three consequences are used repeatedly.
+
+<Theorem id="06Y0" name="Countability facts" label="Lemma">
+Let $X$ be a second countable locally compact Hausdorff space.
+
+1. Every family of open sets covering $X$ has a countable subfamily covering $X$.
+2. Every open set $U \subseteq X$ is a countable union of compact sets, and there are
+   $f_1 \le f_2 \le \cdots$ in $C_c(X)$ with $0 \le f_n \le 1$ and $f_n(x) \to \mathbf{1}_U(x)$ for
+   every $x \in X$.
+3. There are open sets $V_1 \subseteq V_2 \subseteq \cdots$ with compact closures and union $X$.
+</Theorem>
+
+<Proof>
+Fix a countable basis $\mathcal{B}$.
+
+(1) Let $\mathcal{U}$ be the family. For each $B \in \mathcal{B}$ that lies inside some member of
+$\mathcal{U}$, choose one such member $U_B$. These are countably many. They cover $X$: each $x \in X$ lies
+in some $U \in \mathcal{U}$, and since $U$ is open there is $B \in \mathcal{B}$ with $x \in B \subseteq U$,
+so $x \in U_B$.
+
+(2) Let $x \in U$. By <Ref id="06S1" />
+(with $K = \lbrace x\rbrace$) there is an open $V$ with compact closure and $x \in V \subseteq \overline V \subseteq U$,
+and inside $V$ a basic set $B \ni x$. Then $\overline B \subseteq \overline V$ is compact and lies in $U$.
+The basic sets $B$ with $\overline B$ compact and $\overline B \subseteq U$ are countably many, say
+$B_1, B_2, \dots$ (if there are none, $U$ is empty and $f_n = 0$ will do), and their closures cover $U$.
+Put $K_n = \overline{B_1} \cup \cdots \cup \overline{B_n}$, a compact subset of $U$. Urysohn's lemma
+(<Ref id="06S2" />) gives $g_n \in C_c(X)$ with $0 \le g_n \le 1$, $g_n = 1$ on $K_n$ and $\operatorname{supp} g_n \subseteq U$.
+Let $f_n = \max(g_1, \dots, g_n)$. Then $f_n \in C_c(X)$, the $f_n$ increase, $0 \le f_n \le \mathbf{1}_U$,
+and $f_n(x) = 1$ as soon as $x \in K_n$. Every point of $U$ lies in all but finitely many $K_n$, so
+$f_n \to \mathbf{1}_U$ pointwise.
+
+(3) Apply (2) to $U = X$ and let $V_n = B_1 \cup \cdots \cup B_n$, whose closure $K_n$ is compact.
+</Proof>
+
+We shall always take $H$ closed. Without that the quotient can be useless: $\mathbb{Q}$ is a subgroup of
+$\mathbb{R}$, every coset $x + \mathbb{Q}$ is dense, and the only open sets of $\mathbb{R}/\mathbb{Q}$ are the
+empty set and the whole space, so there are no nonconstant continuous functions on it to integrate. For a
+closed subgroup the next lemma collects the facts about $G/H$ itself that we need.
+
+<Theorem id="06Y1" name="The quotient by a closed subgroup" label="Lemma">
+Let $G$ be a locally compact group and $H$ a closed subgroup.
+
+1. $H$, with the subspace topology, is a locally compact group.
+2. $G/H$ is locally compact Hausdorff, and $q$ is continuous and open.
+3. Every compact subset $C$ of $G/H$ is $q(K)$ for some compact $K \subseteq G$.
+4. For $x \in G$ the map $\tau_x \colon G/H \to G/H$, $yH \mapsto xyH$, is a homeomorphism, and
+   $\tau_x \circ q = q \circ L_x$, where $L_x(y) = xy$.
+5. If $G$ is second countable, so are $H$ and $G/H$.
+</Theorem>
+
+<Proof>
+(1) $H$ is a topological group by <Ref id="01PP" /> (part 6) and Hausdorff as a subspace. If $h \in H$ and
+$K$ is a compact neighbourhood of $h$ in $G$, then $K \cap H$ is closed in $K$, hence compact
+(<Ref id="01PU" />, part 2), and it is a neighbourhood of $h$ in $H$.
+
+(2) The map $q$ is continuous by the definition of the quotient topology, and open by <Ref id="01PQ" />
+(part 1). Since $H$ is closed, $G/H$ is Hausdorff (<Ref id="01PQ" />, part 2). If $xH \in G/H$ and $K$
+is a compact neighbourhood of $x$, then $q(K)$ is compact (<Ref id="01PU" />, part 4) and contains the
+open set $q(\operatorname{int} K) \ni xH$; so $q(K)$ is a compact neighbourhood of $xH$.
+
+(3) For each $c \in C$ choose $x$ with $q(x) = c$ and an open $W \ni x$ with compact closure. The open
+sets $q(W)$ cover $C$; take finitely many, $q(W_1), \dots, q(W_m)$. The set
+$K = (\overline{W_1} \cup \cdots \cup \overline{W_m}) \cap q^{-1}(C)$ is compact, being a closed subset of a
+compact set ($C$ is closed in the Hausdorff space $G/H$, so $q^{-1}(C)$ is closed). Every $c \in C$ is
+$q(w)$ for some $w$ in some $W_i$, and then $w \in K$. So $q(K) = C$.
+
+(4) The composite $\tau_x \circ q = q \circ L_x$ is continuous, so $\tau_x$ is continuous by the universal
+property of the quotient topology (<Ref id="01PO" />, part 1). Its inverse is $\tau_{x^{-1}}$, which is
+continuous for the same reason.
+
+(5) A subspace of a second countable space is second countable. If $\mathcal{B}$ is a countable basis of
+$G$, the sets $q(B)$, $B \in \mathcal{B}$, are open because $q$ is open, and they form a basis of $G/H$:
+if $xH$ lies in an open $O \subseteq G/H$, then $x$ lies in the open set $q^{-1}(O)$, so $x \in B \subseteq q^{-1}(O)$
+for some $B \in \mathcal{B}$, and $xH \in q(B) \subseteq O$.
+</Proof>
+
+A measure $\nu$ on the Borel sets of $G/H$ is *$G$-invariant* if $\nu(\tau_x(B)) = \nu(B)$ for every
+$x \in G$ and every Borel set $B \subseteq G/H$. Since $\tau_x$ is a homeomorphism, $\tau_x(B)$ is again
+Borel.
+
+## Averaging over cosets
+
+The link between functions on $G$ and functions on $G/H$ is averaging over cosets. Fix left Haar measures
+$\mu_G$ on $G$ and $\mu_H$ on $H$. For $f \in C_c(G)$ and $x \in G$ put
+$$
+Pf(xH) = \int_H f(xh)\,d\mu_H(h) .
+$$
+For $\mathbb{Z} \subseteq \mathbb{R}$, with counting measure on $\mathbb{Z}$, this is
+$Pf(x + \mathbb{Z}) = \sum_n f(x + n)$, the periodic function of the opening.
+
+<Theorem id="06Y2" name="The averaging map" label="Lemma">
+Let $G$ be a locally compact group, $H$ a closed subgroup, and $f \in C_c(G)$.
+
+1. $Pf(xH)$ depends only on the coset $xH$, and $Pf \in C_c(G/H)$, with
+   $\operatorname{supp} Pf \subseteq q(\operatorname{supp} f)$.
+2. $P$ is linear, and $Pf \ge 0$ when $f \ge 0$.
+3. For $\varphi \in C(G/H)$ we have $P(f \cdot (\varphi \circ q)) = \varphi \cdot Pf$.
+4. For $x \in G$ we have $P(f \circ L_{x^{-1}}) = Pf \circ \tau_{x^{-1}}$.
+</Theorem>
+
+<Proof>
+(1) The function $h \mapsto f(xh)$ is continuous on $H$ with support in the compact set
+$H \cap x^{-1}\operatorname{supp} f$, so the integral is finite. If $h_0 \in H$, then
+$\int_H f(xh_0h)\,d\mu_H(h) = \int_H f(xh)\,d\mu_H(h)$ by the left invariance of $\mu_H$, so $Pf(xh_0H)$
+and $Pf(xH)$ agree.
+
+For continuity fix $x_0 \in G$ and $\varepsilon \gt 0$. By the uniform continuity of functions in $C_c(G)$
+(<Ref id="06U5" />)
+there is a neighbourhood $V$ of $e$ with $\lvert f(vy) - f(y)\rvert \lt \varepsilon$ for all $y \in G$ and
+$v \in V$. Shrinking $V$, we may take it open and inside a compact neighbourhood $W$ of $e$. Let $x \in Vx_0$
+and write $x = vx_0$. For $h \in H$ we have $xh = v(x_0h)$, so
+$\lvert f(xh) - f(x_0h)\rvert \lt \varepsilon$. Both terms vanish unless $h$ lies in
+$C = H \cap x_0^{-1}W^{-1}\operatorname{supp} f$, which is compact. Hence
+$\lvert Pf(xH) - Pf(x_0H)\rvert \le \varepsilon\,\mu_H(C)$ for all $x \in Vx_0$. The set $q(Vx_0)$ is an open
+neighbourhood of $x_0H$, because $q$ is open, and $\mu_H(C) \lt \infty$ does not depend on $\varepsilon$
+once $W$ is fixed. So $Pf$ is continuous at $x_0H$.
+
+If $Pf(xH) \ne 0$ then $f(xh) \ne 0$ for some $h \in H$, so $xH = q(xh) \in q(\operatorname{supp} f)$. The
+set $q(\operatorname{supp} f)$ is compact, hence closed in the Hausdorff space $G/H$, so it contains
+$\operatorname{supp} Pf$, which is therefore compact.
+
+(2) This holds because the integral over $H$ is linear and positive.
+
+(3) For $h \in H$, $\varphi(q(xh)) = \varphi(xH)$, which comes out of the integral over $h$.
+
+(4) $P(f \circ L_{x^{-1}})(yH) = \int_H f(x^{-1}yh)\,d\mu_H(h) = Pf(x^{-1}yH) = Pf(\tau_{x^{-1}}(yH))$.
+</Proof>
+
+Every compactly supported continuous function on $G/H$ comes from one on $G$, and a nonnegative one from a
+nonnegative one. The proof divides by an average that is known to be positive.
+
+<Theorem id="06Y3" name="The averaging map is onto" label="Lemma">
+Let $G$ be a locally compact group and $H$ a closed subgroup. For every $\varphi \in C_c(G/H)$ there is
+$f \in C_c(G)$ with $Pf = \varphi$, and $f$ can be chosen with $f \ge 0$ when $\varphi \ge 0$. If $C \subseteq G/H$
+is compact, there is $g \in C_c(G)$ with $g \ge 0$ and $Pg = 1$ on $C$.
+</Theorem>
+
+<Proof>
+Let $C = \operatorname{supp}\varphi$ and choose a compact $K \subseteq G$ with $q(K) = C$ (part 3 of the lemma
+on the quotient). By Urysohn's lemma (<Ref id="06S2" />)
+there is $g \in C_c(G)$ with $0 \le g \le 1$ and $g = 1$ on $K$. We claim that $Pg \gt 0$ on $C$. Each
+point of $C$ is $xH$ with $x \in K$, and then $h \mapsto g(xh)$ is a nonnegative function in $C_c(H)$ that
+takes the value $1$ at $h = e$. A left Haar measure gives such a function a positive integral
+(<Ref id="06U4" />), so $Pg(xH) \gt 0$.
+
+Now define $f(x) = g(x)\varphi(xH)/Pg(xH)$ when $Pg(xH) \gt 0$, and $f(x) = 0$ otherwise. The two open sets
+$q^{-1}(\lbrace Pg \gt 0\rbrace)$ and $q^{-1}(G/H \setminus C)$ cover $G$, since $C \subseteq \lbrace Pg \gt 0\rbrace$.
+On the first, $f$ is a product and quotient of continuous functions; on the second, $f = 0$. So $f$ is
+continuous, and $\operatorname{supp} f \subseteq \operatorname{supp} g$ is compact. If $Pg(xH) \gt 0$, then
+for every $h \in H$ the value $Pg(xhH) = Pg(xH)$ is the same, so
+$$
+Pf(xH) = \frac{\varphi(xH)}{Pg(xH)}\int_H g(xh)\,d\mu_H(h) = \varphi(xH) .
+$$
+If $Pg(xH) = 0$, then $f(xh) = 0$ for every $h$, so $Pf(xH) = 0$, and also $\varphi(xH) = 0$ because
+$xH \notin C$. Hence $Pf = \varphi$, and $f \ge 0$ if $\varphi \ge 0$.
+
+For the last claim, choose $\varphi \in C_c(G/H)$ with $0 \le \varphi \le 1$ and $\varphi = 1$ on $C$
+(Urysohn's lemma in the locally compact Hausdorff space $G/H$, with the open set $G/H$), and take for $g$
+the nonnegative preimage just constructed.
+</Proof>
+
+## Invariant measures on G/H and Weil's formula
+
+Suppose for a moment that $G/H$ carries a $G$-invariant measure $\nu$, and look at the functional
+$f \mapsto \int_{G/H} Pf\,d\nu$ on $C_c(G)$. It is positive and invariant under left translation, so by the
+uniqueness of Haar measure it is a multiple of $\int_G f\,d\mu_G$. Now compare right translations by
+$h_0 \in H$. By (1), applied in $G$ and in $H$, right translation by $h_0$ multiplies $\int_G f\,d\mu_G$ by
+$\Delta_G(h_0)^{-1}$ and multiplies $Pf$ by $\Delta_H(h_0)^{-1}$. So the two modular functions must agree on
+$H$. The theorem below says that this necessary condition is also sufficient. To build the measure we
+want to define $\int_{G/H}\varphi$ as $\int_G f\,d\mu_G$ for any $f$ with $Pf = \varphi$, and for that to make
+sense the right side must depend only on $Pf$. The next lemma proves this, and it is the one place where the
+condition on modular functions is used.
+
+<Theorem id="06Y4" name="Functions with zero average" label="Lemma">
+Let $G$ be a locally compact group and $H$ a closed subgroup with $\Delta_G(h) = \Delta_H(h)$ for all
+$h \in H$. If $f \in C_c(G)$ and $Pf = 0$, then $\int_G f\,d\mu_G = 0$.
+</Theorem>
+
+<Proof>
+The idea is to insert a function $g$ whose average is $1$ where it matters, exchange the two integrals,
+and move the right translation from $g$ to $f$.
+
+By the previous lemma choose $g \in C_c(G)$ with $Pg = 1$ on the compact set $q(\operatorname{supp} f)$.
+Then $f(x) = f(x)Pg(xH)$ for every $x$, so
+$$
+\int_G f\,d\mu_G = \int_G\int_H f(x)g(xh)\,d\mu_H(h)\,d\mu_G(x) .
+$$
+The function $(x, h) \mapsto f(x)g(xh)$ is continuous on $G \times H$ and vanishes outside the compact set
+$\operatorname{supp} f \times \bigl(H \cap (\operatorname{supp} f)^{-1}\operatorname{supp} g\bigr)$, so it lies in
+$C_c(G \times H)$. By the Fubini theorem for compactly supported continuous functions
+(<Ref id="06SF" />)
+we may integrate over $x$ first. For fixed $h$, apply (1) to $F(x) = f(x)g(xh)$ and the element $h^{-1}$:
+$\int_G F(xh^{-1})\,d\mu_G(x) = \Delta_G(h)\int_G F\,d\mu_G$, that is,
+$$
+\int_G f(x)g(xh)\,d\mu_G(x) = \Delta_G(h)^{-1}\int_G f(xh^{-1})g(x)\,d\mu_G(x) .
+$$
+The function $(x, h) \mapsto \Delta_G(h)^{-1}f(xh^{-1})g(x)$ is again in $C_c(G \times H)$, since $\Delta_G$ is
+continuous, so we may exchange the integrals once more:
+$$
+\int_G f\,d\mu_G = \int_G g(x)\left(\int_H f(xh^{-1})\Delta_G(h)^{-1}\,d\mu_H(h)\right)d\mu_G(x) .
+$$
+Here the hypothesis enters: $\Delta_G(h)^{-1} = \Delta_H(h)^{-1} = \Delta_H(h^{-1})$. The inversion formula
+(2) in the group $H$, applied to $h \mapsto f(xh)$, turns the inner integral into
+$\int_H f(xh)\,d\mu_H(h) = Pf(xH) = 0$. So $\int_G f\,d\mu_G = 0$.
+</Proof>
+
+<Theorem id="06Y5" name="Invariant measures on homogeneous spaces" long="Existence and uniqueness of invariant measures on G/H, and Weil's formula">
+Let $G$ be a locally compact group, $H$ a closed subgroup, and $\mu_G$, $\mu_H$ left Haar measures.
+
+1. $G/H$ carries a nonzero $G$-invariant Radon measure if and only if $\Delta_G(h) = \Delta_H(h)$ for every
+   $h \in H$.
+2. When it does, such a measure is unique up to a positive scalar, and exactly one of them, $\mu_{G/H}$,
+   satisfies *Weil's formula*
+   $$
+   \int_G f\,d\mu_G = \int_{G/H}\int_H f(xh)\,d\mu_H(h)\,d\mu_{G/H}(xH) \qquad (f \in C_c(G)) .
+   $$
+</Theorem>
+
+<Proof>
+**Sufficiency and existence.** Assume $\Delta_G = \Delta_H$ on $H$. For $\varphi \in C_c(G/H)$ choose
+$f \in C_c(G)$ with $Pf = \varphi$ and put $I(\varphi) = \int_G f\,d\mu_G$. If also $Pf' = \varphi$, then
+$P(f - f') = 0$, so $\int_G f\,d\mu_G = \int_G f'\,d\mu_G$ by the lemma on functions with zero average; so
+$I$ is well defined. It is linear because $P$ is. It is positive: for $\varphi \ge 0$ we may choose $f \ge 0$.
+The Riesz representation theorem (<Ref id="06S7" />)
+gives a unique Radon measure $\mu_{G/H}$ on $G/H$ with $\int\varphi\,d\mu_{G/H} = I(\varphi)$; Weil's formula
+for $f \in C_c(G)$ is exactly this identity with $\varphi = Pf$. The measure is nonzero: for $0 \le f \in C_c(G)$,
+$f \ne 0$, we get $\int Pf\,d\mu_{G/H} = \int_G f\,d\mu_G \gt 0$.
+
+It is $G$-invariant. Fix $x \in G$ and let $\nu(B) = \mu_{G/H}(\tau_x(B))$. Because $\tau_x$ is a
+homeomorphism, it carries compact sets to compact sets and open sets to open sets, so $\nu$ is again a
+Radon measure. It is the image of $\mu_{G/H}$ under $\tau_{x^{-1}}$, so for $\varphi \in C_c(G/H)$ with
+$\varphi = Pf$, using part 4 of the averaging lemma and the left invariance of $\mu_G$,
+$$
+\int\varphi\,d\nu = \int\varphi \circ \tau_{x^{-1}}\,d\mu_{G/H} = I\bigl(P(f \circ L_{x^{-1}})\bigr)
+= \int_G f(x^{-1}y)\,d\mu_G(y) = \int_G f\,d\mu_G = \int\varphi\,d\mu_{G/H} .
+$$
+By the uniqueness in the Riesz theorem, $\nu = \mu_{G/H}$.
+
+**Necessity and uniqueness.** Let $\nu$ be any nonzero $G$-invariant Radon measure on $G/H$, and put
+$J(f) = \int_{G/H} Pf\,d\nu$ for $f \in C_c(G)$. This is a positive linear functional, and
+$J(f \circ L_{x^{-1}}) = \int Pf \circ \tau_{x^{-1}}\,d\nu = J(f)$ by part 4 of the averaging lemma and
+the invariance of $\nu$. It is not zero: $\nu$ is inner regular on the open set $G/H$, so some compact $C$ has
+$\nu(C) \gt 0$; Urysohn's lemma gives $0 \le \varphi \in C_c(G/H)$ with $\varphi \ge \mathbf{1}_C$, and
+$\varphi = Pf$ with $f \ge 0$, so $J(f) \ge \nu(C) \gt 0$. By the Riesz theorem $J$ is integration against
+a nonzero Radon measure, which is left invariant because $J$ is
+(<Ref id="06U2" />),
+so by the uniqueness of Haar measure (<Ref id="06UD" />)
+there is $c \gt 0$ with
+$$
+\int_{G/H} Pf\,d\nu = c\int_G f\,d\mu_G \qquad (f \in C_c(G)) . \tag{3}
+$$
+Let $h_0 \in H$ and $f_0(x) = f(xh_0)$. Then $\int_G f_0\,d\mu_G = \Delta_G(h_0)^{-1}\int_G f\,d\mu_G$ by (1), and
+$Pf_0(xH) = \int_H f(xhh_0)\,d\mu_H(h) = \Delta_H(h_0)^{-1}Pf(xH)$ by (1) in $H$. Applying (3) to $f_0$ gives
+$c\,\Delta_G(h_0)^{-1}\int_G f\,d\mu_G = c\,\Delta_H(h_0)^{-1}\int_G f\,d\mu_G$. Choosing $f \ge 0$ with
+$\int_G f\,d\mu_G \gt 0$ shows $\Delta_G(h_0) = \Delta_H(h_0)$. This proves part 1.
+
+Finally, if the condition holds, compare (3) with Weil's formula for $\mu_{G/H}$: the functionals
+$\varphi \mapsto \int\varphi\,d\nu$ and $\varphi \mapsto c\int\varphi\,d\mu_{G/H}$ agree on every
+$\varphi = Pf$, which is every $\varphi \in C_c(G/H)$. By the uniqueness in the Riesz theorem,
+$\nu = c\,\mu_{G/H}$. If $\nu$ also satisfies Weil's formula, then $c = 1$.
+</Proof>
+
+<Definition id="06Y6" name="Quotient measure" notation="$\mu_{G/H}$">
+When $\Delta_G = \Delta_H$ on $H$, the measure $\mu_{G/H}$ of the theorem is the *quotient measure* on
+$G/H$ determined by $\mu_G$ and $\mu_H$.
+</Definition>
+
+Replacing $\mu_G$ by $a\mu_G$ and $\mu_H$ by $b\mu_H$ replaces $\mu_{G/H}$ by $(a/b)\mu_{G/H}$, because $(a/b)\mu_{G/H}$ satisfies Weil's formula for the new pair, and only one
+measure does. The condition of the theorem cannot be dropped. In the group of maps $x \mapsto ax + b$ of the
+line ($a \gt 0$), with $H$ the subgroup of maps $x \mapsto ax$, the quotient $G/H$ can be identified with the
+line itself, and an invariant measure would have to be unchanged both by translations and by $x \mapsto 2x$;
+no nonzero measure is. The Examples work this out and check that the modular functions disagree on $H$.
+
+Weil's formula has been proved only for continuous functions with compact support. To unfold integrals of
+indicator functions, or of functions such as $\lvert x\rvert^s$ that are not compactly supported, we
+need it for all nonnegative Borel functions. This is where second countability enters: it lets us reach
+every open set by an increasing sequence of functions in $C_c(G)$. For a Borel function
+$f \colon G \to [0, \infty]$ we write again $Pf(xH) = \int_H f(xh)\,d\mu_H(h)$; it depends only on $xH$ by
+the left invariance of $\mu_H$, as in the averaging lemma.
+
+<Theorem id="06Y7" name="Weil's formula for Borel functions">
+Let $G$ be a second countable locally compact group, $H$ a closed subgroup with $\Delta_G = \Delta_H$ on $H$,
+and $\mu_{G/H}$ the quotient measure.
+
+1. For every Borel $f \colon G \to [0, \infty]$, the function $Pf$ is Borel on $G/H$ and
+   $\int_G f\,d\mu_G = \int_{G/H} Pf\,d\mu_{G/H}$.
+2. For every Borel $f \in L^1(\mu_G)$, for $\mu_{G/H}$-almost every $xH$ the function $h \mapsto f(xh)$ is
+   in $L^1(\mu_H)$; the function $Pf$, defined almost everywhere, is in $L^1(\mu_{G/H})$; and
+   $\int_G f\,d\mu_G = \int_{G/H} Pf\,d\mu_{G/H}$.
+</Theorem>
+
+<Proof>
+We prove (1) for indicator functions of open sets, then of Borel sets with a Dynkin argument, then for all
+$f \ge 0$; (2) follows by splitting $f$ into nonnegative parts.
+
+**Open sets.** Let $U \subseteq G$ be open, and take $f_n \in C_c(G)$ with $0 \le f_n \uparrow \mathbf{1}_U$
+(part 2 of the countability lemma). For each $x$, monotone convergence on $H$
+(<Ref id="06I4" />) gives $Pf_n(xH) \uparrow P\mathbf{1}_U(xH)$.
+So $P\mathbf{1}_U$ is a pointwise limit of continuous functions, hence Borel, and monotone convergence on $G$
+and on $G/H$ turns Weil's formula for $f_n$ into $\mu_G(U) = \int P\mathbf{1}_U\,d\mu_{G/H}$.
+
+**Borel sets.** Let $V$ be an open set with compact closure, and let $\mathcal{D}$ be the family of Borel sets
+$E \subseteq G$ such that $P\mathbf{1}_{E \cap V}$ is Borel and $\mu_G(E \cap V) = \int P\mathbf{1}_{E \cap V}\,d\mu_{G/H}$.
+Every open set lies in $\mathcal{D}$, because $E \cap V$ is then open. If $E \subseteq F$ lie in $\mathcal{D}$,
+then $P\mathbf{1}_{F \cap V}(xH) = \mu_H(\lbrace h : xh \in F \cap V\rbrace) \le \mu_H(H \cap x^{-1}\overline V) \lt \infty$,
+so the difference $P\mathbf{1}_{(F \setminus E) \cap V} = P\mathbf{1}_{F \cap V} - P\mathbf{1}_{E \cap V}$ is a
+Borel function; its integral is $\mu_G(F \cap V) - \mu_G(E \cap V)$, both terms being finite because
+$\mu_G(\overline V) \lt \infty$. So $F \setminus E \in \mathcal{D}$. If $E_1 \subseteq E_2 \subseteq \cdots$ lie
+in $\mathcal{D}$, monotone convergence shows that their union does. So $\mathcal{D}$ is a Dynkin system
+containing the open sets, which are closed under finite intersections, and by the $\pi$-$\lambda$ theorem
+(<Ref id="06AI" />) it contains every Borel set. Now take
+$V_1 \subseteq V_2 \subseteq \cdots$ as in part 3 of the countability lemma; for a Borel set $E$, monotone
+convergence over $E \cap V_m \uparrow E$ gives $\mu_G(E) = \int P\mathbf{1}_E\,d\mu_{G/H}$ with $P\mathbf{1}_E$ Borel.
+
+**Nonnegative functions.** Both sides of the formula are additive and positively homogeneous in $f$, so it holds
+for nonnegative simple Borel functions. A Borel $f \ge 0$ is the pointwise limit of an increasing sequence of
+such functions (<Ref id="06GB" />),
+and monotone convergence on $H$, on $G$ and on $G/H$ finishes (1).
+
+(2) By (1), $\int P\lvert f\rvert\,d\mu_{G/H} = \int\lvert f\rvert\,d\mu_G \lt \infty$, so the Borel set
+$N = \lbrace P\lvert f\rvert = \infty\rbrace$ is $\mu_{G/H}$-null; off $N$, $h \mapsto f(xh)$ is integrable. Write
+$f = f_1 - f_2 + i(f_3 - f_4)$ with Borel $0 \le f_k \le \lvert f\rvert$. Off $N$ each $Pf_k$ is finite,
+$Pf = Pf_1 - Pf_2 + i(Pf_3 - Pf_4)$, and by (1) each $Pf_k$ is integrable with integral $\int f_k\,d\mu_G$.
+Combining the four identities gives (2).
+</Proof>
+
+## Normal subgroups, compact subgroups and products
+
+When $H$ is normal, $G/H$ is itself a locally compact group, by <Ref id="01PQ" /> (part 3) and the lemma on
+the quotient, and $\tau_x$ is left translation by $xH$. So a $G$-invariant measure on $G/H$ is the same as a
+left-invariant one.
+
+<Theorem id="06Y8" name="Quotient by a closed normal subgroup" label="Corollary">
+Let $H$ be a closed normal subgroup of a locally compact group $G$. Then $\Delta_G = \Delta_H$ on $H$, and
+$\mu_{G/H}$ is a left Haar measure on the group $G/H$. For given $\mu_G$ and $\mu_H$ it is the only left
+Haar measure on $G/H$ for which Weil's formula holds.
+</Theorem>
+
+<Proof>
+The group $G/H$ has a left Haar measure (<Ref id="06UB" />),
+which is a nonzero $G$-invariant Radon measure on $G/H$. Part 1 of the theorem on invariant measures gives
+$\Delta_G = \Delta_H$ on $H$. Then $\mu_{G/H}$ is a nonzero Radon measure invariant under all left translations of
+$G/H$, that is, a left Haar measure, and part 2 of the theorem gives the uniqueness.
+</Proof>
+
+<Theorem id="06Y9" name="Quotient by a compact subgroup" label="Corollary">
+Let $G$ be a second countable locally compact group and $K$ a compact subgroup, with $\mu_K(K) = 1$. Then
+$\Delta_G = \Delta_K$ on $K$, and $\mu_{G/K}(B) = \mu_G(q^{-1}(B))$ for every Borel set $B \subseteq G/K$: the
+quotient measure is the image of $\mu_G$ under $q$.
+</Theorem>
+
+<Proof>
+A compact group is unimodular, so $\Delta_K = 1$, and $\Delta_G = 1$ on the compact subgroup $K$; both are
+in <Ref id="06W5" />. So $\Delta_G = \Delta_K$ on $K$.
+For a Borel set $B \subseteq G/K$ and $f = \mathbf{1}_{q^{-1}(B)}$ we have
+$Pf(xK) = \int_K\mathbf{1}_B(xkK)\,d\mu_K(k) = \mathbf{1}_B(xK)$, and Weil's formula for Borel functions gives
+$\mu_G(q^{-1}(B)) = \mu_{G/K}(B)$.
+</Proof>
+
+For direct products Weil's formula is the theorem of Tonelli. We record the product statement because the
+last section of this chapter needs it.
+
+<Theorem id="06YA" name="Haar measure on a product" label="Proposition">
+Let $A$ and $B$ be second countable locally compact groups with left Haar measures $\mu_A$ and $\mu_B$. Then
+$\mu_A \otimes \mu_B$ is a left Haar measure on $A \times B$.
+</Theorem>
+
+<Proof>
+The group $A \times B$ is locally compact (a product of compact neighbourhoods is a compact neighbourhood, by
+Tychonoff's theorem <Ref id="01PY" />) and second countable (products of basic sets form a countable basis). By
+<Ref id="06O3" /> its Borel $\sigma$-algebra is
+$\mathcal{B}(A) \otimes \mathcal{B}(B)$, so $\mu_A \otimes \mu_B$ is a Borel measure. The measures $\mu_A$ and
+$\mu_B$ are $\sigma$-finite, since each group is a countable union of compact sets (part 2 of the countability
+lemma). A compact $C \subseteq A \times B$ lies in $\operatorname{pr}_A(C) \times \operatorname{pr}_B(C)$, a product
+of compact sets, so $(\mu_A \otimes \mu_B)(C) \lt \infty$; on a second countable locally compact Hausdorff space,
+a Borel measure that is finite on compact sets is a Radon measure
+(<Ref id="06SC" />).
+It is nonzero, since it gives a product of compact neighbourhoods of the identity a positive measure.
+
+For left invariance, let $(a, b) \in A \times B$ and let $E$ be Borel. The section of $(a, b)E$ at $x \in A$ is
+$$
+((a, b)E)_x = \lbrace y : (a^{-1}x, b^{-1}y) \in E\rbrace = bE_{a^{-1}x} .
+$$
+By the formula for the measure of a set in terms of its sections
+(<Ref id="06O5" />)
+and the left invariance of $\mu_B$ and then of $\mu_A$,
+$$
+(\mu_A \otimes \mu_B)((a, b)E) = \int_A\mu_B(E_{a^{-1}x})\,d\mu_A(x) = \int_A\mu_B(E_x)\,d\mu_A(x) = (\mu_A \otimes \mu_B)(E) .
+$$
+The middle step uses $\int_A\psi(a^{-1}x)\,d\mu_A(x) = \int_A\psi\,d\mu_A$ for the Borel function
+$\psi(x) = \mu_B(E_x) \ge 0$, which is the integral form of $\mu_A(aE') = \mu_A(E')$ for image measures
+(<Ref id="06IE" />).
+</Proof>
+
+With $G = A \times B$ and $H = \lbrace e\rbrace \times B$, a closed normal subgroup, the projection to $A$ induces
+an isomorphism of topological groups $G/H \to A$ (<Ref id="01PQ" />, part 4: the projection is continuous, open
+and onto). For $f \in C_c(A \times B)$ we have $Pf((a, b)H) = \int_B f(a, y)\,d\mu_B(y)$, and Tonelli's theorem
+(<Ref id="06O7" />) gives $\int f\,d(\mu_A \otimes \mu_B) = \int_A\int_B f(a, y)\,d\mu_B(y)\,d\mu_A(a)$.
+So, transported to $A$, the quotient measure is exactly $\mu_A$: Weil's formula for a product is Tonelli's theorem.
+
+One more symmetry of Haar measure on abelian groups will be used at the end of the chapter.
+
+<Theorem id="06YB" name="Inversion on an abelian group" label="Lemma">
+Let $G$ be an abelian locally compact group with Haar measure $\mu_G$. Then $\mu_G(E^{-1}) = \mu_G(E)$ for every
+Borel set $E$, and so $\int_G f(x^{-1})\,d\mu_G(x) = \int_G f\,d\mu_G$ for every Borel $f \ge 0$.
+</Theorem>
+
+<Proof>
+Let $\nu(E) = \mu_G(E^{-1})$. It is a nonzero Radon measure, indeed a right Haar measure (<Ref id="06U3" />), and
+$\nu(xE) = \mu_G(E^{-1}x^{-1}) = \mu_G(x^{-1}E^{-1}) = \nu(E)$ because $G$ is abelian. By the uniqueness of Haar
+measure (<Ref id="06UD" />), $\nu = c\mu_G$ with $c \gt 0$. Then $\mu_G(E) = \nu(E^{-1}) = c\,\mu_G(E^{-1}) = c\,\nu(E) = c^2\mu_G(E)$.
+Taking for $E$ a compact neighbourhood of $e$, which has finite positive measure, gives $c^2 = 1$, so $c = 1$. The
+integral form follows by the image-measure formula (<Ref id="06IE" />).
+</Proof>
+
+## Discrete subgroups and unfolding
+
+A subgroup $\Gamma$ of $G$ is *discrete* if the subspace topology on $\Gamma$ is discrete. Its Haar measure is
+counting measure (<Ref id="06UF" />), and
+$\Delta_\Gamma = 1$. Integrals over $\Gamma$ against counting measure are sums, so $Pf(x\Gamma) = \sum_{\gamma \in \Gamma}f(x\gamma)$.
+
+<Theorem id="06YC" name="Discrete subgroups are closed" label="Lemma">
+Let $\Gamma$ be a discrete subgroup of a locally compact group $G$. Then $\Gamma$ is closed, and $\Gamma \cap K$ is
+finite for every compact $K \subseteq G$. If $G$ is second countable, $\Gamma$ is countable.
+</Theorem>
+
+<Proof>
+Since $\Gamma$ is discrete there is an open $U \ni e$ with $U \cap \Gamma = \lbrace e\rbrace$, and by continuity of
+$(x, y) \mapsto x^{-1}y$ at $(e, e)$ an open $V \ni e$ with $V^{-1}V \subseteq U$. Let $x \in \overline\Gamma$. The
+neighbourhood $xV$ of $x$ meets $\Gamma$. If $\gamma_1, \gamma_2 \in xV \cap \Gamma$, then
+$\gamma_1^{-1}\gamma_2 \in V^{-1}V \cap \Gamma = \lbrace e\rbrace$, so $xV \cap \Gamma$ is a single point $\gamma$. If
+$x \ne \gamma$, a neighbourhood $W$ of $x$ missing $\gamma$ (Hausdorff) gives a neighbourhood $W \cap xV$ of $x$ that
+misses $\Gamma$, which is impossible. So $x = \gamma \in \Gamma$, and $\Gamma$ is closed.
+
+For compact $K$, the set $\Gamma \cap K$ is compact (closed in $K$) and discrete, so its one-point subsets form an open
+cover with a finite subcover: it is finite. If $\mathcal{B}$ is a countable basis, choose for each $\gamma \in \Gamma$ a
+basic set $B_\gamma$ with $B_\gamma \cap \Gamma = \lbrace\gamma\rbrace$; then $\gamma \mapsto B_\gamma$ is injective,
+so $\Gamma$ is countable.
+</Proof>
+
+For $f \in C_c(G)$ the sum $\sum_\gamma f(x\gamma)$ is therefore a finite sum for each $x$: only the $\gamma$ in the
+compact set $x^{-1}\operatorname{supp} f$ contribute. Specialising the theorems of the last section to
+$H = \Gamma$ gives the unfolding formula.
+
+<Theorem id="06YD" name="Unfolding" long="The unfolding formula for a discrete subgroup">
+Let $\Gamma$ be a discrete subgroup of a locally compact group $G$.
+
+1. $G/\Gamma$ carries a nonzero $G$-invariant Radon measure if and only if $\Delta_G(\gamma) = 1$ for all $\gamma \in \Gamma$.
+   Then, with counting measure on $\Gamma$, the quotient measure $\mu_{G/\Gamma}$ satisfies
+   $$
+   \int_G f\,d\mu_G = \int_{G/\Gamma}\sum_{\gamma \in \Gamma}f(x\gamma)\,d\mu_{G/\Gamma}(x\Gamma)
+   $$
+   for every $f \in C_c(G)$, and, if $G$ is second countable, for every Borel $f \colon G \to [0, \infty]$ and every
+   Borel $f \in L^1(\mu_G)$ (the sum then converging absolutely for almost every $x\Gamma$).
+2. Suppose that $G$ is second countable and unimodular. Let $\Gamma\backslash G$ be the space of right cosets $\Gamma x$
+   with the quotient topology, and $\mu_{\Gamma\backslash G}$ the image of $\mu_{G/\Gamma}$ under the homeomorphism
+   $x\Gamma \mapsto \Gamma x^{-1}$. Then $\mu_{\Gamma\backslash G}(Bg) = \mu_{\Gamma\backslash G}(B)$ for Borel
+   $B \subseteq \Gamma\backslash G$ and $g \in G$, and
+   $$
+   \int_G f\,d\mu_G = \int_{\Gamma\backslash G}\sum_{\gamma \in \Gamma}f(\gamma x)\,d\mu_{\Gamma\backslash G}(\Gamma x)
+   $$
+   for every Borel $f \colon G \to [0, \infty]$.
+</Theorem>
+
+<Proof>
+(1) Since $\Delta_\Gamma = 1$, this is the theorem on invariant measures and Weil's formula for Borel functions with
+$H = \Gamma$ and counting measure as $\mu_\Gamma$.
+
+(2) Inversion $\iota(x) = x^{-1}$ is a homeomorphism of $G$ that carries each coset $x\Gamma$ onto $\Gamma x^{-1}$, so
+it induces a bijection $G/\Gamma \to \Gamma\backslash G$, continuous in both directions by the universal property of
+the quotient topology. Because $G$ is unimodular, formula (2) reads $\int_G f(x^{-1})\,d\mu_G(x) = \int_G f\,d\mu_G$
+for $f \in C_c(G)$, so the Radon measures $\mu_G$ and $\iota_*\mu_G$ agree and the same holds for Borel $f \ge 0$. Hence,
+by (1) applied to $x \mapsto f(x^{-1})$,
+$$
+\int_G f\,d\mu_G = \int_{G/\Gamma}\sum_{\gamma \in \Gamma}f(\gamma^{-1}x^{-1})\,d\mu_{G/\Gamma}(x\Gamma)
+= \int_{\Gamma\backslash G}\sum_{\gamma \in \Gamma}f(\gamma y)\,d\mu_{\Gamma\backslash G}(\Gamma y) ,
+$$
+where we replaced $\gamma$ by $\gamma^{-1}$ in the sum and then used the definition of the image measure with
+$y = x^{-1}$. Right translation by $g$ on $\Gamma\backslash G$ corresponds under the homeomorphism to $\tau_{g^{-1}}$ on
+$G/\Gamma$, since $(g^{-1}x)^{-1} = x^{-1}g$; so the invariance of $\mu_{G/\Gamma}$ gives that of $\mu_{\Gamma\backslash G}$.
+</Proof>
+
+<Aside kind="note">
+Number theorists usually let $\Gamma$ act on the left and write $\Gamma\backslash G$ or $\Gamma\backslash\mathbb{H}$,
+because $\operatorname{SL}_2(\mathbb{Z})$ acts on the upper half-plane $\mathbb{H}$ on the left. Part 2 is the translation;
+it is stated for unimodular $G$, which covers every case in this book (and, by the theorem on lattices below, every
+case in which $\Gamma$ is a lattice). For an abelian group the two sides coincide and the distinction disappears.
+</Aside>
+
+## Fundamental domains and lattices
+
+In this section $G$ is a second countable locally compact group, $\Gamma$ a discrete subgroup with
+$\Delta_G = 1$ on $\Gamma$, and $\mu_{G/\Gamma}$ the quotient measure for $\mu_G$ and counting measure. For
+$E \subseteq G$ we write $E\Gamma = \bigcup_{\gamma \in \Gamma}E\gamma$; for Borel $E$ this is a countable union of
+Borel sets, hence Borel.
+
+<Definition id="06YE" name="Fundamental domain">
+A Borel set $D \subseteq G$ is a *fundamental domain* for $\Gamma$ if $\mu_G(G \setminus D\Gamma) = 0$ and
+$\mu_G(D \cap D\gamma) = 0$ for every $\gamma \in \Gamma$ with $\gamma \ne e$. It is a *strict* fundamental domain if
+it meets every coset $x\Gamma$ in exactly one point, that is, if $G$ is the disjoint union of the sets $D\gamma$.
+</Definition>
+
+A strict fundamental domain is a fundamental domain. For $\mathbb{Z} \subseteq \mathbb{R}$ the interval $[0, 1)$ is
+strict and $[0, 1]$ is not strict but is still a fundamental domain, since its translates overlap only in the null
+sets $\lbrace n\rbrace$. Closed sets such as $[0, 1]$ are often the natural choice, which is why the weaker notion is
+useful.
+
+<Theorem id="06YF" name="Integrating over a fundamental domain">
+Let $D$ be a fundamental domain for $\Gamma$. For every Borel $\varphi \colon G/\Gamma \to [0, \infty]$,
+$$
+\int_{G/\Gamma}\varphi\,d\mu_{G/\Gamma} = \int_D\varphi(x\Gamma)\,d\mu_G(x) .
+$$
+In particular $\mu_{G/\Gamma}(B) = \mu_G(D \cap q^{-1}(B))$ for every Borel $B \subseteq G/\Gamma$, and
+$\mu_{G/\Gamma}(G/\Gamma) = \mu_G(D)$, so all fundamental domains for $\Gamma$ have the same measure. For every Borel
+$f \colon G \to [0, \infty]$,
+$$
+\int_G f\,d\mu_G = \int_D\sum_{\gamma \in \Gamma}f(x\gamma)\,d\mu_G(x) .
+$$
+</Theorem>
+
+<Proof>
+The idea is to unfold $\mathbf{1}_D\cdot(\varphi \circ q)$ and to check that almost every coset meets $D$ exactly once.
+
+Let $N(x\Gamma) = \sum_\gamma\mathbf{1}_D(x\gamma)$, the number of points of $D$ in $x\Gamma$. By the unfolding theorem it is a
+Borel function on $G/\Gamma$. First, a Borel set $B \subseteq G/\Gamma$ with $\mu_G(q^{-1}(B)) = 0$ is $\mu_{G/\Gamma}$-null:
+unfolding $\mathbf{1}_{q^{-1}(B)}$ gives $\sum_\gamma\mathbf{1}_{q^{-1}(B)}(x\gamma) \ge \mathbf{1}_B(x\Gamma)$, so
+$\mu_{G/\Gamma}(B) \le \mu_G(q^{-1}(B)) = 0$.
+
+The preimage of $\lbrace N = 0\rbrace$ is $G \setminus D\Gamma$, which is null by assumption. The preimage of
+$\lbrace N \ge 2\rbrace$ is the set of $x$ with $x\gamma_1, x\gamma_2 \in D$ for some $\gamma_1 \ne \gamma_2$, which is
+$$
+\bigcup_{\gamma_1 \ne \gamma_2}D\gamma_1^{-1} \cap D\gamma_2^{-1} = \bigcup_{\gamma_1 \ne \gamma_2}\bigl(D \cap D\gamma_2^{-1}\gamma_1\bigr)\gamma_1^{-1} .
+$$
+Each set in this countable union is null: $D \cap D\gamma_2^{-1}\gamma_1$ is null by assumption, and right translation by
+$\gamma \in \Gamma$ multiplies $\mu_G$ by $\Delta_G(\gamma) = 1$. So $N = 1$ outside a $\mu_{G/\Gamma}$-null set.
+
+Now unfold $f = \mathbf{1}_D\cdot(\varphi \circ q)$. Since $\varphi(x\gamma\Gamma) = \varphi(x\Gamma)$,
+$\sum_\gamma f(x\gamma) = \varphi(x\Gamma)N(x\Gamma)$, which equals $\varphi(x\Gamma)$ almost everywhere. So
+$\int_D\varphi \circ q\,d\mu_G = \int\varphi\,d\mu_{G/\Gamma}$. The statements about $B$ and about the total mass are the
+cases $\varphi = \mathbf{1}_B$ and $\varphi = 1$. For the last formula apply the first one to $\varphi = Pf$ and use the
+unfolding theorem.
+</Proof>
+
+Fundamental domains always exist. The construction takes a small open set on which $q$ is injective and
+covers $G$ by countably many translates of it, removing at each stage what has already been covered.
+
+<Theorem id="06YG" name="Existence of strict fundamental domains">
+Let $G$ be a second countable locally compact group and $\Gamma$ a discrete subgroup. Then $\Gamma$ has a strict
+fundamental domain. If $G/\Gamma$ is compact, there is one with compact closure.
+</Theorem>
+
+<Proof>
+Choose an open $U \ni e$ with $U \cap \Gamma = \lbrace e\rbrace$ and then an open $W \ni e$ with compact closure and
+$W^{-1}W \subseteq U$. Then $q$ is injective on every translate $xW$: if $xw\Gamma = xw'\Gamma$ with $w, w' \in W$, then
+$w^{-1}w' \in \Gamma \cap W^{-1}W = \lbrace e\rbrace$. By part 1 of the countability lemma there are $x_1, x_2, \dots$
+with $G = \bigcup_n x_nW$; if $G/\Gamma$ is compact, finitely many of the open sets $q(x_nW)$ already cover $G/\Gamma$, and
+we use only those $x_n$. Put
+$$
+D = \bigcup_n D_n, \qquad D_n = x_nW \setminus \bigcup_{m \lt n}x_mW\Gamma .
+$$
+Each $x_mW\Gamma$ is open, so $D$ is Borel, and in the compact case $D$ lies in the compact set
+$\bigcup_n x_n\overline W$ (a finite union).
+
+Let $x \in G$, and let $n$ be the least index with $x\Gamma \cap x_nW \ne \emptyset$ (it exists because the $x_nW\Gamma$
+cover $G$, in both cases). A coset meets $x_mW\Gamma$ exactly when it meets $x_mW$, so $x\Gamma$ misses
+$x_mW\Gamma$ for $m \lt n$, and $x\Gamma \cap D_n = x\Gamma \cap x_nW$, which is one point because $q$ is injective on
+$x_nW$. For $m \lt n$, $x\Gamma \cap D_m \subseteq x\Gamma \cap x_mW = \emptyset$. For $k \gt n$, $D_k$ misses $x_nW\Gamma \supseteq x\Gamma$.
+So $x\Gamma$ meets $D$ in exactly one point.
+</Proof>
+
+<Definition id="06YH" name="Lattice and covolume" notation="$\operatorname{covol}(\Gamma)$">
+Let $\Gamma$ be a discrete subgroup of a locally compact group $G$ with $\Delta_G = 1$ on $\Gamma$. Its *covolume* is
+$\operatorname{covol}(\Gamma) = \mu_{G/\Gamma}(G/\Gamma) \in (0, \infty]$, for the quotient measure determined by $\mu_G$ and
+counting measure on $\Gamma$. A *lattice* in $G$ is a discrete subgroup $\Gamma$ with $\Delta_G = 1$ on $\Gamma$ and
+$\operatorname{covol}(\Gamma) \lt \infty$; it is *cocompact* (or *uniform*) if $G/\Gamma$ is compact.
+</Definition>
+
+The covolume depends on the choice of $\mu_G$: replacing $\mu_G$ by $a\mu_G$ multiplies it by $a$. Whether it is
+finite does not depend on that choice. When $G$ is second countable, the covolume is $\mu_G(D)$ for any fundamental
+domain $D$, by the theorem on integrating over a fundamental domain.
+
+<Theorem id="06YI" name="Lattices and unimodularity">
+Let $G$ be a locally compact group and $\Gamma$ a discrete subgroup.
+
+1. If $G/\Gamma$ is compact, then $G$ is unimodular and $\Gamma$ is a lattice.
+2. If $G$ has a lattice, then $G$ is unimodular.
+</Theorem>
+
+<Proof>
+(1) The idea is that a partition of unity along the cosets $\Gamma x$ makes left translation by $\Gamma$, under which
+$\mu_G$ is invariant, do the work of right translation. Since $G/\Gamma$ is compact, the constant $1$ lies in
+$C_c(G/\Gamma)$, and the lemma that the averaging map is onto gives $g_0 \in C_c(G)$ with $g_0 \ge 0$ and
+$\sum_\gamma g_0(x\gamma) = 1$ for all $x$. (That lemma did not use the condition on modular functions.) Let
+$g(x) = g_0(x^{-1})$, so $g \in C_c(G)$, $g \ge 0$ and $\sum_\gamma g(\gamma x) = 1$ for all $x$. Fix $y \in G$. Then
+$$
+\Delta_G(y)^{-1}\int_G g\,d\mu_G = \int_G g(xy)\,d\mu_G(x) = \int_G g(xy)\sum_{\gamma}g(\gamma x)\,d\mu_G(x) .
+$$
+A term of the sum can be nonzero for some $x$ with $g(xy) \ne 0$ only if $\gamma$ lies in the compact set
+$\operatorname{supp} g\,y\,(\operatorname{supp} g)^{-1}$, so only finitely many $\gamma$ contribute and we may
+integrate term by term. Substituting $x \mapsto \gamma^{-1}x$, which preserves $\mu_G$,
+$$
+\sum_\gamma\int_G g(xy)g(\gamma x)\,d\mu_G(x) = \sum_\gamma\int_G g(\gamma^{-1}xy)g(x)\,d\mu_G(x)
+= \int_G g(x)\sum_\gamma g(\gamma^{-1}xy)\,d\mu_G(x) = \int_G g\,d\mu_G ,
+$$
+because $\sum_\gamma g(\gamma^{-1}z) = \sum_\gamma g(\gamma z) = 1$ for $z = xy$. Since $\int g\,d\mu_G \gt 0$, we get
+$\Delta_G(y) = 1$. So $G$ is unimodular, $\mu_{G/\Gamma}$ exists, and $\mu_{G/\Gamma}(G/\Gamma) \lt \infty$ because a
+Radon measure is finite on the compact set $G/\Gamma$.
+
+(2) Here the idea is that $\Delta_G$, being trivial on $\Gamma$, becomes a function on $G/\Gamma$, and
+translating by $y$ rescales its sublevel sets by the factor $\Delta_G(y)$. A finite invariant measure cannot
+distinguish a sublevel set from its rescaling, and this forces $\Delta_G(y) = 1$.
+
+Let $\Gamma$ be a lattice and $\mu = \mu_{G/\Gamma}$, a finite measure. Because $\Delta_G = 1$ on $\Gamma$, the
+function $\bar\Delta_G(x\Gamma) = \Delta_G(x)$ is well defined on $G/\Gamma$, and continuous by the universal property of
+the quotient topology. For $t \gt 0$ let $A_t = \lbrace x\Gamma : \bar\Delta_G(x\Gamma) \le t\rbrace$, a closed set. For
+$y \in G$, $x\Gamma \in \tau_y(A_t)$ means $\Delta_G(y^{-1}x) \le t$, that is $\Delta_G(x) \le \Delta_G(y)t$; so
+$\tau_y(A_t) = A_{\Delta_G(y)t}$ and, by invariance, $\mu(A_t) = \mu(A_{st})$ with $s = \Delta_G(y)$.
+
+Suppose $s \ne 1$; replacing $y$ by $y^{-1}$ we may take $s \gt 1$. The function $t \mapsto \mu(A_t)$ is
+nondecreasing and takes the same value at $t$ and $s^nt$ for every integer $n$, so it is constant, say equal to $c$.
+As $t \to \infty$ the sets $A_t$ increase to $G/\Gamma$, so $c = \mu(G/\Gamma) \gt 0$. As $t \to 0$ they decrease to
+the empty set, since $\bar\Delta_G \gt 0$, and because $\mu$ is finite, continuity from above
+(<Ref id="06AD" />) gives $c = 0$. This
+contradiction shows $\Delta_G(y) = 1$ for every $y$.
+</Proof>
+
+Finiteness of the covolume is essential in part 2: the subgroup $\lbrace 1\rbrace$ is discrete in every locally compact
+group, but it is a lattice only when $G$ is compact (<Ref id="06YO" />).
+
+### Fundamental domains for group actions
+
+Later in the book $\Gamma$ acts not on a group but on a space such as the upper half-plane, preserving a measure that is
+not a Haar measure. Only the comparison of two fundamental domains survives in that generality, and it is all that is
+needed.
+
+<Theorem id="06YJ" name="Folding" label="Proposition" long="Integrals over two fundamental domains of a group action agree">
+Let $(X, \mathcal{M}, \nu)$ be a measure space and $\Gamma$ a countable group acting on $X$ so that each map
+$x \mapsto \gamma x$ is a bijection carrying $\mathcal{M}$ onto $\mathcal{M}$ with $\nu(\gamma E) = \nu(E)$ for
+$E \in \mathcal{M}$. Let $Z$ be the normal subgroup of elements acting as the identity. Call $F \in \mathcal{M}$ a
+*fundamental domain* if $\nu\bigl(X \setminus \bigcup_{\gamma}\gamma F\bigr) = 0$ and $\nu(F \cap \gamma F) = 0$ for
+$\gamma \notin Z$. If $F$, $F'$ are fundamental domains and $\psi \colon X \to [0, \infty]$ is measurable with
+$\psi(\gamma x) = \psi(x)$ for all $\gamma$ and $x$, then $\int_F\psi\,d\nu = \int_{F'}\psi\,d\nu$. The same holds for
+complex measurable $\Gamma$-invariant $\psi$ with $\int_F\lvert\psi\rvert\,d\nu \lt \infty$.
+</Theorem>
+
+<Proof>
+Choose a set $R$ of representatives of the cosets $\gamma Z$; it is countable, and since $Z$ is normal, $R^{-1}$ is again
+a set of representatives. For $z \in Z$ we have $\gamma zF' = \gamma F'$, so the sets $\gamma F'$ with $\gamma \in R$ cover $X$
+up to a null set. For distinct $\gamma, \gamma' \in R$ we have $\gamma^{-1}\gamma' \notin Z$, so
+$\gamma F' \cap \gamma'F' = \gamma(F' \cap \gamma^{-1}\gamma'F')$ is null. Hence
+$\mathbf{1}_F = \sum_{\gamma \in R}\mathbf{1}_{F \cap \gamma F'}$ almost everywhere, and by monotone convergence
+$$
+\int_F\psi\,d\nu = \sum_{\gamma \in R}\int_{F \cap \gamma F'}\psi\,d\nu = \sum_{\gamma \in R}\int_{\gamma^{-1}F \cap F'}\psi\,d\nu .
+$$
+The second step substitutes $x = \gamma y$: the map $y \mapsto \gamma y$ preserves $\nu$, so
+$\int\Phi(\gamma y)\,d\nu(y) = \int\Phi\,d\nu$ for measurable $\Phi \ge 0$ (the image-measure formula of
+<Ref id="06IE" />), and
+$\mathbf{1}_{F \cap \gamma F'}(\gamma y)\psi(\gamma y) = \mathbf{1}_{\gamma^{-1}F \cap F'}(y)\psi(y)$. The last sum is the
+first one with the roles of $F$ and $F'$ exchanged and $R$ replaced by $R^{-1}$, so it equals $\int_{F'}\psi\,d\nu$. For
+complex $\psi$, the case of $\lvert\psi\rvert$ shows $\int_{F'}\lvert\psi\rvert\,d\nu \lt \infty$, and the same chain of
+equalities holds with absolutely convergent sums, applied to the real and imaginary parts of $\psi$.
+</Proof>
+
+With $X = G$, the action $\gamma \cdot x = x\gamma^{-1}$ and $\nu = \mu_G$ (preserved because $\Delta_G = 1$ on $\Gamma$),
+the fundamental domains of the proposition are those defined earlier, and $Z = \lbrace e\rbrace$. For
+$\operatorname{SL}_2(\mathbb{Z})$ acting on the upper half-plane with the measure $y^{-2}\,dx\,dy$, the group $Z$ is
+$\lbrace \pm I\rbrace$. Every fundamental domain in the sense of <Ref id="0591" /> is one in the sense of the
+proposition, so the proposition, applied to a subgroup of finite index in $\operatorname{SL}_2(\mathbb{Z})$, gives
+part 3 of <Ref id="0592" />.
+
+## Lattices in Euclidean space
+
+For $\mathbb{R}^n$ under addition, Lebesgue measure $\lambda_n$ on the Borel sets is a Haar measure
+(<Ref id="0740" />), and the group is abelian,
+so every discrete subgroup $\Lambda$ satisfies the condition on modular functions. We write cosets additively, $x + \Lambda$.
+
+<Theorem id="06YK" name="Covolume of a lattice in Euclidean space" label="Proposition">
+Let $A \in \operatorname{GL}_n(\mathbb{R})$ and $\Lambda = A\mathbb{Z}^n$. Then $\Lambda$ is discrete, $D = A[0, 1)^n$ is a
+strict fundamental domain, and for $\mu_G = \lambda_n$
+$$
+\operatorname{covol}(\Lambda) = \lambda_n(D) = \lvert\det A\rvert .
+$$
+In particular $\mathbb{R}^n/\mathbb{Z}^n$ has measure $1$, and for $n = 1$, for every Borel $f \colon \mathbb{R} \to [0, \infty]$,
+$$
+\int_{\mathbb{R}}f(x)\,dx = \int_0^1\sum_{m \in \mathbb{Z}}f(x + m)\,dx .
+$$
+</Theorem>
+
+<Proof>
+The open ball of radius $\tfrac12$ about a point of $\mathbb{Z}^n$ contains no other point of $\mathbb{Z}^n$, so $\mathbb{Z}^n$ is
+discrete, and so is its image under the homeomorphism $x \mapsto Ax$. Every $y \in \mathbb{R}^n$ is uniquely $m + t$ with
+$m \in \mathbb{Z}^n$ and $t \in [0, 1)^n$ (take integer and fractional parts of the coordinates). Applied to $y = A^{-1}x$,
+this says that the coset $x + \Lambda$ meets $D$ in exactly one point, $At$. So $D$ is a strict fundamental domain, and by the
+theorem on integrating over a fundamental domain $\operatorname{covol}(\Lambda) = \lambda_n(D)$. By the effect of linear maps
+on Lebesgue measure (<Ref id="06EF" />),
+$\lambda_n(A[0, 1)^n) = \lvert\det A\rvert\lambda_n([0, 1)^n) = \lvert\det A\rvert$. The formula for $n = 1$ is the last
+formula of the theorem on fundamental domains with $D = [0, 1)$.
+</Proof>
+
+This agrees with the covolume of a lattice in $\mathbb{R}^m$ defined by a determinant on <Ref id="03J0" />; the proposition
+shows that it is the measure of the quotient. The figure below shows why different fundamental domains have the same area.
+
+<Diagram name="069C-two-fundamental-domains" alt="Points of a lattice in the plane with basis v1 = (2, 0.5) and v2 = (0.5, 1.5). The parallelogram D with vertices 0, v1, v1 + v2, v2 is shaded; a second parallelogram D' with vertices 0, v1, 2v1 + v2, v1 + v2 is outlined with dashes. The triangle of D' outside D (vertices v1, 2v1 + v2, v1 + v2) is shaded differently, and an arrow labelled minus v1 carries it onto the triangle of D outside D' (vertices 0, v1 + v2, v2).">
+The parallelograms $D$ (on $v_1, v_2$) and $D'$ (on $v_1, v_1 + v_2$) are both fundamental domains for the lattice
+$\mathbb{Z}v_1 + \mathbb{Z}v_2$. The part of $D'$ outside $D$ is moved by the lattice vector $-v_1$ exactly onto the part
+of $D$ outside $D'$, so the two areas agree. The folding proposition does this cutting and moving in general.
+</Diagram>
+
+## Extensions by the positive reals
+
+The group of ideles of a number field has a norm map onto $\mathbb{R}_{\gt 0}$, and its kernel contains the
+multiplicative group of the field as a discrete subgroup with compact quotient. Tate's proof of the functional
+equation of Hecke $L$-functions integrates over the ideles by first integrating over the kernel and then over the
+value of the norm. This section proves that decomposition for an abstract abelian group; the number-field facts it
+needs as input belong to the chapters on adeles. On $\mathbb{R}_{\gt 0}$ we use the Haar measure $d^\times t = dt/t$
+(<Ref id="06UI" />).
+
+<Theorem id="06YL" name="Integrating along the norm" long="Integration over an abelian group fibred over the positive reals">
+Let $G$ be an abelian locally compact group, $\lVert\cdot\rVert \colon G \to \mathbb{R}_{\gt 0}$ a continuous surjective
+homomorphism, and $j \colon \mathbb{R}_{\gt 0} \to G$ a continuous homomorphism with $\lVert j(t)\rVert = t$ for all $t$.
+Let $G^1 = \lbrace x : \lVert x\rVert = 1\rbrace$.
+
+1. $G^1$ is a closed subgroup, and $\Phi(t, c) = j(t)c$ is an isomorphism of topological groups
+   $\mathbb{R}_{\gt 0} \times G^1 \to G$.
+2. Suppose $G$ is second countable, and let $\mu_G$ be a Haar measure on $G$. There is exactly one Haar measure
+   $\mu_{G^1}$ on $G^1$ such that for every Borel $F \colon G \to [0, \infty]$ the function
+   $t \mapsto \int_{G^1}F(j(t)c)\,d\mu_{G^1}(c)$ is Borel and
+   $$
+   \int_G F\,d\mu_G = \int_0^\infty\int_{G^1}F(j(t)c)\,d\mu_{G^1}(c)\,\frac{dt}{t} .
+   $$
+   The same holds for Borel $F \in L^1(\mu_G)$, the inner integral then existing for almost every $t$. In particular
+   $\mu_G(G^1) = 0$.
+3. Let moreover $\Gamma \subseteq G^1$ be a discrete subgroup, and $\mu_{G^1/\Gamma}$ the quotient measure for $\mu_{G^1}$
+   and counting measure. Then $\mu_{G^1/\Gamma}$ is a Haar measure on the abelian group $G^1/\Gamma$, invariant under
+   $c \mapsto c^{-1}$, finite if $G^1/\Gamma$ is compact, and for every Borel $F \ge 0$
+   $$
+   \int_G F\,d\mu_G = \int_0^\infty\int_{G^1/\Gamma}\sum_{\gamma \in \Gamma}F(\gamma j(t)c)\,d\mu_{G^1/\Gamma}(c\Gamma)\,\frac{dt}{t} ,
+   $$
+   the inner integral being a Borel function of $t$. The same holds for Borel $F \in L^1(\mu_G)$, where for almost every
+   $t$ the sum converges absolutely for almost every $c\Gamma$ and the inner integral exists.
+</Theorem>
+
+<Proof>
+(1) $G^1$ is the preimage of the closed set $\lbrace 1\rbrace$, hence a closed subgroup. The map $\Phi$ is continuous, as a
+product of continuous maps, and a homomorphism because $G$ is abelian. Since $\lVert j(t)c\rVert = t$, the inverse is
+$x \mapsto \bigl(\lVert x\rVert,\ j(\lVert x\rVert)^{-1}x\bigr)$, which is continuous. So $\Phi$ is an isomorphism of
+topological groups.
+
+(2) $G^1$ and $\mathbb{R}_{\gt 0} \times G^1$ are second countable. The measure $\mu'(E) = \mu_G(\Phi(E))$ on
+$\mathbb{R}_{\gt 0} \times G^1$ is a Haar measure: $\Phi$ is a homeomorphism, so $\mu'$ is Radon, and
+$\mu'((t, c)E) = \mu_G(\Phi(t, c)\Phi(E)) = \mu'(E)$. Choose any Haar measure $\mu_1$ on $G^1$. By the proposition on
+products, $d^\times t \otimes \mu_1$ is a Haar measure on $\mathbb{R}_{\gt 0} \times G^1$, so by uniqueness
+$\mu' = a\,(d^\times t \otimes \mu_1)$ with $a \gt 0$. Put $\mu_{G^1} = a\mu_1$. Since $\mu_G$ is the image of $\mu'$ under
+$\Phi$, the image-measure formula and Tonelli's theorem give, for Borel $F \ge 0$,
+$$
+\int_G F\,d\mu_G = \int F \circ \Phi\,d(d^\times t \otimes \mu_{G^1}) = \int_0^\infty\int_{G^1}F(j(t)c)\,d\mu_{G^1}(c)\,\frac{dt}{t} ,
+$$
+with the inner integral Borel in $t$. For $F \in L^1(\mu_G)$, Fubini's theorem
+(<Ref id="06O8" />) gives the same
+identity, with the inner integral defined for almost every $t$. Taking $F = \mathbf{1}_{G^1}$, the inner integral vanishes
+except at $t = 1$, a $d^\times t$-null point, so $\mu_G(G^1) = 0$. If another Haar measure $\mu_2$ on $G^1$ has the
+property, take $F = \mathbf{1}_{\Phi([1, e) \times E)}$ for a Borel $E \subseteq G^1$: since
+$\int_1^e dt/t = 1$, both formulas give $\mu_G(\Phi([1, e) \times E)) = \mu_{G^1}(E) = \mu_2(E)$.
+
+(3) $G^1$ is abelian, so the corollary on normal subgroups makes $\mu_{G^1/\Gamma}$ a Haar measure on the abelian group
+$G^1/\Gamma$; the lemma on inversion makes it invariant under $c \mapsto c^{-1}$; and a Radon measure is finite on a compact
+space. For fixed $t$, the function $c \mapsto F(j(t)c)$ is Borel on $G^1$, and the unfolding theorem in $G^1$ gives
+$$
+\int_{G^1}F(j(t)c)\,d\mu_{G^1}(c) = \int_{G^1/\Gamma}\sum_{\gamma \in \Gamma}F(j(t)c\gamma)\,d\mu_{G^1/\Gamma}(c\Gamma) .
+$$
+Since $G$ is abelian, $j(t)c\gamma = \gamma j(t)c$. Inserting this into (2) gives the formula for $F \ge 0$, and shows
+that the inner integral, being equal to the left side, is a Borel function of $t$. For $F \in L^1(\mu_G)$, (2) gives a
+$d^\times t$-null set outside which $c \mapsto F(j(t)c)$ is in $L^1(\mu_{G^1})$; for those $t$, part 1 of the unfolding
+theorem in its $L^1$ form gives the displayed identity, and integrating over $t$ gives the formula.
+</Proof>
+
+For the ideles $\mathbb{A}_K^\times$ of a number field $K$, with $\lVert\cdot\rVert$ the idelic norm, $j$ an embedding of
+$\mathbb{R}_{\gt 0}$ at an archimedean place, $G^1 = \mathbb{A}_K^1$ and $\Gamma = K^\times$, part 3 is the unfolding of the
+idelic integral used in Tate's thesis, with $c$ running over $C_K^1 = \mathbb{A}_K^1/K^\times$. The inputs about number
+fields (that $\mathbb{A}_K^\times$ is second countable, that $K^\times$ is discrete in $\mathbb{A}_K^1$, and that the quotient is
+compact) are not measure theory and are proved where the ideles are studied.
+
+## Examples
+
+**A quotient with no invariant measure.** Let $G$ be the group of pairs $(a, b)$ with $a \gt 0$ and $b \in \mathbb{R}$,
+with $(a, b)(a', b') = (aa', ab' + b)$; it acts on $\mathbb{R}$ by $x \mapsto ax + b$. Its left Haar measure is
+$a^{-2}\,da\,db$: left multiplication by $(a_0, b_0)$ is the linear-plus-constant map $(a, b) \mapsto (a_0a, a_0b + b_0)$,
+with Jacobian determinant $a_0^2$, and the density at the image is $(a_0a)^{-2}$, so the product is $a^{-2}$ again. Right
+multiplication by $(a', b')$ is $(a, b) \mapsto (aa', ab' + b)$, with Jacobian determinant $a'$, so
+$\mu_G(E(a', b')) = \int_E a'(aa')^{-2}\,da\,db = a'^{-1}\mu_G(E)$ and $\Delta_G(a', b') = 1/a'$. (These are the computations
+of <Ref id="069B" />.) Let $H = \lbrace (a, 0)\rbrace \cong \mathbb{R}_{\gt 0}$, closed and abelian, so $\Delta_H = 1$, while
+$\Delta_G(a, 0) = 1/a$. By the theorem on invariant measures, $G/H$ has no nonzero $G$-invariant Radon measure.
+
+We can see this directly. The coset $(a', b')H$ consists of the pairs with second coordinate $b'$, so $b'$ identifies
+$G/H$ with $\mathbb{R}$, and $(a, b)$ acts by $b' \mapsto ab' + b$. An invariant measure would be invariant under the
+translations $b' \mapsto b' + b$, hence equal to $c\lambda$ on Borel sets (<Ref id="06ED" />),
+and invariant under $b' \mapsto 2b'$, which doubles $\lambda$; so $c = 0$. The same group has no lattice, by the theorem on
+lattices and unimodularity, since it is not unimodular.
+
+**A discrete subgroup that is not a lattice.** In $\mathbb{R}^2$ the subgroup $\Gamma = \mathbb{Z} \times \lbrace 0\rbrace$ is
+discrete. The strip $D = [0, 1) \times \mathbb{R}$ is a strict fundamental domain (each coset $(x, y) + \Gamma$ meets it in the
+point whose first coordinate is the fractional part of $x$), and $\lambda_2(D) = \infty$, so
+$\operatorname{covol}(\Gamma) = \infty$. The quotient $\mathbb{R}^2/\Gamma$ is a cylinder $\mathbb{R}/\mathbb{Z} \times \mathbb{R}$:
+a lattice must be large enough to have a quotient of finite measure, and this one is too thin.
+
+**A shear.** In the second figure the lattice has basis $v_1 = (2, \tfrac12)$, $v_2 = (\tfrac12, \tfrac32)$, so its covolume is
+$\lvert 2 \cdot \tfrac32 - \tfrac12 \cdot \tfrac12\rvert = \tfrac{11}4$. The parallelogram $D'$ on $v_1$ and $v_1 + v_2$ has area
+$\lvert\det(v_1, v_1 + v_2)\rvert = \lvert\det(v_1, v_2)\rvert = \tfrac{11}4$ too, as the theorem on fundamental domains
+predicts, and the figure shows the cut-and-move behind it.
+
+**The modular group.** The group $\operatorname{SL}_2(\mathbb{Z})$ is a discrete subgroup of $\operatorname{SL}_2(\mathbb{R})$ and acts on
+the upper half-plane preserving $y^{-2}\,dx\,dy$. Its standard fundamental domain has measure $\pi/3$ for this measure, as computed on
+<Ref id="00S4" />, and the folding proposition shows that every fundamental domain has the same measure.
+
+## Exercises
+
+<Exercise id="06YM" difficulty="1">
+(a) Show that $\Lambda = \lbrace (a, b) \in \mathbb{Z}^2 : a \equiv b \pmod 2\rbrace$ is a lattice in $\mathbb{R}^2$ and find its
+covolume for $\lambda_2$. (b) Identify $\mathbb{C}$ with $\mathbb{R}^2$ by $x + iy \mapsto (x, y)$ and let
+$\omega = -\tfrac12 + \tfrac{\sqrt3}{2}i$. Find the covolume of $\mathbb{Z} + \mathbb{Z}\omega$ and a strict fundamental domain for it.
+
+<Solution>
+
+(a) We claim $\Lambda = \mathbb{Z}(1, 1) + \mathbb{Z}(1, -1)$. Indeed $m(1, 1) + n(1, -1) = (m + n, m - n)$ has coordinates
+of the same parity; conversely, if $a \equiv b \pmod 2$ then $m = (a + b)/2$ and $n = (a - b)/2$ are integers with
+$(a, b) = m(1, 1) + n(1, -1)$. With $A$ the matrix with columns $(1, 1)$ and $(1, -1)$, $\Lambda = A\mathbb{Z}^2$ and
+$\det A = -1 - 1 = -2$. By the proposition on lattices in Euclidean space, $\Lambda$ is a lattice and
+$\operatorname{covol}(\Lambda) = 2$. This is $[\mathbb{Z}^2 : \Lambda]\operatorname{covol}(\mathbb{Z}^2) = 2 \cdot 1$, as
+<Ref id="06YP" /> predicts.
+
+(b) $\mathbb{Z} + \mathbb{Z}\omega = A\mathbb{Z}^2$ with $A$ the matrix with columns $(1, 0)$ and $(-\tfrac12, \tfrac{\sqrt3}2)$,
+so $\det A = \tfrac{\sqrt3}2$ and the covolume is $\tfrac{\sqrt3}2$. A strict fundamental domain is
+$A[0, 1)^2 = \lbrace s + t\omega : 0 \le s, t \lt 1\rbrace$, the half-open rhombus with vertices $0$, $1$, $1 + \omega$, $\omega$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="06YN" difficulty="1">
+Use the unfolding formula for $\mathbb{Z} \subseteq \mathbb{R}$ to compute $\int_0^1\sum_{n \in \mathbb{Z}}e^{-\lvert x + n\rvert}\,dx$ in
+two ways: from $\int_{\mathbb{R}}e^{-\lvert x\rvert}\,dx$, and by summing the series in closed form first.
+
+<Solution>
+
+First way: by the unfolding formula the integral is $\int_{\mathbb{R}}e^{-\lvert x\rvert}\,dx = 2\int_0^\infty e^{-x}\,dx = 2$.
+
+Second way: for $0 \le x \lt 1$ we have $x + n \ge 0$ for $n \ge 0$ and $x + n \lt 0$ for $n \le -1$, so
+$$
+\sum_{n \in \mathbb{Z}}e^{-\lvert x + n\rvert} = \sum_{n \ge 0}e^{-x - n} + \sum_{m \ge 1}e^{x - m}
+= \frac{e^{-x}}{1 - e^{-1}} + \frac{e^{x - 1}}{1 - e^{-1}} .
+$$
+Since $\int_0^1 e^{-x}\,dx = 1 - e^{-1}$ and $\int_0^1 e^{x - 1}\,dx = 1 - e^{-1}$, the integral is
+$\frac{2(1 - e^{-1})}{1 - e^{-1}} = 2$. The two answers agree.
+
+</Solution>
+</Exercise>
+
+<Exercise id="06YO" difficulty="2">
+Let $G$ be a locally compact group and $F$ a finite subgroup. Show that $F$ is discrete with $\Delta_G = 1$ on $F$, that
+$\mu_G(G) = \lvert F\rvert\operatorname{covol}(F)$, and hence that $F$ is a lattice if and only if $G$ is compact. (You may use that
+$G$ is compact if and only if $\mu_G(G) \lt \infty$, from <Ref id="06UE" />.)
+
+<Hint>
+
+Apply Weil's formula to an increasing sequence of functions in $C_c(G)$, or argue with the Riesz theorem directly; for
+the condition on modular functions, look at the image of $F$ under $\Delta_G$.
+
+</Hint>
+
+<Solution>
+
+A finite subset of a Hausdorff space is discrete in the subspace topology, since each of its points can be separated from
+the others by finitely many open sets. The image $\Delta_G(F)$ is a finite subgroup of $\mathbb{R}_{\gt 0}$, and the only one is
+$\lbrace 1\rbrace$ (if $t \ne 1$ the powers $t^n$ are all distinct). So $\mu_{G/F}$ exists.
+
+For $\varphi \in C_c(G/F)$ we have $\varphi \circ q \in C_c(G)$: its support is $q^{-1}(\operatorname{supp}\varphi) = KF$ for a compact
+$K$ with $q(K) = \operatorname{supp}\varphi$, a finite union of compact sets $Kx$. Also $P(\varphi \circ q) = \lvert F\rvert\varphi$.
+So Weil's formula gives $\int_G\varphi \circ q\,d\mu_G = \lvert F\rvert\int\varphi\,d\mu_{G/F}$. The inner regularity of Radon
+measures on open sets, together with Urysohn's lemma, gives
+$\mu_{G/F}(G/F) = \sup\lbrace\int\varphi\,d\mu_{G/F} : \varphi \in C_c(G/F), 0 \le \varphi \le 1\rbrace$, and likewise for $G$; the
+functions $\varphi \circ q$ range over functions $0 \le \psi \le 1$ in $C_c(G)$, and every such $\psi$ lies below one of them (take
+$\varphi \ge \mathbf{1}_{q(\operatorname{supp}\psi)}$). Hence $\mu_G(G) = \lvert F\rvert\mu_{G/F}(G/F) = \lvert F\rvert\operatorname{covol}(F)$.
+So $\operatorname{covol}(F) \lt \infty$ exactly when $\mu_G(G) \lt \infty$, which happens exactly when $G$ is compact.
+
+</Solution>
+</Exercise>
+
+<Exercise id="06YP" difficulty="2">
+Let $G$ be second countable, $\Gamma$ a discrete subgroup with $\Delta_G = 1$ on $\Gamma$, and $\Gamma' \subseteq \Gamma$ a
+subgroup of finite index $m$. Show that $\operatorname{covol}(\Gamma') = m\operatorname{covol}(\Gamma)$ (both sides may be
+$\infty$). Deduce that a subgroup of finite index in a lattice is a lattice.
+
+<Hint>
+
+Write $\Gamma = \gamma_1\Gamma' \sqcup \cdots \sqcup \gamma_m\Gamma'$ and try $D' = D\gamma_1 \cup \cdots \cup D\gamma_m$ for a
+strict fundamental domain $D$ of $\Gamma$.
+
+</Hint>
+
+<Solution>
+
+$\Gamma'$ is discrete as a subset of $\Gamma$, and $\Delta_G = 1$ on it. Let $D$ be a strict fundamental domain for $\Gamma$ and
+$D' = \bigcup_i D\gamma_i$, a Borel set. Let $x \in G$, and write $x = d_0\gamma_0$ with $d_0 \in D$, $\gamma_0 \in \Gamma$ (unique).
+A point of $D' \cap x\Gamma'$ is $d\gamma_i = d_0\gamma_0\gamma'$ with $d \in D$, $\gamma' \in \Gamma'$. Then $d$ and $d_0$ lie in
+$D$ and in the same $\Gamma$-coset, so $d = d_0$ and $\gamma_i = \gamma_0\gamma'$, that is, $\gamma_i \in \gamma_0\Gamma'$. Exactly one
+$i$ has this property, and then $\gamma' = \gamma_0^{-1}\gamma_i$ is determined. So $D'$ meets $x\Gamma'$ in exactly one point, and
+$D'$ is a strict fundamental domain for $\Gamma'$. The same argument shows that the sets $D\gamma_i$ are disjoint, so
+$\mu_G(D') = \sum_i\mu_G(D\gamma_i) = \sum_i\Delta_G(\gamma_i)\mu_G(D) = m\,\mu_G(D)$. By the theorem on integrating over a fundamental
+domain, $\operatorname{covol}(\Gamma') = m\operatorname{covol}(\Gamma)$; if $\Gamma$ is a lattice, the right side is finite.
+
+</Solution>
+</Exercise>
+
+<Exercise id="06YQ" difficulty="2">
+Let $G$ be second countable and $\Gamma$ a discrete subgroup with $\Delta_G = 1$ on $\Gamma$, and let $E \subseteq G$ be Borel.
+(a) Show that if $q$ is injective on $E$, then $\mu_G(E) \le \operatorname{covol}(\Gamma)$, and if $q(E) = G/\Gamma$, then
+$\mu_G(E) \ge \operatorname{covol}(\Gamma)$. (b) Deduce *Blichfeldt's principle*: if $\Lambda$ is a lattice in $\mathbb{R}^n$ and
+$E \subseteq \mathbb{R}^n$ is a Borel set with $\lambda_n(E) \gt \operatorname{covol}(\Lambda)$, then $E$ contains two distinct
+points whose difference lies in $\Lambda$.
+
+<Solution>
+
+(a) Unfold $\mathbf{1}_E$: $\mu_G(E) = \int_{G/\Gamma}N_E\,d\mu_{G/\Gamma}$, where $N_E(x\Gamma) = \sum_\gamma\mathbf{1}_E(x\gamma)$ is the
+number of points of $E$ in the coset $x\Gamma$. If $q$ is injective on $E$, then $N_E \le 1$, so $\mu_G(E) \le \mu_{G/\Gamma}(G/\Gamma)$.
+If $q(E) = G/\Gamma$, then $N_E \ge 1$, so $\mu_G(E) \ge \mu_{G/\Gamma}(G/\Gamma)$.
+
+(b) If no two distinct points of $E$ differ by an element of $\Lambda$, then the map $x \mapsto x + \Lambda$ is injective on $E$,
+and (a) gives $\lambda_n(E) \le \operatorname{covol}(\Lambda)$. So if $\lambda_n(E) \gt \operatorname{covol}(\Lambda)$, there are
+$x \ne y$ in $E$ with $x - y \in \Lambda$. This is the first step in the proof of Minkowski's convex body theorem.
+
+</Solution>
+</Exercise>
+
+<Exercise id="06YR" difficulty="2">
+Let $G = \mathbb{C}^\times$ with Haar measure $\mu_G = dx\,dy/(x^2 + y^2)$ (writing $z = x + iy$), $\lVert z\rVert = \lvert z\rvert$
+and $j(t) = t$, so that $G^1$ is the unit circle $S^1$. (a) Find the measure $\mu_{G^1}$ of the theorem on integrating along the
+norm, and its total mass. (b) What is the total mass if $\mu_G$ is replaced by $2\,dx\,dy/(x^2 + y^2)$? (c) For $\Gamma = \mu_n$,
+the $n$-th roots of unity, find $\operatorname{covol}(\Gamma)$ in $S^1$ for the measure of (a).
+
+<Hint>
+
+Use polar coordinates (<Ref id="06M8" />) on the set $\lbrace re^{i\theta} : 1 \le r \lt e,\ e^{i\theta} \in E\rbrace$.
+
+</Hint>
+
+<Solution>
+
+(a) For a Borel $E \subseteq S^1$ let $\tilde E = \lbrace\theta \in [0, 2\pi) : e^{i\theta} \in E\rbrace$. The set
+$\Phi([1, e) \times E)$ is $\lbrace re^{i\theta} : 1 \le r \lt e,\ \theta \in \tilde E\rbrace$, and in polar coordinates, where
+$dx\,dy = r\,dr\,d\theta$,
+$$
+\mu_G(\Phi([1, e) \times E)) = \int_{\tilde E}\int_1^e\frac{r\,dr}{r^2}\,d\theta = \lambda(\tilde E)\int_1^e\frac{dr}{r} = \lambda(\tilde E) .
+$$
+By the uniqueness argument in the proof of the theorem, $\mu_{G^1}(E) = \lambda(\tilde E)$: the measure is arc length, of total mass $2\pi$.
+
+(b) Doubling $\mu_G$ doubles $\mu_{G^1}$, so the total mass is $4\pi$.
+
+(c) $\mu_n$ is finite, so by <Ref id="06YO" /> (applied in the compact group $S^1$),
+$\operatorname{covol}(\mu_n) = \mu_{G^1}(S^1)/n = 2\pi/n$. A strict fundamental domain is the arc
+$\lbrace e^{i\theta} : 0 \le \theta \lt 2\pi/n\rbrace$, of length $2\pi/n$, in agreement.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The restricted products of <Ref id="069D" /> build the ideles from local groups and give them a Haar measure that is a product of
+local Haar measures; combined with the theorem on integrating along the norm, this is the integration theory of Tate's thesis on
+<Ref id="0039" />, where the unfolding over $K^\times \subseteq \mathbb{A}_K^1$ turns the global zeta integral into an integral over
+the compact group $C_K^1$ of a sum over the field. On <Ref id="00S4" /> the folding of fundamental domains for
+$\operatorname{SL}_2(\mathbb{Z})$ and its subgroups is the step that makes the Petersson inner product well defined and lets one compute
+adjoints of Hecke operators. Covolumes of lattices in $\mathbb{R}^n$, and Blichfeldt's principle of <Ref id="06YQ" />, are the measure-theoretic
+side of the geometry of numbers on <Ref id="00Q5" />.

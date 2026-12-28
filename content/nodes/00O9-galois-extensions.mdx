@@ -1,0 +1,735 @@
+---
+id: "00O9"
+title: 'Galois extensions'
+summary: 'The extensions with as many automorphisms as their degree: equivalent characterisations, normality via stability under embeddings, and the Galois closure.'
+kind: theorem
+area: galois-theory
+level: undergrad
+unit: galois-theory
+requires: ["00O7"]
+recommended: ["00O8"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 80
+sources:
+  - "dummit-foote §14.1-14.2"
+  - "lang-algebra Ch. VI"
+lean:
+  - 'IsGalois'
+  - 'IsGalois.tfae'
+  - 'IsGalois.of_separable_splitting_field'
+  - 'IsGalois.tower_top_of_isGalois'
+tags: []
+---
+
+Compare two extensions of $\mathbb{Q}$ inside $\mathbb{C}$. The first is
+$L_1 = \mathbb{Q}(\sqrt 2, \sqrt 3)$, which has degree $4$ (<Ref id="00O0" />). Let us look for its
+automorphisms. An automorphism of $L_1$ fixes every rational number, so it must send $\sqrt 2$ to a
+root of $x^2 - 2$ and $\sqrt 3$ to a root of $x^2 - 3$ (<Ref id="01VT" number />). So $\sqrt 2$ can go
+to $\sqrt 2$ or $-\sqrt 2$, and $\sqrt 3$ can go to $\sqrt 3$ or $-\sqrt 3$. The images of these two
+elements determine the automorphism, so there are at most $2 \cdot 2 = 4$ of them, one for each
+choice of signs. We shall see that all four choices do give automorphisms. So $L_1$ has exactly as
+many automorphisms as its degree.
+
+The second extension is $L_2 = \mathbb{Q}(\sqrt[3]{2})$, where $\sqrt[3]{2}$ is the real cube root. It
+has degree $3$. An automorphism must send $\sqrt[3]{2}$ to a root of $x^3 - 2$, and this polynomial has
+three roots in $\mathbb{C}$, namely
+$$
+\sqrt[3]{2}, \qquad \omega\sqrt[3]{2}, \qquad \omega^2\sqrt[3]{2}, \qquad \text{where } \omega = e^{2\pi i/3} .
+$$
+But $L_2$ consists of real numbers, and the last two roots are not real. An automorphism of $L_2$ has
+nowhere to send $\sqrt[3]{2}$ except to itself. So the identity is the only automorphism, one where the
+degree would allow three.
+
+<Diagram name="00O9-roots-of-x3-minus-2" alt="The complex plane with the circle of radius the cube root of 2. The three roots of x cubed minus 2 are the corners of an equilateral triangle on the circle. One of them, the real cube root of 2, lies on the real axis, which is drawn as a thick line. The other two, omega times and omega squared times the cube root of 2, lie off the axis to its left, one above and one below.">
+The field $L_2 = \mathbb{Q}(\sqrt[3]{2})$ is contained in the real line (thick), and the real line
+meets the set of roots of $x^3 - 2$ in a single point. The other two roots are out of reach for an
+automorphism of $L_2$.
+</Diagram>
+
+Dedekind's bound (<Ref id="01VW" number />) says that a finite extension never has more automorphisms
+than its degree. In this chapter we study the extensions that reach the bound, as $L_1$ does. They
+are called Galois extensions, and they are the ones in which a group of automorphisms gives complete
+information about the fields.
+
+What can stop an extension from reaching the bound? One obstacle we have just met: $L_2$ contains
+one root of $x^3 - 2$ but not the others, so there are too few places for that root to go. There is
+a second obstacle, which does not occur over $\mathbb{Q}$. In characteristic $p$, an irreducible
+polynomial can have repeated roots, and then it has fewer different roots than its degree, again
+leaving too few places to go. The main theorem of the chapter says that these are the only two
+obstacles.
+
+## Galois extensions
+
+Throughout, $K$ is a field. When we need an algebraic closure of $K$ we fix one and call it
+$\overline{K}$ (<Ref id="00O2" />). We recall the two properties that rule out the two obstacles. An
+algebraic extension $L/K$ is *normal* if every irreducible polynomial in $K[x]$ that has a root in
+$L$ splits over $L$, that is, factors into linear factors in $L[x]$ (<Ref id="01U1" number />). It is
+*separable* if the minimal polynomial over $K$ of every element of $L$ has distinct roots
+(<Ref id="01UN" number />). A nonconstant polynomial is called separable if it has no repeated root in
+a splitting field.
+
+<Definition id="01W7" name="Galois extension">
+A finite extension $L/K$ is *Galois* if
+$$
+\#\operatorname{Aut}(L/K) = [L : K] .
+$$
+An algebraic extension $L/K$, finite or not, is *Galois* if it is normal and separable. When $L/K$
+is Galois, $\operatorname{Aut}(L/K)$ is called the *Galois group* of $L/K$ and written
+$\operatorname{Gal}(L/K)$.
+</Definition>
+
+For a finite extension we now have two definitions. The main theorem below shows that they agree, so
+there is no ambiguity. For finite extensions we shall work with the first definition until the
+theorem is proved. The second one is needed for extensions of infinite degree, such as
+$\overline{\mathbb{Q}}/\mathbb{Q}$, where comparing two infinite numbers would say nothing useful.
+Those extensions come later in the book, and in this chapter the extensions we call Galois are finite.
+
+Some examples are already available. The extension $\mathbb{C}/\mathbb{R}$ has degree $2$, and it has
+the two automorphisms found in <Ref id="00O7" />, the identity and complex conjugation. So it is
+Galois. Every extension $L/K$ of finite fields is Galois, because $\operatorname{Aut}(L/K)$ is
+cyclic of order $[L : K]$, generated by $a \mapsto a^q$ with $q = \#K$ (<Ref id="01W4" number />). The
+extension $L_2/\mathbb{Q}$ is not Galois, since it has one automorphism and degree $3$.
+
+## Four ways to recognise a Galois extension
+
+Counting all automorphisms of a field is not a convenient test. We would like to look at an extension
+such as $L_1/\mathbb{Q}$ and see that it is Galois before we know a single automorphism. The next
+theorem gives such a test, together with two other descriptions of Galois extensions.
+
+<Theorem id="01W9" name="Characterisations of finite Galois extensions">
+Let $L/K$ be a finite extension and $G = \operatorname{Aut}(L/K)$. The following are equivalent.
+
+1. $L/K$ is Galois, that is, $\#G = [L : K]$.
+2. $L^G = K$: the only elements of $L$ fixed by every automorphism are those of $K$.
+3. $L/K$ is normal and separable.
+4. $L$ is the splitting field over $K$ of a separable polynomial in $K[x]$.
+</Theorem>
+
+The four conditions look at different things. Condition 1 is a count. Condition 2 is about which
+elements the automorphisms fix. Condition 3 speaks about the minimal polynomials of all elements of
+$L$, and says that neither of the two obstacles occurs. Condition 4 asks for one single polynomial.
+In practice we recognise Galois extensions by condition 4, because one polynomial is easy to write
+down, and we use them through condition 2, because it lets us prove that an element lies in $K$
+by checking that every automorphism fixes it.
+
+We prove the four conditions equivalent by going round in a circle,
+$1 \Rightarrow 2 \Rightarrow 3 \Rightarrow 4 \Rightarrow 1$. The first two steps follow from Artin's
+theorem (<Ref id="01VX" number />), and the third builds the polynomial from a basis of $L$. The heart
+of the proof is the last step, where we have to produce automorphisms. The idea is to count maps from
+$L$ into the big field $\overline{K}$ first. For a separable extension we know that there are exactly
+$[L : K]$ of them (<Ref id="01UX" number />). Then we show that when $L$ contains all the roots of $f$,
+all these maps have the same image. Two maps with the same image differ by an automorphism of $L$, so
+the number of automorphisms equals the number of maps.
+
+<Proof>
+**$1 \Rightarrow 2$.** By Dedekind's bound (<Ref id="01VW" number />), $G$ is finite, so Artin's theorem
+applies to it and gives $[L : L^G] = \#G$. Every element of $K$ is fixed by $G$, so
+$K \subseteq L^G \subseteq L$. By the tower law (<Ref id="01TX" number />),
+$$
+[L : K] = [L : L^G]\,[L^G : K] = \#G \cdot [L^G : K] .
+$$
+If $\#G = [L : K]$, then $[L^G : K] = 1$, so $L^G = K$.
+
+**$2 \Rightarrow 3$.** Again $G$ is finite, so by Artin's theorem (part 4) $L/L^G$ is separable and normal. Since
+$L^G = K$, this is condition 3.
+
+**$3 \Rightarrow 4$.** Let $w_1, \dots, w_n$ be a basis of $L$ over $K$, and let
+$m_{w_i,K}$ be the minimal polynomial of $w_i$. Several of the $w_i$ may have the same minimal
+polynomial, so let $f$ be the product of the *distinct* polynomials among
+$m_{w_1,K}, \dots, m_{w_n,K}$.
+
+Each $m_{w_i,K}$ is irreducible and has the root $w_i \in L$. It splits over $L$ because $L/K$ is
+normal, and it has distinct roots because $L/K$ is separable. Moreover, two different factors of $f$
+have no common root. If $\beta$ were a root of two of them, then both would be equal to the minimal
+polynomial of $\beta$, which is the only monic irreducible polynomial in $K[x]$ with the root $\beta$
+(<Ref id="01TY" number />, part 1). So $f$ splits over $L$ with distinct roots, that is, $f$ is
+separable. The $w_i$ generate $L$ over $K$, and they are roots of $f$, so $L$ is generated over $K$ by
+the roots of $f$. Hence $L$ is a splitting field of $f$ over $K$.
+
+**$4 \Rightarrow 1$.** Let $L$ be a splitting field of the separable polynomial $f \in K[x]$, and
+let $\alpha_1, \dots, \alpha_n$ be its roots in $L$. Then $f = c\prod_i (x - \alpha_i)$ with
+$c \in K^\times$, and $L = K(\alpha_1, \dots, \alpha_n)$.
+
+*Step 1: $L/K$ is separable.* Each $\alpha_i$ is a root of $f$, so $m_{\alpha_i,K}$ divides $f$. Since
+$f$ has distinct roots, so does $m_{\alpha_i,K}$, and $\alpha_i$ is separable over $K$. A field
+generated by finitely many separable elements is a separable extension (<Ref id="01UY" number />,
+part 1), so $L/K$ is separable. Therefore the number of $K$-embeddings $L \to \overline{K}$ is exactly
+$[L : K]$ (<Ref id="01UX" number />, part 4). Here the hypothesis that $f$ is separable is used.
+
+*Step 2: all embeddings have the same image.* Fix one $K$-embedding
+$\iota \colon L \to \overline{K}$. In $\overline{K}[x]$ we have $f = c\prod_i (x - \iota(\alpha_i))$, by
+applying $\iota$ to the coefficients of both sides of the factorisation in $L[x]$. So the roots of $f$ in
+$\overline{K}$ are the $\iota(\alpha_i)$, and all of them lie in $\iota(L)$. Now let
+$\tau \colon L \to \overline{K}$ be any $K$-embedding. Each $\tau(\alpha_i)$ is a root of $f$
+(<Ref id="01VT" number />, part 1), so it lies in $\iota(L)$. The field $\tau(L)$ is generated over $K$
+by the $\tau(\alpha_i)$, so $\tau(L) \subseteq \iota(L)$. Both are $K$-vector spaces of dimension
+$[L : K]$, because $\tau$ and $\iota$ are injective and $K$-linear. A subspace of the full dimension is
+the whole space (<Ref id="01IM" number />), so $\tau(L) = \iota(L)$. Here we used that $L$ contains all
+the roots of $f$.
+
+*Step 3: from embeddings to automorphisms.* Let $\iota^{-1} \colon \iota(L) \to L$ be the inverse of
+the bijection $\iota \colon L \to \iota(L)$. For a $K$-embedding $\tau \colon L \to \overline{K}$, the
+composite $\sigma = \iota^{-1} \circ \tau$ makes sense and is bijective by Step 2. It is a ring
+homomorphism $L \to L$ that fixes $K$, so $\sigma \in G$, and $\tau = \iota \circ \sigma$. Conversely,
+for each $\sigma \in G$ the composite $\iota \circ \sigma$ is a $K$-embedding of $L$ into
+$\overline{K}$. The two constructions undo each other. So $\sigma \mapsto \iota \circ \sigma$ is a
+bijection from $G$ to the set of $K$-embeddings $L \to \overline{K}$, and with Step 1
+$$
+\#G = [L : K] .
+$$
+</Proof>
+
+In particular the two definitions of "Galois" agree for a finite extension: this is the equivalence of
+conditions 1 and 3.
+
+### Back to the opening
+
+The field $L_1 = \mathbb{Q}(\sqrt 2, \sqrt 3)$ is the splitting field over $\mathbb{Q}$ of
+$f = (x^2 - 2)(x^2 - 3)$. The four roots $\pm\sqrt 2$, $\pm\sqrt 3$ are distinct, so $f$ is separable,
+and $L_1/\mathbb{Q}$ is Galois by condition 4. So it has exactly $[L_1 : \mathbb{Q}] = 4$ automorphisms.
+We found in the opening that there is at most one automorphism for each of the four choices of signs.
+As there are four automorphisms, every choice occurs. Notice that we did not have to construct any of
+them: the theorem supplied them all.
+
+Let $\sigma$ be the automorphism that changes the sign of $\sqrt 2$ and fixes $\sqrt 3$, and let $\tau$
+be the one that fixes $\sqrt 2$ and changes the sign of $\sqrt 3$. Then $\sigma\tau = \tau\sigma$
+changes both signs, and
+$$
+\operatorname{Gal}(L_1/\mathbb{Q}) = \lbrace 1, \sigma, \tau, \sigma\tau \rbrace .
+$$
+Each element is its own inverse, so this group is isomorphic to
+$\mathbb{Z}/2 \times \mathbb{Z}/2$, the Klein four-group. We can also watch condition 2 at work. The
+elements of $L_1$ are the numbers $a + b\sqrt 2 + c\sqrt 3 + d\sqrt 6$ with rational $a, b, c, d$, in
+a unique way. Since $\sigma(\sqrt 6) = \sigma(\sqrt 2)\sigma(\sqrt 3) = -\sqrt 6$,
+$$
+\sigma(a + b\sqrt 2 + c\sqrt 3 + d\sqrt 6) = a - b\sqrt 2 + c\sqrt 3 - d\sqrt 6 .
+$$
+An element fixed by $\sigma$ has $b = d = 0$. If $a + c\sqrt 3$ is fixed by $\tau$ as well, then
+$c = 0$. What remains is $a \in \mathbb{Q}$.
+
+For $L_2 = \mathbb{Q}(\sqrt[3]{2})$ all four conditions fail together. There is one automorphism
+instead of three. The fixed field of the trivial group is all of $L_2$. The polynomial $x^3 - 2$ is
+irreducible and has a root in $L_2$ but does not split there, so $L_2/\mathbb{Q}$ is not normal. And by
+the theorem there is no separable polynomial over $\mathbb{Q}$, however complicated, whose splitting
+field is $L_2$.
+
+The remedy for $L_2$ is to put the missing roots in. Write $\theta = \sqrt[3]{2}$. The splitting field
+of $x^3 - 2$ in $\mathbb{C}$ is
+$$
+N = \mathbb{Q}(\theta, \omega\theta, \omega^2\theta) = \mathbb{Q}(\theta, \omega) ,
+$$
+where the second equality holds because $\omega = \omega\theta/\theta$. The three roots are distinct, so
+$N/\mathbb{Q}$ is Galois. Its degree is $6$: we have $[\mathbb{Q}(\theta) : \mathbb{Q}] = 3$, and
+$\omega$ is a root of $x^2 + x + 1$ that does not lie in $\mathbb{Q}(\theta) \subseteq \mathbb{R}$, so
+$[N : \mathbb{Q}(\theta)] = 2$. So $N$ has six automorphisms over $\mathbb{Q}$, although $L_2$ has only one.
+We shall identify their group below.
+
+<Exercise id="1UVR" kind="check">
+An automorphism of $N = \mathbb{Q}(\theta, \omega)$ is determined by the images of $\theta$ and
+$\omega$. How many pairs of images are possible, and how many of them occur?
+
+<Solution>
+
+The element $\theta$ goes to one of the three roots of $x^3 - 2$, and $\omega$ goes to one of the two
+roots $\omega, \omega^2$ of $x^2 + x + 1$. That makes at most $3 \cdot 2 = 6$ pairs. Since
+$N/\mathbb{Q}$ is Galois of degree $6$, there are six automorphisms, so every pair occurs.
+
+</Solution>
+</Exercise>
+
+### The second obstacle
+
+In condition 4 the polynomial has to be separable. We now show an extension that is a splitting field,
+and so is normal, but is not Galois because the polynomial has a repeated root.
+
+Let $p$ be a prime, let $L = \mathbb{F}_p(t)$ be the field of rational functions in one variable, and
+let $K = \mathbb{F}_p(s)$ with $s = t^p$. In characteristic $p$ we have
+$(x - t)^p = x^p - t^p$, because the middle binomial coefficients are divisible by $p$. So
+$$
+x^p - s = (x - t)^p ,
+$$
+a polynomial in $K[x]$ whose only root is $t$, repeated $p$ times. The field $L = K(t)$ is its
+splitting field, so $L/K$ is normal (<Ref id="01U8" number />).
+
+*The degree is $p$.* The minimal polynomial of $t$ over $K$ divides $(x - t)^p$, so it is $(x - t)^m$ for
+some $1 \le m \le p$. Suppose $m \lt p$. The coefficient of $x^{m-1}$ in $(x - t)^m$ is $-mt$, and it
+must lie in $K$. As $m$ is invertible in $\mathbb{F}_p$, this gives $t \in K$, say
+$t = a(t^p)/b(t^p)$ with polynomials $a$ and $b \ne 0$ over $\mathbb{F}_p$. Then
+$t\,b(t^p) = a(t^p)$. The left side is a nonzero polynomial in $t$ whose degree leaves remainder $1$
+on division by $p$. The right side is zero or has degree divisible by $p$. This is impossible, so
+$m = p$ and $[L : K] = p$.
+
+*There is only one automorphism.* An automorphism of $L$ over $K$ sends $t$ to a root of
+$(x - t)^p$, and the only root is $t$. So it is the identity.
+
+Hence $\#\operatorname{Aut}(L/K) = 1 \lt p = [L : K]$, and $L/K$ is not Galois. No root is missing from
+$L$ here. The roots have fallen together, which leaves $t$ only one place to go. Over a field of
+characteristic $0$, or a finite field, this cannot happen, because every algebraic extension of such a
+field is separable (<Ref id="01UW" number />). Over these fields "Galois" and "normal" mean the same.
+
+It is the extension that matters, not the first polynomial that comes to mind. The polynomial
+$(x^2 - 2)^2$ is not separable, but its splitting field $\mathbb{Q}(\sqrt 2)$ is Galois over
+$\mathbb{Q}$, since it is also the splitting field of $x^2 - 2$.
+
+## Normality by stability
+
+Suppose a field $L$ is given inside $\overline{K}$ by generators, and we do not have a polynomial at hand
+whose splitting field it is. How can we see whether it is normal? The definition would have us test
+every irreducible polynomial with a root in $L$. There is a better way. The embedding of
+$\mathbb{Q}(\sqrt[3]{2})$ into $\mathbb{C}$ that sends $\sqrt[3]{2}$ to $\omega\sqrt[3]{2}$ moves the field
+off itself, to a field that is not contained in $\mathbb{R}$. The next theorem says that a field is
+normal exactly when this never happens.
+
+<Theorem id="01WA" name="Normality by stability">
+Let $L$ be a field with $K \subseteq L \subseteq \overline{K}$. The following are equivalent.
+
+1. $L/K$ is normal.
+2. $\sigma(L) \subseteq L$ for every $K$-embedding $\sigma \colon L \to \overline{K}$.
+3. $\tau(L) = L$ for every $\tau \in \operatorname{Aut}(\overline{K}/K)$.
+</Theorem>
+
+Every field between $K$ and $\overline{K}$ is algebraic over $K$, but the theorem does not ask that
+$L/K$ be finite.
+
+The reason behind the theorem is that the embeddings of $L$ carry an element $\alpha$ to every root of its
+minimal polynomial and to nothing else. So "$L$ contains all roots of $m_{\alpha,K}$ whenever it contains
+$\alpha$" and "no embedding moves an element of $L$ out of $L$" are the same statement.
+
+<Proof>
+**$1 \Rightarrow 2$.** Let $\alpha \in L$ and let $m = m_{\alpha,K}$. By normality $m$ splits over
+$L$, say $m = \prod_j (x - \beta_j)$ with all $\beta_j \in L$. The same factorisation holds in
+$\overline{K}[x]$, so the $\beta_j$ are all the roots of $m$ in $\overline{K}$. A $K$-embedding
+$\sigma$ sends $\alpha$ to a root of $m$ (<Ref id="01VT" number />, part 1), so $\sigma(\alpha)$ is one
+of the $\beta_j$, and $\sigma(\alpha) \in L$.
+
+**$2 \Rightarrow 3$.** Let $\tau \in \operatorname{Aut}(\overline{K}/K)$. Its restriction to $L$ is
+a $K$-embedding $L \to \overline{K}$, so $\tau(L) \subseteq L$ by condition 2. The same applies to
+$\tau^{-1}$, so $\tau^{-1}(L) \subseteq L$. Applying $\tau$ to this inclusion gives
+$L \subseteq \tau(L)$. So $\tau(L) = L$.
+
+**$3 \Rightarrow 1$.** Let $g \in K[x]$ be irreducible with a root $\alpha \in L$. Dividing by the
+leading coefficient, we may assume that $g$ is monic, so $g = m_{\alpha,K}$. Let $\beta$ be any root
+of $g$ in $\overline{K}$. There is an automorphism $\tau$ of $\overline{K}$ over $K$ with
+$\tau(\alpha) = \beta$, because $\alpha$ and $\beta$ are conjugate over $K$
+(<Ref id="01UJ" number />, part 3). By condition 3, $\beta = \tau(\alpha) \in \tau(L) = L$. So every
+root of $g$ in $\overline{K}$ lies in $L$. Since $\overline{K}$ is algebraically closed, $g$ is a product
+of linear factors in $\overline{K}[x]$, and we have shown that all these factors lie in $L[x]$. So $g$
+splits over $L$, and $L/K$ is normal.
+</Proof>
+
+Conditions 2 and 3 are checked on generators. If $L = K(S)$ for a set $S$, then $\sigma(L)$ is generated
+over $K$ by $\sigma(S)$, so $\sigma(L) \subseteq L$ as soon as $\sigma(S) \subseteq L$. For example, take
+$L_1 = \mathbb{Q}(\sqrt 2, \sqrt 3)$. Any automorphism of $\overline{\mathbb{Q}}$ changes at most the
+signs of $\sqrt 2$ and $\sqrt 3$, so it keeps both in $L_1$, and $L_1/\mathbb{Q}$ is normal. Exercise 4
+uses the same idea for a field generated by the coordinates of a finite set of points.
+
+## The Galois group permutes the roots
+
+In the opening we described an automorphism by what it does to a few chosen roots. When $L$ is the
+splitting field of a polynomial $f$, we can follow all the roots of $f$ at once. An automorphism of $L$
+sends roots of $f$ to roots of $f$, so it shuffles them, and the shuffle determines the automorphism. In
+this way the Galois group becomes a group of permutations.
+
+<Theorem id="01WB" name="The Galois group permutes the roots">
+Let $f \in K[x]$ be separable of degree $n \ge 1$, let $L$ be a splitting field of $f$ over $K$, and
+let $\alpha_1, \dots, \alpha_n$ be the (distinct) roots of $f$ in $L$.
+
+1. Every $\sigma \in \operatorname{Gal}(L/K)$ permutes the roots: $\sigma(\alpha_i) = \alpha_{\pi_\sigma(i)}$ for a unique permutation $\pi_\sigma \in S_n$.
+2. The map $\sigma \mapsto \pi_\sigma$ is an injective group homomorphism $\operatorname{Gal}(L/K) \to S_n$. In particular $[L : K]$ divides $n!$.
+3. If $g$ is an irreducible factor of $f$ in $K[x]$, then for any two roots $\alpha, \beta$ of $g$ in $L$ there is $\sigma \in \operatorname{Gal}(L/K)$ with $\sigma(\alpha) = \beta$.
+4. If $f$ is irreducible, then $n$ divides $[L : K] = \#\operatorname{Gal}(L/K)$.
+</Theorem>
+
+Part 3 is usually expressed by saying that the Galois group acts *transitively* on the roots of each
+irreducible factor. It is the part that produces automorphisms: whenever two elements of $L$ have the
+same minimal polynomial over $K$, some automorphism carries one to the other. The proof starts with the
+isomorphism $K(\alpha) \to K(\beta)$ that sends $\alpha$ to $\beta$, and extends it to all of $L$.
+
+<Proof>
+By <Ref id="01W9" number /> (condition 4), $L/K$ is Galois, so
+$\operatorname{Gal}(L/K) = \operatorname{Aut}(L/K)$ has order $[L : K]$.
+
+**Part 1.** Let $\sigma \in \operatorname{Gal}(L/K)$. Each $\sigma(\alpha_i)$ is a root of $f$
+(<Ref id="01VT" number />, part 1), so it equals $\alpha_j$ for some $j$, and $j$ is unique because the
+$\alpha_j$ are distinct. Since $\sigma$ is injective, different $i$ give different $j$. So $i \mapsto j$ is
+an injective map from $\lbrace 1, \dots, n\rbrace$ to itself, hence a permutation, which we call
+$\pi_\sigma$.
+
+**Part 2.** For $\sigma, \tau \in \operatorname{Gal}(L/K)$,
+$$
+(\sigma\tau)(\alpha_i) = \sigma\bigl(\alpha_{\pi_\tau(i)}\bigr) = \alpha_{\pi_\sigma(\pi_\tau(i))},
+$$
+so $\pi_{\sigma\tau} = \pi_\sigma\pi_\tau$, with permutations composed from right to left as in
+<Ref id="00A1" />. If $\pi_\sigma$ is the identity, then $\sigma$ fixes every $\alpha_i$. An element of
+$\operatorname{Gal}(L/K)$ is determined by its values on the generators $\alpha_1, \dots, \alpha_n$ of
+$L$ over $K$ (<Ref id="01VT" number />, part 2), so $\sigma = 1$. The kernel is trivial, so the
+homomorphism is injective. Its image is a subgroup of $S_n$ of order $[L : K]$. By Lagrange's theorem
+(<Ref id="018P" number />), $[L : K]$ divides $\#S_n = n!$.
+
+**Part 3.** We may take $g$ monic. Then $g$ is the minimal polynomial of both $\alpha$ and $\beta$, so
+there is a $K$-embedding $\varphi \colon K(\alpha) \to L$ with $\varphi(\alpha) = \beta$, and its image
+is $K(\beta)$ (<Ref id="01VT" number />, part 3). So $\varphi$ is an isomorphism
+$K(\alpha) \to K(\beta)$ that fixes $K$. The field $L$ is generated over $K$ by the roots of $f$, hence
+also over $K(\alpha)$ and over $K(\beta)$. So $L$ is a splitting field of $f$ over both of these fields.
+Since $f$ has coefficients in $K$, applying $\varphi$ to its coefficients does not change it. By the
+uniqueness of splitting fields (<Ref id="01U7" number />), $\varphi$ extends to an isomorphism
+$\sigma \colon L \to L$. It fixes $K$, so $\sigma \in \operatorname{Gal}(L/K)$, and
+$\sigma(\alpha) = \varphi(\alpha) = \beta$.
+
+**Part 4.** If $f$ is irreducible, then $[K(\alpha_1) : K] = n$ (<Ref id="01TY" number />, part 1), and
+the tower law gives $[L : K] = [L : K(\alpha_1)] \cdot n$.
+</Proof>
+
+We can now identify the group of six automorphisms found above. The field
+$N = \mathbb{Q}(\theta, \omega)$ is the splitting field of $x^3 - 2$, which has three roots, so
+$\operatorname{Gal}(N/\mathbb{Q})$ is isomorphic to a subgroup of $S_3$. Both groups have order $6$, so
+$$
+\operatorname{Gal}(N/\mathbb{Q}) \cong S_3 .
+$$
+Every permutation of the three roots of $x^3 - 2$ comes from an automorphism of $N$. Complex
+conjugation, for instance, exchanges $\omega\theta$ and $\omega^2\theta$ and fixes $\theta$.
+
+For $L_1$ the picture is different. Number the roots of $(x^2 - 2)(x^2 - 3)$ as
+$\alpha_1 = \sqrt 2$, $\alpha_2 = -\sqrt 2$, $\alpha_3 = \sqrt 3$, $\alpha_4 = -\sqrt 3$. Then
+$\sigma$ becomes the transposition $(1\,2)$ and $\tau$ becomes $(3\,4)$, and the Galois group is the
+subgroup $\lbrace 1, (1\,2), (3\,4), (1\,2)(3\,4)\rbrace$ of $S_4$. It has order $4$, which divides $24$. No
+automorphism sends $\sqrt 2$ to $\sqrt 3$, because these are roots of different irreducible factors. The
+theorem promises transitivity only on the roots of one irreducible factor, and here we see that nothing
+more is true.
+
+## Intermediate fields
+
+Often we meet a Galois extension $L/K$ together with a field $M$ in between, and need to know whether
+the two smaller extensions $L/M$ and $M/K$ are Galois. The upper one always is.
+
+<Theorem id="01WC" name="Galois over an intermediate field" label="Proposition">
+Let $L/K$ be finite and Galois, and let $M$ be a field with $K \subseteq M \subseteq L$. Then $L/M$
+is Galois, and $\operatorname{Gal}(L/M)$ is the subgroup of $\operatorname{Gal}(L/K)$ of the
+automorphisms fixing $M$, of order $[L : M]$.
+</Theorem>
+
+<Proof>
+We use condition 4 of <Ref id="01W9" number />, because the same polynomial works over $M$. By that
+condition, $L$ is the splitting field over $K$ of a separable polynomial $f \in K[x]$. Since
+$K \subseteq M$, we have $f \in M[x]$. It is still separable, because separability is a statement about
+the roots of $f$, and they have not changed. The field $L$ is generated over $K$ by the roots of $f$, so
+it is generated by them over the larger field $M$ too. So $L$ is the splitting field over $M$ of a
+separable polynomial, and $L/M$ is Galois.
+
+By definition $\operatorname{Gal}(L/M) = \operatorname{Aut}(L/M)$ consists of the automorphisms of $L$
+that fix every element of $M$. Such an automorphism fixes $K$, so it lies in
+$\operatorname{Gal}(L/K)$. The order is $[L : M]$ because $L/M$ is Galois.
+</Proof>
+
+The lower extension $M/K$ need not be Galois. Inside the Galois extension $N/\mathbb{Q}$ of degree $6$
+lies $\mathbb{Q}(\theta)$, which is not Galois over $\mathbb{Q}$. The upper extension
+$N/\mathbb{Q}(\theta)$ is Galois of degree $2$, as the proposition says, and its group consists of the
+identity and complex conjugation. On the other hand, the intermediate field $\mathbb{Q}(\omega)$ is
+Galois over $\mathbb{Q}$, as the splitting field of $x^2 + x + 1$. Which intermediate fields are Galois
+over $K$ is decided by the fundamental theorem (<Ref id="00OA" />), in terms of the group.
+
+## The Galois closure
+
+We repaired $\mathbb{Q}(\sqrt[3]{2})$ by adjoining the two missing roots of $x^3 - 2$, which gave the
+Galois extension $N/\mathbb{Q}$. The same repair works for every finite separable extension $L/K$. It is
+useful to have the smallest Galois extension containing $L$, because questions about a field that is not
+Galois can then be moved into one that is, where a group is available to answer them.
+
+<Definition id="01W8" name="Galois closure">
+Let $L/K$ be a finite separable extension with $L \subseteq \overline{K}$. A *Galois closure* of
+$L/K$ in $\overline{K}$ is a field $N$ with $L \subseteq N \subseteq \overline{K}$ such that $N/K$
+is finite and Galois, and $N \subseteq N'$ for every field $N'$ with
+$L \subseteq N' \subseteq \overline{K}$ and $N'/K$ finite and Galois.
+</Definition>
+
+A Galois closure is unique if it exists, because two of them would each contain the other. So we may
+speak of *the* Galois closure once we know that there is one.
+
+The hypothesis that $L/K$ is separable is necessary. If $N/K$ is Galois and contains $L$, then every
+element of $N$ is separable over $K$, and so is every element of $L$. The extension
+$\mathbb{F}_p(t)/\mathbb{F}_p(t^p)$ is not separable, so no Galois extension of $\mathbb{F}_p(t^p)$ contains
+it. Missing roots can be added, but roots that coincide cannot be pulled apart by enlarging the field.
+
+The next theorem constructs the closure in two ways: by adjoining all roots of the minimal polynomials
+of some generators, or by putting together all the images of $L$ in $\overline{K}$.
+
+<Theorem id="01WD" name="Existence of the Galois closure">
+Let $L/K$ be finite and separable with $L \subseteq \overline{K}$, and write
+$L = K(\alpha_1, \dots, \alpha_r)$ with $r \ge 1$. Let $f$ be the product of the distinct polynomials among
+$m_{\alpha_1,K}, \dots, m_{\alpha_r,K}$, and let $N \subseteq \overline{K}$ be the field generated
+over $K$ by all roots of $f$ in $\overline{K}$. Then $N$ is the Galois closure of $L/K$ in
+$\overline{K}$. It is also the smallest subfield of $\overline{K}$ containing $\sigma(L)$ for every
+$K$-embedding $\sigma \colon L \to \overline{K}$.
+</Theorem>
+
+<Proof>
+**Step 1: $N/K$ is finite and Galois, and contains $L$.** Each $\alpha_i$ is separable over $K$, so each
+$m_{\alpha_i,K}$ has distinct roots. Two distinct monic irreducible polynomials have no common root, as we saw in
+the step $3 \Rightarrow 4$ of the proof of <Ref id="01W9" number />. So $f$ is separable. It splits over
+$\overline{K}$, and its roots lie in $N$ and generate $N$ over $K$, so $N$ is a splitting field of $f$
+over $K$. It is generated by finitely many algebraic elements, so $N/K$ is finite
+(<Ref id="01TZ" number />), and by condition 4 it is Galois. Each $\alpha_i$ is a root of $f$, so
+$L \subseteq N$.
+
+**Step 2: $N$ is the smallest.** Let $L \subseteq N' \subseteq \overline{K}$ with $N'/K$ finite and
+Galois. Then $N'/K$ is normal. Each $m_{\alpha_i,K}$ is irreducible and has the root
+$\alpha_i \in N'$, so it splits over $N'$, and all its roots in $\overline{K}$ lie in $N'$. So $N'$
+contains all roots of $f$ in $\overline{K}$, and therefore $N \subseteq N'$. By Steps 1 and 2, $N$ is the
+Galois closure.
+
+**Step 3: the images of $L$.** Let $C$ be the smallest subfield of $\overline{K}$ containing
+$\sigma(L)$ for every $K$-embedding $\sigma \colon L \to \overline{K}$. We show $C = N$.
+
+For each such $\sigma$, the field $\sigma(L)$ is generated over $K$ by
+$\sigma(\alpha_1), \dots, \sigma(\alpha_r)$, which are roots of $f$. So $\sigma(L) \subseteq N$ for every
+$\sigma$, and $C \subseteq N$.
+
+Conversely, let $\beta$ be a root of $f$ in $\overline{K}$, say a root of $m_{\alpha_i,K}$. Then $\beta$ is
+a conjugate of $\alpha_i$, so there is an automorphism $\tau$ of $\overline{K}$ over $K$ with
+$\tau(\alpha_i) = \beta$ (<Ref id="01UJ" number />, part 3). Its restriction $\sigma$ to $L$ is a
+$K$-embedding of $L$, and $\beta = \sigma(\alpha_i) \in \sigma(L) \subseteq C$. So $C$, which also
+contains $K$, contains every root of $f$, and $N \subseteq C$.
+</Proof>
+
+For $L_2 = \mathbb{Q}(\theta)$ with $\theta = \sqrt[3]{2}$ we take $r = 1$ and $\alpha_1 = \theta$, so
+$f = x^3 - 2$, and the Galois closure is $N = \mathbb{Q}(\theta, \omega)$. (Here $\overline{\mathbb{Q}}$ is
+the algebraic closure of $\mathbb{Q}$ inside $\mathbb{C}$, which contains all the numbers involved.)
+There are three embeddings of $L_2$, one for each root of $x^3 - 2$, and their images are three different
+fields of degree $3$.
+
+<Diagram name="00O9-galois-closure" alt="A diagram of fields. At the bottom is the field of rational numbers. Above it are three fields side by side, generated by theta, by omega theta and by omega squared theta, each of degree 3 over the bottom field. At the top is N, generated by theta and omega, of degree 2 over each of the three.">
+The three images of $L_2 = \mathbb{Q}(\theta)$ under its embeddings, and the Galois closure $N$ above
+them. No single image contains all the roots of $x^3 - 2$. Any two of them together already generate $N$, since
+the quotient of two different roots is $\omega$ or $\omega^2$.
+</Diagram>
+
+## Examples
+
+**Cyclotomic fields of prime level.** Let $p$ be a prime and $\zeta = e^{2\pi i/p}$. The roots of
+$x^p - 1$ are $1, \zeta, \dots, \zeta^{p-1}$. They are distinct, so $L = \mathbb{Q}(\zeta)$ is the
+splitting field of a separable polynomial and is Galois over $\mathbb{Q}$. The minimal polynomial of
+$\zeta$ is $\Phi_p = x^{p-1} + \dots + x + 1$, which is irreducible by <Ref id="01AA" number />, so
+$[L : \mathbb{Q}] = p - 1$.
+
+To find the group, let $\sigma \in \operatorname{Gal}(L/\mathbb{Q})$. It sends $\zeta$ to a root of $\Phi_p$,
+so $\sigma(\zeta) = \zeta^{a_\sigma}$ for a unique $a_\sigma \in (\mathbb{Z}/p)^\times$. Applying two
+automorphisms in turn multiplies the exponents:
+$$
+\sigma\tau(\zeta) = \sigma(\zeta^{a_\tau}) = \sigma(\zeta)^{a_\tau} = \zeta^{a_\sigma a_\tau} .
+$$
+So $\sigma \mapsto a_\sigma$ is a homomorphism to $(\mathbb{Z}/p)^\times$. It is injective because
+$\sigma$ is determined by $\sigma(\zeta)$, and both groups have order $p - 1$. Hence
+$$
+\operatorname{Gal}(\mathbb{Q}(\zeta)/\mathbb{Q}) \cong (\mathbb{Z}/p)^\times .
+$$
+For $p = 5$, for example, the automorphism with $\zeta \mapsto \zeta^2$ sends
+$\zeta \mapsto \zeta^2 \mapsto \zeta^4 \mapsto \zeta^8 = \zeta^3 \mapsto \zeta^6 = \zeta$. It has order $4$, so
+the group is cyclic of order $4$.
+
+Compare this with the splitting field of $x^3 - 2$. There every permutation of the roots occurs. For
+$p \ge 5$, only $p - 1$ of the $(p-1)!$ permutations of the roots of $\Phi_p$ occur here, because all the roots are
+powers of one of them, and an automorphism has no freedom left once it has moved $\zeta$.
+
+**A real field of degree four that is not Galois.** Let $\beta = \sqrt[4]{2}$ be the positive real fourth
+root of $2$ and $L = \mathbb{Q}(\beta)$. The polynomial $x^4 - 2$ is irreducible over $\mathbb{Q}$ by
+Eisenstein's criterion at $2$ (<Ref id="01A9" number />), and its roots are $\pm\beta$ and
+$\pm i\beta$. Two of the four are real and lie in $L$, and the other two do not. So $L$ is half-way
+between the two fields of the opening: it has degree $4$ and, as Exercise 2 shows, two
+automorphisms. Its Galois closure is $\mathbb{Q}(\beta, i\beta) = \mathbb{Q}(\beta, i)$, which we shall
+study in detail in <Ref id="00OA" />.
+
+**Finite fields again.** Let $K \subseteq L$ be finite fields with $\#K = q$ and $[L : K] = n$. We know
+that $L/K$ is Galois with cyclic group of order $n$. Condition 4 gives this without the Frobenius map:
+$L$ consists of the $q^n$ roots of $x^{q^n} - x$ (<Ref id="01W1" number />), so it is the splitting field
+over $K$ of a polynomial with distinct roots. What condition 4 does not tell us is that the group is
+cyclic. For that we need to know an automorphism, namely $a \mapsto a^q$.
+
+## Exercises
+
+<Exercise id="0338" difficulty="1">
+Let $K$ be a field of characteristic not $2$ and $L/K$ an extension of degree $2$. Show that $L/K$
+is Galois. Then give an extension of degree $2$ in characteristic $2$ that is not Galois.
+
+<Solution>
+
+Pick $\alpha \in L \setminus K$. Then $K \subsetneq K(\alpha) \subseteq L$, and by the tower law
+$[K(\alpha) : K]$ divides $2$ and is not $1$, so $L = K(\alpha)$ and $m_{\alpha,K} = x^2 + bx + c$
+for some $b, c \in K$. The sum of its two roots is $-b$, so the other root is $\alpha' = -b - \alpha \in L$,
+and $m_{\alpha,K} = (x - \alpha)(x - \alpha')$ splits over $L$. If $\alpha' = \alpha$, then
+$2\alpha = -b$, and since $2 \ne 0$ in $K$, $\alpha = -b/2 \in K$, a contradiction. So the roots are
+distinct, $m_{\alpha,K}$ is separable, and $L$ is its splitting field. By condition 4 of
+<Ref id="01W9" number />, $L/K$ is Galois.
+
+In characteristic $2$, the extension $\mathbb{F}_2(t)/\mathbb{F}_2(t^2)$ studied above (take $p = 2$)
+has degree $2$ and only the trivial automorphism, so it is not Galois. The step that fails is the
+division by $2$: here $m_{t,K} = x^2 - t^2$ has $b = 0$ and the double root $t$. By contrast $\mathbb{F}_4/\mathbb{F}_2$
+has degree $2$ and is Galois: characteristic $2$ allows both behaviours.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0339" difficulty="2">
+Let $L/K$ be any finite extension. Show that $\#\operatorname{Aut}(L/K)$ divides $[L : K]$. Show that
+$\operatorname{Aut}(\mathbb{Q}(\sqrt[4]{2})/\mathbb{Q})$ has order $2$.
+
+<Solution>
+
+Let $G = \operatorname{Aut}(L/K)$, a finite group by Dedekind's bound (<Ref id="01VW" number />). By
+Artin's theorem (<Ref id="01VX" number />), $[L : L^G] = \#G$. Since $K \subseteq L^G$, the tower law
+gives $[L : K] = \#G \cdot [L^G : K]$, so $\#G$ divides $[L : K]$.
+
+Let $\beta = \sqrt[4]{2} \in \mathbb{R}$ (the positive real fourth root) and $L = \mathbb{Q}(\beta)$.
+By Eisenstein at $2$, $x^4 - 2$ is irreducible over $\mathbb{Q}$ (<Ref id="01A9" number />), so
+$[L : \mathbb{Q}] = 4$. An automorphism sends $\beta$ to a root of $x^4 - 2$ in $L \subseteq \mathbb{R}$.
+The real roots are $\pm\beta$, because $x \mapsto x^4$ is strictly increasing on $[0, \infty)$ and
+even. Both choices give automorphisms. For $\beta$ this is the identity. For $-\beta$, there is a
+$\mathbb{Q}$-embedding $L \to L$ with $\beta \mapsto -\beta$, and its image is $\mathbb{Q}(-\beta) = L$
+(<Ref id="01VT" number />, part 3). So $\#\operatorname{Aut}(L/\mathbb{Q}) = 2$, which divides $4$ but is
+smaller, so $L/\mathbb{Q}$ is not Galois.
+
+We can also find the fixed field $L^G$ of this group. It contains $\beta^2 = (-\beta)^2 = \sqrt 2$, hence
+it contains $\mathbb{Q}(\sqrt 2)$. By the formula above it has degree $4/2 = 2$ over $\mathbb{Q}$, and so
+has $\mathbb{Q}(\sqrt 2)$. So $L^G = \mathbb{Q}(\sqrt 2)$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="033A" difficulty="2">
+Show that a Galois extension of a Galois extension need not be Galois: find fields
+$K \subseteq M \subseteq L$ with $M/K$ and $L/M$ Galois but $L/K$ not Galois.
+
+<Solution>
+
+Take $K = \mathbb{Q}$, $M = \mathbb{Q}(\sqrt 2)$ and $L = \mathbb{Q}(\sqrt[4]{2})$, with
+$\sqrt[4]{2}$ the positive real fourth root, so that $(\sqrt[4]{2})^2 = \sqrt 2$ and $M \subseteq L$.
+By Exercise 2, $[L : \mathbb{Q}] = 4$, and $[M : \mathbb{Q}] = 2$, so $[L : M] = 2$ by
+the tower law. Both $M/\mathbb{Q}$ and $L/M$ have degree $2$ in characteristic $0$, so both are
+Galois by Exercise 1. But $L/\mathbb{Q}$ is not Galois: the irreducible polynomial $x^4 - 2$ has the
+root $\sqrt[4]{2}$ in $L$, while its root $i\sqrt[4]{2}$ is not real and so not in $L \subseteq \mathbb{R}$.
+So $L/\mathbb{Q}$ is not normal. This agrees with Exercise 2, which
+found $\#\operatorname{Aut}(L/\mathbb{Q}) = 2 \lt 4$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="033B" difficulty="2">
+Let $K$ be a perfect field (<Ref id="00O3" />) and $S \subseteq \overline{K}$ a finite set such that
+$\tau(S) = S$ for every $\tau \in \operatorname{Aut}(\overline{K}/K)$. Show that $K(S)/K$ is finite
+and Galois. More generally, if $S \subseteq \overline{K}^m$ is a finite set of points stable under
+every $\tau$ acting coordinatewise, show that the field generated over $K$ by all coordinates of
+points of $S$ is finite and Galois over $K$.
+
+<Solution>
+
+The second statement contains the first (take $m = 1$), so we prove the second. Let $C \subseteq \overline{K}$
+be the finite set of all coordinates of points of $S$, and $L = K(C)$. Each element of $C$ is
+algebraic over $K$, so $L/K$ is finite (<Ref id="00O0" />). If $\tau \in \operatorname{Aut}(\overline{K}/K)$
+and $P = (c_1, \dots, c_m) \in S$, then $\tau(P) = (\tau(c_1), \dots, \tau(c_m)) \in S$, so each
+$\tau(c_j) \in C$. Hence $\tau(C) \subseteq C$, and $\tau(L) = K(\tau(C)) \subseteq L$. The same holds for
+$\tau^{-1}$, so $L \subseteq \tau(L)$ as well, and $\tau(L) = L$. By <Ref id="01WA" number />, $L/K$ is normal. Since $K$ is perfect,
+every algebraic extension of $K$ is separable (<Ref id="00O3" />). So $L/K$ is normal and
+separable, hence Galois by <Ref id="01W9" number />.
+
+This exercise is used much later in the book, for elliptic curves. An elliptic curve $E$ over
+$\mathbb{Q}$ is given by an equation with rational coefficients, and its points form a group. The set of
+points whose order divides $m$ is finite. It is stable under every automorphism of
+$\overline{\mathbb{Q}}$, because the conditions that define it have rational coefficients. So the
+coordinates of these points, apart from the identity of the group, which is a point at infinity,
+generate a Galois extension of $\mathbb{Q}$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="033C" difficulty="3">
+Let $L = \mathbb{Q}(\sqrt{2 + \sqrt 2})$. Show that $L/\mathbb{Q}$ is Galois of degree $4$ with
+cyclic Galois group.
+
+<Hint>
+
+Find the other roots of the minimal polynomial of $\alpha = \sqrt{2 + \sqrt 2}$ inside $L$,
+using $\alpha^2 - 2 = \sqrt 2$ and $(2 + \sqrt 2)(2 - \sqrt 2) = 2$.
+
+</Hint>
+
+<Solution>
+
+Let $\alpha = \sqrt{2 + \sqrt 2}$ (the positive real root). Then $\alpha^2 = 2 + \sqrt 2$, so
+$(\alpha^2 - 2)^2 = 2$ and $\alpha$ is a root of
+$$
+g = x^4 - 4x^2 + 2 ,
+$$
+which is irreducible by Eisenstein at $2$ (<Ref id="01A9" number />). So $[L : \mathbb{Q}] = 4$. The roots
+of $g$ are $\pm\sqrt{2 \pm \sqrt 2}$. Put $\alpha' = \sqrt{2 - \sqrt 2} \gt 0$. Then
+$(\alpha\alpha')^2 = (2 + \sqrt 2)(2 - \sqrt 2) = 2$, so $\alpha\alpha' = \sqrt 2$ and
+$$
+\alpha' = \frac{\sqrt 2}{\alpha} = \frac{\alpha^2 - 2}{\alpha} \in L .
+$$
+So all four roots $\pm\alpha, \pm\alpha'$ lie in $L$; they are distinct, and $L = \mathbb{Q}(\alpha)$
+is the splitting field of the separable polynomial $g$. So $L/\mathbb{Q}$ is Galois of degree $4$.
+
+Let $\sigma$ be the automorphism with $\sigma(\alpha) = \alpha'$; it exists since the Galois group
+acts transitively on the roots of the irreducible $g$. Then
+$\sigma(\sqrt 2) = \sigma(\alpha^2 - 2) = \alpha'^2 - 2 = -\sqrt 2$, and
+$$
+\sigma(\alpha') = \sigma\Bigl(\frac{\sqrt 2}{\alpha}\Bigr) = \frac{-\sqrt 2}{\alpha'} = -\alpha .
+$$
+So $\sigma^2(\alpha) = \sigma(\alpha') = -\alpha \ne \alpha$. Thus $\sigma^2 \ne 1$, and $\sigma$ has
+order $4$ in a group of order $4$, which is therefore cyclic: $\operatorname{Gal}(L/\mathbb{Q}) \cong \mathbb{Z}/4$.
+The field $\mathbb{Q}(\sqrt 2, \sqrt 3)$ of the opening is also Galois of degree $4$, but its group is not
+cyclic. The degree alone does not determine the group.
+
+</Solution>
+</Exercise>
+
+<Exercise id="1UVS" difficulty="2">
+Let $f \in K[x]$ be irreducible and separable of degree $n$, let $L$ be a splitting field of $f$ over
+$K$, and suppose that $\operatorname{Gal}(L/K)$ is abelian. Show that $L = K(\alpha)$ for every root
+$\alpha$ of $f$ in $L$, and that $\#\operatorname{Gal}(L/K) = n$. Deduce that the splitting field of
+$x^3 - 2$ over $\mathbb{Q}$ has a nonabelian Galois group, without computing the group.
+
+<Hint>
+
+Let $\sigma$ be an automorphism that fixes $\alpha$, and let $\beta$ be another root. Write
+$\beta = \tau(\alpha)$ and compare $\sigma\tau$ with $\tau\sigma$.
+
+</Hint>
+
+<Solution>
+
+Write $G = \operatorname{Gal}(L/K)$ and let $\alpha$ be a root of $f$. Let $\sigma \in G$ with
+$\sigma(\alpha) = \alpha$, and let $\beta$ be any root of $f$. Since $f$ is irreducible, there is
+$\tau \in G$ with $\tau(\alpha) = \beta$ (<Ref id="01WB" number />, part 3). As $G$ is abelian,
+$$
+\sigma(\beta) = \sigma\tau(\alpha) = \tau\sigma(\alpha) = \tau(\alpha) = \beta .
+$$
+So $\sigma$ fixes every root of $f$, and hence $\sigma = 1$, because the roots generate $L$ over $K$. In
+other words, the subgroup of $G$ of the elements fixing $K(\alpha)$ is trivial. That subgroup is
+$\operatorname{Gal}(L/K(\alpha))$, of order $[L : K(\alpha)]$ (<Ref id="01WC" number />). So
+$[L : K(\alpha)] = 1$ and $L = K(\alpha)$. Finally $\#G = [L : K] = [K(\alpha) : K] = n$.
+
+The polynomial $x^3 - 2$ is irreducible over $\mathbb{Q}$, and its real root generates a field contained in
+$\mathbb{R}$, which does not contain the other two roots. So the splitting field is not generated by that
+root, and the group cannot be abelian.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+We can now recognise a finite Galois extension by exhibiting one separable polynomial, and we know that
+such an extension has as many automorphisms as possible.
+
+- The fundamental theorem of Galois theory (<Ref id="00OA" />) matches the intermediate fields of a
+  finite Galois extension with the subgroups of its Galois group. Condition 2 of
+  <Ref id="01W9" number />, applied to $L/M$ for every intermediate field $M$, is one half of it, and
+  Artin's theorem is the other.
+- Norm and trace (<Ref id="00OC" />) are defined for any finite extension. For a Galois extension they
+  are the product and the sum of the images of an element under the Galois group.
+- The Galois groups of explicit polynomials (<Ref id="00OD" />) are computed as groups of permutations
+  of the roots, as in <Ref id="01WB" number />.
+- The field generated by the points of order dividing $m$ on an elliptic curve over $\mathbb{Q}$ is
+  Galois over $\mathbb{Q}$ by Exercise 4. Its Galois group permutes these points and respects their
+  addition. This is the source of the Galois representations at the centre of the proof of Fermat's
+  Last Theorem.

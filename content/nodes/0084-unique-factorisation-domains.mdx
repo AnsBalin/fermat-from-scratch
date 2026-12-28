@@ -1,0 +1,566 @@
+---
+id: "0084"
+title: "Unique factorisation domains"
+summary: "Unique factorisation, irreducible and prime elements, the examples $\\mathbb{Z}[i]$, $\\mathbb{Z}[\\omega]$ and $F[x]$, and coprime factors of $k$-th powers."
+kind: theorem
+area: ring-theory
+level: undergrad
+unit: rings
+requires: ["0083"]
+recommended: ["0054"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 70
+sources:
+  - "dummit-foote §8.3"
+  - "ireland-rosen Ch. 1 §3"
+  - "artin-algebra Ch. 12 §2"
+lean:
+  - "UniqueFactorizationMonoid"
+  - "PrincipalIdealRing.to_uniqueFactorizationMonoid"
+  - "UniqueFactorizationMonoid.irreducible_iff_prime"
+  - "exists_associated_pow_of_mul_eq_pow"
+tags: ["ufd", "unique-factorisation", "coprime-powers"]
+---
+
+In the Gaussian integers the number $65$ can be factored in several ways that look quite
+different:
+$$
+65 = 5 \cdot 13 = (4 + 7i)(4 - 7i) = (8 - i)(8 + i) .
+$$
+The last two are easy to check by multiplying out, for instance
+$(4 + 7i)(4 - 7i) = 16 + 49 = 65$. Does this mean that factorisation in $\mathbb{Z}[i]$ is not
+unique?
+
+Not yet, because none of the six factors is irreducible. Each of them splits further. We know that
+$5 = (2 + i)(2 - i)$ and $13 = (3 + 2i)(3 - 2i)$, and multiplying out shows
+$$
+\begin{aligned}
+4 + 7i &= (2 + i)(3 + 2i), & 4 - 7i &= (2 - i)(3 - 2i), \\
+8 - i &= (2 + i)(3 - 2i), & 8 + i &= (2 - i)(3 + 2i) .
+\end{aligned}
+$$
+The four elements $2 \pm i$ and $3 \pm 2i$ have norms $5$ and $13$, which are prime numbers, so they
+are irreducible (<Ref id="019G" />, part 4). So all three factorisations of $65$ come from the one
+factorisation
+$$
+65 = (2 + i)(2 - i)(3 + 2i)(3 - 2i)
+$$
+into four irreducibles, grouped into pairs in the three possible ways.
+
+<Diagram name="0084-regroupings-of-65" alt="Three copies of the four Gaussian irreducibles 2 + i, 3 + 2i, 2 - i, 3 - 2i placed at the corners of a square. In the first copy the vertical pairs are joined, labelled 5 and 13. In the second the horizontal pairs are joined, labelled 4 + 7i and 4 - 7i. In the third the diagonal pairs are joined, labelled 8 - i and 8 + i. Beneath them are the three factorisations of 65: 5 times 13, (4 + 7i)(4 - 7i) and (8 - i)(8 + i).">
+The three factorisations of $65$ into two factors are the three ways of pairing its four
+irreducible factors. The irreducibles themselves do not change.
+</Diagram>
+
+There is one more thing to notice. Someone else might factor $65$ as
+$-(2 + i)(1 + 2i)(3 + 2i)(2 + 3i)$, which looks like a fifth factorisation. But
+$1 + 2i = i(2 - i)$ and $2 + 3i = i(3 - 2i)$, so it differs from ours only by the units $i$, $i$ and
+$-1$, whose product is $1$. In $\mathbb{Z}$ we already ignore signs, and in $\mathbb{Z}[i]$ there
+are four units, $\pm 1$ and $\pm i$, to ignore. So unique factorisation in a ring with more units
+should mean this: the irreducible factors are determined up to their order and up to multiplying
+each of them by a unit.
+
+Why should we expect it to hold? In $\mathbb{Z}$, uniqueness came from Euclid's lemma
+(<Ref id="0053" />): if a prime divides a product, it divides one of the factors. Given two
+factorisations of the same integer, a prime on one side divides the product on the other side, so
+it divides one of its factors; being irreducible, that factor is the same prime up to sign, and we
+can cancel and repeat. Nothing in this argument is special to $\mathbb{Z}$. It needs only that the
+irreducible elements are prime, and <Ref id="0083" /> proved exactly that for every principal ideal
+domain, including $\mathbb{Z}[i]$ and $\mathbb{Z}[\omega]$.
+
+In this chapter we make that argument precise, and add the existence of factorisations. Then we
+prove the consequence that later arguments use most. In $\mathbb{Z}$, if two coprime positive
+integers multiply to a $k$-th power, each of them is a $k$-th power (<Ref id="0054" />). With unique
+factorisation the same holds in other rings, except that each factor is a $k$-th power only up to a
+unit. Euler's argument for $x^3 + y^3 = z^3$ (<Ref id="0004" />) applies this in $\mathbb{Z}[\omega]$.
+
+## Unique factorisation domains
+
+Throughout, $A$ is an integral domain (<Ref id="0195" />). We use the language of
+<Ref id="0081" />: units, associates, irreducible and prime elements.
+
+<Definition id="019X" name="Unique factorisation domain">
+We call $A$ a *unique factorisation domain* (UFD) if
+
+1. every nonzero non-unit $a \in A$ is a product $a = p_1 \cdots p_k$ ($k \ge 1$) of irreducible
+   elements; and
+2. the factorisation is unique up to order and associates: if also $a = q_1 \cdots q_l$ with all $q_j$
+   irreducible, then $k = l$ and, after reordering, $q_j$ is an associate of $p_j$ for every $j$.
+</Definition>
+
+The definition talks about nonzero non-units only. Zero has no sensible factorisation, and units are
+left out because they are the factors we agreed to ignore. Condition 1 is
+*existence* and condition 2 is *uniqueness*, and the two need different arguments.
+
+It is often convenient to remove the freedom of associates once and for all. Being associates is an
+equivalence relation, and an associate of an irreducible element is again irreducible
+(<Ref id="019F" />, parts 2 and 4). So the irreducible elements of $A$ fall into classes of mutual
+associates. In $\mathbb{Z}$ the classes are $\lbrace p, -p \rbrace$ for the prime numbers $p$. In
+$\mathbb{Z}[i]$ the class of $2 + i$ is
+$$
+\lbrace 2 + i,\ i(2 + i),\ -(2 + i),\ -i(2 + i) \rbrace = \lbrace 2 + i,\ -1 + 2i,\ -2 - i,\ 1 - 2i \rbrace ,
+$$
+four points obtained from $2 + i$ by turning through right angles.
+
+Suppose $A$ is a UFD. Choose one element from each class, and call the set of chosen elements
+$\mathcal{P}$. In $\mathbb{Z}$ the natural choice is the positive primes. In $\mathbb{Z}[i]$ one
+convenient choice is the irreducible $a + bi$ with $a > 0$ and $b \ge 0$, since each turn through a
+right angle moves a nonzero point into the next quadrant. Every nonzero non-unit $a$ is a product of
+irreducibles, each of which is a unit times an element of $\mathcal{P}$. Collecting the units and
+the repeated factors, every nonzero $a$ can be written
+$$
+a = u \prod_{\pi \in \mathcal{P}} \pi^{v_\pi(a)}
+$$
+with $u$ a unit and exponents $v_\pi(a) \ge 0$, all but finitely many of them $0$. For a unit $a$ all
+exponents are $0$ and $u = a$. By uniqueness, the exponents are determined by $a$: the number
+$v_\pi(a)$ is the number of factors associate to $\pi$ in any factorisation of $a$. Then $u$ is
+determined too, by cancelling the product (<Ref id="0198" />, part 2). We call $v_\pi(a)$ the
+*valuation* of $a$ at $\pi$. For $A = \mathbb{Z}$ and $\pi = p$ it is the $p$-adic valuation $v_p$
+of <Ref id="017X" />.
+
+With the choice of $\mathcal{P}$ in $\mathbb{Z}[i]$ just described, the representatives of $2 - i$ and
+$3 - 2i$ are $i(2 - i) = 1 + 2i$ and $i(3 - 2i) = 2 + 3i$. The factorisation of $65$ becomes
+$$
+65 = -\,(2 + i)(1 + 2i)(3 + 2i)(2 + 3i),
+$$
+with unit $u = -1$ and valuation $1$ at each of the four irreducibles. This is the "fifth
+factorisation" of the opening, now recognised as the standard form of the first four.
+
+## Irreducibles are prime
+
+We now show that uniqueness is exactly the statement that irreducible elements are prime. One
+direction is the argument from $\mathbb{Z}$; for it we need Euclid's lemma for products of several
+factors.
+
+If $p$ is prime and $p \mid b_1b_2 \cdots b_m$, then $p$ divides some $b_j$. For $m = 1$ there is
+nothing to prove. For $m \ge 2$, write the product as $(b_1 \cdots b_{m-1})\,b_m$. By the definition
+of a prime element, $p$ divides $b_m$ or $p$ divides $b_1 \cdots b_{m-1}$, and in the second case
+$p$ divides some $b_j$ with $j \le m - 1$ by induction.
+
+<Theorem id="019Y" name="Uniqueness means irreducibles are prime">
+Let $A$ be a domain in which every nonzero non-unit is a product of irreducibles. Then $A$ is a UFD
+if and only if every irreducible element of $A$ is prime.
+</Theorem>
+
+The idea of the forward direction is to match the factors one at a time: the last irreducible on
+the left divides the right-hand side, so it is an associate of one factor there, and we cancel it.
+To make the induction run cleanly, we allow a unit to stand in front of the right-hand side.
+
+<Proof>
+**Irreducibles prime implies unique factorisation.** Assume every irreducible element is prime. We
+prove, by induction on $k \ge 0$, the following claim: if
+$$
+p_1 \cdots p_k = u\, q_1 \cdots q_l
+$$
+with $u$ a unit and all $p_i$, $q_j$ irreducible ($k, l \ge 0$, an empty product being $1$), then
+$k = l$ and after reordering each $q_j$ is an associate of $p_j$. Uniqueness in the definition is
+the case $u = 1$, $k \ge 1$.
+
+*Case $k = 0$.* The left side is $1$, so $u\,q_1 \cdots q_l = 1$. If $l \ge 1$, this shows that
+$q_1$ divides $1$, so $q_1$ is a unit, which an irreducible element is not. So $l = 0$.
+
+*Case $k \ge 1$.* The element $p_k$ is irreducible, hence prime, and it divides the right side
+$u\,q_1 \cdots q_l$. It does not divide the unit $u$: if $u = p_kc$, then $1 = p_k(cu^{-1})$ and
+$p_k$ would be a unit. In particular the right side is not just $u$, so $l \ge 1$, and by Euclid's
+lemma for several factors $p_k$ divides some $q_j$. Reorder the $q$'s so that $j = l$, and write
+$q_l = p_ke$. Since $q_l$ is irreducible and $p_k$ is not a unit, $e$ is a unit, so $q_l$ is an
+associate of $p_k$. Substituting and cancelling the nonzero element $p_k$ (<Ref id="0198" />, part 2),
+$$
+p_1 \cdots p_{k-1} = (ue)\, q_1 \cdots q_{l-1} .
+$$
+Here $ue$ is a unit. By the induction hypothesis $k - 1 = l - 1$, and after reordering $q_j$ is an
+associate of $p_j$ for $j \le k - 1$. Together with $q_l = ep_k$ this proves the claim for $k$.
+
+**Unique factorisation implies irreducibles prime.** Assume $A$ is a UFD, let $p$ be irreducible,
+and suppose $p \mid ab$, say $ab = pc$. We show $p \mid a$ or $p \mid b$.
+
+If $a = 0$, then $p \mid a$; similarly if $b = 0$. If $a$ is a unit, then $b = a^{-1}pc$, so $p \mid b$;
+similarly if $b$ is a unit. So assume that $a$ and $b$ are nonzero non-units, and factor them:
+$a = a_1 \cdots a_r$ and $b = b_1 \cdots b_s$ with all factors irreducible. Then $c \ne 0$, since
+$pc = ab \ne 0$, and we write $pc$ as a product of irreducibles too. If $c$ is a unit, then $pc$ is
+itself irreducible, being an associate of $p$. Otherwise $c = c_1 \cdots c_t$ with irreducible
+$c_j$, and $pc = p\,c_1 \cdots c_t$. Either way,
+$$
+a_1 \cdots a_r\, b_1 \cdots b_s = ab = pc
+$$
+expresses $ab$ as a product of irreducibles in two ways, and the right-hand factorisation contains
+an associate of $p$ (namely $p$ or $pc$). By uniqueness, this factor is an associate of one of the
+$a_i$ or one of the $b_j$. Associates divide each other, so $p$ divides some $a_i$, and hence $a$, or
+some $b_j$, and hence $b$.
+</Proof>
+
+Look at the opening again with this proof in mind. Starting from
+$(4 + 7i)(4 - 7i) = 5 \cdot 13$, the irreducible factor $2 + i$ of $4 + 7i$ divides $5 \cdot 13$.
+Being prime, it divides $5$ or $13$; it divides $5$, and then it must be an associate of one of the
+irreducible factors $2 \pm i$ of $5$. Cancelling it and repeating matches the remaining factors.
+Without the prime property this matching step has no reason to succeed, and <Ref id="0085" /> shows
+a ring where it fails.
+
+## Every PID is a UFD
+
+Uniqueness is now settled for principal ideal domains, because Euclid's lemma (<Ref id="019W" />,
+part 2) says that irreducibles are prime there. Existence needs a separate argument.
+
+In $\mathbb{Z}$ we looked at the least positive integer that is not a product of primes
+(<Ref id="0053" />). That works because in a factorisation $n = bc$ with $b, c \ge 2$ both factors
+are smaller than $n$. For $\mathbb{Z}[i]$ and $\mathbb{Z}[\omega]$ the norm does the same job
+(<Ref id="019I" />). A general PID comes with no measure of size, and what replaces it is the
+principal ideal. If $a = bc$ with $c$ not a unit, then $(a) \subseteq (b)$, because $b$ divides $a$,
+and we shall see that the inclusion is strict. So each time we pass from an element to a proper
+factor of it, the principal ideal strictly grows. The next lemma says that in a PID ideals cannot
+keep growing for ever.
+
+<Theorem id="01A2" name="Ascending chains stop" label="Lemma">
+In a PID there is no infinite strictly increasing chain of ideals
+$I_1 \subsetneq I_2 \subsetneq I_3 \subsetneq \cdots$.
+</Theorem>
+
+The idea is that the union of such a chain would be an ideal, hence generated by one element, and
+that element is already in some $I_n$, which then contains everything after it.
+
+<Proof>
+Suppose, for a contradiction, that such a chain exists, and let $I = \bigcup_n I_n$ be its union.
+
+First, $I$ is an ideal. It contains $0$, since $0 \in I_1$. If $a, b \in I$, then $a \in I_m$ and
+$b \in I_n$ for some $m$ and $n$; both lie in $I_{\max(m, n)}$, because the chain is increasing, so
+$a + b \in I_{\max(m, n)} \subseteq I$. If $a \in I_n$ and $r \in A$, then $ra \in I_n \subseteq I$.
+
+Since $A$ is a PID, $I = (c)$ for some $c$. The generator $c$ lies in $I$, so $c \in I_n$ for some $n$.
+Then $(c) \subseteq I_n$, and
+$$
+I_{n+1} \subseteq I = (c) \subseteq I_n .
+$$
+This contradicts $I_n \subsetneq I_{n+1}$.
+</Proof>
+
+<Theorem id="019Z" name="Every PID is a UFD">
+Every principal ideal domain is a unique factorisation domain. In particular $\mathbb{Z}$,
+$\mathbb{Z}[i]$, $\mathbb{Z}[\omega]$ and $F[x]$ for a field $F$ are UFDs.
+</Theorem>
+
+<Proof>
+Let $A$ be a PID.
+
+**Existence.** Suppose, for a contradiction, that $a_1$ is a nonzero non-unit that is not a product
+of irreducibles. Then $a_1$ is not itself irreducible (an irreducible element is a product of one
+irreducible), so $a_1 = bc$ with neither $b$ nor $c$ a unit. Both $b$ and $c$ are nonzero, since
+$a_1 \ne 0$. If both were products of irreducibles, then so would be $a_1 = bc$. So one of them,
+call it $a_2$, is a nonzero non-unit that is not a product of irreducibles, and $a_1 = a_2d$ where
+$d$, the other factor, is not a unit.
+
+Since $a_2 \mid a_1$, we have $(a_1) \subseteq (a_2)$. The inclusion is strict. If
+$(a_1) = (a_2)$, then $a_2 \in (a_1)$, say $a_2 = a_1e$, and so $a_1 = a_2d = a_1ed$. Cancelling the
+nonzero $a_1$ gives $ed = 1$, so $d$ would be a unit, which it is not.
+
+Now $a_2$ has the same property as $a_1$, so the same argument gives $a_3$ with
+$(a_2) \subsetneq (a_3)$, and so on. Continuing, we obtain an infinite strictly increasing chain
+$(a_1) \subsetneq (a_2) \subsetneq (a_3) \subsetneq \cdots$ of ideals, which the lemma forbids. So
+every nonzero non-unit is a product of irreducibles.
+
+**Uniqueness.** In a PID every irreducible element is prime (<Ref id="019W" />, part 2). Together
+with existence, <Ref id="019Y" /> shows that $A$ is a UFD.
+
+**The examples.** The rings $\mathbb{Z}$, $\mathbb{Z}[i]$, $\mathbb{Z}[\omega]$ and $F[x]$ are
+Euclidean (<Ref id="019U" />), hence principal ideal domains (<Ref id="019V" />).
+</Proof>
+
+So the factorisation of $65$ in the opening is the only one, up to order and units. The chain of
+implications we used is worth recording: division with remainder gives principal ideals
+(<Ref id="0083" />), principal ideals give Bézout and Euclid's lemma, and Euclid's lemma gives unique
+factorisation.
+
+## Valuations
+
+In $\mathbb{Z}$, divisibility and coprimality can be read off from the exponents in the prime
+factorisations. The same is true in any UFD. From now on $A$ is a UFD and $\mathcal{P}$ is a set of
+representatives of the irreducible elements up to associates, as above.
+
+<Theorem id="01A0" name="Valuations in a UFD" label="Proposition">
+Let $A$ be a UFD, $\mathcal{P}$ as above, and $a, b \in A$ nonzero.
+
+1. For every $\pi \in \mathcal{P}$ we have $v_\pi(ab) = v_\pi(a) + v_\pi(b)$.
+2. The element $a$ divides $b$ if and only if $v_\pi(a) \le v_\pi(b)$ for every $\pi$.
+3. The elements $a$ and $b$ are coprime if and only if no irreducible divides both.
+</Theorem>
+
+<Proof>
+Write $a = u\prod_\pi \pi^{v_\pi(a)}$ and $b = u'\prod_\pi \pi^{v_\pi(b)}$ with units $u, u'$.
+
+**(1)** Multiplying,
+$$
+ab = (uu') \prod_\pi \pi^{v_\pi(a) + v_\pi(b)} ,
+$$
+and $uu'$ is a unit. This is an expression of $ab$ in the standard form, so by uniqueness of the
+exponents $v_\pi(ab) = v_\pi(a) + v_\pi(b)$.
+
+**(2)** If $b = ad$, then $d \ne 0$ because $b \ne 0$, and by (1)
+$v_\pi(b) = v_\pi(a) + v_\pi(d) \ge v_\pi(a)$ for every $\pi$. Conversely, if
+$v_\pi(a) \le v_\pi(b)$ for every $\pi$, put
+$$
+d = u^{-1}u' \prod_\pi \pi^{v_\pi(b) - v_\pi(a)} ,
+$$
+which lies in $A$ because the exponents are non-negative (and only finitely many are nonzero). Then
+$ad = u'\prod_\pi \pi^{v_\pi(b)} = b$, so $a \mid b$.
+
+**(3)** Suppose an irreducible $p$ divides both $a$ and $b$. It is a common divisor that is not a unit,
+so $a$ and $b$ are not coprime. Conversely, suppose $a$ and $b$ are not coprime, so some common
+divisor $d$ is not a unit. Then $d \ne 0$, because $0$ divides only $0$ and $a \ne 0$. As a nonzero
+non-unit in a UFD, $d$ is a product of irreducibles, and any one of them, $p$, divides $d$, hence
+divides both $a$ and $b$.
+</Proof>
+
+For example, in $\mathbb{Z}[i]$ the elements $4 + 7i = (2 + i)(3 + 2i)$ and $8 - i = (2 + i)(3 - 2i)$
+share the irreducible factor $2 + i$, so they are not coprime. By contrast, $4 + 7i$ and $4 - 7i$
+have no irreducible factor in common, because $2 - i$ and $3 - 2i$ are not associates of $2 + i$ or
+$3 + 2i$ (an associate has the same norm, and the four associates of $2 + i$ were listed above). So
+$4 + 7i$ and $4 - 7i$ are coprime, although their product is $65$.
+
+## Coprime factors of a power
+
+<Theorem id="01A1" name="Coprime factors of a power">
+Let $A$ be a UFD and $k \ge 1$. Let $a, b \in A$ be nonzero and coprime, and suppose
+$ab = \varepsilon c^k$ with $c \in A$ and $\varepsilon$ a unit. Then there are units $u, u'$ and
+elements $x, y \in A$ with
+$$
+a = u x^k, \qquad b = u' y^k .
+$$
+</Theorem>
+
+The idea is that each irreducible occurs in $c^k$ a multiple of $k$ times, and coprimality forces
+all of those occurrences into one of $a$ and $b$.
+
+<Proof>
+First, $c \ne 0$: otherwise $ab = 0$, which is impossible in a domain since $a, b \ne 0$. Fix
+$\pi \in \mathcal{P}$. A unit has all its valuations equal to $0$, so part 1 of <Ref id="01A0" />
+applied to $ab = \varepsilon c^k$ gives
+$$
+v_\pi(a) + v_\pi(b) = k\, v_\pi(c).
+$$
+By part 3, $\pi$ does not divide both $a$ and $b$. By part 2 (with $\pi$ in place of $a$), $\pi$
+divides an element exactly when the valuation at $\pi$ is at least $1$. So one of $v_\pi(a)$ and
+$v_\pi(b)$ is $0$, and the other is then $k\,v_\pi(c)$. Either way, $k$ divides both $v_\pi(a)$ and
+$v_\pi(b)$.
+
+Now write $a = u\prod_\pi \pi^{v_\pi(a)}$ with $u$ a unit, and put
+$x = \prod_\pi \pi^{v_\pi(a)/k}$, an element of $A$ because the exponents are non-negative integers.
+Then $x^k = \prod_\pi \pi^{v_\pi(a)}$ and $a = ux^k$. The same argument applied to $b$ gives $b = u'y^k$.
+</Proof>
+
+Both hypotheses matter. Without coprimality the conclusion fails already in $\mathbb{Z}$, as
+Exercise 4 shows. Without the units it fails in $\mathbb{Z}[\omega]$, as the first example below
+shows.
+
+## Examples
+
+**Units really are needed.** In $\mathbb{Z}[\omega]$ take $a = \omega$ and $b = \omega^2$. Then
+$ab = \omega^3 = 1 = 1^3$, and $a$ and $b$ are coprime, being units. But $\omega$ is not a cube in
+$\mathbb{Z}[\omega]$. If $x^3 = \omega$, then $N(x)^3 = N(\omega) = 1$, so $N(x) = 1$ and $x$ is a
+unit, one of $\pm\omega^j$ (<Ref id="019H" />). Then $x^3 = \pm\omega^{3j} = \pm 1 \ne \omega$. So the
+cubes of the six units are only $\pm 1$, and the unit $u$ in the theorem cannot be dropped. This is
+why Euler's descent (<Ref id="0004" />) carries a unit along, working with
+$x^3 + y^3 = \varepsilon z^3$ rather than $x^3 + y^3 = z^3$.
+
+**Pythagorean triples.** Here is the theorem at work. Suppose $x^2 + y^2 = z^2$ with $x, y, z$
+positive integers and $\gcd(x, y) = 1$. Not both $x$ and $y$ are even, as they are coprime. They are
+not both odd either, since then $z^2 = x^2 + y^2 \equiv 2 \pmod 4$, while squares are $0$ or
+$1 \pmod 4$. Say $x$ is odd and $y$ is even; then $z$ is odd. In $\mathbb{Z}[i]$,
+$$
+(x + yi)(x - yi) = z^2 .
+$$
+We claim that $x + yi$ and $x - yi$ are coprime. Let $\pi$ be an irreducible dividing both. Then
+$\pi$ divides their sum $2x$ and their difference $2yi$, hence $2y$. Bézout in $\mathbb{Z}$ gives
+$xs + yt = 1$ for some integers $s, t$, so $\pi$ divides $2xs + 2yt = 2$. Then $N(\pi)$ divides
+$N(2) = 4$, so $N(\pi) = 2$ or $4$ (not $1$, as $\pi$ is not a unit), and in particular $N(\pi)$ is even. But $N(\pi)$ also divides
+$N(x + yi) = z^2$, which is odd. This contradiction proves the claim.
+
+By the theorem with $k = 2$, $x + yi = u(m + ni)^2$ for a unit $u$ and integers $m, n$. The units are
+$\pm 1$ and $\pm i$, and $-1 = i^2$ is a square, so we may absorb a sign into $m + ni$ and assume
+$u = 1$ or $u = i$. Since $(m + ni)^2 = (m^2 - n^2) + 2mn\,i$, the case $u = i$ would make the real
+part $x = -2mn$ even, which it is not. So $u = 1$, and
+$$
+x = m^2 - n^2, \qquad y = 2mn, \qquad z = m^2 + n^2 ,
+$$
+the last because $z^2 = N(x + yi) = N(m + ni)^2$ and $z > 0$. For instance
+$(2 + i)^2 = 3 + 4i$, $(3 + 2i)^2 = 5 + 12i$ and $(4 + i)^2 = 15 + 8i$ give the triples
+$(3, 4, 5)$, $(5, 12, 13)$ and $(15, 8, 17)$.
+
+**Factorisation in $\mathbb{Z}[\omega]$.** With $\lambda = 1 - \omega$ we have $\lambda^2 = -3\omega$
+(<Ref id="02Q3" />), so $3 = -\omega^2\lambda^2$. Also $7 = (3 + \omega)(2 - \omega)$. So
+$$
+21 = 3 \cdot 7 = -\omega^2\,\lambda^2\,(3 + \omega)(2 - \omega).
+$$
+The factors $\lambda$, $3 + \omega$ and $2 - \omega$ have norms $3$, $7$ and $7$, which are prime
+numbers, so they are irreducible (<Ref id="019G" />, part 4), and hence prime. The last two are not
+associates. If they were, $(3 + \omega)/(2 - \omega)$ would be a unit of $\mathbb{Z}[\omega]$. But
+$2 - \omega$ is the conjugate of $3 + \omega$, so
+$$
+\frac{3 + \omega}{2 - \omega} = \frac{(3 + \omega)^2}{N(3 + \omega)} = \frac{8 + 5\omega}{7} ,
+$$
+which is not even in $\mathbb{Z}[\omega]$. So $21$ has three distinct irreducible factors up to
+associates, one of them twice.
+
+**Factorisation of polynomials.** The units of $F[x]$ are the nonzero constants: if $uv = 1$, the
+degree formula (<Ref id="019B" />) gives $\deg u + \deg v = 0$. So in $F[x]$ "up to associates"
+means "up to multiplying by nonzero constants", and we usually make every irreducible factor monic.
+Over $\mathbb{Q}$,
+$$
+x^4 - 1 = (x - 1)(x + 1)(x^2 + 1),
+$$
+and $x^2 + 1$ is irreducible. Indeed, a factorisation into two non-units would by the degree formula
+consist of two factors of degree $1$, and a factor $cx + d$ with $c \ne 0$ has the rational root
+$-d/c$, which would be a root of $x^2 + 1$; but $t^2 + 1 \ge 1$ for every rational $t$. Over $\mathbb{C}$
+the same polynomial factors further as $(x - 1)(x + 1)(x - i)(x + i)$. Whether a polynomial is
+irreducible depends on the field of coefficients.
+
+## Exercises
+
+<Exercise id="02QJ" difficulty="1">
+Factor $10 + 5i$ into irreducibles in $\mathbb{Z}[i]$.
+
+<Solution>
+
+We have $10 + 5i = 5(2 + i)$ and $5 = (2 + i)(2 - i)$, so
+$$
+10 + 5i = (2 + i)^2(2 - i) .
+$$
+Both factors have norm $5$, a prime number, so they are irreducible. As a check with norms,
+$N(10 + 5i) = 100 + 25 = 125 = 5^3$, and the three factors have norm $5$ each. The factors $2 + i$
+and $2 - i$ are not associates: the associates of $2 + i$ are $2 + i$, $-2 - i$, $i(2 + i) = -1 + 2i$
+and $-i(2 + i) = 1 - 2i$, and $2 - i$ is not among them. So the factorisation really involves two
+different irreducibles, $2 + i$ twice and $2 - i$ once.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02QK" difficulty="2">
+Let $A$ be a UFD and $a, b \in A$ nonzero. Show that
+$d = \prod_\pi \pi^{\min(v_\pi(a),\, v_\pi(b))}$ is a gcd of $a$ and $b$. Deduce that if $a$ and
+$b$ are coprime and $a \mid bc$, then $a \mid c$.
+
+<Solution>
+
+The element $d$ is nonzero, and $v_\pi(d) = \min(v_\pi(a), v_\pi(b))$ for every $\pi$. Since this is at
+most $v_\pi(a)$ and at most $v_\pi(b)$, part 2 of <Ref id="01A0" /> gives $d \mid a$ and $d \mid b$.
+If $e$ divides both $a$ and $b$, then $e \ne 0$ (as $a \ne 0$), and by part 2 again
+$v_\pi(e) \le v_\pi(a)$ and $v_\pi(e) \le v_\pi(b)$, so $v_\pi(e) \le v_\pi(d)$ for every $\pi$. By
+part 2 once more, $e \mid d$. So $d$ is a gcd.
+
+Now suppose $a$ and $b$ are coprime and $a \mid bc$. If $c = 0$, then $a \mid c$. Otherwise
+$bc \ne 0$, and part 2 with part 1 give $v_\pi(a) \le v_\pi(b) + v_\pi(c)$ for every $\pi$. Fix $\pi$.
+If $v_\pi(a) = 0$, then certainly $v_\pi(a) \le v_\pi(c)$. If $v_\pi(a) > 0$, then $\pi$ divides $a$,
+so it does not divide $b$ (part 3), and $v_\pi(b) = 0$; then $v_\pi(a) \le v_\pi(c)$. So
+$v_\pi(a) \le v_\pi(c)$ for every $\pi$, and $a \mid c$ by part 2. This is Euclid's lemma in its
+general form (compare <Ref id="0052" />).
+
+</Solution>
+</Exercise>
+
+<Exercise id="02QL" difficulty="2">
+Let $p$ be a prime with $p \equiv 1 \pmod 4$. Assuming there is an integer $x$ with
+$p \mid x^2 + 1$ (Wilson's theorem, <Ref id="02PA" />, gives $x = (\tfrac{p-1}{2})!$),
+show that $p = a^2 + b^2$ for some integers $a, b$.
+
+<Solution>
+
+In $\mathbb{Z}[i]$ we have $x^2 + 1 = (x + i)(x - i)$, so $p$ divides $(x + i)(x - i)$. But $p$
+divides neither factor: $(x \pm i)/p = x/p \pm (1/p)i$ is not a Gaussian integer, because
+$1/p \notin \mathbb{Z}$. So $p$ is not a prime element of $\mathbb{Z}[i]$.
+
+Since $\mathbb{Z}[i]$ is a UFD (<Ref id="019Z" />), its irreducible elements are prime
+(<Ref id="019Y" />), so $p$ is not irreducible. It is nonzero and not a unit, as $N(p) = p^2 \ne 1$.
+So $p = \alpha\beta$ with neither $\alpha$ nor $\beta$ a unit. Taking norms, $p^2 = N(\alpha)N(\beta)$,
+and both norms are at least $2$ (<Ref id="019G" />, part 3). The only way to write $p^2$ as a
+product of two integers at least $2$ is $p \cdot p$, so $N(\alpha) = p$. Writing $\alpha = a + bi$
+gives $p = a^2 + b^2$. For example $13 = 3^2 + 2^2$, $17 = 4^2 + 1^2$ and $29 = 5^2 + 2^2$.
+
+Why $x = (\tfrac{p-1}{2})!$ works: pair each $j$ with $p - j \equiv -j$ in Wilson's theorem,
+$$
+-1 \equiv (p - 1)! = \prod_{j=1}^{(p-1)/2} j\,(p - j) \equiv (-1)^{(p-1)/2} \Bigl(\bigl(\tfrac{p-1}{2}\bigr)!\Bigr)^2
+\pmod p ,
+$$
+and $(p - 1)/2$ is even when $p \equiv 1 \pmod 4$. So $x^2 \equiv -1 \pmod p$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02QM" difficulty="3">
+(a) Show that the coprimality hypothesis is needed in the theorem on coprime factors: find
+$a, b \in \mathbb{Z}$, not coprime, with $ab$ a square but neither $a$ nor $-a$ a square.
+
+(b) Let $A$ be a UFD, and let $a_1, \dots, a_n \in A$ be nonzero and pairwise coprime with
+$a_1 a_2 \cdots a_n = \varepsilon c^k$ for a unit $\varepsilon$. Show that each $a_j$ is a unit times
+a $k$-th power.
+
+<Solution>
+
+(a) Take $a = 2$ and $b = 8$. Then $ab = 16 = 4^2$, but neither $2$ nor $-2$ is a square. The
+common factor $2$ is the problem: its valuation $v_2(16) = 4$ is even, but it is split unevenly
+between $a$ and $b$ as $1 + 3$. Coprimality is exactly what prevents such a split.
+
+(b) The case $n = 1$ is immediate: $a_1 = \varepsilon c^k$. For $n \ge 2$, fix $j$ and put
+$b = \prod_{i \ne j} a_i$, which is nonzero, so that $a_jb = \varepsilon c^k$. We claim that $a_j$ and
+$b$ are coprime. If not, some irreducible $\pi$ divides both (<Ref id="01A0" />, part 3). In a UFD
+irreducibles are prime (<Ref id="019Y" />), so from $\pi \mid b$ Euclid's lemma for several factors
+gives $\pi \mid a_i$ for some $i \ne j$. Then the non-unit $\pi$ divides both $a_j$ and $a_i$,
+contradicting the assumption that they are coprime. So the theorem applies to $a_j$ and $b$, and
+$a_j$ is a unit times a $k$-th power.
+
+This is the form needed in Euler's proof for exponent $3$ (<Ref id="0004" />), where the three
+factors $x + y$, $x + \omega y$, $x + \omega^2 y$ of $x^3 + y^3$ turn out to be pairwise coprime
+apart from a common factor of $\lambda$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="1URU" difficulty="2">
+Use unique factorisation in $\mathbb{Z}[i]$ to find all pairs of integers $(a, b)$ with
+$a^2 + b^2 = 65$.
+
+<Hint>
+
+If $a^2 + b^2 = 65$, then $\alpha = a + bi$ divides $65 = \alpha\bar\alpha$. Which products of the
+irreducible factors of $65$ have norm $65$?
+
+</Hint>
+
+<Solution>
+
+Let $\alpha = a + bi$ with $N(\alpha) = 65$. Then $\alpha\bar\alpha = 65$, so $\alpha$ divides $65$.
+Take $\mathcal{P}$ to contain $2 + i$, $2 - i$, $3 + 2i$ and $3 - 2i$; these are four irreducibles, no
+two of them associates (associates have equal norms, and $2 - i$ and $3 - 2i$ are not among the
+associates of $2 + i$ and $3 + 2i$, which are obtained by multiplying by $\pm 1, \pm i$). Since
+$65 = (2 + i)(2 - i)(3 + 2i)(3 - 2i)$, the valuations of $65$ are $1$ at these four and $0$
+elsewhere. By part 2 of <Ref id="01A0" />, every divisor of $65$ has the form
+$$
+\alpha = u\,(2 + i)^{e_1}(2 - i)^{e_2}(3 + 2i)^{e_3}(3 - 2i)^{e_4}
+$$
+with $u$ a unit and each $e_j \in \{0, 1\}$. Its norm is $5^{e_1 + e_2}13^{e_3 + e_4}$, which equals
+$65$ exactly when $e_1 + e_2 = 1$ and $e_3 + e_4 = 1$. That leaves four products,
+$$
+\begin{aligned}
+(2 + i)(3 + 2i) &= 4 + 7i, & (2 - i)(3 - 2i) &= 4 - 7i, \\
+(2 + i)(3 - 2i) &= 8 - i, & (2 - i)(3 + 2i) &= 8 + i ,
+\end{aligned}
+$$
+each multiplied by one of the four units $\pm 1, \pm i$. Multiplying by $i$ swaps the coordinates
+and changes a sign, and multiplying by $-1$ changes both signs. So the solutions are all
+$(a, b)$ with $\{|a|, |b|\} = \{4, 7\}$ or $\{|a|, |b|\} = \{1, 8\}$, sixteen pairs in all. Up to
+order and signs, $65 = 4^2 + 7^2 = 1^2 + 8^2$, and these two representations correspond to the two
+ways of pairing a factor of $5$ with a factor of $13$ in the figure.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+We now know that $\mathbb{Z}[i]$, $\mathbb{Z}[\omega]$ and $F[x]$ have unique factorisation, and that
+in any such ring coprime factors of a $k$-th power are $k$-th powers up to units.
+
+- <Ref id="0085" /> shows a ring of the same shape, $\mathbb{Z}[\sqrt{-5}]$, where factorisations
+  exist but are not unique, because $2$ is irreducible there but not prime.
+- <Ref id="0086" /> applies unique factorisation in $F[x]$ and in $\mathbb{Z}$ to factor integer
+  polynomials (Gauss's lemma).
+- <Ref id="0087" /> lists the primes of $\mathbb{Z}[\omega]$, and Euler's proof (<Ref id="0004" />)
+  applies the theorem on coprime factors to $(x + y)(x + \omega y)(x + \omega^2 y) = \varepsilon z^3$.

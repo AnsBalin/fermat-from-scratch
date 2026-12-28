@@ -1,0 +1,598 @@
+---
+id: "00A4"
+title: "Direct products and the Chinese remainder theorem"
+summary: "Products of groups, orders of elements in a product, the Chinese remainder theorem as $\\mathbb{Z}/mn \\cong \\mathbb{Z}/m \\times \\mathbb{Z}/n$, and how to recognise a product inside an abelian group."
+kind: theorem
+area: group-theory
+level: undergrad
+unit: groups
+requires: ["0074"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 60
+sources:
+  - "dummit-foote §§5.1-5.2"
+  - "artin-algebra §14.7"
+  - "armstrong Ch. 9"
+lean: 
+  - "Prod.instGroup"
+  - "ZMod.chineseRemainder"
+tags: ["groups", "direct-products", "chinese-remainder"]
+---
+
+Picture a $2$-hour clock and a $3$-hour clock on a wall, side by side. Both start at $0$, and at
+every tick both hands move forward one hour. The first clock reads $0, 1, 0, 1, \dots$ and the
+second reads $0, 1, 2, 0, 1, 2, \dots$. If we write down the pair of readings after each tick, we get
+$$
+(0,0),\ (1,1),\ (0,2),\ (1,0),\ (0,1),\ (1,2),
+$$
+and on the sixth tick we are back at $(0, 0)$. There are $2 \cdot 3 = 6$ possible pairs of
+readings, and every one of them has appeared. So the wall, read as a single device, has six
+different states and passes through all of them in turn before repeating. It behaves exactly like
+one $6$-hour clock.
+
+Now replace the $3$-hour clock by a $4$-hour clock. The pairs of readings are
+$$
+(0,0),\ (1,1),\ (0,2),\ (1,3),
+$$
+and on the fourth tick both clocks read $0$ again. This time there are $2 \cdot 4 = 8$ possible
+pairs, but only $4$ of them ever appear. The pair $(1, 0)$, for instance, never shows up: the first
+clock reads $1$ only after an odd number of ticks, the second reads $0$ only after a multiple of
+$4$ ticks, and no number is both. So this wall does not behave like an $8$-hour clock.
+
+What separates the two walls? In the first, the clocks have $2$ and $3$ hours, numbers with no
+common factor. In the second, $2$ and $4$ share the factor $2$, and the two clocks fall back into
+step after only $4$ ticks, the least common multiple of $2$ and $4$, before every pair has had its
+turn.
+
+On this page we make "two groups running side by side" into a group in its own right, the direct
+product. We then prove that what we saw on the wall is the whole story: an $m$-hour clock beside an
+$n$-hour clock behaves like a single $mn$-hour clock exactly when $m$ and $n$ are coprime. This is
+the Chinese remainder theorem, which in <Ref id="0056" /> appeared as a statement about solving
+congruences, now seen as a statement about groups. Finally we turn the question around. Given a
+single group, such as the group of units modulo $15$, how can we tell that it secretly is two
+clocks side by side?
+
+## Direct products
+
+The wall of clocks has a state that is a pair: a reading of the first clock and a reading of the
+second. A tick changes both readings, each by its own rule, and the two never interfere. The
+definition says exactly this for any two groups.
+
+<Definition id="01AR" name="Direct product">
+Let $G$ and $H$ be groups. The *direct product* $G \times H$ is the set of all pairs $(g, h)$ with
+$g \in G$ and $h \in H$, with the operation
+$$
+(g, h)(g', h') = (gg', hh') ,
+$$
+computed one coordinate at a time. More generally, for groups $G_1, \dots, G_k$ the direct product
+$G_1 \times \cdots \times G_k$ is the set of $k$-tuples $(g_1, \dots, g_k)$ with $g_i \in G_i$, with the
+operation $(g_1, \dots, g_k)(g_1', \dots, g_k') = (g_1g_1', \dots, g_kg_k')$.
+</Definition>
+
+Before using the definition we must check that it really gives a group. Each axiom holds in
+$G \times H$ because it holds in each coordinate. We write the checks out once.
+
+*Associativity.* For three pairs,
+$$
+\bigl((g, h)(g', h')\bigr)(g'', h'') = \bigl((gg')g'', (hh')h''\bigr)
+= \bigl(g(g'g''), h(h'h'')\bigr) = (g, h)\bigl((g', h')(g'', h'')\bigr) ,
+$$
+where the middle step uses associativity in $G$ in the first coordinate and in $H$ in the second.
+
+*Identity.* Write $e_G$ and $e_H$ for the identities of $G$ and $H$. Then
+$(e_G, e_H)(g, h) = (e_Gg, e_Hh) = (g, h)$, and in the same way $(g, h)(e_G, e_H) = (g, h)$. So
+$(e_G, e_H)$ is the identity of $G \times H$. We usually just write $(e, e)$.
+
+*Inverses.* The pair $(g^{-1}, h^{-1})$ satisfies
+$(g, h)(g^{-1}, h^{-1}) = (gg^{-1}, hh^{-1}) = (e, e)$, and similarly in the other order, so
+$(g, h)^{-1} = (g^{-1}, h^{-1})$.
+
+The same three computations, with $k$ coordinates instead of two, show that
+$G_1 \times \cdots \times G_k$ is a group. A few more facts follow at once from the coordinatewise
+rule, and we will use them throughout.
+
+- If $G$ and $H$ are finite, then $\#(G \times H) = \#G \cdot \#H$, since a pair is a free choice of
+  a first entry and a second entry.
+- If $G$ and $H$ are both abelian, so is $G \times H$:
+  $(g, h)(g', h') = (gg', hh') = (g'g, h'h) = (g', h')(g, h)$. Conversely, if $G \times H$ is
+  abelian, then comparing first coordinates in $(g, e)(g', e) = (g', e)(g, e)$ gives $gg' = g'g$, so
+  $G$ is abelian, and likewise $H$.
+- Powers are computed coordinatewise: $(g, h)^k = (g^k, h^k)$ for every integer $k$. For $k \ge 1$
+  this follows from the rule for products by induction on $k$, and for $k \le 0$ from the formulas
+  for the identity and inverses.
+- The *projections* $\operatorname{pr}_1 \colon G \times H \to G$, $(g, h) \mapsto g$, and
+  $\operatorname{pr}_2 \colon (g, h) \mapsto h$ are homomorphisms, because the operation is
+  computed in each coordinate separately. The maps $g \mapsto (g, e)$ and $h \mapsto (e, h)$ are
+  injective homomorphisms, so $G \times \{e\}$ and $\{e\} \times H$ are subgroups of $G \times H$
+  isomorphic to $G$ and to $H$.
+- Swapping the coordinates, $(g, h) \mapsto (h, g)$, is an isomorphism $G \times H \to H \times G$.
+  Regrouping, $((g, h), k) \mapsto (g, h, k)$, is an isomorphism
+  $(G \times H) \times K \to G \times H \times K$. Both are bijections whose effect on products can
+  be read off from the coordinatewise rule. So the order of the factors, and the way we bracket
+  them, does not matter up to isomorphism.
+
+When the groups are written additively, as $\mathbb{Z}/n$ is, the product is written additively
+too: $(x, y) + (x', y') = (x + x', y + y')$, with identity $(0, 0)$ and $-(x, y) = (-x, -y)$. The
+wall of clocks in the opening is the group $\mathbb{Z}/2 \times \mathbb{Z}/3$, and one tick adds the
+element $(\bar 1, \bar 1)$. The pairs of readings we listed are the multiples
+$k(\bar 1, \bar 1) = (\bar k, \bar k)$ for $k = 0, 1, \dots, 5$.
+
+<Exercise id="04G0" kind="check">
+In $\mathbb{Z}/2 \times \mathbb{Z}/3$, compute $(\bar 1, \bar 2) + (\bar 1, \bar 2)$ and the
+inverse of $(\bar 1, \bar 2)$.
+
+<Solution>
+
+$(\bar 1, \bar 2) + (\bar 1, \bar 2) = (\bar 2, \bar 4) = (\bar 0, \bar 1)$. The inverse is
+$(-\bar 1, -\bar 2) = (\bar 1, \bar 1)$; indeed $(\bar 1, \bar 2) + (\bar 1, \bar 1) = (\bar 0, \bar 0)$.
+
+</Solution>
+</Exercise>
+
+## Orders in a product and the Chinese remainder theorem
+
+The first wall returned to $(0, 0)$ after $6$ ticks and the second after $4$. In group language,
+the element $(\bar 1, \bar 1)$ has order $6$ in $\mathbb{Z}/2 \times \mathbb{Z}/3$ and order $4$ in
+$\mathbb{Z}/2 \times \mathbb{Z}/4$. In each case the answer was the first time at which both clocks
+read $0$ together. The first clock reads $0$ at the multiples of $2$, the second at the multiples of
+$3$ (or of $4$), and we want the first positive number on both lists. That number has a name.
+
+The *least common multiple* $\operatorname{lcm}(m, n)$ of integers $m, n \ge 1$ is the least positive
+integer divisible by both $m$ and $n$. It exists because $mn$ is a positive common multiple, and
+every nonempty set of positive integers has a least element. We need one property of it.
+
+<Theorem id="04G1" name="Common multiples" label="Lemma">
+Let $m, n \ge 1$ and $l = \operatorname{lcm}(m, n)$. An integer $k$ is divisible by both $m$ and $n$
+if and only if it is divisible by $l$. If $\gcd(m, n) = 1$, then $l = mn$.
+</Theorem>
+
+<Proof>
+The common multiples of $m$ and $n$ form the set $m\mathbb{Z} \cap n\mathbb{Z}$. This is an
+intersection of two subgroups of $\mathbb{Z}$, so it is a subgroup (<Ref id="018K" />, part 3). By
+<Ref id="018M" />, part 1, it equals $d\mathbb{Z}$ for exactly one $d \ge 0$. It contains $mn \ne 0$,
+so $d \ge 1$, and then $d$ is the least positive element of $d\mathbb{Z}$, that is the least positive
+common multiple. So $d = l$, and the common multiples are exactly the multiples of $l$.
+
+Suppose $\gcd(m, n) = 1$. Since $l$ is divisible by $m$ and by $n$, and $m, n$ are coprime, the
+products corollary (<Ref id="017R" />, part 2) gives $mn \mid l$. As $l \le mn$ and both are positive,
+$l = mn$.
+</Proof>
+
+The coprimality in the last sentence matters: $\operatorname{lcm}(2, 4) = 4$, not $8$, and that is
+exactly why the second wall fell back into step early. Now we can state the theorem that the walls
+were illustrating.
+
+<Theorem id="01AS" name="Products and the Chinese remainder theorem">
+1. Let $G$ and $H$ be groups. If $g \in G$ and $h \in H$ have finite orders, then
+   $$
+   \operatorname{ord}(g, h) = \operatorname{lcm}\bigl(\operatorname{ord}(g), \operatorname{ord}(h)\bigr) .
+   $$
+2. Let $m, n \ge 1$. Then $\mathbb{Z}/mn \cong \mathbb{Z}/m \times \mathbb{Z}/n$ if and only if
+   $\gcd(m, n) = 1$. In that case the map
+   $$
+   x \bmod mn \;\longmapsto\; (x \bmod m,\ x \bmod n)
+   $$
+   is an isomorphism.
+</Theorem>
+
+Part 1 is the clock computation in general: a power of $(g, h)$ is the identity exactly when both
+coordinates have come round at once. For part 2, the idea is to treat the integers as a master clock
+that drives both clocks on the wall. Sending an integer $k$ to the pair of readings after $k$ ticks
+is a homomorphism out of $\mathbb{Z}$, and the first isomorphism theorem tells us what its image looks
+like.
+
+<Proof>
+(1) Let $r = \operatorname{ord}(g)$ and $s = \operatorname{ord}(h)$. For an integer $k$ we have
+$(g, h)^k = (g^k, h^k)$, and this is the identity $(e, e)$ exactly when $g^k = e$ and $h^k = e$. By
+<Ref id="018L" />, part 2, $g^k = e$ exactly when $r \mid k$, and $h^k = e$ exactly when $s \mid k$. So
+$(g, h)^k = (e, e)$ exactly when $k$ is a common multiple of $r$ and $s$, which by the lemma on
+common multiples means exactly when $\operatorname{lcm}(r, s) \mid k$. The least $k \ge 1$ with this
+property is $\operatorname{lcm}(r, s)$ itself, so this is the order of $(g, h)$.
+</Proof>
+
+<Proof part="part 2">
+(2) *The master clock.* For an integer $k$, write $[k]_m$ for its class in $\mathbb{Z}/m$ and $[k]_n$
+for its class in $\mathbb{Z}/n$, and define
+$$
+\phi \colon \mathbb{Z} \to \mathbb{Z}/m \times \mathbb{Z}/n, \qquad \phi(k) = ([k]_m, [k]_n) .
+$$
+This is a homomorphism: $\phi(k + l) = ([k + l]_m, [k + l]_n) = ([k]_m + [l]_m, [k]_n + [l]_n)
+= \phi(k) + \phi(l)$, where the middle step is the rule for adding residue classes
+(<Ref id="0184" />, part 3), applied modulo $m$ and modulo $n$.
+
+*Its kernel.* An integer $k$ lies in $\ker\phi$ when $[k]_m = 0$ and $[k]_n = 0$, that is, when
+$m \mid k$ and $n \mid k$. By the lemma on common multiples this happens exactly when
+$\operatorname{lcm}(m, n) \mid k$. So $\ker\phi = \operatorname{lcm}(m, n)\mathbb{Z}$.
+
+*If $\gcd(m, n) = 1$.* Then $\operatorname{lcm}(m, n) = mn$ by the lemma, so $\ker\phi = mn\mathbb{Z}$.
+The first isomorphism theorem (<Ref id="0190" />) says that $k + mn\mathbb{Z} \mapsto \phi(k)$ is an
+isomorphism from $\mathbb{Z}/mn\mathbb{Z} = \mathbb{Z}/mn$ onto $\operatorname{im}\phi$. Its source
+has $mn$ elements, so $\operatorname{im}\phi$ has $mn$ elements. The target
+$\mathbb{Z}/m \times \mathbb{Z}/n$ also has $mn$ elements, and $\operatorname{im}\phi$ is a subset of
+it, so $\operatorname{im}\phi$ is all of it. Hence the map $x \bmod mn \mapsto (x \bmod m, x \bmod n)$
+of the statement, which is exactly the isomorphism we have just found, is an isomorphism
+$\mathbb{Z}/mn \to \mathbb{Z}/m \times \mathbb{Z}/n$.
+
+*If $d = \gcd(m, n) > 1$.* Put $l = mn/d$. It is an integer divisible by $m$, since
+$l = m \cdot (n/d)$, and by $n$, since $l = (m/d) \cdot n$. Every element $x$ of $\mathbb{Z}/m$ has
+order dividing $m$, and every element $y$ of $\mathbb{Z}/n$ has order dividing $n$, by Lagrange's
+theorem (<Ref id="018Q" />, part 1). So $l$ is a common multiple of $\operatorname{ord}(x)$ and
+$\operatorname{ord}(y)$, and by part 1 and the lemma on common multiples, $\operatorname{ord}(x, y)$
+divides $l$. In particular every element of $\mathbb{Z}/m \times \mathbb{Z}/n$ has order at most
+$l < mn$. But $\mathbb{Z}/mn$ has the element $\bar 1$ of order $mn$. An isomorphism $\psi$ preserves
+orders: by <Ref id="018U" />, part 1, $\operatorname{ord}(\psi(g))$ divides $\operatorname{ord}(g)$, and
+applying the same fact to $\psi^{-1}$ gives the reverse divisibility. So no isomorphism
+$\mathbb{Z}/mn \to \mathbb{Z}/m \times \mathbb{Z}/n$ can exist.
+</Proof>
+
+Here is the opening again in this language. For the first wall, $\gcd(2, 3) = 1$, and part 2 says
+that $k \bmod 6 \mapsto (k \bmod 2, k \bmod 3)$ is an isomorphism
+$\mathbb{Z}/6 \to \mathbb{Z}/2 \times \mathbb{Z}/3$. The list of pairs in the opening is this map
+written out for $k = 0, \dots, 5$. For the second wall, part 1 gives
+$\operatorname{ord}(\bar 1, \bar 1) = \operatorname{lcm}(2, 4) = 4$, and the proof of part 2 shows more:
+no element at all of $\mathbb{Z}/2 \times \mathbb{Z}/4$ has order larger than
+$8/\gcd(2, 4) = 4$, so there is no single clock hiding inside it.
+
+<Diagram name="00A4-two-clocks" alt="Two grids. Left: a 2 by 3 grid of the pairs in Z/2 × Z/3, every cell shaded and numbered 0 to 5 by the tick at which it is reached. Right: a 2 by 4 grid of the pairs in Z/2 × Z/4; four cells are shaded and numbered 0 to 3, and the other four are dashed and empty.">
+Each cell is a pair of readings, and its number is the tick at which the wall first shows it. With
+$2$ and $3$ hours every cell is reached, so one element runs through the whole group. With $2$ and
+$4$ hours the walk returns to the start after $4$ ticks and half the cells are never reached.
+</Diagram>
+
+The theorem extends from two moduli to any number of them, by induction.
+
+<Theorem id="04G2" name="Several moduli" label="Corollary">
+Let $n_1, \dots, n_k \ge 1$ be pairwise coprime and $n = n_1 \cdots n_k$. Then
+$$
+x \bmod n \;\longmapsto\; (x \bmod n_1, \dots, x \bmod n_k)
+$$
+is an isomorphism $\mathbb{Z}/n \to \mathbb{Z}/n_1 \times \cdots \times \mathbb{Z}/n_k$.
+</Theorem>
+
+<Proof>
+We induct on $k$. For $k = 1$ the map is the identity of $\mathbb{Z}/n_1$. Let $k \ge 2$ and put
+$n' = n_1 \cdots n_{k-1}$. Each $n_i$ with $i \le k - 1$ is coprime to $n_k$, so $n'$ is coprime to
+$n_k$, by part 1 of the products corollary (<Ref id="017R" />) applied $k - 2$ times. By part 2 of the
+theorem, $x \bmod n \mapsto (x \bmod n', x \bmod n_k)$ is an isomorphism
+$\mathbb{Z}/n \to \mathbb{Z}/n' \times \mathbb{Z}/n_k$. By induction,
+$y \bmod n' \mapsto (y \bmod n_1, \dots, y \bmod n_{k-1})$ is an isomorphism
+$\mathbb{Z}/n' \to \mathbb{Z}/n_1 \times \cdots \times \mathbb{Z}/n_{k-1}$. Applying this isomorphism in
+the first coordinate and the identity in the second is an isomorphism of products, since the operation
+is computed coordinatewise. Composing, and then regrouping the brackets, gives the map of the
+statement: the class of $x$ modulo $n'$ reduces to the class of $x$ modulo each $n_i$, because
+$n_i \mid n'$. A composite of isomorphisms is an isomorphism (<Ref id="018U" />, part 2).
+</Proof>
+
+Taking the $n_i$ to be the prime powers in the factorisation of $n$, we get, for example,
+$$
+\mathbb{Z}/360 \cong \mathbb{Z}/8 \times \mathbb{Z}/9 \times \mathbb{Z}/5 ,
+$$
+since $360 = 2^3 \cdot 3^2 \cdot 5$. Every finite cyclic group is a product of cyclic groups of prime power
+order. The next page shows that every finite abelian group is too.
+
+## Recognising a product
+
+So far we have built products from the outside, by pairing up elements of two given groups. In
+practice a product often arrives disguised as a single group, and we have to see the two factors
+inside it. Here is the example we will follow. The units modulo $15$ form a group under
+multiplication with $\varphi(15) = 8$ elements,
+$$
+(\mathbb{Z}/15)^\times = \{\bar 1, \bar 2, \bar 4, \bar 7, \bar 8, \overline{11}, \overline{13}, \overline{14}\} .
+$$
+Is it cyclic, a single $8$-hour clock? A cyclic group of order $8$ has an element of order $8$, and
+this group does not. The orders of its elements are
+$$
+\begin{array}{c|cccccccc}
+a & 1 & 2 & 4 & 7 & 8 & 11 & 13 & 14 \\ \hline
+\operatorname{ord}(\bar a) & 1 & 4 & 2 & 4 & 4 & 2 & 4 & 2
+\end{array}
+$$
+so no element has order $8$. For instance, $2^2 = 4$, $2^3 = 8$ and $2^4 = 16 \equiv 1$, so $\bar 2$
+has order $4$, and $11^2 = 121 = 8 \cdot 15 + 1$, so $\overline{11}$ has order $2$. Instead, the group
+contains the cyclic subgroup $C = \langle \bar 2\rangle = \{\bar 1, \bar 2, \bar 4, \bar 8\}$ of
+order $4$, a $4$-hour clock, and the subgroup $B = \{\bar 1, \overline{14}\}$ of order $2$, a
+$2$-hour clock, since
+$14^2 = 196 = 13 \cdot 15 + 1$. The two meet only in $\bar 1$. Multiplying $\overline{14}$ by the
+elements of $C$ gives
+$$
+\overline{14}, \quad \overline{28} = \overline{13}, \quad \overline{56} = \overline{11}, \quad
+\overline{112} = \bar 7 ,
+$$
+which are exactly the four elements outside $C$. So every element of the group is, in exactly one
+way, a product of an element of $B$ and an element of $C$. The next lemma says that this is precisely
+what it takes for the group to be $B \times C$.
+
+We state it in additive notation, which is the natural one for the abelian groups of the next page.
+For subgroups $B$ and $C$ of an abelian group $A$, written additively, let
+$$
+B + C = \{b + c : b \in B,\ c \in C\}
+$$
+be the set of all sums of an element of $B$ and an element of $C$.
+
+<Theorem id="01AT" name="Recognising a product" label="Lemma">
+Let $A$ be an abelian group, written additively, and let $B$ and $C$ be subgroups of $A$ with
+$B \cap C = \{0\}$ and $B + C = A$. Then the map
+$$
+\sigma \colon B \times C \to A, \qquad (b, c) \mapsto b + c ,
+$$
+is an isomorphism.
+</Theorem>
+
+<Proof>
+We check that $\sigma$ is a homomorphism, that it is onto, and that its kernel is trivial.
+
+*Homomorphism.* For $(b, c), (b', c') \in B \times C$,
+$$
+\sigma\bigl((b, c) + (b', c')\bigr) = \sigma(b + b', c + c') = (b + b') + (c + c') = (b + c) + (b' + c')
+= \sigma(b, c) + \sigma(b', c') .
+$$
+The third equality moves $c$ past $b'$, which is allowed because $A$ is abelian. This is the only
+place where commutativity is used, and the example of the triangle group below shows that it cannot
+be dropped.
+
+*Onto.* Every element of $A$ lies in $B + C$, so it is $b + c = \sigma(b, c)$ for some $b \in B$ and
+$c \in C$.
+
+*Trivial kernel.* Suppose $\sigma(b, c) = b + c = 0$. Then $b = -c$. The left side lies in $B$, and
+the right side lies in $C$ because $C$ is a subgroup. So $b$ lies in $B \cap C = \{0\}$. Hence $b = 0$,
+and then $c = -b = 0$. So the kernel is $\{(0, 0)\}$, and a homomorphism with trivial kernel is
+injective (<Ref id="018U" />, part 4).
+
+A bijective homomorphism is an isomorphism (<Ref id="018R" />).
+</Proof>
+
+The condition $B \cap C = \{0\}$ is what makes the decomposition of an element unique, and the
+condition $B + C = A$ is what makes it exist. For a finite group there is a shortcut: if the sizes are
+right, uniqueness already forces existence.
+
+<Theorem id="04G3" name="Recognising a product by counting" label="Corollary">
+Let $A$ be a finite abelian group, written additively, and let $B, C$ be subgroups with
+$B \cap C = \{0\}$ and $\#B \cdot \#C = \#A$. Then $(b, c) \mapsto b + c$ is an isomorphism
+$B \times C \to A$.
+</Theorem>
+
+<Proof>
+The proof of the lemma showed that $\sigma(b, c) = b + c$ is a homomorphism with trivial kernel,
+using only that $A$ is abelian and that $B \cap C = \{0\}$. So $\sigma$ is injective, and its image
+has $\#(B \times C) = \#B \cdot \#C = \#A$ elements. A subset of the finite set $A$ with $\#A$ elements
+is all of $A$, so $\sigma$ is onto as well.
+</Proof>
+
+In multiplicative notation, which is natural for groups of units, the lemma and the corollary read
+as follows. If $B$ and $C$ are subgroups of an abelian group $A$ with $B \cap C = \{1\}$, and either
+every element of $A$ is a product $bc$ with $b \in B$, $c \in C$, or $A$ is finite and
+$\#B \cdot \#C = \#A$, then $(b, c) \mapsto bc$ is an isomorphism $B \times C \to A$.
+
+For $(\mathbb{Z}/15)^\times$, with $B = \{\bar 1, \overline{14}\}$ and $C = \langle \bar 2\rangle$, we
+have $B \cap C = \{\bar 1\}$ (as $\overline{14} \notin C$) and $\#B \cdot \#C = 2 \cdot 4 = 8$. The
+corollary gives
+$$
+(\mathbb{Z}/15)^\times \cong B \times C \cong \mathbb{Z}/2 \times \mathbb{Z}/4 .
+$$
+The second isomorphism uses that a cyclic group of order $n$ is isomorphic to $\mathbb{Z}/n$:
+if $\langle g\rangle$ has order $n$, then $\bar k \mapsto g^k$ is well defined, injective and onto by
+<Ref id="018L" />, part 2, and it turns sums into products. So the units modulo $15$ are a $2$-hour
+clock beside a $4$-hour clock: the second wall of the opening, which we know is not one $8$-hour
+clock.
+
+## Examples
+
+**Which products of clocks are clocks.** Part 2 of the theorem decides every case at a glance.
+Since $\gcd(4, 3) = 1$, we have $\mathbb{Z}/12 \cong \mathbb{Z}/4 \times \mathbb{Z}/3$, and the
+isomorphism sends $\bar 7$ to $(\bar 3, \bar 1)$. Since $\gcd(4, 2) = 2$, the group
+$\mathbb{Z}/4 \times \mathbb{Z}/2$ is not isomorphic to $\mathbb{Z}/8$, and since $\gcd(2, 2) = 2$, the
+group $\mathbb{Z}/2 \times \mathbb{Z}/2$ is not isomorphic to $\mathbb{Z}/4$. In the last case we can
+see it directly: each of the three nonzero elements of $\mathbb{Z}/2 \times \mathbb{Z}/2$ has order
+$2$, while $\bar 1 \in \mathbb{Z}/4$ has order $4$.
+
+**Running the isomorphism backwards.** The theorem says that for coprime $m, n$, every pair of
+residues comes from exactly one class modulo $mn$. Which one? Take $m = 5$, $n = 7$, and look for
+$x$ with $x \equiv 2 \pmod 5$ and $x \equiv 3 \pmod 7$. The trick is to first find the classes that
+map to $(\bar 1, \bar 0)$ and $(\bar 0, \bar 1)$. Bézout's identity (<Ref id="017O" />) gives
+$3 \cdot 5 - 2 \cdot 7 = 1$. Then $e_1 = -2 \cdot 7 = -14$ is divisible by $7$ and is
+$1 - 3 \cdot 5 \equiv 1 \pmod 5$, so it maps to $(\bar 1, \bar 0)$. Likewise $e_2 = 3 \cdot 5 = 15$ is
+divisible by $5$ and is $1 + 2 \cdot 7 \equiv 1 \pmod 7$, so it maps to $(\bar 0, \bar 1)$. Since the map
+is a homomorphism,
+$$
+x = 2e_1 + 3e_2 = -28 + 45 = 17
+$$
+maps to $2(\bar 1, \bar 0) + 3(\bar 0, \bar 1) = (\bar 2, \bar 3)$. Indeed $17 = 3 \cdot 5 + 2$ and
+$17 = 2 \cdot 7 + 3$. By injectivity, $x \equiv 17 \pmod{35}$ is the only solution modulo $35$. The same
+recipe works for any coprime $m, n$: Bézout supplies $u, v$ with $um + vn = 1$, the elements $vn$ and
+$um$ play the roles of $e_1$ and $e_2$, and $x = a\,vn + b\,um$ solves $x \equiv a \pmod m$,
+$x \equiv b \pmod n$.
+
+**The units modulo $8$.** The group $(\mathbb{Z}/8)^\times = \{\bar 1, \bar 3, \bar 5, \bar 7\}$ has
+$9 \equiv 25 \equiv 49 \equiv 1 \pmod 8$, so each element other than $\bar 1$ has order $2$, and the
+group is not cyclic. Take $B = \{\bar 1, \bar 3\}$ and $C = \{\bar 1, \bar 5\}$. They meet only in
+$\bar 1$, and $\#B \cdot \#C = 4$, so by the corollary
+$(\mathbb{Z}/8)^\times \cong \mathbb{Z}/2 \times \mathbb{Z}/2$. The fourth element is accounted for
+by $\bar 3 \cdot \bar 5 = \overline{15} = \bar 7$. Unlike $\mathbb{Z}/2 \times \mathbb{Z}/2$ as we first
+met it, this group has no preferred pair of factors: $\{\bar 1, \bar 3\}$ and $\{\bar 1, \bar 7\}$, or
+$\{\bar 1, \bar 5\}$ and $\{\bar 1, \bar 7\}$, would do just as well.
+
+**Abelian is needed.** In the triangle group
+$\operatorname{Dih}_3 = \{e, r, r^2, s, rs, r^2s\}$ of <Ref id="00A1" />, take $B = \langle r\rangle$,
+of order $3$, and $C = \langle s\rangle$, of order $2$. They meet only in $e$, and every element is
+a product $bc$: the rotations are $r^k e$ and the flips are $r^k s$. So both conditions of the lemma
+hold in multiplicative form. Yet $\operatorname{Dih}_3$ is not isomorphic to $B \times C$, because
+$B \times C$ is abelian, as a product of abelian groups, while $\operatorname{Dih}_3$ is not
+(<Ref id="00A1" />). The proof breaks at the one step that used commutativity. With
+$\sigma(b, c) = bc$, we have
+$$
+\sigma\bigl((r, s)(r, s)\bigr) = \sigma(r^2, s^2) = \sigma(r^2, e) = r^2,
+\qquad
+\sigma(r, s)\,\sigma(r, s) = rs\,rs = r\,(sr)\,s = r\,r^2s\,s = r^3 s^2 = e ,
+$$
+using $sr = r^2 s$. These differ, so $\sigma$ is not a homomorphism. A group that is put together
+from two subgroups in this twisted way is a semidirect product, the subject of <Ref id="00AK" />.
+
+## Exercises
+
+<Exercise id="02RG" difficulty="1">
+Find the order of $(\bar 1, \bar 2)$ in $\mathbb{Z}/4 \times \mathbb{Z}/6$. Show that no element of
+$\mathbb{Z}/4 \times \mathbb{Z}/6$ has order greater than $12$, and decide which of
+$\mathbb{Z}/4 \times \mathbb{Z}/6$ and $\mathbb{Z}/4 \times \mathbb{Z}/9$ is cyclic.
+
+<Solution>
+
+In $\mathbb{Z}/4$ the class $\bar 1$ has order $4$. In $\mathbb{Z}/6$ the multiples of $\bar 2$ are
+$\bar 2, \bar 4, \bar 0$, so $\bar 2$ has order $3$. By part 1 of the theorem, $(\bar 1, \bar 2)$ has
+order $\operatorname{lcm}(4, 3) = 12$.
+
+Now take any $(x, y)$. By Lagrange's theorem (<Ref id="018Q" />, part 1), $\operatorname{ord}(x)$
+divides $4$ and $\operatorname{ord}(y)$ divides $6$. Both therefore divide $12$, so $12$ is a common
+multiple of them, and by the lemma on common multiples it is a multiple of their least common
+multiple. By part 1, that least common multiple is $\operatorname{ord}(x, y)$. So every element has
+order dividing $12$, and in particular at most $12$.
+
+The group $\mathbb{Z}/4 \times \mathbb{Z}/6$ has $24$ elements, and a cyclic group of order $24$ has
+an element of order $24$. So it is not cyclic, as part 2 predicts, since $\gcd(4, 6) = 2$. On the other
+hand $\gcd(4, 9) = 1$, so $\mathbb{Z}/4 \times \mathbb{Z}/9 \cong \mathbb{Z}/36$ is cyclic. A generator
+is $(\bar 1, \bar 1)$, whose order is $\operatorname{lcm}(4, 9) = 36$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02RH" difficulty="2">
+Show that $(\mathbb{Z}/16)^\times \cong \mathbb{Z}/2 \times \mathbb{Z}/4$ and
+$(\mathbb{Z}/21)^\times \cong \mathbb{Z}/2 \times \mathbb{Z}/6$.
+
+<Hint>
+
+In each case look for a cyclic subgroup $C$ of index $2$, and take $B = \{\bar 1, \overline{-1}\}$.
+
+</Hint>
+
+<Solution>
+
+The group $(\mathbb{Z}/16)^\times$ consists of the $8$ odd classes. The powers of $5$ modulo $16$ are
+$5$, $25 = 16 + 9 \equiv 9$, $45 = 32 + 13 \equiv 13$ and $65 = 64 + 1 \equiv 1$. So
+$C = \langle \bar 5\rangle = \{\bar 1, \bar 5, \bar 9, \overline{13}\}$ is cyclic of order $4$. Let
+$B = \{\bar 1, \overline{15}\}$, a subgroup because $15^2 = 225 = 14 \cdot 16 + 1$. Since
+$\overline{15} \notin C$, we have $B \cap C = \{\bar 1\}$, and $\#B \cdot \#C = 8$. By the corollary on
+recognising a product by counting, $(\mathbb{Z}/16)^\times \cong B \times C \cong \mathbb{Z}/2 \times
+\mathbb{Z}/4$.
+
+The group $(\mathbb{Z}/21)^\times$ has $\varphi(21) = 12$ elements: the classes of
+$1, 2, 4, 5, 8, 10, 11, 13, 16, 17, 19, 20$. The powers of $2$ modulo $21$ are
+$2, 4, 8, 16, 32 \equiv 11, 22 \equiv 1$, so $C = \langle \bar 2\rangle$ is cyclic of order $6$. The class
+$\overline{20} = \overline{-1}$ is not among these powers, and $B = \{\bar 1, \overline{20}\}$ is a
+subgroup of order $2$ because $(-1)^2 = 1$. So $B \cap C = \{\bar 1\}$ and $\#B \cdot \#C = 12$, and the
+corollary gives $(\mathbb{Z}/21)^\times \cong \mathbb{Z}/2 \times \mathbb{Z}/6$. By the Chinese
+remainder theorem $\mathbb{Z}/6 \cong \mathbb{Z}/2 \times \mathbb{Z}/3$, so this group is also
+$\mathbb{Z}/2 \times \mathbb{Z}/2 \times \mathbb{Z}/3$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02RI" difficulty="2">
+Let $m, n \ge 1$ be coprime. Show that reduction gives a group isomorphism
+$(\mathbb{Z}/mn)^\times \cong (\mathbb{Z}/m)^\times \times (\mathbb{Z}/n)^\times$.
+
+<Solution>
+
+Let $\rho(x \bmod mn) = (x \bmod m, x \bmod n)$. By part 2 of the theorem, $\rho$ is a well-defined
+bijection $\mathbb{Z}/mn \to \mathbb{Z}/m \times \mathbb{Z}/n$. We show that it matches units with
+pairs of units. An integer $x$ satisfies $\gcd(x, mn) = 1$ if and only if $\gcd(x, m) = 1$ and
+$\gcd(x, n) = 1$. The "if" direction is part 1 of the products corollary (<Ref id="017R" />). For
+"only if", a common divisor of $x$ and $m$ is also a common divisor of $x$ and $mn$, so it is $\pm 1$,
+and the same for $n$. Since the units modulo $k$ are the classes of the integers coprime to $k$
+(<Ref id="0185" />), $\rho$ restricts to a bijection
+$(\mathbb{Z}/mn)^\times \to (\mathbb{Z}/m)^\times \times (\mathbb{Z}/n)^\times$. (This is also
+<Ref id="02PF" />.)
+
+It respects multiplication, because reduction does: the class of $xy$ modulo $m$ is the product of
+the classes of $x$ and $y$ modulo $m$ (<Ref id="0184" />, part 3), and the same modulo $n$. A bijective
+homomorphism is an isomorphism. For example, $(\mathbb{Z}/15)^\times \cong (\mathbb{Z}/3)^\times
+\times (\mathbb{Z}/5)^\times$. Here $(\mathbb{Z}/3)^\times = \{\bar 1, \bar 2\}$ is cyclic of order $2$,
+and $(\mathbb{Z}/5)^\times$ is cyclic of order $4$, generated by $\bar 2$ (its powers are
+$2, 4, 3, 1$). So we recover $(\mathbb{Z}/15)^\times \cong \mathbb{Z}/2 \times \mathbb{Z}/4$, found on
+this page by a different route.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02RJ" difficulty="2">
+Let $p$ be a prime and $k \ge 1$. Show that $\mathbb{Z}/p^k$ is not isomorphic to $G \times H$ for
+any groups $G$ and $H$ with more than one element each. Contrast this with
+$\mathbb{Z}/6 \cong \mathbb{Z}/2 \times \mathbb{Z}/3$.
+
+<Hint>
+
+Compare the largest order of an element on the two sides.
+
+</Hint>
+
+<Solution>
+
+Suppose $\mathbb{Z}/p^k \cong G \times H$. Then $G \times H$ is finite, so $G$ and $H$ are finite, and
+$\#G \cdot \#H = p^k$. Each of $\#G$ and $\#H$ divides $p^k$, so by unique factorisation
+(<Ref id="017W" />) we have $\#G = p^a$ and $\#H = p^b$ with $a + b = k$. Both groups have more than
+one element, so $a, b \ge 1$, and hence $a, b \le k - 1$.
+
+Take any $(g, h) \in G \times H$. By Lagrange's theorem (<Ref id="018Q" />, part 1),
+$\operatorname{ord}(g) \mid p^a$ and $\operatorname{ord}(h) \mid p^b$, so both divide $p^{k-1}$. Then
+$p^{k-1}$ is a common multiple of the two orders, and by part 1 of the theorem and the lemma on common
+multiples, $\operatorname{ord}(g, h)$ divides $p^{k-1}$. But $\bar 1 \in \mathbb{Z}/p^k$ has order
+$p^k$, and an isomorphism preserves orders, as shown in the proof of part 2. This is a contradiction.
+
+For $6 = 2 \cdot 3$ the two factors have coprime orders. An element of order $2$ paired with an
+element of order $3$ has order $\operatorname{lcm}(2, 3) = 6$, so the product is cyclic. When both
+orders are powers of the same prime, the least common multiple of two of them is just the larger
+one, and it never reaches $p^k$. This is why cyclic groups of prime power order are the pieces that
+<Ref id="00A5" /> cannot split any further.
+
+</Solution>
+</Exercise>
+
+<Exercise id="04G4" difficulty="2">
+(a) Using the Chinese remainder theorem, show that the congruence $x^2 \equiv 1 \pmod{15}$ has
+exactly four solutions modulo $15$, and list them.
+
+(b) Let $p$ and $q$ be distinct odd primes. Show that $x^2 \equiv 1 \pmod{pq}$ has exactly four
+solutions modulo $pq$. Check your answer for $pq = 21$.
+
+<Solution>
+
+(a) By part 2 of the theorem, $x \bmod 15 \mapsto (x \bmod 3, x \bmod 5)$ is a bijection, and it
+respects multiplication (as in <Ref id="02RI" />). So $x^2 \equiv 1 \pmod{15}$ exactly when
+$x^2 \equiv 1 \pmod 3$ and $x^2 \equiv 1 \pmod 5$. Modulo a prime $p$, the condition
+$p \mid x^2 - 1 = (x - 1)(x + 1)$ means $p \mid x - 1$ or $p \mid x + 1$, by Euclid's lemma
+(<Ref id="017V" />), so $x \equiv \pm 1 \pmod p$. Modulo $3$ this gives $x \equiv 1, 2$, and modulo $5$
+it gives $x \equiv 1, 4$. That is $2 \cdot 2 = 4$ pairs, so four classes modulo $15$. They are $1$
+(from $(1, 1)$), $4$ (from $(1, 4)$), $11$ (from $(2, 1)$) and $14$ (from $(2, 4)$). Indeed
+$4^2 = 16$, $11^2 = 121$ and $14^2 = 196$ are all $1$ more than a multiple of $15$.
+
+(b) The same argument shows that $x$ is a solution exactly when $x \equiv \pm 1 \pmod p$ and
+$x \equiv \pm 1 \pmod q$. Because $p$ is odd, $1 \not\equiv -1 \pmod p$, so these are two different
+classes modulo $p$, and likewise modulo $q$. So there are exactly $4$ pairs, and exactly $4$ solutions
+modulo $pq$. For $pq = 21$ they are $1, 8, 13, 20$: for instance $8^2 = 64 = 3 \cdot 21 + 1$ and
+$13^2 = 169 = 8 \cdot 21 + 1$. In group language, $(\mathbb{Z}/pq)^\times$ has exactly three elements
+of order $2$, so it is not cyclic. Indeed, a cyclic group $\langle g\rangle$ of even order $n$ has
+only one element of order $2$: by <Ref id="018L" />, part 3, the element $g^k$ with $0 \le k \lt n$
+has order $n/\gcd(n, k)$, which is $2$ only when $\gcd(n, k) = n/2$, that is, when $k = n/2$. The hypothesis that $p$ and $q$ are odd is needed:
+modulo $2 \cdot 5 = 10$ the solutions are only $1$ and $9$.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+We now have two ways of putting groups together and taking them apart: the Chinese remainder
+theorem, which splits $\mathbb{Z}/n$ into pieces of coprime order, and the recognition lemma, which
+finds a product inside an abelian group.
+
+- <Ref id="00A5" /> uses the recognition lemma to split every finite abelian group into cyclic groups
+  of prime power order. The Chinese remainder theorem is the special case of cyclic groups.
+- Splitting $(\mathbb{Z}/N)^\times$ into the unit groups modulo the prime powers dividing $N$, as in
+  <Ref id="02RI" />, is how Dirichlet characters (<Ref id="0025" />) are built, one prime power at a
+  time.
+- When only one of the two subgroups is normal, a group can still be put together from them, but
+  with a twist. This is the semidirect product of <Ref id="00AK" />, of which the triangle group is
+  the first example.
+- The torsion points of an elliptic curve are split in the same way, one prime at a time, in
+  <Ref id="001M" />.

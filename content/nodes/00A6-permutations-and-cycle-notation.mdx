@@ -1,0 +1,681 @@
+---
+id: "00A6"
+title: "Permutations and cycle notation"
+summary: "How to write and multiply permutations as products of disjoint cycles, the cycle type of a permutation, its order, and the fact that transpositions generate $S_n$."
+kind: definition
+area: group-theory
+level: undergrad
+unit: groups
+requires: ["00A1"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 70
+sources:
+  - "dummit-foote §§1.3, 3.5"
+  - "armstrong Ch. 6"
+lean:
+  # Mathlib names (confirmed in correctness review).
+  - "Equiv.Perm.cycleType"
+  - "Equiv.Perm.cycleFactorsFinset"
+  - "Equiv.Perm.closure_isSwap"
+tags: ["groups", "permutations"]
+---
+
+Lay five cards in a row, in positions $1$ to $5$, and make the following move. The card in
+position $1$ goes to position $3$, the card in position $3$ goes to position $4$, the card in
+position $4$ goes to position $1$, and the cards in positions $2$ and $5$ change places. Now
+repeat the same move again and again. How many moves does it take before every card is back where
+it started?
+
+We could simply play it out, writing down the row after each move. But it is quicker to follow
+one card at a time. The card that starts in position $1$ goes to position $3$, then to position
+$4$, then back to position $1$. The cards that start in positions $3$ and $4$ travel round the
+same three places, just starting at a different point. So these three cards are all home after
+$3$ moves, and again after $6$, $9$, $12$, and so on, and at no other time. The cards that start
+in positions $2$ and $5$ swap at every move, so they are home after $2$, $4$, $6$, $\dots$ moves,
+and at no other time.
+
+The whole row is back in order exactly when both groups of cards are home at once. That happens
+after a number of moves that is a multiple of $3$ and also a multiple of $2$. The first such
+number is $6$, so the answer is $6$ moves.
+
+Two things made this easy. The move split the five positions into two loops,
+$1 \to 3 \to 4 \to 1$ of length $3$ and $2 \to 5 \to 2$ of length $2$. And the loops do not
+share any positions, so each one can be watched on its own, without paying attention to the other.
+The answer $6$ is then the least common multiple of the two lengths, $3$ and $2$.
+
+Is this an accident of this particular move? This chapter shows that it is not. Every permutation
+of a finite set breaks up into loops that do not interfere with one another, and the loops tell us
+at once how often the permutation must be repeated to get back to the start. At the end we turn to
+a different question about the same cards: can every rearrangement be produced using only moves
+that swap two cards?
+
+## Permutations and cycles
+
+Throughout, $X$ is a finite set, and $\operatorname{Sym}(X)$ is the group of all permutations of
+$X$, that is, bijections $X \to X$, with composition as the operation (<Ref id="00A1" />). For
+$X = \{1, \dots, n\}$ we write $S_n$. As in <Ref id="00A1" />, the product $\sigma\tau$ means
+"first $\tau$, then $\sigma$", so that
+$$
+(\sigma\tau)(x) = \sigma(\tau(x)).
+$$
+The identity permutation is $e$, and $\sigma^m$ means the power of $\sigma$ in this group
+(<Ref id="01AL" />). For $m \ge 1$ it is $\sigma$ applied $m$ times, and $\sigma^{-m}$ is
+$\sigma^{-1}$ applied $m$ times.
+
+To describe the card move as a permutation, we let $\sigma(i)$ be the position that the card in
+position $i$ moves to. So $\sigma(1) = 3$, $\sigma(3) = 4$, $\sigma(4) = 1$, $\sigma(2) = 5$ and
+$\sigma(5) = 2$. One way to record this is to write each $i$ above $\sigma(i)$:
+$$
+\sigma = \begin{pmatrix} 1 & 2 & 3 & 4 & 5 \\ 3 & 5 & 4 & 1 & 2 \end{pmatrix}.
+$$
+This is called *two-line notation*. It records the move completely, but it hides the loops: to see
+that $1$, $3$ and $4$ travel together we had to trace the arrows by hand. The figure below shows the
+difference. Drawn with the positions in their usual order, the arrows cross each other. Moved
+around, the same arrows fall apart into two separate loops.
+
+<Diagram name="00A6-card-move-cycles" alt="Five numbered circles with arrows from each position to the position its card moves to. On the left the circles are in a row from 1 to 5, and the arrows 1 to 3, 3 to 4, 4 to 1 (solid) and 2 to 5, 5 to 2 (dashed) cross over each other. On the right the same five circles are rearranged: 1, 3 and 4 form a triangle joined by the three solid arrows, and 2 and 5 sit apart, joined by the two dashed arrows.">
+The move on five cards, with an arrow from each position to the position its card moves to. In the
+usual order the arrows tangle. Regrouped, they form a loop of length $3$ (solid) and a loop of
+length $2$ (dashed) that share no positions.
+</Diagram>
+
+We now set up a notation in which the loops can be read off directly. The first step is to name
+the permutations that consist of a single loop, and the points they leave alone.
+
+<Definition id="01AX" name="Support, cycles and transpositions">
+Let $\sigma \in \operatorname{Sym}(X)$.
+
+1. The *support* of $\sigma$ is the set $\operatorname{supp}(\sigma) = \{x \in X : \sigma(x) \ne x\}$
+   of points that $\sigma$ moves. The points outside it are *fixed* by $\sigma$.
+2. Let $k \ge 2$ and let $a_1, \dots, a_k$ be distinct elements of $X$. The *$k$-cycle*
+   $(a_1\,a_2\,\dots\,a_k)$ is the permutation that sends $a_i$ to $a_{i+1}$ for $i < k$, sends
+   $a_k$ to $a_1$, and fixes every other point of $X$. Its *length* is $k$, and its support is
+   $\{a_1, \dots, a_k\}$. A *cycle* is a $k$-cycle for some $k \ge 2$.
+3. A *transposition* is a $2$-cycle $(a\,b)$. It swaps $a$ and $b$ and fixes everything else.
+4. Two or more permutations are *disjoint* if their supports are pairwise disjoint.
+</Definition>
+
+The parentheses are read as a loop: each entry goes to the next one, and the last entry goes back
+to the first. So a $k$-cycle can be written in $k$ ways, depending on which entry we put first:
+$$
+(1\,3\,4) = (3\,4\,1) = (4\,1\,3).
+$$
+The order of the entries round the loop does matter, though. The cycles $(1\,3\,4)$ and
+$(1\,4\,3)$ are different permutations, because the first sends $1$ to $3$ and the second sends $1$
+to $4$. In fact $(1\,4\,3)$ runs round the same loop backwards, and so it is the inverse of
+$(1\,3\,4)$.
+
+We do not allow cycles of length $1$. A "$1$-cycle" $(a)$ would send $a$ to itself and fix every
+other point, so it would just be the identity, and allowing it would give the identity many names.
+
+In the new notation, the cycle $(1\,3\,4)$ is the loop $1 \to 3 \to 4 \to 1$ of the card puzzle,
+and the transposition $(2\,5)$ is the swap of the other two cards. The two have supports
+$\{1, 3, 4\}$ and $\{2, 5\}$, which are disjoint.
+
+<Exercise id="02RN" kind="check">
+Is the move on five cards $(1\,3\,4)(2\,5)$ or $(1\,4\,3)(2\,5)$?
+<Solution>It is $(1\,3\,4)(2\,5)$, since the card in position $1$ goes to position $3$.</Solution>
+</Exercise>
+
+To find the loop that a point $x$ belongs to, we look at $x, \sigma(x), \sigma^2(x), \dots$ and
+wait for $x$ to come back. Before we can name the loops, we need to know that $x$ does come back.
+
+The points $x, \sigma(x), \sigma^2(x), \dots$ all lie in the finite set $X$, so they cannot all be
+different. Hence $\sigma^i(x) = \sigma^j(x)$ for some $0 \le i < j$. Apply $\sigma^{-i}$ to both
+sides. By the laws of exponents (<Ref id="01AL" />), $\sigma^{-i}\sigma^i = e$ and
+$\sigma^{-i}\sigma^j = \sigma^{j-i}$, so $x = \sigma^{j-i}(x)$, where $j - i \ge 1$. So some
+positive power of $\sigma$ brings $x$ back to itself, and there is a *least* $m \ge 1$ with
+$\sigma^m(x) = x$.
+
+This least $m$ also tells us that the points $x, \sigma(x), \dots, \sigma^{m-1}(x)$ are all
+different. Suppose instead that $\sigma^i(x) = \sigma^j(x)$ with $0 \le i < j \le m - 1$. The
+argument we just gave would produce $\sigma^{j-i}(x) = x$ with $1 \le j - i \le m - 1$, a positive
+power smaller than $m$ that brings $x$ back. That contradicts the choice of $m$.
+
+<Definition id="01AY" name="The cycle through a point, cycle type and order">
+Let $\sigma \in \operatorname{Sym}(X)$ and $x \in X$, and let $m \ge 1$ be the least integer with
+$\sigma^m(x) = x$.
+
+1. The *cycle of $\sigma$ through $x$* is the set $\{x, \sigma(x), \dots, \sigma^{m-1}(x)\}$,
+   which has $m$ elements; its *length* is $m$. If $m \ge 2$, the *restriction* of $\sigma$ to
+   this set is the $m$-cycle $(x\;\sigma(x)\;\dots\;\sigma^{m-1}(x))$.
+2. For $\sigma \in S_n$, the *cycle type* of $\sigma$ is the list of the lengths of its distinct
+   cycles, in decreasing order, where a fixed point counts as a cycle of length $1$.
+3. The *order* of $\sigma$ is the least $m \ge 1$ with $\sigma^m = e$.
+</Definition>
+
+The entries of a cycle type add up to $n$, since every point of $\{1, \dots, n\}$ lies in exactly one cycle, as Step 2 of the
+proof of <Ref id="01AZ" /> below shows.
+
+The word "cycle" now has two related meanings: a set of points that $\sigma$ moves round in a loop,
+and a permutation such as $(1\,3\,4)$ that moves one loop and fixes everything else. The restriction
+in part 1 connects them. It is the permutation that does what $\sigma$ does on the one loop
+through $x$, and nothing anywhere else.
+
+For the card move, the cycle through $1$ is $\{1, 3, 4\}$, of length $3$, and the restriction of
+$\sigma$ to it is $(1\,3\,4)$. The cycle through $3$ is the same set, and the restriction is
+$(3\,4\,1)$, which is the same permutation. The cycle through $2$ is $\{2, 5\}$. So $\sigma$ has
+two distinct cycles, its cycle type is $(3, 2)$, and the opening found its order to be $6$. A
+transposition such as $(1\,2)$ in $S_5$ has one cycle of length $2$ and three fixed points, so its
+cycle type is $(2, 1, 1, 1)$.
+
+Part 3 of the definition asks for the least $m$ with $\sigma^m = e$, and so it takes for granted
+that some such $m$ exists. Part 4 of the theorem below shows that it does. Orders of elements in
+any group are the subject of <Ref id="0071" />.
+
+## Disjoint cycle decomposition
+
+The card puzzle rested on two facts: the move is the product of the two loops $(1\,3\,4)$ and
+$(2\,5)$, and these loops do not interfere. We first make "do not interfere" precise. If several
+permutations move disjoint sets of points, their product does to each point what the one factor
+that moves it does, and leaves alone the points that no factor moves.
+
+<Theorem id="01B1" name="Disjoint permutations" label="Lemma">
+Let $\pi_1, \dots, \pi_r \in \operatorname{Sym}(X)$ be pairwise disjoint, and put
+$\pi = \pi_1 \pi_2 \cdots \pi_r$. Each $\pi_i$ maps $\operatorname{supp}(\pi_i)$ into itself, and
+for every $x \in X$,
+$$
+\pi(x) =
+\begin{cases}
+\pi_i(x) & \text{if } x \in \operatorname{supp}(\pi_i), \\
+x & \text{if $x$ lies in none of the supports.}
+\end{cases}
+\tag{1}
+$$
+</Theorem>
+
+Since the supports are pairwise disjoint, a point lies in at most one of them, so the two cases
+in (1) cover every point exactly once.
+
+<Proof>
+**A permutation maps its support into itself.** Let $x \in \operatorname{supp}(\pi_i)$ and put
+$y = \pi_i(x)$. Suppose $y$ were fixed by $\pi_i$, so $\pi_i(y) = y$. Then
+$\pi_i(y) = y = \pi_i(x)$, and since $\pi_i$ is injective this gives $y = x$. So $\pi_i(x) = x$,
+which contradicts $x \in \operatorname{supp}(\pi_i)$. Hence $y$ is not fixed, that is,
+$y \in \operatorname{supp}(\pi_i)$.
+
+**Formula (1), by induction on $r$.** If $r = 0$, then $\pi = e$ and there are no supports, so (1)
+says $\pi(x) = x$, which is true. If $r = 1$, then (1) says $\pi_1(x) = \pi_1(x)$ on the support,
+and $\pi_1(x) = x$ off it, which is the definition of the support.
+
+Now let $r \ge 2$, and assume (1) for products of $r - 1$ pairwise disjoint permutations. Put
+$\rho = \pi_2 \cdots \pi_r$, so that $\pi = \pi_1\rho$, and let
+$$
+S = \operatorname{supp}(\pi_2) \cup \dots \cup \operatorname{supp}(\pi_r).
+$$
+The set $S$ is disjoint from $\operatorname{supp}(\pi_1)$. By the induction hypothesis, $\rho$
+satisfies (1): it agrees with $\pi_i$ on $\operatorname{supp}(\pi_i)$ for $i \ge 2$, and it fixes
+every point outside $S$. To find $\pi(x) = \pi_1(\rho(x))$ we consider three cases.
+
+- If $x \in \operatorname{supp}(\pi_1)$, then $x \notin S$, so $\rho(x) = x$ and
+  $\pi(x) = \pi_1(x)$.
+- If $x \in \operatorname{supp}(\pi_i)$ for some $i \ge 2$, then $\rho(x) = \pi_i(x)$. By the
+  first part of the proof, $\pi_i(x)$ lies in $\operatorname{supp}(\pi_i) \subseteq S$, so it is
+  not in $\operatorname{supp}(\pi_1)$, and $\pi_1$ fixes it. So $\pi(x) = \pi_i(x)$.
+- If $x$ lies in none of the supports, then $\rho(x) = x$ and $\pi_1(x) = x$, so $\pi(x) = x$.
+
+In every case $\pi(x)$ is as (1) says, which completes the induction.
+</Proof>
+
+The second case of the proof is where disjointness matters. There $\rho$ moves $x$ to a new point,
+and we need $\pi_1$ to leave that new point alone. That holds because the new point stays inside
+the support of $\pi_i$, which $\pi_1$ does not touch.
+
+We can now state the main theorem. Its second and third parts say that every permutation is a
+product of disjoint cycles in essentially one way, and its fourth part generalises the answer to
+the card puzzle.
+
+<Theorem id="01AZ" name="Disjoint cycle decomposition">
+Let $X$ be a finite set and $\sigma \in \operatorname{Sym}(X)$.
+
+1. Disjoint permutations of $X$ commute.
+2. The permutation $\sigma$ is a product $\gamma_1 \cdots \gamma_r$ of pairwise disjoint cycles,
+   for some $r \ge 0$ (when $r = 0$, the empty product means $e$).
+3. In any such product, the cycles $\gamma_1, \dots, \gamma_r$ are exactly the restrictions of
+   $\sigma$ to its cycles of length at least $2$. So two ways of writing $\sigma$ as a product of
+   pairwise disjoint cycles differ only in the order of the factors.
+4. Let the $\gamma_i$ have lengths $k_1, \dots, k_r$. For an integer $m \ge 1$, we have
+   $\sigma^m = e$ if and only if $k_i \mid m$ for every $i$. So the order of $\sigma$ is
+   $\operatorname{lcm}(k_1, \dots, k_r)$, which is taken to be $1$ when $r = 0$.
+</Theorem>
+
+The plan of the proof is the one we used on the cards. We follow each point round until it
+returns, show that these loops cut $X$ into disjoint pieces, and then let the lemma on disjoint
+permutations put the pieces back together. Part 1 comes first, as a direct consequence of the
+lemma. Steps 1 to 3 then prove part 2, Step 4 proves part 3, and the last paragraphs prove part 4.
+
+<Proof>
+**Part 1.** Let $\sigma$ and $\tau$ be disjoint. Apply the lemma on disjoint permutations twice,
+once to the product $\sigma\tau$ and once to $\tau\sigma$. The right-hand side of (1) does not
+depend on the order in which the factors are listed: it says only "apply the factor whose support
+contains $x$, if there is one". So $\sigma\tau(x) = \tau\sigma(x)$ for every $x$, and
+$\sigma\tau = \tau\sigma$.
+
+**Step 1: what $\sigma$ does to one cycle.** Fix $x \in X$, let $m$ be the least positive integer
+with $\sigma^m(x) = x$, and let $C_x = \{x, \sigma(x), \dots, \sigma^{m-1}(x)\}$ be the cycle of
+$\sigma$ through $x$. We showed before the definition of cycles that these $m$ points are
+distinct. The permutation $\sigma$ sends each of them to the next one, and sends the last one,
+$\sigma^{m-1}(x)$, to $\sigma^m(x) = x$. So $\sigma$ maps $C_x$ onto itself.
+
+**Step 2: the cycles of $\sigma$ partition $X$.** For $x, y \in X$, write $x \sim y$ if
+$y = \sigma^j(x)$ for some integer $j$, positive, negative or zero. This is an equivalence relation.
+
+- It is reflexive: $x = \sigma^0(x)$.
+- It is symmetric: if $y = \sigma^j(x)$, then applying $\sigma^{-j}$ gives $x = \sigma^{-j}(y)$.
+- It is transitive: if $y = \sigma^j(x)$ and $z = \sigma^l(y)$, then
+  $z = \sigma^l(\sigma^j(x)) = \sigma^{l+j}(x)$, by the laws of exponents.
+
+We claim that the equivalence class of $x$ is exactly $C_x$. Each point of $C_x$ has the form
+$\sigma^t(x)$, so it is equivalent to $x$. Conversely, let $y = \sigma^j(x)$ for some integer $j$.
+Divide $j$ by $m$ with remainder: $j = qm + t$ with $0 \le t \le m - 1$. Since $\sigma^m(x) = x$,
+applying $\sigma^m$ repeatedly gives $\sigma^{qm}(x) = x$ for $q \ge 0$, and applying its inverse
+$\sigma^{-m}$ repeatedly gives the same for $q < 0$. So
+$$
+y = \sigma^{t}(\sigma^{qm}(x)) = \sigma^t(x) \in C_x .
+$$
+Equivalence classes of an equivalence relation partition the set, so the distinct cycles of
+$\sigma$ cut $X$ into disjoint pieces.
+
+**Step 3: existence.** Let $C_1, \dots, C_r$ be the distinct cycles of $\sigma$ of length at least
+$2$, and let $\gamma_i$ be the restriction of $\sigma$ to $C_i$. This is a cycle with support
+$C_i$, and by Step 2 the $\gamma_i$ are pairwise disjoint. By the lemma on disjoint permutations,
+the product $\gamma_1 \cdots \gamma_r$ does what $\gamma_i$ does on each $C_i$, which is what
+$\sigma$ does there, and fixes every point outside the $C_i$. A point $y$ outside the $C_i$ lies in
+a cycle of length $1$, which means $\sigma(y) = y$. So $\sigma$ and $\gamma_1 \cdots \gamma_r$ agree
+at every point, and $\sigma = \gamma_1 \cdots \gamma_r$.
+
+**Step 4: uniqueness.** Suppose that also $\sigma = \delta_1 \cdots \delta_s$, with
+$\delta_1, \dots, \delta_s$ pairwise disjoint cycles. Take one of them,
+$\delta_j = (b_1\,b_2\,\dots\,b_k)$. Each $b_l$ lies in the support of $\delta_j$, so by (1),
+$\sigma(b_l) = \delta_j(b_l)$. Hence $\sigma$ sends
+$$
+b_1 \mapsto b_2 \mapsto \dots \mapsto b_k \mapsto b_1 .
+$$
+This says that the least $m \ge 1$ with $\sigma^m(b_1) = b_1$ is $k$, that the cycle of $\sigma$
+through $b_1$ is $\{b_1, \dots, b_k\}$, and that $\delta_j$ is the restriction of $\sigma$ to this
+cycle. So every $\delta_j$ is one of the $\gamma_i$. Conversely, let $C_i$ be a cycle of $\sigma$
+of length at least $2$ and pick $x \in C_i$. Then $\sigma(x) \ne x$, so by (1) the point $x$ lies
+in the support of some $\delta_j$; by what we just proved, $\delta_j$ is the restriction of
+$\sigma$ to the cycle through $x$, which is $\gamma_i$. So the $\delta_j$ and the $\gamma_i$ are
+the same cycles. They are distinct from one another because their supports are disjoint, so the
+two products list the same factors, possibly in a different order.
+
+**Part 4.** We first show that $\sigma^m$ agrees with $\gamma_i^m$ on $C_i$, for every $m \ge 0$.
+By the lemma, $\sigma$ and $\gamma_i$ agree on $C_i$, and by Step 1 both map $C_i$ into itself. If
+$\sigma^m(y) = \gamma_i^m(y)$ for all $y \in C_i$, then for $y \in C_i$ the point
+$z = \sigma^m(y) = \gamma_i^m(y)$ is again in $C_i$, and so
+$\sigma^{m+1}(y) = \sigma(z) = \gamma_i(z) = \gamma_i^{m+1}(y)$. This is the induction step, and
+the case $m = 0$ holds because both sides are $y$.
+
+Now write $\gamma_i = (a_0\,a_1\,\dots\,a_{k-1})$ with $k = k_i$, and read the indices modulo $k$,
+so that $\gamma_i(a_l) = a_{l+1}$ for every $l$. Applying this $m$ times gives
+$\gamma_i^m(a_l) = a_{l+m}$. The points $a_0, \dots, a_{k-1}$ are distinct, so $a_{l+m} = a_l$
+exactly when $l + m \equiv l \pmod k$, that is, when $k \mid m$. Hence $\sigma^m$ fixes every point
+of $C_i$ exactly when $k_i \mid m$. The points outside all the $C_i$ are fixed by $\sigma$, and so
+by every power of $\sigma$.
+
+Putting these together, $\sigma^m = e$ if and only if $k_i \mid m$ for every $i$. The integers
+divisible by every $k_i$ are the common multiples of $k_1, \dots, k_r$, and the least positive one
+is $\operatorname{lcm}(k_1, \dots, k_r)$. So that is the order of $\sigma$. When $r = 0$, the
+permutation is $e$, every $m$ works, and the order is $1$.
+</Proof>
+
+Return to the cards. The theorem says that $\sigma = (1\,3\,4)(2\,5)$ is the only way to write the
+move as a product of disjoint cycles, apart from writing the factors in the other order, and that
+its order is $\operatorname{lcm}(3, 2) = 6$, as we found. Part 4 says more: $\sigma^m = e$ exactly
+when $6 \mid m$. We can also watch the two loops separately in the intermediate powers. Since the
+two cycles commute (part 1), the rule $(gh)^m = g^m h^m$ for commuting
+elements (<Ref id="02R8" />) gives $\sigma^m = (1\,3\,4)^m (2\,5)^m$. Because $(2\,5)^2 = e$ and $(1\,3\,4)^3 = e$,
+$$
+\sigma^2 = (1\,3\,4)^2 = (1\,4\,3), \qquad \sigma^3 = (2\,5)^3 = (2\,5).
+$$
+After two moves the swapped pair is home and only the three-card loop is out of place, now turned
+by two steps. After three moves the three-card loop is home and only the pair is swapped.
+
+The proof also gives a method for finding the decomposition of a permutation given in any form.
+Start with the smallest point that has not yet been used, follow it until it returns, close the
+cycle, and repeat. When $\sigma$ is itself a product of cycles that are *not* disjoint, we find
+$\sigma(x)$ by pushing $x$ through the factors from right to left. For example, take
+$\sigma = (1\,2\,3\,4)(2\,4\,5)$ in $S_5$:
+
+- $1$: the right factor $(2\,4\,5)$ fixes $1$, and then $(1\,2\,3\,4)$ sends it to $2$. So
+  $\sigma(1) = 2$.
+- $2$: the right factor sends $2$ to $4$, and then the left factor sends $4$ to $1$. So
+  $\sigma(2) = 1$, and the cycle through $1$ closes up as $(1\,2)$.
+- $3$: fixed by the right factor, then sent to $4$. So $\sigma(3) = 4$.
+- $4$: sent to $5$, which the left factor fixes. So $\sigma(4) = 5$.
+- $5$: sent to $2$, and then to $3$. So $\sigma(5) = 3$, and the cycle closes as $(3\,4\,5)$.
+
+So $(1\,2\,3\,4)(2\,4\,5) = (1\,2)(3\,4\,5)$, of cycle type $(3, 2)$ and order
+$\operatorname{lcm}(2, 3) = 6$. Notice that the lengths of the original factors, $4$ and $3$, tell
+us nothing about this order. Part 4 of the theorem applies only once the cycles are disjoint.
+
+## Transpositions
+
+We turn to the second question from the opening. A transposition is the simplest possible
+rearrangement: it swaps two things. Anyone who has sorted a hand of cards by swapping pairs knows
+from experience that swaps are enough to reach any order. We prove this, and then show that even
+two fixed moves suffice.
+
+The proof uses one more tool, which is also useful far beyond this page. It tells us what happens
+to a cycle when we rename the points it moves. Suppose $\pi$ is a permutation of $X$, and think of
+$\pi$ as a renaming: the point $a$ gets the new name $\pi(a)$. The permutation $\pi\gamma\pi^{-1}$
+first translates a new name back to the old one, then applies $\gamma$, then translates forward
+again. So it should be "$\gamma$ written in the new names". The next lemma confirms this.
+
+<Theorem id="01B2" name="Relabelling" label="Lemma">
+For $\pi \in \operatorname{Sym}(X)$ and a cycle $(a_1\,\dots\,a_k)$ of $X$,
+$$
+\pi\,(a_1\,\dots\,a_k)\,\pi^{-1} = (\pi(a_1)\;\dots\;\pi(a_k)).
+$$
+</Theorem>
+
+<Proof>
+Write $\gamma = (a_1\,\dots\,a_k)$, and read the indices modulo $k$, so that
+$\gamma(a_l) = a_{l+1}$ for every $l$. The points $\pi(a_1), \dots, \pi(a_k)$ are distinct
+because $\pi$ is injective, so the right-hand side is a $k$-cycle. We check that the two sides
+agree at every point $y \in X$.
+
+Suppose first that $y = \pi(a_l)$ for some $l$. Then $\pi^{-1}(y) = a_l$, and
+$$
+\pi\gamma\pi^{-1}(y) = \pi(\gamma(a_l)) = \pi(a_{l+1}).
+$$
+The right-hand side also sends $\pi(a_l)$ to the next entry, $\pi(a_{l+1})$.
+
+Suppose next that $y$ is not any of the $\pi(a_l)$. Then $\pi^{-1}(y)$ is not any of the $a_l$,
+so $\gamma$ fixes it, and
+$$
+\pi\gamma\pi^{-1}(y) = \pi(\pi^{-1}(y)) = y .
+$$
+The right-hand side also fixes $y$, since $y$ is not one of its entries.
+</Proof>
+
+For example, take $\pi = (1\,2\,5)$ and $\gamma = (1\,3\,4)$ in $S_5$. The lemma predicts
+$\pi\gamma\pi^{-1} = (\pi(1)\;\pi(3)\;\pi(4)) = (2\,3\,4)$, without any multiplying. We can confirm
+one value by hand: $\pi^{-1} = (1\,5\,2)$ sends $2$ to $1$, then $\gamma$ sends $1$ to $3$, then
+$\pi$ fixes $3$. So $\pi\gamma\pi^{-1}(2) = 3$, as predicted.
+
+<Theorem id="01B0" name="Transpositions build every permutation">
+Let $n \ge 2$.
+
+1. A $k$-cycle is a product of $k - 1$ transpositions:
+   $$
+   (a_1\,a_2\,\dots\,a_k) = (a_1\,a_k)(a_1\,a_{k-1}) \cdots (a_1\,a_3)(a_1\,a_2).
+   $$
+2. Every element of $S_n$ is a product of transpositions.
+3. Every element of $S_n$ is a product of factors each equal to $s = (1\,2)$ or
+   $c = (1\,2\,\dots\,n)$.
+</Theorem>
+
+Before the proof, here is part 1 for a $3$-cycle, checked point by point. The claim is
+$(1\,3\,4) = (1\,4)(1\,3)$. Applying the right-hand side to $1$: the factor $(1\,3)$ sends $1$ to
+$3$, and $(1\,4)$ leaves $3$ alone, so $1 \mapsto 3$. Applying it to $3$: $(1\,3)$ sends $3$ to
+$1$, and then $(1\,4)$ sends $1$ to $4$, so $3 \mapsto 4$. Applying it to $4$: $(1\,3)$ leaves $4$
+alone, and $(1\,4)$ sends it to $1$, so $4 \mapsto 1$. That is the cycle $1 \to 3 \to 4 \to 1$.
+The general proof follows each point in the same way.
+
+<Proof>
+**Part 1.** Apply the right-hand side to a point, taking the factors from right to left, and
+compare with the cycle.
+
+- The point $a_1$: the first factor applied, $(a_1\,a_2)$, sends it to $a_2$. Every later factor
+  has the form $(a_1\,a_l)$ with $l \ge 3$, so it does not move $a_2$. So $a_1 \mapsto a_2$.
+- A point $a_l$ with $2 \le l \le k - 1$: the factors $(a_1\,a_2), \dots, (a_1\,a_{l-1})$ do not
+  move it. The factor $(a_1\,a_l)$ sends it to $a_1$, and the next factor, $(a_1\,a_{l+1})$, sends
+  $a_1$ to $a_{l+1}$. The remaining factors $(a_1\,a_j)$ with $j \ge l + 2$ do not move $a_{l+1}$.
+  So $a_l \mapsto a_{l+1}$.
+- The point $a_k$: only the last factor, $(a_1\,a_k)$, moves it, and it sends it to $a_1$. So
+  $a_k \mapsto a_1$.
+- A point that is not any of the $a_l$ is moved by no factor.
+
+This is exactly what the cycle $(a_1\,\dots\,a_k)$ does. There are $k - 1$ factors, one for each of
+$a_2, \dots, a_k$.
+
+**Part 2.** By the disjoint cycle decomposition, every $\sigma \in S_n$ is a product of cycles, and
+by part 1 each cycle is a product of transpositions. Putting these products side by side writes
+$\sigma$ as a product of transpositions. The identity is the empty product, or, if we prefer a
+product with factors, $(1\,2)(1\,2)$; this is where $n \ge 2$ is used.
+
+**Part 3.** By part 2 it is enough to write every transposition $(a\,b)$, with $a < b$, as a product
+of factors $s$ and $c$. We do this first for the transpositions $(j\;\,j{+}1)$ of neighbouring
+numbers, and then for all transpositions by induction on $b - a$.
+
+*Neighbouring numbers.* The cycle $c$ sends each number $j < n$ to $j + 1$. So for
+$0 \le i \le n - 2$ we have $c^i(1) = 1 + i$ and $c^i(2) = 2 + i$. The relabelling lemma, with
+$\pi = c^i$, gives
+$$
+c^i\,(1\,2)\,c^{-i} = (c^i(1)\;\;c^i(2)) = (1{+}i\;\;2{+}i).
+$$
+By part 4 of the disjoint cycle decomposition, $c$ has order $n$, so $c^n = e$ and
+$c^{-i} = c^{n-i}$. The left-hand side is therefore $c^i\,s\,c^{n-i}$, a product of factors $s$ and
+$c$. Taking $i = j - 1$ gives every $(j\;\,j{+}1)$ with $1 \le j \le n - 1$. This is the case
+$b - a = 1$.
+
+*The induction.* Let $b - a \ge 2$, and assume that $(a\;\,b{-}1)$ is a product of factors $s$ and
+$c$. Put $t = (b{-}1\;\,b)$. This is a transposition of neighbouring numbers, so it is such a
+product too. It fixes $a$, since $a < b - 1$, and it sends $b - 1$ to $b$. It is its own inverse.
+By the relabelling lemma,
+$$
+t\,(a\;\,b{-}1)\,t = t\,(a\;\,b{-}1)\,t^{-1} = (t(a)\;\;t(b{-}1)) = (a\;\,b).
+$$
+All three factors on the left are products of factors $s$ and $c$, so $(a\;\,b)$ is one as well.
+</Proof>
+
+Part 3 uses only $s$ and $c$ themselves, never their inverses as separate factors. That is possible
+because the inverses are already products of $s$ and $c$: $s^{-1} = s$, and $c^{-1} = c^{n-1}$.
+
+To see the proof at work, take $n = 4$, so $c = (1\,2\,3\,4)$. The relabelling lemma gives
+$c\,s\,c^{-1} = (2\,3)$ and $c^2 s\,c^{-2} = (3\,4)$. Then, with $t = (2\,3)$, it gives
+$t\,(1\,2)\,t = (1\,3)$, and with $t = (3\,4)$ it gives $t\,(1\,3)\,t = (1\,4)$ and
+$t\,(2\,3)\,t = (2\,4)$. Every transposition of $S_4$ is reached in this way, and so, by part 2, is every element of $S_4$.
+
+Part 3 has a concrete reading. Stack $n$ cards in a deck, with position $1$ at the top. The move
+$s$ swaps the top two cards. The move $c$ sends the card in position $i$ to position $i + 1$ for
+$i < n$, and the card in position $n$ to position $1$: it takes the bottom card and puts it on top.
+Part 3 says that these two moves alone can put the deck into any order whatever.
+
+## Examples
+
+**The perfect shuffle of eight cards.** Cut a deck of $8$ cards into two halves of four and
+interleave them exactly, keeping the top card on top. Reading from the top, the new order is
+$1, 5, 2, 6, 3, 7, 4, 8$. Let $\sigma(i)$ be the new position of the card that was in position $i$.
+The cards of the top half go to the odd positions, so $\sigma(i) = 2i - 1$ for $1 \le i \le 4$; the
+cards of the bottom half go to the even positions, so $\sigma(4 + j) = 2j$ for $1 \le j \le 4$.
+Following points:
+$$
+2 \mapsto 3 \mapsto 5 \mapsto 2, \qquad 4 \mapsto 7 \mapsto 6 \mapsto 4,
+$$
+while $\sigma(1) = 1$ and $\sigma(8) = 8$. So $\sigma = (2\,3\,5)(4\,7\,6)$, of cycle type
+$(3, 3, 1, 1)$ and order $3$: three perfect shuffles restore an $8$-card deck.
+
+**The perfect shuffle of a full deck.** The same shuffle of $52$ cards sends the card in position
+$i$ to position $2i - 1$ for $i \le 26$, and to position $2(i - 26)$ for $i \ge 27$. The cycle
+through position $2$ is
+$$
+2 \mapsto 3 \mapsto 5 \mapsto 9 \mapsto 17 \mapsto 33 \mapsto 14 \mapsto 27 \mapsto 2 ,
+$$
+of length $8$. Following the other points in the same way, the $52$ positions split into six
+cycles of length $8$, one cycle $\{18, 35\}$ of length $2$, and the two fixed positions $1$ and
+$52$. The cycle type is $(8, 8, 8, 8, 8, 8, 2, 1, 1)$, and the order is
+$\operatorname{lcm}(8, 2) = 8$. Eight perfect shuffles restore a full deck, even though a deck has
+$52!$ orderings, a number with $68$ digits.
+
+**Disjointness matters.** Parts 1 and 4 of the disjoint cycle decomposition are about disjoint
+cycles, and both fail without that hypothesis. In <Ref id="00A1" /> we found
+$$
+(1\,2)(2\,3) = (1\,2\,3), \qquad (2\,3)(1\,2) = (1\,3\,2).
+$$
+These two transpositions share the point $2$. They do not commute, and their product has order
+$3$, not $\operatorname{lcm}(2, 2) = 2$. In the other direction, follow the points through
+$(1\,2\,3)(2\,3\,4)$, right factor first: $1 \mapsto 1 \mapsto 2$, $2 \mapsto 3 \mapsto 1$,
+$3 \mapsto 4 \mapsto 4$ and $4 \mapsto 2 \mapsto 3$. So
+$$
+(1\,2\,3)(2\,3\,4) = (1\,2)(3\,4),
+$$
+and a product of two $3$-cycles can have order $2$, which is not a multiple of $3$.
+
+**$S_4$ by cycle type.** The cycles of an element of $S_4$ partition $\{1, 2, 3, 4\}$ (Step 2 of
+the proof above), so its cycle type is a list of positive integers in decreasing order with sum
+$4$, and every such list occurs. By parts 2 and 3 of the decomposition theorem, an element is the
+same thing as a set of pairwise disjoint cycles (its factors), so to count the elements of a given
+type we count the ways to choose such cycles of the right lengths. We read off the orders from
+part 4.
+
+- $(1,1,1,1)$: only $e$, of order $1$.
+- $(2,1,1)$: the transpositions. Each is determined by the two points it swaps, so there are
+  $\binom{4}{2} = 6$, each of order $2$.
+- $(2,2)$: products of two disjoint transpositions. The point $1$ is paired with one of $2, 3, 4$,
+  and the remaining two points are then paired with each other, so there are $3$. Each has order
+  $\operatorname{lcm}(2, 2) = 2$.
+- $(3,1)$: the $3$-cycles. There are $4$ ways to choose the fixed point. On the other three points
+  $a < b < c$ there are two $3$-cycles, $(a\,b\,c)$ and $(a\,c\,b)$, since a $3$-cycle can be
+  written starting with $a$ and then either $b$ or $c$ comes next. That makes $8$, each of order $3$.
+- $(4)$: the $4$-cycles. Each can be written starting with $1$, and then the other three points can
+  follow in any of $3! = 6$ orders, so there are $6$, each of order $4$.
+
+The total is $1 + 6 + 3 + 8 + 6 = 24 = 4!$, so every element of $S_4$ has been counted once. The
+largest order of an element of $S_4$ is $4$, even though $\#S_4 = 24$.
+
+## Exercises
+
+<Exercise id="02RO" difficulty="1">
+Write $\sigma = (1\,3\,5)(2\,4)(1\,2)(4\,5\,6) \in S_6$ as a product of disjoint cycles, and find
+its order.
+
+<Solution>
+
+We push each point through the four factors from right to left, recording its image after each
+factor.
+
+- $1 \mapsto 1 \mapsto 2 \mapsto 4 \mapsto 4$, so $\sigma(1) = 4$.
+- $4 \mapsto 5 \mapsto 5 \mapsto 5 \mapsto 1$, so $\sigma(4) = 1$. The cycle through $1$ is
+  $(1\,4)$.
+- $2 \mapsto 2 \mapsto 1 \mapsto 1 \mapsto 3$, so $\sigma(2) = 3$.
+- $3 \mapsto 3 \mapsto 3 \mapsto 3 \mapsto 5$, so $\sigma(3) = 5$.
+- $5 \mapsto 6 \mapsto 6 \mapsto 6 \mapsto 6$, so $\sigma(5) = 6$.
+- $6 \mapsto 4 \mapsto 4 \mapsto 2 \mapsto 2$, so $\sigma(6) = 2$. The cycle through $2$ is
+  $(2\,3\,5\,6)$.
+
+So $\sigma = (1\,4)(2\,3\,5\,6)$. By part 4 of the disjoint cycle decomposition its order is
+$\operatorname{lcm}(2, 4) = 4$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02RP" difficulty="2">
+Count the elements of $S_5$ of each cycle type, and find the largest order of an element of $S_5$.
+
+<Hint>
+
+On $k$ given points there are $(k - 1)!$ different $k$-cycles. Why?
+
+</Hint>
+
+<Solution>
+
+First the hint. A $k$-cycle on a given set of $k$ points can be written with its smallest point
+first, in exactly one way. The other $k - 1$ points then follow in some order, and different orders
+give different cycles. So there are $(k - 1)!$ of them.
+
+The possible cycle types are the lists of positive integers in decreasing order with sum $5$.
+
+| cycle type | count | order |
+| --- | --- | --- |
+| $(1,1,1,1,1)$ | $1$ | $1$ |
+| $(2,1,1,1)$ | $\binom{5}{2} = 10$ | $2$ |
+| $(2,2,1)$ | $5 \cdot 3 = 15$ | $2$ |
+| $(3,1,1)$ | $\binom{5}{3} \cdot 2 = 20$ | $3$ |
+| $(3,2)$ | $\binom{5}{3} \cdot 2 \cdot 1 = 20$ | $6$ |
+| $(4,1)$ | $5 \cdot 3! = 30$ | $4$ |
+| $(5)$ | $4! = 24$ | $5$ |
+
+For $(2,2,1)$, choose the fixed point in $5$ ways, and then pair up the other four points in $3$
+ways, as in $S_4$. For $(3,2)$, choose the three points of the $3$-cycle, arrange them in $2$ ways,
+and the remaining two points form the transposition. For $(4,1)$, choose the fixed point and then
+one of the $3!$ four-cycles on the rest. The total is
+$1 + 10 + 15 + 20 + 20 + 30 + 24 = 120 = 5!$, so nothing is missed or counted twice.
+
+The orders come from part 4 of the disjoint cycle decomposition. The largest is $6$, for the type
+$(3, 2)$, for example $(1\,2\,3)(4\,5)$. No element of $S_5$ has order $10$ or more, although
+$\#S_5 = 120$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02RQ" difficulty="2">
+(a) Show that $(1\,2\,3\,4)^2$ is not a cycle.
+
+(b) Let $p$ be prime and $\gamma$ a $p$-cycle. Show that $\gamma^m$ is a $p$-cycle whenever
+$p \nmid m$.
+
+<Solution>
+
+(a) Square $(1\,2\,3\,4)$ by applying it twice: $1 \mapsto 2 \mapsto 3$, $3 \mapsto 4 \mapsto 1$,
+$2 \mapsto 3 \mapsto 4$ and $4 \mapsto 1 \mapsto 2$. So $(1\,2\,3\,4)^2 = (1\,3)(2\,4)$. This
+permutation has two cycles of length $2$. By part 3 of the disjoint cycle decomposition its
+decomposition into disjoint cycles is unique up to order, and it has two factors, so it is not a
+single cycle.
+
+(b) Write $\gamma = (a_0\,a_1\,\dots\,a_{p-1})$ and read the indices modulo $p$, so that
+$\gamma^m(a_l) = a_{l+m}$ (for $m \ge 0$ as in the proof of part 4 of the disjoint cycle
+decomposition, and for $m < 0$ in the same way from $\gamma^{-1}(a_l) = a_{l-1}$), and $\gamma^m$ fixes every point outside $\{a_0, \dots, a_{p-1}\}$.
+Look at the points $a_0, a_m, a_{2m}, \dots, a_{(p-1)m}$ that $\gamma^m$ visits starting from
+$a_0$. If two of them were equal, say $a_{im} = a_{jm}$ with $0 \le i < j \le p - 1$, then
+$im \equiv jm \pmod p$, so $p \mid m(j - i)$. Since $p$ is prime and $p \nmid m$, Euclid's lemma
+(<Ref id="017V" />) gives $p \mid j - i$, which is impossible because $0 < j - i < p$. So these $p$ points are
+distinct, and they are all of $a_0, \dots, a_{p-1}$. Hence the cycle of $\gamma^m$ through $a_0$
+is the whole support of $\gamma$, and $\gamma^m$ is the $p$-cycle
+$(a_0\;a_m\;a_{2m}\;\dots\;a_{(p-1)m})$.
+
+Part (a) shows that the hypothesis that $p$ is prime is needed: $4 \nmid 2$, but the square of a
+$4$-cycle is not a cycle.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02RR" difficulty="3">
+Part 3 of the theorem on transpositions uses the transposition $s = (1\,2)$, whose two points are
+neighbours in the cycle $c$. Show that this matters: no product of factors $(1\,3)$ and
+$(1\,2\,3\,4)$ is equal to $(1\,2)$.
+
+<Hint>
+
+Watch what each factor does to the pairs $\{1, 3\}$ and $\{2, 4\}$.
+
+</Hint>
+
+<Solution>
+
+Call the pairs $B_1 = \{1, 3\}$ and $B_2 = \{2, 4\}$ *blocks*, and say that $\pi \in S_4$
+*respects the blocks* if it maps each block onto a block (either the same one or the other one).
+
+The transposition $(1\,3)$ maps $B_1$ onto $B_1$ and fixes both points of $B_2$, so it respects
+the blocks. The cycle $(1\,2\,3\,4)$ sends $1 \mapsto 2$ and $3 \mapsto 4$, so it maps $B_1$ onto
+$B_2$; and it sends $2 \mapsto 3$ and $4 \mapsto 1$, so it maps $B_2$ onto $B_1$. It respects the
+blocks too.
+
+If $\pi$ and $\rho$ both respect the blocks, so does $\pi\rho$: the permutation $\rho$ maps each
+block onto a block, and $\pi$ maps that block onto a block. By induction on the number of factors,
+every product of factors $(1\,3)$ and $(1\,2\,3\,4)$ respects the blocks. But $(1\,2)$ maps
+$B_1 = \{1, 3\}$ onto $\{2, 3\}$, which is not a block. So $(1\,2)$ is not such a product.
+
+In fact the products are exactly the $8$ permutations that respect the blocks:
+$e$, $(1\,3)$, $(2\,4)$, $(1\,3)(2\,4)$, $(1\,2)(3\,4)$, $(1\,4)(2\,3)$, $(1\,2\,3\,4)$ and
+$(1\,4\,3\,2)$. These are the symmetries of a square with corners labelled $1, 2, 3, 4$ in order
+round the square, a group studied in <Ref id="00AC" />.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+- <Ref id="0073" /> defines the sign of a permutation. Since a $k$-cycle is a product of $k - 1$
+  transpositions, its sign is $(-1)^{k-1}$.
+- <Ref id="00B0" /> shows that two permutations are conjugate in $S_n$ exactly when they have the
+  same cycle type. The relabelling lemma is the heart of that proof.
+- <Ref id="00AI" /> proves that the alternating group $A_5$ is simple by counting the elements of
+  each cycle type, and <Ref id="00OY" /> identifies $S_4$ with a group of matrices over
+  $\mathbb{F}_3$, which reappears in the proof of Fermat's Last Theorem through <Ref id="00UQ" />.

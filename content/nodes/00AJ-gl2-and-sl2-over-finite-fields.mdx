@@ -1,0 +1,1017 @@
+---
+id: "00AJ"
+title: "$\\mathrm{GL}_2$ and $\\mathrm{SL}_2$ over finite fields"
+summary: "The groups $\\mathrm{GL}_2$, $\\mathrm{SL}_2$, $\\mathrm{PGL}_2$ and $\\mathrm{PSL}_2$ over $\\mathbb{F}_q$: their orders, their centres, the action on the $q+1$ lines of $\\mathbb{F}_q^2$, and the Borel, unipotent and Cartan subgroups."
+kind: definition
+area: group-theory
+level: undergrad
+unit: finite-linear-groups
+requires: ["00O8", "00AK"]
+recommended: ["00A1", "00A8"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "serre1972 §2"
+  - "fulton-harris §5.2"
+  - "dummit-foote §4.4 and exercises"
+lean:
+  # Mathlib names.
+  - "Matrix.GeneralLinearGroup"
+  - "Matrix.SpecialLinearGroup"
+tags: ["linear-groups", "gl2"]
+---
+
+The field $\mathbb{F}_2$ has two elements, so there are only $2^4 = 16$ matrices of size
+$2 \times 2$ over it. Six of them have nonzero determinant, and these six form the group
+$\operatorname{GL}_2(\mathbb{F}_2)$ of <Ref id="00A1" />. What kind of group of order $6$ is it?
+
+Let us look at what the six matrices do. The plane $\mathbb{F}_2^2$ has three nonzero vectors,
+$$
+e_1 = \begin{pmatrix} 1 \\ 0 \end{pmatrix}, \qquad e_2 = \begin{pmatrix} 0 \\ 1 \end{pmatrix}, \qquad e_1 + e_2 = \begin{pmatrix} 1 \\ 1 \end{pmatrix}.
+$$
+An invertible matrix sends nonzero vectors to nonzero vectors, so each of the six matrices permutes
+these three. Two different matrices give two different permutations, because a matrix is determined by
+where it sends $e_1$ and $e_2$. A set of three things has exactly six permutations. So every permutation
+occurs, once, and $\operatorname{GL}_2(\mathbb{F}_2)$ is a copy of the symmetric group $S_3$.
+
+Now try the same with the field $\mathbb{F}_3 = \lbrace 0, 1, 2\rbrace$, where $2 = -1$. The plane
+$\mathbb{F}_3^2$ has $9 - 1 = 8$ nonzero vectors. They come in pairs $v, -v$, and a matrix that sends $v$
+to $w$ must send $-v$ to $-w$. So the eight vectors are not permuted freely: the pairs stay together.
+Each pair, with the zero vector added, is a line through the origin. There are four such lines, and it
+is these four objects that a matrix really permutes. The matrix $-I$ moves every nonzero vector and yet
+moves no line at all, so some information is lost, and we shall have to say exactly how much.
+
+Four lines are few enough to follow by hand, and we shall use them as the test case for everything on
+this page. In the other direction, the passage from vectors to lines works over any field: the plane
+over a field with $q$ elements will turn out to have $q + 1$ lines, and the way a matrix permutes them
+tells us most of what we want to know about the matrix.
+
+There is a reason to care about these particular groups. In the proof of Fermat's Last Theorem, the
+points of order $p$ on an elliptic curve, together with the origin, form a plane over $\mathbb{F}_p$.
+Certain symmetries coming from Galois theory act on that plane by invertible matrices. They form a
+subgroup of $\operatorname{GL}_2(\mathbb{F}_p)$, and much depends on which subgroup it is. Before we can
+name subgroups we need the basic anatomy of the group: its size, its centre, its action on lines, and
+the few kinds of subgroup that come up again and again. This page provides it.
+
+## Counting invertible matrices
+
+Throughout, $F$ is a field and $q$ is a power of a prime $p$. By <Ref id="00O8" /> there is a field
+$\mathbb{F}_q$ with $q$ elements, unique up to isomorphism, and its multiplicative group
+$\mathbb{F}_q^\times$ is cyclic of order $q - 1$. When $q = p$ is prime this is the field
+$\mathbb{Z}/p$. Matrices act on column vectors, and $e_1, e_2$ is the standard basis of $F^2$. So the
+first column of a matrix $g$ is $ge_1$ and the second is $ge_2$.
+
+Recall from <Ref id="04F8" number /> that $\operatorname{GL}_2(F)$ is the group of $2 \times 2$ matrices
+over $F$ with nonzero determinant
+$$
+\det\begin{pmatrix} a & b \\ c & d\end{pmatrix} = ad - bc ,
+$$
+and that $\operatorname{SL}_2(F)$ is the subgroup of matrices of determinant $1$. The determinant is
+multiplicative, $\det(gh) = \det(g)\det(h)$. We write $M_2(F)$ for the set of all $2 \times 2$ matrices
+over $F$ and $I$ for the identity matrix.
+
+How many elements has $\operatorname{GL}_2(\mathbb{F}_3)$? Counting solutions of $ad - bc \ne 0$ directly
+is awkward. It is easier to build a matrix one column at a time. The first column can be any of the $8$
+nonzero vectors. The second column must not be proportional to the first, or the matrix would squash the
+plane onto a line. A nonzero vector has $3$ multiples, counting $0$, so $9 - 3 = 6$ choices remain. That
+makes $8 \cdot 6 = 48$ invertible matrices. The first theorem carries out this count for every $q$.
+
+<Theorem id="01CU" name="Orders">
+Let $q$ be a prime power.
+
+1. A matrix in $M_2(F)$ is invertible if and only if its columns are linearly independent.
+2. $\#\operatorname{GL}_2(\mathbb{F}_q) = (q^2 - 1)(q^2 - q) = q(q - 1)^2(q + 1)$.
+3. The determinant $\det \colon \operatorname{GL}_2(\mathbb{F}_q) \to \mathbb{F}_q^\times$ is a
+   surjective homomorphism with kernel $\operatorname{SL}_2(\mathbb{F}_q)$, and
+   $\#\operatorname{SL}_2(\mathbb{F}_q) = q(q^2 - 1)$.
+</Theorem>
+
+<Proof>
+**Part 1.** Write the matrix as $A = \begin{pmatrix} a & b \\ c & d\end{pmatrix}$. A combination of its
+columns is the same thing as a value of $A$:
+$$
+x\begin{pmatrix} a \\ c\end{pmatrix} + y\begin{pmatrix} b \\ d\end{pmatrix} = A\begin{pmatrix} x \\ y\end{pmatrix}.
+$$
+Suppose $A$ is invertible. If $Av = 0$, then $v = A^{-1}Av = 0$. So the only combination of the columns
+that vanishes is the trivial one, and the columns are linearly independent.
+
+Conversely, suppose the columns are linearly independent, and suppose for contradiction that
+$\det A = ad - bc = 0$. Then
+$$
+A\begin{pmatrix} d \\ -c\end{pmatrix} = \begin{pmatrix} ad - bc \\ cd - dc\end{pmatrix} = 0, \qquad
+A\begin{pmatrix} b \\ -a\end{pmatrix} = \begin{pmatrix} ab - ba \\ cb - da\end{pmatrix} = 0 .
+$$
+The columns are independent, so they are not both zero, and at least one of $a, b, c, d$ is nonzero.
+Hence at least one of the vectors $(d, -c)$ and $(b, -a)$ is nonzero, and it gives a nontrivial
+combination of the columns that vanishes. This is a contradiction. So $\det A \ne 0$, and $A$ has an
+inverse, given by the formula of <Ref id="04F7" number />.
+
+**Part 2.** By part 1 we must count the ordered pairs of linearly independent vectors in
+$\mathbb{F}_q^2$. The first vector can be any of the $q^2 - 1$ nonzero vectors. The second must avoid the
+$q$ multiples of the first, which leaves $q^2 - q$ choices. So
+$\#\operatorname{GL}_2(\mathbb{F}_q) = (q^2 - 1)(q^2 - q)$. Factoring $q^2 - 1 = (q - 1)(q + 1)$ and
+$q^2 - q = q(q - 1)$ gives the second form.
+
+**Part 3.** The determinant is multiplicative, so it is a homomorphism to $\mathbb{F}_q^\times$, and its
+kernel is $\operatorname{SL}_2(\mathbb{F}_q)$ by definition. It is surjective, because the diagonal matrix
+$\operatorname{diag}(\lambda, 1)$ has determinant $\lambda$. By the first isomorphism theorem
+(<Ref id="0190" number />), $\operatorname{GL}_2(\mathbb{F}_q)/\operatorname{SL}_2(\mathbb{F}_q) \cong \mathbb{F}_q^\times$,
+a group of order $q - 1$. Dividing,
+$$
+\#\operatorname{SL}_2(\mathbb{F}_q) = \frac{q(q - 1)^2(q + 1)}{q - 1} = q(q - 1)(q + 1) = q(q^2 - 1).
+$$
+</Proof>
+
+For our test case this gives $\#\operatorname{GL}_2(\mathbb{F}_3) = 48$ and
+$\#\operatorname{SL}_2(\mathbb{F}_3) = 3 \cdot 8 = 24$: half of the invertible matrices have determinant $1$,
+and the other half have determinant $-1$. For $q = 2$ both orders are $6$, as they must be, since the only
+nonzero element of $\mathbb{F}_2$ is $1$ and every invertible matrix has determinant $1$.
+
+## The projective line
+
+The opening suggested looking at lines through the origin instead of vectors. We now give the set of
+lines a name and find a convenient way to label its members.
+
+<Definition id="01CQ" name="The projective line">
+The *projective line* $\mathbb{P}^1(F)$ is the set of one-dimensional subspaces (*lines*) of $F^2$.
+For a nonzero vector $\begin{pmatrix} x \\ y\end{pmatrix}$ we write $(x : y)$ for the line it spans.
+For $g \in \operatorname{GL}_2(F)$ and a line $L$ we put $g \cdot L = g(L) = \lbrace gv : v \in L\rbrace$.
+</Definition>
+
+Two nonzero vectors span the same line exactly when they are proportional. So $(x : y) = (x' : y')$ if and
+only if $(x', y') = \mu(x, y)$ for some $\mu \in F^\times$; only the ratio of the coordinates matters. Over
+$\mathbb{F}_3$, for example, $(1 : 2) = (2 : 1)$, because $2 \cdot (1, 2) = (2, 4) = (2, 1)$.
+
+The set is called a line, although its members are lines, because it looks like a copy of the field $F$
+with one extra point. If a line $L$ contains a vector $(x, y)$ with $y \ne 0$, then we may divide by $y$, and
+$L$ contains exactly one vector whose second coordinate is $1$. So $L = (z : 1)$ for exactly one $z \in F$,
+namely $z = x/y$. The only line left over is the one on which $y = 0$, which is $(1 : 0)$. We label $(z : 1)$
+by $z$ and $(1 : 0)$ by the symbol $\infty$. The label is the ratio $x/y$, read as $\infty$ when $y = 0$.
+
+With these labels the action of a matrix becomes a familiar formula. The matrix
+$g = \begin{pmatrix} a & b \\ c & d\end{pmatrix}$ sends the vector $(z, 1)$ to $(az + b, cz + d)$, so on labels
+it is
+$$
+z \longmapsto \frac{az + b}{cz + d}, \qquad \infty \longmapsto \frac{a}{c}, \tag{1}
+$$
+where a fraction with denominator $0$ is read as $\infty$. The numerator and the denominator are never both
+$0$, because $g$ sends nonzero vectors to nonzero vectors.
+
+Over $\mathbb{F}_3$ the four lines have the labels $\infty, 0, 1, 2$. The matrix
+$\begin{pmatrix} 1 & 1 \\ 0 & 1\end{pmatrix}$ acts by $z \mapsto z + 1$. It fixes $\infty$ and moves the other
+three in a cycle, $0 \to 1 \to 2 \to 0$. In the plane it is a shear, which slides the row $y = 1$ one step to
+the right.
+
+<Diagram name="00AJ-lines-of-f3" alt="The nine points of the plane over F_3, with coordinates minus 1, 0 and 1. Four lines pass through the origin. The horizontal line is solid and labelled infinity. The vertical line is labelled 0, the rising diagonal 1 and the falling diagonal 2. Arrows in the top row of points go from the point on line 2 to the point on line 0 and from there to the point on line 1. A curved arrow above goes from the label 1 back to the label 2.">
+The four lines of $\mathbb{F}_3^2$ (coordinates $-1, 0, 1$, where $-1 = 2$). The line labelled $z$ passes through
+the point $(z, 1)$ of the top row. The shear $z \mapsto z + 1$ slides the top row to the right, and the point
+that falls off at the right re-enters at the left. So it cycles the lines $0, 1, 2$ and fixes the line
+$\infty$.
+</Diagram>
+
+<Exercise id="1USA" kind="check">
+How does $\begin{pmatrix} 0 & -1 \\ 1 & 0\end{pmatrix}$ permute the four lines of $\mathbb{F}_3^2$?
+
+<Solution>
+
+It acts by $z \mapsto -1/z$. So it exchanges $\infty$ and $0$. It sends $1$ to $-1 = 2$, and it sends $2 = -1$ to
+$1$. The four lines are exchanged in two pairs, and none is fixed.
+
+</Solution>
+</Exercise>
+
+## Three families of subgroups
+
+The shear above belongs to a family of matrices that we shall use constantly, and it lies in some larger
+subgroups that have names. We collect the definitions here.
+
+<Definition id="01CR" name="Elementary matrices, the Borel, unipotent and split Cartan subgroups">
+For $x \in F$ put
+$$
+u(x) = \begin{pmatrix} 1 & x \\ 0 & 1\end{pmatrix}, \qquad l(x) = \begin{pmatrix} 1 & 0 \\ x & 1\end{pmatrix}.
+$$
+Inside $\operatorname{GL}_2(F)$ let
+
+- $B$ be the *Borel subgroup* of upper triangular matrices $\begin{pmatrix} a & b \\ 0 & d\end{pmatrix}$, $a, d \in F^\times$, $b \in F$;
+- $U = \lbrace u(x) : x \in F\rbrace$ be the *unipotent subgroup*;
+- $T$ be the *split Cartan subgroup* of diagonal matrices $\operatorname{diag}(a, d)$, $a, d \in F^\times$.
+</Definition>
+
+We check that these really are subgroups. The product of two upper triangular matrices is upper triangular,
+and its diagonal entries are the products of the diagonal entries:
+$$
+\begin{pmatrix} a & b \\ 0 & d\end{pmatrix}\begin{pmatrix} a' & b' \\ 0 & d'\end{pmatrix}
+= \begin{pmatrix} aa' & ab' + bd' \\ 0 & dd'\end{pmatrix}. \tag{2}
+$$
+The inverse is upper triangular too:
+$$
+\begin{pmatrix} a & b \\ 0 & d\end{pmatrix}^{-1} = \begin{pmatrix} a^{-1} & -b/(ad) \\ 0 & d^{-1}\end{pmatrix}.
+$$
+So $B$ is a subgroup. Taking $b = b' = 0$ in these formulas shows that products and inverses of diagonal
+matrices are diagonal, so $T$ is a subgroup. Taking all the diagonal entries equal to $1$ shows the same for
+$U$, and gives the rule $u(x)u(y) = u(x + y)$. In the same way $l(x)l(y) = l(x + y)$.
+
+In terms of lines, $B$ consists of the matrices that fix the line $\infty = (1 : 0)$, since the condition
+$c = 0$ says that $ge_1$ is a multiple of $e_1$. The diagonal matrices fix two lines, $(1 : 0)$ and
+$(0 : 1)$. We shall prove shortly that this describes $B$ and $T$ exactly. The word *split* will make sense when we
+meet a third kind of subgroup, whose elements fix no line at all unless they fix all of them.
+
+Over $\mathbb{F}_3$, for instance, $T$ has the four elements $\operatorname{diag}(\pm 1, \pm 1)$, $U$ has the
+three elements $I$, $u(1)$, $u(2)$, and $B$ has $2 \cdot 2 \cdot 3 = 12$ elements.
+
+## Centres and the projective groups
+
+Over $\mathbb{F}_3$ the matrix $-I$ moves no line. More generally a matrix $\lambda I$ multiplies every
+vector by $\lambda$, so it maps every line to itself. If we are interested in lines, such matrices are
+invisible, and we should like to pass to a group in which they have been removed. For that we need to know
+that they form a normal subgroup.
+
+They do. Products and inverses of matrices $\lambda I$ with $\lambda \in F^\times$ are again of this form. And
+$\lambda I$ commutes with every matrix, so $g(\lambda I)g^{-1} = \lambda I$ for every
+$g \in \operatorname{GL}_2(F)$. The same computation inside $\operatorname{SL}_2(F)$ shows that those of
+determinant $1$ form a normal subgroup of $\operatorname{SL}_2(F)$. So the following quotients are groups
+(<Ref id="018Y" number />).
+
+<Definition id="01CP" name="Scalar matrices and the projective groups">
+The *scalar matrices* are the matrices $\lambda I$ with $\lambda \in F^\times$; they form a subgroup
+$Z \le \operatorname{GL}_2(F)$. The *projective general linear group* and the *projective special
+linear group* are
+$$
+\operatorname{PGL}_2(F) = \operatorname{GL}_2(F)/Z, \qquad
+\operatorname{PSL}_2(F) = \operatorname{SL}_2(F)/(\operatorname{SL}_2(F) \cap Z).
+$$
+</Definition>
+
+An element of $\operatorname{PGL}_2(F)$ is thus an invertible matrix up to a nonzero scalar factor. Over
+$\mathbb{F}_3$ the scalars are $1$ and $-1$, so $\operatorname{PGL}_2(\mathbb{F}_3)$ is what remains of
+$\operatorname{GL}_2(\mathbb{F}_3)$ when we stop distinguishing $g$ from $-g$.
+
+The scalar matrices commute with everything. We now show that nothing else does. The idea is that a matrix
+which commutes with just two particular matrices, $u(1)$ and $l(1)$, is already forced to be scalar.
+
+<Theorem id="01CV" name="Centres">
+Let $F$ be any field. The centre of $\operatorname{GL}_2(F)$ is the group $Z$ of scalar matrices,
+and the centre of $\operatorname{SL}_2(F)$ is $\operatorname{SL}_2(F) \cap Z = \lbrace \pm I\rbrace$.
+In characteristic $2$ this is $\lbrace I\rbrace$, since then $-I = I$.
+</Theorem>
+
+<Proof>
+**Step 1: commuting with $u(1)$.** Let $g = \begin{pmatrix} a & b \\ c & d\end{pmatrix}$. Multiplying out,
+$$
+g\,u(1) = \begin{pmatrix} a & a + b \\ c & c + d\end{pmatrix}, \qquad
+u(1)\,g = \begin{pmatrix} a + c & b + d \\ c & d\end{pmatrix}.
+$$
+If these are equal, the top left entries give $a = a + c$, so $c = 0$. The top right entries give
+$a + b = b + d$, so $a = d$. Hence $g = \begin{pmatrix} a & b \\ 0 & a\end{pmatrix}$. Conversely, every matrix
+of this form commutes with $u(1)$, since then all four pairs of entries agree.
+
+**Step 2: commuting with $l(1)$ too.** In the same way,
+$$
+g\,l(1) = \begin{pmatrix} a + b & b \\ c + d & d\end{pmatrix}, \qquad
+l(1)\,g = \begin{pmatrix} a & b \\ a + c & b + d\end{pmatrix},
+$$
+and if these are equal, the top left entries give $b = 0$. So a matrix that commutes with both $u(1)$ and
+$l(1)$ is $aI$.
+
+**Step 3: the centres.** Both $u(1)$ and $l(1)$ have determinant $1$, so they lie in $\operatorname{SL}_2(F)$
+and in $\operatorname{GL}_2(F)$. An element of the centre of either group commutes with them, and so it is
+scalar. Conversely, a scalar matrix commutes with every matrix. This gives
+$Z(\operatorname{GL}_2(F)) = Z$ and $Z(\operatorname{SL}_2(F)) = \operatorname{SL}_2(F) \cap Z$.
+
+**Step 4: scalars of determinant $1$.** We have $\det(\lambda I) = \lambda^2$. The equation $\lambda^2 = 1$
+says $(\lambda - 1)(\lambda + 1) = 0$, and in a field a product is $0$ only if one of the factors is. So
+$\lambda = 1$ or $\lambda = -1$.
+</Proof>
+
+The two groups have centres of quite different sizes. Over $\mathbb{F}_q$, the centre of
+$\operatorname{GL}_2$ grows with $q$, while the centre of $\operatorname{SL}_2$ has at most two elements. This
+is what the next theorem records in terms of orders.
+
+<Theorem id="01CW" name="The projective groups">
+$$
+\#\operatorname{PGL}_2(\mathbb{F}_q) = q(q^2 - 1), \qquad
+\#\operatorname{PSL}_2(\mathbb{F}_q) = \frac{q(q^2 - 1)}{\gcd(2, q - 1)} .
+$$
+So $\operatorname{PSL}_2(\mathbb{F}_q) = \operatorname{SL}_2(\mathbb{F}_q)$ when $q$ is even, and
+$\operatorname{PSL}_2(\mathbb{F}_q)$ has half the order of $\operatorname{SL}_2(\mathbb{F}_q)$ when $q$ is odd.
+</Theorem>
+
+<Proof>
+There are $q - 1$ scalar matrices $\lambda I$ with $\lambda \in \mathbb{F}_q^\times$. By
+<Ref id="018P" number /> and the order of $\operatorname{GL}_2(\mathbb{F}_q)$ from <Ref id="01CU" number />,
+$$
+\#\operatorname{PGL}_2(\mathbb{F}_q) = \frac{q(q - 1)^2(q + 1)}{q - 1} = q(q^2 - 1).
+$$
+For the second formula we need the order of $\operatorname{SL}_2(\mathbb{F}_q) \cap Z$, which is
+$\lbrace \pm I\rbrace$ by <Ref id="01CV" number />. If $q$ is odd, the characteristic of $\mathbb{F}_q$ is not
+$2$, so $-1 \ne 1$, and the group has $2$ elements. Also $q - 1$ is even, so $\gcd(2, q - 1) = 2$. If $q$ is
+even, then $-I = I$ and the group has $1$ element. Also $q - 1$ is odd, so $\gcd(2, q - 1) = 1$. In both cases
+we divide $\#\operatorname{SL}_2(\mathbb{F}_q) = q(q^2 - 1)$ by $\gcd(2, q - 1)$.
+</Proof>
+
+For $q = 3$ this gives $\#\operatorname{PGL}_2(\mathbb{F}_3) = 24$ and
+$\#\operatorname{PSL}_2(\mathbb{F}_3) = 12$. For $q = 5$ the orders of $\operatorname{GL}_2$,
+$\operatorname{SL}_2$, $\operatorname{PGL}_2$ and $\operatorname{PSL}_2$ are $24 \cdot 20 = 480$, $120$, $120$
+and $60$.
+
+The distinction between odd and even $q$ is easy to forget and does matter. For $q = 4$ the formula gives
+$\#\operatorname{PSL}_2(\mathbb{F}_4) = 4 \cdot 15 = 60$, with no division by $2$. Halving out of habit would
+give $30$.
+
+The groups $\operatorname{PGL}_2(\mathbb{F}_q)$ and $\operatorname{SL}_2(\mathbb{F}_q)$ always have the same
+order, and it is tempting to think that they are the same group. For even $q$ they are isomorphic, as an exercise
+below shows. For odd $q$ they are not: $-I$ is a nontrivial element of the centre of
+$\operatorname{SL}_2(\mathbb{F}_q)$, while the centre of $\operatorname{PGL}_2(\mathbb{F}_q)$ is trivial. An
+exercise at the end proves this last statement too.
+
+## The action on lines
+
+We now study the action of matrices on lines for its own sake. Three questions are natural. Can every line be
+moved to every other line? Which matrices fix a given line, or two given lines? And which matrices fix all
+of them, so that they are lost when we pass from vectors to lines?
+
+<Theorem id="01CX" name="The action on lines">
+Let $F$ be any field.
+
+1. The rule $g \cdot L = g(L)$ is an action of $\operatorname{GL}_2(F)$ on $\mathbb{P}^1(F)$.
+   Already the subgroup $\operatorname{SL}_2(F)$ acts transitively.
+2. The stabiliser of $(1 : 0)$ is $B$. The kernel of the action is $Z$, so $\operatorname{PGL}_2(F)$
+   acts faithfully on $\mathbb{P}^1(F)$.
+3. $\operatorname{GL}_2(F)$ acts transitively on ordered pairs of distinct lines, and the stabiliser
+   of the pair $\bigl((1 : 0), (0 : 1)\bigr)$ is $T$.
+4. $\#\mathbb{P}^1(\mathbb{F}_q) = q + 1$. Numbering the lines gives an injective homomorphism
+   $\operatorname{PGL}_2(\mathbb{F}_q) \to S_{q + 1}$.
+</Theorem>
+
+One idea serves for all the transitivity statements. To move the standard lines $(1 : 0)$ and $(0 : 1)$ to
+two given lines, take a matrix whose columns are vectors on the given lines.
+
+<Proof>
+**Part 1.** An invertible matrix is an injective linear map, so it sends a one-dimensional subspace onto a
+one-dimensional subspace, and $g \cdot L$ is again a line. The identity matrix fixes every line, and
+$(gh)(L) = g(h(L))$. So this is an action (<Ref id="01AM" number />).
+
+For transitivity, let $L = (x : y)$ be any line and $v = \begin{pmatrix} x \\ y\end{pmatrix}$. Choose a
+vector $w \in F^2$ outside $L$. Then $v$ and $w$ are linearly independent, so the matrix $P$ with columns $v$
+and $w$ is invertible (<Ref id="01CU" number />, part 1). We have $Pe_1 = v$. Replacing $w$ by $w/\det P$
+divides the determinant by $\det P$ and does not change the first column, so we may assume that
+$\det P = 1$. Now $P \in \operatorname{SL}_2(F)$ and $P \cdot (1 : 0) = L$. So every line is in the orbit of
+$(1 : 0)$ under $\operatorname{SL}_2(F)$, and the action is transitive.
+
+**Part 2.** The matrix $g = \begin{pmatrix} a & b \\ c & d\end{pmatrix}$ sends $e_1$ to its first column
+$\begin{pmatrix} a \\ c\end{pmatrix}$, which lies on $(1 : 0)$ exactly when $c = 0$. So the stabiliser of
+$(1 : 0)$ is $B$.
+
+A scalar matrix fixes every line. Conversely, suppose $g$ fixes every line. It fixes in particular $(1 : 0)$,
+$(0 : 1)$ and $(1 : 1)$, which are three different lines over every field. So
+$$
+ge_1 = \alpha e_1, \qquad ge_2 = \beta e_2, \qquad g(e_1 + e_2) = \gamma(e_1 + e_2)
+$$
+for some $\alpha, \beta, \gamma \in F^\times$. By linearity the third equation says
+$\alpha e_1 + \beta e_2 = \gamma e_1 + \gamma e_2$. Comparing coefficients, $\alpha = \gamma = \beta$, and
+$g = \alpha I$. So the elements that act trivially are exactly those of $Z$.
+
+By <Ref id="01AO" number /> the action is a homomorphism
+$\operatorname{GL}_2(F) \to \operatorname{Sym}(\mathbb{P}^1(F))$, and we have just found its kernel, $Z$. By the
+first isomorphism theorem (<Ref id="0190" number />) it induces an injective homomorphism on
+$\operatorname{GL}_2(F)/Z = \operatorname{PGL}_2(F)$.
+
+**Part 3.** Let $L_1 \ne L_2$ be lines, and pick nonzero vectors $v_1 \in L_1$ and $v_2 \in L_2$. They are
+linearly independent, because neither is a multiple of the other. The matrix $P$ with columns $v_1, v_2$ is
+invertible and sends the pair $\bigl((1 : 0), (0 : 1)\bigr)$ to $(L_1, L_2)$. This proves transitivity. A
+matrix fixes both $(1 : 0)$ and $(0 : 1)$ exactly when its first column is a multiple of $e_1$ and its second
+column a multiple of $e_2$, that is, when it is diagonal. So the stabiliser of the pair is $T$.
+
+**Part 4.** Each line in $\mathbb{F}_q^2$ contains $q - 1$ nonzero vectors, and each nonzero vector lies on
+exactly one line, the one it spans. So the $q^2 - 1$ nonzero vectors fall into
+$(q^2 - 1)/(q - 1) = q + 1$ lines. Numbering them identifies $\operatorname{Sym}(\mathbb{P}^1(\mathbb{F}_q))$
+with $S_{q + 1}$, and part 2 gives the injective homomorphism.
+</Proof>
+
+The proof of part 2 shows a little more than its statement: a matrix that fixes the three lines $(1 : 0)$,
+$(0 : 1)$ and $(1 : 1)$ is already scalar. Fixing two lines is not enough. The matrix
+$\operatorname{diag}(1, -1)$ over $\mathbb{F}_3$ fixes $\infty$ and $0$, and exchanges $1$ and $2$.
+
+**Return to $q = 2$ and $q = 3$.** For $q = 2$ there are $q + 1 = 3$ lines, and each contains just one nonzero
+vector. The scalar matrices are only $I$. So part 4 gives an injective homomorphism
+$\operatorname{GL}_2(\mathbb{F}_2) \to S_3$ between groups of order $6$, which is an isomorphism. This is the
+argument of the opening.
+
+For $q = 3$, part 4 gives an injective homomorphism $\operatorname{PGL}_2(\mathbb{F}_3) \to S_4$. We
+computed that $\operatorname{PGL}_2(\mathbb{F}_3)$ has $24$ elements, and $\#S_4 = 24$ as well. So this
+homomorphism is a bijection:
+$$
+\operatorname{PGL}_2(\mathbb{F}_3) \cong S_4 .
+$$
+This settles the question the opening left. In passing from vectors to lines over $\mathbb{F}_3$ we lose
+exactly the sign of the matrix, and every permutation of the four lines is produced by some matrix.
+The next page (<Ref id="00OY" />) studies this isomorphism in detail.
+
+The coincidence stops there. For $q = 4$ the group $S_5$ has $120$ elements, while
+$\operatorname{PGL}_2(\mathbb{F}_4)$ has only $60$. For $q = 5$ the orders are $\#S_6 = 720$ and
+$\#\operatorname{PGL}_2(\mathbb{F}_5) = 120$. In general a matrix is determined up to a scalar by what it does to
+three lines, as an exercise below makes precise. So for larger $q$ only a small part of the permutations of the lines comes from
+matrices.
+
+<Exercise id="1USB" kind="check">
+Is the action of $\operatorname{GL}_2(F)$ on the nonzero *vectors* of $F^2$ transitive? What is the
+stabiliser of $e_1$?
+
+<Solution>
+
+Yes. For a nonzero vector $v$, choose $w$ not proportional to $v$; the matrix with columns $v, w$ is
+invertible and sends $e_1$ to $v$. The stabiliser of $e_1$ consists of the invertible matrices with first
+column $e_1$, that is, the matrices $\begin{pmatrix} 1 & b \\ 0 & d\end{pmatrix}$ with $d \ne 0$. It is a
+proper subgroup of $B$ as soon as $F$ has more than two elements, since the elements of $B$ only have to map
+$e_1$ to a multiple of itself.
+
+</Solution>
+</Exercise>
+
+## The Borel subgroup
+
+We have seen that $B$ is the stabiliser of a line. Its elements have three free entries $a$, $b$, $d$. Two of
+them, on the diagonal, multiply independently, by formula (2). The third is where the group fails to be
+abelian. The next theorem says precisely how $B$ is assembled from the unipotent subgroup $U$ and the diagonal
+subgroup $T$.
+
+<Theorem id="01CY" name="The Borel subgroup">
+Let $F$ be any field. The map $x \mapsto u(x)$ is an isomorphism from the additive group $F$ to $U$.
+The subgroup $U$ is normal in $B$, $U \cap T = \lbrace I\rbrace$ and $UT = B$, so $B$ is the internal
+semidirect product $U \rtimes T$, with $T$ acting by
+$$
+\operatorname{diag}(a, d)\,u(x)\,\operatorname{diag}(a, d)^{-1} = u(ax/d). \tag{3}
+$$
+Over $\mathbb{F}_q$, $\#U = q$, $\#T = (q - 1)^2$ and $\#B = q(q - 1)^2$.
+</Theorem>
+
+<Proof>
+**The group $U$.** Since $u(x)u(y) = u(x + y)$, the map $x \mapsto u(x)$ is a homomorphism from $F$ onto $U$.
+It is injective, because $u(x) = I$ only for $x = 0$. So it is an isomorphism.
+
+**The group $U$ is normal in $B$.** By formula (2), the map $B \to T$ that keeps the diagonal,
+$$
+\begin{pmatrix} a & b \\ 0 & d\end{pmatrix} \longmapsto \begin{pmatrix} a & 0 \\ 0 & d\end{pmatrix},
+$$
+is a homomorphism. Its kernel consists of the matrices with $a = d = 1$, which is $U$. A kernel is a normal
+subgroup (<Ref id="018U" number />).
+
+**The two subgroups fill $B$.** A diagonal matrix that lies in $U$ is $u(0) = I$, so
+$U \cap T = \lbrace I\rbrace$. Every element of $B$ is a product of an element of $U$ and an element of $T$:
+$$
+u(b/d)\operatorname{diag}(a, d) = \begin{pmatrix} a & (b/d)\,d \\ 0 & d\end{pmatrix} = \begin{pmatrix} a & b \\ 0 & d\end{pmatrix}.
+$$
+So $UT = B$. By the theorem recognising semidirect products (<Ref id="01D6" number />), $B$ is the internal
+semidirect product of $U$ and $T$, with $T$ acting on $U$ by conjugation.
+
+**The action.** Multiplying out,
+$$
+\operatorname{diag}(a, d)\,u(x) = \begin{pmatrix} a & ax \\ 0 & d\end{pmatrix} = u(ax/d)\operatorname{diag}(a, d),
+$$
+and multiplying on the right by $\operatorname{diag}(a, d)^{-1}$ gives formula (3).
+
+**The orders.** Over $\mathbb{F}_q$, the group $U \cong \mathbb{F}_q$ has $q$ elements, and $T$ has
+$(q - 1)^2$, since $a$ and $d$ can be any elements of $\mathbb{F}_q^\times$. In a semidirect product each
+element is $ut$ for exactly one pair, so $\#B = \#U \cdot \#T = q(q - 1)^2$.
+</Proof>
+
+The orbit-stabiliser theorem gives an independent check of the order. The group
+$\operatorname{GL}_2(\mathbb{F}_q)$ acts transitively on $q + 1$ lines, and $B$ is the stabiliser of one of
+them. So $\#B = \#\operatorname{GL}_2(\mathbb{F}_q)/(q + 1) = q(q - 1)^2$ (<Ref id="01AP" number />), the same
+number.
+
+Formula (3) also shows where $B$ fails to be commutative. Conjugating by $\operatorname{diag}(a, d)$ scales the
+entry $x$ by the ratio $a/d$. Scalar matrices have ratio $1$ and act trivially, as they must. Over
+$\mathbb{F}_3$ the group $B$ has $3 \cdot 2^2 = 12$ elements. The matrix $\operatorname{diag}(-1, 1)$ acts on
+$U \cong \mathbb{F}_3$ by $x \mapsto -x$, so it exchanges $u(1)$ and $u(2)$, while
+$\operatorname{diag}(-1, -1) = -I$ fixes both. Over $\mathbb{F}_2$ the only ratio is $1$, and $B = U$ has just two
+elements.
+
+## Transvections
+
+The shears $u(x)$ depend on a choice of coordinates, since they are attached to the particular line $(1 : 0)$. We
+should like to recognise a shear along any line, whatever basis it is written in. The clue is that for
+$x \ne 0$ the matrix $u(x) - I$ has a single nonzero entry, in the top right corner. It is not zero, but its
+square is.
+
+<Definition id="01CS" name="Transvection">
+A *transvection* is a matrix $g \in \operatorname{GL}_2(F)$ with $g \ne I$ and $(g - I)^2 = 0$.
+</Definition>
+
+So $u(x)$ is a transvection for every $x \ne 0$, and so is $l(x)$. The matrix
+$$
+g = \begin{pmatrix} 0 & 1 \\ -1 & 2\end{pmatrix}, \qquad
+g - I = \begin{pmatrix} -1 & 1 \\ -1 & 1\end{pmatrix}, \qquad
+(g - I)^2 = \begin{pmatrix} 0 & 0 \\ 0 & 0\end{pmatrix},
+$$
+is a transvection over every field, though it does not look like a shear at first. It fixes the vector
+$e_1 + e_2$, and it is a shear along the line $(1 : 1)$. The theorem says that this is what always happens:
+every transvection is $u(1)$ written in another basis, and it has a line of its own.
+
+<Theorem id="01CZ" name="Transvections">
+Let $F$ be any field and $g \in \operatorname{GL}_2(F)$.
+
+1. $g$ is a transvection if and only if $g = Pu(1)P^{-1}$ for some $P \in \operatorname{GL}_2(F)$.
+   Every transvection has determinant $1$.
+2. A transvection $g$ fixes exactly one line, namely $L_g = \ker(g - I)$, and it fixes every vector of
+   $L_g$. A conjugate $hgh^{-1}$ is again a transvection, with $L_{hgh^{-1}} = h \cdot L_g$.
+</Theorem>
+
+<Proof>
+**Part 1, conjugates of $u(1)$.** Let $g = Pu(1)P^{-1}$. Then $g - I = P(u(1) - I)P^{-1}$, so
+$(g - I)^2 = P(u(1) - I)^2P^{-1} = 0$. Also $g \ne I$, because $u(1) \ne I$. So $g$ is a transvection, and
+$\det g = \det u(1) = 1$.
+
+**Part 1, the converse.** Let $g$ be a transvection and put $N = g - I$, so $N \ne 0$ and $N^2 = 0$. The idea is
+to find a basis in which $N$ sends the second vector to the first and the first to $0$.
+
+Since $N \ne 0$, there is a vector $v$ with $w = Nv \ne 0$. Then $Nw = N^2v = 0$. The vectors $w$ and $v$ are
+linearly independent. Indeed, if $\alpha w + \beta v = 0$, then applying $N$ gives $\beta w = 0$, so
+$\beta = 0$, and then $\alpha w = 0$ gives $\alpha = 0$. So $(w, v)$ is a basis of $F^2$. From $g = I + N$ we get
+$$
+gw = w + Nw = w, \qquad gv = v + Nv = v + w .
+$$
+So in the basis $(w, v)$ the matrix of $g$ is $u(1)$. If $P$ is the matrix with columns $w$ and $v$, this says
+$gP = Pu(1)$, that is, $g = Pu(1)P^{-1}$.
+
+**Part 2, the fixed line.** With $N$, $w$, $v$ as above,
+$N(\alpha w + \beta v) = \beta w$, which is $0$ exactly when $\beta = 0$. So $L_g = \ker N$ is the line spanned by
+$w$. For $x \in L_g$ we have $gx = x + Nx = x$, so $g$ fixes every vector of $L_g$. Conversely, suppose $g$ fixes the line spanned by a nonzero vector $x$. Then
+$gx = \lambda x$ for some $\lambda$, so $Nx = (\lambda - 1)x$. Applying $N$ again,
+$0 = N^2x = (\lambda - 1)^2x$, so $\lambda = 1$. Then $Nx = 0$ and $x \in L_g$. So $L_g$ is the only line fixed by $g$.
+
+**Part 2, conjugates.** The matrix $hgh^{-1} - I = hNh^{-1}$ is nonzero, and its square is
+$hN^2h^{-1} = 0$. So $hgh^{-1}$ is a transvection. A vector $y$ satisfies $hNh^{-1}y = 0$ exactly when
+$h^{-1}y \in \ker N = L_g$, that is, when $y \in h(L_g)$. So $L_{hgh^{-1}} = h \cdot L_g$.
+</Proof>
+
+A transvection therefore points at one line, and conjugating the transvection moves the line. This is the
+fact that later pages use most. If a group contains a transvection $g$ and an element $h$ that does not fix
+$L_g$, then it contains a second transvection, $hgh^{-1}$, with a different line.
+
+Two consequences are worth recording. First, the powers of a transvection are easy to compute. Since $N^2 = 0$, we
+have $(I + N)(I + mN) = I + (m + 1)N$, and so $g^k = I + kN$ for every $k \ge 0$. Over a field of
+characteristic $p$ this is $I$ exactly when $p$ divides $k$. So every transvection over
+$\mathbb{F}_q$ has order $p$.
+
+Second, we can count them. The transvections with line $(1 : 0)$ are the $u(x)$ with $x \ne 0$. Indeed, such a
+matrix fixes $e_1$, so its first column is $e_1$, and its determinant is $1$, so its lower right entry is $1$.
+There are $q - 1$ of these. Conjugating by a matrix that moves $(1 : 0)$ to $L$ gives a bijection from them to
+the transvections with line $L$. So over $\mathbb{F}_q$ there are $(q + 1)(q - 1) = q^2 - 1$ transvections. For
+$q = 3$ there are $8$, two for each of the four lines, and each has order $3$.
+
+## Generators of SL2
+
+In linear algebra one solves equations by row operations. Multiplying a matrix on the left by $u(x)$ adds $x$
+times the second row to the first, and multiplying by $l(y)$ adds $y$ times the first row to the second.
+These operations do not change the determinant. Can they reduce every matrix of determinant $1$ to the identity?
+If so, every such matrix is a product of matrices $u(x)$ and $l(y)$.
+
+<Theorem id="01D0" name="Generators of SL2">
+Let $F$ be any field. Every element of $\operatorname{SL}_2(F)$ is a product of elementary matrices
+$u(x)$ and $l(y)$, $x, y \in F$. In particular $\operatorname{SL}_2(F)$ is generated by its
+transvections. For a prime $p$, $\operatorname{SL}_2(\mathbb{F}_p)$ is generated by the two matrices
+$u(1)$ and $l(1)$.
+</Theorem>
+
+<Proof>
+Let $A = \begin{pmatrix} a & b \\ c & d\end{pmatrix}$ with $ad - bc = 1$.
+
+**The case $c \ne 0$.** Here three elementary matrices are enough. An entry $c \ne 0$ in the lower left corner lets us
+produce any entry we like next to it or above it. We claim that
+$$
+A = u\!\left(\tfrac{a - 1}{c}\right)\,l(c)\,u\!\left(\tfrac{d - 1}{c}\right).
+$$
+To check this, multiply out from right to left:
+$$
+l(c)\,u\!\left(\tfrac{d - 1}{c}\right) = \begin{pmatrix} 1 & \frac{d - 1}{c} \\ c & d\end{pmatrix}, \qquad
+u\!\left(\tfrac{a - 1}{c}\right)\begin{pmatrix} 1 & \frac{d - 1}{c} \\ c & d\end{pmatrix}
+= \begin{pmatrix} a & \frac{d - 1}{c} + \frac{(a - 1)d}{c} \\ c & d\end{pmatrix}.
+$$
+The top right entry is $\frac{(d - 1) + (a - 1)d}{c} = \frac{ad - 1}{c} = \frac{bc}{c} = b$. In the last step but one we
+used $\det A = 1$. So the product is $A$.
+
+**The case $c = 0$.** Then $ad = 1$, so $a \ne 0$. The matrix
+$l(1)A = \begin{pmatrix} a & b \\ a & b + d\end{pmatrix}$ has determinant $1$ and lower left entry $a \ne 0$. By the
+first case it is a product of elementary matrices. Hence so is $A = l(-1)\bigl(l(1)A\bigr)$.
+
+**Transvections.** The elementary matrices $u(x)$ and $l(y)$ with $x, y \ne 0$ are transvections, and
+$u(0) = l(0) = I$. Every transvection lies in $\operatorname{SL}_2(F)$ by <Ref id="01CZ" number />. So the
+transvections generate $\operatorname{SL}_2(F)$.
+
+**The prime field.** Every $x \in \mathbb{F}_p$ is $1 + 1 + \dots + 1$ with $n$ terms, for some $n \ge 0$. So
+$u(x) = u(1)^n$, and likewise $l(x) = l(1)^n$. Hence $u(1)$ and $l(1)$ generate all elementary matrices, and
+with them $\operatorname{SL}_2(\mathbb{F}_p)$.
+</Proof>
+
+For example, take $A = \begin{pmatrix} 0 & -1 \\ 1 & 0\end{pmatrix}$. The formula with $a = d = 0$ and $c = 1$ gives
+$$
+\begin{pmatrix} 0 & -1 \\ 1 & 0\end{pmatrix} = u(-1)\,l(1)\,u(-1),
+$$
+a quarter turn written as a product of three shears.
+
+The last statement needs a prime field. Over $\mathbb{F}_4$, the matrices $u(1)$ and $l(1)$ have all their
+entries in the subfield $\mathbb{F}_2$, and so do all their products. So they generate only
+$\operatorname{SL}_2(\mathbb{F}_2)$, a group of order $6$ inside a group of order $60$.
+
+## The nonsplit Cartan subgroup
+
+The Borel subgroup is the stabiliser of one line, and the split Cartan subgroup is the stabiliser of an ordered
+pair of lines. The last subgroup we need is of the opposite kind: apart from its scalar matrices, none of its
+elements fixes any line.
+
+Where should we look for a matrix that fixes no line? A line is fixed when it is spanned by an eigenvector. So we
+want a matrix whose characteristic polynomial has no root in $\mathbb{F}_q$. Over $\mathbb{F}_3$, the matrix
+$$
+\begin{pmatrix} 0 & -1 \\ 1 & 0\end{pmatrix}
+$$
+that we have just written as a product of shears has characteristic polynomial $x^2 + 1$. This has no root in
+$\mathbb{F}_3$, because the only squares there are $0$ and $1$. Over the real numbers the same matrix is a quarter turn, which fixes no line either.
+There the explanation is that it is multiplication by $i$ on the complex numbers, viewed as a real plane with basis
+$1, i$. This suggests a construction. The plane $\mathbb{F}_q^2$ can be given the structure of a larger field, and the
+elements of that field then act on the plane by multiplication.
+
+By <Ref id="00O8" /> there is a field $\mathbb{F}_{q^2}$ containing $\mathbb{F}_q$ with
+$[\mathbb{F}_{q^2} : \mathbb{F}_q] = 2$. So it is a vector space of dimension $2$ over $\mathbb{F}_q$. For
+$\alpha \in \mathbb{F}_{q^2}$ let
+$$
+m_\alpha \colon \mathbb{F}_{q^2} \to \mathbb{F}_{q^2}, \qquad m_\alpha(x) = \alpha x .
+$$
+This map is $\mathbb{F}_q$-linear, because $\alpha(cx + y) = c(\alpha x) + \alpha y$ for $c \in \mathbb{F}_q$. If
+$\alpha \ne 0$ it is invertible, with inverse $m_{\alpha^{-1}}$. So once we choose a basis, it is given by an
+invertible matrix.
+
+<Definition id="01CT" name="Nonsplit Cartan subgroup">
+Fix a basis $(\omega_1, \omega_2)$ of $\mathbb{F}_{q^2}$ over $\mathbb{F}_q$. For
+$\alpha \in \mathbb{F}_{q^2}^\times$ let $M(\alpha) \in \operatorname{GL}_2(\mathbb{F}_q)$ be the matrix
+of $m_\alpha$ in this basis: its columns are the coordinates of $\alpha\omega_1$ and $\alpha\omega_2$.
+The *nonsplit Cartan subgroup* is $C = \lbrace M(\alpha) : \alpha \in \mathbb{F}_{q^2}^\times\rbrace$.
+</Definition>
+
+A different basis replaces every $M(\alpha)$ by $PM(\alpha)P^{-1}$ for one fixed change-of-basis matrix $P$. So
+$C$ is well defined up to conjugation in $\operatorname{GL}_2(\mathbb{F}_q)$.
+
+Let us work out the case $q = 3$. Since $x^2 + 1$ has no root in $\mathbb{F}_3$, it is irreducible, and
+$\mathbb{F}_9 = \mathbb{F}_3(i)$ with $i^2 = -1$. We take the basis $1, i$. From
+$(a + bi) \cdot 1 = a + bi$ and $(a + bi) \cdot i = -b + ai$ we read off the columns:
+$$
+M(a + bi) = \begin{pmatrix} a & -b \\ b & a\end{pmatrix}.
+$$
+This is the formula for multiplication by a complex number, with entries in $\mathbb{F}_3$. The quarter turn is
+$M(i)$. The element $\alpha = 1 + i$ is more useful. Its powers are
+$$
+\alpha^2 = 1 + 2i + i^2 = 2i = -i, \qquad \alpha^4 = (-i)^2 = -1, \qquad \alpha^8 = 1 .
+$$
+So $\alpha$ has order $8$, and it generates $\mathbb{F}_9^\times$, which has $8$ elements. The corresponding matrix is
+$$
+c = M(1 + i) = \begin{pmatrix} 1 & -1 \\ 1 & 1\end{pmatrix}.
+$$
+Its powers are the eight elements of $C$. It has determinant $1 + 1 = 2 = -1$ and trace $2$. We notice that
+$\alpha^4 = -1$ is the determinant. And $\alpha^3 = \alpha^2 \cdot \alpha = -i(1 + i) = 1 - i$, so
+$\alpha + \alpha^3 = 2$ is the trace. The theorem explains this.
+
+<Theorem id="01D1" name="The nonsplit Cartan subgroup">
+Let $q$ be a prime power, and let $M$ and $C$ be as in the definition.
+
+1. $M \colon \mathbb{F}_{q^2}^\times \to \operatorname{GL}_2(\mathbb{F}_q)$ is an injective
+   homomorphism. So $C$ is a cyclic subgroup of order $q^2 - 1$.
+2. $\det M(\alpha) = \alpha^{q + 1}$ and $\operatorname{tr} M(\alpha) = \alpha + \alpha^q$. The
+   determinant maps $C$ onto $\mathbb{F}_q^\times$.
+3. $C \cap Z = M(\mathbb{F}_q^\times)$, of order $q - 1$. If $\alpha \notin \mathbb{F}_q$, then
+   $M(\alpha)$ has no eigenvector in $\mathbb{F}_q^2$, so it fixes no line.
+</Theorem>
+
+<Proof>
+**Part 1.** Multiplying by $\beta$ and then by $\alpha$ is multiplying by $\alpha\beta$, so
+$m_{\alpha\beta} = m_\alpha \circ m_\beta$. The matrix of a composite is the product of the matrices, so
+$M(\alpha\beta) = M(\alpha)M(\beta)$. If $M(\alpha) = I$, then $\alpha\omega_1 = \omega_1$, so $\alpha = 1$. Thus
+$M$ is an injective homomorphism, and $C$ is isomorphic to $\mathbb{F}_{q^2}^\times$. This group is cyclic of order
+$q^2 - 1$ by <Ref id="01W2" number />.
+
+**Part 2, the formulas.** Similar matrices have the same determinant and trace. For the determinant this follows from
+multiplicativity. For the trace it follows from $\operatorname{tr}(XY) = \operatorname{tr}(YX)$, since both sides
+equal $\sum_{i,j} X_{ij}Y_{ji}$: this gives $\operatorname{tr}(PAP^{-1}) = \operatorname{tr}(P^{-1}PA) = \operatorname{tr}A$.
+So we may compute in any basis we like.
+
+If $\alpha \in \mathbb{F}_q$, then $M(\alpha) = \alpha I$, with determinant $\alpha^2$ and trace $2\alpha$. Every
+$\alpha \in \mathbb{F}_q$ satisfies $\alpha^q = \alpha$ (<Ref id="01W3" number />), so these are $\alpha^{q + 1}$ and
+$\alpha + \alpha^q$.
+
+If $\alpha \notin \mathbb{F}_q$, then $1$ and $\alpha$ are linearly independent over $\mathbb{F}_q$, so they form a
+basis of $\mathbb{F}_{q^2}$. The minimal polynomial of $\alpha$ over $\mathbb{F}_q$ has degree $2$. By
+<Ref id="01W5" number /> its roots are $\alpha$ and $\alpha^q$, so it is
+$$
+(x - \alpha)(x - \alpha^q) = x^2 - tx + n, \qquad t = \alpha + \alpha^q, \quad n = \alpha^{q + 1}.
+$$
+Hence $\alpha^2 = t\alpha - n$. In the basis $(1, \alpha)$ we have $m_\alpha(1) = \alpha$ and
+$m_\alpha(\alpha) = -n + t\alpha$, so the matrix of $m_\alpha$ is
+$$
+\begin{pmatrix} 0 & -n \\ 1 & t\end{pmatrix}.
+$$
+Its determinant is $n$ and its trace is $t$.
+
+**Part 2, surjectivity.** Let $\gamma$ generate the cyclic group $\mathbb{F}_{q^2}^\times$, which has order
+$q^2 - 1 = (q + 1)(q - 1)$. By <Ref id="018L" number />, the power $\gamma^{q + 1}$ has order $q - 1$. By the formula just
+proved, $\gamma^{q + 1} = \det M(\gamma)$ lies in $\mathbb{F}_q^\times$. So its $q - 1$ distinct powers
+$\det M(\gamma^k)$ fill up the group $\mathbb{F}_q^\times$, which has only $q - 1$ elements.
+
+**Part 3.** If $\alpha \in \mathbb{F}_q^\times$, then $M(\alpha) = \alpha I$ is scalar. Conversely, if $M(\alpha) = \lambda I$ with $\lambda \in \mathbb{F}_q$, then
+$\alpha x = \lambda x$ for every $x \in \mathbb{F}_{q^2}$, and $x = 1$ gives $\alpha = \lambda \in \mathbb{F}_q$. So
+$C \cap Z = M(\mathbb{F}_q^\times)$, with $q - 1$ elements.
+
+Now suppose $M(\alpha)v = \lambda v$ with $v \ne 0$ and $\lambda \in \mathbb{F}_q$. Let $x \in \mathbb{F}_{q^2}$ be the
+nonzero element with coordinate vector $v$. Then $\alpha x = \lambda x$. We are in a field, so we may divide by $x$ and get
+$\alpha = \lambda \in \mathbb{F}_q$. So for $\alpha \notin \mathbb{F}_q$ there is no eigenvector. A line fixed by
+$M(\alpha)$ would be spanned by an eigenvector, so no line is fixed.
+</Proof>
+
+This explains the names. A split Cartan subgroup splits the plane into two lines, each mapped to itself by the
+whole group. The nonsplit one does nothing of the sort over $\mathbb{F}_q$. Both, however, come from the same idea:
+$\operatorname{diag}(a, d)$ is multiplication by the element $(a, d)$ on the ring
+$\mathbb{F}_q \times \mathbb{F}_q$, and $M(\alpha)$ is multiplication by $\alpha$ on the field
+$\mathbb{F}_{q^2}$.
+
+The nonsplit Cartan subgroup is transitive on lines, although it is much smaller than
+$\operatorname{SL}_2(\mathbb{F}_q)$. By part 3 the stabiliser in $C$ of any line is $M(\mathbb{F}_q^\times)$, with
+$q - 1$ elements. By the orbit-stabiliser theorem (<Ref id="01AP" number />) each orbit has
+$(q^2 - 1)/(q - 1) = q + 1$ elements, which is all the lines. Since $C$ is cyclic, a generator of $C$ moves the
+$q + 1$ lines round in a single cycle. Over $\mathbb{F}_3$, formula (1) for our matrix $c$ reads
+$z \mapsto \frac{z - 1}{z + 1}$, and indeed
+$$
+\infty \to 1 \to 0 \to 2 \to \infty .
+$$
+
+The three families can now be told apart by their cycles on the lines. Take $q = 5$, where there are six lines. The
+matrix $u(1)$ acts by $z \mapsto z + 1$. The matrix $\operatorname{diag}(2, 1)$ acts by $z \mapsto 2z$. For the
+nonsplit Cartan subgroup, $2$ is not a square modulo $5$ (the squares are $0, 1, 4$), so
+$\mathbb{F}_{25} = \mathbb{F}_5(\sqrt2)$. In the basis $1, \sqrt2$, the element $2 + \sqrt2$ has the matrix
+$\begin{pmatrix} 2 & 2 \\ 1 & 2\end{pmatrix}$, which acts by $z \mapsto \frac{2z + 2}{z + 2}$.
+
+<Diagram name="00AJ-cycles-on-six-lines" alt="Three panels, each showing the six lines infinity, 0, 1, 2, 3, 4 as labelled circles with arrows. In the first, for u(1) in B, infinity stands alone and 0, 1, 2, 3, 4 form a cycle of five. In the second, for diag(2, 1) in T, infinity and 0 stand alone and 1, 2, 4, 3 form a cycle of four. In the third, for M(alpha) in C, all six lines form one cycle: infinity, 2, 4, 0, 1, 3.">
+Three elements of $\operatorname{GL}_2(\mathbb{F}_5)$ acting on the six lines of $\mathbb{F}_5^2$, with
+$\alpha = 2 + \sqrt2$. The fixed lines have heavy borders. The Borel subgroup fixes one line, the split Cartan
+subgroup fixes two, and a generator of the nonsplit Cartan subgroup, modulo scalars, runs through all
+$q + 1 = 6$ lines in one cycle.
+</Diagram>
+
+## Examples
+
+**The orders for small $q$.** The table collects the formulas of this page. The last row is the number of lines, on
+which $\operatorname{PGL}_2(\mathbb{F}_q)$ acts faithfully.
+
+| | $q = 2$ | $q = 3$ | $q = 4$ | $q = 5$ | $q = 7$ |
+| --- | --- | --- | --- | --- | --- |
+| $\#\operatorname{GL}_2(\mathbb{F}_q)$ | $6$ | $48$ | $180$ | $480$ | $2016$ |
+| $\#\operatorname{SL}_2(\mathbb{F}_q)$ | $6$ | $24$ | $60$ | $120$ | $336$ |
+| $\#\operatorname{PGL}_2(\mathbb{F}_q)$ | $6$ | $24$ | $60$ | $120$ | $336$ |
+| $\#\operatorname{PSL}_2(\mathbb{F}_q)$ | $6$ | $12$ | $60$ | $60$ | $168$ |
+| $q + 1$ | $3$ | $4$ | $5$ | $6$ | $8$ |
+
+**Sorting matrices by their fixed lines.** Take the four matrices
+$$
+\begin{pmatrix} 1 & 1 \\ 0 & 1\end{pmatrix}, \qquad
+\begin{pmatrix} 1 & 0 \\ 0 & -1\end{pmatrix}, \qquad
+\begin{pmatrix} 0 & 1 \\ 1 & 0\end{pmatrix}, \qquad
+\begin{pmatrix} 0 & -1 \\ 1 & 0\end{pmatrix}
+$$
+over $\mathbb{F}_3$. The first is a transvection and fixes only $\infty$. The second lies in $T$ and fixes
+$\infty$ and $0$. The third acts by $z \mapsto 1/z$. It exchanges $\infty$ and $0$ and fixes $1$ and $2$, because
+$1/2 = 2$ in $\mathbb{F}_3$. So in a basis of vectors on the lines $1$ and $2$ it becomes diagonal, and it is
+conjugate to an element of $T$. The fourth is $M(i)$ in $C$ and fixes nothing. So a matrix that is not scalar can
+fix one line, two lines or none. It cannot fix three: we may move three fixed lines to $(1 : 0)$, $(0 : 1)$ and
+$(1 : 1)$ by a change of basis (Exercise 2 below), and then the matrix is scalar.
+
+**One matrix over three fields.** The quarter turn $\begin{pmatrix} 0 & -1 \\ 1 & 0\end{pmatrix}$ has
+characteristic polynomial $x^2 + 1$ over every field. Over $\mathbb{F}_3$ this has no root, and the matrix fixes no line.
+Over $\mathbb{F}_5$ it has the two roots $2$ and $3$, since $2^2 = 4 = -1$. There the matrix fixes the two lines
+labelled $2$ and $3$, because $-1/2 = 2$ and $-1/3 = 3$ modulo $5$, and it is conjugate to
+$\operatorname{diag}(2, 3)$. Over $\mathbb{F}_2$ the polynomial is $(x + 1)^2$, and the matrix is a transvection with
+line $(1 : 1)$. The same integer matrix belongs to a nonsplit Cartan subgroup, a split one, or a conjugate of $U$,
+depending on how $x^2 + 1$ factors modulo $p$.
+
+## Exercises
+
+<Exercise id="02T0" difficulty="1">
+Count the elements of each order in $\operatorname{SL}_2(\mathbb{F}_3)$.
+
+<Hint>
+
+For a $2 \times 2$ matrix $g$, multiplying out shows the identity
+$g^2 - (\operatorname{tr}g)\,g + (\det g)I = 0$. Sort the elements by their trace.
+
+</Hint>
+
+<Solution>
+
+Let $g = \begin{pmatrix} a & b \\ c & d\end{pmatrix} \in \operatorname{SL}_2(\mathbb{F}_3)$ and
+$t = \operatorname{tr}g = a + d$. We first check the identity of the hint. Multiplying out,
+$$
+g^2 - (a + d)g = \begin{pmatrix} a^2 + bc - (a + d)a & ab + bd - (a + d)b \\ ca + dc - (a + d)c & bc + d^2 - (a + d)d\end{pmatrix}
+= \begin{pmatrix} bc - ad & 0 \\ 0 & bc - ad\end{pmatrix},
+$$
+which is $-(\det g)I$. Here $\det g = 1$, so $g^2 - tg + I = 0$.
+
+*Trace $t = 2 = -1$.* Then $g^2 - 2g + I = 0$, that is, $(g - I)^2 = 0$. So $g$ is $I$ or a transvection. We
+counted $q^2 - 1 = 8$ transvections over $\mathbb{F}_3$, each of order $3$. All of them have determinant $1$, and trace $2$ because
+they are conjugate to $u(1)$. So this case gives $9$ matrices: the identity and $8$ elements of order $3$.
+
+*Trace $t = 1 = -2$.* Then $-g$ has trace $-1$ and determinant $1$, so $-g$ is $I$ or one of the eight elements $h$ of
+order $3$. This gives $-I$, of order $2$, and $8$ elements $-h$. Since $-I$ is central,
+$(-h)^k = (-1)^kh^k$. This is $I$ exactly when $k$ is even and $3 \mid k$: if $k$ is odd it is $-h^k$, whose cube is
+$-I$, so it is not $I$. So these elements have order $6$.
+
+*Trace $t = 0$.* Then $g^2 = -I$, so $g^4 = I$ but $g^2 \ne I$, and $g$ has order $4$. The number of them is
+$24 - 9 - 9 = 6$.
+
+In total there are one element of order $1$, one of order $2$, eight of order $3$, six of order $4$ and eight of
+order $6$. We meet the six elements of order $4$ again in <Ref id="00OY" />, where together with $\pm I$ they form a
+subgroup.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02T1" difficulty="2">
+Show that $\operatorname{PGL}_2(\mathbb{F}_q)$ acts *sharply $3$-transitively* on
+$\mathbb{P}^1(\mathbb{F}_q)$: for any two ordered triples $(L_1, L_2, L_3)$ and $(L_1', L_2', L_3')$ of
+distinct lines there is exactly one element of $\operatorname{PGL}_2(\mathbb{F}_q)$ sending the first
+to the second. Check the count $(q + 1)q(q - 1) = \#\operatorname{PGL}_2(\mathbb{F}_q)$.
+
+<Solution>
+
+Call $\bigl((1 : 0), (0 : 1), (1 : 1)\bigr)$ the standard triple. It is enough to show that for every triple
+$(L_1, L_2, L_3)$ of distinct lines there is exactly one element sending the standard triple to it. Indeed, let $g$ and
+$g'$ be the elements for two given triples. Then $g'g^{-1}$ sends the first triple to the second. If $h$ is any element
+that does so, then $hg$ sends the standard triple to the second one, so $hg = g'$ and $h = g'g^{-1}$.
+
+*Existence.* Pick nonzero vectors $v_1 \in L_1$, $v_2 \in L_2$ and $v_3 \in L_3$. As $L_1 \ne L_2$, the vectors
+$v_1, v_2$ form a basis, so $v_3 = \alpha v_1 + \beta v_2$. Here $\alpha \ne 0$, since otherwise $v_3 \in L_2$ and
+$L_3 = L_2$. Likewise $\beta \ne 0$. Let $P$ be the matrix with columns $\alpha v_1$ and $\beta v_2$. It is invertible,
+sends $e_1$ into $L_1$ and $e_2$ into $L_2$, and sends $e_1 + e_2$ to $\alpha v_1 + \beta v_2 = v_3 \in L_3$.
+
+*Uniqueness.* If $P$ and $P'$ both send the standard triple to $(L_1, L_2, L_3)$, then $P^{-1}P'$ fixes $(1 : 0)$,
+$(0 : 1)$ and $(1 : 1)$. In the proof of part 2 of <Ref id="01CX" number /> we saw that such a matrix is scalar. So $P$
+and $P'$ have the same image in $\operatorname{PGL}_2(\mathbb{F}_q)$.
+
+*Count.* There are $q + 1$ choices for $L_1$, then $q$ for $L_2$, then $q - 1$ for $L_3$. Sending each element of the group
+to its image of the standard triple is a bijection from $\operatorname{PGL}_2(\mathbb{F}_q)$ to the set of triples. So
+$\#\operatorname{PGL}_2(\mathbb{F}_q) = (q + 1)q(q - 1) = q(q^2 - 1)$, in agreement with <Ref id="01CW" number />.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02T2" difficulty="2">
+Let $q$ be even. Show that $(\lambda I, s) \mapsto \lambda s$ is an isomorphism
+$\mathbb{F}_q^\times \times \operatorname{SL}_2(\mathbb{F}_q) \to \operatorname{GL}_2(\mathbb{F}_q)$,
+and deduce that $\operatorname{PGL}_2(\mathbb{F}_q) \cong \operatorname{SL}_2(\mathbb{F}_q)$. Why does
+the argument fail for odd $q$?
+
+<Solution>
+
+Write $Z$ for the group of scalar matrices, identified with $\mathbb{F}_q^\times$. The map $\mu(z, s) = zs$ is a
+homomorphism from the direct product $Z \times \operatorname{SL}_2(\mathbb{F}_q)$ (<Ref id="00A4" />), because $z'$ is
+central: $zs\,z's' = zz'\,ss'$. Its kernel consists of the pairs with $zs = I$. For such a pair $s = z^{-1}$ is a scalar
+matrix of determinant $1$. For $q$ even the only such matrix is $I$, by <Ref id="01CV" number />, so $\mu$ is injective.
+Both groups have $(q - 1) \cdot q(q^2 - 1) = q(q - 1)^2(q + 1)$ elements, so $\mu$ is bijective.
+
+Under $\mu$ the subgroup $Z \times \lbrace I\rbrace$ corresponds to $Z$. So
+$$
+\operatorname{PGL}_2(\mathbb{F}_q) = \operatorname{GL}_2(\mathbb{F}_q)/Z \cong (Z \times \operatorname{SL}_2(\mathbb{F}_q))/(Z \times \lbrace I\rbrace) \cong \operatorname{SL}_2(\mathbb{F}_q).
+$$
+
+For odd $q$ the kernel of $\mu$ contains $(-I, -I)$, which is not the identity, so $\mu$ is not injective. The two sides
+still have the same number of elements, so $\mu$ is not surjective either. We can see what is missed. If $z = \lambda I$, then
+$\det(zs) = \lambda^2$, so the image contains only matrices whose determinant is a square. For odd $q$ only
+half of the elements of $\mathbb{F}_q^\times$ are squares, because the squaring map on $\mathbb{F}_q^\times$ has the kernel
+$\lbrace \pm 1\rbrace$ of order $2$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02T3" difficulty="2">
+Let $\phi \colon \mathbb{F}_{q^2} \to \mathbb{F}_{q^2}$ be the Frobenius $x \mapsto x^q$, and let
+$\Phi$ be its matrix in the basis $(\omega_1, \omega_2)$ used to define $M$ and $C$.
+
+(a) Show that $\phi$ is $\mathbb{F}_q$-linear, so $\Phi \in \operatorname{GL}_2(\mathbb{F}_q)$, and that
+$\Phi^2 = I$.
+
+(b) Show that $\Phi M(\alpha)\Phi^{-1} = M(\alpha^q)$ for every $\alpha \in \mathbb{F}_{q^2}^\times$, and
+that $\Phi \notin C$.
+
+(c) Deduce that $C \cup C\Phi$ is a subgroup of order $2(q^2 - 1)$ in which $C$ is normal.
+
+<Solution>
+
+(a) The map $\phi$ is a ring homomorphism (<Ref id="00O8" />), so it is additive. For $c \in \mathbb{F}_q$ we have $c^q = c$,
+so $\phi(cx) = c^qx^q = c\,\phi(x)$. So $\phi$ is $\mathbb{F}_q$-linear. Every element of $\mathbb{F}_{q^2}$ satisfies
+$x^{q^2} = x$, so $\phi(\phi(x)) = x^{q^2} = x$. Hence $\Phi^2 = I$, and in particular $\Phi$ is invertible.
+
+(b) For every $x$, since $\phi$ is multiplicative,
+$$
+\phi\bigl(\alpha\,\phi^{-1}(x)\bigr) = \alpha^q\,\phi(\phi^{-1}(x)) = \alpha^q x .
+$$
+So $\phi \circ m_\alpha \circ \phi^{-1} = m_{\alpha^q}$, and taking matrices gives the formula. Suppose
+$\Phi = M(\beta)$ for some $\beta$. Then $x^q = \beta x$ for all $x$. Taking $x = 1$ gives $\beta = 1$, so $x^q = x$ for all
+$x \in \mathbb{F}_{q^2}$. That is false, since the elements with $x^q = x$ form $\mathbb{F}_q$ (<Ref id="01W3" number />),
+which has fewer elements. So $\Phi \notin C$.
+
+(c) By (b), conjugation by $\Phi$ maps $C$ to itself. Products stay in $C \cup C\Phi$:
+$$
+\begin{aligned}
+M(\alpha)\cdot M(\beta)\Phi &= M(\alpha\beta)\Phi, \\
+M(\alpha)\Phi\cdot M(\beta) &= M(\alpha)M(\beta^q)\Phi = M(\alpha\beta^q)\Phi, \\
+M(\alpha)\Phi\cdot M(\beta)\Phi &= M(\alpha\beta^q)\Phi^2 = M(\alpha\beta^q).
+\end{aligned}
+$$
+A finite nonempty set closed under products is a subgroup (<Ref id="018K" number />). The cosets $C$ and $C\Phi$ are
+disjoint, since $\Phi \notin C$, so the subgroup has $2(q^2 - 1)$ elements. Finally $C$ is normal in it, because
+conjugation by $\Phi$ and by elements of $C$ maps $C$ to itself. For $q = 3$ this is a subgroup of order $16$, which
+reappears in <Ref id="00OY" />.
+
+</Solution>
+</Exercise>
+
+<Exercise id="1USC" difficulty="2">
+Let $F$ be any field. Show that the centre of $\operatorname{PGL}_2(F)$ is trivial. Deduce that for odd $q$ the groups
+$\operatorname{PGL}_2(\mathbb{F}_q)$ and $\operatorname{SL}_2(\mathbb{F}_q)$ are not isomorphic, although they have the same
+order.
+
+<Hint>
+
+If the class of $g$ is central and $t$ is a transvection, compare the lines fixed by $t$ and by $gtg^{-1}$.
+
+</Hint>
+
+<Solution>
+
+Let $g \in \operatorname{GL}_2(F)$ have central image in $\operatorname{PGL}_2(F)$, and let $L$ be any line. We show that
+$g$ fixes $L$.
+
+Choose $P \in \operatorname{GL}_2(F)$ with $P \cdot (1 : 0) = L$. Then $t = Pu(1)P^{-1}$ is a transvection, and its line is
+$L$, by part 2 of <Ref id="01CZ" number />. Since $g$ is central modulo scalars, $gtg^{-1} = \lambda t$ for some
+$\lambda \in F^\times$. The matrices $\lambda t$ and $t$ fix the same lines, so $gtg^{-1}$ fixes only $L$. But
+$gtg^{-1}$ is a transvection with line $g \cdot L$. So $g \cdot L = L$.
+
+This holds for every line $L$, so $g$ is scalar by part 2 of <Ref id="01CX" number />, and its image in
+$\operatorname{PGL}_2(F)$ is the identity.
+
+For odd $q$ the centre of $\operatorname{SL}_2(\mathbb{F}_q)$ is $\lbrace \pm I\rbrace$, which has two elements. Isomorphic
+groups have isomorphic centres, so $\operatorname{PGL}_2(\mathbb{F}_q) \not\cong \operatorname{SL}_2(\mathbb{F}_q)$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="1USD" difficulty="3">
+Keep the notation of Exercise 4. Show that $C \cup C\Phi$ is the normaliser of $C$ in
+$\operatorname{GL}_2(\mathbb{F}_q)$: if $gCg^{-1} = C$, then $g \in C \cup C\Phi$.
+
+<Hint>
+
+Show first that a matrix which commutes with every element of $C$ lies in $C$. For general $g$, show that
+$\alpha \mapsto M^{-1}(gM(\alpha)g^{-1})$, with $0 \mapsto 0$, is an automorphism of the field $\mathbb{F}_{q^2}$.
+
+</Hint>
+
+<Solution>
+
+We identify $\mathbb{F}_q^2$ with $\mathbb{F}_{q^2}$ by means of the basis, so matrices become $\mathbb{F}_q$-linear maps of
+$\mathbb{F}_{q^2}$, and $M(\alpha)$ becomes $m_\alpha$.
+
+*Matrices that commute with $C$.* Let $h$ commute with every $m_\alpha$, and put $\beta = h(1)$. Then for every
+$\alpha \in \mathbb{F}_{q^2}^\times$ we have $h(\alpha) = h(m_\alpha(1)) = m_\alpha(h(1)) = \alpha\beta$. So $h = m_\beta$,
+and $\beta \ne 0$ because $h$ is invertible. Hence $h \in C$.
+
+*The automorphism.* Let $gCg^{-1} = C$. For each $\alpha \ne 0$ there is exactly one $\tau(\alpha) \ne 0$ with
+$gm_\alpha g^{-1} = m_{\tau(\alpha)}$. Put $\tau(0) = 0$; the equation then holds for $\alpha = 0$ too. Since
+$m_\alpha m_\beta = m_{\alpha\beta}$ and $m_\alpha + m_\beta = m_{\alpha + \beta}$, and since conjugation by $g$ respects sums
+and products, $\tau$ respects sums and products. It is a bijection, because $gCg^{-1} = C$. For $\lambda \in \mathbb{F}_q$ the
+matrix $m_\lambda = \lambda I$ is scalar, so $\tau(\lambda) = \lambda$. So $\tau$ is an automorphism of
+$\mathbb{F}_{q^2}$ that fixes $\mathbb{F}_q$. By <Ref id="01W4" number /> the only such automorphisms are the identity and
+the Frobenius $\phi$.
+
+*Conclusion.* If $\tau$ is the identity, then $g$ commutes with every element of $C$, so $g \in C$. If $\tau = \phi$, then
+$g$ and $\Phi$ conjugate $M(\alpha)$ to the same matrix $M(\alpha^q)$. So $\Phi^{-1}g$ commutes with every
+element of $C$, hence lies in $C$, and $g \in \Phi C = C\Phi$. The other inclusion, that every element of
+$C \cup C\Phi$ normalises $C$, was shown in Exercise 4.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+This page gives us a vocabulary for subgroups of $\operatorname{GL}_2(\mathbb{F}_q)$: how many lines a subgroup fixes, and
+whether it contains a transvection. The rest of the unit is built on it.
+
+- <Ref id="00OY" /> takes $q = 3$. The four lines of $\mathbb{F}_3^2$ give
+  $\operatorname{PGL}_2(\mathbb{F}_3) \cong S_4$ and $\operatorname{PSL}_2(\mathbb{F}_3) \cong A_4$,
+  the groups behind the octahedral case of the Langlands-Tunnell theorem.
+- <Ref id="00OU" /> uses transvections, and the generation of $\operatorname{SL}_2(\mathbb{F}_p)$ by
+  $u(1)$ and $l(1)$, to show that a subgroup of $\operatorname{GL}_2(\mathbb{F}_p)$ that fixes no line
+  and has order divisible by $p$ contains $\operatorname{SL}_2(\mathbb{F}_p)$.
+- <Ref id="00OV" /> and <Ref id="00OW" /> classify the finite subgroups of $\operatorname{PGL}_2$.
+  The Borel, split Cartan and nonsplit Cartan subgroups and their normalisers are the families that
+  occur there.
+- <Ref id="003X" /> uses these groups for the mod $3$ representations of a family of elliptic
+  curves, and <Ref id="00OZ" /> turns matrices over $\mathbb{F}_3$ into complex matrices for
+  the Langlands-Tunnell theorem.

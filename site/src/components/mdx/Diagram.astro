@@ -1,0 +1,57 @@
+---
+// <Diagram name="00AC-subgroups-dih4" alt="...">caption with $maths$</Diagram>
+// A static diagram drawn in TikZ: the source is content/diagrams/<name>.tikz and `npm run diagrams`
+// renders it to site/src/diagrams/<name>.svg (committed). The SVG is inlined, so it takes the
+// site's colours in light and dark mode. `alt` says what the diagram shows, for screen readers.
+// The caption (children, or the `caption` prop) says what to notice.
+import { renderInlineTex, texToPlain } from '../../lib/tex';
+import { withBase } from '../../lib/graph';
+
+interface Props {
+  name: string;
+  alt: string;
+  caption?: string;
+  /** display scale relative to TeX size; 1.35 puts 10pt TeX text at the body text size */
+  scale?: number;
+}
+
+const { name, alt, caption, scale = 1.35 } = Astro.props;
+const all = import.meta.glob('../../diagrams/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const raw = all[`../../diagrams/${name}.svg`];
+const hasSlot = Astro.slots.has('default');
+
+let svg = '';
+let width = 0;
+let fonts: string[] = [];
+if (raw) {
+  width = Number((raw.match(/data-width="([\d.]+)"/) || [])[1] || 0);
+  fonts = [...new Set([...raw.matchAll(/font-family="([a-z0-9]+)"/g)].map((m) => m[1]))];
+  svg = raw
+    .replace(/<!--[\s\S]*?-->\s*/g, '')
+    .replace(/<svg\b/, `<svg role="img" aria-label="${texToPlain(alt).replace(/"/g, '&quot;')}"`);
+}
+const fontCss = fonts.map((f) => `@font-face{font-family:${f};src:url('${withBase(`/fonts/cm/${f}.ttf`)}') format('truetype');font-display:block}`).join('');
+---
+
+<figure class="figure diagram" data-diagram={name}>
+  {
+    raw ? (
+      <div class="diagram__scroll">
+        <div class="diagram__art" style={width ? `--w:${Math.round(width * scale)}px` : undefined} set:html={svg} />
+      </div>
+    ) : (
+      <p class="interactive__fallback">
+        Diagram <code>{name}</code> has not been rendered: run <code>npm run diagrams</code>.
+      </p>
+    )
+  }
+  {
+    (caption || hasSlot) && (
+      <figcaption>
+        {caption && <Fragment set:html={renderInlineTex(caption)} />}
+        <slot />
+      </figcaption>
+    )
+  }
+  {fontCss && <style set:html={fontCss} />}
+</figure>

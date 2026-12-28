@@ -1,0 +1,38 @@
+---
+// Temporary: every page that has a rewritten version (src/lib/rewrites.ts). Nothing links here.
+import Base from '../../layouts/Base.astro';
+import { getGraph, minutesLabel, readingMinutes } from '../../lib/graph';
+import { compareUrl, getRewrites, rewrittenUnits } from '../../lib/rewrites';
+import { renderInlineTex } from '../../lib/tex';
+
+const rewrites = await getRewrites();
+const g = await getGraph();
+const units = await rewrittenUnits();
+const minutes = (id: string) => `${minutesLabel(readingMinutes(g.byId.get(id)!))} → ${minutesLabel(readingMinutes(rewrites.get(id)!))}`;
+---
+
+<Base title="Compare the rewrites" description="Original pages beside their rewritten versions." noindex>
+  <article class="page compare-list">
+    <h1>Compare the rewrites</h1>
+    <p>
+      {rewrites.size
+        ? 'Each page opens with the original and the rewritten version side by side, or with a switch between the two on a phone. The times are the reading times of the original and the rewrite.'
+        : 'There is nothing to compare at the moment.'}
+    </p>
+    {units.map(({ unit, pages }) => (
+      <section>
+        <h2>{unit.title}</h2>
+        <ul>
+          {pages.map((p) => (
+            <li>
+              <a href={compareUrl(p.id)}>
+                <span set:html={renderInlineTex(p.data.title)} />
+                <small>{minutes(p.id)}</small>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </article>
+</Base>

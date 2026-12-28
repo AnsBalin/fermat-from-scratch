@@ -1,0 +1,930 @@
+---
+id: "0696"
+title: "Lebesgue and Riemann integrals and the change of variables formula"
+summary: "The Lebesgue integral extends the Riemann integral, and the change of variables formula for a $C^1$ diffeomorphism of open sets holds for all Borel sets and functions."
+kind: theorem
+area: analysis
+level: grad
+unit: measure-theory
+requires: ["0695","00NO"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 90
+sources:
+  - "folland-real-analysis Ch. 2"
+  - "rudin-rca Ch. 2, Ch. 7"
+  - "spivak-manifolds Ch. 3"
+lean:
+  - "MeasureTheory.integral_image_eq_integral_abs_det_fderiv_smul"
+tags: []
+---
+
+We now have two ways of integrating a function on $\mathbb{R}^n$. The first, from
+<Ref id="00NO" />, cuts a box into small boxes and squeezes the integral between lower and upper
+sums. It then reaches regions bounded by curves, and unbounded regions, by approximating from inside
+with continuous functions that vanish outside a compact set. With it we computed iterated integrals,
+changed to polar coordinates, and found that $\int e^{-x^2}\,dx = \sqrt\pi$. The second is the
+Lebesgue integral of <Ref id="0694" />, which integrates every measurable function against Lebesgue
+measure and comes with the convergence theorems of <Ref id="0694" /> and <Ref id="0695" />.
+
+Two integrals that gave different answers would be a nuisance. The first half of this chapter shows
+that they never do: whenever the earlier integral is defined, the Lebesgue integral is defined too,
+and the two values agree. So every computation of the earlier chapter stays valid, and we may
+evaluate Lebesgue integrals of continuous functions with antiderivatives, Fubini's theorem and
+changes of variables, exactly as before.
+
+The second half goes the other way, and upgrades the change of variables formula. In
+<Ref id="00NO" /> it was proved for continuous functions on open sets. Later chapters need it for
+sets with edges, such as the fundamental domain of $\operatorname{SL}_2(\mathbb{Z})$ (the region
+bounded by two vertical lines and an arc of a circle), and for functions that are only measurable.
+We shall prove that a $C^1$ diffeomorphism $\varphi$ multiplies the measure of every Borel set by
+the right amount:
+$$
+\lambda_n(\varphi(E)) = \int_E \lvert\det J_\varphi\rvert\,d\lambda_n .
+$$
+The proof needs almost no computation. Both sides are measures in $E$, they give the same integral
+to every continuous function of compact support by the theorem we already have, and a measure on an
+open set is determined by those integrals.
+
+## Riemann integrable functions
+
+Throughout, $\lambda_n$ is Lebesgue measure on $\mathbb{R}^n$ and $\mathcal{L}_n$ the Lebesgue
+$\sigma$-algebra (<Ref id="0692" />), a *Borel function* is one measurable for the Borel
+$\sigma$-algebras, and boxes, partitions, lower and upper sums $L(f, P)$, $U(f, P)$ and the
+Riemann integral $\int_Q f$ are as in <Ref id="01QH" /> and <Ref id="01QI" />. We write
+$\int_Q f$ for the Riemann integral and $\int_Q f\,d\lambda_n$ for the Lebesgue integral, until we
+have shown that they agree.
+
+Here is the idea. A lower sum $L(f, P)$ is the integral of a step function $\ell_P$ lying below $f$:
+on each subbox $S$ it takes the value $m_S = \inf_S f$. Likewise $U(f, P)$ is the integral of a step
+function $u_P$ lying above $f$, with the value $M_S = \sup_S f$ on $S$. Step functions are Borel functions, and their Lebesgue integrals are visibly the
+lower and upper sums. Refining the partition, the lower step functions increase and the upper ones
+decrease, and their limits squeeze $f$ between two Borel functions with the same integral. Two
+functions with the same integral, one below the other, agree almost everywhere, and so $f$ agrees
+almost everywhere with a Borel function whose Lebesgue integral is the Riemann integral.
+
+There is one small nuisance. Neighbouring subboxes share faces, and on a face the step functions
+have two candidate values. We take the smaller one for the lower step function and the larger for
+the upper; the faces form a null set, so the choice does not affect any integral.
+
+<Diagram name="0696-step-functions" alt="The graph of a function on an interval, with a lower step function below it and an upper step function above it, for a partition into four subintervals.">
+For a partition $P$ the lower step function $\ell_P$ and the upper step function $u_P$ squeeze $f$.
+Their integrals are $L(f, P)$ and $U(f, P)$, and refining the partition can only raise $\ell_P$
+and lower $u_P$.
+</Diagram>
+
+<Theorem id="06M0" name="Riemann integrable functions are Lebesgue integrable">
+Let $Q \subseteq \mathbb{R}^n$ be a box and $f \colon Q \to \mathbb{R}$ a bounded function that is
+Riemann integrable on $Q$. Let $f_0 \colon \mathbb{R}^n \to \mathbb{R}$ be $f$ on $Q$ and $0$
+outside $Q$. Then:
+
+1. The function $f_0$ agrees $\lambda_n$-almost everywhere with a bounded Borel function, $f_0$ is
+   $\mathcal{L}_n$-measurable, and it is $\lambda_n$-integrable with
+   $$
+   \int_Q f\,d\lambda_n = \int f_0\,d\lambda_n = \int_Q f ;
+   $$
+2. The function $f$ is continuous at $\lambda_n$-almost every point of $Q$.
+</Theorem>
+
+<Proof>
+Let $B = \sup_Q \lvert f\rvert$. For a partition $P$ of $Q$ define, for $x \in Q$,
+$$
+\ell_P(x) = \min\lbrace m_S : S \text{ a subbox of } P \text{ with } x \in S\rbrace, \qquad
+u_P(x) = \max\lbrace M_S : S \text{ a subbox of } P \text{ with } x \in S\rbrace ,
+$$
+and $\ell_P = u_P = 0$ outside $Q$. If $x \in S$ then $m_S \le f(x) \le M_S$, so
+$\ell_P \le f_0 \le u_P$, and $\lvert\ell_P\rvert, \lvert u_P\rvert \le B\,\mathbf{1}_Q$.
+
+**Step 1: the step functions are Borel, with integrals $L(f, P)$ and $U(f, P)$.** For $c \in \mathbb{R}$,
+a point $x \in Q$ has $\ell_P(x) \lt c$ exactly when it lies in some subbox $S$ with $m_S \lt c$. So
+$\lbrace \ell_P \lt c\rbrace$ is the union of finitely many closed boxes, together with
+$\mathbb{R}^n \setminus Q$ when $c \gt 0$; it is a Borel set. Hence $\ell_P$ is a Borel function
+(<Ref id="06G5" />),
+and in the same way so is $u_P$. Let $Z_P$ be the union of the boundaries of the subboxes. Each
+boundary lies in finitely many hyperplanes $\lbrace x_i = t\rbrace$, and hyperplanes are null
+(<Ref id="06E7" number />, part 4), so $\lambda_n(Z_P) = 0$.
+A point of $Q \setminus Z_P$ lies in the interior of exactly one subbox, since the interiors of
+distinct subboxes are disjoint. So, outside the null set $Z_P$,
+$$
+\ell_P = \sum_S m_S\,\mathbf{1}_{\operatorname{int} S}, \qquad u_P = \sum_S M_S\,\mathbf{1}_{\operatorname{int} S} .
+$$
+The open box $\operatorname{int} S$ has $\lambda_n(\operatorname{int} S) = v(S)$
+(<Ref id="06E7" number />, part 1).
+Integrals do not see null sets and are linear (<Ref id="06ID" number />, part 2, and <Ref id="06IC" />),
+so $\int \ell_P\,d\lambda_n = \sum_S m_S v(S) = L(f, P)$ and $\int u_P\,d\lambda_n = U(f, P)$.
+
+**Step 2: refining.** If $P'$ refines $P$ and $x \in S'$ for a subbox $S'$ of $P'$, then $S'$ lies in
+a subbox $S$ of $P$ containing $x$, and $m_{S'} \ge m_S \ge \ell_P(x)$. Taking the minimum over such
+$S'$ gives $\ell_{P'} \ge \ell_P$; likewise $u_{P'} \le u_P$. Let $I = \int_Q f$. By
+<Ref id="01QM" />(1) there are partitions $P_k$ with $U(f, P_k) - L(f, P_k) \lt 1/k$; replacing $P_k$ by
+the common refinement of $P_1, \dots, P_k$ (whose division points in each coordinate are all those of
+$P_1, \dots, P_k$) keeps this inequality (refining raises lower sums and lowers
+upper sums), so we may assume that $P_{k+1}$ refines $P_k$. Write $\ell_k = \ell_{P_k}$ and
+$u_k = u_{P_k}$. Then $\ell_k$ increases and $u_k$ decreases, and their pointwise limits $\ell$ and $u$
+are Borel functions (<Ref id="06G8" />)
+with $\ell \le f_0 \le u$ and $\lvert\ell\rvert, \lvert u\rvert \le B\,\mathbf{1}_Q$.
+
+**Step 3: the limits.** The function $B\,\mathbf{1}_Q$ is integrable, because $\lambda_n(Q) = v(Q)$ is
+finite. By dominated convergence (<Ref id="06K0" />),
+$\int \ell\,d\lambda_n = \lim_k L(f, P_k)$ and $\int u\,d\lambda_n = \lim_k U(f, P_k)$. Since
+$L(f, P_k) \le I \le U(f, P_k)$ and the two differ by less than $1/k$, both limits equal $I$. So
+$u - \ell \ge 0$ has integral $0$, which forces $u = \ell$ almost everywhere
+(<Ref id="06I8" number />, part 2).
+Let $N = \lbrace u \ne \ell\rbrace$, a Borel null set. Off $N$ we have $f_0 = \ell$. Since $\lambda_n$ is
+complete on $\mathcal{L}_n$ (<Ref id="06E6" number />, part 1),
+a function that agrees almost everywhere with a measurable one is measurable
+(<Ref id="06GD" number />, part 1).
+So $f_0$ is $\mathcal{L}_n$-measurable, $\lvert f_0\rvert \le B\,\mathbf{1}_Q$ makes it integrable, and
+$\int f_0\,d\lambda_n = \int \ell\,d\lambda_n = I$. This proves (1).
+
+**Step 4: continuity.** Let $Z = N \cup \bigcup_k Z_{P_k}$, a countable union of null sets, hence null.
+Let $x \in Q \setminus Z$ and $\varepsilon \gt 0$. For each $k$, the point $x$ lies in the interior of
+exactly one subbox $S_k$ of $P_k$, and then $\ell_k(x) = m_{S_k}$ and $u_k(x) = M_{S_k}$. Both
+sequences converge to $u(x) = \ell(x)$, so for some $k$ we have $M_{S_k} - m_{S_k} \lt \varepsilon$.
+Every $y \in \operatorname{int} S_k$ then has $\lvert f(y) - f(x)\rvert \le M_{S_k} - m_{S_k} \lt \varepsilon$,
+and $\operatorname{int} S_k$ is an open set containing $x$. So $f$ is continuous at $x$, which proves (2).
+</Proof>
+
+The conclusion says $\mathcal{L}_n$-measurable, not Borel. The proof produces a Borel function $\ell$
+equal to $f_0$ almost everywhere, and that is all we shall need; we make no claim either way about
+whether $f_0$ itself is Borel.
+
+Part (2) is half of *Lebesgue's criterion*: a bounded function on a box is Riemann integrable if and
+only if it is continuous almost everywhere. The other half is <Ref id="06MF" />.
+
+<Exercise id="06M1" kind="check">
+The indicator function of $\mathbb{Q} \cap [0, 1]$ has Lebesgue integral $0$, since $\mathbb{Q}$ is
+countable and hence null. It is discontinuous at every point of $[0, 1]$. Which part of the theorem
+tells us, without computing any lower or upper sum, that it is not Riemann integrable?
+
+<Solution>
+
+Part (2). If it were Riemann integrable, it would be continuous at almost every point of $[0, 1]$,
+but its set of points of continuity is empty, and $\lambda([0, 1]) = 1 \ne 0$.
+
+</Solution>
+</Exercise>
+
+## Integrals over open sets and improper integrals
+
+For a continuous function on an open set $V$, the integral of <Ref id="01QL" /> is a supremum of
+integrals of compactly supported continuous functions below $f$. The Lebesgue integral of $f$ over
+$V$ is the integral of $f$ against $\lambda_n$ restricted to the Borel subsets of $V$. To compare them
+we approximate $f$ from below by an increasing sequence of compactly supported functions, and let
+monotone convergence do the rest. The functions that cut $f$ off are built from the partitions of
+unity of <Ref id="01QR" />.
+
+<Theorem id="06M2" name="Cut-off functions exhausting an open set" label="Lemma">
+Let $V \subseteq \mathbb{R}^n$ be open. There are $\beta_1 \le \beta_2 \le \cdots$ in $C_c(V)$ with
+values in $[0, 1]$ such that $\beta_k(x) \to 1$ for every $x \in V$. Moreover, every compact subset of
+$V$ lies in a set on which some $\beta_k$ is identically $1$.
+</Theorem>
+
+<Proof>
+If $V$ is empty there is nothing to prove, so let $V \ne \varnothing$. For $k \ge 1$ let $K_k$ be the
+set of $x \in V$ with $\lVert x\rVert \le k$ and with distance at least $1/k$ from
+$\mathbb{R}^n \setminus V$ (drop the second condition if $V = \mathbb{R}^n$). The distance to a nonempty
+set is continuous, so $K_k$ is closed and bounded, hence compact (<Ref id="01P0" />). A point $x$ of
+the open set $V$ has positive distance from the complement, so it lies in $K_k$ for all large $k$; and
+a compact $C \subseteq V$ lies in some $K_k$, because $\lVert\cdot\rVert$ is bounded on $C$ and the
+distance to the complement has a positive minimum on $C$.
+
+By <Ref id="01QR" />, applied to $K_k$ and the single open set $V$, there is a continuous
+$\chi_k \colon \mathbb{R}^n \to [0, 1]$ with compact support in $V$ and $\chi_k = 1$ on $K_k$. Put
+$\beta_k = \max(\chi_1, \dots, \chi_k)$. It is continuous, its support lies in the union of the
+supports of $\chi_1, \dots, \chi_k$, a compact subset of $V$, it takes values in $[0, 1]$, and it is
+$1$ on $K_k$. The $\beta_k$ increase with $k$, and $\beta_k(x) = 1$ as soon as $x \in K_k$.
+</Proof>
+
+<Theorem id="06M3" name="The integral over an open set is a Lebesgue integral">
+Let $V \subseteq \mathbb{R}^n$ be open.
+
+1. Every $g \in C_c(V)$ is a Borel function on $V$, and its integral in the sense of <Ref id="01QK" />
+   equals $\int_V g\,d\lambda_n$.
+2. For every continuous $f \colon V \to [0, \infty)$, the integral $\int_V f$ of <Ref id="01QL" />
+   equals $\int_V f\,d\lambda_n$, as elements of $[0, \infty]$. In particular
+   $\operatorname{vol}(V) = \lambda_n(V)$.
+3. A continuous $f \colon V \to \mathbb{C}$ is absolutely integrable over $V$ in the sense of
+   <Ref id="00NO" /> if and only if it is $\lambda_n$-integrable over $V$, and then the two integrals of
+   $f$ agree.
+</Theorem>
+
+<Proof>
+(1) Let $g_0$ be $g$ extended by $0$ to $\mathbb{R}^n$; it is continuous by <Ref id="01QQ" />(1), so it
+is a Borel function (<Ref id="06G2" />),
+and so is its restriction $g$ to $V$. Choose a box $Q$ containing $\operatorname{supp} g$. By definition
+the integral of $g$ is the Riemann integral $\int_Q g_0$, which exists because $g_0$ is continuous
+(<Ref id="01QM" />(3)). By <Ref id="06M0" /> it equals
+$\int_Q g_0\,d\lambda_n$, which is $\int_{\mathbb{R}^n} g_0\,d\lambda_n$ because $g_0$ vanishes outside $Q$,
+and this is $\int_V g\,d\lambda_n$ because $g_0$ vanishes outside $V$.
+
+(2) The function $f$ is continuous, hence Borel. If $g \in C_c(V)$ and $0 \le g \le f$, then by (1)
+and monotonicity of the Lebesgue integral, $\int_V g = \int_V g\,d\lambda_n \le \int_V f\,d\lambda_n$.
+Taking the supremum over $g$ gives $\int_V f \le \int_V f\,d\lambda_n$. Conversely, take $\beta_k$ as in
+<Ref id="06M2" />. Each $f\beta_k$ lies in $C_c(V)$ with $0 \le f\beta_k \le f$, so by (1),
+$\int_V f\beta_k\,d\lambda_n = \int_V f\beta_k \le \int_V f$. The functions $f\beta_k$ increase to $f$
+pointwise on $V$, so by monotone convergence
+(<Ref id="06I4" />)
+$\int_V f\,d\lambda_n = \lim_k \int_V f\beta_k\,d\lambda_n \le \int_V f$. For $f = 1$ this gives
+$\operatorname{vol}(V) = \lambda_n(V)$.
+
+(3) Let $f$ be real. Then $f^+ = \max(f, 0)$, $f^- = \max(-f, 0)$ and $\lvert f\rvert = f^+ + f^-$ are
+continuous and nonnegative, so by (2) each has the same integral in both senses. Hence $\int_V\lvert f\rvert$
+is finite in one sense exactly when it is finite in the other, and then both integrals of $f$ equal
+$\int_V f^+ - \int_V f^-$. For complex $f = a + ib$, the inequalities
+$\lvert a\rvert, \lvert b\rvert \le \lvert f\rvert \le \lvert a\rvert + \lvert b\rvert$ show that $f$ is
+$\lambda_n$-integrable exactly when $a$ and $b$ are, which is the definition of absolute integrability
+in <Ref id="00NO" />; both integrals of $f$ are then $\int a + i\int b$.
+</Proof>
+
+From now on we drop the distinction: for continuous functions on open sets, $\int_V f$ and
+$\int_V f\,d\lambda_n$ are the same number, and every theorem of <Ref id="00NO" /> about integrals over
+open sets is a theorem about Lebesgue integrals. In particular, Fubini's theorem for nonnegative
+continuous functions (<Ref id="01QV" />) and the change of variables formula for them
+(<Ref id="01QU" />) are now statements about Lebesgue integrals.
+
+On an interval this gives the familiar improper integrals. The single points $\alpha$, $\beta$ are
+null, so it does not matter whether we integrate over the open or the closed interval.
+
+<Theorem id="06M4" name="Absolutely convergent improper integrals" label="Corollary">
+Let $-\infty \le \alpha \lt \beta \le \infty$ and let $f \colon (\alpha, \beta) \to \mathbb{C}$ be
+continuous. Suppose that $\lim_{s \to \alpha,\, t \to \beta}\int_s^t \lvert f\rvert$ is finite. Then $f$ is
+$\lambda$-integrable over $(\alpha, \beta)$, the limit $\lim_{s \to \alpha,\, t \to \beta}\int_s^t f$
+exists, and
+$$
+\int_{(\alpha, \beta)} f\,d\lambda = \lim_{s \to \alpha,\, t \to \beta}\int_s^t f .
+$$
+</Theorem>
+
+<Proof>
+By <Ref id="01QT" />(2), for every continuous $h \ge 0$ on $(\alpha, \beta)$, the integral of $h$ over
+the open interval equals $\lim_{s \to \alpha,\, t \to \beta}\int_s^t h$. With $h = \lvert f\rvert$ and
+<Ref id="06M3" />, $\int_{(\alpha, \beta)}\lvert f\rvert\,d\lambda$ is finite, so $f$ is
+$\lambda$-integrable. Let $f$ be real first. Applying the same fact to $h = f^+$ and to $h = f^-$, both
+limits $\lim\int_s^t f^\pm$ exist and are finite, with values $\int_{(\alpha, \beta)} f^\pm\,d\lambda$. Since
+$\int_s^t f = \int_s^t f^+ - \int_s^t f^-$ for every $\alpha \lt s \lt t \lt \beta$
+(<Ref id="01QM" />(2)), the limit of $\int_s^t f$ exists and equals
+$\int f^+\,d\lambda - \int f^-\,d\lambda = \int_{(\alpha, \beta)} f\,d\lambda$. For complex $f$ apply this to
+the real and imaginary parts, which satisfy the hypothesis because they are bounded by $\lvert f\rvert$.
+</Proof>
+
+The hypothesis is on $\lvert f\rvert$, and it cannot be weakened to convergence of the improper
+integral of $f$ itself. The integral $\int_0^\infty \sin x/x\,dx$ converges as an improper integral,
+but $\sin x/x$ is not Lebesgue integrable on $(0, \infty)$; we check both facts in the Examples. The
+improper integral converges only because positive and negative pieces cancel as $t \to \infty$. The
+Lebesgue integral of a real $f$ is $\int f^+\,d\lambda - \int f^-\,d\lambda$, and it is defined only
+when each of the two is finite on its own, so it cannot profit from that cancellation.
+
+## A measure is determined by its integrals of compactly supported functions
+
+The bridge from continuous functions to Borel sets is the following lemma. To decide whether two
+measures on an open set agree, it is enough to integrate continuous functions of compact support
+against them. The idea is to approximate the indicator function of a small box by continuous
+functions, and then use the uniqueness theorem (<Ref id="06AJ" />), which says that a measure is
+determined by its values on a family of sets closed under intersection, provided that the family
+generates the $\sigma$-algebra and covers the space by countably many sets of finite measure.
+
+Recall that the Borel $\sigma$-algebra $\mathcal{B}(V)$ of an open set $V \subseteq \mathbb{R}^n$
+consists of the Borel subsets of $\mathbb{R}^n$ contained in $V$
+(<Ref id="06A8" />). A
+*Borel measure* on $V$ is a measure on $\mathcal{B}(V)$.
+
+<Theorem id="06M5" name="Measures agreeing on compactly supported functions" label="Lemma">
+Let $V \subseteq \mathbb{R}^n$ be open, and let $\mu$ and $\nu$ be Borel measures on $V$ that are
+finite on every compact subset of $V$. If
+$$
+\int_V g\,d\mu = \int_V g\,d\nu \quad \text{for every } g \in C_c(V) \text{ with } g \ge 0,
+$$
+then $\mu = \nu$.
+</Theorem>
+
+<Proof>
+Let $\mathcal{P}$ consist of the empty set and the half-open boxes $R = \prod_i (a_i, b_i]$
+($a_i \lt b_i$) whose closure $\bar R = \prod_i [a_i, b_i]$ lies in $V$.
+
+**$\mathcal{P}$ is a $\pi$-system generating $\mathcal{B}(V)$.** The intersection of two half-open
+boxes is $\prod_i (\max(a_i, a'_i), \min(b_i, b'_i)]$, which is empty or a half-open box whose closure
+lies in the closure of either one; so $\mathcal{P}$ is closed under intersections. Each member of
+$\mathcal{P}$ is a Borel set contained in $V$. Conversely let $W \subseteq V$ be open and $x \in W$.
+Choose $\varepsilon \gt 0$ with $B(x, \varepsilon) \subseteq W$, put $\delta = \varepsilon/\sqrt n$,
+and choose rational numbers $a_i \in (x_i - \delta, x_i)$ and $b_i \in (x_i, x_i + \delta)$. Every
+$y \in \prod_i [a_i, b_i]$ has $\lvert y_i - x_i\rvert \lt \delta$ for all $i$, hence
+$\lVert y - x\rVert \lt \varepsilon$. So the box $\prod_i (a_i, b_i]$ contains $x$ and lies in
+$\mathcal{P}$ with closure in $W$. There are only countably many boxes with rational corners, so $W$
+is a countable union of members of $\mathcal{P}$. The open subsets of $V$ generate $\mathcal{B}(V)$, so
+$\sigma(\mathcal{P}) = \mathcal{B}(V)$. Taking $W = V$, the space $V$ is a countable union of members of
+$\mathcal{P}$, each of finite $\mu$- and $\nu$-measure since its closure is a compact subset of $V$.
+
+**$\mu$ and $\nu$ agree on $\mathcal{P}$.** Let $R = \prod_i (a_i, b_i] \in \mathcal{P}$. The compact
+set $\bar R$ has positive distance $d$ from $\mathbb{R}^n \setminus V$ (if $V \ne \mathbb{R}^n$), so for
+$k_0$ with $\sqrt n/k_0 \lt d$ the box $K = \prod_i [a_i, b_i + 1/k_0]$ lies in $V$. For $k \ge k_0$
+with $k(b_i - a_i) \ge 1$ for all $i$, let
+$$
+h_{k,i}(t) = \begin{cases} \min\bigl(1, \max(0, k(t - a_i))\bigr) & t \le b_i, \\ \max\bigl(0, 1 - k(t - b_i)\bigr) & t \ge b_i, \end{cases}
+\qquad g_k(x) = \prod_{i=1}^n h_{k,i}(x_i) .
+$$
+The two formulas for $h_{k,i}$ both give $1$ at $t = b_i$, so $h_{k,i}$ is continuous, with values in
+$[0, 1]$ and zero outside $[a_i, b_i + 1/k]$. Hence $g_k \in C_c(V)$, $0 \le g_k \le \mathbf{1}_K$. As
+$k \to \infty$, $h_{k,i}(t)$ tends to $1$ for $a_i \lt t \le b_i$ and is $0$ for all large $k$ at every
+other $t$ (at $t = a_i$ it is always $0$). So $g_k \to \mathbf{1}_R$ pointwise. Since $\mu(K) \lt \infty$,
+dominated convergence (<Ref id="06K0" />) with dominating function $\mathbf{1}_K$ gives
+$\mu(R) = \lim_k \int g_k\,d\mu$, and likewise for $\nu$. The integrals agree by hypothesis, so
+$\mu(R) = \nu(R)$.
+
+By the uniqueness theorem (<Ref id="06AJ" />),
+$\mu = \nu$ on $\mathcal{B}(V)$.
+</Proof>
+
+The hypothesis of finiteness on compact sets is needed. On $V = \mathbb{R}$, let $\mu$ give every
+nonempty open set the value $\infty$ (for example, counting measure on $\mathbb{Q}$) and let $\nu = 2\mu$.
+Every nonzero $g \ge 0$ in $C_c(\mathbb{R})$ is positive on a nonempty open interval, which contains
+infinitely many rationals, so both integrals are $\infty$; the zero function gives $0$ to both. Yet
+$\mu(\lbrace 0\rbrace) = 1 \ne 2 = \nu(\lbrace 0\rbrace)$.
+
+## The change of variables formula
+
+Recall that a $C^1$ diffeomorphism $\varphi \colon U \to V$ between open subsets of $\mathbb{R}^n$ is a
+$C^1$ bijection whose inverse is $C^1$, and that a $C^1$ bijection with $\det J_\varphi$ nowhere zero is
+one (<Ref id="01QF" />). We now prove the change of variables formula for Borel sets and Borel
+functions. Measurable functions are allowed to take the value $\infty$, with the convention
+$0 \cdot \infty = 0$.
+
+<Theorem id="06M6" name="Change of variables for Borel sets and functions">
+Let $U, V \subseteq \mathbb{R}^n$ be open and $\varphi \colon U \to V$ a $C^1$ bijection with
+$\det J_\varphi(x) \ne 0$ for every $x \in U$.
+
+1. For every Borel set $E \subseteq U$, the set $\varphi(E)$ is Borel and
+   $$
+   \lambda_n(\varphi(E)) = \int_E \lvert\det J_\varphi\rvert\,d\lambda_n .
+   $$
+2. For every Borel function $f \colon V \to [0, \infty]$,
+   $$
+   \int_V f\,d\lambda_n = \int_U (f \circ \varphi)\,\lvert\det J_\varphi\rvert\,d\lambda_n .
+   $$
+3. A Borel function $f \colon V \to \mathbb{C}$ is $\lambda_n$-integrable over $V$ if and only if
+   $(f \circ \varphi)\lvert\det J_\varphi\rvert$ is $\lambda_n$-integrable over $U$, and then the
+   formula in (2) holds.
+</Theorem>
+
+The proof of (1) compares two measures on $U$. The first, $E \mapsto \lambda_n(\varphi(E))$, moves $E$
+across to $V$ and measures it there. The second, $E \mapsto \int_E \lvert\det J_\varphi\rvert\,d\lambda_n$,
+measures $E$ where it is, weighted by the local stretching factor. The change of variables theorem
+for compactly supported functions says that they give the same integral to every $g \in C_c(U)$, and
+the lemma of the previous section, <Ref id="06M5" />, does the rest.
+
+Both hypotheses on $\varphi$ are there for a reason. Without injectivity the formula fails: the map
+$\varphi(x) = x^2$ on $U = (-1, 0) \cup (0, 1)$ is $C^1$ with $\varphi'(x) = 2x \ne 0$, and it maps $U$ onto
+$(0, 1)$, of measure $1$, while $\int_U 2\lvert x\rvert\,dx = 2$. The right side counts each point of
+$(0, 1)$ twice, once for each of its two preimages. The condition $\det J_\varphi \ne 0$ is what makes
+$\varphi^{-1}$ a $C^1$ map, and the proof uses that; <Ref id="06ME" /> shows that the formula can
+survive when the condition fails on a small set.
+
+<Proof>
+By <Ref id="01QF" /> the inverse $\varphi^{-1} \colon V \to U$ is $C^1$, in particular continuous. So
+$\varphi$ and $\varphi^{-1}$ are Borel maps, and for Borel $E \subseteq U$ the set
+$\varphi(E) = (\varphi^{-1})^{-1}(E)$ is Borel. The function $\lvert\det J_\varphi\rvert$ is continuous,
+since the determinant is a polynomial in the continuous entries of $J_\varphi$, hence Borel.
+
+**Two measures.** For Borel $E \subseteq U$ put $\mu(E) = \lambda_n(\varphi(E))$ and
+$\nu(E) = \int_E \lvert\det J_\varphi\rvert\,d\lambda_n$. Then $\mu$ is the image measure of $\lambda_n$
+(restricted to $\mathcal{B}(V)$) under $\varphi^{-1}$:
+$\mu = (\varphi^{-1})_*\lambda_n$ (<Ref id="06GG" />),
+so it is a measure by <Ref id="06GH" />. And $\nu$ is the measure with density $\lvert\det J_\varphi\rvert$
+(<Ref id="06I6" />).
+Both are finite on compact $K \subseteq U$: $\varphi(K)$ is compact, hence bounded and contained in a box
+of finite measure; and $\nu(K) \le \max_K\lvert\det J_\varphi\rvert\cdot\lambda_n(K) \lt \infty$.
+
+**Same integrals.** Let $g \in C_c(U)$ with $g \ge 0$, and put $h = g \circ \varphi^{-1}$. It is continuous
+on $V$, and it vanishes outside $\varphi(\operatorname{supp} g)$, which is compact as the image of a
+compact set under the continuous $\varphi$; so $h \in C_c(V)$. Integrating against an image measure
+(<Ref id="06IE" />),
+then using <Ref id="06M3" />(1), then the change of variables theorem
+for compactly supported functions (<Ref id="01QS" />) applied to $h$, and finally <Ref id="06M3" />(1)
+again for the function $(h \circ \varphi)\lvert\det J_\varphi\rvert = g\lvert\det J_\varphi\rvert \in C_c(U)$:
+$$
+\int_U g\,d\mu = \int_V h\,d\lambda_n = \int_V h = \int_U (h \circ \varphi)\lvert\det J_\varphi\rvert
+= \int_U g\,\lvert\det J_\varphi\rvert\,d\lambda_n = \int_U g\,d\nu .
+$$
+By <Ref id="06M5" />, $\mu = \nu$. This is (1).
+
+**Functions.** Statement (1) says that $\varphi_*\mu$, the image of $\mu$ under $\varphi$, is $\lambda_n$
+on $\mathcal{B}(V)$: indeed $\varphi_*\mu(F) = \mu(\varphi^{-1}(F)) = \lambda_n(F)$. For a Borel
+$f \colon V \to [0, \infty]$, integrating against an image measure and then using $\mu = \nu$ and the
+density of $\nu$,
+$$
+\int_V f\,d\lambda_n = \int_V f\,d(\varphi_*\mu) = \int_U f \circ \varphi\,d\mu
+= \int_U f \circ \varphi\,d\nu = \int_U (f \circ \varphi)\lvert\det J_\varphi\rvert\,d\lambda_n .
+$$
+This is (2). For (3), apply (2) to $\lvert f\rvert$: the left side is finite exactly when the right side is,
+since $\lvert f \circ \varphi\rvert\,\lvert\det J_\varphi\rvert = \lvert (f \circ \varphi)\lvert\det J_\varphi\rvert\rvert$.
+Then apply (2) to the positive and negative parts of the real and imaginary parts of $f$. Taking these
+parts commutes with composing with $\varphi$ and with multiplying by the positive function
+$\lvert\det J_\varphi\rvert$, and the four finite equalities combine to the formula for $f$.
+</Proof>
+
+For a linear map $T \in \operatorname{GL}_n(\mathbb{R})$, the Jacobian matrix is $T$ itself at every point,
+and (1) reads $\lambda_n(T(E)) = \lvert\det T\rvert\,\lambda_n(E)$ for Borel $E$. This is the theorem on
+linear maps, <Ref id="06EF" />, for Borel sets.
+The argument here does not use that theorem (the change of variables theorem of <Ref id="00NO" /> was
+proved with boxes, Fubini's theorem and the one-variable substitution rule), so it is a second proof.
+For a translation $x \mapsto x + c$ the Jacobian determinant is $1$, and we recover translation
+invariance.
+
+Sets that are Lebesgue measurable but not Borel are carried along too, because $\varphi$ maps null sets
+to null sets.
+
+<Theorem id="06M7" name="Change of variables for Lebesgue measurable sets and functions" label="Corollary">
+Let $\varphi \colon U \to V$ be as in the theorem.
+
+1. If $N \subseteq U$ is $\lambda_n$-null, then $\varphi(N)$ is $\lambda_n$-null.
+2. If $E \subseteq U$ is Lebesgue measurable, then $\varphi(E)$ is Lebesgue measurable and
+   $\lambda_n(\varphi(E)) = \int_E \lvert\det J_\varphi\rvert\,d\lambda_n$.
+3. If $f \colon V \to [0, \infty]$ is Lebesgue measurable, then $(f \circ \varphi)\lvert\det J_\varphi\rvert$
+   is Lebesgue measurable on $U$ and the formula of the theorem holds; likewise for $\lambda_n$-integrable
+   $f \colon V \to \mathbb{C}$, with integrability on one side equivalent to integrability on the other.
+</Theorem>
+
+<Proof>
+(1) By outer regularity (<Ref id="06E9" />)
+there are open sets $O_k \supseteq N$ with $\lambda_n(O_k) \lt 1/k$. The set
+$G = U \cap \bigcap_k O_k$ is Borel, contains $N$ and is null. By <Ref id="06M6" />(1),
+$\lambda_n(\varphi(G)) = \int_G \lvert\det J_\varphi\rvert\,d\lambda_n = 0$, since an integral over a null
+set is $0$. So $\varphi(N)$ is a subset of a Borel null set, hence Lebesgue measurable and null, by
+completeness of $\lambda_n$.
+
+(2) Write $E = F \cup N'$ with $F$ an $F_\sigma$ set, in particular Borel, and $N'$ null
+(<Ref id="06EA" />).
+Then $\varphi(E) = \varphi(F) \cup \varphi(N')$ is the union of a Borel set and, by (1), a null set; so it
+is Lebesgue measurable with $\lambda_n(\varphi(E)) = \lambda_n(\varphi(F))$. And
+$\int_E \lvert\det J_\varphi\rvert = \int_F \lvert\det J_\varphi\rvert$ because $E \setminus F \subseteq N'$
+is null. The theorem applied to $F$ finishes the proof.
+
+(3) There is a Borel $f' \colon V \to [0, \infty]$ and a null set $M \subseteq V$ with $f = f'$ off $M$
+(<Ref id="06GF" />;
+apply it to $f$ extended by $0$, restrict the Borel function it gives to $V$, and replace it by its
+maximum with $0$, which changes nothing off $M$ since $f \ge 0$). The map $\varphi^{-1} \colon V \to U$ satisfies the
+same hypotheses as $\varphi$, so by (1) the set $\varphi^{-1}(M)$ is null. Off this null set,
+$(f \circ \varphi)\lvert\det J_\varphi\rvert$ equals the Borel function
+$(f' \circ \varphi)\lvert\det J_\varphi\rvert$, so it is Lebesgue measurable with the same integral, by
+completeness. Since $\int_V f = \int_V f'$, <Ref id="06M6" />(2) applied to $f'$ gives the formula. The integrable
+case follows in the same way from <Ref id="06M6" />(3).
+</Proof>
+
+## Polar coordinates
+
+Polar coordinates are the change of variables that later chapters use most, and they illustrate a
+point about hypotheses. The map $P(r, \theta) = (r\cos\theta, r\sin\theta)$ is a $C^1$ map with
+$\det J_P = r$, but it is not injective on $(0, \infty) \times \mathbb{R}$. We restrict it to the strip
+$U_0 = (0, \infty) \times (0, 2\pi)$. As shown in the Examples of <Ref id="00NO" />, using the
+description of angles in <Ref id="01OU" />, the restriction is a $C^1$ bijection onto
+$$
+V_0 = \mathbb{R}^2 \setminus \lbrace (x, 0) : x \ge 0\rbrace ,
+$$
+with $\det J_P(r, \theta) = r \gt 0$. What is missing from $V_0$ is a closed ray. For the integrals of
+<Ref id="00NO" /> we removed it using content zero. For Lebesgue integrals it is simpler still: the ray
+lies in the line $\mathbb{R} \times \lbrace 0\rbrace$, a hyperplane, so it is null.
+
+<Diagram name="0696-polar-coordinates" alt="Left: a strip in the (r, theta)-plane divided into equal rectangles. Right: the plane, where each rectangle becomes a sector of an annulus; sectors further from the origin are larger. The nonnegative x-axis is dashed.">
+Two rectangles of equal area in the strip $U_0$, centred at $r = \tfrac34$ and $r = \tfrac74$, go to
+annular sectors whose areas are in the ratio $3 : 7$. Polar coordinates multiply area by the Jacobian
+determinant $r$. The dashed ray $\theta = 0$ is never reached; it is a null set.
+</Diagram>
+
+<Theorem id="06M8" name="Polar coordinates">
+For every Borel function $f \colon \mathbb{R}^2 \to [0, \infty]$,
+$$
+\int_{\mathbb{R}^2} f\,d\lambda_2 = \int_{U_0} f(r\cos\theta, r\sin\theta)\,r\,d\lambda_2(r, \theta) ,
+$$
+and the same holds for every $\lambda_2$-integrable $f \colon \mathbb{R}^2 \to \mathbb{C}$, the right side
+being then integrable. If $f$ is moreover continuous and nonnegative, the right side is the integral over the open set
+$U_0$ of the continuous function $(r, \theta) \mapsto f(r\cos\theta, r\sin\theta)\,r$, so it can be
+evaluated with Fubini's theorem for nonnegative functions (<Ref id="01QV" />), integrating over $\theta$ first.
+</Theorem>
+
+<Proof>
+The ray $\lbrace (x, 0) : x \ge 0\rbrace = \mathbb{R}^2 \setminus V_0$ is null, so
+$\int_{\mathbb{R}^2} f\,d\lambda_2 = \int_{V_0} f\,d\lambda_2$. Part (2) of <Ref id="06M6" />, applied to $P \colon U_0 \to V_0$ with $\lvert\det J_P\rvert = r$, turns this into the
+right side; <Ref id="06M7" />(3) gives the integrable case. If $f$ is continuous and nonnegative,
+both integrals are integrals of continuous functions over open sets, so by <Ref id="06M3" /> they are the integrals of <Ref id="00NO" />, to which <Ref id="01QV" /> applies with
+$\theta$ as the inner variable: the inner integral $\int_0^{2\pi} f(r\cos\theta, r\sin\theta)\,r\,d\theta$ is finite and continuous in $r$ (<Ref id="01QP" />), because
+the integrand is continuous on $[0, 2\pi] \times (0, \infty)$.
+</Proof>
+
+For a Borel $f$ that is not continuous, and also when we integrate over $r$ first, the iterated form
+$\int_0^{2\pi}\bigl(\int_0^\infty f(r\cos\theta, r\sin\theta)\,r\,dr\bigr)\,d\theta$ needs Tonelli's
+theorem, which comes in <Ref id="0697" />.
+
+## Invariant measures
+
+The change of variables formula is how one checks that a measure is unchanged by a group of
+transformations. Let $\rho \colon V \to [0, \infty)$ be a continuous function on an open set $V$, let
+$\mu_\rho(E) = \int_E \rho\,d\lambda_n$ be the measure with density $\rho$, and let $\varphi \colon V \to V$
+be as in <Ref id="06M6" />. Part (2) of that theorem, applied to $f = \mathbf{1}_{\varphi(E)}\,\rho$, gives
+$$
+\mu_\rho(\varphi(E)) = \int_E \rho(\varphi(x))\,\lvert\det J_\varphi(x)\rvert\,dx .
+$$
+So $\mu_\rho(\varphi(E)) = \mu_\rho(E)$ for every Borel $E$ as soon as
+$\rho(\varphi(x))\,\lvert\det J_\varphi(x)\rvert = \rho(x)$ for all $x$: where $\varphi$ stretches volume by a
+factor, the density at the image point must be smaller by the same factor. Here are the examples that
+later chapters use; more appear in the Examples and Exercises.
+
+Identify the upper half-plane $\mathbb{H} = \lbrace \tau \in \mathbb{C} : \operatorname{Im}\tau \gt 0\rbrace$
+with the open set $\lbrace (x, y) : y \gt 0\rbrace$ of $\mathbb{R}^2$, writing $\tau = x + iy$. The
+*hyperbolic measure* on $\mathbb{H}$ is
+$$
+\mu_{\mathbb{H}}(E) = \int_E \frac{d\lambda_2(x, y)}{y^2} \qquad (E \subseteq \mathbb{H} \text{ Borel}),
+$$
+the measure with density $y^{-2}$; it is the measure written $dx\,dy/y^2$ in <Ref id="002M" />. It gives
+much more weight to regions near the real axis than Lebesgue measure does. For
+$g = \begin{pmatrix} a & b \\ c & d\end{pmatrix}$ with real entries and $\det g \gt 0$, we write
+$g\tau = (a\tau + b)/(c\tau + d)$.
+
+<Theorem id="06M9" name="Invariance of the hyperbolic measure on Borel sets">
+Let $g = \begin{pmatrix} a & b \\ c & d\end{pmatrix} \in \operatorname{GL}_2(\mathbb{R})$ with
+$\det g \gt 0$. Then $\tau \mapsto g\tau$ is a $C^1$ bijection of $\mathbb{H}$ onto itself, and for every
+Borel set $E \subseteq \mathbb{H}$, the set $gE$ is Borel and
+$$
+\mu_{\mathbb{H}}(gE) = \mu_{\mathbb{H}}(E) .
+$$
+For every Borel $\psi \colon \mathbb{H} \to [0, \infty]$,
+$$
+\int_{gE}\psi\,d\mu_{\mathbb{H}} = \int_E \psi(g\tau)\,d\mu_{\mathbb{H}}(\tau),
+$$
+and for Borel $\psi \colon \mathbb{H} \to \mathbb{C}$ one side is finite for $\lvert\psi\rvert$ exactly when
+the other is, and then the formula holds. Moreover $g$ maps $\lambda_2$-null subsets of $\mathbb{H}$ to null
+sets.
+</Theorem>
+
+<Proof>
+Put $s = \sqrt{\det g}$ and $g_1 = s^{-1}g = \begin{pmatrix} a_1 & b_1 \\ c_1 & d_1\end{pmatrix}$, which has
+determinant $1$. Dividing numerator and denominator by $s$ shows $g\tau = g_1\tau$ whenever
+$c\tau + d \ne 0$. By <Ref id="01R6" />, $c\tau + d \ne 0$ for $\tau \in \mathbb{H}$, the map
+$\Phi(\tau) = g\tau$ is a bijection of $\mathbb{H}$ onto $\mathbb{H}$, and
+$\operatorname{Im}(g\tau) = \det(g)\operatorname{Im}\tau/\lvert c\tau + d\rvert^2$; moreover $\Phi = g_1$ is
+holomorphic with derivative
+$$
+\Phi'(\tau) = (c_1\tau + d_1)^{-2} = \frac{s^2}{(c\tau + d)^2} = \frac{\det g}{(c\tau + d)^2} ,
+$$
+which is continuous. So $\Phi$ is $C^1$ as a map of the open set $\mathbb{H} \subseteq \mathbb{R}^2$
+(<Ref id="01R3" />), with real Jacobian determinant
+$\det J_\Phi(\tau) = \lvert\Phi'(\tau)\rvert^2 = (\det g)^2/\lvert c\tau + d\rvert^4 \ne 0$ (<Ref id="01R2" />).
+So <Ref id="06M6" /> applies with $U = V = \mathbb{H}$, and <Ref id="06M7" />(1) gives the statement on null sets.
+
+Let $E \subseteq \mathbb{H}$ be Borel; then $gE = \Phi(E)$ is Borel. Let $\psi \ge 0$ be Borel. Apply part
+(2) of <Ref id="06M6" /> to the Borel function $f(\sigma) = \mathbf{1}_{gE}(\sigma)\psi(\sigma)\operatorname{Im}(\sigma)^{-2}$.
+Since $\Phi$ is a bijection, $\mathbf{1}_{gE}(g\tau) = \mathbf{1}_E(\tau)$, and so
+$$
+\int_{gE}\psi\,d\mu_{\mathbb{H}} = \int_{\mathbb{H}} f\,d\lambda_2
+= \int_{\mathbb{H}} \mathbf{1}_E(\tau)\,\psi(g\tau)\,\frac{\lvert c\tau + d\rvert^4}{(\det g)^2\,y^2}\cdot\frac{(\det g)^2}{\lvert c\tau + d\rvert^4}\,d\lambda_2(\tau)
+= \int_E \psi(g\tau)\,d\mu_{\mathbb{H}}(\tau) ,
+$$
+where the first and last equalities express integrals against $\mu_{\mathbb{H}}$ through its density
+$y^{-2}$. With $\psi = 1$ this is $\mu_{\mathbb{H}}(gE) = \mu_{\mathbb{H}}(E)$. For complex $\psi$, apply this to
+$\lvert\psi\rvert$ and then to the four parts of $\psi$, as in the theorem.
+</Proof>
+
+The factor $\operatorname{Im}(g\tau)^{-2}$ grows by $\lvert c\tau + d\rvert^4/(\det g)^2$ exactly where
+$g$ shrinks areas by $(\det g)^2/\lvert c\tau + d\rvert^4$. This is the whole reason for the exponent
+$-2$ in the density: with $y^{-1}$ or $y^{-3}$ the two factors would not cancel. The same theorem for
+open sets and continuous functions, and for $\det g = 1$, is <Ref id="051X" />; what is new here is that
+$E$ may be any Borel set, such as a closed fundamental domain, and $\psi$ any Borel function.
+
+## Examples
+
+**A function whose discontinuities are dense.** Define $t \colon [0, 1] \to \mathbb{R}$ by $t(x) = 1/q$
+if $x = p/q$ with $p, q$ coprime integers and $q \ge 1$, and $t(x) = 0$ if $x$ is irrational. It is
+discontinuous at every rational point $x$ of $[0, 1]$, because $t(x) \gt 0$ while irrational points,
+where $t = 0$, lie arbitrarily close. It is Riemann integrable. Let $\varepsilon \gt 0$. Only finitely
+many points of $[0, 1]$ have $t(x) \ge \varepsilon$, namely those $p/q$ with $q \le 1/\varepsilon$; say
+there are $m$ of them. Choose a partition $P$ of $[0, 1]$ so fine that the subintervals containing at
+least one of these $m$ points have total length less than $\varepsilon$ (each point lies in at most two
+subintervals, so subintervals of length less than $\varepsilon/(2m)$ will do). On those subintervals
+$M_S \le 1$, and on all the others $M_S \lt \varepsilon$, while $m_S = 0$ everywhere because every
+interval contains irrationals. So $U(t, P) - L(t, P) \lt 1 \cdot \varepsilon + \varepsilon \cdot 1 = 2\varepsilon$. By <Ref id="06M0" /> the integral can
+now be read off without any further sums: $t = 0$ off the countable, hence null, set
+$\mathbb{Q} \cap [0, 1]$, so
+$$
+\int_0^1 t = \int_{[0, 1]} t\,d\lambda = 0 .
+$$
+The function is continuous at every irrational point (given $\varepsilon$, a small enough interval around
+an irrational $x$ avoids the finitely many points where $t \ge \varepsilon$), which agrees with part (2):
+the discontinuities form a null set.
+
+**An improper integral that is not a Lebesgue integral.** Let $f(x) = \sin x/x$ on $(0, \infty)$. For
+$k \ge 0$ put $a_k = \int_{k\pi}^{(k+1)\pi} \sin x/x\,dx$. On $[k\pi, (k + 1)\pi]$ the sign of $\sin x$ is
+$(-1)^k$, so $a_k = (-1)^k\lvert a_k\rvert$. The substitution $x = y + \pi$ gives
+$$
+\lvert a_{k+1}\rvert = \int_{k\pi}^{(k+1)\pi}\frac{\lvert\sin y\rvert}{y + \pi}\,dy \lt \int_{k\pi}^{(k+1)\pi}\frac{\lvert\sin y\rvert}{y}\,dy = \lvert a_k\rvert ,
+$$
+and $\lvert a_k\rvert \le \frac{1}{k\pi}\int_{k\pi}^{(k+1)\pi}\lvert\sin y\rvert\,dy = \frac{2}{k\pi}$ for
+$k \ge 1$. So $\sum_k a_k$ is an alternating series whose terms decrease in absolute value to $0$, and it
+converges. For $t$ between $K\pi$ and $(K + 1)\pi$, the integral $\int_0^t f$ differs from
+$\sum_{k \lt K} a_k$ by at most $\lvert a_K\rvert$, so $\lim_{t \to \infty}\int_0^t f$ exists (at $0$ the
+integrand extends continuously by $f(0) = 1$). Numerically $a_0 \approx 1.852$, $a_1 \approx -0.434$,
+$a_2 \approx 0.257$. On the other hand,
+$$
+\int_{k\pi}^{(k+1)\pi}\frac{\lvert\sin x\rvert}{x}\,dx \ge \frac{1}{(k + 1)\pi}\int_{k\pi}^{(k+1)\pi}\lvert\sin x\rvert\,dx = \frac{2}{(k + 1)\pi} ,
+$$
+and the harmonic series diverges. By <Ref id="06M3" /> and countable additivity,
+$\int_{(0, \infty)}\lvert f\rvert\,d\lambda \ge \sum_k 2/((k + 1)\pi) = \infty$. So $f$ is not Lebesgue
+integrable on $(0, \infty)$, although its improper integral converges.
+
+**The area of a disc.** Let $\rho \gt 0$ and $D_\rho = \lbrace (x, y) : x^2 + y^2 \lt \rho^2\rbrace$. Polar
+coordinates with $f = \mathbf{1}_{D_\rho}$, for which $f(r\cos\theta, r\sin\theta) = \mathbf{1}_{r \lt \rho}$,
+give
+$$
+\lambda_2(D_\rho) = \int_{(0, \rho) \times (0, 2\pi)} r\,d\lambda_2(r, \theta) = \int_{(0, \rho)} 2\pi r\,dr = \pi\rho^2 ,
+$$
+where the middle step is Fubini's theorem for the continuous function $r$ on the open set
+$(0, \rho) \times (0, 2\pi)$, with inner integral $2\pi r$ over $\theta$, and the last uses the
+antiderivative $\pi r^2$. The circle $\lbrace x^2 + y^2 = \rho^2\rbrace$ is null: apart from the point
+$(\rho, 0)$ it is $P(\lbrace\rho\rbrace \times (0, 2\pi))$, the image of a subset of a line, which is null by
+<Ref id="06M7" />(1). So the closed disc also has area $\pi\rho^2$, and by translation
+invariance every circle in the plane is null.
+
+**The volume of a ball.** Let $B_3 = \lbrace x \in \mathbb{R}^3 : \lVert x\rVert \lt 1\rbrace$. It is open, so
+$\lambda_3(B_3) = \operatorname{vol}(B_3)$ by <Ref id="06M3" />, and we may compute the volume with Fubini's
+theorem for nonnegative continuous functions (<Ref id="01QV" />), writing $\mathbb{R}^3 = \mathbb{R}^2 \times \mathbb{R}$
+with points $((x, y), z)$ and integrating over $(x, y)$ first. The section of $B_3$ at height $z$ is empty
+for $\lvert z\rvert \ge 1$, and for $\lvert z\rvert \lt 1$ it is the open disc $D_\rho$ with
+$\rho = \sqrt{1 - z^2}$. By the previous example and <Ref id="06M3" /> again, the inner integral of the
+constant $1$ over this disc is $\pi\rho^2 = \pi(1 - z^2)$, a continuous function of $z$ on $(-1, 1)$. So
+<Ref id="01QV" /> and <Ref id="01QT" />(2), with the antiderivative $\pi(z - z^3/3)$, give
+$$
+\lambda_3(B_3) = \int_{(-1, 1)} \pi(1 - z^2)\,dz = \lim_{s \to -1,\, t \to 1}\Bigl[\pi\Bigl(z - \frac{z^3}{3}\Bigr)\Bigr]_s^t = \pi\Bigl(2 - \frac23\Bigr) = \frac{4\pi}{3} .
+$$
+In the notation $\omega_n = \lambda_n(B(0, 1))$ of <Ref id="0692" />, we have found $\omega_2 = \pi$ and
+$\omega_3 = 4\pi/3$.
+
+**The Gamma integral.** In <Ref id="0695" /> we defined $\Gamma(s) = \int_{(0, \infty)} t^{s-1}e^{-t}\,dt$ for
+$\operatorname{Re} s \gt 0$ as a Lebesgue integral, and showed that the integrand is $\lambda$-integrable
+(<Ref id="06K9" />). The integrand $f(t) = t^{s-1}e^{-t}$ is continuous on $(0, \infty)$. By <Ref id="06M3" />(2)
+and <Ref id="01QT" />(2), $\lim_{u \to 0,\, v \to \infty}\int_u^v \lvert f\rvert = \int_{(0, \infty)}\lvert f\rvert\,d\lambda$,
+which is finite. So <Ref id="06M4" /> applies and gives
+$$
+\Gamma(s) = \lim_{u \to 0,\, v \to \infty}\int_u^v t^{s-1}e^{-t}\,dt ,
+$$
+the improper integral by which the Gamma function was defined in <Ref id="01TA" />. The two definitions agree.
+For $s = 1$ the antiderivative $-e^{-t}$ gives $\Gamma(1) = \lim_{u \to 0,\, v \to \infty}(e^{-u} - e^{-v}) = 1$,
+and the identity $\Gamma(k + 1) = k!\,\Gamma(1)$ found by differentiating under the integral sign in
+<Ref id="0695" /> becomes $\Gamma(k + 1) = k!$ for every integer $k \ge 0$.
+
+**The fundamental domain of $\operatorname{SL}_2(\mathbb{Z})$.** Let
+$\mathcal{F} = \lbrace \tau \in \mathbb{H} : \lvert\operatorname{Re}\tau\rvert \le \tfrac12,\ \lvert\tau\rvert \ge 1\rbrace$,
+a closed subset of $\mathbb{H}$, hence Borel. Its interior
+$\mathcal{F}^\circ = \lbrace \lvert\operatorname{Re}\tau\rvert \lt \tfrac12,\ \lvert\tau\rvert \gt 1\rbrace$ is open,
+and $\mathcal{F} \setminus \mathcal{F}^\circ$ lies in the union of the two lines $x = \pm\frac12$ and the unit
+circle, all null. So
+$$
+\mu_{\mathbb{H}}(\mathcal{F}) = \mu_{\mathbb{H}}(\mathcal{F}^\circ) = \int_{\mathcal{F}^\circ}\frac{dx\,dy}{y^2} = \frac{\pi}{3} ,
+$$
+where the last integral is the integral of a continuous function over an open set, computed in the
+Examples of <Ref id="00NO" />. Its translates $\gamma\mathcal{F}$, for $\gamma \in \operatorname{SL}_2(\mathbb{Z})$,
+are Borel sets of the same hyperbolic measure $\pi/3$, by <Ref id="06M9" />.
+
+**The normalised Gaussian.** In <Ref id="00NO" /> we found $\int_{\mathbb{R}} e^{-y^2}\,dy = \sqrt\pi$ as an
+integral over an open set, which is now a Lebesgue integral. The linear map $\varphi(x) = \sqrt\pi\,x$ of
+$\mathbb{R}$ has $\det J_\varphi = \sqrt\pi$, so change of variables gives
+$\sqrt\pi = \int e^{-\pi x^2}\sqrt\pi\,dx$, that is,
+$$
+\int_{\mathbb{R}} e^{-\pi x^2}\,dx = 1 .
+$$
+This normalisation, with $\pi$ in the exponent, is the one that makes $e^{-\pi x^2}$ its own Fourier
+transform later in the book.
+
+**Multiplicative measures.** On $\mathbb{R}^\times = \mathbb{R} \setminus \lbrace 0\rbrace$, an open subset of
+$\mathbb{R}$, put $\nu(E) = \int_E \lvert x\rvert^{-1}\,dx$ for Borel $E$. For $a \in \mathbb{R}^\times$, the map
+$x \mapsto ax$ is a $C^1$ bijection of $\mathbb{R}^\times$ with derivative $a$, so
+$$
+\nu(aE) = \int_{aE}\frac{dy}{\lvert y\rvert} = \int_E \frac{\lvert a\rvert}{\lvert ax\rvert}\,dx = \nu(E) .
+$$
+For instance $\nu((1, t)) = \log t$ for $t \gt 1$, by <Ref id="06M4" /> and the
+antiderivative $\log$ of $1/x$, and $\nu((a, at)) = \log t$ for every $a \gt 0$. In the same way, on
+$\mathbb{C}^\times$ viewed as $\mathbb{R}^2 \setminus \lbrace 0\rbrace$, the measure with density
+$\lvert z\rvert^{-2}$ is invariant under $z \mapsto az$ for $a \in \mathbb{C}^\times$: this map is real
+linear with determinant $\lvert a\rvert^2$ (<Ref id="01R2" />), and
+$\lvert az\rvert^{-2}\lvert a\rvert^2 = \lvert z\rvert^{-2}$. These are the multiplicative Haar measures
+$d^\times x$ of the real and complex numbers.
+
+## Exercises
+
+<Exercise id="06MA" difficulty="1">
+Show that $\displaystyle\int_{\mathbb{R}^2}\frac{d\lambda_2(x, y)}{(1 + x^2 + y^2)^2} = \pi$.
+
+<Solution>
+
+The integrand is continuous and positive. By <Ref id="06M8" /> the integral equals the
+integral of $r/(1 + r^2)^2$ over the open strip $(0, \infty) \times (0, 2\pi)$. By Fubini's theorem for
+nonnegative functions, integrating over $\theta$ first, the inner integral is $2\pi r/(1 + r^2)^2$, which is
+finite and continuous in $r$. The function $-\pi/(1 + r^2)$ is an antiderivative of it, so by
+<Ref id="01QT" />(2)
+$$
+\int_{(0, \infty)}\frac{2\pi r}{(1 + r^2)^2}\,dr = \lim_{s \to 0,\, t \to \infty}\Bigl(\frac{\pi}{1 + s^2} - \frac{\pi}{1 + t^2}\Bigr) = \pi .
+$$
+
+</Solution>
+</Exercise>
+
+<Exercise id="06MB" difficulty="1">
+Let $\nu$ be the measure $\int_E x^{-1}\,dx$ on the Borel subsets $E$ of $(0, \infty)$. Show that
+$\nu(\exp(E)) = \lambda(E)$ for every Borel $E \subseteq \mathbb{R}$, so that $\exp$ carries Lebesgue
+measure on $\mathbb{R}$ to $\nu$.
+
+<Solution>
+
+The map $\exp \colon \mathbb{R} \to (0, \infty)$ is a $C^1$ bijection with derivative $\exp t \gt 0$
+(<Ref id="00NI" />). Part (2) of <Ref id="06M6" />, with
+$f(y) = \mathbf{1}_{\exp(E)}(y)\,y^{-1}$, gives
+$$
+\nu(\exp(E)) = \int_{(0, \infty)} \mathbf{1}_{\exp(E)}(y)\,y^{-1}\,dy = \int_{\mathbb{R}} \mathbf{1}_E(t)\,e^{-t}\,e^{t}\,dt = \lambda(E),
+$$
+using $\mathbf{1}_{\exp(E)}(\exp t) = \mathbf{1}_E(t)$, since $\exp$ is injective. So the multiplicative
+measure on the positive reals is Lebesgue measure transported by the exponential, which turns
+multiplication into addition. This explains its invariance under $x \mapsto ax$ from translation
+invariance of $\lambda$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="06MC" difficulty="2">
+Show that $\int_{\mathbb{R}^n} e^{-\pi\lVert x\rVert^2}\,dx = 1$ for every $n \ge 1$.
+
+<Hint>
+
+Induction on $n$, with Fubini's theorem for nonnegative continuous functions on $\mathbb{R}^{n-1} \times \mathbb{R}$.
+
+</Hint>
+
+<Solution>
+
+The case $n = 1$ is the normalised Gaussian in the Examples. Let $n \ge 2$ and write $x = (x', t)$ with
+$x' \in \mathbb{R}^{n-1}$, $t \in \mathbb{R}$, so $e^{-\pi\lVert x\rVert^2} = e^{-\pi\lVert x'\rVert^2}e^{-\pi t^2}$.
+The function is continuous and positive on the open set $\mathbb{R}^{n-1} \times \mathbb{R}$, and for fixed
+$x'$ the integral over $t \in \mathbb{R}$ is $e^{-\pi\lVert x'\rVert^2}\int e^{-\pi t^2}\,dt = e^{-\pi\lVert x'\rVert^2}$,
+which is finite and continuous in $x'$. By Fubini's theorem for nonnegative functions (<Ref id="01QV" />),
+with the factors in the order $\mathbb{R}^{n-1} \times \mathbb{R}$,
+$$
+\int_{\mathbb{R}^n} e^{-\pi\lVert x\rVert^2} = \int_{\mathbb{R}^{n-1}} e^{-\pi\lVert x'\rVert^2}\,dx' = 1
+$$
+by induction. By <Ref id="06M3" /> these are Lebesgue integrals.
+
+The point of the exercise is that the Fubini theorem of <Ref id="00NO" />, proved for continuous
+functions, now computes Lebesgue integrals, provided we check its hypothesis that the inner integral is
+finite and continuous. In <Ref id="0697" /> the same induction is run with Tonelli's theorem, which needs
+no such check and works for every nonnegative Borel function.
+
+</Solution>
+</Exercise>
+
+<Exercise id="06MD" difficulty="2">
+Identify the $n \times n$ real matrices $M_n(\mathbb{R})$ with $\mathbb{R}^{n^2}$ (entries in any fixed order)
+and let $\lambda_{n^2}$ be Lebesgue measure on it. Show that $\operatorname{GL}_n(\mathbb{R})$ is open, and that
+the measure
+$$
+\mu(E) = \int_E \frac{d\lambda_{n^2}(X)}{\lvert\det X\rvert^n} \qquad (E \subseteq \operatorname{GL}_n(\mathbb{R}) \text{ Borel})
+$$
+satisfies $\mu(AE) = \mu(E) = \mu(EA)$ for every $A \in \operatorname{GL}_n(\mathbb{R})$.
+
+<Hint>
+
+The map $X \mapsto AX$ is linear on $M_n(\mathbb{R})$, and it acts on each column of $X$ separately.
+
+</Hint>
+
+<Solution>
+
+The determinant is a polynomial in the entries, hence continuous, and $\operatorname{GL}_n(\mathbb{R})$ is the
+preimage of the open set $\mathbb{R}^\times$, so it is open.
+
+Let $L_A(X) = AX$. Order the entries of $X$ column by column. Column $j$ of $AX$ is $A$ times column $j$
+of $X$, so in this ordering the matrix of the linear map $L_A$ is block diagonal with $n$ blocks equal to
+$A$, and its determinant is $(\det A)^n$ by the block triangular formula of <Ref id="00N3" />. Reordering
+the entries replaces this matrix by a conjugate under a permutation matrix, which has the same determinant,
+so $\det L_A = (\det A)^n$ in any ordering. Similarly $R_A(X) = XA$ acts on each row of $X$ by
+$v \mapsto vA$; ordering row by row, its matrix is block diagonal with $n$ blocks equal to the transpose
+of $A$, so $\det R_A = (\det A)^n$.
+
+Both maps are linear bijections of $\operatorname{GL}_n(\mathbb{R})$ onto itself (with inverses $L_{A^{-1}}$,
+$R_{A^{-1}}$), hence $C^1$ with constant Jacobian determinant $(\det A)^n \ne 0$. Part (2) of <Ref id="06M6" />,
+with $f(Y) = \mathbf{1}_{AE}(Y)\lvert\det Y\rvert^{-n}$, gives
+$$
+\mu(AE) = \int \mathbf{1}_{AE}(AX)\,\lvert\det(AX)\rvert^{-n}\lvert\det A\rvert^n\,d\lambda_{n^2}(X) = \int_E \lvert\det X\rvert^{-n}\,d\lambda_{n^2}(X) = \mu(E),
+$$
+using $\det(AX) = \det A\det X$. The same computation with $R_A$ gives $\mu(EA) = \mu(E)$. For $n = 1$
+this is the measure $dx/\lvert x\rvert$ of the Examples. The measure $\mu$ is a Haar measure on
+$\operatorname{GL}_n(\mathbb{R})$ invariant on both sides.
+
+</Solution>
+</Exercise>
+
+<Exercise id="06ME" difficulty="2">
+The hypothesis $\det J_\varphi \ne 0$ can fail on a small set. Let $U, V \subseteq \mathbb{R}^n$ be open and
+$\varphi \colon U \to V$ a bijection that is $C^1$ on $U$. Let $Z \subseteq U$ be closed in $U$ and null,
+with $\det J_\varphi \ne 0$ on $U \setminus Z$, and suppose that $\varphi(Z)$ is null.
+
+1. Show that $\int_V f\,d\lambda_n = \int_U (f \circ \varphi)\lvert\det J_\varphi\rvert\,d\lambda_n$ for every
+   Borel $f \colon V \to [0, \infty]$.
+2. Deduce that $\lambda(\lbrace x^3 : x \in E\rbrace) = \int_E 3x^2\,dx$ for every Borel $E \subseteq \mathbb{R}$,
+   although $x \mapsto x^3$ is not a $C^1$ diffeomorphism of $\mathbb{R}$.
+
+<Solution>
+
+(1) The set $U' = U \setminus Z$ is open, and $\varphi$ restricted to it is $C^1$ with invertible derivative,
+so by <Ref id="01QF" /> its image $V' = \varphi(U')$ is open, and $\varphi \colon U' \to V'$ is a $C^1$
+bijection with nonzero Jacobian determinant. Since $\varphi$ is a bijection $U \to V$, we have
+$V \setminus V' = \varphi(Z)$, which is null by hypothesis, and Borel as the complement in $V$ of an open
+set. The function $f \circ \varphi$ is Borel on $U$ because $\varphi$ is continuous. So
+$$
+\int_V f = \int_{V'} f = \int_{U'} (f \circ \varphi)\lvert\det J_\varphi\rvert = \int_U (f \circ \varphi)\lvert\det J_\varphi\rvert ,
+$$
+the middle step by <Ref id="06M6" />(2) applied to $U' \to V'$, and the outer steps because $\varphi(Z)$ and $Z$ are
+null.
+
+(2) Take $\varphi(x) = x^3$, a bijection of $\mathbb{R}$ with continuous derivative $3x^2$, which vanishes
+only at $Z = \lbrace 0\rbrace$; and $\varphi(Z) = \lbrace 0\rbrace$ is null. The inverse $y \mapsto y^{1/3}$ is
+continuous but not differentiable at $0$, so $\varphi$ is not a $C^1$ diffeomorphism. The set
+$\varphi(E)$ is Borel, being the preimage of $E$ under the continuous inverse. Part (1) with
+$f = \mathbf{1}_{\varphi(E)}$ gives $\lambda(\varphi(E)) = \int \mathbf{1}_E(x)\,3x^2\,dx$. For example,
+$\lambda((0, 8)) = \int_0^2 3x^2\,dx = 8$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="06MF" difficulty="3" name="Lebesgue's criterion">
+Let $Q \subseteq \mathbb{R}^n$ be a box and $f \colon Q \to \mathbb{R}$ bounded. Suppose that the set of
+points of $Q$ where $f$ is not continuous is $\lambda_n$-null. Show that $f$ is Riemann integrable. Together
+with part (2) of <Ref id="06M0" />, this proves Lebesgue's criterion.
+
+<Hint>
+
+For $\varepsilon \gt 0$, the points where $f$ oscillates by at least $\varepsilon$ form a compact null set.
+Cover it by finitely many open boxes of small total volume.
+
+</Hint>
+
+<Hint>
+
+A compact null set $D$ can be covered by finitely many open boxes of total volume less than $\varepsilon$:
+start from the definition of $\lambda_n(D)$ as an infimum over covers by half-open boxes, enlarge each box
+slightly, and use compactness.
+
+</Hint>
+
+<Solution>
+
+Let $\lvert f\rvert \le B$ on $Q$. For $x \in Q$ and $\delta \gt 0$ let
+$\omega(x, \delta) = \sup\lbrace \lvert f(y) - f(y')\rvert : y, y' \in Q \cap B(x, \delta)\rbrace$, which
+decreases as $\delta$ decreases, and let $\omega(x) = \lim_{\delta \to 0}\omega(x, \delta)$, the
+oscillation of $f$ at $x$. If $f$ is continuous at $x$ then $\omega(x) = 0$. Fix $\varepsilon \gt 0$ and let
+$D = \lbrace x \in Q : \omega(x) \ge \varepsilon\rbrace$.
+
+*$D$ is compact and null.* If $x \in Q \setminus D$, choose $\delta$ with $\omega(x, \delta) \lt \varepsilon$.
+For $x' \in Q \cap B(x, \delta/2)$ the ball $B(x', \delta/2)$ lies in $B(x, \delta)$, so
+$\omega(x') \le \omega(x', \delta/2) \lt \varepsilon$. So $Q \setminus D$ is open in $Q$, $D$ is closed in the
+compact $Q$, hence compact. It is contained in the set of discontinuities, so it is null.
+
+*Covering $D$.* Lebesgue measure is the outer measure built from the volume of half-open boxes
+(<Ref id="06E5" /> and <Ref id="06E6" number />, part 1),
+so there are half-open boxes $R_1, R_2, \dots$ covering $D$ with $\sum_j v(R_j) \lt \varepsilon$. Enlarge each
+to a closed box $R'_j$ with $R_j \subseteq \operatorname{int} R'_j$ and $v(R'_j) \lt v(R_j) + \varepsilon 2^{-j}$.
+The open boxes $\operatorname{int} R'_j$ cover the compact $D$, so finitely many do, say
+$R'_1, \dots, R'_k$ after renumbering, and $\sum_{j \le k} v(R'_j) \lt 2\varepsilon$.
+
+*Away from $D$.* The set $K = Q \setminus \bigcup_{j \le k}\operatorname{int} R'_j$ is compact and
+$\omega \lt \varepsilon$ on $K$. For each $x \in K$ choose $\delta_x \gt 0$ with
+$\omega(x, 2\delta_x) \lt \varepsilon$. Finitely many balls $B(x_i, \delta_{x_i})$ cover $K$; let $\delta$ be
+the least of these $\delta_{x_i}$ (if $K$ is empty, let $\delta = 1$). If $A \subseteq Q$ has diameter less than $\delta$ and contains a point
+$z \in K$, then $z \in B(x_i, \delta_{x_i})$ for some $i$, and every $y \in A$ has
+$\lVert y - x_i\rVert \lt \delta + \delta_{x_i} \le 2\delta_{x_i}$, so $\sup_A f - \inf_A f \le \varepsilon$.
+
+*The partition.* Let $P$ be a partition of $Q$ whose division points in each coordinate include those
+endpoints of the sides of $R'_1, \dots, R'_k$ that lie inside the corresponding side of $Q$, refined so that
+every subbox has diameter less than $\delta$. Let $S$ be a subbox. In each coordinate, the open side of $S$
+contains no endpoint of the side of $R'_j$, so it lies inside that side or is disjoint from its interior.
+Hence either $S \subseteq R'_j$ for some $j$, or $\operatorname{int} S$ misses every $\operatorname{int} R'_j$;
+in the second case $S$ itself misses every $\operatorname{int} R'_j$ (an open set meeting the closed box
+$S$ meets its interior), so $S \subseteq K$ and $M_S - m_S \le \varepsilon$. The subboxes of the first kind
+inside a given $R'_j$ have disjoint interiors, so their volumes add up to at most $v(R'_j)$. Therefore
+$$
+U(f, P) - L(f, P) = \sum_S (M_S - m_S)\,v(S) \le \varepsilon\,v(Q) + 2B\sum_{j \le k} v(R'_j) \lt \varepsilon\,(v(Q) + 4B) .
+$$
+As $\varepsilon$ is arbitrary, $f$ is Riemann integrable by <Ref id="01QM" />(1).
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The theorems here are what later chapters mean when they integrate over regions of the plane. The
+Petersson inner product of <Ref id="00S4" /> integrates over fundamental domains, which are Borel sets
+that overlap along null boundaries; the invariance of $\mu_{\mathbb{H}}$ on Borel sets and the computation
+$\mu_{\mathbb{H}}(\mathcal{F}) = \pi/3$ are used there for every subgroup of finite index, and the folding
+argument there needs countable additivity, which only the Lebesgue integral provides. Tonelli's theorem in
+<Ref id="0697" /> completes polar coordinates for arbitrary Borel functions. The invariant measures
+$dx/\lvert x\rvert$ on $\mathbb{R}^\times$, $\lvert z\rvert^{-2}d\lambda_2$ on $\mathbb{C}^\times$ and
+$\lvert\det X\rvert^{-n}dX$ on $\operatorname{GL}_n(\mathbb{R})$ are the first examples of Haar measures,
+whose existence and uniqueness in general are proved in <Ref id="069A" />; the module of a local field in
+<Ref id="069B" /> is the abstract form of the factor $\lvert\det T\rvert$, and these measures are the
+archimedean factors of the zeta integrals of Tate's thesis (<Ref id="0039" />).

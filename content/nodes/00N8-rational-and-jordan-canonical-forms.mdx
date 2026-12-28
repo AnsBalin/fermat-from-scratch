@@ -1,0 +1,686 @@
+---
+id: "00N8"
+title: "Rational and Jordan canonical forms"
+summary: "Similarity classes of matrices over any field via invariant factors and the rational canonical form, the Jordan form when the characteristic polynomial splits, and the Jordan-Chevalley decomposition."
+kind: theorem
+area: linear-algebra
+level: undergrad
+unit: linear-algebra
+requires: ["00N7"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "dummit-foote §§12.2-12.3"
+  - "hoffman-kunze Ch. 7"
+tags: ["canonical-forms", "jordan-form", "similarity"]
+---
+
+An operator has many matrices, one for each choice of basis. Two matrices $A, B \in M_n(F)$ belong to the
+same operator exactly when they are *similar*, that is, when $B = PAP^{-1}$ for some invertible $P$
+(<Ref id="01IW" number />). Given two matrices, how can we decide whether they are similar?
+
+We already know some tests. Similar matrices have the same characteristic polynomial
+(<Ref id="01JQ" number />). But this is not enough. Over any field,
+$$
+I = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix} \quad \text{and} \quad
+U = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}
+$$
+both have characteristic polynomial $(X - 1)^2$. Since $PIP^{-1} = I$ for every invertible $P$,
+the only matrix similar to $I$ is $I$ itself, and so $U$ is not similar to $I$. In this case the
+minimal polynomial (<Ref id="01JX" number />) tells the two apart. The minimal polynomial of $I$ is
+$X - 1$. That of $U$ is $(X - 1)^2$, since $U - I \ne 0$ and $(U - I)^2 = 0$. For larger matrices even
+the characteristic and minimal polynomials together do not decide similarity; Exercise 1 gives an example of
+size $4$.
+
+A complete answer comes from modules. A matrix $A$ makes $F^n$ into a module $(F^n)_A$ over the
+polynomial ring $F[X]$, in which $X$ acts as multiplication by $A$. We have seen that $A$ and $B$
+are similar exactly when the modules $(F^n)_A$ and $(F^n)_B$ are isomorphic
+(<Ref id="01KJ" number />). And $F[X]$ is a principal ideal domain, so the structure theorem
+(<Ref id="01KM" number />) lists these modules completely: each is a sum of cyclic modules
+$F[X]/(a)$, in an essentially unique way.
+
+What remains is a translation. For each cyclic module we choose a basis in which multiplication by
+$X$ has a simple matrix. Putting these matrices together along the diagonal, we find that every
+matrix is similar to exactly one matrix of a standard shape. To compare two matrices, we compare
+their standard shapes. There are two natural choices of basis, and they lead to two standard shapes,
+the *rational canonical form* and the *Jordan canonical form*.
+
+We shall follow one matrix through the chapter:
+$$
+A_0 = \begin{pmatrix} 2 & -1 & 1 \\ 1 & 0 & 1 \\ 0 & 0 & 1 \end{pmatrix} \in M_3(\mathbb{Q}) .
+$$
+Its characteristic polynomial is $\bigl((X - 2)X + 1\bigr)(X - 1) = (X - 1)^3$, by the rule for block triangular
+matrices. The matrix $A_0 - I$ has rows $(1, -1, 1)$, $(1, -1, 1)$, $(0, 0, 0)$, and
+multiplying out gives $(A_0 - I)^2 = 0$. So the minimal polynomial is $(X - 1)^2$, and $A_0$ is not
+diagonalisable (<Ref id="01K3" number />). What does it look like in the best possible basis?
+
+## Companion matrices and Jordan blocks
+
+Throughout, $F$ is a field, $V$ is an $F$-vector space of finite dimension $n \ge 1$, and
+$T \in \operatorname{End}_F(V)$, with characteristic polynomial $\chi_T$ (<Ref id="01JM" number />) and
+minimal polynomial $m_T$. We write $V_T$ for $V$ with the $F[X]$-module structure given by $T$
+(<Ref id="01KC" number />).
+
+Let us look for a good basis of one cyclic module $F[X]/(a)$, where
+$a = X^d + c_{d-1}X^{d-1} + \cdots + c_0$ is monic. The first idea is to use the powers
+$1, X, X^2, \dots, X^{d-1}$. Multiplication by $X$ moves each of these to the next. Only at the end
+does something else happen: the last one goes to $X^d$, which in the quotient equals
+$-c_0 - c_1X - \cdots - c_{d-1}X^{d-1}$. So the matrix has ones just below the diagonal, and the
+coefficients of $a$, with their signs changed, in the last column.
+
+When $a = (X - \lambda)^m$ is a power of a linear polynomial, there is a second idea. We use the
+powers of $X - \lambda$ instead of the powers of $X$. Multiplication by $X - \lambda$ moves each to
+the next, and the last one to $(X - \lambda)^m = 0$. So multiplication by
+$X = \lambda + (X - \lambda)$ has $\lambda$ on the diagonal and a line of ones next to it. By
+tradition the basis is numbered from the highest power down, which puts the ones above the diagonal.
+
+<Definition id="01KR" name="Companion matrices and Jordan blocks">
+For a monic $a = X^d + c_{d-1}X^{d-1} + \cdots + c_1X + c_0 \in F[X]$ with $d \ge 1$, the
+*companion matrix* $C(a) \in M_d(F)$ has entries $1$ just below the diagonal, last column
+$(-c_0, -c_1, \dots, -c_{d-1})^{\mathsf{T}}$, and zeros elsewhere. For $\lambda \in F$ and $m \ge 1$,
+the *Jordan block* $J_m(\lambda) \in M_m(F)$ has $\lambda$ on the diagonal, $1$ just above it, and
+zeros elsewhere.
+</Definition>
+
+For example,
+$$
+C(X^3 + c_2X^2 + c_1X + c_0) = \begin{pmatrix} 0 & 0 & -c_0 \\ 1 & 0 & -c_1 \\ 0 & 1 & -c_2 \end{pmatrix},
+\qquad
+J_3(\lambda) = \begin{pmatrix} \lambda & 1 & 0 \\ 0 & \lambda & 1 \\ 0 & 0 & \lambda \end{pmatrix}.
+$$
+For $d = 1$ the companion matrix is $C(X + c_0) = (-c_0)$, so $C(X - \lambda) = (\lambda) = J_1(\lambda)$. The
+matrix $U$ of the opening is $J_2(1)$. The matrix of the quarter turn, $\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$, is
+$C(X^2 + 1)$.
+
+We shall often use two facts about determinants, both from part 5 of <Ref id="01JG" number />. If
+$M = \operatorname{diag}(M_1, \dots, M_k)$ is block diagonal, then $\det M = \prod_i \det M_i$, by
+the rule for block triangular matrices and induction on $k$. And the determinant of a triangular
+matrix is the product of its diagonal entries. Applied to $XI - M$, the first fact says that the
+characteristic polynomial of a block diagonal matrix is the product of the characteristic
+polynomials of the blocks.
+
+<Theorem id="01KW" name="Cyclic modules over F[X]" label="Lemma">
+Let $a \in F[X]$ be monic of degree $d \ge 1$, and let $W = F[X]/(a)$ with $T_W$ multiplication by
+$X$. The classes of $1, X, \dots, X^{d-1}$ form a basis of $W$ in which $T_W$ has matrix $C(a)$, and
+$m_{C(a)} = \chi_{C(a)} = a$.
+</Theorem>
+
+<Proof>
+**The basis.** By division with remainder (<Ref id="019U" number />, part 2), every $f \in F[X]$ is
+congruent modulo $a$ to a polynomial of degree less than $d$. So the classes of
+$1, X, \dots, X^{d-1}$ span $W$. If a combination of them is $0$ in $W$, then a polynomial of degree
+less than $d$ is a multiple of $a$, and this is only possible for the zero polynomial, because degrees add. So the classes are independent.
+
+**The matrix.** We have $X \cdot X^i = X^{i+1}$ for $i \lt d - 1$, and
+$X \cdot X^{d-1} = X^d \equiv -c_0 - c_1X - \cdots - c_{d-1}X^{d-1}$ modulo $a$. These are the
+columns of $C(a)$.
+
+**The minimal polynomial.** For $f \in F[X]$, the operator $f(T_W)$ is multiplication by $f$ on $W$. It
+is zero exactly when $f$ annihilates $F[X]/(a)$, which means $f \in (a)$ (<Ref id="01KF" number />).
+So $m_{C(a)}$ is the monic generator of $(a)$, which is $a$.
+
+**The characteristic polynomial.** By Cayley-Hamilton (<Ref id="01K0" number />) $m_{C(a)} = a$
+divides $\chi_{C(a)}$. Both are monic of degree $d$, so they are equal.
+</Proof>
+
+In particular, every monic polynomial of positive degree is the characteristic polynomial of some matrix.
+
+## The rational canonical form
+
+We now apply the structure theorem to $V_T$ and use the first of the two bases on every summand.
+
+<Theorem id="01KS" name="Rational canonical form">
+There are unique monic polynomials $a_1 \mid a_2 \mid \cdots \mid a_k$ of positive degree in $F[X]$,
+the *invariant factors* of $T$, with
+$$
+V_T \cong F[X]/(a_1) \oplus \cdots \oplus F[X]/(a_k).
+$$
+In a suitable basis $T$ has the block diagonal matrix $\operatorname{diag}(C(a_1), \dots, C(a_k))$,
+and this is the only matrix of this shape (with $a_1 \mid \cdots \mid a_k$ monic) that represents
+$T$. Moreover $a_k = m_T$ and $a_1a_2 \cdots a_k = \chi_T$.
+</Theorem>
+
+The block diagonal matrix $\operatorname{diag}(C(a_1), \dots, C(a_k))$ is called the *rational
+canonical form* of $T$. The word "rational" refers to the entries. They are coefficients of the
+$a_i$, which lie in $F$ itself, and no roots of polynomials have to be found.
+
+<Proof>
+**The invariant factors.** The module $V_T$ is finitely generated and torsion
+(<Ref id="01KJ" number />, part 3). By the structure theorem (<Ref id="01KM" number />) it is
+$F[X]^r \oplus \bigoplus_i F[X]/(d_i)$ with nonzero non-units $d_1 \mid \cdots \mid d_k$. A nonzero
+element of $F[X]^r$ is not torsion, so $r = 0$. The units of $F[X]$ are the nonzero constants, because
+degrees add (<Ref id="019B" number />). So each $d_i$ has positive degree, and dividing by its leading
+coefficient we find exactly one monic generator $a_i$ of the ideal $(d_i)$. The ideals $(d_i)$ are
+determined by $V_T$, and so the $a_i$ are determined by $T$.
+
+**The matrix.** Let $\phi \colon \bigoplus_i F[X]/(a_i) \to V_T$ be an isomorphism of
+$F[X]$-modules. It is a linear bijection that carries multiplication by $X$ to $T$
+(<Ref id="01KJ" number />, part 2). Take the basis $1, X, X^2, \dots$ of the lemma in each summand.
+In the resulting basis of the direct sum, multiplication by $X$ has the matrix
+$\operatorname{diag}(C(a_1), \dots, C(a_k))$. So $T$ has the same matrix in the image of this basis
+under $\phi$.
+
+**Uniqueness of the matrix.** Suppose that $T$ also has the matrix
+$\operatorname{diag}(C(b_1), \dots, C(b_l))$ in some basis of $V$, with $b_1 \mid \cdots \mid b_l$
+monic of positive degree. By the lemma, multiplication by $X$ on $\bigoplus_i F[X]/(b_i)$ has this
+matrix too. The linear map that carries the one basis to the other is therefore a bijection
+$\bigoplus_i F[X]/(b_i) \to V$ carrying multiplication by $X$ to $T$, that is, an isomorphism of
+$F[X]$-modules. So $V_T \cong \bigoplus_i F[X]/(b_i)$. By the uniqueness of the invariant factors,
+$l = k$ and $b_i = a_i$.
+
+**The minimal polynomial.** For $f \in F[X]$ we have $f(T) = 0$ exactly when $f$ annihilates $V_T$,
+that is, when it annihilates every summand $F[X]/(a_i)$. This means $a_i \mid f$ for all $i$
+(<Ref id="01KF" number />). Since every $a_i$ divides $a_k$, it is the same as $a_k \mid f$. So
+$m_T = a_k$.
+
+**The characteristic polynomial.** It is the product of the characteristic polynomials of the blocks,
+so $\chi_T = \prod_i \chi_{C(a_i)} = \prod_i a_i$ by the lemma.
+</Proof>
+
+For a matrix $A \in M_n(F)$, the invariant factors of $A$ are those of the operator $v \mapsto Av$
+on $F^n$, that is, of the module $(F^n)_A$.
+
+For our matrix $A_0$ the last sentence of the theorem is enough to find everything. The largest
+invariant factor is the minimal polynomial $(X - 1)^2$, and the product of all of them is
+$\chi = (X - 1)^3$. So $k = 2$ and
+$$
+a_1 = X - 1, \qquad a_2 = (X - 1)^2 = X^2 - 2X + 1 .
+$$
+The rational canonical form of $A_0$ is
+$$
+\operatorname{diag}\bigl(C(X - 1), C(X^2 - 2X + 1)\bigr) =
+\begin{pmatrix} 1 & 0 & 0 \\ 0 & 0 & -1 \\ 0 & 1 & 2 \end{pmatrix}.
+$$
+We can find a suitable basis as well. The vector $w_1 = (0, 1, 1)$ satisfies $A_0w_1 = w_1$ and spans the
+first block. For the second block we start with $w_2 = e_1$ and take
+$w_3 = A_0e_1 = (2, 1, 0)$. Then
+$$
+A_0w_3 = (3, 2, 0) = -w_2 + 2w_3 ,
+$$
+as the last column of the companion matrix requires. The matrix with columns $w_1, w_2, w_3$ has determinant $1$, so
+these three vectors form a basis.
+
+<Exercise id="1UT0" kind="check">
+Show that a $2 \times 2$ matrix that is not a scalar multiple of the identity is determined up to
+similarity by its trace and its determinant.
+
+<Solution>
+
+The degrees of the invariant factors add up to $2$. If there are two, both have degree $1$, and
+$a_1 \mid a_2$ makes them equal, say $X - c$. Then $m_A = X - c$ and $A = cI$. So a matrix that is not
+scalar has a single invariant factor, which is $\chi_A = X^2 - (\operatorname{tr}A)X + \det A$. So $A$ is
+similar to $C(\chi_A)$.
+
+</Solution>
+</Exercise>
+
+## Similarity
+
+In the example we knew the minimal polynomial. In general we need a way to compute the invariant
+factors directly from the matrix. The next theorem provides one. It also shows that a larger field
+cannot make two matrices similar that were not similar before.
+
+<Theorem id="01KT" name="Similarity">
+Let $A, B \in M_n(F)$.
+
+1. $A$ and $B$ are similar if and only if they have the same invariant factors.
+2. The invariant factors of $A$ are the nonconstant diagonal entries of a Smith normal form of
+   $XI - A$ over $F[X]$ (<Ref id="01KK" number />), each multiplied by a constant to make it monic.
+3. If $K$ is a field containing $F$ and $A, B$ are similar in $M_n(K)$, they are similar in $M_n(F)$.
+</Theorem>
+
+The idea of part 2 is to describe the module $(F^n)_A$ by generators and relations. The vectors
+$e_1, \dots, e_n$ generate it. There is one evident relation for each $j$: the element $X \cdot e_j$
+is $Ae_j$, that is, $Xe_j - \sum_i a_{ij}e_i = 0$. The coefficients of this relation are exactly the
+$j$-th column of $XI - A$. The work is to show that there are no other relations beyond the
+consequences of these.
+
+<Proof>
+**(1)** The matrices $A$ and $B$ are similar if and only if $(F^n)_A \cong (F^n)_B$
+(<Ref id="01KJ" number />, part 2). By existence and uniqueness in the structure theorem, this holds if
+and only if the invariant factors agree.
+
+**(2)** Let $\varepsilon \colon F[X]^n \to (F^n)_A$ be the $F[X]$-linear map that sends the $j$-th
+standard basis vector to $e_j$ (<Ref id="01KG" number />). It is surjective. Let
+$L = (XI - A)F[X]^n$ be the submodule generated by the columns of $XI - A$. We claim that
+$\ker\varepsilon = L$.
+
+*The kernel contains $L$.* The $j$-th column of $XI - A$ is $Xe_j - \sum_i a_{ij}e_i$. The map
+$\varepsilon$ sends it to $Ae_j - Ae_j = 0$.
+
+*Every element of $F[X]^n$ is congruent modulo $L$ to a constant vector.* For a constant vector
+$u \in F^n$ we have $Xu - Au = (XI - A)u \in L$, so $Xu \equiv Au$ modulo $L$. Here $Au$ is again
+constant. Repeating this, $X^iu \equiv A^iu$ for every $i \ge 0$. An arbitrary element of $F[X]^n$ is a
+sum $\sum_i X^iu_i$ with constant vectors $u_i$, and so it is congruent to the constant vector
+$\sum_i A^iu_i$.
+
+*The kernel is contained in $L$.* Let $f \in \ker\varepsilon$ and let $u$ be a constant vector with
+$f - u \in L$. Since $\varepsilon$ is zero on $L$, we get
+$0 = \varepsilon(f) = \varepsilon(u) = u$. So $f = f - u \in L$.
+
+By the first isomorphism theorem (<Ref id="01KE" number />, part 1), $(F^n)_A \cong F[X]^n/(XI - A)F[X]^n$. Let
+$P(XI - A)Q = D$ be a Smith form with diagonal entries $d_1 \mid \cdots \mid d_n$. By <Ref id="1USX" number />,
+$$
+(F^n)_A \cong F[X]/(d_1) \oplus \cdots \oplus F[X]/(d_n) .
+$$
+The product $d_1 \cdots d_n = \det D = \det P \cdot \chi_A \cdot \det Q$ is not $0$, so every
+$d_i$ is nonzero. The constant $d_i$ contribute the module $0$. The others are nonzero non-units, each
+dividing the next. By uniqueness in the structure theorem they generate the same ideals as the
+invariant factors of $A$.
+
+**(3)** Let $P(XI - A)Q = D$ be a Smith form over $F[X]$. A matrix in $\operatorname{GL}_n(F[X])$ has
+an inverse with entries in $F[X] \subseteq K[X]$, so it lies in $\operatorname{GL}_n(K[X])$. And
+divisibility in $F[X]$ implies divisibility in $K[X]$. So $D$ is also a Smith form of $XI - A$ over
+$K[X]$. By part 2, the invariant factors of $A$ over $K$ are the same polynomials as those over $F$.
+
+If $A$ and $B$ are similar over $K$, their invariant factors over $K$ agree by part 1. So those over
+$F$ agree, and by part 1 again $A$ and $B$ are similar over $F$.
+</Proof>
+
+Let us test part 2 on $A_0$. We swap the first two columns of $XI - A_0$ and then use the entry $1$ in the
+corner to clear its row and column:
+$$
+\begin{pmatrix} X - 2 & 1 & -1 \\ -1 & X & -1 \\ 0 & 0 & X - 1 \end{pmatrix} \longrightarrow
+\begin{pmatrix} 1 & X - 2 & -1 \\ X & -1 & -1 \\ 0 & 0 & X - 1 \end{pmatrix} \longrightarrow
+\begin{pmatrix} 1 & 0 & 0 \\ 0 & -(X - 1)^2 & X - 1 \\ 0 & 0 & X - 1 \end{pmatrix} .
+$$
+In the last step the middle entry is $-1 - X(X - 2) = -(X - 1)^2$, and the entry to its right is
+$-1 + X$. Subtracting the third row from the second gives $\operatorname{diag}(1, -(X - 1)^2, X - 1)$. Swapping the
+last two rows and the last two columns, and multiplying a row by $-1$, we reach the Smith form
+$\operatorname{diag}(1, X - 1, (X - 1)^2)$. The nonconstant entries are $a_1$ and $a_2$, as we found before.
+
+Part 3 is useful even for matrices over $\mathbb{Q}$ or $\mathbb{R}$: we may test similarity over
+$\mathbb{C}$, where more tools are available. The next section provides the main one.
+
+## The Jordan canonical form
+
+The rational canonical form exists over every field, but it does not show the eigenvalues, and
+powers of a companion matrix are hard to compute. When $\chi_T$ is a product of linear factors, as
+it always is over $\mathbb{C}$, we can do better. The elementary divisors of $V_T$
+(<Ref id="01KN" number />) are then powers of polynomials $X - \lambda$. We split the module into
+the corresponding pieces, and use the second of our two bases on each.
+
+<Theorem id="01KU" name="Jordan canonical form">
+Suppose $\chi_T$ splits into linear factors over $F$. Then $V$ has a basis in which $T$ has matrix
+$\operatorname{diag}(J_{m_1}(\lambda_1), \dots, J_{m_t}(\lambda_t))$, and the blocks are unique up
+to order. For $\lambda \in F$ and $j \ge 1$, the number of blocks $J_m(\lambda)$ with $m \ge j$ is
+$$
+\dim\ker(T - \lambda)^j - \dim\ker(T - \lambda)^{j-1}.
+$$
+Moreover $V = \bigoplus_\lambda V(\lambda)$, where $V(\lambda) = \ker(T - \lambda)^n$ is the
+*generalised eigenspace*, and $\dim V(\lambda)$ is the multiplicity of $\lambda$ as a root of
+$\chi_T$.
+</Theorem>
+
+Here $(T - \lambda)^0$ is the identity, whose kernel is $0$. For $j = 1$ the formula says that the number of
+all blocks with eigenvalue $\lambda$ is $\dim\ker(T - \lambda)$, the dimension of the eigenspace. So the
+kernels of the powers of $T - \lambda$ contain the complete answer, and they can be found by row reduction.
+
+The formula becomes visible if we draw the basis. On a block $J_m(\lambda)$ with basis
+$v_1, \dots, v_m$, the operator $T - \lambda$ sends $v_i$ to $v_{i-1}$, and $v_1$ to $0$. So each block is a
+chain, down which $T - \lambda$ moves one step at a time.
+
+<Diagram name="00N8-jordan-chains" alt="Four columns of dots standing side by side, of heights 3, 2, 2 and 1, labelled J3, J2, J2 and J1. In each column downward arrows lead from each dot to the one below, and from the lowest dot to a 0. The dots of the lowest row are enclosed in a shaded band labelled ker(T - lambda), dimension 4. The next row adds 3 dots and is labelled ker (T - lambda) squared, dimension 7. The top row adds 1 dot and is labelled ker (T - lambda) cubed, dimension 8.">
+The basis vectors for four Jordan blocks with the same eigenvalue $\lambda$, of sizes $3, 2, 2, 1$. Each arrow is
+$T - \lambda$. The kernel of $(T - \lambda)^j$ is spanned by the lowest $j$ rows, so the $j$-th row has one dot
+for each block of size at least $j$.
+</Diagram>
+
+<Proof>
+**Existence.** Write $\chi_T = \prod_\lambda (X - \lambda)^{n_\lambda}$, the product being over the distinct roots. Each invariant factor $a_i$
+divides $\chi_T = a_1 \cdots a_k$. So by unique factorisation in $F[X]$ (<Ref id="019Z" number />) the
+only monic irreducible polynomials dividing $a_i$ are among the $X - \lambda$. Hence the elementary divisors of $V_T$
+are powers $(X - \lambda)^m$, and $V_T$ is a direct sum of modules $F[X]/((X - \lambda)^m)$.
+
+In such a module take the classes
+$$
+v_1 = (X - \lambda)^{m-1}, \ v_2 = (X - \lambda)^{m-2}, \ \dots, \ v_m = 1 .
+$$
+They are polynomials of the degrees $m - 1, m - 2, \dots, 0$. A nonzero combination of them is a nonzero polynomial of
+degree less than $m$, because the term of highest degree cannot cancel, and so it is not a multiple of $(X - \lambda)^m$. So the $m$ classes are
+independent, and they form a basis of the $m$-dimensional space. Multiplication by $X = \lambda + (X - \lambda)$ sends $v_1$ to
+$\lambda v_1$, since $(X - \lambda)^m = 0$ in the quotient, and it sends $v_i$ to $\lambda v_i + v_{i-1}$ for $i \ge 2$. These are the
+columns of $J_m(\lambda)$. Taking the bases of all summands together gives the Jordan form of $T$.
+
+**The counting formula.** Take any basis in which $T$ has a matrix as in the statement. Each block
+spans a $T$-stable subspace, and $V$ is the direct sum of these subspaces. So the kernel of
+$(T - \lambda)^j$ is the direct sum of its kernels on the blocks. We compute them.
+
+On a block $J_m(\mu)$ with $\mu \ne \lambda$, the matrix $J_m(\mu) - \lambda I$ is triangular with
+the nonzero number $\mu - \lambda$ on the diagonal. So it is invertible, and the kernel is $0$.
+
+On a block $J_m(\lambda)$, the operator $T - \lambda$ sends $v_1 \mapsto 0$ and $v_i \mapsto v_{i-1}$. So $(T - \lambda)^j$ sends
+$v_i$ to $0$ if $i \le j$ and to $v_{i-j}$ if $i \gt j$. Its kernel is the span of
+$v_1, \dots, v_{\min(j, m)}$, of dimension $\min(j, m)$. Hence
+$$
+\dim\ker(T - \lambda)^j - \dim\ker(T - \lambda)^{j-1} = \sum_{\text{blocks } J_m(\lambda)} \bigl(\min(j, m) - \min(j - 1, m)\bigr),
+$$
+and each term is $1$ if $m \ge j$, and $0$ otherwise.
+
+**Uniqueness.** The left side of the formula depends only on $T$. The number of blocks equal to
+$J_m(\lambda)$ is the count for $j = m$ minus the count for $j = m + 1$. So the blocks are
+determined up to order.
+
+**The generalised eigenspaces.** Every block has size $m \le n$, so $\min(n, m) = m$. By the
+computation above, $V(\lambda) = \ker(T - \lambda)^n$ is spanned by the basis vectors of the blocks
+with eigenvalue $\lambda$. These sets of vectors, for the different $\lambda$, make up the whole
+basis. So $V = \bigoplus_\lambda V(\lambda)$. The characteristic polynomial of a block $J_m(\mu)$ is
+$(X - \mu)^m$, since $XI - J_m(\mu)$ is triangular. So $\chi_T$ is the product of the $(X - \mu)^m$
+over all blocks. By unique factorisation, the total size of the blocks with eigenvalue $\lambda$,
+which is $\dim V(\lambda)$, equals $n_\lambda$.
+</Proof>
+
+In particular, $T$ is diagonalisable exactly when all its Jordan blocks have size $1$. If there is a
+block of size $m \ge 2$, then $\ker(T - \lambda)^2$ is larger than $\ker(T - \lambda)$ for its
+eigenvalue $\lambda$. So the eigenspace of $\lambda$ is smaller than $V(\lambda)$, the dimensions of all the
+eigenspaces add up to less than $n$, and the eigenvectors do not span $V$.
+
+The generalised eigenspaces were introduced in <Ref id="00N5" /> as $\ker(T - \lambda)^e$, where $e$
+is the exponent of $X - \lambda$ in $m_T$. This is the same subspace. Since $e \le n$, we have
+$\ker(T - \lambda)^e \subseteq V(\lambda)$ for every $\lambda$. The primary decomposition
+(<Ref id="01K2" number />) says that $V$ is the direct sum of the smaller spaces, and it is also the
+direct sum of the $V(\lambda)$, so the two agree for every $\lambda$.
+
+For $A_0$ the only eigenvalue is $1$. The matrix $A_0 - I$ has rank $1$, so $\dim\ker(A_0 - I) = 2$, and
+$(A_0 - I)^2 = 0$, so $\dim\ker(A_0 - I)^2 = 3$. So there are two blocks, one of which has size at least $2$, and the Jordan form is
+$$
+\operatorname{diag}(J_2(1), J_1(1)) = \begin{pmatrix} 1 & 1 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix} .
+$$
+A basis is found by walking down a chain. Take $v_2 = e_1$, which is not in $\ker(A_0 - I)$, and
+$v_1 = (A_0 - I)e_1 = (1, 1, 0)$. Complete $v_1$ to a basis of $\ker(A_0 - I)$, the plane
+$x - y + z = 0$, with $v_3 = (0, 1, 1)$. Since $v_2$ lies outside this plane, the three vectors form a basis. This answers the question of the opening. In the basis $v_1, v_2, v_3$ the operator fixes $v_1$ and
+$v_3$, and it sends $v_2$ to $v_1 + v_2$.
+
+The hypothesis that $\chi_T$ splits cannot be dropped. The characteristic polynomial of a matrix in
+Jordan form is a product of linear factors $X - \lambda$ with $\lambda \in F$, so an operator that
+has a Jordan form over $F$ has a split characteristic polynomial. The quarter turn over
+$\mathbb{R}$, with $\chi = X^2 + 1$, has none.
+
+## The Jordan-Chevalley decomposition
+
+A Jordan matrix is the sum of its diagonal and the ones above the diagonal. The first part is
+diagonalisable, and the second is nilpotent. (Recall that $N$ is *nilpotent* if $N^j = 0$ for some
+$j \ge 1$.) So every operator with a split characteristic polynomial is a sum of a diagonalisable
+and a nilpotent one. The next theorem says that with one more condition, that the two parts commute,
+this decomposition does not depend on the Jordan basis.
+
+<Theorem id="01KV" name="Jordan-Chevalley decomposition">
+Suppose $\chi_T$ splits into linear factors over $F$. There are unique $S, N \in \operatorname{End}_F(V)$
+with $T = S + N$, $S$ diagonalisable, $N$ nilpotent and $SN = NS$. Both $S$ and $N$ are polynomials
+in $T$.
+</Theorem>
+
+The condition $SN = NS$ is needed for uniqueness. Take
+$$
+T = \begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix} =
+\begin{pmatrix} 1 & 0 \\ 0 & 2 \end{pmatrix} + \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix} .
+$$
+Here $T$ has two distinct eigenvalues, so it is itself diagonalisable (<Ref id="01JT" number />), and the decomposition of the theorem is
+$S = T$, $N = 0$. The sum on the right is another way of writing $T$ as a diagonalisable plus a nilpotent
+matrix. But its two terms do not commute: their products in the two orders are
+$\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$ and $\begin{pmatrix} 0 & 2 \\ 0 & 0 \end{pmatrix}$.
+
+How shall we prove uniqueness? If $T = S' + N'$ is another decomposition, we would like to compare
+$S$ with $S'$, and for this they should commute with each other. We know that $S'$ commutes with
+$T$. So it commutes with $S$ if $S$ is a *polynomial in $T$*. This is why the theorem includes that
+statement, and why we do not simply read $S$ off a Jordan basis. Instead we build the projections
+onto the generalised eigenspaces $V(\lambda)$ as polynomials in $T$, using Bézout's identity.
+
+<Proof part="existence">
+Let $\lambda_1, \dots, \lambda_s$ be the distinct roots of $\chi_T$, with multiplicities
+$n_1, \dots, n_s$, and put $V_i = V(\lambda_i)$. By <Ref id="01KU" number />,
+$V = V_1 \oplus \cdots \oplus V_s$ and $\dim V_i = n_i$. So each block with eigenvalue $\lambda_i$ has size at most
+$n_i$, and $(T - \lambda_i)^{n_i}$ is zero on $V_i$.
+
+**Step 1: Bézout.** Put $q_i = \chi_T/(X - \lambda_i)^{n_i}$, the product of the other factors. We claim that the $q_i$ have no
+common factor. Let $g$ be the monic generator of the ideal $(q_1, \dots, q_s)$ of $F[X]$. Since $g \mid q_1 \mid \chi_T$, every monic irreducible factor
+of $g$ is some $X - \lambda_j$. But $g$ divides $q_j$, and $X - \lambda_j$ does not divide $q_j$ (<Ref id="01K5" number />). So
+$g$ has no irreducible factor, $g = 1$, and
+$$
+u_1q_1 + \cdots + u_sq_s = 1 \quad \text{for some } u_1, \dots, u_s \in F[X] .
+$$
+
+**Step 2: the projections.** Let $E_i = (u_iq_i)(T)$. If $j \ne i$, then $(X - \lambda_j)^{n_j}$
+divides $q_i$, so $E_i$ is $0$ on $V_j$. Since $E_1 + \cdots + E_s = \mathrm{id}$ by Step 1, it
+follows that $E_i$ is the identity on $V_i$. So $E_i$ is the projection onto $V_i$ along the other
+summands.
+
+**Step 3: $S$ and $N$.** Put
+$$
+p = \lambda_1u_1q_1 + \cdots + \lambda_su_sq_s, \qquad S = p(T) = \lambda_1E_1 + \cdots + \lambda_sE_s, \qquad N = T - S .
+$$
+Then $S$ acts on $V_i$ as multiplication by $\lambda_i$. So a basis of $V$ made up of bases of the $V_i$ consists of
+eigenvectors of $S$, and $S$ is diagonalisable. On $V_i$ the operator $N$ equals $T - \lambda_i$, so
+$N^{n_i}$ is zero there. Hence $N^n = 0$ on every $V_i$, and so on $V$. Finally $S$ and $N$ are both
+polynomials in $T$, and any two of these commute (<Ref id="01JZ" number />, part 1). So $SN = NS$.
+</Proof>
+
+<Proof part="uniqueness">
+Let $T = S' + N'$ be another decomposition with the same properties. Since $S'$ commutes with $N'$, it commutes with
+$S' + N' = T$, and so with the polynomial $S = p(T)$. In the same way $N'$ commutes with $T$, and so with $N$. From $S + N = S' + N'$ we get
+$$
+S - S' = N' - N .
+$$
+We show that the left side is diagonalisable and the right side is nilpotent.
+
+*The left side.* The operators $S$ and $S'$ are diagonalisable and commute. So there is one basis in
+which both are diagonal (<Ref id="01K4" number />, part 1), and in this basis $S - S'$ is diagonal.
+
+*The right side.* If a power of an operator on $V$ is zero, then its $n$-th power is zero: its minimal polynomial divides some $X^j$, so it is a power of $X$, and it has degree at most $n$
+(<Ref id="01K1" number />). So $N^n = N'^n = 0$. Since $N$ and $N'$ commute, the binomial theorem
+applies:
+$$
+(N' - N)^{2n} = \sum_{i=0}^{2n} \binom{2n}{i} N'^{\,i}(-N)^{2n-i} = 0 .
+$$
+Every term is zero, because $i \ge n$ or $2n - i \ge n$.
+
+So $S - S'$ has a diagonal matrix, some power of which is zero. Then every diagonal entry has a
+power equal to $0$, so it is $0$ itself. Hence $S - S' = 0$, and so $S = S'$ and $N = N'$.
+</Proof>
+
+The diagonalisable part $S$ has the same eigenvalues as $T$, with the same multiplicities. The
+nilpotent part measures how far $T$ is from being diagonalisable: by uniqueness, $N = 0$ exactly
+when $T$ is diagonalisable.
+
+For $A_0$ there is one eigenvalue, so $S = I$ and $N = A_0 - I$. For an example with a more interesting polynomial, let
+$T = \operatorname{diag}(J_2(1), J_1(2))$, with $\chi_T = (X - 1)^2(X - 2)$. Then
+$q_1 = X - 2$ and $q_2 = (X - 1)^2$, and
+$$
+-X(X - 2) + (X - 1)^2 = 1 .
+$$
+So $u_1 = -X$, $u_2 = 1$, and $p = 1 \cdot (-X)(X - 2) + 2 \cdot (X - 1)^2 = X^2 - 2X + 2$. The theorem says that $S = T^2 - 2T + 2I$ is
+the diagonal part of $T$. Indeed $J_2(1)^2 - 2J_2(1) + 2I = (J_2(1) - I)^2 + I = I$, and $2^2 - 2 \cdot 2 + 2 = 2$, so
+$S = \operatorname{diag}(1, 1, 2)$.
+
+The theorem also needs its hypothesis. Let $T$ be the quarter turn of $\mathbb{R}^2$, and suppose
+that $T = S + N$ with $S$ diagonalisable over $\mathbb{R}$, $N$ nilpotent and $SN = NS$. Then $S$
+commutes with $T = S + N$, so each eigenspace of $S$ is $T$-stable. A quarter turn has no stable
+line, so $S$ has only one eigenspace, the whole plane, and $S = \lambda$ is a scalar. Then
+$N = T - \lambda$ has determinant $\lambda^2 + 1 \ne 0$ and is not nilpotent.
+
+## Examples
+
+**Conjugacy classes of $\operatorname{GL}_2(\mathbb{F}_q)$.** Let $\mathbb{F}_q$ be a finite field
+with $q$ elements, for instance $\mathbb{F}_p = \mathbb{Z}/p$. Two invertible matrices are similar
+exactly when they are conjugate in the group $\operatorname{GL}_2(\mathbb{F}_q)$. So the similarity
+theorem lets us count its conjugacy classes: they correspond to the possible lists of invariant
+factors.
+
+Let $A \in \operatorname{GL}_2(\mathbb{F}_q)$. The degrees of the invariant factors add up to $2$, since
+their product is $\chi_A$. So there are two cases. Either there are two invariant factors of degree $1$. They are equal
+because $a_1 \mid a_2$, so both are $X - a$, the minimal polynomial is $X - a$, and $A = aI$ is
+scalar. Or there is a single invariant factor $a_1 = \chi_A$ of degree $2$, which can be any monic quadratic polynomial
+$X^2 - (\operatorname{tr}A)X + \det A$ with nonzero constant term. There are $q - 1$ scalar classes and
+$q(q - 1)$ classes of the second kind, so
+$$
+(q - 1) + q(q - 1) = q^2 - 1
+$$
+classes in all. We sort the second kind by the roots of $\chi_A$.
+
+- If $\chi_A = (X - a)(X - b)$ with $a \ne b$, then $A$ is similar to $\operatorname{diag}(a, b)$. The pairs $\{a, b\}$ of distinct nonzero
+  elements number $(q - 1)(q - 2)/2$.
+- If $\chi_A = (X - a)^2$ and $A$ is not scalar, then $A$ is similar to $J_2(a)$. There are $q - 1$ such classes.
+- In the remaining classes $\chi_A$ is irreducible, and $A$ is similar to $C(\chi_A)$. Their number is
+  $q(q - 1) - (q - 1)(q - 2)/2 - (q - 1) = (q^2 - q)/2$.
+
+For $q = 3$ these numbers are $1$, $2$ and $3$, and with the $2$ scalar classes they add up to
+$8 = 3^2 - 1$.
+
+A matrix $A$ with $\chi_A = (X - 1)^2$ is called *unipotent*. Taking $a = 1$ above, we see that
+every unipotent $A \ne I$ in $\operatorname{GL}_2(\mathbb{F}_q)$ is conjugate to the matrix
+$U = J_2(1)$ of the opening.
+
+**When $\chi$ does not split.** The quarter turn $\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$ has
+$\chi = X^2 + 1$. Over $\mathbb{R}$ there is no Jordan form, and the matrix is its own rational
+canonical form $C(X^2 + 1)$. Over $\mathbb{C}$ we have $X^2 + 1 = (X - i)(X + i)$, and the matrix is
+similar to $\operatorname{diag}(i, -i)$. The rational canonical form over $\mathbb{C}$ is still
+$C(X^2 + 1)$. This illustrates part 3 of the similarity theorem: the invariant factors do not change
+when the field grows, although the elementary divisors may.
+
+**Powers of a matrix.** The Jordan form makes powers easy to compute. For $J = J_2(\lambda) = \lambda I + N$ with
+$N^2 = 0$, the binomial theorem gives $J^k = \lambda^kI + k\lambda^{k-1}N$ for $k \ge 1$, that is,
+$$
+J_2(\lambda)^k = \begin{pmatrix} \lambda^k & k\lambda^{k-1} \\ 0 & \lambda^k \end{pmatrix} .
+$$
+For $A_0$ we have $A_0 = I + N$ with $N^2 = 0$, so $A_0^k = I + kN = I + k(A_0 - I)$. For instance the first row of $A_0^{100}$
+is $(101, -100, 100)$.
+
+## Exercises
+
+<Exercise id="02Y1" difficulty="1">
+Show that the similarity classes of nilpotent $4 \times 4$ matrices over $F$ correspond to the
+partitions of $4$, and list them. Find two that have the same characteristic and minimal
+polynomials.
+
+<Solution>
+
+If $A$ is nilpotent, $m_A$ divides some $X^j$, so $m_A = X^c$; every invariant factor divides
+$a_k = m_A$, so is a power of $X$, and $\chi_A = a_1 \cdots a_k = X^4$ splits. So $A$ has a Jordan
+form with all eigenvalues $0$, determined by the block sizes, a partition of $4$. Conversely each
+partition gives a nilpotent matrix. The five classes are
+$$
+J_4(0), \quad J_3(0) \oplus J_1(0), \quad J_2(0) \oplus J_2(0), \quad J_2(0) \oplus J_1(0) \oplus J_1(0), \quad 0 .
+$$
+Their minimal polynomials are $X^m$ with $m$ the largest block. So $J_2(0) \oplus J_2(0)$ and
+$J_2(0) \oplus J_1(0) \oplus J_1(0)$ both have $\chi = X^4$ and $m = X^2$, but are not similar
+(their kernels have dimensions $2$ and $3$).
+
+</Solution>
+</Exercise>
+
+<Exercise id="02Y2" difficulty="2">
+Show that every $A \in M_n(F)$ is similar to its transpose.
+
+<Solution>
+
+Let $P(XI - A)Q = D$ be a Smith form over $F[X]$. Transposing, and using
+$(XI - A)^{\mathsf{T}} = XI - A^{\mathsf{T}}$,
+$$
+Q^{\mathsf{T}}(XI - A^{\mathsf{T}})P^{\mathsf{T}} = D^{\mathsf{T}} = D .
+$$
+Since $\det Q^{\mathsf{T}} = \det Q$ and $\det P^{\mathsf{T}} = \det P$ are units, $Q^{\mathsf{T}}$
+and $P^{\mathsf{T}}$ are invertible over $F[X]$ (<Ref id="01JH" number />: a matrix over a commutative ring is
+invertible exactly when its determinant is a unit). So $D$ is also a
+Smith form of $XI - A^{\mathsf{T}}$, and $A$, $A^{\mathsf{T}}$ have the same invariant factors by
+part 2 of the similarity theorem. By part 1 they are similar.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02Y3" difficulty="2">
+Find the Jordan form of
+$$
+A = \begin{pmatrix} 2 & 0 & 1 & -1 \\ 0 & 2 & 1 & -1 \\ 3 & -3 & 5 & -6 \\ 3 & -3 & 3 & -4 \end{pmatrix}
+\in M_4(\mathbb{Q}),
+$$
+given that $\chi_A = (X - 2)^3(X + 1)$.
+
+<Solution>
+
+Here
+$$
+A - 2I = \begin{pmatrix} 0 & 0 & 1 & -1 \\ 0 & 0 & 1 & -1 \\ 3 & -3 & 3 & -6 \\ 3 & -3 & 3 & -6 \end{pmatrix},
+\qquad
+(A - 2I)^2 = \begin{pmatrix} 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & 0 \\ -9 & 9 & -9 & 18 \\ -9 & 9 & -9 & 18 \end{pmatrix}.
+$$
+In the first, rows $1$ and $2$ are equal, rows $3$ and $4$ are equal, and $(0, 0, 1, -1)$ and
+$(3, -3, 3, -6)$ are independent, so it has rank $2$ and $\dim\ker(A - 2I) = 2$. The second has
+rank $1$, so $\dim\ker(A - 2I)^2 = 3$. Also $\dim\ker(A - 2I)^3 \le \dim V(2) = 3$, the
+multiplicity of $2$. By the counting formula, for $\lambda = 2$ there are $2$ blocks of size at
+least $1$, one of size at least $2$, and none of size $3$. The root
+$-1$ is simple, giving one block $J_1(-1)$. So the Jordan form is
+$\operatorname{diag}(J_2(2), J_1(2), J_1(-1))$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02Y4" difficulty="3">
+Suppose $m_T = \chi_T$. Show that the operators on $V$ that commute with $T$ are exactly the
+polynomials in $T$.
+
+<Hint>
+
+Commuting with $T$ means being $F[X]$-linear on $V_T$.
+
+</Hint>
+
+<Solution>
+
+Polynomials in $T$ commute with $T$. Conversely, since $a_k = m_T = \chi_T = a_1 \cdots a_k$ and every
+$a_i$ has positive degree, $k = 1$: $V_T \cong F[X]/(\chi_T)$ is cyclic, generated by some $v$. If
+$S$ commutes with $T$, it is $F[X]$-linear on $V_T$ (<Ref id="01KJ" number />). Write $Sv = b(T)v$ for some
+$b \in F[X]$, possible because $v$ generates. Then for every $f$,
+$$
+S(f(T)v) = f(T)Sv = f(T)b(T)v = b(T)(f(T)v),
+$$
+and the vectors $f(T)v$ are all of $V$. So $S = b(T)$. The hypothesis matters: for $T = I$ on $F^2$,
+$m_T = X - 1 \ne \chi_T$, and every operator commutes with $T$, but the polynomials in $I$ are only
+the scalars.
+
+</Solution>
+</Exercise>
+
+<Exercise id="1UT1" difficulty="2">
+Let $p \in F[X]$ be monic and irreducible of degree $d$. Show that there is a matrix $A \in M_n(F)$ with
+$p(A) = 0$ if and only if $d$ divides $n$, and that any two such matrices are similar. What does this say
+about real matrices with $A^2 = -I$?
+
+<Solution>
+
+If $p(A) = 0$, then $m_A \mid p$. Every invariant factor $a_i$ divides $a_k = m_A$, so it divides
+$p$. As $a_i$ is monic of positive degree and $p$ is irreducible, $a_i = p$ for every $i$. So
+$\chi_A = p^k$, and comparing degrees gives $n = kd$. Hence $d \mid n$, and the list of invariant
+factors is $p$ repeated $n/d$ times. Any two such matrices have the same invariant factors, so they
+are similar (<Ref id="01KT" number />, part 1).
+
+Conversely, if $n = kd$, take $A = \operatorname{diag}(C(p), \dots, C(p))$ with $k$ blocks. Then
+$p(A) = 0$, since $p(C(p)) = 0$ (<Ref id="01KW" number />).
+
+For $F = \mathbb{R}$ and $p = X^2 + 1$: there is a real $n \times n$ matrix with $A^2 = -I$ only for
+even $n$, and then it is similar to $n/2$ copies of the quarter turn along the diagonal.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The question of the opening is settled: two matrices are similar exactly when their invariant
+factors agree, and these can be computed by row and column operations on $XI - A$.
+
+- Later in the book, the points of order $p$ on an elliptic curve form a $2$-dimensional vector
+  space over $\mathbb{F}_p$, and the Galois group acts on it through a homomorphism to
+  $\operatorname{GL}_2(\mathbb{F}_p)$. Knowing the conjugacy classes of
+  $\operatorname{GL}_2(\mathbb{F}_q)$ computed here helps us decide which subgroups can occur as
+  its image.
+- For some elliptic curves and some primes, certain Galois elements act through unipotent
+  matrices that are not the identity. By the first example, each such matrix over a finite field is
+  conjugate to $J_2(1)$, so its action has a single standard shape.
+- The Jordan-Chevalley decomposition separates the diagonalisable part of an operator from its
+  nilpotent part. Keeping only the diagonalisable part of a representation is an idea that
+  returns later, as semisimplification.
+- Simultaneous diagonalisation of commuting operators (<Ref id="01K4" number />) combines with the methods
+  of this chapter in the study of Hecke operators, a family of commuting operators on spaces of
+  modular forms.

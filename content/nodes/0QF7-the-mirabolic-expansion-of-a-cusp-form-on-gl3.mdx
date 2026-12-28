@@ -1,0 +1,578 @@
+---
+id: "0QF7"
+title: "The mirabolic expansion of a cusp form on $\\mathrm{GL}_3$"
+summary: "A cusp form on $\\mathrm{GL}_3(\\mathbb{A})$ is the sum of its Whittaker function over $N_2(\\mathbb{Q}) \\backslash \\mathrm{GL}_2(\\mathbb{Q})$, and such sums converge."
+kind: theorem
+area: automorphic-forms
+level: research
+unit: gl3-tools
+requires: ["0BH3"]
+recommended: ["00UE"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 80
+sources:
+  - "shalika1974"
+  - "piatetski-shapiro-corvallis"
+  - "jpss1979"
+  - "cogdell-ps1994"
+  - "lean-flt"
+lean:
+  - "LanglandsTunnell.CubicInduction.hasSum_whittaker3_mirabolicTranslate_mul_of_summable_of_isCuspidalAlong"
+  - "LanglandsTunnell.CubicInduction.whittaker3_mirabolicSeries_eq"
+  - "LanglandsTunnell.CubicInduction.summable_growth_continuous_halfPlane_integrable_of_isGaugeMajorised3"
+  - "LanglandsTunnell.CubicInduction.isCuspidalAlongP21_mirabolicSeries"
+  - "LanglandsTunnell.CubicInduction.IsGaugeMajorised3"
+tags: []
+---
+
+A cusp form $\varphi$ on $\operatorname{GL}_2(\mathbb{A}_\mathbb{Q})$ is the sum of its Whittaker function over the rational points of the diagonal torus,
+$$
+\varphi(g) = \sum_{a \in \mathbb{Q}^\times}W_\varphi\bigl(t(a)g\bigr) ,
+$$
+by <Ref id="0ON3" />. The proof is a Fourier expansion. The function $x \mapsto \varphi(n(x)g)$ lives on the compact abelian group $\mathbb{Q}\backslash\mathbb{A}$, its coefficient at the trivial character is the constant term, which vanishes, and the left invariance under $t(a) \in \operatorname{GL}_2(\mathbb{Q})$ turns the coefficient at the character $x \mapsto \psi(ax)$ into the value $W_\varphi(t(a)g)$.
+
+On $\operatorname{GL}_3$ the same idea meets a new difficulty. The upper unipotent group $N_3$, along which a cusp form is periodic, is not abelian: two of its elements need not commute, because the entry in the corner picks up a product of the other two. So we cannot expand along all of $N_3$ at once. Instead we expand in two steps, first along the abelian normal subgroup of matrices $u(x,y)$ that differ from the identity only in the last column, and then along the remaining entry above the diagonal. The first step produces one term for each nonzero row vector $\xi \in \mathbb{Q}^2$, and the group $\operatorname{GL}_2(\mathbb{Q})$ permutes these terms transitively. The second step produces one term for each $\eta \in \mathbb{Q}^\times$. Together the two steps index the terms by the cosets $N_2(\mathbb{Q})\gamma$ in $\operatorname{GL}_2(\mathbb{Q})$, and the result, due to Piatetski-Shapiro and Shalika, is
+$$
+\phi(g) = \sum_{\gamma \in N_2(\mathbb{Q})\backslash\operatorname{GL}_2(\mathbb{Q})}W_\phi\Bigl(\begin{pmatrix}\gamma & 0\\0 & 1\end{pmatrix}g\Bigr) .
+$$
+The matrices $\operatorname{diag}(\gamma, 1)$ lie in the mirabolic subgroup $P_3$ of matrices with last row $(0, 0, 1)$, which gives the expansion its name.
+
+This page proves the expansion and its converse. The converse starts from a function $W$ with $W(ng) = \psi_N(n)W(g)$ and controlled growth, and shows that the sum of the $W(\operatorname{diag}(\gamma, 1)g)$ converges and is left invariant under $P_3(\mathbb{Q})$. That is how the converse theorem builds a candidate automorphic form out of local Whittaker functions.
+
+Both statements are used in Tunnell's proof of the theorem of Langlands and Tunnell. One step of it passes to a cubic field that is not Galois over $\mathbb{Q}$. The converse gives us the automorphic form on $\operatorname{GL}_3$ attached to a character of that field. The expansion is what lets us rewrite integrals of this form, over $\operatorname{GL}_1$ and against cusp forms on $\operatorname{GL}_2$, as products of local integrals.
+
+## Groups, measures and Whittaker functions
+
+Throughout, $G_n = \operatorname{GL}_n$, $N_n$ is the group of upper triangular unipotent matrices and, for $n = 3$, we write $G = G_3$ and $N = N_3$. Adelic groups and their topology are as in <Ref id="0BH3" />, and $K_p = \operatorname{GL}_3(\mathbb{Z}_p)$, $K_\infty = O(3)$. We fix a nontrivial unitary character $\psi$ of $\mathbb{A}/\mathbb{Q}$. Everything on this page holds for every such $\psi$, and we shall apply it to $\psi$ and to $\overline{\psi}$. The character
+$$
+\psi_N(n) = \psi(n_{12} + n_{23}) \qquad (n \in N(\mathbb{A}))
+$$
+is a character of $N(\mathbb{A})$, because the entries just above the diagonal add when two unipotent matrices are multiplied, and it is trivial on $N(\mathbb{Q})$.
+
+We use the following matrices, for $x, y, z$ in $\mathbb{A}$ or in a field:
+$$
+\begin{gathered}
+u(x, y) = \begin{pmatrix}1 & 0 & x\\0 & 1 & y\\0 & 0 & 1\end{pmatrix}, \qquad
+v(z, x) = \begin{pmatrix}1 & z & x\\0 & 1 & 0\\0 & 0 & 1\end{pmatrix}, \\
+\iota(h) = \begin{pmatrix}h & 0\\0 & 1\end{pmatrix} \quad (h \in G_2) .
+\end{gathered}
+$$
+The $u(x, y)$ form the group $U$, the unipotent radical of the parabolic subgroup of type $(2,1)$, and the $v(z, x)$ form the group $V$, the unipotent radical of the parabolic subgroup of type $(1,2)$. Both are abelian: $u(x,y)u(x',y') = u(x + x', y + y')$ and $v(z,x)v(z',x') = v(z + z', x + x')$. In $G_2$ we write $n(z) = \begin{pmatrix}1 & z\\0 & 1\end{pmatrix}$ and $t(a) = \operatorname{diag}(a, 1)$, as for $\operatorname{GL}_2$. The mirabolic subgroup $P_3$ consists of the matrices in $G$ with last row $(0,0,1)$. Each of them can be written as $u(b)\iota(h)$ with a column $b$ and $h \in G_2$, so $P_3 = U\iota(G_2)$.
+
+Three conjugation formulas, each checked by multiplying out, will be used again and again. For $h \in G_2$ and a column vector $b$, and for $z, x, y, b$ in $\mathbb{A}$,
+$$
+\begin{gathered}
+\iota(h)u(b)\iota(h)^{-1} = u(hb), \\
+u(x, y)\iota(n(z)) = \begin{pmatrix}1 & z & x\\0 & 1 & y\\0 & 0 & 1\end{pmatrix}, \\
+u(0, -b)v(z, x)u(0, b) = v(z, x + zb) .
+\end{gathered} \tag{1}
+$$
+The middle formula says that every $n \in N(\mathbb{A})$ is $u(n_{13}, n_{23})\iota(n(n_{12}))$, in exactly one way. In the same way $n = v(n_{12}, n_{13} - n_{12}n_{23})u(0, n_{23})$, so $N(\mathbb{A})$ is generated by $U(\mathbb{A})$ and $\iota(N_2(\mathbb{A}))$, and also by $V(\mathbb{A})$ and the matrices $u(0, y)$. The three subgroups that carry the two Fourier expansions are shown in the figure.
+
+<Diagram name="0QF7-unipotent-subgroups" alt="Three 3 by 3 upper unitriangular matrices. In the first, the entries x and y of the last column are highlighted: this is the group U, along which the first expansion runs, with characters psi of xi_1 x plus xi_2 y. In the second, the entry z in position (1,2) is highlighted with a dashed frame: this is iota of N_2, along which the second expansion runs, with characters psi of eta z. In the third, the entries z and x of the first row are highlighted: this is the group V, whose constant term removes the term eta equal to 0.">The first expansion runs along $U$, the second along $\iota(N_2)$. The constant term along $V$, which shares the entry $x$ with $U$ and the entry $z$ with $\iota(N_2)$, is what removes the coefficient at $\eta = 0$ in the second expansion.</Diagram>
+
+On $\mathbb{Q}\backslash\mathbb{A}$ and on $(\mathbb{Q}\backslash\mathbb{A})^2$ we use the Haar measures of total mass $1$. By <Ref id="0ON0" />, part 2, the characters of $\mathbb{Q}\backslash\mathbb{A}$ are the maps $x \mapsto \psi(ax)$ with $a \in \mathbb{Q}$, all distinct. A character of $(\mathbb{Q}\backslash\mathbb{A})^2$ is the product of its restrictions to the two factors, so the characters of $(\mathbb{Q}\backslash\mathbb{A})^2$ are the maps $(x, y) \mapsto \psi(\xi_1x + \xi_2y)$ with $\xi = (\xi_1, \xi_2) \in \mathbb{Q}^2$, again all distinct. We think of $\xi$ as a row vector and of $(x, y)$ as a column, and write $\psi(\xi b)$ for $b = {}^t(x, y)$. Every continuous automorphism $\alpha$ of a compact group carries its Haar probability measure to a Haar probability measure, hence to itself. For instance, for $\gamma \in G_2(\mathbb{Q})$ the map $b \mapsto \gamma b$ preserves the measure on $(\mathbb{Q}\backslash\mathbb{A})^2$.
+
+The integral over $N(\mathbb{Q})\backslash N(\mathbb{A})$ needs a little more care, since $N$ is not abelian.
+
+<Theorem id="0R40" name="Integration over the unipotent quotient" label="Lemma">
+1. $N(\mathbb{Q})$ is a discrete subgroup of $N(\mathbb{A})$, the quotient $N(\mathbb{Q})\backslash N(\mathbb{A})$ is compact, and it carries exactly one Radon probability measure $dn$ that is invariant under right translation by $N(\mathbb{A})$.
+2. Let $\alpha$ be a continuous automorphism of $N(\mathbb{A})$ with $\alpha(N(\mathbb{Q})) = N(\mathbb{Q})$. For every continuous function $f$ on $N(\mathbb{A})$ that is left invariant under $N(\mathbb{Q})$, $\int f(\alpha(n))\,dn = \int f(n)\,dn$.
+3. For every such $f$, the inner integrals below are continuous functions on $\mathbb{Q}\backslash\mathbb{A}$, and
+$$
+\begin{aligned}
+\int_{N(\mathbb{Q})\backslash N(\mathbb{A})}f(n)\,dn &= \int_{\mathbb{Q}\backslash\mathbb{A}}\int_{(\mathbb{Q}\backslash\mathbb{A})^2}f\bigl(u(x, y)\iota(n(z))\bigr)\,dx\,dy\,dz \\
+&= \int_{\mathbb{Q}\backslash\mathbb{A}}\int_{(\mathbb{Q}\backslash\mathbb{A})^2}f\bigl(v(z, x)u(0, y)\bigr)\,dz\,dx\,dy .
+\end{aligned}
+$$
+</Theorem>
+
+<Proof>
+**Part 1.** In the coordinates $(n_{12}, n_{13}, n_{23})$ the group $N(\mathbb{A})$ is homeomorphic to $\mathbb{A}^3$, and $N(\mathbb{Q})$ corresponds to $\mathbb{Q}^3$, which is discrete because $\mathbb{Q}$ is discrete in $\mathbb{A}$ (<Ref id="04P5" />, part 1). By part 2 of the same result, $\mathbb{A} = \mathbb{Q} + Q$ for the compact set $Q = [0,1] \times \hat{\mathbb{Z}}$. Given $n = u(x, y)\iota(n(z))$, choose $c \in \mathbb{Q}$ with $z - c \in Q$. By the second formula of (1) and the identity $\iota(n(-c))u(x, y)\iota(n(c)) = u(x - cy, y)$ (the first formula of (1)), we get $\iota(n(-c))n = u(x - cy, y)\iota(n(z - c))$. Then choose $(a, b) \in \mathbb{Q}^2$ with $x - cy - a$ and $y - b$ in $Q$. The element $u(-a, -b)\iota(n(-c))$ of $N(\mathbb{Q})$ carries $n$ into the compact set $\Omega = \lbrace u(x', y')\iota(n(z')) : x', y', z' \in Q\rbrace$. So $N(\mathbb{A}) = N(\mathbb{Q})\Omega$ and the quotient is compact.
+
+It remains to find the measure. Inversion $n \mapsto n^{-1}$ exchanges the right cosets $N(\mathbb{Q})n$ with the left cosets $n^{-1}N(\mathbb{Q})$, so $N(\mathbb{A})/N(\mathbb{Q})$ is compact too, and $N(\mathbb{A})$ is unimodular and $N(\mathbb{Q})$ a lattice (<Ref id="06YI" />, part 1). Hence $N(\mathbb{Q})\backslash N(\mathbb{A})$ carries a nonzero right-invariant Radon measure (<Ref id="06YD" />, part 2), unique up to a positive scalar (<Ref id="06Y5" />, part 2, transported by inversion). It is finite because the quotient is compact, and we normalise it to total mass $1$.
+
+**Part 2.** The automorphism $\alpha$ induces a homeomorphism $\bar\alpha$ of the quotient with $\bar\alpha(N(\mathbb{Q})nm) = N(\mathbb{Q})\alpha(n)\alpha(m)$. So the image of $dn$ under $\bar\alpha$ is a Radon probability measure invariant under right translation by every $\alpha(m)$, that is, by all of $N(\mathbb{A})$. By uniqueness it is $dn$, which is the assertion.
+
+**Part 3.** The plan is to show that the iterated integral is an invariant probability measure and then to use the uniqueness in part 1. We treat the first expression in detail. For fixed $z$ the function $(x, y) \mapsto f(u(x, y)\iota(n(z)))$ is invariant under $\mathbb{Q}^2$, because $f$ is left invariant under $u(\mathbb{Q}^2)$. Its integral $F(z)$ is continuous in $z$, since $f$ is uniformly continuous on the compact set $\Omega\iota(n(Q'))$ for every compact $Q' \subseteq \mathbb{A}$. For $c \in \mathbb{Q}$ we have $u(x, y)\iota(n(z + c)) = \iota(n(c))u(x - cy, y)\iota(n(z))$ by (1), so $F(z + c)$ is the integral of $f(u(x - cy, y)\iota(n(z)))$. The map $(x, y) \mapsto (x - cy, y)$ is a continuous automorphism of $(\mathbb{Q}\backslash\mathbb{A})^2$, so it preserves the measure, and $F(z + c) = F(z)$. Thus the iterated integral $\Lambda(f)$ is defined. It is a positive linear functional on the continuous functions on the compact quotient, with $\Lambda(1) = 1$, so by the Riesz representation theorem (<Ref id="06S7" />) it is integration against a Radon probability measure. This measure is right invariant: right translation by $\iota(n(z'))$ moves $z$ to $z + z'$, which does not change the outer integral, and
+$$
+u(x, y)\iota(n(z))u(a, b) = u(x + a + zb, y + b)\iota(n(z))
+$$
+by (1), so right translation by $u(a, b)$ is a translation in the inner integral. These elements generate $N(\mathbb{A})$, and part 1 gives $\Lambda(f) = \int f\,dn$.
+
+The second expression is handled in the same way. By the third formula of (1), $v(z, x)u(0, c) = u(0, c)v(z, x + zc)$, which for $c \in \mathbb{Q}$ gives the invariance of the inner integral under $y \mapsto y + c$. The same formula gives $v(z, x)u(0, y)v(a, b) = v(z + a, x + b - ay)u(0, y)$, so right translation by $v(a, b)$ is a translation in the inner integral, and right translation by $u(0, y')$ is one in the outer integral.
+</Proof>
+
+We call $dn$ the *normalised measure*. The definition of the Whittaker function of an automorphic form on $\operatorname{GL}_2$ (<Ref id="0ON1" />) now has an exact analogue.
+
+<Definition id="0R41" name="Whittaker function of a function on GL3(A)" notation="$W_\phi$ $W_\phi^\psi$">
+Let $\phi$ be a continuous function on $G(\mathbb{A})$ that is left invariant under $N(\mathbb{Q})$. Its *Whittaker function* with respect to $\psi$ is
+$$
+W_\phi(g) = W_\phi^\psi(g) = \int_{N(\mathbb{Q})\backslash N(\mathbb{A})}\phi(ng)\,\overline{\psi_N(n)}\,dn \qquad (g \in G(\mathbb{A})) .
+$$
+</Definition>
+
+For the character $\psi$ fixed in the previous chapter this is the function of <Ref id="0R25" />, which was defined there by an iterated integral. Indeed $u(x, y)\iota(n(z))$ has the entries $n_{12} = z$, $n_{13} = x$ and $n_{23} = y$, so the first formula of part 3 of the lemma, with the integration over $x$ carried out first, is the integral of that definition. So $W_\phi^\psi = W_\phi^+$ and $W_\phi^{\overline\psi} = W_\phi^-$ in its notation.
+
+The transformation law of these functions deserves a name of its own, because the converse direction will start from it. We say that a function $W$ on $G(\mathbb{A})$ is a *$\psi_N$-Whittaker function* if $W(ng) = \psi_N(n)W(g)$ for all $n \in N(\mathbb{A})$ and $g \in G(\mathbb{A})$. Part 2 of the next lemma is the counterpart of the step on $\operatorname{GL}_2$ that turned the Fourier coefficient at $\psi(ax)$ into the value $W_\varphi(t(a)g)$.
+
+<Theorem id="0R42" name="First properties of the Whittaker function" label="Lemma">
+Let $\phi$ be a continuous function on $G(\mathbb{A})$, left invariant under $N(\mathbb{Q})$.
+
+1. $W_\phi$ is a continuous $\psi_N$-Whittaker function, and $W_{\rho(h)\phi} = \rho(h)W_\phi$ for $h \in G(\mathbb{A})$, where $\rho$ denotes right translation.
+2. If $\phi$ is left invariant under $\iota(t(\eta))$ for some $\eta \in \mathbb{Q}^\times$, then for all $g$
+$$
+\int_{N(\mathbb{Q})\backslash N(\mathbb{A})}\phi(ng)\,\overline{\psi(\eta n_{12} + n_{23})}\,dn = W_\phi\bigl(\iota(t(\eta))g\bigr) .
+$$
+</Theorem>
+
+<Proof>
+**Part 1.** Continuity follows from the uniform continuity of $\phi$ on compact sets, because the integral runs over the compact set $\Omega$ of the previous proof. For $m \in N(\mathbb{A})$, the substitution $n \mapsto nm^{-1}$ preserves $dn$ and gives
+$$
+W_\phi(mg) = \int\phi(nmg)\overline{\psi_N(n)}\,dn = \int\phi(ng)\overline{\psi_N(nm^{-1})}\,dn = \psi_N(m)W_\phi(g) .
+$$
+The identity $W_{\rho(h)\phi} = \rho(h)W_\phi$ is immediate from the definition.
+
+**Part 2.** Put $d = \iota(t(\eta)) = \operatorname{diag}(\eta, 1, 1)$. The map $\alpha(n) = d^{-1}nd$ is a continuous automorphism of $N(\mathbb{A})$ preserving $N(\mathbb{Q})$, and it divides $n_{12}$ and $n_{13}$ by $\eta$ and leaves $n_{23}$ alone. Using $\phi(d\,\cdot) = \phi$ and part 2 of the previous lemma,
+$$
+\begin{aligned}
+W_\phi(dg) &= \int\phi(d\,\alpha(n)g)\overline{\psi_N(n)}\,dn = \int\phi(\alpha(n)g)\overline{\psi_N(n)}\,dn \\
+&= \int\phi(ng)\overline{\psi_N(\alpha^{-1}(n))}\,dn ,
+\end{aligned}
+$$
+and $\psi_N(\alpha^{-1}(n)) = \psi(\eta n_{12} + n_{23})$.
+</Proof>
+
+## Root sizes and gauge bounds
+
+The Whittaker function of a cusp form on $\operatorname{GL}_2$ vanishes or decays rapidly as the ratio $\lvert a_1/a_2\rvert_v$ grows, where $\operatorname{diag}(a_1, a_2)$ is the torus part of an Iwasawa decomposition $h = nak$ of its argument. This ratio can be read off from $h$ itself. The bottom row of $h$ is $a_2$ times the bottom row of $k$, so it has length $\lvert a_2\rvert_v$, and the determinant has absolute value $\lvert a_1a_2\rvert_v$. Hence the ratio is $\lvert\det h\rvert_v$ divided by the square of the length of the bottom row. For a real matrix with bottom row $(c, d)$ and positive determinant this is $\det h/(c^2 + d^2)$, the imaginary part of $h \cdot i$ in the upper half plane.
+
+On $\operatorname{GL}_3$ there are two such ratios, $\lvert a_1/a_2\rvert_v$ and $\lvert a_2/a_3\rvert_v$, the absolute values of the two simple roots of the diagonal torus. We define them by a formula in the entries of $h$ too, so that no Iwasawa decomposition has to be chosen when we estimate a sum over many matrices. The last row alone no longer suffices, and we also need the $2 \times 2$ minors of the last two rows. For a place $v$ let $\lVert\cdot\rVert_v$ be the norm on $\mathbb{Q}_v^3$ given by $\lVert x\rVert_p = \max_i\lvert x_i\rvert_p$ at a prime $p$ and by the Euclidean norm at $v = \infty$. For two row vectors $a, b \in \mathbb{Q}_v^3$ let $a \wedge b = (a_1b_2 - a_2b_1,\ a_1b_3 - a_3b_1,\ a_2b_3 - a_3b_2)$ be the vector of their $2 \times 2$ minors. For $h \in G(\mathbb{Q}_v)$ with rows $h_1, h_2, h_3$ the vector $h_3$ and the vector $h_2 \wedge h_3$ are nonzero, because $h$ is invertible.
+
+<Definition id="0R43" name="Root sizes" notation="$y_1(h)_v$ $y_2(h)_v$">
+For a place $v$ and $h \in G(\mathbb{Q}_v)$ with rows $h_1, h_2, h_3$, put $r_v(h) = \lVert h_3\rVert_v$, $m_v(h) = \lVert h_2 \wedge h_3\rVert_v$ and
+$$
+y_1(h)_v = \frac{\lvert\det h\rvert_v\,r_v(h)}{m_v(h)^2}, \qquad y_2(h)_v = \frac{m_v(h)}{r_v(h)^2} .
+$$
+For $h \in G(\mathbb{A})$ we write $y_i(h)_v = y_i(h_v)_v$.
+</Definition>
+
+<Theorem id="0R44" name="Root sizes and the Iwasawa decomposition" label="Lemma">
+Let $v$ be a place and $h \in G(\mathbb{Q}_v)$.
+
+1. $y_i(nhk)_v = y_i(h)_v$ for $n \in N(\mathbb{Q}_v)$, $k \in K_v$ and $i = 1, 2$.
+2. If $h = nak$ with $n \in N(\mathbb{Q}_v)$, $a = \operatorname{diag}(a_1, a_2, a_3)$ and $k \in K_v$, then $y_1(h)_v = \lvert a_1/a_2\rvert_v$ and $y_2(h)_v = \lvert a_2/a_3\rvert_v$.
+3. In particular $y_1(h)_p = y_2(h)_p = 1$ for $h \in K_p$, so for $h \in G(\mathbb{A})$ almost all $y_i(h)_v$ equal $1$, and $y_i(h)_v$ is a continuous function of $h$.
+</Theorem>
+
+<Proof>
+**Part 1.** Left multiplication by $n$ leaves the last row unchanged and adds $n_{23}h_3$ to the second row, which does not change $h_2 \wedge h_3$; it does not change the determinant either. For right multiplication by $k$, first note that $x \mapsto xk$ preserves $\lVert\cdot\rVert_v$: at $\infty$ because $k$ is orthogonal, and at $p$ because $k$ and $k^{-1}$ have entries in $\mathbb{Z}_p$, so that $\lVert xk\rVert_p \le \lVert x\rVert_p = \lVert xkk^{-1}\rVert_p \le \lVert xk\rVert_p$. By the Cauchy-Binet formula, $(ak) \wedge (bk) = (a \wedge b)\wedge^2k$, where $\wedge^2k$ is the $3 \times 3$ matrix of $2 \times 2$ minors of $k$, with the pairs of rows and the pairs of columns in the order $12$, $13$, $23$, and $\wedge^2$ is multiplicative. At $p$ the matrices $\wedge^2k$ and $\wedge^2k^{-1} = (\wedge^2k)^{-1}$ have entries in $\mathbb{Z}_p$, and at $\infty$ the matrix $\wedge^2k$ is orthogonal, because $\wedge^2k\,{}^t(\wedge^2k) = \wedge^2(k\,{}^tk) = 1$. Either way $\wedge^2k$ preserves the norm, as before. Finally $\lvert\det k\rvert_v = 1$.
+
+**Part 2.** By part 1 we may take $h = a$. Then $h_3 = (0, 0, a_3)$ and $h_2 \wedge h_3 = (0, 0, a_2a_3)$, so $r_v = \lvert a_3\rvert_v$, $m_v = \lvert a_2a_3\rvert_v$, and the formulas follow from the definition.
+
+**Part 3.** For $h \in K_p$ take $n = a = 1$ in part 2. An adele $h$ lies in $K_p$ for almost all $p$. Continuity holds because $r_v$, $m_v$ and $\lvert\det\rvert_v$ are continuous and $r_v$, $m_v$ do not vanish.
+</Proof>
+
+So the root sizes are the absolute values of the two simple roots evaluated at the torus part of an Iwasawa decomposition, which exists at every prime by <Ref id="0QG1" /> and at the real place by <Ref id="0QS1" />. For $h \in G(\mathbb{A})$ the products $y_i(h) = \prod_vy_i(h)_v$ are finite products. We can now state the growth condition under which we shall sum a Whittaker function. The functions to which we later apply the converse theorem are assembled from explicit local functions, and these are chosen so that the product satisfies it.
+
+<Definition id="0R45" name="Gauge bound" long="Gauge bound for a Whittaker function on GL3(A)">
+A function $W \colon G(\mathbb{A}) \to \mathbb{C}$ is *gauge bounded* if there are a finite set $T$ of primes, a real number $B \ge 1$ and a real number $t \ge 0$ with the following properties, where $B_p = B$ for $p \in T$ and $B_p = 1$ for $p \notin T$.
+
+1. $W(h) = 0$ unless $y_1(h)_p \le B_p$ and $y_2(h)_p \le B_p$ for every prime $p$.
+2. For every integer $N \ge 0$ there is a constant $C_N$ with
+$$
+\lvert W(h)\rvert \le C_N\,\bigl(y_1(h)y_2(h)\bigr)^{-t}\bigl(1 + y_1(h)_\infty + y_2(h)_\infty\bigr)^{-N} \qquad (h \in G(\mathbb{A})) .
+$$
+</Definition>
+
+Here $N$ is an integer and not the unipotent group. The second condition asks for rapid decay as either root grows at the real place, and allows polynomial growth, measured by the adelic product $y_1(h)y_2(h)$, as the roots shrink. The first condition is a support condition at the primes. For instance, a $\psi_N$-Whittaker function that is right invariant under $K_p$, for a prime $p$ at which $\psi_p$ is trivial on $\mathbb{Z}_p$ but not on $p^{-1}\mathbb{Z}_p$, vanishes at $h$ unless $y_1(h)_p \le 1$ and $y_2(h)_p \le 1$; we prove a version of this for cusp forms below.
+
+## Summing a Whittaker function over the mirabolic cosets
+
+We now sum a gauge bounded Whittaker function over $N_2(\mathbb{Q})\backslash G_2(\mathbb{Q})$. If $W$ is a $\psi_N$-Whittaker function, then $W(\iota(n(c)\gamma)g) = \psi(c)W(\iota(\gamma)g) = W(\iota(\gamma)g)$ for $c \in \mathbb{Q}$, so $W(\iota(\gamma)g)$ depends only on the coset $N_2(\mathbb{Q})\gamma$. The cosets have a simple description.
+
+<Theorem id="0R46" name="Mirabolic cosets" label="Lemma">
+The map $N_2(\mathbb{Q})\gamma \mapsto (\det\gamma, (0,1)\gamma)$ is a bijection from $N_2(\mathbb{Q})\backslash G_2(\mathbb{Q})$ onto $\mathbb{Q}^\times \times (\mathbb{Q}^2 \smallsetminus \lbrace 0\rbrace)$. The cosets with a given bottom row $\xi$ are the $N_2(\mathbb{Q})\,t(\eta)\gamma_\xi$, $\eta \in \mathbb{Q}^\times$, for any fixed $\gamma_\xi \in G_2(\mathbb{Q})$ with bottom row $\xi$.
+</Theorem>
+
+<Proof>
+Left multiplication by $n(c)$ adds $c$ times the bottom row to the top row, so it keeps the determinant and the bottom row; the map is well defined. Given $d \in \mathbb{Q}^\times$ and $\xi \ne 0$, the top rows $\tau$ with $\det\begin{pmatrix}\tau\\\xi\end{pmatrix} = d$ form a line $\tau_0 + \mathbb{Q}\xi$ in $\mathbb{Q}^2$, because $\tau \mapsto \det\begin{pmatrix}\tau\\\xi\end{pmatrix}$ is a nonzero linear form with kernel $\mathbb{Q}\xi$. So the matrices with determinant $d$ and bottom row $\xi$ form exactly one coset. The last sentence follows, since $t(\eta)\gamma_\xi$ has bottom row $\xi$ and determinant $\eta\det\gamma_\xi$.
+</Proof>
+
+Let $g \in G(\mathbb{A})$ have rows $g_1, g_2, g_3$, and let $\gamma \in G_2(\mathbb{Q})$ have bottom row $\xi$. The last two rows of $h = \iota(\gamma)g$ are $h_3 = g_3$ and $h_2 = \xi_1g_1 + \xi_2g_2$. Since $g_1 \wedge g_3$ and $g_2 \wedge g_3$ are the last two rows of $\wedge^2g$, we get
+$$
+\begin{gathered}
+r_v(h) = r_v(g), \qquad h_2 \wedge h_3 = \xi_1\,g_1 \wedge g_3 + \xi_2\,g_2 \wedge g_3 = (0, \xi_1, \xi_2)\wedge^2g, \\
+\lvert\det h\rvert_v = \lvert\det\gamma\rvert_v\lvert\det g\rvert_v .
+\end{gathered} \tag{2}
+$$
+At $g = 1$ this gives $y_2(\iota(\gamma))_v = \lVert\xi\rVert_v$ and $y_1(\iota(\gamma))_v = \lvert\det\gamma\rvert_v/\lVert\xi\rVert_v^2$. At the real place and for $\det\gamma \gt 0$ the second number is the imaginary part of $\gamma \cdot i$ that we met above.
+
+The case $g = 1$ already shows which terms of the sum survive. Suppose that $W$ is gauge bounded with $T$ empty, so that $B_p = 1$ for every $p$, and that $W(\iota(\gamma)) \ne 0$. Write $d = \det\gamma$. The support condition says $\lVert\xi\rVert_p \le 1$ and $\lvert d\rvert_p \le \lVert\xi\rVert_p^2$ for every prime $p$. The first inequality means that $\xi$ lies in $\mathbb{Z}^2$. Then $\lVert\xi\rVert_p = \lvert\mu\rvert_p$ with $\mu = \gcd(\xi_1, \xi_2)$, and the second inequality means that $d$ is an integer divisible by $\mu^2$. So the conditions at the primes leave a sum over nonzero lattice points $\xi$ and nonzero integers $d/\mu^2$, and the real place makes the terms small when $\lvert\xi\rvert$ or $\lvert d\rvert/\lvert\xi\rvert^2$ is large. For a general $g$ the same happens after multiplication by a common denominator $D$. The counting lemma below makes this precise and keeps track of how the bounds depend on $g$.
+
+To state these bounds we need the size of $g$. For $g \in G(\mathbb{Q}_v)$ let $H_v(g)$ be the largest absolute value $\lvert\cdot\rvert_v$ of an entry of $g$ or of $g^{-1}$, replaced by $1$ if it is smaller at $v = \infty$. Then $H_p(g) \ge 1$, with equality if and only if $g \in K_p$, and $H_p(g)$ is a power of $p$. For $g \in G(\mathbb{A})$ put $H(g) = \prod_vH_v(g)$, a finite product. Up to a bounded factor this is the norm $\lVert g\rVert$ of <Ref id="0R20" />: only the real factor may differ, and $1 = \sum_kg_{1k}(g^{-1})_{k1} \le 3\lVert g_\infty\rVert_\infty^2$ there, so $\lVert g\rVert \le H(g) \le \sqrt3\,\lVert g\rVert$. Let $c_p = 1$ and $c_\infty = 6$. Then for every row vector $x \in \mathbb{Q}_v^3$
+$$
+\begin{gathered}
+\frac{\lVert x\rVert_v}{c_vH_v(g)} \le \lVert xg\rVert_v \le c_vH_v(g)\lVert x\rVert_v, \\
+\frac{\lVert x\rVert_v}{c_vH_v(g)^2} \le \lVert x\wedge^2g\rVert_v \le c_vH_v(g)^2\lVert x\rVert_v, \\
+\frac{1}{c_vH_v(g)^3} \le \lvert\det g\rvert_v \le c_vH_v(g)^3 .
+\end{gathered} \tag{3}
+$$
+At a prime the upper bounds follow from the ultrametric inequality. At the real place, the Cauchy-Schwarz inequality gives $\lVert xA\rVert_\infty \le 3M\lVert x\rVert_\infty$ for every matrix $A$ whose entries have absolute value at most $M$. We use this for $A = g$, with $M = H_\infty(g)$, and for $A = \wedge^2g$, whose entries have absolute value at most $2H_\infty(g)^2$. The determinant has six terms, each at most $H_\infty(g)^3$. For the lower bounds we apply the upper bounds to $g^{-1}$, whose size is $H_v(g^{-1}) = H_v(g)$. For instance $\lVert x\rVert_v = \lVert xgg^{-1}\rVert_v \le c_vH_v(g)\lVert xg\rVert_v$, and the other two are obtained in the same way from $\wedge^2g^{-1} = (\wedge^2g)^{-1}$ and $\det g^{-1} = (\det g)^{-1}$.
+
+<Theorem id="0R47" name="Counting the nonzero terms" label="Lemma">
+Let $W$ be gauge bounded with data $T$, $B$, $t$, $(C_N)$. Let $g \in G(\mathbb{A})$, let $R \ge H(g)$, and let $D \ge 1$ be an integer with $\lvert D\rvert_pB_pH_p(g)^8 \le 1$ for every prime $p$. Let $\gamma \in G_2(\mathbb{Q})$ with $W(\iota(\gamma)g) \ne 0$, with bottom row $\xi$ and determinant $d$. Then $m = D\xi$ lies in $\mathbb{Z}^2 \smallsetminus \lbrace 0\rbrace$; with $\mu = \gcd(m_1, m_2)$ the number $k = D^3d/\mu^2$ lies in $\mathbb{Z} \smallsetminus \lbrace 0\rbrace$; and for every $N$
+$$
+\lvert W(\iota(\gamma)g)\rvert \le 6^{3t}C_NR^{6t}\lvert m\rvert^t\Bigl(1 + \frac{\lvert m\rvert}{6^3DR^4} + \frac{\mu^2\lvert k\rvert}{6^4DR^8\lvert m\rvert^2}\Bigr)^{-N} ,
+$$
+where $\lvert m\rvert$ is the Euclidean norm.
+</Theorem>
+
+<Proof>
+Write $h = \iota(\gamma)g$, $H_v = H_v(g)$, and use (2) and (3).
+
+**Primes.** Fix $p$. Since $W(h) \ne 0$, the support condition gives $m_p(h) \le B_pr_p(h)^2$ and $\lvert\det h\rvert_pr_p(h) \le B_pm_p(h)^2$. By (2) and (3), $m_p(h) \ge H_p^{-2}\lVert\xi\rVert_p$ and $r_p(h) \le H_p$, so the first inequality gives $\lVert\xi\rVert_p \le B_pH_p^4$. Similarly the second gives $\lvert d\rvert_pH_p^{-3}H_p^{-1} \le B_pH_p^4\lVert\xi\rVert_p^2$, that is, $\lvert d\rvert_p \le B_pH_p^8\lVert\xi\rVert_p^2$. By the choice of $D$, $\lVert D\xi\rVert_p \le \lvert D\rvert_pB_pH_p^4 \le 1$ for all $p$, so $m = D\xi \in \mathbb{Z}^2$, and $m \ne 0$. Moreover $\lVert m\rVert_p = \lvert\mu\rvert_p$, so $\lVert\xi\rVert_p = \lvert\mu\rvert_p\lvert D\rvert_p^{-1}$ and
+$$
+\lvert d\rvert_p \le B_pH_p^8\lvert\mu\rvert_p^2\lvert D\rvert_p^{-2} \le \lvert\mu\rvert_p^2\lvert D\rvert_p^{-3} .
+$$
+So $\lvert D^3d/\mu^2\rvert_p \le 1$ for all $p$, and $k \in \mathbb{Z}$, $k \ne 0$.
+
+**The real place.** By (2) and (3), with $c = 6$ and $\lvert\xi\rvert = \lvert m\rvert/D$,
+$$
+\begin{gathered}
+y_2(h)_\infty = \frac{m_\infty(h)}{r_\infty(h)^2} \ge \frac{\lvert\xi\rvert}{c^3H_\infty^4} \ge \frac{\lvert m\rvert}{c^3DR^4}, \\
+y_1(h)_\infty = \frac{\lvert d\rvert\lvert\det g\rvert_\infty r_\infty(h)}{m_\infty(h)^2} \ge \frac{\lvert d\rvert}{c^4H_\infty^8\lvert\xi\rvert^2} = \frac{\mu^2\lvert k\rvert}{c^4DH_\infty^8\lvert m\rvert^2} .
+\end{gathered}
+$$
+
+**The product.** By the product formula $\prod_v\lvert d\rvert_v = 1$, so $\prod_v\lvert\det h\rvert_v = \prod_v\lvert\det g\rvert_v$ and
+$$
+\begin{aligned}
+\bigl(y_1(h)y_2(h)\bigr)^{-t} &= \prod_v\Bigl(\frac{r_v(h)m_v(h)}{\lvert\det g\rvert_v}\Bigr)^t \le \prod_v\bigl(c_v^3H_v^6\lVert\xi\rVert_v\bigr)^t \\
+&= c^{3t}H(g)^{6t}\Bigl(\prod_v\lVert\xi\rVert_v\Bigr)^t .
+\end{aligned}
+$$
+Finally $\prod_p\lVert\xi\rVert_p = \prod_p\lvert\mu\rvert_p\lvert D\rvert_p^{-1} = D/\mu$, so $\prod_v\lVert\xi\rVert_v = (\lvert m\rvert/D)(D/\mu) = \lvert m\rvert/\mu \le \lvert m\rvert$. Inserting these bounds into the gauge bound gives the assertion.
+</Proof>
+
+The bound in this lemma depends on $g$ only through $R$ and $D$. So to prove convergence, also uniformly in $g$, it remains to sum the bound over all lattice points $m \ne 0$ and all integers $k \ne 0$, which we do by comparing the sums with integrals. The factor $\lvert m\rvert^t$ does no harm, because the exponent $N$ is at our disposal.
+
+<Theorem id="0R48" name="Mirabolic series of a gauge bounded Whittaker function" lean="LanglandsTunnell.CubicInduction.summable_growth_continuous_halfPlane_integrable_of_isGaugeMajorised3 LanglandsTunnell.CubicInduction.whittaker3_mirabolicSeries_eq">
+Let $W$ be a continuous, gauge bounded $\psi_N$-Whittaker function on $G(\mathbb{A})$, with exponent $t$ in the gauge bound.
+
+1. The series
+$$
+\Phi_W(g) = \sum_{\gamma \in N_2(\mathbb{Q})\backslash G_2(\mathbb{Q})}W\bigl(\iota(\gamma)g\bigr)
+$$
+converges absolutely for every $g \in G(\mathbb{A})$, and uniformly on compact subsets of $G(\mathbb{A})$. The function $\Phi_W$ is continuous.
+2. There is a constant $C$ with $\sum_\gamma\lvert W(\iota(\gamma)g)\rvert \le C\,H(g)^{19t + 69}$ for all $g \in G(\mathbb{A})$.
+3. $\Phi_W(pg) = \Phi_W(g)$ for all $p \in P_3(\mathbb{Q})$ and $g \in G(\mathbb{A})$.
+4. The Whittaker function of $\Phi_W$ is $W$: $W_{\Phi_W} = W$.
+</Theorem>
+
+<Proof>
+**A lattice sum.** For $a \ge 0$, $s \gt a + 2$ and $\rho \ge 1$ we have
+$$
+\sum_{m \in \mathbb{Z}^2 \smallsetminus \lbrace 0\rbrace}\lvert m\rvert^a\Bigl(1 + \frac{\lvert m\rvert}{\rho}\Bigr)^{-s} \le C_{a,s}\,\rho^{a+2} . \tag{4}
+$$
+Indeed $\lvert m\rvert^a \le \rho^a(1 + \lvert m\rvert/\rho)^a$, and for $w$ in the square $m + [0,1)^2$ we have $1 + \lvert w\rvert/\rho \le (1 + \sqrt2)(1 + \lvert m\rvert/\rho)$, because $\rho \ge 1$. So the sum is at most $\rho^a(1 + \sqrt2)^{s-a}\int_{\mathbb{R}^2}(1 + \lvert w\rvert/\rho)^{a-s}\,dw = \rho^{a+2}(1 + \sqrt2)^{s-a}\,2\pi\int_0^\infty r(1 + r)^{a-s}\,dr$, and the last integral is finite because $s - a \gt 2$. In the same way $\sum_{k \ne 0}(1 + \lambda\lvert k\rvert)^{-2} \le 2\int_0^\infty(1 + \lambda x)^{-2}\,dx = 2/\lambda$ for $\lambda \gt 0$, the function being decreasing.
+
+**The basic estimate.** Let $g$, $R$ and $D$ be as in the counting lemma. By the coset lemma and the counting lemma, the cosets with $W(\iota(\gamma)g) \ne 0$ map injectively to pairs $(m, k)$, with $m \in \mathbb{Z}^2 \smallsetminus \lbrace 0\rbrace$ and $k \in \mathbb{Z} \smallsetminus \lbrace 0\rbrace$, and the term is bounded by a number $M_{m,k}$ that depends only on $(m, k)$, $D$ and $R$. Choose $N = N_1 + 2$ with $N_1 \gt t + 4$, and use $(1 + A + B)^{-N} \le (1 + A)^{-N_1}(1 + B)^{-2}$. Summing over $k$ with $\lambda = \mu^2/(6^4DR^8\lvert m\rvert^2)$ gives at most $2\cdot6^4DR^8\lvert m\rvert^2/\mu^2 \le 2\cdot6^4DR^8\lvert m\rvert^2$. Then (4) with $a = t + 2$, $s = N_1$ and $\rho = 6^3DR^4$ gives
+$$
+\sum_{m,k}M_{m,k} \le 6^{3t}C_NR^{6t}\cdot2\cdot6^4DR^8\cdot C_{t+2,N_1}(6^3DR^4)^{t+4} = C'\,D^{t+5}R^{10t+24} , \tag{5}
+$$
+with $C'$ depending only on $W$.
+
+**Part 2.** Let $S_g$ be the finite set of primes with $g_p \notin K_p$. For each prime $p$ let $e_p \ge 0$ be the least integer with $p^{e_p} \ge B_pH_p(g)^8$, and put $D = \prod_pp^{e_p}$. Then $e_p = 0$ for $p \notin T \cup S_g$, and $p^{e_p} \le pB_pH_p(g)^8$ otherwise. For $p \in S_g$ we have $H_p(g) \ge p$, so $\prod_{p \in S_g}p \le H(g)$, and therefore $D \le B^{\lvert T\rvert}\bigl(\prod_{p \in T}p\bigr)H(g)^9$. With $R = H(g)$, (5) gives the bound $C\,H(g)^{9(t+5) + 10t + 24} = C\,H(g)^{19t + 69}$.
+
+**Part 1.** Absolute convergence at each $g$ is part 2. Let $\mathcal{C} \subseteq G(\mathbb{A})$ be compact. The open subgroups $G_\infty \times \prod_{p \in S}G(\mathbb{Q}_p) \times \prod_{p \notin S}K_p$, for finite sets $S$ of primes, increase and cover $G(\mathbb{A})$ (<Ref id="04P1" />, part 2), so $\mathcal{C}$ lies in one of them. On it $H$ is a finite product of continuous functions, hence bounded on $\mathcal{C}$ by some $R$. Let $D = \prod_{p \in S \cup T}p^{e_p}$ with $p^{e_p} \ge BR^8$. Then the hypotheses of the counting lemma hold for every $g \in \mathcal{C}$ with the same $R$ and $D$. So every term is bounded by $M_{m,k}$, independent of $g \in \mathcal{C}$, and these bounds are summable by (5). The Weierstrass test gives uniform convergence on $\mathcal{C}$, and a uniform limit of continuous functions is continuous; as $G(\mathbb{A})$ is locally compact, $\Phi_W$ is continuous.
+
+**Part 3.** As $P_3(\mathbb{Q}) = U(\mathbb{Q})\iota(G_2(\mathbb{Q}))$, it suffices to treat the two kinds of elements. For $\delta \in G_2(\mathbb{Q})$, $\Phi_W(\iota(\delta)g)$ is the sum of $W(\iota(\gamma\delta)g)$, and $\gamma \mapsto \gamma\delta$ permutes the cosets; an absolutely convergent series may be rearranged. For a rational column $b$, (1) gives $W(\iota(\gamma)u(b)g) = W(u(\gamma b)\iota(\gamma)g) = \psi((0,1)\gamma b)W(\iota(\gamma)g)$, and $\psi((0,1)\gamma b) = 1$ because $(0,1)\gamma b \in \mathbb{Q}$.
+
+**Part 4.** By part 3, $\Phi_W$ is left invariant under $N(\mathbb{Q})$, so $W_{\Phi_W}$ is defined, and by the integration lemma and $\psi_N(u(x,y)\iota(n(z))) = \psi(y + z)$,
+$$
+W_{\Phi_W}(g) = \int_{\mathbb{Q}\backslash\mathbb{A}}\overline{\psi(z)}\int_{(\mathbb{Q}\backslash\mathbb{A})^2}\Phi_W\bigl(u(x, y)\iota(n(z))g\bigr)\overline{\psi(y)}\,dx\,dy\,dz .
+$$
+Put $h = \iota(n(z))g$ and let $\xi_\gamma$ be the bottom row of $\gamma$. As in part 3, $W(\iota(\gamma)u(x, y)h) = \psi(\xi_\gamma\,{}^t(x, y))W(\iota(\gamma)h)$. The absolute value of this term does not depend on $(x, y)$, and the series of these absolute values converges, so we may integrate term by term. By orthogonality of characters (<Ref id="0884" />) the inner integral of the term is $W(\iota(\gamma)h)$ if $\xi_\gamma = (0, 1)$ and $0$ otherwise. By the coset lemma the cosets with $\xi_\gamma = (0,1)$ are those of the $t(\eta)$, $\eta \in \mathbb{Q}^\times$, so the inner integral is
+$$
+\sum_{\eta \in \mathbb{Q}^\times}W\bigl(\iota(t(\eta)n(z))g\bigr) = \sum_{\eta \in \mathbb{Q}^\times}\psi(\eta z)W\bigl(\iota(t(\eta))g\bigr) ,
+$$
+using $t(\eta)n(z) = n(\eta z)t(\eta)$. This series converges absolutely, uniformly in $z$, so we may integrate it term by term against $\overline{\psi(z)}$. By orthogonality again only $\eta = 1$ survives, and $W_{\Phi_W}(g) = W(g)$.
+</Proof>
+
+The exponent $19t + 69$ is far from optimal, and nothing later depends on its value. What matters is that the bound is polynomial in $H(g)$, hence in $\lVert g\rVert$. So $\Phi_W$ is of moderate growth, which the converse theorem will need.
+
+## The expansion of a cuspidal function
+
+Let $\phi$ be a continuous function on $G(\mathbb{A})$ that is left invariant under $P_3(\mathbb{Q})$. Since $U(\mathbb{Q})$ and $V(\mathbb{Q})$ lie in $P_3(\mathbb{Q})$, the two constant terms
+$$
+\phi_U(g) = \int_{(\mathbb{Q}\backslash\mathbb{A})^2}\phi\bigl(u(x, y)g\bigr)\,dx\,dy, \qquad
+\phi_V(g) = \int_{(\mathbb{Q}\backslash\mathbb{A})^2}\phi\bigl(v(z, x)g\bigr)\,dz\,dx
+$$
+are defined. A cusp form on $G(\mathbb{A})$ is, among other things, a function whose constant terms along both maximal parabolic subgroups vanish, that is, with $\phi_U = \phi_V = 0$ (<Ref id="0R23" />, where these constant terms are called $\phi_{2,1}$ and $\phi_{1,2}$). For $\xi \in \mathbb{Q}^2$ we also need the Fourier coefficient of $\phi$ along $U$ at the character $b \mapsto \psi(\xi b)$,
+$$
+\phi_\xi(g) = \int_{(\mathbb{Q}\backslash\mathbb{A})^2}\phi\bigl(u(b)g\bigr)\,\overline{\psi(\xi b)}\,db ,
+$$
+with $b = {}^t(x, y)$ and $db = dx\,dy$, so that $\phi_0 = \phi_U$.
+
+<Theorem id="0R49" name="Fourier coefficients along the last column" label="Lemma">
+Let $\phi$ be continuous and left invariant under $P_3(\mathbb{Q})$.
+
+1. $\phi_\xi(\iota(\gamma)g) = \phi_{\xi\gamma}(g)$ for $\xi \in \mathbb{Q}^2$, $\gamma \in G_2(\mathbb{Q})$ and $g \in G(\mathbb{A})$.
+2. Let $h \in G(\mathbb{A})$. The function $z \mapsto \phi_{(0,1)}(\iota(n(z))h)$ is continuous on $\mathbb{Q}\backslash\mathbb{A}$. Its Fourier coefficient at the character $z \mapsto \psi(\eta z)$ is $W_\phi(\iota(t(\eta))h)$ if $\eta \ne 0$, and $\int_{\mathbb{Q}\backslash\mathbb{A}}\phi_V(u(0, y)h)\overline{\psi(y)}\,dy$ if $\eta = 0$.
+</Theorem>
+
+<Proof>
+**Part 1.** By (1), $u(b)\iota(\gamma) = \iota(\gamma)u(\gamma^{-1}b)$, and $\phi$ is left invariant under $\iota(\gamma)$, so
+$$
+\phi_\xi(\iota(\gamma)g) = \int\phi\bigl(u(\gamma^{-1}b)g\bigr)\overline{\psi(\xi b)}\,db = \int\phi\bigl(u(b)g\bigr)\overline{\psi(\xi\gamma b)}\,db = \phi_{\xi\gamma}(g) ,
+$$
+after the substitution $b \mapsto \gamma b$, which preserves the measure on $(\mathbb{Q}\backslash\mathbb{A})^2$.
+
+**Part 2.** Since $(0,1)n(c) = (0,1)$ for $c \in \mathbb{Q}$, part 1 shows that the function is invariant under $\mathbb{Q}$; it is continuous by uniform continuity of $\phi$ on compact sets. Its coefficient at $\eta$ is
+$$
+\begin{aligned}
+&\int_{\mathbb{Q}\backslash\mathbb{A}}\int_{(\mathbb{Q}\backslash\mathbb{A})^2}\phi\bigl(u(x, y)\iota(n(z))h\bigr)\overline{\psi(y)\psi(\eta z)}\,dx\,dy\,dz \\
+&\quad = \int_{N(\mathbb{Q})\backslash N(\mathbb{A})}\phi(nh)\overline{\psi(\eta n_{12} + n_{23})}\,dn ,
+\end{aligned}
+$$
+by the first formula of the integration lemma, since $n_{12} = z$ and $n_{23} = y$ for $n = u(x, y)\iota(n(z))$. For $\eta \ne 0$ this is $W_\phi(\iota(t(\eta))h)$ by the lemma on first properties, part 2. For $\eta = 0$ we use the second formula of the integration lemma instead. For $n = v(z, x)u(0, y)$ we have $n_{23} = y$, so the integral is $\int\overline{\psi(y)}\int\phi(v(z, x)u(0, y)h)\,dz\,dx\,dy$, and the inner integral is $\phi_V(u(0, y)h)$.
+</Proof>
+
+<Theorem id="0R4A" name="Mirabolic expansion" long="Mirabolic expansion of a function cuspidal along both maximal parabolics" lean="LanglandsTunnell.CubicInduction.hasSum_whittaker3_mirabolicTranslate_mul_of_summable_of_isCuspidalAlong">
+Let $\phi$ be a continuous function on $G(\mathbb{A})$ that is left invariant under $P_3(\mathbb{Q})$, with $\phi_U = 0$ and $\phi_V = 0$.
+
+1. If $g \in G(\mathbb{A})$ and $\sum_{\gamma \in N_2(\mathbb{Q})\backslash G_2(\mathbb{Q})}\lvert W_\phi(\iota(\gamma)g)\rvert \lt \infty$, then
+$$
+\phi(g) = \sum_{\gamma \in N_2(\mathbb{Q})\backslash G_2(\mathbb{Q})}W_\phi\bigl(\iota(\gamma)g\bigr) .
+$$
+2. If $W_\phi$ is gauge bounded, this holds for every $g$, and the series converges absolutely and uniformly on compact subsets of $G(\mathbb{A})$.
+</Theorem>
+
+The idea of the proof is the one sketched in the opening. We compute the Fourier coefficients of $b \mapsto \phi(u(b)g)$ on $(\mathbb{Q}\backslash\mathbb{A})^2$ in terms of $W_\phi$, check that they are absolutely summable, and evaluate the Fourier series at $b = 0$.
+
+<Proof>
+**Part 1.** Fix $g$ with the summability property and put $f(b) = \phi(u(b)g)$, a continuous function on $(\mathbb{Q}\backslash\mathbb{A})^2$ whose coefficient at the character $b \mapsto \psi(\xi b)$ is $\phi_\xi(g)$.
+
+For $\xi = 0$ the coefficient is $\phi_U(g) = 0$. Let $\xi \ne 0$ and choose $\gamma_\xi \in G_2(\mathbb{Q})$ with bottom row $\xi$, so that $\xi = (0,1)\gamma_\xi$ and $\phi_\xi(g) = \phi_{(0,1)}(\iota(\gamma_\xi)g)$ by part 1 of the previous lemma. Put $h = \iota(\gamma_\xi)g$. By part 2 of that lemma and $\phi_V = 0$, the function $z \mapsto \phi_{(0,1)}(\iota(n(z))h)$ has the coefficients $W_\phi(\iota(t(\eta)\gamma_\xi)g)$ at $\eta \ne 0$ and $0$ at $\eta = 0$. The cosets of the $t(\eta)\gamma_\xi$ are distinct (coset lemma), so these coefficients form part of the series in the hypothesis and are absolutely summable. By <Ref id="088B" /> the function equals its Fourier series everywhere, and at $z = 0$ we get
+$$
+\phi_\xi(g) = \sum_{\eta \in \mathbb{Q}^\times}W_\phi\bigl(\iota(t(\eta)\gamma_\xi)g\bigr) = \sum_{\gamma \,:\, (0,1)\gamma = \xi}W_\phi\bigl(\iota(\gamma)g\bigr) ,
+$$
+where the last sum runs over the cosets with bottom row $\xi$ (coset lemma). Hence $\sum_\xi\lvert\phi_\xi(g)\rvert \le \sum_\gamma\lvert W_\phi(\iota(\gamma)g)\rvert \lt \infty$. Applying <Ref id="088B" /> to $f$ at $b = 0$, and regrouping the absolutely convergent double series by the bottom row,
+$$
+\phi(g) = f(0) = \sum_{\xi \ne 0}\phi_\xi(g) = \sum_{\gamma \in N_2(\mathbb{Q})\backslash G_2(\mathbb{Q})}W_\phi\bigl(\iota(\gamma)g\bigr) .
+$$
+
+**Part 2.** By the first properties lemma, $W_\phi$ is a continuous $\psi_N$-Whittaker function. If it is gauge bounded, the theorem on mirabolic series gives absolute convergence at every $g$ and uniform convergence on compact sets, and part 1 gives the equality.
+</Proof>
+
+Both constant terms were used, at different moments: $\phi_U = 0$ removed the coefficient $\xi = 0$ of the first expansion, and $\phi_V = 0$ removed the coefficient $\eta = 0$ of each second expansion. The last exercise below shows what is left when only the first vanishes.
+
+### Cusp forms
+
+For a cusp form the remaining hypothesis, the gauge bound, comes from the boundedness of its derivatives. Recall from <Ref id="0R22" /> that a smooth function on $G(\mathbb{A})$ is right invariant under an open subgroup $K' \subseteq K_{\mathrm{f}} = \prod_pK_p$ and of class $C^\infty$ in $g_\infty$, and that $\rho(Y)\phi(g) = \frac{d}{ds}\phi(g\exp(sY))\vert_{s=0}$ for $Y$ in $\mathfrak{g}_\infty = \mathfrak{gl}_3(\mathbb{R})$, extended to the universal enveloping algebra. Since $G(\mathbb{A})$ is the disjoint union of the open sets $G_\infty \times g_{\mathrm{f}}K'$, on each of which $\phi$ is a smooth function of $g_\infty$, all the $\rho(D)\phi$ are continuous. As there, $E_{ij}$ are the matrix units, and for a word $I = (i_1j_1, \dots, i_rj_r)$ we write $E_I = E_{i_1j_1}\cdots E_{i_rj_r}$ and $\lvert I\rvert = r$.
+
+The next proof rests on one identity, $uh = h\cdot h^{-1}uh$ for $u \in N(\mathbb{Q}_v)$. By the transformation law we may assume that $h$ has no unipotent part at $v$, that is, $h_v = ak$ with $a$ diagonal and $k \in K_v$, and we take $u$ with a single nonzero entry just above the diagonal. On the left, $u$ multiplies $W_\phi(h)$ by a value of $\psi_v$. On the right, we translate $W_\phi$ by $h^{-1}uh$, which is close to $1$ when the corresponding root size of $h$ is large. At a prime a translation close enough to $1$ changes nothing, and if $u$ is chosen with a value of $\psi_v$ different from $1$, it follows that $W_\phi(h) = 0$. At the real place it changes $W_\phi$ only by a small amount, controlled by the derivatives of $\phi$, and this gives the decay.
+
+<Theorem id="0R4B" name="Whittaker functions of cusp forms are gauge bounded" label="Lemma">
+Let $\phi$ be a smooth function on $G(\mathbb{A})$, left invariant under $N(\mathbb{Q})$, such that $\rho(D)\phi$ is bounded on $G(\mathbb{A})$ for every $D$ in the universal enveloping algebra of $\mathfrak{g}_\infty$. Then $W_\phi$ is gauge bounded, with $t = 0$. This applies to every cusp form on $G(\mathbb{A})$ with unitary central character.
+</Theorem>
+
+<Proof>
+The last sentence holds because the derivatives $\rho(E_I)\phi$ of a cusp form with unitary central character are bounded for every word $I$ in the matrix units (<Ref id="0R2D" />), and every $D$ is a linear combination of such words.
+
+**The support condition.** Let $K' \subseteq K_{\mathrm{f}}$ be an open subgroup under which $\phi$ is right invariant. It contains $\prod_pK(p^{e_p})$ for integers $e_p \ge 0$, almost all $0$, where $K(p^e)$ is the kernel of reduction modulo $p^e$ on $K_p$. Then $W_\phi$ is right invariant under $K'$ too. Let $d_p = d(\psi_p)$ be the exponent of $\psi_p$, the largest integer $d$ with $\psi_p$ trivial on $p^{-d}\mathbb{Z}_p$ (<Ref id="0869" />); almost all $d_p$ are $0$ (<Ref id="0ON0" />, part 1). We show that $W_\phi(h) \ne 0$ implies $y_1(h)_p \le p^{e_p + d_p}$ and $y_2(h)_p \le p^{e_p + d_p}$. This is the support condition with $T = \lbrace p : e_p + d_p \gt 0\rbrace$ and $B$ the maximum of $1$ and the numbers $p^{e_p + d_p}$, $p \in T$.
+
+Fix $h$ and $p$, and write $h_p = n_pa_pk_p$ with $n_p \in N(\mathbb{Q}_p)$, $a_p = \operatorname{diag}(a_1, a_2, a_3)$ and $k_p \in K_p$. Replacing $h$ by $n_p^{-1}h$ multiplies $W_\phi(h)$ by a number of absolute value $1$ and does not change the root sizes, so we may assume $h_p = a_pk_p$. For $x \in \mathbb{Q}_p$ let $u_x = 1 + xE_{12} \in N(\mathbb{Q}_p)$. Then $u_xh = h\cdot h^{-1}u_xh$, and $h^{-1}u_xh$ is $1$ away from $p$ and equals $k_p^{-1}(1 + x(a_2/a_1)E_{12})k_p$ at $p$. If $x(a_2/a_1) \in p^{e_p}\mathbb{Z}_p$, this lies in the normal subgroup $K(p^{e_p})$ of $K_p$, hence in $K'$, and so
+$$
+\psi_p(x)W_\phi(h) = W_\phi(u_xh) = W_\phi(h) .
+$$
+If $W_\phi(h) \ne 0$, then $\psi_p$ is trivial on $p^{e_p}(a_1/a_2)\mathbb{Z}_p$, so $\lvert p^{e_p}a_1/a_2\rvert_p \le p^{d_p}$, that is $y_1(h)_p = \lvert a_1/a_2\rvert_p \le p^{e_p + d_p}$. The same argument with $1 + xE_{23}$ and $a_3/a_2$ gives the bound for $y_2(h)_p$.
+
+**The decay at the real place.** The character $\psi_\infty$ of $\mathbb{R}$ is nontrivial (<Ref id="0ON0" />, part 1), so $\psi_\infty(x) = e^{2\pi i\lambda x}$ for a real $\lambda \ne 0$ (<Ref id="086A" />, part 1). Fix $h$ and write $h_\infty = n_\infty ak$ with $k \in O(3)$; as before we may assume $h_\infty = ak$. For real $s$,
+$$
+\exp(sE_{12})h = h\exp\bigl(s\,(a_2/a_1)Y\bigr), \qquad Y = k^{-1}E_{12}k ,
+$$
+because $a^{-1}E_{12}a = (a_2/a_1)E_{12}$. The left side gives $W_\phi(\exp(sE_{12})h) = e^{2\pi i\lambda s}W_\phi(h)$. On the right we may differentiate under the integral defining $W_\phi$, since the integrand has continuous derivatives of every order in $s$, the one of order $j$ is bounded by $\lvert a_2/a_1\rvert^j\sup\lvert\rho(Y^j)\phi\rvert$, and the measure is finite. Differentiating $N$ times at $s = 0$ gives
+$$
+(2\pi i\lambda)^NW_\phi(h) = (a_2/a_1)^NW_{\rho(Y^N)\phi}(h) .
+$$
+The entries of $Y$ are products of an entry of $k^{-1}$ and an entry of $k$, hence of absolute value at most $1$. Expanding $Y^N$ as a linear combination of the products $E_I$ with $\lvert I\rvert = N$ shows $\lvert W_{\rho(Y^N)\phi}(h)\rvert \le A_N = \sum_{\lvert I\rvert = N}\sup\lvert\rho(E_I)\phi\rvert$, a finite constant, because the measure has mass $1$. So $\lvert W_\phi(h)\rvert \le A_N(2\pi\lvert\lambda\rvert)^{-N}y_1(h)_\infty^{-N}$. The same computation with $E_{23}$ and $a_3/a_2$ gives $\lvert W_\phi(h)\rvert \le A_N(2\pi\lvert\lambda\rvert)^{-N}y_2(h)_\infty^{-N}$, and trivially $\lvert W_\phi(h)\rvert \le \sup\lvert\phi\rvert$. Since $(1 + y_1 + y_2)^N \le 3^N\max(1, y_1^N, y_2^N)$, we get $\lvert W_\phi(h)\rvert \le C_N(1 + y_1(h)_\infty + y_2(h)_\infty)^{-N}$, which is the gauge bound with $t = 0$.
+</Proof>
+
+<Theorem id="0R4C" name="Mirabolic expansion of a cusp form">
+Let $\phi$ be a cusp form on $G(\mathbb{A})$ with unitary central character. Then for every $g \in G(\mathbb{A})$
+$$
+\phi(g) = \sum_{\gamma \in N_2(\mathbb{Q})\backslash G_2(\mathbb{Q})}W_\phi\bigl(\iota(\gamma)g\bigr) ,
+$$
+and the series converges absolutely and uniformly on compact subsets of $G(\mathbb{A})$. In particular, if $W_\phi = 0$, then $\phi = 0$.
+</Theorem>
+
+<Proof>
+A cusp form is continuous, left invariant under $G(\mathbb{Q}) \supseteq P_3(\mathbb{Q})$, and has $\phi_U = \phi_V = 0$ (<Ref id="0R23" />). By the previous lemma $W_\phi$ is gauge bounded, and part 2 of the mirabolic expansion applies.
+</Proof>
+
+The same expansion holds on the dual side. For a function $\phi$ on $G(\mathbb{A})$ put $\tilde\phi(g) = \phi({}^tg^{-1})$, and for a function $W$ put $\tilde W(g) = W(w_3\,{}^tg^{-1})$, where $w_3$ is the antidiagonal matrix with entries $1$. If $\phi$ is left invariant under $G(\mathbb{Q})$, then $\tilde\phi(g) = \phi(w_3\,{}^tg^{-1})$, since $w_3 \in G(\mathbb{Q})$.
+
+<Theorem id="0R4D" name="Mirabolic expansion of the dual cusp form">
+Let $\phi$ be a cusp form on $G(\mathbb{A})$ with unitary central character, and let $W_\phi = W_\phi^\psi$. Then $\tilde W_\phi$ is the Whittaker function of $\tilde\phi$ with respect to $\overline{\psi}$, and for every $g \in G(\mathbb{A})$
+$$
+\tilde\phi(g) = \sum_{\gamma \in N_2(\mathbb{Q})\backslash G_2(\mathbb{Q})}\tilde W_\phi\bigl(\iota(\gamma)g\bigr) ,
+$$
+with absolute convergence, uniform on compact subsets of $G(\mathbb{A})$.
+</Theorem>
+
+<Proof>
+The function $\tilde\phi$ is a cusp form, and its central character is the inverse of that of $\phi$, so it is again unitary (<Ref id="0R2G" />). The same result contains the formula for the Whittaker function of $\tilde\phi$ when $\psi$ is the character fixed in the previous chapter. We compute it for every $\psi$. The map $\theta(n) = w_3\,{}^tn^{-1}w_3$ is a continuous automorphism of $N(\mathbb{A})$ that preserves $N(\mathbb{Q})$; multiplying out,
+$$
+\theta\begin{pmatrix}1 & z & x\\0 & 1 & y\\0 & 0 & 1\end{pmatrix} = \begin{pmatrix}1 & -y & zy - x\\0 & 1 & -z\\0 & 0 & 1\end{pmatrix} ,
+$$
+so $\psi_N(\theta(n)) = \overline{\psi_N(n)}$. Since $\tilde\phi(ng) = \phi(\theta(n)w_3\,{}^tg^{-1})$, part 2 of the integration lemma gives
+$$
+\begin{aligned}
+W_{\tilde\phi}^{\overline\psi}(g) &= \int\phi\bigl(\theta(n)w_3\,{}^tg^{-1}\bigr)\psi_N(n)\,dn \\
+&= \int\phi\bigl(n\,w_3\,{}^tg^{-1}\bigr)\overline{\psi_N(n)}\,dn \\
+&= W_\phi(w_3\,{}^tg^{-1}) = \tilde W_\phi(g) .
+\end{aligned}
+$$
+Everything on this page holds for every nontrivial character of $\mathbb{A}/\mathbb{Q}$, in particular for $\overline{\psi}$, whose character of $N$ is $\overline{\psi_N}$. The mirabolic expansion of the cusp form $\tilde\phi$ with respect to $\overline{\psi}$ is the assertion.
+</Proof>
+
+## Examples
+
+**The terms at the identity.** Suppose that $W$ is gauge bounded with $t = 0$ and $T$ empty, so that $B_p = 1$ for every $p$; by the proof of the lemma on cusp forms this is the case for the Whittaker function of a cusp form that is right invariant under $K_{\mathrm{f}}$, when every $\psi_p$ is trivial on $\mathbb{Z}_p$ but not on $p^{-1}\mathbb{Z}_p$. At $g = 1$ and for $\gamma$ with bottom row $\xi$ and determinant $d$ we found
+$$
+y_2(\iota(\gamma))_v = \lVert\xi\rVert_v, \qquad y_1(\iota(\gamma))_v = \frac{\lvert d\rvert_v}{\lVert\xi\rVert_v^2} ,
+$$
+and the support condition says that $\xi \in \mathbb{Z}^2$ and $\gcd(\xi_1, \xi_2)^2 \mid d$. This is the counting lemma with $D = R = 1$. Here are three cosets.
+
+- $\gamma = \begin{pmatrix}1 & 0\\2 & 3\end{pmatrix}$: $\xi = (2, 3)$, $d = 3$. At every prime $\lVert\xi\rVert_p = 1$, and $y_1(\iota(\gamma))_3 = \frac13$, all other $y_i(\iota(\gamma))_p$ being $1$. At the real place $y_2 = \sqrt{13}$ and $y_1 = \frac{3}{13}$. The term may be nonzero, and the gauge bound makes it at most $C_N(1 + \frac{3}{13} + \sqrt{13})^{-N}$.
+- $\gamma = \operatorname{diag}(1, 2)$: $\xi = (0, 2)$, $d = 2$, and $y_1(\iota(\gamma))_2 = \lvert2\rvert_2/\lvert2\rvert_2^2 = 2 \gt 1$. The term vanishes. In terms of the Iwasawa decomposition, $\iota(\gamma) = \operatorname{diag}(1, 2, 1)$ has $\lvert a_1/a_2\rvert_2 = 2$.
+- $\gamma = \operatorname{diag}(2, 2)$: $\xi = (0, 2)$, $d = 4$, and now $y_1(\iota(\gamma))_2 = \frac14/\frac14 = 1$ and $y_2(\iota(\gamma))_2 = \frac12$. The term may be nonzero. Note that $\iota(\gamma) = \operatorname{diag}(2, 2, 1)$ is not central, so this term is not simply a multiple of the term for $\gamma = 1$.
+
+The real place explains the shape of the sum: the terms with bottom row $\xi$ decay rapidly in $\lvert\xi\rvert = y_2(\iota(\gamma))_\infty$, and for fixed $\xi$ in $\lvert d\rvert/\lvert\xi\rvert^2 = y_1(\iota(\gamma))_\infty$. There are about $\pi X^2$ lattice points $\xi$ with $\lvert\xi\rvert \le X$. Roughly speaking, for each of them only the $d$ with $\lvert d\rvert$ up to a fixed multiple of $\lvert\xi\rvert^2$ contribute noticeably, which is the count behind (5).
+
+**Cuspidality cannot be dropped.** Let $\chi$ be a Hecke character of $\mathbb{Q}$ and $\phi = \chi \circ \det$. It is continuous and left invariant under $G(\mathbb{Q})$, and
+$$
+W_\phi(g) = \chi(\det g)\int_{N(\mathbb{Q})\backslash N(\mathbb{A})}\overline{\psi_N(n)}\,dn = 0 ,
+$$
+because the integral $I$ of the nontrivial character $\overline{\psi_N}$ satisfies $I = \overline{\psi_N(m)}I$ for every $m \in N(\mathbb{A})$, by right invariance of $dn$. So the right side of the expansion is $0$, while $\phi \ne 0$. Here $\phi_U = \phi_V = \phi \ne 0$: the coefficients at $\xi = 0$ and at $\eta = 0$ carry all of $\phi$.
+
+## Exercises
+
+<Exercise id="0R4E" difficulty="1" name="Reading off root sizes">
+Let $W$ be gauge bounded with $T$ empty. Decide for $\gamma_1 = \begin{pmatrix}0 & -1\\5 & 2\end{pmatrix}$ and $\gamma_2 = \begin{pmatrix}1 & 1\\6 & 9\end{pmatrix}$ whether the support condition allows $W(\iota(\gamma_i)) \ne 0$, and compute $y_1(\iota(\gamma_i))_\infty$ and $y_2(\iota(\gamma_i))_\infty$.
+
+<Solution>
+
+By the first example, at $g = 1$ the root sizes are $y_2 = \lVert\xi\rVert_v$ and $y_1 = \lvert d\rvert_v/\lVert\xi\rVert_v^2$.
+
+For $\gamma_1$: $\xi = (5, 2)$ and $d = 0\cdot2 - (-1)\cdot5 = 5$. The vector $\xi$ is primitive, so $\lVert\xi\rVert_p = 1$ for every $p$, and $y_1(\iota(\gamma_1))_p = \lvert5\rvert_p \le 1$. The support condition holds. At the real place $y_2 = \sqrt{29}$ and $y_1 = 5/29$.
+
+For $\gamma_2$: $\xi = (6, 9)$ and $d = 9 - 6 = 3$. At $p = 3$, $\lVert\xi\rVert_3 = \frac13$ and $y_1(\iota(\gamma_2))_3 = \frac13/\frac19 = 3 \gt 1$, so $W(\iota(\gamma_2)) = 0$. Equivalently $\gcd(6, 9)^2 = 9$ does not divide $3$. At the real place $y_2 = \sqrt{117} = 3\sqrt{13}$ and $y_1 = 3/117 = 1/39$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0R4F" difficulty="2" name="The mirabolic series is cuspidal along the last column">
+Let $W$ be a continuous, gauge bounded $\psi_N$-Whittaker function. Show that the constant term of $\Phi_W$ along $U$ vanishes: $\int_{(\mathbb{Q}\backslash\mathbb{A})^2}\Phi_W(u(x, y)g)\,dx\,dy = 0$ for every $g$. Does the same argument show that the constant term along $V$ vanishes?
+
+<Solution>
+
+By part 3 of the proof of the theorem on mirabolic series, $W(\iota(\gamma)u(b)g) = \psi(\xi_\gamma b)W(\iota(\gamma)g)$, where $\xi_\gamma \ne 0$ is the bottom row of $\gamma$. The absolute values of the terms do not depend on $b$ and have a finite sum, so we may integrate term by term:
+$$
+\int\Phi_W(u(b)g)\,db = \sum_\gamma W(\iota(\gamma)g)\int_{(\mathbb{Q}\backslash\mathbb{A})^2}\psi(\xi_\gamma b)\,db = 0 ,
+$$
+since $b \mapsto \psi(\xi_\gamma b)$ is a nontrivial character for $\xi_\gamma \ne 0$ (orthogonality, <Ref id="0884" />).
+
+The argument does not transfer to $V$. The group $V$ is not normalised by $\iota(G_2(\mathbb{Q}))$, so $\iota(\gamma)v(z, x)\iota(\gamma)^{-1}$ is in general not in $N$, and $W(\iota(\gamma)v(z, x)g)$ is not a character times $W(\iota(\gamma)g)$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0R4G" difficulty="2" name="The other Whittaker coefficients">
+Let $\phi$ be continuous and left invariant under $P_3(\mathbb{Q})$, and let $a, b \in \mathbb{Q}^\times$. Show that
+$$
+\int_{N(\mathbb{Q})\backslash N(\mathbb{A})}\phi(ng)\,\overline{\psi(an_{12} + bn_{23})}\,dn = W_\phi\bigl(\operatorname{diag}(ab, b, 1)g\bigr) .
+$$
+Deduce, for a continuous gauge bounded $\psi_N$-Whittaker function $W$, the value of the left side for $\phi = \Phi_W$.
+
+<Solution>
+
+Let $d = \operatorname{diag}(d_1, d_2, 1) = \iota(\operatorname{diag}(d_1, d_2))$ with $d_1, d_2 \in \mathbb{Q}^\times$; it lies in $P_3(\mathbb{Q})$. The automorphism $\alpha(n) = d^{-1}nd$ of $N(\mathbb{A})$ preserves $N(\mathbb{Q})$ and has $\alpha(n)_{12} = (d_2/d_1)n_{12}$ and $\alpha(n)_{23} = n_{23}/d_2$. As in the proof of the first properties lemma,
+$$
+W_\phi(dg) = \int\phi(\alpha(n)g)\overline{\psi_N(n)}\,dn = \int\phi(ng)\overline{\psi_N(\alpha^{-1}(n))}\,dn ,
+$$
+and $\psi_N(\alpha^{-1}(n)) = \psi((d_1/d_2)n_{12} + d_2n_{23})$. With $d_2 = b$ and $d_1 = ab$ this is the claim.
+
+For $\phi = \Phi_W$, which is left invariant under $P_3(\mathbb{Q})$ by the theorem on mirabolic series, and whose Whittaker function is $W$ by part 4 of that theorem, the left side equals $W(\operatorname{diag}(ab, b, 1)g)$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0R4H" difficulty="2" name="The expansion along the other mirabolic group">
+For $h \in G_2$ put $\iota'(h) = \begin{pmatrix}1 & 0\\0 & h\end{pmatrix}$. Show that for a cusp form $\phi$ on $G(\mathbb{A})$ with unitary central character
+$$
+\phi(g) = \sum_{\gamma \in N_2(\mathbb{Q})\backslash G_2(\mathbb{Q})}W_\phi\bigl(\iota'(\gamma)g\bigr) ,
+$$
+with absolute convergence.
+
+<Hint>
+
+Apply the expansion of the dual cusp form at ${}^tg^{-1}$, and move $w_3$ past $\iota$.
+
+</Hint>
+
+<Solution>
+
+The dual expansion at the point ${}^tg^{-1}$ gives
+$$
+\phi(g) = \tilde\phi({}^tg^{-1}) = \sum_\gamma\tilde W_\phi\bigl(\iota(\gamma)\,{}^tg^{-1}\bigr) = \sum_\gamma W_\phi\bigl(w_3\,\iota({}^t\gamma^{-1})g\bigr) ,
+$$
+since ${}^t(\iota(\gamma)\,{}^tg^{-1})^{-1} = \iota({}^t\gamma^{-1})g$. Conjugation by $w_3$ reverses the order of rows and columns, so $w_3\iota(h)w_3 = \iota'(w_2hw_2)$ with $w_2 = \begin{pmatrix}0 & 1\\1 & 0\end{pmatrix}$, and $w_3 = w_3^{-1}$. Hence the term is $W_\phi(\iota'(\gamma')w_3g)$ with $\gamma' = w_2\,{}^t\gamma^{-1}w_2$. Replacing $g$ by $w_3g$ and using $\phi(w_3g) = \phi(g)$ we obtain $\phi(g) = \sum_\gamma W_\phi(\iota'(\gamma')g)$. Finally $\gamma \mapsto \gamma'$ is an automorphism of $G_2(\mathbb{Q})$ that maps $N_2(\mathbb{Q})$ onto itself (transpose-inverse makes an upper unipotent matrix lower unipotent, and conjugation by $w_2$ makes it upper again), so $N_2(\mathbb{Q})\gamma \mapsto N_2(\mathbb{Q})\gamma'$ is a bijection of the coset space, and the absolutely convergent sum may be reindexed.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0R4I" difficulty="3" name="What survives without the second constant term">
+Let $\phi$ be continuous, left invariant under $P_3(\mathbb{Q})$, with $\phi_U = 0$ but possibly $\phi_V \ne 0$. Put
+$$
+\phi^0(h) = \int_{\mathbb{Q}\backslash\mathbb{A}}\phi_V\bigl(u(0, y)h\bigr)\overline{\psi(y)}\,dy .
+$$
+Show that $\phi^0(\iota(p)h) = \phi^0(h)$ for $p$ in the mirabolic subgroup $P_2(\mathbb{Q}) = \lbrace\begin{pmatrix}a & c\\0 & 1\end{pmatrix}\rbrace$ of $G_2(\mathbb{Q})$, and that, at every $g$ where both series below converge absolutely,
+$$
+\phi(g) = \sum_{\gamma \in N_2(\mathbb{Q})\backslash G_2(\mathbb{Q})}W_\phi\bigl(\iota(\gamma)g\bigr) + \sum_{\gamma \in P_2(\mathbb{Q})\backslash G_2(\mathbb{Q})}\phi^0\bigl(\iota(\gamma)g\bigr) .
+$$
+
+<Hint>
+
+Repeat the proof of the mirabolic expansion and keep the coefficient at $\eta = 0$. The cosets $P_2(\mathbb{Q})\gamma$ correspond to the bottom rows $\xi \ne 0$.
+
+</Hint>
+
+<Solution>
+
+The stabiliser of the row $(0,1)$ under $\xi \mapsto \xi\gamma$ is $P_2(\mathbb{Q})$, and $\gamma \mapsto (0,1)\gamma$ identifies $P_2(\mathbb{Q})\backslash G_2(\mathbb{Q})$ with $\mathbb{Q}^2 \smallsetminus \lbrace 0\rbrace$.
+
+By part 2 of the lemma on Fourier coefficients along the last column, for every $h$ the function $z \mapsto \phi_{(0,1)}(\iota(n(z))h)$ has coefficients $W_\phi(\iota(t(\eta))h)$ at $\eta \ne 0$ and $\phi^0(h)$ at $\eta = 0$. The second coefficient is the integral
+$$
+\phi^0(h) = \int_{\mathbb{Q}\backslash\mathbb{A}}\phi_{(0,1)}\bigl(\iota(n(z))h\bigr)\,dz .
+$$
+We use it to prove the invariance, which needs no convergence hypothesis. Let $p = \begin{pmatrix}a & c\\0 & 1\end{pmatrix} = n(c)t(a)$ in $P_2(\mathbb{Q})$. Then $n(z)p = n(z + c)t(a) = t(a)n(a^{-1}(z + c))$. Part 1 of the lemma, with $(0,1)t(a) = (0,1)$, gives $\phi_{(0,1)}(\iota(n(z)p)h) = \phi_{(0,1)}(\iota(n(a^{-1}(z + c)))h)$. The map $z \mapsto a^{-1}(z + c)$ preserves the measure on $\mathbb{Q}\backslash\mathbb{A}$, so $\phi^0(\iota(p)h) = \phi^0(h)$, and the terms of the second series in the statement depend only on the coset of $\gamma$.
+
+Now let $h = \iota(\gamma)g$, with $g$ as in the statement. The coefficients at $\eta \ne 0$ are terms of the first series, so they are absolutely summable, and <Ref id="088B" /> gives
+$$
+\phi_{(0,1)}(h) = \phi^0(h) + \sum_{\eta \in \mathbb{Q}^\times}W_\phi\bigl(\iota(t(\eta))h\bigr) . \tag{$*$}
+$$
+For $\xi \ne 0$ choose $\gamma_\xi$ with bottom row $\xi$. By part 1 of the lemma and $(*)$, $\phi_\xi(g) = \phi_{(0,1)}(\iota(\gamma_\xi)g) = \phi^0(\iota(\gamma_\xi)g) + \sum_{(0,1)\gamma = \xi}W_\phi(\iota(\gamma)g)$, while $\phi_0(g) = \phi_U(g) = 0$. Under the two convergence hypotheses $\sum_\xi\lvert\phi_\xi(g)\rvert \lt \infty$, so <Ref id="088B" /> applied to $b \mapsto \phi(u(b)g)$ at $b = 0$ gives $\phi(g) = \sum_{\xi \ne 0}\phi_\xi(g)$, which regroups into the two series of the statement.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The expansion of a cusp form is used to unfold integrals. In <Ref id="0QF8" /> the global zeta integral of $\phi$ against a Hecke character is unfolded, with the coefficient computation of this page, into an integral of $W_\phi$ over the torus $\operatorname{diag}(a, 1, 1)$, and the dual expansion does the same for $\tilde\phi$. In <Ref id="0QFH" /> the expansion of a cusp form on $\operatorname{GL}_3$ against a cusp form on $\operatorname{GL}_2$ turns the global Rankin-Selberg integral into an integral of $W_\phi(\iota(g))$ over $N_2(\mathbb{A})\backslash G_2(\mathbb{A})$.
+
+The theorem on mirabolic series runs the other way. The converse theorem of <Ref id="0QF9" /> and <Ref id="0QFA" /> starts from a gauge bounded Whittaker function $W$, assembled place by place, forms $\Phi_W$ and the corresponding series for $\tilde W$ (for $\overline{\psi}$), and uses the functional equations of their zeta integrals to show that the two series agree. Here $\Phi_W$ is invariant under $P_3(\mathbb{Q})$ by the theorem above, and the dual series, written as a function of $g$, is invariant under the group of matrices in $G(\mathbb{Q})$ whose second column is ${}^t(0, 1, 0)$. These two groups together generate $\operatorname{GL}_3(\mathbb{Q})$. In <Ref id="0QFD" /> the gauge bound is verified for the Whittaker function attached to a character of a cubic field, using the local bounds of the earlier pages, and the convergence and polynomial growth of the series then follow from the theorem above.

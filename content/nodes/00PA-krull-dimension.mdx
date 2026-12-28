@@ -1,0 +1,690 @@
+---
+id: "00PA"
+title: "Krull dimension"
+summary: "Krull dimension and height, Krull's principal ideal theorem, and the dimension of a finitely generated domain over a field as the transcendence degree of its fraction field."
+kind: theorem
+area: commutative-algebra
+level: grad
+unit: commutative-algebra
+requires: ["00P9", "00P7", "00P6", "00O6"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 90
+sources:
+  - "atiyah-macdonald Ch. 5 and Ch. 11"
+  - "matsumura §5, §9 and §13"
+lean:
+  - "ringKrullDim"
+  - "Ideal.height"
+  - "Ideal.height_le_one_of_isPrincipal_of_mem_minimalPrimes"
+  - "Ideal.height_le_card_of_mem_minimalPrimes_span_finset"
+tags: []
+---
+
+In the plane $k^2$ a point lies on a line, and the line lies in the plane. In the coordinate ring
+$k[x, y]$ this nesting appears as a chain of prime ideals
+$$
+0 \subsetneq (x) \subsetneq (x, y),
+$$
+where $(x, y)$ is the ideal of the origin, $(x)$ the ideal of the line $x = 0$, and $0$ the ideal of the
+whole plane. A chain of three primes has two steps, and the plane has dimension two. Krull's idea was to
+take this as the definition: the dimension of a ring is the length of the longest chain of prime ideals
+in it. The definition makes sense for every ring, including $\mathbb{Z}$, rings of integers and the local
+rings of the proof of Fermat's Last Theorem, where there are no coordinates to count.
+
+<Diagram name="00PA-plane-line-point" alt="A shaded square stands for the plane k squared. A vertical line through it is the line x = 0, and a dot on that line is the origin. Labels match the plane with the zero ideal, the line with the ideal (x) and the origin with the ideal (x, y), and below them the chain 0, (x), (x, y) of prime ideals.">
+Larger prime ideals cut out smaller sets. The chain $0 \subsetneq (x) \subsetneq (x, y)$ has two steps,
+matching plane, line and point.
+</Diagram>
+
+Two questions follow at once. Does the definition give the expected answer for the coordinate rings of
+geometry, so that $k[x_1, \dots, x_n]$ has dimension $n$? And is the dimension finite for the rings we
+care about? This chapter answers both. A finitely generated domain over a field has dimension equal to
+the transcendence degree of its fraction field, and a Noetherian local ring has dimension at most the
+number of generators of its maximal ideal. The second answer rests on Krull's principal ideal theorem.
+
+## Chains of prime ideals
+
+Throughout, rings are commutative with $1$. A *chain of primes of length $r$* in a ring $A$ is a
+sequence $\mathfrak p_0 \subsetneq \mathfrak p_1 \subsetneq \cdots \subsetneq \mathfrak p_r$ of prime
+ideals; the length counts the steps, not the primes.
+
+<Definition id="02AK" name="Krull dimension and height">
+Let $A$ be a nonzero ring.
+
+1. The *Krull dimension* $\dim A$ is the supremum of the lengths of chains of primes in $A$. It is a
+   nonnegative integer or $\infty$.
+2. The *height* $\operatorname{ht}\mathfrak p$ of a prime $\mathfrak p$ is the supremum of the lengths
+   of chains of primes $\mathfrak p_0 \subsetneq \cdots \subsetneq \mathfrak p_r = \mathfrak p$ ending
+   at $\mathfrak p$.
+3. The *dimension* of a nonzero $A$-module $M$ is $\dim M = \dim A/\operatorname{Ann}_A(M)$.
+</Definition>
+
+A field has dimension $0$, and a principal ideal domain that is not a field has dimension $1$: its
+primes are $0$ and the ideals $(p)$ with $p$ a prime element, and $(p) \subseteq (q)$ forces $q \mid p$,
+so $p$ and $q$ are associates and nothing lies strictly above $(p)$. In particular
+$\dim \mathbb{Z} = \dim k[x] = 1$. A prime has height $0$ exactly when it is a *minimal prime*, one
+containing no smaller prime.
+
+Recall from <Ref id="0287" /> that a prime ideal $\mathfrak p$ is *minimal over* an ideal $I$ if
+$I \subseteq \mathfrak p$ and no prime $\mathfrak p'$ with $I \subseteq \mathfrak p' \subsetneq \mathfrak p$
+exists. For Noetherian rings <Ref id="028A" /> shows that every prime containing $I$ contains one of
+finitely many minimal primes over $I$. The next lemma shows, for every ring, that minimal primes exist.
+
+<Theorem id="02AL" name="Minimal primes exist" label="Lemma">
+Let $I$ be an ideal of a ring $A$ and $\mathfrak p \supseteq I$ a prime. Then $\mathfrak p$ contains a
+prime that is minimal over $I$. In particular every prime contains a minimal prime of $A$.
+</Theorem>
+
+<Proof>
+Let $\Sigma$ be the set of primes $\mathfrak q$ with $I \subseteq \mathfrak q \subseteq \mathfrak p$,
+ordered by reverse inclusion. It contains $\mathfrak p$. Let $C \subseteq \Sigma$ be a nonempty chain and
+$\mathfrak q^*$ the intersection of its members. It is an ideal containing $I$, contained in
+$\mathfrak p$, and $1 \notin \mathfrak q^*$. It is prime: suppose $ab \in \mathfrak q^*$ but
+$a \notin \mathfrak q_1$ and $b \notin \mathfrak q_2$ for some $\mathfrak q_1, \mathfrak q_2 \in C$. Let
+$\mathfrak q$ be the smaller of the two, which exists as $C$ is a chain. Then $a \notin \mathfrak q$ and
+$b \notin \mathfrak q$, but $ab \in \mathfrak q$, which contradicts primality of $\mathfrak q$. So
+$\mathfrak q^* \in \Sigma$ is a bound for $C$ in the reverse order. By Zorn's lemma (<Ref id="01UC" />)
+$\Sigma$ has a maximal element for reverse inclusion, that is, a prime $\mathfrak p'$ with
+$I \subseteq \mathfrak p' \subseteq \mathfrak p$ and no smaller prime of $\Sigma$. Any prime $\mathfrak p''$
+with $I \subseteq \mathfrak p'' \subsetneq \mathfrak p'$ would lie in $\Sigma$, so $\mathfrak p'$ is
+minimal over $I$. For the last statement take $I = 0$.
+</Proof>
+
+<Theorem id="02AM" name="Dimension and height through quotients and localisations" label="Proposition">
+Let $A$ be a nonzero ring and $\mathfrak p$ a prime of $A$.
+
+1. $\operatorname{ht}\mathfrak p = \dim A_{\mathfrak p}$.
+2. For an ideal $I \ne A$, $\dim A/I$ is the supremum of the lengths of chains of primes of $A$ that
+   contain $I$.
+3. $\operatorname{ht}\mathfrak p + \dim A/\mathfrak p \le \dim A$.
+4. $\dim A$ is the supremum of $\operatorname{ht}\mathfrak m$ over the maximal ideals $\mathfrak m$, and
+   also the supremum of $\dim A/\mathfrak p_0$ over the minimal primes $\mathfrak p_0$.
+</Theorem>
+
+<Proof>
+(1) By <Ref id="026M" />, applied to $S = A \setminus \mathfrak p$,
+$\mathfrak q \mapsto \mathfrak qA_{\mathfrak p}$ is an inclusion-preserving bijection from the primes of
+$A$ contained in $\mathfrak p$ to the primes of $A_{\mathfrak p}$, with inverse given by contraction. So chains of primes ending at $\mathfrak p$ correspond to chains in
+$A_{\mathfrak p}$ ending at $\mathfrak pA_{\mathfrak p}$. Every chain of $A_{\mathfrak p}$ can be extended
+to end there, because $\mathfrak pA_{\mathfrak p}$ is the unique maximal ideal (<Ref id="026P" />) and
+contains every prime.
+
+(2) The primes of $A/I$ are the $\mathfrak q/I$ with $\mathfrak q \supseteq I$ prime, and
+$\mathfrak q/I \subseteq \mathfrak q'/I$ exactly when $\mathfrak q \subseteq \mathfrak q'$
+(the correspondence theorem for ideals together with <Ref id="019P" />).
+
+(3) Put a chain ending at $\mathfrak p$ in front of a chain of primes containing $\mathfrak p$ that starts
+at $\mathfrak p$; by (2) the lengths add.
+
+(4) Every chain $\mathfrak p_0 \subsetneq \cdots \subsetneq \mathfrak p_r$ ends in a prime contained in a
+maximal ideal (<Ref id="01UE" />), and appending it if necessary gives a chain of at least the same length
+ending at a maximal ideal. Likewise $\mathfrak p_0$ contains a minimal prime by the lemma, and putting it
+in front gives a chain starting at a minimal prime. The first sort of chain has length at most
+$\operatorname{ht}\mathfrak m$, the second at most $\dim A/\mathfrak p_0$ by (2). The reverse inequalities
+are special cases of (3).
+</Proof>
+
+## Integral extensions preserve dimension
+
+The theorems of <Ref id="00P8" /> on primes in integral extensions translate directly into a statement
+about dimension.
+
+<Theorem id="02AN" name="Dimension of an integral extension">
+Let $A \subseteq B$ be an integral extension of nonzero rings. Then $\dim A = \dim B$.
+</Theorem>
+
+<Proof>
+Let $\mathfrak q_0 \subsetneq \cdots \subsetneq \mathfrak q_r$ be a chain in $B$. The contractions
+$\mathfrak q_i \cap A$ are primes of $A$ and form a chain. Consecutive ones are distinct, by
+incomparability (<Ref id="02AA" />). So $\dim A \ge \dim B$.
+
+Conversely let $\mathfrak p_0 \subsetneq \cdots \subsetneq \mathfrak p_r$ be a chain in $A$. By lying over
+(<Ref id="02AB" />) there is a prime $\mathfrak q_0$ of $B$ over $\mathfrak p_0$, and by going up
+(<Ref id="02AC" />) a chain $\mathfrak q_0 \subseteq \cdots \subseteq \mathfrak q_r$ with
+$\mathfrak q_i \cap A = \mathfrak p_i$. Consecutive $\mathfrak q_i$ are distinct, because their contractions
+are. So $\dim B \ge \dim A$.
+</Proof>
+
+For example $\mathbb{Z}[i]$ and $\mathbb{Z}[(1 + \sqrt 5)/2]$ have dimension $1$, like $\mathbb{Z}$.
+
+## Going down
+
+Going up lets us extend a chain upwards from a given prime of $B$. To compute the dimension of
+finitely generated algebras we also need to extend chains downwards: given $\mathfrak q$ over
+$\mathfrak p$ and a smaller prime $\mathfrak p' \subseteq \mathfrak p$, we want
+$\mathfrak q' \subseteq \mathfrak q$ over $\mathfrak p'$. We prove this when $A$ is a normal domain and
+$B$ a domain, which is the case we need. The proof rests on a lemma about minimal polynomials, which uses splitting fields.
+
+We use the radical $\sqrt I$ of an ideal $I$ (<Ref id="0287" />): it is an ideal containing $I$, and a
+prime ideal equals its own radical (<Ref id="0288" />).
+
+<Theorem id="02AO" name="Coefficients of minimal polynomials over a normal domain" label="Lemma">
+Let $A \subseteq B$ be domains with $A$ normal, let $K = \operatorname{Frac}(A)$, and regard $K$ as a
+subfield of $\operatorname{Frac}(B)$. Let $I$ be an ideal of $A$ and $b \in B$ with
+$$
+b^n + a_1b^{n-1} + \cdots + a_n = 0, \qquad a_1, \dots, a_n \in I .
+$$
+Then $b$ is algebraic over $K$, and every coefficient of its minimal polynomial over $K$, other than the
+leading $1$, lies in $\sqrt I$. In particular (taking $I = A$), if $b$ is integral over $A$ then its
+minimal polynomial over $K$ has coefficients in $A$.
+</Theorem>
+
+<Proof>
+Let $g = x^n + a_1x^{n-1} + \cdots + a_n \in K[x]$. Since $g(b) = 0$, $b$ is algebraic over $K$; let $m$
+be its minimal polynomial, so $m \mid g$ in $K[x]$ (<Ref id="01TT" />). Let $E$ be a splitting field of
+$m$ over $K$ (<Ref id="01U4" />), so that $m = (x - \beta_1) \cdots (x - \beta_s)$ in $E[x]$. Each
+$\beta_j$ is a root of $m$, hence of $g$:
+$$
+\beta_j^n = -(a_1\beta_j^{n-1} + \cdots + a_n) .
+$$
+Let $C = A[\beta_1, \dots, \beta_s] \subseteq E$. Each $\beta_j$ is integral over $A$ by this equation, so
+$C$ is finite over $A$ (<Ref id="02A2" />), and the equation also shows $\beta_j^n \in IC$, so
+$\beta_j \in \sqrt{IC}$.
+
+Expanding the product, the coefficient $c_i$ of $x^{s - i}$ in $m$ is $(-1)^i$ times the sum of all
+products of $i$ distinct $\beta_j$. For $i \ge 1$ each such product lies in the ideal $\sqrt{IC}$, so
+$c_i \in \sqrt{IC}$. Also $c_i \in K$, and $c_i \in C$ is integral over $A$ (<Ref id="02A3" />). As $A$
+is normal, $c_i \in A$.
+
+It remains to pass from $\sqrt{IC}$ to $\sqrt I$. Choose $N$ with $c = c_i^N \in IC$; then $c \in A$.
+Let $C$ be generated as an $A$-module by $t$ elements. Multiplication by $c$ is an $A$-linear map
+$\phi \colon C \to C$ with $\phi(C) = cC \subseteq IC$. The determinant trick (<Ref id="024F" />) gives
+$e_1, \dots, e_t$ with $e_j \in I^j \subseteq I$ and $c^t + e_1c^{t-1} + \cdots + e_t$ acting as zero on
+$C$. Applied to $1 \in C$ this gives $c^t = -(e_1c^{t-1} + \cdots + e_t) \in I$. So
+$c_i^{Nt} \in I$ and $c_i \in \sqrt I$.
+</Proof>
+
+<Theorem id="02AP" name="Going down">
+Let $A \subseteq B$ be domains with $B$ integral over $A$ and $A$ normal. Let
+$\mathfrak p' \subseteq \mathfrak p$ be primes of $A$ and $\mathfrak q$ a prime of $B$ with
+$\mathfrak q \cap A = \mathfrak p$. There is a prime $\mathfrak q' \subseteq \mathfrak q$ of $B$ with
+$\mathfrak q' \cap A = \mathfrak p'$.
+</Theorem>
+
+The plan is to invert everything outside $\mathfrak q$ in $B$ and outside $\mathfrak p'$ in $A$, and to
+find a maximal ideal of the resulting ring that contains $\mathfrak p'$. The only difficulty is to show
+that $\mathfrak p'$ does not generate the unit ideal there; this is where the lemma comes in.
+
+<Proof>
+Let $L = \operatorname{Frac}(B)$ and $K = \operatorname{Frac}(A) \subseteq L$. Let $T \subseteq L$ be the
+set of fractions $b/(su)$ with $b \in B$, $s \in B \setminus \mathfrak q$ and
+$u \in A \setminus \mathfrak p'$. Both $B \setminus \mathfrak q$ and $A \setminus \mathfrak p'$ are closed
+under multiplication and contain $1$, so $T$ is a subring of $L$, and the elements of
+$B \setminus \mathfrak q$ and of $A \setminus \mathfrak p'$ are units of $T$.
+
+**Step 1: $\mathfrak p'T \ne T$.** Suppose $1 \in \mathfrak p'T$. Writing an expression of $1$ over a
+common denominator gives $1 = y/(su)$ with $y \in \mathfrak p'B$, $s \in B \setminus \mathfrak q$ and
+$u \in A \setminus \mathfrak p'$; that is, $y = su$. Write $y = \sum_j \pi_jb_j$ with
+$\pi_j \in \mathfrak p'$, $b_j \in B$, and let $M = A[b_1, \dots, b_t]$, a finite $A$-module
+(<Ref id="02A2" />) with $yM \subseteq \mathfrak p'M$. The determinant trick (<Ref id="024F" />),
+applied to multiplication by $y$ on $M$ and evaluated at $1 \in M$, gives an equation
+$y^n + a_1y^{n-1} + \cdots + a_n = 0$ with $a_i \in \mathfrak p'$. By the lemma, the minimal polynomial
+of $y$ over $K$ is $x^r + c_1x^{r-1} + \cdots + c_r$ with $c_i \in \sqrt{\mathfrak p'} = \mathfrak p'$.
+
+Now $s = y/u$ with $u \in K^\times$. If $h \in K[x]$ is nonzero with $h(s) = 0$, then $h(x/u)$ is a
+nonzero polynomial of the same degree vanishing at $y$; so $s$ and $y$ have minimal polynomials of the
+same degree $r$, and the minimal polynomial of $s$ is
+$$
+x^r + d_1x^{r-1} + \cdots + d_r, \qquad d_i = c_i/u^i ,
+$$
+which is monic, of degree $r$, and vanishes at $s$. Since $s \in B$ is integral over $A$, the lemma with
+$I = A$ gives $d_i \in A$. Then $u^id_i = c_i \in \mathfrak p'$ and $u \notin \mathfrak p'$, so
+$d_i \in \mathfrak p'$ because $\mathfrak p'$ is prime. Hence
+$$
+s^r = -(d_1s^{r-1} + \cdots + d_r) \in \mathfrak p'B \subseteq \mathfrak pB \subseteq \mathfrak q,
+$$
+using $\mathfrak p' \subseteq \mathfrak p = \mathfrak q \cap A$. As $\mathfrak q$ is prime, $s \in \mathfrak q$,
+contradicting $s \in B \setminus \mathfrak q$.
+
+**Step 2: the prime.** By Step 1 and <Ref id="01UE" />, $\mathfrak p'T$ lies in a maximal ideal
+$\mathfrak n$ of $T$. Let $\mathfrak q' = \mathfrak n \cap B$, a prime of $B$. Elements of
+$B \setminus \mathfrak q$ are units of $T$, so they are not in $\mathfrak n$: hence
+$\mathfrak q' \subseteq \mathfrak q$. Elements of $A \setminus \mathfrak p'$ are units of $T$, so
+$\mathfrak q' \cap A \subseteq \mathfrak p'$; and $\mathfrak p' \subseteq \mathfrak p'T \cap A \subseteq \mathfrak n \cap A$.
+So $\mathfrak q' \cap A = \mathfrak p'$.
+</Proof>
+
+Both hypotheses are used: normality of $A$ in the lemma, and $B$ a domain so that $K$ sits inside
+$\operatorname{Frac}(B)$ and minimal polynomials over $K$ make sense.
+
+## The dimension of a finitely generated algebra
+
+Now let $k$ be a field and $A$ a finitely generated $k$-algebra that is a domain. Its fraction field has
+finite transcendence degree over $k$: it is generated as a field by finitely many generators of $A$, and
+by <Ref id="01VG" /> they contain a transcendence basis. We write
+$\operatorname{trdeg}_k A = \operatorname{trdeg}_k \operatorname{Frac}(A)$.
+
+<Theorem id="02AQ" name="Transcendence degree in integral extensions" label="Lemma">
+Let $R \subseteq A$ be domains that are finitely generated $k$-algebras, with $A$ integral over $R$.
+Then $\operatorname{trdeg}_k A = \operatorname{trdeg}_k R$. In particular, if
+$y_1, \dots, y_d \in A$ are algebraically independent over $k$ and $A$ is finite over
+$k[y_1, \dots, y_d]$, as in Noether normalisation (<Ref id="02AE" />), then
+$\operatorname{trdeg}_k A = d$.
+</Theorem>
+
+<Proof>
+Let $F = \operatorname{Frac}(R) \subseteq \operatorname{Frac}(A)$ and let $x_1, \dots, x_n$ generate $A$
+as a $k$-algebra. Each $x_i$ is integral over $R$, hence algebraic over $F$. The field
+$F(x_1, \dots, x_n)$ contains $A$, so it is all of $\operatorname{Frac}(A)$, and it is a finite
+extension of $F$ (<Ref id="01TZ" />). So the empty set is a transcendence basis of
+$\operatorname{Frac}(A)$ over $F$, and additivity in towers (<Ref id="01VH" />) gives
+$\operatorname{trdeg}_k A = \operatorname{trdeg}_k F + 0$. For a Noether normalisation,
+$R = k[y_1, \dots, y_d]$ is a polynomial ring and $\lbrace y_1, \dots, y_d\rbrace$ is a transcendence basis of
+$\operatorname{Frac}(R) = k(y_1, \dots, y_d)$, so $\operatorname{trdeg}_k R = d$.
+</Proof>
+
+The key fact is that the transcendence degree strictly drops when we pass to a quotient by a nonzero
+prime. Informally, setting the elements of a nonzero prime equal to zero imposes at least one new
+algebraic relation among the generators. The proof argues by contradiction. If no transcendence
+degree were lost, we could invert enough elements outside the prime to obtain a field, and the
+prime would still give a nonzero proper ideal of that field.
+
+<Theorem id="02AR" name="Transcendence degree drops along primes" label="Lemma">
+Let $A$ be a finitely generated $k$-algebra that is a domain, and $\mathfrak p \ne 0$ a prime of $A$.
+Then $\operatorname{trdeg}_k A/\mathfrak p < \operatorname{trdeg}_k A$.
+</Theorem>
+
+<Proof>
+Let $n = \operatorname{trdeg}_k A$ and suppose $\operatorname{trdeg}_k A/\mathfrak p \ge n$. Let
+$x_1, \dots, x_N$ generate $A$, and write $\bar x$ for images in $A/\mathfrak p$. The $\bar x_i$ generate
+$\operatorname{Frac}(A/\mathfrak p)$ as a field, so by <Ref id="01VG" /> some of them form a transcendence
+basis, which has at least $n$ elements. After renumbering, $\bar x_1, \dots, \bar x_n$ are algebraically
+independent. Then so are $x_1, \dots, x_n$: if $P(x_1, \dots, x_n) = 0$ then
+$P(\bar x_1, \dots, \bar x_n) = 0$, so $P = 0$. Moreover, no nonzero $P(x_1, \dots, x_n)$ lies in
+$\mathfrak p$, since its image $P(\bar x_1, \dots, \bar x_n)$ is nonzero.
+
+Let $F = k(x_1, \dots, x_n) \subseteq \operatorname{Frac}(A)$ and let $R$ be the subring of
+$\operatorname{Frac}(A)$ consisting of the fractions $a/s$ with $a \in A$ and $s$ a nonzero element of
+$k[x_1, \dots, x_n]$. It contains $F$. The $n$ independent elements $x_1, \dots, x_n$ form a transcendence
+basis of $\operatorname{Frac}(A)$, which has transcendence degree $n$ (<Ref id="01VG" />), so every element
+of $R$ is algebraic over $F$, hence integral over $F$ after dividing by the leading coefficient. By
+<Ref id="02A8" /> the domain $R$ is a field.
+
+But $\mathfrak pR = \lbrace a/s : a \in \mathfrak p \rbrace$ is an ideal of $R$ that is nonzero (it contains
+$\mathfrak p \ne 0$) and proper: if $a/s = 1$ then $s = a \in \mathfrak p$ with $s$ a nonzero element of
+$k[x_1, \dots, x_n]$, which we excluded. A field has no such ideal, a contradiction.
+</Proof>
+
+<Theorem id="02AS" name="Dimension of finitely generated domains">
+Let $k$ be a field, $A$ a finitely generated $k$-algebra that is a domain, and
+$n = \operatorname{trdeg}_k \operatorname{Frac}(A)$.
+
+1. $\dim A = n$.
+2. Every chain of primes in $A$ that cannot be refined, that is, which starts at $0$, ends at a maximal
+   ideal and admits no prime strictly between two consecutive members, has length exactly $n$.
+3. For every prime $\mathfrak p$ of $A$, $\operatorname{ht}\mathfrak p + \dim A/\mathfrak p = \dim A$.
+
+In particular $\dim k[x_1, \dots, x_n] = n$, and every maximal ideal $\mathfrak m$ of $A$ has
+$\operatorname{ht}\mathfrak m = n$.
+</Theorem>
+
+The upper bound comes from the lemma just proved. For the lower bound we follow a non-refinable chain
+upwards one step at a time. The first step is a prime of height one, and a Noether normalisation
+together with going down shows that the quotient by it has transcendence degree exactly $n - 1$.
+
+<Proof>
+**Step 1: every chain has length at most $n$.** Along a chain
+$\mathfrak p_0 \subsetneq \cdots \subsetneq \mathfrak p_r$ the integers
+$\operatorname{trdeg}_k A/\mathfrak p_i$ strictly decrease, by the lemma applied to the domain
+$A/\mathfrak p_i$ and its nonzero prime $\mathfrak p_{i+1}/\mathfrak p_i$ (note
+$(A/\mathfrak p_i)/(\mathfrak p_{i+1}/\mathfrak p_i) \cong A/\mathfrak p_{i+1}$). They are at most $n$ and
+at least $0$, so $r \le n$.
+
+**Step 2: a height-one prime cuts the transcendence degree by exactly one.** Let $n \ge 1$ and let
+$\mathfrak P$ be a nonzero prime of $A$ with no prime strictly between $0$ and $\mathfrak P$. Take a
+Noether normalisation $R = k[y_1, \dots, y_n] \subseteq A$ (<Ref id="02AE" />); it has $n$ variables by the
+lemma on integral extensions. Let $Q = \mathfrak P \cap R$. Since $0 \subsetneq \mathfrak P$ and both
+contract to primes of $R$, incomparability (<Ref id="02AA" />) gives $Q \ne 0$. Pick $0 \ne g \in Q$;
+it is not a unit since $Q \ne R$. The polynomial ring $R$ is a UFD (<Ref id="02B3" />), so $g$ is a
+product of irreducible elements, and as $Q$ is prime some irreducible factor $f$ of $g$ lies in $Q$. The ideal $(f)$ is prime (<Ref id="019Y" />, <Ref id="019P" />).
+
+The ring $R$ is normal (<Ref id="02B3" />) and $A$ is a domain integral over $R$. Going down, applied to
+$(f) \subseteq Q$ and $\mathfrak P$ over $Q$, gives a prime $\mathfrak P' \subseteq \mathfrak P$ with
+$\mathfrak P' \cap R = (f)$. Then $\mathfrak P' \ne 0$, so $\mathfrak P' = \mathfrak P$ and $Q = (f)$.
+Now $R/(f) \subseteq A/\mathfrak P$ is an integral extension of domains, so by the lemma on integral
+extensions $\operatorname{trdeg}_k A/\mathfrak P = \operatorname{trdeg}_k R/(f)$.
+
+We compute the latter. The polynomial $f$ is nonconstant, since it is neither zero nor a unit; renumber
+so that $y_n$ occurs in $f$, and write $f = \sum_{j=0}^{e} f_j(y_1, \dots, y_{n-1})\,y_n^j$ with $e \ge 1$
+and $f_e \ne 0$. The images $\bar y_1, \dots, \bar y_{n-1}$ in $R/(f)$ are algebraically independent: if
+$h(y_1, \dots, y_{n-1}) \in (f)$, say $h = fq$, then comparing degrees in $y_n$ gives
+$0 = e + \deg_{y_n}q$ unless $q = 0$, so $h = 0$. And $\bar y_n$ is a root of
+$\sum_j f_j(\bar y_1, \dots, \bar y_{n-1})T^j$, a nonzero polynomial over $k(\bar y_1, \dots, \bar y_{n-1})$
+because $f_e(\bar y_1, \dots, \bar y_{n-1}) \ne 0$ by independence. So
+$\lbrace \bar y_1, \dots, \bar y_{n-1}\rbrace$ is a transcendence basis of $\operatorname{Frac}(R/(f))$, and
+$\operatorname{trdeg}_k A/\mathfrak P = n - 1$.
+
+**Step 3: non-refinable chains.** We prove (2) by induction on $n$. Let
+$0 = \mathfrak P_0 \subsetneq \cdots \subsetneq \mathfrak P_r$ be a non-refinable chain. If $n = 0$, then
+$A$ is finite over $k$ by Noether normalisation, hence a field (<Ref id="02A8" />), whose only prime is
+$0$; so $r = 0$. If $n \ge 1$, then $A$ is not a field: by Zariski's lemma (<Ref id="02AF" />) a field
+finitely generated over $k$ is finite over $k$, of transcendence degree $0$. So $0$ is not maximal and
+$r \ge 1$. By Step 2, $A/\mathfrak P_1$ has transcendence degree $n - 1$, and the primes
+$\mathfrak P_i/\mathfrak P_1$, $1 \le i \le r$, form a non-refinable chain in it of length $r - 1$. By
+induction $r - 1 = n - 1$.
+
+**Step 4: conclusions.** By Step 1 every chain has length at most $n$, so a chain of greatest length
+exists; it cannot be refined (a refinement would be longer), it starts at $0$ (else put $0$ in front) and
+ends at a maximal ideal (else append one). By Step 3 its length is $n$. So $\dim A = n$, which is (1).
+
+For (3), take a chain of greatest length ending at $\mathfrak p$, of length $\operatorname{ht}\mathfrak p$,
+and a chain of greatest length among chains of primes containing $\mathfrak p$ and starting at
+$\mathfrak p$, of length $\dim A/\mathfrak p$; both are finite by Step 1. Joined at $\mathfrak p$ they form
+a chain that starts at $0$, ends at a maximal ideal and cannot be refined, since a refinement would
+lengthen one of the two halves. By (2) its length $\operatorname{ht}\mathfrak p + \dim A/\mathfrak p$ is $n$.
+
+Finally $\operatorname{trdeg}_k k(x_1, \dots, x_n) = n$, and for a maximal ideal $\dim A/\mathfrak m = 0$, so
+(3) gives $\operatorname{ht}\mathfrak m = n$.
+</Proof>
+
+## Krull's principal ideal theorem
+
+For Noetherian rings that are not algebras over a field there is no transcendence degree to compare with.
+Finiteness of dimension comes instead from a bound on heights in terms of numbers of generators. The proof
+uses the *symbolic powers* of a prime $\mathfrak q$:
+$$
+\mathfrak q^{(n)} = \lbrace a \in A : a/1 \in \mathfrak q^nA_{\mathfrak q} \rbrace ,
+$$
+the preimage of the ideal $\mathfrak q^nA_{\mathfrak q} = (\mathfrak qA_{\mathfrak q})^n$ under
+$A \to A_{\mathfrak q}$. It is an ideal containing $\mathfrak q^n$, and two properties are used:
+
+- If $ax \in \mathfrak q^{(n)}$ and $x \notin \mathfrak q$, then $a \in \mathfrak q^{(n)}$, because $x/1$ is a
+  unit of $A_{\mathfrak q}$ and $a/1 = (x/1)^{-1}(ax/1)$.
+- $\mathfrak q^{(n)}A_{\mathfrak q} = \mathfrak q^nA_{\mathfrak q}$. Indeed, every element of
+  $\mathfrak q^nA_{\mathfrak q}$ is $a/s$ with $a \in \mathfrak q^n \subseteq \mathfrak q^{(n)}$, and
+  conversely $a/s = (1/s)(a/1)$ lies in $\mathfrak q^nA_{\mathfrak q}$ for $a \in \mathfrak q^{(n)}$.
+
+<Theorem id="02AT" name="Krull's principal ideal theorem" lean="Ideal.height_le_one_of_isPrincipal_of_mem_minimalPrimes">
+Let $A$ be a Noetherian ring, $x \in A$, and $\mathfrak p$ a prime minimal over $(x)$. Then
+$\operatorname{ht}\mathfrak p \le 1$.
+</Theorem>
+
+The idea is to compare two descending chains: the symbolic powers of a prime $\mathfrak q$ below
+$\mathfrak p$, and their images in $A/(x)$, which is Artinian. Nakayama's lemma turns the stabilisation
+of the second chain into stabilisation of the first, and then forces $\mathfrak qA_{\mathfrak q}$ to be
+nilpotent.
+
+<Proof>
+**Step 0: reduction to a local ring.** The ring $A_{\mathfrak p}$ is Noetherian (<Ref id="028I" />) and
+local with maximal ideal $\mathfrak pA_{\mathfrak p}$ (<Ref id="026P" />). The primes of $A_{\mathfrak p}$
+containing $x/1$ correspond to primes of $A$ inside $\mathfrak p$ containing $x$ (<Ref id="026M" />), so
+$\mathfrak pA_{\mathfrak p}$ is minimal over $(x/1)$, and its height equals $\operatorname{ht}\mathfrak p$ by
+part (1) of the proposition. So we may assume $A$ is local with maximal ideal $\mathfrak m = \mathfrak p$.
+We must show that every prime $\mathfrak q \subsetneq \mathfrak m$ has height $0$.
+
+**Step 1: $A/(x)$ is Artinian.** Its primes are the $\mathfrak q'/(x)$ with $\mathfrak q' \supseteq (x)$
+prime. Such $\mathfrak q'$ lies in $\mathfrak m$, the only maximal ideal, so $\mathfrak q' = \mathfrak m$ by
+minimality. So $A/(x)$ is Noetherian (<Ref id="0283" />, part 3) with every prime maximal, hence
+Artinian (<Ref id="029A" />).
+
+**Step 2: the symbolic powers stabilise.** Fix a prime $\mathfrak q \subsetneq \mathfrak m$. Note
+$x \notin \mathfrak q$, since otherwise $\mathfrak q$ would be a prime containing $(x)$ strictly inside
+$\mathfrak m$. The images of $\mathfrak q^{(1)} \supseteq \mathfrak q^{(2)} \supseteq \cdots$ in $A/(x)$ form a
+descending chain of ideals, so there is $n$ with
+$\mathfrak q^{(n)} + (x) = \mathfrak q^{(n+1)} + (x)$. Let $a \in \mathfrak q^{(n)}$ and write $a = b + cx$
+with $b \in \mathfrak q^{(n+1)}$ and $c \in A$. Then $cx = a - b \in \mathfrak q^{(n)}$, and as
+$x \notin \mathfrak q$ the first property gives $c \in \mathfrak q^{(n)}$. Hence
+$$
+\mathfrak q^{(n)} = \mathfrak q^{(n+1)} + x\,\mathfrak q^{(n)} .
+$$
+The ideal $\mathfrak q^{(n)}$ is a finitely generated module since $A$ is Noetherian, and $x \in \mathfrak m$,
+so $(x) \subseteq \mathfrak m = \operatorname{Jac}(A)$. Nakayama's lemma for submodules (<Ref id="024H" />),
+with $M = \mathfrak q^{(n)}$, $N = \mathfrak q^{(n+1)}$ and $I = (x)$, gives
+$\mathfrak q^{(n)} = \mathfrak q^{(n+1)}$.
+
+**Step 3: $\mathfrak q$ has height $0$.** Localising at $\mathfrak q$ and using the second property,
+$(\mathfrak qA_{\mathfrak q})^n = (\mathfrak qA_{\mathfrak q})^{n+1} = (\mathfrak qA_{\mathfrak q}) \cdot (\mathfrak qA_{\mathfrak q})^n$.
+Nakayama's lemma (<Ref id="024G" />, part 2) in the local ring $A_{\mathfrak q}$, whose maximal ideal is
+$\mathfrak qA_{\mathfrak q}$ (<Ref id="026P" />), applied to the ideal $(\mathfrak qA_{\mathfrak q})^n$, which
+is finitely generated because $A_{\mathfrak q}$ is Noetherian (<Ref id="028I" />), gives
+$(\mathfrak qA_{\mathfrak q})^n = 0$. So every element of
+$\mathfrak qA_{\mathfrak q}$ is nilpotent and lies in every prime of $A_{\mathfrak q}$. Hence
+$\mathfrak qA_{\mathfrak q}$ is the only prime of $A_{\mathfrak q}$, and
+$\operatorname{ht}\mathfrak q = \dim A_{\mathfrak q} = 0$.
+
+So no chain $\mathfrak q' \subsetneq \mathfrak q \subsetneq \mathfrak m$ exists, and $\operatorname{ht}\mathfrak m \le 1$.
+</Proof>
+
+<Theorem id="02AU" name="Krull's height theorem" lean="Ideal.height_le_card_of_mem_minimalPrimes_span_finset">
+Let $A$ be a Noetherian ring and $\mathfrak p$ a prime minimal over an ideal $(x_1, \dots, x_r)$. Then
+$\operatorname{ht}\mathfrak p \le r$. In particular every prime of a Noetherian ring has finite height.
+</Theorem>
+
+<Proof>
+Induction on $r$. For $r = 0$, $\mathfrak p$ is a minimal prime, of height $0$; the case $r = 1$ is the
+principal ideal theorem. Let $r \ge 2$. As in Step 0 above we may assume that $A$ is local with maximal
+ideal $\mathfrak m = \mathfrak p$, minimal over $I = (x_1, \dots, x_r)$. Suppose
+$\operatorname{ht}\mathfrak m > r$, with a chain $\mathfrak m = \mathfrak P_0 \supsetneq \mathfrak P_1 \supsetneq \cdots \supsetneq \mathfrak P_{r+1}$.
+
+**Choice of $\mathfrak q$.** The set of primes $\mathfrak Q$ with $\mathfrak P_1 \subseteq \mathfrak Q \subsetneq \mathfrak m$
+is nonempty, and since $A$ is Noetherian it has a maximal element $\mathfrak q$ (<Ref id="0281" />). Then
+$\operatorname{ht}\mathfrak q \ge r$, because of the chain $\mathfrak P_{r+1} \subsetneq \cdots \subsetneq \mathfrak P_1 \subseteq \mathfrak q$,
+and no prime lies strictly between $\mathfrak q$ and $\mathfrak m$. As $\mathfrak m$ is minimal over $I$,
+$I \not\subseteq \mathfrak q$; renumber so that $x_1 \notin \mathfrak q$.
+
+**$\mathfrak q$ is minimal over an ideal with $r - 1$ generators.** A prime containing $\mathfrak q + (x_1)$ lies
+in $\mathfrak m$ and strictly contains $\mathfrak q$, so it is $\mathfrak m$. In a Noetherian ring the radical
+of a proper ideal is the intersection of the minimal primes over it (<Ref id="028A" />), so
+$\sqrt{\mathfrak q + (x_1)} = \mathfrak m$. Hence there are $t \ge 1$, $a_i \in A$ and $y_i \in \mathfrak q$
+with
+$$
+x_i^t = a_ix_1 + y_i \qquad (2 \le i \le r) .
+$$
+Let $J = (y_2, \dots, y_r) \subseteq \mathfrak q$. A prime containing $(x_1) + J$ contains every $x_i^t$, hence
+every $x_i$, hence $I$; so $\mathfrak m$ is minimal over $(x_1) + J$. In $A/J$ this says that
+$\mathfrak m/J$ is minimal over the principal ideal generated by the class of $x_1$, so
+$\operatorname{ht}(\mathfrak m/J) \le 1$ by the principal ideal theorem ($A/J$ is Noetherian by
+<Ref id="0283" />, part 3). The prime
+$\mathfrak q/J$ lies strictly below $\mathfrak m/J$, so it has height $0$: $\mathfrak q$ is minimal over $J$.
+By induction $\operatorname{ht}\mathfrak q \le r - 1$, contradicting $\operatorname{ht}\mathfrak q \ge r$.
+
+For the last statement, every ideal of a Noetherian ring is finitely generated, and $\mathfrak p$ is minimal over
+itself.
+</Proof>
+
+<Theorem id="02AV" name="Dimension of a Noetherian local ring" label="Corollary">
+Let $(A, \mathfrak m, k)$ be a Noetherian local ring. Then
+$\dim A = \operatorname{ht}\mathfrak m \le \dim_k \mathfrak m/\mathfrak m^2 < \infty$.
+</Theorem>
+
+<Proof>
+By <Ref id="024J" />, the finitely generated ideal $\mathfrak m$ can be generated by
+$d = \dim_k \mathfrak m/\mathfrak m^2$ elements. The prime $\mathfrak m$ is minimal over itself, so
+$\operatorname{ht}\mathfrak m \le d$ by the height theorem. Every chain of primes ends inside $\mathfrak m$, so
+$\dim A = \operatorname{ht}\mathfrak m$ by part (4) of the proposition.
+</Proof>
+
+<Definition id="02AW" name="Regular local ring">
+A Noetherian local ring $(A, \mathfrak m, k)$ is *regular* if
+$\dim A = \dim_k \mathfrak m/\mathfrak m^2$, that is, if $\mathfrak m$ can be generated by
+$\dim A$ elements.
+</Definition>
+
+A Noetherian ring need not have finite dimension, even though each of its local rings does: Nagata
+constructed a Noetherian domain whose local rings have unbounded dimension.
+
+## Height-one primes and unique factorisation
+
+In $k[x, y]$, a UFD, the height-one primes are the ideals $(f)$ with $f$ irreducible (the proof of the
+theorem below shows this): the ideals of curves are cut out by single equations. In $\mathbb{Z}[\sqrt{-5}]$, which is not a
+UFD, the exercises find a height-one prime that is not principal. The next theorem shows that, for a Noetherian
+domain, unique factorisation is equivalent to every height-one prime being principal.
+
+<Theorem id="02AX" name="Unique factorisation and height-one primes">
+Let $A$ be a Noetherian domain. Then $A$ is a UFD if and only if every prime of height one is principal. The
+implication from UFD to "height-one primes are principal" holds for every domain.
+</Theorem>
+
+<Proof>
+Suppose $A$ is a UFD and $\mathfrak p$ has height one. Pick $0 \ne a \in \mathfrak p$; it is not a unit, so it is
+a product of irreducibles, and as $\mathfrak p$ is prime it contains an irreducible factor $\pi$. Irreducibles are
+prime in a UFD (<Ref id="019Y" />), so $(\pi)$ is a prime (<Ref id="019P" />) with
+$0 \subsetneq (\pi) \subseteq \mathfrak p$. Since $\operatorname{ht}\mathfrak p = 1$, $(\pi) = \mathfrak p$.
+
+Conversely suppose $A$ is a Noetherian domain whose height-one primes are principal.
+
+*Factorisations exist.* If some nonzero non-unit is not a product of irreducibles, the set of principal ideals
+$(a)$ generated by such elements has a maximal element $(a)$ (<Ref id="0281" />). The element $a$ is not
+irreducible, so $a = bc$ with $b, c$ non-units. Then $(a) \subsetneq (b)$, since $(a) = (b)$ would make $c$ a unit,
+and likewise $(a) \subsetneq (c)$. By maximality $b$ and $c$ are products of irreducibles, hence so is $a$, a
+contradiction.
+
+*Irreducibles are prime.* Let $\pi$ be irreducible. The ideal $(\pi)$ is proper, so it lies in a prime, and by the
+lemma on minimal primes there is a prime $\mathfrak p$ minimal over $(\pi)$. By the principal ideal theorem
+$\operatorname{ht}\mathfrak p \le 1$, and $\operatorname{ht}\mathfrak p \ge 1$ because $0 \subsetneq \mathfrak p$ and $0$
+is prime in a domain. So $\mathfrak p = (g)$ for some $g$. Then $\pi = gh$ with $g$ not a unit, so $h$ is a unit, and
+$(\pi) = (g) = \mathfrak p$ is prime. By <Ref id="019P" /> $\pi$ is a prime element.
+
+By <Ref id="019Y" />, $A$ is a UFD.
+</Proof>
+
+## Examples
+
+**Small rings.** Fields have dimension $0$; $\mathbb{Z}$, $k[x]$, $\mathbb{Z}_{(p)}$ and $\mathbb{Z}[i]$ have
+dimension $1$. A finite-dimensional algebra over a field, such as $k[x]/(x^2)$, has dimension $0$: it is integral
+over $k$, so its dimension is $\dim k = 0$ by the theorem on integral extensions.
+
+**Polynomial rings.** The chain $0 \subsetneq (x_1) \subsetneq (x_1, x_2) \subsetneq \cdots \subsetneq (x_1, \dots, x_n)$
+in $k[x_1, \dots, x_n]$ shows $\dim \ge n$; the theorem on finitely generated domains gives equality. It also says
+that every maximal ideal has height $n$, and that the chain above cannot be refined.
+
+**A ring that is not a domain.** Let $A = k[x, y]/(xy)$, the ring of the two coordinate axes. A prime of $k[x, y]$
+containing $xy$ contains $x$ or $y$, so the minimal primes of $A$ are the images of $(x)$ and $(y)$, with quotients
+$k[y]$ and $k[x]$, both of dimension $1$. By part (4) of the proposition, $\dim A = 1$. The ring is not a domain, so
+the theorem on finitely generated domains does not apply to it directly; it applies to each of its two components.
+
+**A regular local ring and a singular one.** Let $P = k[x, y]$ and $\mathfrak m = (x, y)$. The local ring
+$P_{\mathfrak m}$ has dimension $\operatorname{ht}\mathfrak m = 2$, and its maximal ideal is generated by $x$ and $y$,
+so $\dim_k \mathfrak mP_{\mathfrak m}/\mathfrak m^2P_{\mathfrak m} \le 2$. With the corollary this forces equality:
+$P_{\mathfrak m}$ is regular, as one expects at a smooth point of the plane. The local ring of the cusp
+$y^2 = x^3$ at the origin is not regular; this is an exercise.
+
+## Exercises
+
+<Exercise id="038K" difficulty="1" about="02AM">
+Find the minimal primes of $A = k[x, y, z]/(xz, yz)$, and show that $\dim A = 2$. Show that $A$ has a minimal prime
+$\mathfrak p_0$ with $\dim A/\mathfrak p_0 = 1$. What does this say about the geometry of $V(xz, yz) \subseteq k^3$?
+
+<Solution>
+
+A prime $\mathfrak P$ of $k[x, y, z]$ containing $xz$ and $yz$ either contains $z$, or does not and then contains $x$
+and $y$. The ideals $(z)$ and $(x, y)$ are prime, with quotients $k[x, y]$ and $k[z]$, which are domains. Neither
+contains the other. So the primes minimal over $(xz, yz)$ are $(z)$ and $(x, y)$, and the minimal primes of $A$ are
+their images. By part (4) of the proposition and the theorem on finitely generated domains,
+$\dim A = \max(\dim k[x, y], \dim k[z]) = \max(2, 1) = 2$, and $\mathfrak p_0 = (x, y)/(xz, yz)$ has
+$\dim A/\mathfrak p_0 = 1$. Geometrically, $V(xz, yz)$ is the union of the plane $z = 0$ and the line
+$x = y = 0$: its components have different dimensions, and $A$ is not *equidimensional*.
+
+</Solution>
+</Exercise>
+
+<Exercise id="038L" difficulty="2" about="02AW">
+Let $A = k[x, y]/(y^2 - x^3)$ and let $\mathfrak m$ be the image of $(x, y)$. Show that $A_{\mathfrak m}$ has dimension
+$1$ and that $\dim_k \mathfrak mA_{\mathfrak m}/\mathfrak m^2A_{\mathfrak m} = 2$, so $A_{\mathfrak m}$ is not regular.
+
+<Solution>
+
+The ring $A$ is isomorphic to $k[t^2, t^3] \subseteq k[t]$ (the cusp in the examples of <Ref id="00P8" />), so
+it is a domain, and its fraction field is $k(t)$, which has transcendence degree $1$ over $k$. The ideal $\mathfrak m$ is maximal, as
+$A/\mathfrak m \cong k$. By the theorem on finitely generated domains $\operatorname{ht}\mathfrak m = 1$, so
+$\dim A_{\mathfrak m} = 1$.
+
+The quotient $V = \mathfrak m/\mathfrak m^2$ is a vector space over $A/\mathfrak m = k$. In $k[x, y]$ put $M = (x, y)$;
+since $y^2 - x^3 \in M^2$, we get $V \cong M/(M^2 + (y^2 - x^3)) = M/M^2$, which has basis the classes of $x$ and $y$
+(the polynomials with no constant term, modulo those with no constant or linear term). So $\dim_k V = 2$. Localising
+does not change $V$: an element $s \notin \mathfrak m$ acts on $V$ as the nonzero scalar $s \bmod \mathfrak m$, hence
+invertibly, so $V \to V_{\mathfrak m}$ is an isomorphism, and
+$V_{\mathfrak m} = \mathfrak mA_{\mathfrak m}/\mathfrak m^2A_{\mathfrak m}$ by exactness of localisation
+(<Ref id="026L" />, part 2). So the embedding dimension $2$ exceeds the dimension $1$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="038M" difficulty="2" about="02AT">
+(a) Give an example of a Noetherian ring $A$ and $x \in A$ with a prime minimal over $(x)$ of height $0$.
+(b) Let $A$ be Noetherian and $x \in A$ an element lying in no minimal prime of $A$. Show that every prime minimal over
+$(x)$ has height exactly $1$.
+
+<Solution>
+
+(a) In $A = k[x, y]/(xy)$, the prime $\mathfrak p = (x)/(xy)$ contains the class of $x$ and is a minimal prime of $A$
+(see the examples), so it is minimal over $(x)$ and has height $0$. Simpler still, take $x = 0$ in any domain: the prime
+$0$ is minimal over $(0)$.
+
+(b) Let $\mathfrak p$ be minimal over $(x)$. By the principal ideal theorem $\operatorname{ht}\mathfrak p \le 1$. By the
+lemma on minimal primes, $\mathfrak p$ contains a minimal prime $\mathfrak p_0$ of $A$, and $\mathfrak p_0 \ne \mathfrak p$
+because $x \in \mathfrak p$ but $x \notin \mathfrak p_0$. So $\mathfrak p_0 \subsetneq \mathfrak p$ and
+$\operatorname{ht}\mathfrak p \ge 1$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="038N" difficulty="2" about="02AW">
+Let $k$ be a field, $a \in k^n$ and $\mathfrak m_a = (x_1 - a_1, \dots, x_n - a_n) \subseteq P = k[x_1, \dots, x_n]$.
+Show that the local ring $P_{\mathfrak m_a}$ is regular of dimension $n$.
+
+<Solution>
+
+The ideal $\mathfrak m_a$ is maximal, since $P/\mathfrak m_a \cong k$ by evaluation at $a$ (<Ref id="02AH" />; the proof
+that $\mathfrak m_a$ is the kernel of evaluation works over any field). By the theorem on finitely generated domains,
+$\operatorname{ht}\mathfrak m_a = n$, so $\dim P_{\mathfrak m_a} = n$ by part (1) of the proposition. The maximal ideal
+$\mathfrak m_aP_{\mathfrak m_a}$ is generated by the $n$ elements $x_i - a_i$, so its quotient by its square is spanned by
+their $n$ images and has dimension at most $n$ over $k$. By the corollary on Noetherian local rings it has dimension at
+least $n$. So the two numbers agree and $P_{\mathfrak m_a}$ is regular.
+
+</Solution>
+</Exercise>
+
+<Exercise id="038O" difficulty="3" about="02AX">
+Show that $\mathfrak p = (2, 1 + \sqrt{-5})$ is a prime of height one in $A = \mathbb{Z}[\sqrt{-5}]$ that is not principal.
+Conclude, without exhibiting two factorisations, that $A$ is not a UFD.
+
+<Solution>
+
+*Prime.* The ring $A$ is $\mathbb{Z}[t]/(t^2 + 5)$. The ring homomorphism $\mathbb{Z}[t] \to \mathbb{F}_2$ with $t \mapsto 1$ kills
+$t^2 + 5$ (as $1 + 5 = 6$ is even), so it induces $\psi \colon A \to \mathbb{F}_2$,
+$a + b\sqrt{-5} \mapsto a + b \bmod 2$, which is surjective. It kills $2$ and $1 + \sqrt{-5}$, so $\mathfrak p \subseteq \ker\psi$.
+Conversely if $a + b$ is even, then $a + b\sqrt{-5} = (a - b) + b(1 + \sqrt{-5}) \in \mathfrak p$, as $a - b$ is even. So
+$\mathfrak p = \ker\psi$ and $A/\mathfrak p \cong \mathbb{F}_2$, a field: $\mathfrak p$ is maximal, hence prime.
+
+*Height one.* The ring $A$ is integral over $\mathbb{Z}$, because $\sqrt{-5}$ is a root of $x^2 + 5$, so
+$\dim A = \dim \mathbb{Z} = 1$ by the theorem on integral extensions. Since $A$ is a domain and $\mathfrak p \ne 0$, the chain
+$0 \subsetneq \mathfrak p$ shows $\operatorname{ht}\mathfrak p = 1$.
+
+*Not principal.* Use the norm $N(a + b\sqrt{-5}) = a^2 + 5b^2$, which is multiplicative. If $\mathfrak p = (\alpha)$, then $\alpha$
+divides $2$ and $1 + \sqrt{-5}$, so $N(\alpha)$ divides $N(2) = 4$ and $N(1 + \sqrt{-5}) = 6$, hence $N(\alpha) \in \lbrace 1, 2\rbrace$.
+No element has norm $2$, since $a^2 + 5b^2 = 2$ has no integer solution. If $N(\alpha) = 1$ then $\alpha = \pm 1$ and
+$\mathfrak p = A$, which is false. So $\mathfrak p$ is not principal.
+
+By the theorem on height-one primes (the direction valid for every domain), $A$ is not a UFD.
+
+</Solution>
+</Exercise>
+
+<Exercise id="038P" difficulty="3" about="02AP">
+Let $A \subseteq B$ be domains with $B$ integral over $A$ and $A$ normal, and let $\mathfrak q$ be a prime of $B$. Show that
+$\operatorname{ht}\mathfrak q = \operatorname{ht}(\mathfrak q \cap A)$.
+
+<Solution>
+
+Let $\mathfrak p = \mathfrak q \cap A$. A chain $\mathfrak q_0 \subsetneq \cdots \subsetneq \mathfrak q_r = \mathfrak q$ contracts to a chain
+ending at $\mathfrak p$, strict by incomparability (<Ref id="02AA" />), so $\operatorname{ht}\mathfrak q \le \operatorname{ht}\mathfrak p$.
+Conversely let $\mathfrak p_0 \subsetneq \cdots \subsetneq \mathfrak p_r = \mathfrak p$. Put $\mathfrak q_r = \mathfrak q$ and apply going down
+to $\mathfrak p_{r-1} \subseteq \mathfrak p_r$ and $\mathfrak q_r$ to get $\mathfrak q_{r-1} \subseteq \mathfrak q_r$ over $\mathfrak p_{r-1}$;
+repeat down to $\mathfrak q_0$. Consecutive $\mathfrak q_i$ are distinct because their contractions are, so
+$\operatorname{ht}\mathfrak q \ge r$. Hence $\operatorname{ht}\mathfrak q \ge \operatorname{ht}\mathfrak p$.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+- Varieties and their dimension (<Ref id="00PO" />): the dimension of an affine variety is the transcendence degree of its
+  function field, which by the theorem on finitely generated domains is the Krull dimension of its coordinate ring. A
+  curve is a variety of dimension one.
+- Regular local rings return as the local rings at smooth points (<Ref id="00PP" />).
+- Krull's height theorem and the bound $\dim A \le \dim_k \mathfrak m/\mathfrak m^2$ are used for the complete Noetherian
+  local rings of deformation theory, where dimension counts are the heart of the numerical criterion for $R = T$.

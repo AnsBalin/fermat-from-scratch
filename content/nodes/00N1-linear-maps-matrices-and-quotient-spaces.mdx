@@ -1,0 +1,1009 @@
+---
+id: "00N1"
+title: "Linear maps, matrices and quotient spaces"
+summary: "Linear maps, kernel and image, rank-nullity, the matrix of a map in chosen bases, change of basis and similarity, quotient spaces, and row reduction."
+kind: theorem
+area: linear-algebra
+level: undergrad
+unit: linear-algebra
+requires: ["00N0"]
+recommended: ["0074"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "axler Ch. 3"
+  - "hoffman-kunze Ch. 1-3"
+lean:
+  - "LinearMap"
+  - "LinearMap.toMatrix"
+  - "LinearMap.finrank_range_add_finrank_ker"
+  - "Submodule.Quotient.module"
+  - "LinearMap.quotKerEquivRange"
+  - "Matrix.GeneralLinearGroup"
+tags: ["linear-algebra", "matrices", "rank-nullity", "row-reduction", "needs-split"]
+---
+
+Let $V = \mathbb{R}[X]_{\le 3}$ be the space of real polynomials of degree at most $3$. It has the basis
+$1, X, X^2, X^3$ and dimension $4$ (<Ref id="00N0" />). Differentiation takes each polynomial in $V$ to
+another polynomial in $V$, and we write $D \colon V \to V$ for this map. We ask how much we have to
+know in order to know $D$ completely.
+
+There are infinitely many polynomials in $V$, but we do not need a table with infinitely many
+entries. The derivative of a sum is the sum of the derivatives, and the derivative of $cf$ is $c$
+times the derivative of $f$. So once we know the four values
+$$
+D(1) = 0, \quad D(X) = 1, \quad D(X^2) = 2X, \quad D(X^3) = 3X^2 ,
+$$
+we know every other value:
+$$
+D(a_0 + a_1 X + a_2 X^2 + a_3 X^3) = a_1 + 2a_2 X + 3a_3 X^2 .
+$$
+Each of the four values is a vector in $V$, and it has four coordinates in the basis
+$1, X, X^2, X^3$. Let us write these coordinates in columns, one column for each value:
+$$
+\begin{pmatrix}
+0 & 1 & 0 & 0 \\
+0 & 0 & 2 & 0 \\
+0 & 0 & 0 & 3 \\
+0 & 0 & 0 & 0
+\end{pmatrix} .
+$$
+The third column, for example, contains the coordinates $0, 2, 0, 0$ of $D(X^2) = 2X$. The
+whole map is now stored in sixteen numbers.
+
+A map between vector spaces that respects addition and scaling, as $D$ does, is called a *linear
+map*. The first part of this chapter shows that what happened for $D$ happens for every linear map: it
+is determined by its values on a basis, and it can be recorded as an array of numbers, called a
+matrix. We shall also see how the matrix changes when we choose another basis.
+
+The example raises a second question, which does not mention bases. Differentiation loses some
+information, because polynomials that differ by a constant have the same derivative. Can the loss be
+measured? The polynomials that $D$ sends to $0$ are the constants, and they form a space of
+dimension $1$. The values that $D$ takes are the polynomials of degree at most $2$, and they form a
+space of dimension $3$. We started with a space of dimension $4$, and $4 = 1 + 3$. The second part of the
+chapter shows that such an equation holds for every linear map on a finite-dimensional space. The
+last part gives a method for computing all of these things from the matrix.
+
+## Linear maps
+
+Throughout, $F$ is a field and $U$, $V$, $W$ are vector spaces over $F$.
+
+<Definition id="01IP" name="Linear maps">
+A map $T \colon V \to W$ is *linear* if $T(v + v') = T(v) + T(v')$ and $T(av) = aT(v)$ for all
+$v, v' \in V$, $a \in F$. We often write $Tv$ for $T(v)$. The set of linear maps is
+$\operatorname{Hom}_F(V, W)$, and $\operatorname{End}_F(V) = \operatorname{Hom}_F(V, V)$. A
+bijective linear map is an *isomorphism*, and we then write $V \cong W$. The *kernel* and *image*
+are $\ker T = \{v : Tv = 0\}$ and $\operatorname{im} T = \{Tv : v \in V\}$. If $\operatorname{im} T$
+is finite-dimensional, its dimension is the *rank* of $T$.
+</Definition>
+
+For $D \colon V \to V$ in the opening, the kernel is the space of constants, the image is
+$\mathbb{R}[X]_{\le 2}$, and the rank is $3$. Here are some more examples, and two maps that are not
+linear.
+
+- On $F^2$, the map $T(x_1, x_2) = (x_1 + 2x_2, \, 2x_1 + x_2)$ is linear. Each entry of the result is a
+  sum of multiples of $x_1$ and $x_2$, and such expressions respect addition and scaling. This map will
+  be our second example throughout the chapter.
+- For a fixed $a \in F$, evaluation $F[X] \to F$, $f \mapsto f(a)$, is linear, because
+  $(f + g)(a) = f(a) + g(a)$ and $(cf)(a) = cf(a)$. Its kernel is the space of polynomials that have
+  $a$ as a root.
+- The map $F \to F$, $x \mapsto x + 1$, is not linear. A linear map sends $0$ to $0$, since
+  $T(0) = T(0 \cdot 0) = 0 \cdot T(0) = 0$, and this map sends $0$ to $1$.
+- The map $\mathbb{R} \to \mathbb{R}$, $x \mapsto x^2$, sends $0$ to $0$ but is not linear either,
+  because $(1 + 1)^2 = 4$ while $1^2 + 1^2 = 2$.
+
+Linear maps can themselves be added and scaled. For $S, T \in \operatorname{Hom}_F(V, W)$ and
+$a \in F$ we put $(S + T)v = Sv + Tv$ and $(aT)v = a(Tv)$. These are again linear maps, and with these
+operations $\operatorname{Hom}_F(V, W)$ is a vector space. Its zero vector is the map that sends every
+$v$ to $0$. If $T \colon V \to W$ and $S \colon W \to U$ are linear, we write $ST \colon V \to U$ for the
+composite $v \mapsto S(T(v))$: first $T$, then $S$.
+
+<Theorem id="01IT" name="First properties" label="Lemma">
+Let $T \colon V \to W$ and $S \colon W \to U$ be linear. Then $\ker T$ and $\operatorname{im} T$
+are subspaces, $T$ is injective if and only if $\ker T = 0$, $ST$ is linear, and if $T$ is an
+isomorphism then $T^{-1}$ is linear.
+</Theorem>
+
+<Proof>
+**The kernel is a subspace.** We saw above that $T(0) = 0$, so $0 \in \ker T$. If $Tv = Tv' = 0$, then
+$T(v + v') = Tv + Tv' = 0$ and $T(av) = aTv = 0$, so $\ker T$ is closed under addition and scaling.
+
+**The image is a subspace.** It contains $0 = T(0)$. The identities $Tv + Tv' = T(v + v')$ and
+$aTv = T(av)$ show that sums and multiples of values of $T$ are again values of $T$.
+
+**Injectivity.** For $v, v' \in V$ we have $Tv = Tv'$ exactly when $T(v - v') = 0$, that is, when
+$v - v' \in \ker T$. If $\ker T = 0$, this forces $v = v'$, so $T$ is injective. Conversely, if $T$ is
+injective and $Tv = 0 = T(0)$, then $v = 0$.
+
+**Composites.** We have $ST(v + v') = S(Tv + Tv') = STv + STv'$ and $ST(av) = S(aTv) = aSTv$.
+
+**Inverses.** Let $T$ be bijective, and let $w, w' \in W$. Write $w = Tv$ and $w' = Tv'$. Then
+$w + w' = T(v + v')$, so $T^{-1}(w + w') = v + v' = T^{-1}w + T^{-1}w'$. Likewise $aw = T(av)$, so
+$T^{-1}(aw) = av = aT^{-1}w$.
+</Proof>
+
+The test for injectivity saves work. For a general map we would have to compare every pair of vectors.
+For a linear map it is enough to look at which vectors are sent to $0$.
+
+Readers who know some group theory (<Ref id="0074" />) will recognise a linear map as a
+homomorphism of additive groups that also respects scalars. Nothing in this chapter depends on that
+background.
+
+In the opening, the four values $D(1), D(X), D(X^2), D(X^3)$ determined $D$. The next theorem says that
+this works for every basis. It also says that the values on a basis may be prescribed freely, and this
+is the usual way to construct a linear map.
+
+<Theorem id="01IU" name="Maps are determined by a basis">
+Let $v_1, \dots, v_n$ be a basis of $V$, and $w_1, \dots, w_n$ any vectors of $W$. There is
+exactly one linear map $T \colon V \to W$ with $Tv_j = w_j$ for all $j$.
+</Theorem>
+
+<Proof>
+Each $v \in V$ can be written as $v = \sum_j a_j v_j$ for exactly one choice of scalars $a_j$
+(<Ref id="01IH" number />).
+
+**At most one.** If $T$ is linear and $Tv_j = w_j$ for all $j$, then
+$T(\sum_j a_j v_j) = \sum_j a_j Tv_j = \sum_j a_j w_j$. So the value of $T$ at every vector is forced.
+
+**At least one.** Define $T$ by $T(\sum_j a_j v_j) = \sum_j a_j w_j$. This assigns one value to each
+vector, because the coordinates $a_j$ of a vector are unique. Taking $v = v_j$, whose coordinates
+are $1$ in place $j$ and $0$ elsewhere, gives $Tv_j = w_j$. To see that $T$ is linear, let
+$v = \sum_j a_j v_j$ and $v' = \sum_j a_j' v_j$. The coordinates of $v + v'$ are $a_j + a_j'$, so
+$$
+T(v + v') = \sum_j (a_j + a_j')w_j = \sum_j a_j w_j + \sum_j a_j' w_j = Tv + Tv' .
+$$
+In the same way, the coordinates of $av$ are $aa_j$, and $T(av) = \sum_j aa_j w_j = aTv$.
+</Proof>
+
+Both halves of the word "basis" are used. If the $v_j$ did not span $V$, the values on them would not
+determine $T$ (unless $W = 0$). If they were dependent, the values could not be chosen freely: when
+$v_3 = v_1 + v_2$, every linear map must satisfy $Tv_3 = Tv_1 + Tv_2$.
+
+The theorem also tells us how to recognise an isomorphism from its values on a basis.
+
+<Theorem id="1USI" name="Isomorphisms and bases" label="Corollary">
+Let $v_1, \dots, v_n$ be a basis of $V$ and $T \colon V \to W$ linear. Then $T$ is an isomorphism if and
+only if $Tv_1, \dots, Tv_n$ is a basis of $W$. Two finite-dimensional spaces over $F$ are isomorphic if
+and only if they have the same dimension.
+</Theorem>
+
+<Proof>
+Let $T$ be an isomorphism and $w \in W$. The equation $w = \sum_j a_j Tv_j$ holds exactly when
+$T^{-1}w = \sum_j a_j v_j$, and this is so for exactly one choice of the $a_j$. So $Tv_1, \dots, Tv_n$ is a
+basis of $W$ (<Ref id="01IH" number />).
+
+Conversely, let $Tv_1, \dots, Tv_n$ be a basis of $W$. By the theorem there is a linear map
+$S \colon W \to V$ with $S(Tv_j) = v_j$ for all $j$. Then $ST$ and $\mathrm{id}_V$ agree on the basis
+$v_1, \dots, v_n$, so $ST = \mathrm{id}_V$. In the same way $TS$ and $\mathrm{id}_W$ agree on the basis
+$Tv_1, \dots, Tv_n$, so $TS = \mathrm{id}_W$. Hence $T$ is bijective.
+
+By the first part, isomorphic spaces have bases of the same length. Conversely, if $v_1, \dots, v_n$ and
+$w_1, \dots, w_n$ are bases of $V$ and $W$, the linear map with $v_j \mapsto w_j$ is an isomorphism.
+</Proof>
+
+So a space $V$ of dimension $n$ is isomorphic to $F^n$. Once a basis is chosen, sending each vector to
+its coordinates is such an isomorphism. Different bases give different isomorphisms.
+
+## Matrices
+
+To record a linear map we list the coordinates of its values on a basis. So we need arrays of scalars.
+We also want an operation on arrays that corresponds to composing maps. Let us find out what it has to
+be. Suppose that a vector $x = (x_1, x_2)$ determines $y = (y_1, y_2)$ by
+$$
+y_1 = b_{11}x_1 + b_{12}x_2, \qquad y_2 = b_{21}x_1 + b_{22}x_2 ,
+$$
+and that $y$ determines a scalar $z_1 = a_{11}y_1 + a_{12}y_2$. Substituting, we find
+$$
+z_1 = (a_{11}b_{11} + a_{12}b_{21})x_1 + (a_{11}b_{12} + a_{12}b_{22})x_2 .
+$$
+The coefficient of $x_1$ is obtained by going along the row $(a_{11}, a_{12})$ and down the
+first column $(b_{11}, b_{21})$, multiplying matching entries, and adding. The coefficient of $x_2$ uses
+the second column in the same way. This is the rule for multiplying matrices.
+
+<Definition id="01IQ" name="Matrices">
+An $m \times n$ *matrix* over $F$ is an array $A = (a_{ij})$ of scalars with $m$ rows and $n$
+columns; they form the vector space $M_{m \times n}(F)$ under entrywise operations, and
+$M_n(F) = M_{n \times n}(F)$. The product of $A \in M_{m \times n}(F)$ and
+$B \in M_{n \times p}(F)$ is the $m \times p$ matrix with entries
+$$
+(AB)_{ik} = \sum_{j=1}^{n} a_{ij} b_{jk} .
+$$
+The *identity matrix* $I_n \in M_n(F)$ has entries $1$ on the diagonal and $0$ elsewhere. A matrix
+$A \in M_n(F)$ is *invertible* if $AB = BA = I_n$ for some $B \in M_n(F)$, written $A^{-1}$. The set of
+invertible matrices is written $\operatorname{GL}_n(F)$. The *rank* of $A \in M_{m \times n}(F)$ is the
+dimension of the span of its columns in $F^m$.
+</Definition>
+
+In $a_{ij}$ the first index is the row and the second is the column. The product $AB$ is defined only
+when $A$ has as many columns as $B$ has rows. The order of the factors matters. For example,
+$$
+\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}\begin{pmatrix} 0 & 0 \\ 1 & 0 \end{pmatrix} = \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix},
+\qquad
+\begin{pmatrix} 0 & 0 \\ 1 & 0 \end{pmatrix}\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix} = \begin{pmatrix} 0 & 0 \\ 0 & 1 \end{pmatrix} .
+$$
+
+We write the elements of $F^n$ as columns, that is, as $n \times 1$ matrices. Then for
+$A \in M_{m \times n}(F)$ and $x \in F^n$ the product $Ax$ is defined and lies in $F^m$. Its $i$-th entry
+is $\sum_j a_{ij}x_j$, so
+$$
+Ax = x_1(\text{column } 1 \text{ of } A) + \dots + x_n(\text{column } n \text{ of } A) .
+$$
+This formula is worth remembering. It shows that the map $x \mapsto Ax$ from $F^n$ to $F^m$ is linear,
+since the coefficients $x_j$ add and scale with $x$. It shows that the image of this map is the span of
+the columns of $A$, so the rank of the matrix $A$ is the rank of the map $x \mapsto Ax$. And if $e_j$ is
+the $j$-th standard basis vector of $F^n$, it shows that $Ae_j$ is the $j$-th column of $A$. In the same
+way, the product formula says that the $k$-th column of $AB$ is $A$ times the $k$-th column of $B$.
+
+So every matrix gives a linear map. Now we go the other way, from maps to matrices, as we did for
+$D$.
+
+<Definition id="01IR" name="The matrix of a linear map">
+Let $\mathcal{B} = (v_1, \dots, v_n)$ be a basis of $V$ and $\mathcal{C} = (w_1, \dots, w_m)$ one
+of $W$. The *coordinate vector* $[v]_{\mathcal{B}} \in F^n$ of $v$ lists its coordinates in
+$\mathcal{B}$. The *matrix* of $T \in \operatorname{Hom}_F(V, W)$ is the $m \times n$ matrix
+$[T]_{\mathcal{C} \leftarrow \mathcal{B}}$ whose $j$-th column is $[Tv_j]_{\mathcal{C}}$. For
+$T \in \operatorname{End}_F(V)$ we write $[T]_{\mathcal{B}} = [T]_{\mathcal{B} \leftarrow \mathcal{B}}$.
+</Definition>
+
+The arrow in $\mathcal{C} \leftarrow \mathcal{B}$ says that the matrix takes $\mathcal{B}$-coordinates
+in and gives $\mathcal{C}$-coordinates out. For the opening example with
+$\mathcal{B} = (1, X, X^2, X^3)$, the matrix $[D]_{\mathcal{B}}$ is the array we wrote down. For
+$T(x_1, x_2) = (x_1 + 2x_2, 2x_1 + x_2)$ and the standard basis $\mathcal{E} = (e_1, e_2)$ of $F^2$, we have
+$Te_1 = (1, 2)$ and $Te_2 = (2, 1)$, so
+$$
+[T]_{\mathcal{E}} = \begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix} .
+$$
+
+The next theorem says that nothing is lost by passing from maps to matrices. Applying a map becomes
+multiplication by its matrix, and composing maps becomes multiplication of matrices.
+
+<Theorem id="01IV" name="Matrices of maps">
+Let $\mathcal{B}$, $\mathcal{C}$, $\mathcal{D}$ be bases of $V$, $W$, $U$, of lengths $n$, $m$,
+$p$, and let $T \in \operatorname{Hom}_F(V, W)$, $S \in \operatorname{Hom}_F(W, U)$.
+
+1. $[Tv]_{\mathcal{C}} = [T]_{\mathcal{C} \leftarrow \mathcal{B}} \, [v]_{\mathcal{B}}$ for every $v \in V$.
+2. $[ST]_{\mathcal{D} \leftarrow \mathcal{B}} = [S]_{\mathcal{D} \leftarrow \mathcal{C}} \, [T]_{\mathcal{C} \leftarrow \mathcal{B}}$.
+3. $T \mapsto [T]_{\mathcal{C} \leftarrow \mathcal{B}}$ is an isomorphism of vector spaces
+   $\operatorname{Hom}_F(V, W) \cong M_{m \times n}(F)$, so $\dim \operatorname{Hom}_F(V, W) = mn$.
+   For $V = F^n$, $W = F^m$ with standard bases it sends $x \mapsto Ax$ to $A$.
+4. Matrix multiplication is associative, and when $m = n$, $T$ is an isomorphism if and only if
+   $[T]_{\mathcal{C} \leftarrow \mathcal{B}}$ is invertible.
+</Theorem>
+
+Part 1 can be drawn as a square. There are two ways to go from $V$ to $F^m$, and they give the same
+result.
+
+<Diagram name="00N1-coordinates-square" alt="A square of maps. The top arrow is T from V to W. The bottom arrow, from F to the n to F to the m, is multiplication by the matrix of T. The left arrow takes v in V to its coordinate vector in the basis B, and the right arrow takes w in W to its coordinate vector in the basis C.">
+Along the top and then down: apply $T$, then take coordinates. Down and then along the bottom: take
+coordinates, then multiply by the matrix. The upper row does not mention bases, and the lower row
+consists only of scalars. The vertical maps, which depend on the bases, connect the two.
+</Diagram>
+
+<Proof>
+Write $\mathcal{B} = (v_1, \dots, v_n)$, $\mathcal{C} = (w_1, \dots, w_m)$ and
+$A = [T]_{\mathcal{C} \leftarrow \mathcal{B}} = (a_{ij})$. By the definition of the matrix,
+$Tv_j = \sum_i a_{ij} w_i$.
+
+**(1)** Let $v = \sum_j x_j v_j$, so that $[v]_{\mathcal{B}} = x$. Then
+$$
+Tv = \sum_j x_j Tv_j = \sum_j x_j \sum_i a_{ij} w_i = \sum_i \Bigl(\sum_j a_{ij} x_j\Bigr) w_i .
+$$
+So the $i$-th coordinate of $Tv$ is $\sum_j a_{ij} x_j$, which is the $i$-th entry of $Ax$.
+
+**(2)** We compare the $j$-th columns. The $j$-th column of $[ST]_{\mathcal{D} \leftarrow \mathcal{B}}$ is
+$[STv_j]_{\mathcal{D}}$. By (1) for the map $S$ and the vector $Tv_j$, this is
+$[S]_{\mathcal{D} \leftarrow \mathcal{C}}\,[Tv_j]_{\mathcal{C}}$, which is
+$[S]_{\mathcal{D} \leftarrow \mathcal{C}}$ times the $j$-th column of
+$[T]_{\mathcal{C} \leftarrow \mathcal{B}}$. By the product formula, that is the $j$-th column of the product.
+
+**(3)** Taking coordinates is linear: the coordinates of $aw + w'$ are $a$ times those of $w$ plus those
+of $w'$. So for $S, T \in \operatorname{Hom}_F(V, W)$ and $a \in F$ the $j$-th column of the matrix of
+$aS + T$ is $[aSv_j + Tv_j]_{\mathcal{C}} = a[Sv_j]_{\mathcal{C}} + [Tv_j]_{\mathcal{C}}$. So
+$T \mapsto [T]_{\mathcal{C} \leftarrow \mathcal{B}}$ is linear.
+
+It is bijective because a map is determined by its values on a basis, which can be prescribed freely.
+In detail, an $m \times n$ matrix lists, column by column, the coordinates of $n$ vectors of $W$, and
+there is exactly one linear map $T$ whose values $Tv_1, \dots, Tv_n$ are those vectors
+(<Ref id="01IU" number />).
+
+Let $E_{ij}$ be the matrix with $1$ in place $(i, j)$ and $0$ elsewhere. Every matrix is
+$\sum_{i,j} a_{ij}E_{ij}$ for exactly one choice of the scalars $a_{ij}$, namely its entries. So the $mn$
+matrices $E_{ij}$ form a basis of $M_{m \times n}(F)$, and its dimension is $mn$. Isomorphic
+spaces have the same dimension, so $\operatorname{Hom}_F(V, W)$ has dimension $mn$ too.
+
+For the standard bases, the $j$-th column of the matrix of $x \mapsto Ax$ is $Ae_j$, which is the $j$-th
+column of $A$.
+
+**(4)** *Associativity.* Let $A$, $B$, $C$ be matrices for which $(AB)C$ and $A(BC)$ are defined. By (3)
+they are the matrices of the maps $x \mapsto Ax$, $x \mapsto Bx$, $x \mapsto Cx$ in the standard
+bases. By (2), both products are matrices of the composite of the three maps. Composition of maps is
+associative, since both ways of bracketing send $x$ to $A(B(Cx))$. So the two products are equal.
+
+*Isomorphisms.* Let $m = n$. The matrix of an identity map, with the same basis on both sides, is
+$I_n$. If $T$ is an isomorphism, then (2) applied to $T^{-1}T = \mathrm{id}_V$ and
+$TT^{-1} = \mathrm{id}_W$ shows that $[T^{-1}]_{\mathcal{B} \leftarrow \mathcal{C}}$ is an inverse of
+$[T]_{\mathcal{C} \leftarrow \mathcal{B}}$. Conversely, suppose $[T]_{\mathcal{C} \leftarrow \mathcal{B}}$ has
+an inverse $B$. By (3) there is a linear map $S \colon W \to V$ with
+$[S]_{\mathcal{B} \leftarrow \mathcal{C}} = B$. By (2) the matrices of $ST$ and $TS$ are both $I_n$, so by (3)
+$ST = \mathrm{id}_V$ and $TS = \mathrm{id}_W$. So $T$ is bijective.
+</Proof>
+
+Checking associativity directly from the product formula means comparing two triple sums. Thinking of
+matrices as maps makes it immediate, and this is typical of how the theorem is used.
+
+Associativity also settles two points about inverses. First, a matrix has at most one inverse, so the
+notation $A^{-1}$ is justified: if $B$ and $C$ are both inverses of $A$, then
+$B = BI_n = B(AC) = (BA)C = I_nC = C$. Second, if $A$ and $B$ are invertible, then so is $AB$, with inverse
+$B^{-1}A^{-1}$, because $(AB)(B^{-1}A^{-1}) = A(BB^{-1})A^{-1} = I_n$ and similarly in the other order. So
+$\operatorname{GL}_n(F)$ is a group under multiplication, with identity $I_n$. It is called the
+*general linear group*.
+
+In the opening example, part 2 says that differentiating twice corresponds to squaring the matrix:
+$$
+[D]_{\mathcal{B}}^2 = \begin{pmatrix}
+0 & 0 & 2 & 0 \\
+0 & 0 & 0 & 6 \\
+0 & 0 & 0 & 0 \\
+0 & 0 & 0 & 0
+\end{pmatrix} .
+$$
+The columns say that the second derivatives of $1, X, X^2, X^3$ are $0$, $0$, $2$ and $6X$.
+
+## Change of basis
+
+The matrix of a map depends on the bases. Take $V = \mathbb{R}[X]_{\le 3}$ again, but with the basis
+$\mathcal{B}' = (1, X, \tfrac12X^2, \tfrac16X^3)$. Each of these polynomials after the first has the
+previous one as its derivative, so
+$$
+[D]_{\mathcal{B}'} = \begin{pmatrix}
+0 & 1 & 0 & 0 \\
+0 & 0 & 1 & 0 \\
+0 & 0 & 0 & 1 \\
+0 & 0 & 0 & 0
+\end{pmatrix} .
+$$
+The map $D$ is the same as before, but its matrix is simpler. We want to know how the two matrices are
+related. The idea is to insert identity maps. The identity map does nothing to vectors, but its matrix
+$[\mathrm{id}_V]_{\mathcal{B} \leftarrow \mathcal{B}'}$, with different bases on the two sides, converts
+$\mathcal{B}'$-coordinates into $\mathcal{B}$-coordinates.
+
+<Theorem id="01IW" name="Change of basis">
+Let $\mathcal{B}, \mathcal{B}'$ be bases of $V$ and $\mathcal{C}, \mathcal{C}'$ bases of $W$, both spaces
+finite-dimensional, let $T \in \operatorname{Hom}_F(V, W)$, and
+put $P = [\mathrm{id}_V]_{\mathcal{B} \leftarrow \mathcal{B}'}$ and
+$Q = [\mathrm{id}_W]_{\mathcal{C} \leftarrow \mathcal{C}'}$. Concretely, the columns of $P$ are
+the vectors of $\mathcal{B}'$ written in $\mathcal{B}$-coordinates. Then $P$ and $Q$ are
+invertible and
+$$
+[T]_{\mathcal{C}' \leftarrow \mathcal{B}'} = Q^{-1} \, [T]_{\mathcal{C} \leftarrow \mathcal{B}} \, P .
+$$
+For $T \in \operatorname{End}_F(V)$ this reads $[T]_{\mathcal{B}'} = P^{-1} [T]_{\mathcal{B}} P$.
+Matrices $A, A' \in M_n(F)$ with $A' = P^{-1}AP$ for some $P \in \operatorname{GL}_n(F)$ are
+called *similar*.
+</Theorem>
+
+<Proof>
+We use part 2 of the theorem on matrices of maps (<Ref id="01IV" number />) several times. Applied to
+$T = \mathrm{id}_W \circ T \circ \mathrm{id}_V$, it gives
+$$
+[T]_{\mathcal{C}' \leftarrow \mathcal{B}'} = [\mathrm{id}_W]_{\mathcal{C}' \leftarrow \mathcal{C}} \, [T]_{\mathcal{C} \leftarrow \mathcal{B}} \, [\mathrm{id}_V]_{\mathcal{B} \leftarrow \mathcal{B}'} .
+$$
+The last factor is $P$. It remains to see that the first factor is $Q^{-1}$. Applied to
+$\mathrm{id}_W = \mathrm{id}_W \circ \mathrm{id}_W$, the same result gives
+$$
+[\mathrm{id}_W]_{\mathcal{C}' \leftarrow \mathcal{C}}\,Q = [\mathrm{id}_W]_{\mathcal{C}' \leftarrow \mathcal{C}'} = I_m
+\qquad \text{and} \qquad
+Q\,[\mathrm{id}_W]_{\mathcal{C}' \leftarrow \mathcal{C}} = [\mathrm{id}_W]_{\mathcal{C} \leftarrow \mathcal{C}} = I_m .
+$$
+So $Q$ is invertible and its inverse is the first factor. The same argument in $V$ shows that $P$ is
+invertible. For $T \in \operatorname{End}_F(V)$, take $W = V$, $\mathcal{C} = \mathcal{B}$ and
+$\mathcal{C}' = \mathcal{B}'$, so that $Q = P$.
+</Proof>
+
+In $P^{-1}AP$ the factors act from right to left: convert new coordinates into old ones, apply the map
+in old coordinates, and convert back. For the polynomial example, $P$ is the diagonal matrix with
+entries $1, 1, \tfrac12, \tfrac16$, and multiplying out confirms that $P^{-1}[D]_{\mathcal{B}}P$ is the
+matrix $[D]_{\mathcal{B}'}$ above.
+
+A change of basis can make a map much easier to understand. Take the second example,
+$T(x_1, x_2) = (x_1 + 2x_2, 2x_1 + x_2)$ on $F^2$, over a field with $2 \ne 0$. Use the basis
+$t_1 = (1, 1)$, $t_2 = (1, -1)$. Then
+$$
+Tt_1 = (3, 3) = 3t_1, \qquad Tt_2 = (-1, 1) = -t_2 .
+$$
+
+<Diagram name="00N1-map-in-two-bases" alt="Two copies of the plane joined by an arrow T. On the left are the unit square with sides e1 and e2, and the vectors t1 = (1,1) and t2 = (1,-1). On the right are their images: the square has become a long thin parallelogram with sides Te1 = (1,2) and Te2 = (2,1), the image of t1 is three times t1 along the same line, and the image of t2 is the opposite vector minus t2.">
+The same map $T$ seen in two bases. The vectors $e_1$ and $e_2$ are moved to new directions. The
+accented vectors keep their lines: $t_1$ is stretched by $3$ and $t_2$ is reversed.
+</Diagram>
+
+So in the basis $\mathcal{B}' = (t_1, t_2)$ the matrix of $T$ is diagonal. The change of basis formula
+gives the same result, with the new basis vectors as the columns of $P$:
+$$
+P = \begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}, \qquad
+P^{-1}\begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix}P = \begin{pmatrix} 3 & 0 \\ 0 & -1 \end{pmatrix} .
+$$
+In the original coordinates it is not evident what happens when $T$ is applied ten times. In the new ones
+$t_1$ is multiplied by $3^{10}$ and $t_2$ by $(-1)^{10} = 1$. If $2 = 0$ in $F$, then $t_1 = t_2$, so $t_1, t_2$
+is not a basis. In that case we do not need one, because $T$ is the identity map and its matrix is $I_2$ in every
+basis. Finding good bases is the subject of <Ref id="00N4" />.
+
+## Quotient spaces
+
+The opening noted that differentiation cannot distinguish two polynomials that differ by a constant.
+When we integrate, we meet the same fact from the other side. An antiderivative of $3X^2$ is
+$X^3 + c$, where $c$ is any constant. The answer to "which polynomial has derivative $3X^2$" is not one
+polynomial but the whole set $\{X^3 + c : c \in \mathbb{R}\}$. It would be convenient to treat such a set as a
+single object, and to add and scale these objects.
+
+In general, let $U$ be a subspace of $V$, and suppose that we want to ignore $U$, that is, to treat two
+vectors as the same when they differ by an element of $U$. For $v \in V$, the *coset* $v + U$ is
+the set $\{v + u : u \in U\}$ of all vectors that differ from $v$ by an element of $U$. The set of
+antiderivatives above is the coset of $X^3$ for the subspace of constants. We now make the cosets into a
+vector space of their own.
+
+<Definition id="01IS" name="Quotient space">
+For a subspace $U$ of $V$, the *quotient space* $V/U$ is the set of cosets $v + U$, with
+$$
+(v + U) + (v' + U) = (v + v') + U, \qquad a(v + U) = av + U .
+$$
+The *quotient map* is $\pi \colon V \to V/U$, $v \mapsto v + U$.
+</Definition>
+
+There is something to check here. A coset can be written as $v + U$ for many different vectors
+$v$, called its *representatives*. To add two cosets we choose a representative of each, add those,
+and take the coset of the sum. This makes sense only if another choice leads to the same coset. In
+the plane, with a line for $U$, the cosets are the lines parallel to $U$, and the picture shows that the
+choice does not matter.
+
+<Diagram name="00N1-adding-cosets" alt="A line U through the origin and three lines parallel to it. The points v and v' lie on the first parallel line, and the points w and w' on the second. The points v + w and v' + w' are different, but both lie on the third parallel line, which is the coset of v + w.">
+The cosets of a line $U$ in the plane are the lines parallel to it. The sums $v + w$ and $v' + w'$ are
+different vectors, but they lie in the same coset. So the sum of two cosets is well defined.
+</Diagram>
+
+<Theorem id="01IX" name="Quotients and the first isomorphism theorem">
+Let $U$ be a subspace of $V$.
+
+1. The operations on $V/U$ are well defined and make it a vector space; $\pi$ is linear and
+   surjective with kernel $U$.
+2. If $T \colon V \to W$ is linear and $U \subseteq \ker T$, then $\bar T(v + U) = Tv$ defines
+   the unique linear map $\bar T \colon V/U \to W$ with $\bar T \pi = T$.
+3. For every linear $T \colon V \to W$, the map $v + \ker T \mapsto Tv$ is an isomorphism
+   $V/\ker T \cong \operatorname{im} T$.
+4. If $T \in \operatorname{End}_F(V)$ and $T(U) \subseteq U$, then $\bar T(v + U) = Tv + U$ is a
+   well-defined linear endomorphism of $V/U$.
+</Theorem>
+
+<Proof>
+**When two cosets are equal.** We first show that $v + U = v' + U$ if and only if $v - v' \in U$. If the
+cosets are equal, then $v = v + 0$ lies in $v' + U$, so $v = v' + u$ with $u \in U$, and $v - v' = u \in U$.
+Conversely, let $v - v' \in U$. For each $u \in U$ we have $v + u = v' + ((v - v') + u) \in v' + U$, so
+$v + U \subseteq v' + U$. Since $v' - v = -(v - v')$ also lies in $U$, the same argument gives the other
+inclusion.
+
+**(1)** Suppose $v + U = v' + U$ and $w + U = w' + U$, so that $v - v'$ and $w - w'$ lie in $U$. Then
+$$
+(v + w) - (v' + w') = (v - v') + (w - w') \qquad \text{and} \qquad av - av' = a(v - v')
+$$
+lie in $U$ as well, because $U$ is a subspace. So $(v + w) + U = (v' + w') + U$ and
+$av + U = av' + U$: the operations do not depend on the representatives.
+
+The axioms of a vector space hold in $V/U$ because they hold for representatives in $V$. For example,
+$a\bigl((v + U) + (w + U)\bigr) = a(v + w) + U = (av + aw) + U = a(v + U) + a(w + U)$, and the others are
+checked in the same way. The zero vector is $0 + U = U$, and the negative of $v + U$ is $(-v) + U$.
+
+The definition of the operations says that $\pi(v + v') = \pi(v) + \pi(v')$ and $\pi(av) = a\pi(v)$, so
+$\pi$ is linear. It is surjective because every coset is $v + U = \pi(v)$ for some $v$. Finally,
+$\pi(v) = 0 + U$ exactly when $v - 0 \in U$, so $\ker \pi = U$.
+
+**(2)** The formula $\bar T(v + U) = Tv$ uses a representative, so we check that it is well defined.
+If $v + U = v' + U$, then $v - v' \in U \subseteq \ker T$, so $T(v - v') = 0$ and $Tv = Tv'$. The map
+$\bar T$ is linear because $T$ is:
+$$
+\bar T\bigl((v + U) + (v' + U)\bigr) = T(v + v') = Tv + Tv' = \bar T(v + U) + \bar T(v' + U) ,
+$$
+and similarly for multiples. By definition $\bar T(\pi(v)) = Tv$. This equation prescribes the value of
+$\bar T$ at every coset, since $\pi$ is surjective, so there is only one such map.
+
+**(3)** Take $U = \ker T$ in (2). The map $\bar T$ has the same values as $T$, so its image is
+$\operatorname{im} T$. If $\bar T(v + \ker T) = Tv = 0$, then $v \in \ker T$, and $v + \ker T$ is the zero
+vector of $V/\ker T$. So $\bar T$ is injective (<Ref id="01IT" number />). It is therefore a bijective linear map
+$V/\ker T \to \operatorname{im} T$.
+
+**(4)** Apply (2) to the linear map $\pi T \colon V \to V/U$. If $u \in U$, then $Tu \in U$, so
+$\pi(Tu) = 0$. So $U \subseteq \ker(\pi T)$, as (2) requires, and the map obtained is
+$v + U \mapsto Tv + U$.
+</Proof>
+
+Part 3 is called the *first isomorphism theorem*. It describes what a linear map does to
+the vectors of $V$. All the vectors of one coset of the kernel are sent to the same vector, and different cosets
+are sent to different vectors.
+
+<Diagram name="00N1-cosets-of-the-kernel" alt="The plane with four parallel lines of slope minus one. The one through the origin is labelled ker T. Below and to the right is a separate line labelled F with the marks -1, 0, 1, 2. A dashed arrow leads from each of the four parallel lines to one of the marks; the kernel is sent to 0.">
+The map $T \colon F^2 \to F$, $T(x_1, x_2) = x_1 + x_2$, drawn for $F = \mathbb{R}$. It is constant on each
+line $x_1 + x_2 = c$, and these lines are the cosets of $\ker T$. There is one coset for each value of
+$T$, so the set of cosets is a copy of $F$.
+</Diagram>
+
+For differentiation on $V = \mathbb{R}[X]_{\le 3}$, the theorem says that $V/\ker D \cong \mathbb{R}[X]_{\le 2}$.
+A polynomial up to an added constant is the same thing as its derivative.
+
+As another example, let $V = F^3$ and $U = \operatorname{span}(e_3)$. The coset of $(a, b, c)$ is the line
+through it parallel to the third axis, and it is described by the pair $(a, b)$. To confirm this,
+apply part 3 to the map $F^3 \to F^2$, $(a, b, c) \mapsto (a, b)$. It is surjective with kernel $U$, so
+$F^3/U \cong F^2$.
+
+The hypothesis $U \subseteq \ker T$ in part 2 is needed for $\bar T$ to make sense. If some $u \in U$ has
+$Tu \ne 0$, then $0$ and $u$ represent the same coset, but $T0 \ne Tu$, and the formula would give that
+coset two values. The hypothesis $T(U) \subseteq U$ in part 4 plays the same role. Take the swap
+$T(x_1, x_2) = (x_2, x_1)$ on $F^2$ and $U = \operatorname{span}(e_1)$. Then $T(U) = \operatorname{span}(e_2)$
+is not contained in $U$. The vectors $0$ and $e_1$ represent the same coset, but $T0 = 0$ and
+$Te_1 = e_2$ represent different ones. So "$v + U \mapsto Tv + U$" is not a map.
+
+## Rank-nullity
+
+In the opening we found $4 = 1 + 3$ for differentiation. The $4$ is the dimension of the space we start
+from, the $1$ is the dimension of the kernel, also called the *nullity*, and the $3$ is the rank.
+
+<Theorem id="01IY" name="Rank-nullity">
+Let $V$ be finite-dimensional and $T \colon V \to W$ linear (with $W$ arbitrary). Then
+$\operatorname{im} T$ is finite-dimensional and
+$$
+\dim V = \dim \ker T + \dim \operatorname{im} T .
+$$
+In particular $\dim V/U = \dim V - \dim U$ for every subspace $U$.
+</Theorem>
+
+The proof imitates the example. There the basis $1, X, X^2, X^3$ of $V$ begins with a basis of the
+kernel, namely $1$, which is sent to $0$. The remaining three vectors are sent to $1$, $2X$, $3X^2$,
+which form a basis of the image. In general we choose a basis of $V$ that begins with a basis of
+$\ker T$, and show that the remaining vectors are sent to a basis of $\operatorname{im} T$.
+
+<Proof>
+The subspace $\ker T$ of $V$ is finite-dimensional (<Ref id="01IM" number />). Choose a basis
+$u_1, \dots, u_k$ of it, and extend it to a basis $u_1, \dots, u_k, w_1, \dots, w_l$ of $V$
+(<Ref id="01IJ" number />, part 2). We show that $Tw_1, \dots, Tw_l$ is a basis of $\operatorname{im} T$. Then
+$\operatorname{im} T$ is finite-dimensional, and $\dim V = k + l = \dim \ker T + \dim \operatorname{im} T$.
+
+**They span the image.** Every $v \in V$ is $\sum_i a_i u_i + \sum_j b_j w_j$ for some scalars. Since
+$Tu_i = 0$ for all $i$, we get $Tv = \sum_j b_j Tw_j$.
+
+**They are independent.** Suppose $\sum_j b_j Tw_j = 0$. Then $T(\sum_j b_j w_j) = 0$, so
+$\sum_j b_j w_j$ lies in $\ker T$ and equals $\sum_i a_i u_i$ for some scalars $a_i$. The equation
+$\sum_j b_j w_j - \sum_i a_i u_i = 0$ is a relation in a basis of $V$, so every $b_j$ is $0$.
+
+**The quotient.** Apply the formula to $\pi \colon V \to V/U$. It is surjective with kernel $U$
+(<Ref id="01IX" number />, part 1), so $\dim V = \dim U + \dim V/U$.
+</Proof>
+
+The theorem turns questions about solutions into questions about dimensions. For example, consider $m$
+homogeneous linear equations in $n$ unknowns, $Ax = 0$ with $A \in M_{m \times n}(F)$. The image of
+$x \mapsto Ax$ lies in $F^m$, so its dimension is at most $m$, and the solution space has dimension at
+least $n - m$. In particular, if there are more unknowns than equations, there is a nonzero solution.
+
+For a linear map between spaces of the same finite dimension, the theorem has a striking consequence.
+Such a map cannot be injective without being surjective, or the other way round.
+
+<Theorem id="01IZ" name="Square systems" label="Corollary">
+Let $\dim V = \dim W$ be finite and $T \colon V \to W$ linear. Then $T$ is injective if and only
+if it is surjective, if and only if it is bijective. For $A, B \in M_n(F)$, if $AB = I_n$ then
+$BA = I_n$, so $B = A^{-1}$.
+</Theorem>
+
+<Proof>
+The map $T$ is injective exactly when $\dim \ker T = 0$ (<Ref id="01IT" number />). By rank-nullity, this
+holds exactly when $\dim \operatorname{im} T = \dim V$, which is $\dim W$. A subspace of $W$ with the
+dimension of $W$ is all of $W$ (<Ref id="01IM" number />), so this holds exactly when $T$ is surjective. If
+$T$ is one of the two, it is therefore both.
+
+For matrices, let $AB = I_n$. If $Bx = 0$, then $x = ABx = 0$. So the linear map $x \mapsto Bx$ from $F^n$
+to itself is injective, hence bijective, and so the matrix $B$ is invertible (<Ref id="01IV" number />,
+part 4). Then $A = A(BB^{-1}) = (AB)B^{-1} = B^{-1}$, and $BA = BB^{-1} = I_n$.
+</Proof>
+
+So for a square system $Ax = b$, if $Ax = 0$ has only the solution $x = 0$, then $Ax = b$ has exactly
+one solution for every $b$. The corollary needs both of its hypotheses, that the
+two dimensions are equal and that they are finite. For matrices that are not square,
+$\begin{pmatrix} 1 & 0 \end{pmatrix}\begin{pmatrix} 1 \\ 0 \end{pmatrix} = I_1$, but the product in the
+other order is $\begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}$. For infinite-dimensional spaces
+the corollary fails too, as Exercise 2 shows.
+
+The last result of this section combines subspaces, quotients and matrices. Suppose a linear map
+$T \colon V \to V$ sends a subspace $U$ into itself. Then $T$ gives two maps on smaller spaces: its
+restriction to $U$, and the map $\bar T$ on $V/U$. The corollary says that both can be seen inside
+the matrix of $T$, if the basis is chosen to fit $U$.
+
+<Theorem id="01J0" name="Block triangular form" label="Corollary">
+Let $V$ be finite-dimensional, $T \in \operatorname{End}_F(V)$ and $U$ a subspace with
+$T(U) \subseteq U$. Extend a basis $\mathcal{B}_U = (u_1, \dots, u_k)$ of $U$ to a basis
+$\mathcal{B} = (u_1, \dots, u_k, w_1, \dots, w_l)$ of $V$. Then $\bar w_j = w_j + U$ form a basis
+$\bar{\mathcal{B}}$ of $V/U$, and
+$$
+[T]_{\mathcal{B}} = \begin{pmatrix} [T|_U]_{\mathcal{B}_U} & * \\ 0 & [\bar T]_{\bar{\mathcal{B}}} \end{pmatrix},
+$$
+where $T|_U \in \operatorname{End}_F(U)$ is the restriction and $0$ is the $l \times k$ zero
+matrix.
+</Theorem>
+
+The star stands for a $k \times l$ block about which nothing is claimed.
+
+<Proof>
+**The basis of $V/U$.** Let $v = \sum_i a_i u_i + \sum_j b_j w_j$. Since each $u_i$ lies in $U$, we have
+$v + U = \sum_j b_j \bar w_j$. So the $\bar w_j$ span $V/U$. There are $l = \dim V - \dim U = \dim V/U$ of
+them, so they form a basis (<Ref id="01IL" number />).
+
+**The first $k$ columns.** For $i \le k$ the vector $Tu_i$ lies in $U$. So it is a combination of
+$u_1, \dots, u_k$ alone, and its coordinates in $\mathcal{B}$ are the coordinates of $T|_U u_i$ in
+$\mathcal{B}_U$, followed by $l$ zeros.
+
+**The last $l$ columns.** Write $Tw_j = \sum_i c_i u_i + \sum_h d_h w_h$. The $c_i$ go into the block
+marked with a star. Passing to cosets, $\bar T \bar w_j = Tw_j + U = \sum_h d_h \bar w_h$. So the lower
+part $(d_1, \dots, d_l)$ of column $k + j$ is column $j$ of $[\bar T]_{\bar{\mathcal{B}}}$.
+</Proof>
+
+In the opening example, $D$ sends the subspace $U = \mathbb{R}[X]_{\le 1}$ into itself. Cutting the matrix
+of $D$ into $2 \times 2$ blocks gives
+$$
+\left(\begin{array}{cc|cc}
+0 & 1 & 0 & 0 \\
+0 & 0 & 2 & 0 \\ \hline
+0 & 0 & 0 & 3 \\
+0 & 0 & 0 & 0
+\end{array}\right) .
+$$
+The upper left block is differentiation on $\mathbb{R}[X]_{\le 1}$. The lower right block is
+the map on $V/U$, which sends the class of $X^3$ to $3$ times the class of $X^2$, and the class of $X^2$ to
+the class of $2X$, which is zero.
+
+## Row reduction
+
+The results so far tell us what kernels, ranks and inverses are, but not how to compute them for a
+given matrix. The method is the one used to solve systems of equations by hand. We add multiples of
+one equation to another, swap equations, and scale them, until the system is so simple that the
+solutions can be read off. These steps do not change the solutions, because each of them can be undone.
+
+The three *elementary row operations* on a matrix are: add $c$ times row $j$ to row $i$ (with
+$i \ne j$); swap two rows; multiply a row by a scalar $c \ne 0$. An *elementary matrix* is the result of
+doing one of them to $I_m$.
+
+The goal is the following form. A matrix is in *reduced row echelon form* if
+
+- the rows that are entirely zero are at the bottom;
+- the first nonzero entry of every other row is $1$, and it is called the *pivot* of the row;
+- each pivot lies strictly to the right of the pivot in the row above;
+- every other entry in the column of a pivot is $0$.
+
+For example, the first matrix below is in this form, with pivots in columns $1$ and $3$. The second is
+not, because of the entry $5$ above the second pivot:
+$$
+\begin{pmatrix} 1 & 2 & 0 & 1 \\ 0 & 0 & 1 & -1 \\ 0 & 0 & 0 & 0 \end{pmatrix}, \qquad
+\begin{pmatrix} 1 & 2 & 5 & 1 \\ 0 & 0 & 1 & -1 \\ 0 & 0 & 0 & 0 \end{pmatrix} .
+$$
+
+Let $R$ be the first matrix. The equations $Rx = 0$ say that $x_1 = -2x_2 - x_4$ and $x_3 = x_4$. So the
+entries $x_2$ and $x_4$, in the columns without pivots, can be chosen freely, and they determine $x_1$
+and $x_3$. Choosing $(x_2, x_4)$ to be $(1, 0)$ and then $(0, 1)$ gives two solutions,
+$$
+(-2, 1, 0, 0) \qquad \text{and} \qquad (-1, 0, 1, 1) ,
+$$
+and they form a basis of the space of solutions. The rank is also visible. The columns of $R$ all lie in
+$\operatorname{span}(e_1, e_2)$, and the two pivot columns are $e_1$ and $e_2$, so the rank is $2$. The next
+theorem says that every matrix can be brought to this form and that these observations hold in
+general.
+
+<Theorem id="01J1" name="Row reduction">
+Let $A \in M_{m \times n}(F)$.
+
+1. If $E$ is the elementary matrix of a row operation, $EA$ is the result of that operation on
+   $A$, and $E$ is invertible.
+2. There is a product $E$ of elementary matrices with $R = EA$ in reduced row echelon form.
+3. For such $E$ and $R$: $\{x : Ax = 0\} = \{x : Rx = 0\}$; the rank of $A$ is the number $r$ of
+   pivots of $R$; and $\{x : Rx = 0\}$ has a basis of $n - r$ vectors, one for each non-pivot
+   column.
+4. If $m = n$, then $A$ is invertible if and only if $R = I_n$, and then $A^{-1} = E$.
+</Theorem>
+
+<Proof>
+**(1)** By the product formula, row $i$ of $EA$ is $\sum_k e_{ik} (\text{row } k \text{ of } A)$. So row $i$ of
+$EA$ is built from the rows of $A$ with the same coefficients with which row $i$ of $E = EI_m$ is built
+from the rows of $I_m$. These coefficients describe the row operation, so $EA$ is the result of the
+operation on $A$.
+
+Each operation is undone by another one: subtract $c$ times row $j$ from row $i$; swap the two rows
+again; multiply the row by $c^{-1}$. Let $E'$ be the elementary matrix of the operation that undoes the
+one for $E$. Then $E'E$ is the result of doing the operation to $I_m$ and undoing it, so $E'E = I_m$, and
+$EE' = I_m$ in the same way.
+
+**(2)** We treat the columns from left to right. Suppose that after some operations the first $c$
+columns form a matrix in reduced row echelon form, with $r$ pivots. These are in rows $1, \dots, r$, and
+rows $r + 1, \dots, m$ are zero in the first $c$ columns. At the start, $c = r = 0$. Now look at column
+$c + 1$.
+
+If all its entries below row $r$ are $0$, then the first $c + 1$ columns are already in the required
+form, with the same pivots.
+
+Otherwise some entry below row $r$ is not $0$. Swap its row into position $r + 1$, multiply that row by
+a scalar to make the entry $1$, and subtract multiples of the row from all the other rows to make the
+rest of column $c + 1$ zero. Row $r + 1$, and any row swapped with it, is zero in the first $c$ columns, so
+none of this changes those columns. Now the first $c + 1$ columns are in reduced row echelon form, with
+$r + 1$ pivots.
+
+After $n$ steps the whole matrix is in the required form. By (1) it is $R = EA$, where $E$ is the product
+of the elementary matrices of the operations used.
+
+**(3)** *The solutions.* The matrix $E$ is a product of invertible matrices, so it is invertible. If
+$Ax = 0$, then $Rx = EAx = 0$. If $Rx = 0$, then $Ax = E^{-1}Rx = 0$.
+
+*The rank.* The columns of $R = EA$ are $E$ times the columns of $A$. So the isomorphism $x \mapsto Ex$
+of $F^m$ maps the span of the columns of $A$ onto the span of the columns of $R$, and the two spans have
+the same dimension. In $R$ only the first $r$ rows are nonzero, so all columns lie in
+$\operatorname{span}(e_1, \dots, e_r)$. The pivot columns are $e_1, \dots, e_r$ themselves. So the columns of
+$R$ span a space of dimension $r$.
+
+*A basis of solutions.* Let the pivot of row $i$ be in column $p_i$, for $i = 1, \dots, r$. Row $i$ of
+the system $Rx = 0$ says
+$$
+x_{p_i} = -\sum_{j \text{ non-pivot}} r_{ij} x_j ,
+$$
+because the entries of row $i$ in the other pivot columns are $0$. So the $n - r$ entries $x_j$ in
+non-pivot columns can be chosen freely, and they determine the others. For each non-pivot column $j$ let
+$s_j$ be the solution with $x_j = 1$ and with $0$ in the other non-pivot places. A solution $x$ and the
+combination $\sum_j x_j s_j$ are two solutions with the same entries in the non-pivot places, so they
+are equal. So the $s_j$ span the space of solutions. They are independent, because the entry of
+$\sum_j c_j s_j$ in the non-pivot place $j$ is $c_j$.
+
+**(4)** The matrix $A$ is invertible exactly when the map $x \mapsto Ax$ from $F^n$ to itself is
+bijective (<Ref id="01IV" number />, part 4), and this happens exactly when it is surjective
+(<Ref id="01IZ" number />), that is, when the rank is $n$. By (3) this means that $R$ has $n$ pivots. An
+$n \times n$ matrix in reduced row echelon form with $n$ pivots has one in every row and every column,
+in order, so it is $I_n$. In that case $EA = I_n$, and $E = A^{-1}$ (<Ref id="01IZ" number />).
+</Proof>
+
+The theorem gives procedures for three common tasks.
+
+**Finding an inverse.** Row reduce the block matrix $(A \mid I_n)$. Each row operation acts on both
+blocks at once, so the operations that turn $A$ into $EA$ turn $I_n$ into $E$. We reach
+$(EA \mid E)$. When $I_n$ appears on the left, $A^{-1}$ appears on the right.
+
+**Solving $Ax = b$.** Row reduce $(A \mid b)$ until the left block is in reduced row echelon form
+$R$. The result is $(R \mid c)$ with $c = Eb$, and $Ax = b$ has the same solutions as $Rx = c$. If some
+row reads $(0 \ \cdots \ 0 \mid c_i)$ with $c_i \ne 0$, there is no solution. If there is no such row, putting
+$0$ in the non-pivot places and $x_{p_i} = c_i$ in the pivot places gives a solution.
+
+**Describing all solutions.** Let $x_0$ be one solution of $Ax = b$. Then $Ax = b$ holds exactly when
+$A(x - x_0) = 0$, that is, when $x - x_0$ lies in the kernel $K$ of $x \mapsto Ax$. So the set of solutions
+is the coset $x_0 + K$. This is the pattern of the antiderivatives $X^3 + c$: one particular solution, plus
+everything that the map sends to $0$.
+
+## Examples
+
+**A kernel and an inhomogeneous system.** Over $\mathbb{Q}$, take
+$$
+A = \begin{pmatrix} 1 & 2 & 1 & 0 \\ 2 & 4 & 0 & 2 \\ 3 & 6 & 1 & 2 \end{pmatrix} .
+$$
+Subtract $2$ times row $1$ from row $2$ and $3$ times row $1$ from row $3$. Then multiply row $2$ by
+$-\tfrac12$, and use it to clear the rest of column $3$:
+$$
+A \;\leadsto\; \begin{pmatrix} 1 & 2 & 1 & 0 \\ 0 & 0 & -2 & 2 \\ 0 & 0 & -2 & 2 \end{pmatrix}
+\;\leadsto\; \begin{pmatrix} 1 & 2 & 1 & 0 \\ 0 & 0 & 1 & -1 \\ 0 & 0 & -2 & 2 \end{pmatrix}
+\;\leadsto\; \begin{pmatrix} 1 & 2 & 0 & 1 \\ 0 & 0 & 1 & -1 \\ 0 & 0 & 0 & 0 \end{pmatrix} .
+$$
+This is the matrix $R$ that we studied before the theorem. So $A$ has rank $2$, and its kernel has the
+basis $(-2, 1, 0, 0)$, $(-1, 0, 1, 1)$. As rank-nullity requires, $2 + 2 = 4$.
+
+Applying the same operations to $b = (1, 0, 1)$ gives first $(1, -2, -2)$, then $(1, 1, -2)$, then
+$(0, 1, 0)$. So the system $Ax = b$ becomes $x_1 + 2x_2 + x_4 = 0$ and $x_3 - x_4 = 1$, and one solution is
+$x_0 = (0, 0, 1, 0)$. The set of all solutions is $x_0 + \operatorname{span}\bigl((-2, 1, 0, 0), (-1, 0, 1, 1)\bigr)$.
+For $b = (1, 0, 0)$ the operations give $(1, -2, -3)$, $(1, 1, -3)$ and $(0, 1, -1)$. The last row then reads
+$0 = -1$, so there is no solution.
+
+**An inverse.** Over $\mathbb{Q}$,
+$$
+\left(\begin{array}{cc|cc} 1 & 2 & 1 & 0 \\ 3 & 4 & 0 & 1 \end{array}\right)
+\leadsto \left(\begin{array}{cc|cc} 1 & 2 & 1 & 0 \\ 0 & -2 & -3 & 1 \end{array}\right)
+\leadsto \left(\begin{array}{cc|cc} 1 & 0 & -2 & 1 \\ 0 & 1 & \tfrac32 & -\tfrac12 \end{array}\right),
+\qquad \text{so} \quad
+\begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}^{-1} = \begin{pmatrix} -2 & 1 \\ \tfrac32 & -\tfrac12 \end{pmatrix} .
+$$
+
+**Differentiation over other fields.** The formulas $D(X^k) = kX^{k-1}$ make sense over any field $F$,
+where $k$ means the sum of $k$ copies of $1$, and they define a linear map $D$ on $F[X]_{\le d}$. In the
+basis $1, X, \dots, X^d$ its matrix has the entry $k$ in place $(k, k + 1)$ for $1 \le k \le d$ and $0$
+elsewhere. Each application of $D$ lowers the degree of a polynomial or makes it zero, so
+$D^{d+1} = 0$. A map or matrix with some power equal to $0$ is called *nilpotent*.
+
+Over $\mathbb{Q}$ the kernel is the constants, of dimension $1$, and the image is
+$\mathbb{Q}[X]_{\le d-1}$, of dimension $d$ (for $d \ge 1$). Over $\mathbb{F}_p$ with $p \le d$ the kernel is
+larger, because it also contains $X^p$: $D(X^p) = pX^{p-1} = 0$. By rank-nullity the image must then be
+smaller. For $p = 2$ and $d = 3$, the values on the basis are $0$, $1$, $2X = 0$ and $3X^2 = X^2$. The
+kernel has the basis $1, X^2$ and the image also has the basis $1, X^2$. So $2 + 2 = 4$ in place of
+$1 + 3 = 4$.
+
+**Counting invertible matrices.** A matrix in $M_n(F)$ is invertible exactly when its columns form a basis
+of $F^n$. Indeed, the columns are the images of $e_1, \dots, e_n$ under $x \mapsto Ax$, and this map is an
+isomorphism exactly when those images form a basis. So for a field $F$ with $q$ elements, the number of
+invertible matrices is the number of ordered bases of $F^n$, which we counted at the end of
+<Ref id="00N0" />:
+$$
+\#\operatorname{GL}_n(F) = (q^n - 1)(q^n - q) \cdots (q^n - q^{n-1}) .
+$$
+In particular $\#\operatorname{GL}_2(\mathbb{F}_p) = (p^2 - 1)(p^2 - p)$, which is $6$, $48$, $480$ for
+$p = 2, 3, 5$.
+
+## Exercises
+
+<Exercise id="02X7" difficulty="1">
+Solve over $\mathbb{F}_5$:
+$$
+\begin{aligned}
+x + 2y + 3z &= 1, \\
+2x + y + z &= 0, \\
+3x + 3y + z &= 4 .
+\end{aligned}
+$$
+
+<Solution>
+
+We row reduce the augmented matrix, working modulo $5$ throughout.
+
+Subtract $2$ times row $1$ from row $2$. This gives $(0, -3, -5 \mid -2) = (0, 2, 0 \mid 3)$. Subtract $3$
+times row $1$ from row $3$. This gives $(0, -3, -8 \mid 1) = (0, 2, 2 \mid 1)$.
+
+Since $2 \cdot 3 = 6 = 1$, the inverse of $2$ is $3$. Multiplying row $2$ by $3$ gives
+$(0, 1, 0 \mid 9) = (0, 1, 0 \mid 4)$, so $y = 4$.
+
+Subtract $2$ times the new row $2$ from row $3$: $(0, 0, 2 \mid 1 - 8) = (0, 0, 2 \mid 3)$. Multiplying by $3$
+gives $(0, 0, 1 \mid 4)$, so $z = 4$.
+
+Row $1$ now gives $x = 1 - 2 \cdot 4 - 3 \cdot 4 = -19 = 1$. There is a pivot in every column, so
+$(x, y, z) = (1, 4, 4)$ is the only solution. We can check it in the original equations:
+$1 + 8 + 12 = 21 = 1$, $2 + 4 + 4 = 10 = 0$ and $3 + 12 + 4 = 19 = 4$ in $\mathbb{F}_5$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02X8" difficulty="2">
+On $F[X]$, let $D$ be differentiation and $M$ multiplication by $X$. Show that $D$ is surjective
+but not injective when $F = \mathbb{Q}$, that $M$ is injective but not surjective, and that
+$DM - MD = \mathrm{id}$. Which hypothesis of the corollary on square systems fails?
+
+<Solution>
+
+*The map $D$ over $\mathbb{Q}$.* Every polynomial $\sum_k a_k X^k$ is the derivative of
+$\sum_k a_k X^{k+1}/(k + 1)$, so $D$ is surjective. Since $D(1) = 0$, it is not injective.
+
+*The map $M$.* If $Xf = 0$ then $f = 0$, because multiplying by $X$ only shifts the coefficients of $f$.
+So $M$ is injective. Every $Xf$ has constant term $0$, so $1$ is not in the image, and $M$ is not surjective.
+
+*The identity.* By the product rule, $D(Xf) = f + X \cdot Df$. So $DMf - MDf = f$ for every $f$.
+
+The corollary on square systems requires finite dimension, and $F[X]$ is infinite-dimensional
+(<Ref id="00N0" />). The second part of the corollary fails here too. Over $\mathbb{Q}$, let $I$ be the map
+$\sum_k a_k X^k \mapsto \sum_k a_k X^{k+1}/(k + 1)$. Then $DI = \mathrm{id}$, but $ID$ sends $1$ to $0$. So a
+one-sided inverse need not be two-sided.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02X9" difficulty="2">
+Let $V$ be finite-dimensional and $P \in \operatorname{End}_F(V)$ with $P^2 = P$. Show that
+$V = \ker P \oplus \operatorname{im} P$, and that in a suitable basis $P$ has matrix
+$\begin{pmatrix} I_r & 0 \\ 0 & 0 \end{pmatrix}$ with $r$ the rank of $P$.
+
+<Solution>
+
+*The sum is everything.* Write $v = (v - Pv) + Pv$. The second term lies in $\operatorname{im} P$. The
+first lies in $\ker P$, because $P(v - Pv) = Pv - P^2 v = 0$.
+
+*The sum is direct.* First, $P$ acts as the identity on $\operatorname{im} P$, since
+$P(Pw) = P^2w = Pw$. Now let $v \in \ker P \cap \operatorname{im} P$. Then $Pv = 0$ and also $Pv = v$, so
+$v = 0$.
+
+*The matrix.* Take a basis of $\operatorname{im} P$, which has $r$ vectors, followed by a basis of
+$\ker P$. Together they span $V$, and by rank-nullity their number is $\dim V$, so they form a basis of
+$V$ (<Ref id="01IL" number />). The first $r$ basis vectors are sent to themselves and the others to $0$. So the
+columns of the matrix are $e_1, \dots, e_r$ followed by zero columns, as claimed.
+
+Maps with $P^2 = P$ are called *projections*. In this basis, $P$ keeps the first $r$ coordinates and
+replaces the others by $0$. Such maps are used again for the eigenspace decompositions of
+<Ref id="00N4" />.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02XA" difficulty="3">
+Let $V$ be finite-dimensional and $S, T \in \operatorname{End}_F(V)$. Show that
+$\dim \ker(ST) \le \dim \ker S + \dim \ker T$. Deduce that if $\dim V \ge 3$ and $S$, $T$ both
+have rank $\dim V - 1$, then $ST \ne 0$, and show that this fails when $\dim V = 2$.
+
+<Hint>
+
+Restrict $T$ to $\ker(ST)$ and use rank-nullity.
+
+</Hint>
+
+<Solution>
+
+Let $K = \ker(ST)$ and consider the restriction of $T$ to $K$, a linear map $K \to V$. If $v \in K$, then
+$S(Tv) = 0$, so the image $T(K)$ is contained in $\ker S$. The kernel of the restriction is
+$K \cap \ker T$, and this is all of $\ker T$, because $Tv = 0$ implies $STv = 0$. Rank-nullity for the
+restriction gives
+$$
+\dim K = \dim \ker T + \dim T(K) \le \dim \ker T + \dim \ker S .
+$$
+
+Now let $n = \dim V$, and let $S$ and $T$ have rank $n - 1$. By rank-nullity their kernels have
+dimension $1$, so $\dim \ker(ST) \le 2$. If $n \ge 3$, then $\ker(ST) \ne V$, which means that $ST \ne 0$.
+
+For $n = 2$ the bound allows $\ker(ST) = V$, and this can happen. Take $V = F^2$ and let $S = T$ be
+multiplication by $\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$. This matrix has rank $1$ and its square is $0$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="1USJ" difficulty="1">
+Let $S$ be the map on $F[X]_{\le 2}$ that sends $f(X)$ to $f(X + 1)$. Write down its matrix in the basis
+$1, X, X^2$. Without row reduction, find the inverse of this matrix.
+
+<Solution>
+
+The map is linear, since substituting $X + 1$ in a sum or multiple gives the sum or multiple of the
+results. Its values on the basis are $1$, $1 + X$ and $(X + 1)^2 = 1 + 2X + X^2$. Their coordinates are the
+columns of
+$$
+A = \begin{pmatrix} 1 & 1 & 1 \\ 0 & 1 & 2 \\ 0 & 0 & 1 \end{pmatrix} .
+$$
+The map $S$ is undone by $f(X) \mapsto f(X - 1)$, whose values on the basis are $1$, $-1 + X$ and
+$1 - 2X + X^2$. The matrix of the inverse map is the inverse matrix (<Ref id="01IV" number />, parts 2 and 4), so
+$$
+A^{-1} = \begin{pmatrix} 1 & -1 & 1 \\ 0 & 1 & -2 \\ 0 & 0 & 1 \end{pmatrix} .
+$$
+
+</Solution>
+</Exercise>
+
+<Exercise id="1USK" difficulty="2">
+Let $T \colon V \to W$ and $S \colon W \to U$ be linear maps between finite-dimensional spaces.
+
+1. Show that $\operatorname{rank}(ST) \le \operatorname{rank} S$ and
+   $\operatorname{rank}(ST) \le \operatorname{rank} T$.
+2. Show that $\operatorname{rank}(ST) = \operatorname{rank} T$ if $S$ is injective, and
+   $\operatorname{rank}(ST) = \operatorname{rank} S$ if $T$ is surjective.
+3. Deduce that similar matrices have the same rank.
+
+<Solution>
+
+(1) Every value $S(Tv)$ is a value of $S$, so $\operatorname{im}(ST) \subseteq \operatorname{im} S$, and the first
+inequality follows (<Ref id="01IM" number />). For the second, let $S'$ be the restriction of $S$ to
+$\operatorname{im} T$. Its image is $\operatorname{im}(ST)$, so by rank-nullity
+$$
+\operatorname{rank} T = \dim \ker S' + \operatorname{rank}(ST) \ge \operatorname{rank}(ST) .
+$$
+
+(2) If $S$ is injective, then $\ker S' = 0$ in the last equation, so the two ranks are equal. If $T$ is
+surjective, then $\operatorname{im}(ST) = S(T(V)) = S(W) = \operatorname{im} S$.
+
+(3) Let $A' = P^{-1}AP$ with $P$ invertible. The maps $x \mapsto Px$ and $x \mapsto P^{-1}x$ are
+isomorphisms. By (2), multiplying $A$ by $P$ on the right and by $P^{-1}$ on the left does not change the
+rank.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+We can now move freely between linear maps and matrices, we know how a matrix depends on the bases, and
+rank-nullity tells us how the kernel and the image share the dimension of the space.
+
+- <Ref id="00N2" /> turns maps around: a map $V \to W$ gives one between the spaces of linear
+  functions on $W$ and $V$, whose matrix is the transpose.
+- <Ref id="00N3" /> attaches to each square matrix a number that is nonzero exactly when the
+  matrix is invertible, and that does not change when the matrix is replaced by a similar one.
+- <Ref id="00N4" /> looks for bases in which the matrix of a map $V \to V$ is as simple as
+  possible, as we did above with $t_1$ and $t_2$. The block triangular form is the step that makes its
+  inductive proofs work.
+- Much later we study Galois representations, which send each element of a Galois group to an
+  invertible matrix in $\operatorname{GL}_n$ of a field. Changing the basis replaces every one of
+  these matrices by a similar matrix, and the two descriptions count as the same representation.

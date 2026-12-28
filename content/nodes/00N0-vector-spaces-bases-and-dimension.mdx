@@ -1,0 +1,960 @@
+---
+id: "00N0"
+title: "Vector spaces, bases and dimension"
+summary: "Vector spaces over an arbitrary field, subspaces and direct sums, linear independence and spanning, and the exchange lemma that makes dimension well defined."
+kind: definition
+area: linear-algebra
+level: undergrad
+unit: linear-algebra
+requires: ["0080"]
+recommended: ["0055", "0082"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "axler Ch. 1-2"
+  - "halmos Ch. I"
+lean:
+  - "Module"
+  - "Submodule.span"
+  - "LinearIndependent"
+  - "Module.Basis"
+  - "Module.finrank"
+  - "Submodule.finrank_sup_add_finrank_inf_eq"
+  - "Module.card_eq_pow_finrank"
+tags: ["linear-algebra", "vector-spaces", "dimension", "needs-split"]
+---
+
+The equation $x_1 + x_2 + x_3 = 0$ has infinitely many real solutions. Some of them are
+$(1, 0, -1)$, $(0, 1, -1)$, $(3, 1, -4)$ and $(0, 0, 0)$. We cannot write them all down one after
+another, so we look for a short description that still captures every solution.
+
+Here is one. In any solution the third number is forced by the first two, because
+$x_3 = -x_1 - x_2$. So every solution has the form
+$$
+(x_1, x_2, -x_1 - x_2) = x_1 (1, 0, -1) + x_2 (0, 1, -1) .
+$$
+Put $u_1 = (1, 0, -1)$ and $u_2 = (0, 1, -1)$. Every solution is a multiple of $u_1$ plus a
+multiple of $u_2$, and in only one way: the multiples have to be $x_1$ and $x_2$, the first two
+entries of the solution. For example, $(3, 1, -4) = 3u_1 + u_2$. Conversely, any sum of multiples of
+$u_1$ and $u_2$ is a solution. So two solutions are enough to build all the others, and geometrically
+the solutions form a plane through the origin. We would like to say that this set is
+*two-dimensional*, because it is built from two vectors.
+
+There is a difficulty. We could have chosen other building blocks. The vectors
+$$
+t_1 = u_1 - u_2 = (1, -1, 0) \qquad \text{and} \qquad t_2 = u_1 + u_2 = (1, 1, -2)
+$$
+are solutions too, and every real solution can also be built from these. For example,
+$(3, 1, -4) = t_1 + 2t_2$.
+
+<Diagram name="00N0-two-bases-of-the-plane" alt="Two drawings of the same plane, seen from directly above. On the left it is covered by the grid of parallelograms with sides u1 and u2, and the vector v is reached from 0 by three steps along u1 and one step along u2. On the right the plane is covered by the grid with sides t1 and t2, and the same vector v is reached by one step along t1 and two steps along t2.">
+The plane $x_1 + x_2 + x_3 = 0$, drawn to scale. The accented arrow is the same solution
+$v = (3, 1, -4)$ in both drawings. The numbers that describe it change with the building blocks, from
+$3, 1$ to $1, 2$. The number of building blocks is two both times.
+</Diagram>
+
+Again there are two building blocks. Is that a coincidence? Perhaps a cleverer choice would need
+only one vector, or perhaps some choice needs three, with none of them superfluous. If the
+number could vary, "two-dimensional" would describe our choice of building blocks and not the plane.
+The main result of this chapter is that the number never varies. Once that is proved, the number
+deserves a name, and we call it the *dimension*.
+
+The same question arises far from geometry. Polynomials of degree at most $2$ can be added
+and multiplied by numbers, and each of them can be written in exactly one way as
+$a_0 \cdot 1 + a_1 X + a_2 X^2$. The building blocks are $1$, $X$ and $X^2$, and there are three.
+
+A third example uses arithmetic modulo $2$. Write $\mathbb{F}_2 = \{0, 1\}$, with $1 + 1 = 0$, and
+consider strings of $n$ bits, such as $01100$ for $n = 5$. Two strings are added position by
+position with this rule, so that $01100 + 11000 = 10100$. In this example both strings have an even
+number of $1$s, and so does their sum. This always happens: a position where both strings have a $1$
+contributes two $1$s before the addition and none after it, and elsewhere nothing is lost. So the
+strings with an even number of $1$s are closed under addition. We can count them. The first $n - 1$ bits
+can be chosen freely, and the last bit is then forced, so there are $2^{n-1}$ of them. That is exactly the count we would expect from
+$n - 1$ building blocks, each used with coefficient $0$ or $1$. So these strings behave as if they had
+$n - 1$ dimensions, although there is no picture to look at.
+
+To treat all three examples at once, we shall say precisely what it means to have a collection of
+objects that can be added and multiplied by numbers, and which systems of numbers are allowed. Then
+we make "building blocks" precise, and prove that their number does not depend on the choice.
+
+## Vector spaces
+
+The numbers in our examples were real numbers, and then the two elements of $\mathbb{F}_2$. What we
+need from them is that they can be added, subtracted, multiplied, and divided by anything nonzero.
+Recall from <Ref id="0080" /> that a *field* is a commutative ring in which $1 \ne 0$ and every
+nonzero element has an inverse. The fields to keep in mind are $\mathbb{Q}$, $\mathbb{R}$,
+$\mathbb{C}$ and, for a prime $p$, the field $\mathbb{F}_p = \mathbb{Z}/p$ with $p$ elements. The
+elements of $\mathbb{F}_p$ are residue classes, written $\bar a$ in <Ref id="0055" />. In vectors and
+matrices over $\mathbb{F}_p$ we drop the bars and write the entries as integers, read modulo $p$.
+
+Throughout, $F$ is a field. Its elements are called *scalars*. We do not choose a particular field,
+because later chapters need several of them and the proofs are the same for all.
+
+<Definition id="01IB" name="Vector space">
+A *vector space over $F$* is an abelian group $(V, +)$, with identity $0$, together with a
+*scalar multiplication* $F \times V \to V$, $(a, v) \mapsto av$, such that for all
+$a, b \in F$ and $v, w \in V$:
+$$
+\begin{aligned}
+a(v + w) &= av + aw, & (a + b)v &= av + bv, \\
+(ab)v &= a(bv), & 1v &= v.
+\end{aligned}
+$$
+The elements of $V$ are called *vectors*.
+</Definition>
+
+The words "abelian group" say that vectors can be added in any order and with any bracketing, that
+adding the zero vector $0$ changes nothing, and that each $v$ has a negative $-v$ with
+$v + (-v) = 0$. The four displayed rules say how the scalars interact with this addition. The two
+distributive rules let us expand brackets. The rule $(ab)v = a(bv)$ says that scaling twice is the
+same as scaling once by the product. The last rule looks too modest to mention, but the others do not
+imply it. If we declared $av = 0$ for all $a$ and $v$, the first three rules would hold, since both
+sides would be $0$ every time, and only the rule $1v = v$ excludes this useless scaling.
+
+A vector need not be an arrow. It is an element of any set in which these rules hold. Here are the
+main examples.
+
+1. The set $F^n$ of $n$-tuples $(a_1, \dots, a_n)$ of scalars, with addition and scaling in each
+   entry separately. Each rule holds in $F^n$ because it holds in $F$, entry by entry. In this book
+   the elements of $F^n$ are *column* vectors, and we write them in a row only to save space. The
+   *standard basis vector* $e_i$ has $1$ in place $i$ and $0$ elsewhere. For $n = 0$ there is only
+   the empty tuple, so $F^0 = \{0\}$.
+2. The polynomial ring over $F$ of <Ref id="0080" />, with the usual addition and with
+   multiplication by constants. On these pages we write the polynomial variable as a capital $X$, so
+   that $x$ is free to stand for a vector, and the ring is $F[X]$. Inside it lies
+   $F[X]_{\le d}$, the set of polynomials of degree at most $d$ together with $0$, for each
+   $d \ge 0$.
+3. For a set $S$, the set $F^S$ of all functions $f \colon S \to F$, with
+   $(f + g)(s) = f(s) + g(s)$ and $(af)(s) = a f(s)$. Here a whole function counts as one vector.
+4. A field $K$ that contains $F$ as a subring. It is a vector space over $F$: vectors are
+   elements of $K$, scalars are elements of $F$, and scaling is multiplication in $K$. So $\mathbb{C}$
+   is a vector space over $\mathbb{R}$, and $\mathbb{R}$ is a vector space over $\mathbb{Q}$.
+
+The symbol $0$ now has two meanings, the scalar $0 \in F$ and the vector $0 \in V$. The context tells
+us which is meant: in $0v = 0$, the left $0$ is a scalar and the right $0$ is a vector. That equation
+is not one of the axioms, so it has to be proved, along with a few similar facts that we shall use
+without comment from then on.
+
+<Theorem id="01IF" name="Arithmetic in a vector space" label="Lemma">
+For all $a \in F$ and $v \in V$: $0v = 0$, $a0 = 0$, and $(-1)v = -v$. If $av = 0$, then $a = 0$
+or $v = 0$.
+</Theorem>
+
+<Proof>
+**Multiplying by the scalar $0$.** In the field, $0 = 0 + 0$. So $0v = (0 + 0)v = 0v + 0v$, by a
+distributive rule. Adding $-(0v)$ to both sides gives $0 = 0v$.
+
+**Multiplying the vector $0$.** In the same way, $a0 = a(0 + 0) = a0 + a0$, and adding $-(a0)$ to both
+sides gives $0 = a0$.
+
+**Multiplying by $-1$.** We show that $(-1)v$ does what $-v$ should do, namely add to $v$ to give $0$:
+$$
+v + (-1)v = 1v + (-1)v = (1 + (-1))v = 0v = 0 .
+$$
+A vector has only one additive inverse, so $(-1)v = -v$.
+
+**When a multiple is zero.** Suppose $av = 0$ and $a \ne 0$. Since $F$ is a field, $a$ has an inverse,
+and
+$$
+v = 1v = (a^{-1}a)v = a^{-1}(av) = a^{-1}0 = 0 .
+$$
+So if $av = 0$, then $a = 0$ or $v = 0$.
+</Proof>
+
+The last statement is the first place where we divided by a scalar. It fails if the scalars are only
+a ring. In $\mathbb{Z}/6$, with integers as scalars, $2 \cdot \bar 3 = \bar 0$, although neither
+$2$ nor $\bar 3$ is zero.
+
+## Subspaces, sums and direct sums
+
+The solutions of $x_1 + x_2 + x_3 = 0$ in $F^3$ form a set of vectors inside a larger vector space.
+What made it possible to compute with solutions alone was that adding or scaling solutions never leads
+out of the set. If $x_1 + x_2 + x_3 = 0$ and $y_1 + y_2 + y_3 = 0$, then
+$(x_1 + y_1) + (x_2 + y_2) + (x_3 + y_3) = 0$ and $ax_1 + ax_2 + ax_3 = 0$. Compare the equation
+$x_1 + x_2 + x_3 = 1$. The vectors $(1, 0, 0)$ and $(0, 1, 0)$ are solutions, but the entries of their
+sum $(1, 1, 0)$ add up to $2$, which is not $1$ in any field.
+
+We name the sets of the first kind. We also name the set of everything that can be built from given
+vectors, and the result of combining two subspaces.
+
+<Definition id="01IC" name="Subspace, span, sum">
+A *subspace* of $V$ is a subset $U$ that contains $0$ and is closed under addition and scalar
+multiplication. A *linear combination* of $v_1, \dots, v_n \in V$ is a vector
+$a_1 v_1 + \dots + a_n v_n$ with $a_i \in F$, and their *span*
+$\operatorname{span}(v_1, \dots, v_n)$ is the set of all of them; the span of the empty list is
+$\{0\}$. For subspaces $U, W$ of $V$, their *sum* is
+$U + W = \{u + w : u \in U, \, w \in W\}$.
+</Definition>
+
+A subspace $U$ is a vector space in its own right, with the operations of $V$. Closure says that the
+operations stay inside $U$. The negative of $u \in U$ is $(-1)u$, which lies in $U$. The rules
+hold for vectors of $U$ because they hold for all vectors of $V$. This saves a great deal of work: to
+see that some set is a vector space, we often only have to recognise it as a subspace of a known one
+and check closure.
+
+In the opening example, let
+$$
+P = \{x \in F^3 : x_1 + x_2 + x_3 = 0\} .
+$$
+The zero vector satisfies the equation, and we have just seen that sums and multiples of solutions are
+solutions. So $P$ is a subspace of $F^3$, and the opening showed that
+$P = \operatorname{span}(u_1, u_2)$. That computation used only the equation
+$x_3 = -x_1 - x_2$, so it is valid over every field.
+
+A span is always a subspace. It contains $0$, by taking all coefficients $0$. The sum of
+$\sum a_i v_i$ and $\sum b_i v_i$ is $\sum (a_i + b_i)v_i$, and $c\sum a_i v_i = \sum (ca_i) v_i$, which
+are again linear combinations of the same vectors. It is also the *smallest* subspace
+containing $v_1, \dots, v_n$, in this sense: any subspace that contains these vectors contains their
+multiples and the sums of those, so it contains the whole span. We shall use this often. To show
+that a span lies inside a subspace, it is enough to check that the finitely many vectors
+$v_1, \dots, v_n$ do.
+
+Now let $U$ and $W$ be two subspaces. The intersection $U \cap W$ is a subspace, since a sum or
+multiple of vectors that lie in both $U$ and $W$ lies in both. The union usually is not. In $F^2$ the
+two coordinate axes are subspaces, but the sum $(1, 0) + (0, 1) = (1, 1)$ lies on neither axis. The
+sum $U + W$ repairs this by including all such vectors. It is a subspace, because
+$$
+(u + w) + (u' + w') = (u + u') + (w + w') \qquad \text{and} \qquad a(u + w) = au + aw .
+$$
+It contains $U$ and $W$, by taking $w = 0$ or $u = 0$, and any subspace containing both must contain
+every $u + w$. So $U + W$ is the smallest subspace containing $U$ and $W$. Exercise 4 determines
+exactly when the union is already a subspace.
+
+In a sum, a vector may be written as $u + w$ in many ways. The best situation is when there is only
+one way, since then each vector splits into a definite part in $U$ and a definite part in $W$. The
+next definition describes that situation by a condition that is easy to test.
+
+<Definition id="01ID" name="Direct sums">
+The sum $U + W$ of two subspaces is *direct* if $U \cap W = \{0\}$; we then write it
+$U \oplus W$. A subspace $W$ with $V = U \oplus W$ is a *complement* of $U$ in $V$.
+
+For two vector spaces $V$ and $W$ over $F$, the *(external) direct sum* $V \oplus W$ is the set of
+pairs $(v, w)$ with entrywise addition and scaling.
+</Definition>
+
+<Theorem id="1USE" name="Direct sums and unique expressions" label="Lemma">
+Let $U$ and $W$ be subspaces of $V$. The sum $U + W$ is direct if and only if every vector of
+$U + W$ can be written as $u + w$ with $u \in U$ and $w \in W$ in exactly one way.
+</Theorem>
+
+<Proof>
+Suppose the sum is direct, and let $u + w = u' + w'$ with $u, u' \in U$ and $w, w' \in W$. Then
+$u - u' = w' - w$. The left side lies in $U$ and the right side lies in $W$, so this vector lies in
+$U \cap W = \{0\}$. Hence $u = u'$ and $w = w'$.
+
+Conversely, suppose expressions are unique, and let $x \in U \cap W$. Then $x + 0$ and $0 + x$
+are two ways of writing $x$ as a vector of $U$ plus a vector of $W$. By uniqueness they agree, so
+$x = 0$.
+</Proof>
+
+For example, let $P$ be the plane above and let $L = \operatorname{span}(e_3)$ be the third axis in
+$F^3$. A multiple $(0, 0, c)$ of $e_3$ lies in $P$ only if $c = 0$, so $P \cap L = \{0\}$. Every
+vector splits as
+$$
+(a, b, c) = (a, b, -a - b) + (0, 0, a + b + c) ,
+$$
+with the first part in $P$ and the second in $L$. So $F^3 = P \oplus L$, and $L$ is a complement of
+$P$. It is not the only one. The same argument shows that the first axis is a complement of $P$ too. So
+we say *a* complement, never *the* complement.
+
+The two uses of the sign $\oplus$ fit together. Inside the external direct sum $V \oplus W$, write
+$V \oplus 0$ for the subspace of pairs $(v, 0)$ and $0 \oplus W$ for the subspace of pairs
+$(0, w)$. These two subspaces meet only in $(0, 0)$, and every pair is a sum
+$(v, w) = (v, 0) + (0, w)$. So the external direct sum is the direct sum, in the first sense, of
+two of its subspaces. The construction works for more than two spaces, using longer tuples, and
+$F^n$ is the direct sum $F \oplus \dots \oplus F$ of $n$ copies of $F$, one for each entry.
+
+## Linear independence and bases
+
+We can now make "building blocks" precise. In the opening there were two requirements: every vector
+of the plane can be built from $u_1, u_2$, and it can be built in only one way. The first says that
+$u_1, u_2$ span the plane. The second says that no vector in the list is superfluous. To see how
+to express this, add a third solution $u_3 = u_1 + u_2$ to the list. The three vectors still span
+the plane, but now $u_3$ has two expressions, namely $0u_1 + 0u_2 + 1u_3$ and $1u_1 + 1u_2 + 0u_3$.
+Subtracting one from the other gives
+$$
+u_1 + u_2 - u_3 = 0 .
+$$
+So the zero vector is a linear combination of the list with coefficients that are not all $0$. Such an
+equation is called a *nontrivial relation* among the vectors. The trivial relation, with every
+coefficient $0$, holds for any vectors at all and tells us nothing. A good list is one that has no
+nontrivial relation.
+
+In the next definition a *list* is ordered and may contain the same vector twice.
+
+<Definition id="01IE" name="Independence, spanning, basis">
+A finite list $v_1, \dots, v_n$ of vectors in $V$ is *linearly independent* if the only scalars
+with $a_1 v_1 + \dots + a_n v_n = 0$ are $a_1 = \dots = a_n = 0$; otherwise it is *linearly
+dependent*. It *spans* $V$ if $\operatorname{span}(v_1, \dots, v_n) = V$. It is a *basis* of $V$ if
+it is linearly independent and spans $V$.
+
+An infinite family of vectors is linearly independent if every finite subfamily is, and spans $V$
+if every vector is a linear combination of finitely many of its members; it is a basis if both
+hold. The space $V$ is *finite-dimensional* if some finite list spans it.
+</Definition>
+
+The definition of independence tells us how to test it. We write down a relation
+$a_1 v_1 + \dots + a_n v_n = 0$ with unknown coefficients, and try to prove that every coefficient is
+$0$.
+
+Let us do this for $u_1, u_2$. Suppose $a_1 u_1 + a_2 u_2 = 0$. The left side is
+$(a_1, a_2, -a_1 - a_2)$. Its first entry is $0$, so $a_1 = 0$, and its second entry is $0$, so
+$a_2 = 0$. So $u_1, u_2$ is independent. It spans $P$, so it is a basis of $P$.
+
+Now do it for $t_1 = u_1 - u_2$ and $t_2 = u_1 + u_2$. Suppose $a t_1 + b t_2 = 0$. Collecting terms gives
+$$
+(a + b)u_1 + (b - a)u_2 = 0 ,
+$$
+and since $u_1, u_2$ is independent, $a + b = 0$ and $b - a = 0$. Adding these equations gives $2b = 0$.
+If $2 \ne 0$ in $F$, we may divide by $2$, so $b = 0$ and then $a = 0$. So $t_1, t_2$ is
+independent over $\mathbb{R}$, over $\mathbb{Q}$, and over $\mathbb{F}_p$ for every odd $p$. Over
+$\mathbb{F}_2$ the argument stops at $2b = 0$, and the conclusion is false: there $-1 = 1$ and
+$-2 = 0$, so $t_1$ and $t_2$ are both equal to $(1, 1, 0)$, and $t_1 - t_2 = 0$ is a nontrivial
+relation. The same formulas can give a basis over one field and not over another.
+
+Some general cases will be useful.
+
+- A list containing $0$ is dependent. Give $0$ the coefficient $1$ and every other vector the
+  coefficient $0$.
+- A list in which some vector $v$ appears twice is dependent, since $1v + (-1)v = 0$.
+- A list with one vector $v$ is independent exactly when $v \ne 0$, because $av = 0$ with $a \ne 0$
+  forces $v = 0$ (<Ref id="01IF" number />).
+- The empty list is independent, since it has no coefficients that could be nonzero, and its span is
+  $\{0\}$. So the empty list is a basis of the space $\{0\}$. This convention will make our theorems
+  true for the zero space without a separate case.
+- In $F^n$, the list $e_1, \dots, e_n$ is a basis, called the *standard basis*. Indeed
+  $a_1 e_1 + \dots + a_n e_n = (a_1, \dots, a_n)$, so every vector is a combination of the $e_i$, and
+  the combination is $0$ only if every $a_i$ is $0$.
+- In $F[X]$ the infinite family $1, X, X^2, \dots$ is a basis. Every polynomial is a combination of
+  finitely many powers of $X$, and a polynomial is zero only if all its coefficients are.
+
+<Exercise id="1USF" kind="check">
+Is the list $(1, 2)$, $(2, 1)$ independent in $\mathbb{Q}^2$? Is it independent in $\mathbb{F}_3^2$?
+
+<Solution>
+
+Suppose $a(1, 2) + b(2, 1) = 0$, that is, $a + 2b = 0$ and $2a + b = 0$. Substituting $a = -2b$ in the
+second equation gives $-3b = 0$. In $\mathbb{Q}$ this forces $b = 0$ and $a = 0$, so the list is
+independent. In $\mathbb{F}_3$ we have $3 = 0$, and the list is dependent: $2 \cdot (1, 2) = (2, 4) = (2, 1)$.
+
+</Solution>
+</Exercise>
+
+The next lemma connects independence with spans. It says exactly when an independent list can be made
+longer by one vector, and we shall use it every time we build a basis step by step.
+
+<Theorem id="01IG" name="Adding a vector to an independent list" label="Lemma">
+Let $v_1, \dots, v_n$ be linearly independent and $v \in V$. Then $v_1, \dots, v_n, v$ is linearly
+independent if and only if $v \notin \operatorname{span}(v_1, \dots, v_n)$.
+</Theorem>
+
+<Proof>
+We prove the equivalent statement that the longer list is dependent if and only if $v$ lies in
+$\operatorname{span}(v_1, \dots, v_n)$.
+
+Suppose $v$ lies in the span, say $v = a_1 v_1 + \dots + a_n v_n$. Then
+$a_1 v_1 + \dots + a_n v_n + (-1)v = 0$. The coefficient of $v$ is $-1 \ne 0$, so this relation is
+nontrivial and the longer list is dependent.
+
+Conversely, suppose the longer list is dependent, so that
+$$
+a_1 v_1 + \dots + a_n v_n + bv = 0
+$$
+with not all coefficients zero. If $b$ were $0$, this would be a nontrivial relation among
+$v_1, \dots, v_n$, which are independent. So $b \ne 0$. We may therefore divide by $b$ and solve for
+$v$:
+$$
+v = -b^{-1}a_1 v_1 - \dots - b^{-1}a_n v_n .
+$$
+So $v$ lies in $\operatorname{span}(v_1, \dots, v_n)$.
+</Proof>
+
+We asked for building blocks from which each vector is built in only one way. The next lemma
+confirms that a basis is exactly that. It also shows that a basis turns the vectors of $V$ into tuples
+of scalars.
+
+<Theorem id="01IH" name="Coordinates" label="Lemma">
+A list $v_1, \dots, v_n$ is a basis of $V$ if and only if every $v \in V$ can be written as
+$v = a_1 v_1 + \dots + a_n v_n$ for exactly one $(a_1, \dots, a_n) \in F^n$. The $a_i$ are the
+*coordinates* of $v$ in the basis.
+</Theorem>
+
+<Proof>
+Suppose $v_1, \dots, v_n$ is a basis. It spans $V$, so each $v$ has at least one expression. Suppose
+there are two, $\sum_i a_i v_i = \sum_i b_i v_i$. Subtracting gives $\sum_i (a_i - b_i) v_i = 0$. By
+independence every coefficient $a_i - b_i$ is $0$, so the two expressions are the same.
+
+Conversely, suppose every vector has exactly one expression. Then every vector has at least one, so
+the list spans $V$. One expression for the zero vector is $0 = 0v_1 + \dots + 0v_n$. By assumption it is
+the only one, and this says that the list is independent.
+</Proof>
+
+In the opening, $v = (3, 1, -4)$ has coordinates $(3, 1)$ in the basis $u_1, u_2$ of $P$ and
+coordinates $(1, 2)$ in the basis $t_1, t_2$. The vector is the same. Its coordinates depend on the
+basis, and also on the order of the basis vectors.
+
+## The exchange lemma
+
+We come to the main point: two bases of the same space have the same number of vectors. We shall
+prove something slightly more general, an inequality between any independent list and any list that
+spans. An independent list has no superfluous vectors, so it cannot be too long. A spanning list
+must reach everything, so it cannot be too short. The claim is that the first is never longer than
+the second.
+
+<Theorem id="01II" name="Exchange lemma">
+Let $v_1, \dots, v_m$ be linearly independent vectors in $V$, each lying in
+$\operatorname{span}(w_1, \dots, w_n)$. Then $m \le n$.
+</Theorem>
+
+The idea is to put the $v$s into the list $w_1, \dots, w_n$ one at a time. Each time a $v$ goes in,
+one of the $w$s comes out, chosen so that the span does not change.
+
+Here is the process for two lists that we know. Start with $w_1, w_2 = u_1, u_2$, which span the plane
+$P$, over a field with $2 \ne 0$, and put in $t_1, t_2$. First, $t_1 = u_1 - u_2$, and this can be
+solved for $u_1$, giving $u_1 = t_1 + u_2$. So $u_1$ can be rebuilt from $t_1$ and $u_2$. We may take
+$u_1$ out, and the list $t_1, u_2$ still spans $P$. Next, in terms of the new list,
+$$
+t_2 = u_1 + u_2 = t_1 + 2u_2 .
+$$
+This contains $u_2$ with the coefficient $2 \ne 0$, so we can solve for $u_2$ and take it out. The
+list $t_1, t_2$ spans $P$. Now there are no $u$s left to take out. If someone offered a third
+vector of $P$, it would be a combination of $t_1$ and $t_2$, so the three together would be
+dependent.
+
+Independence of the $v$s is what guarantees that there is always a $w$ to take out. If the new
+vector were a combination of the $v$s already inserted, with no $w$ appearing, we could not solve
+for any $w$. This is what goes wrong with $t_1, t_2$ over $\mathbb{F}_2$, where the coefficient $2$ is
+$0$. The proof carries out the same process in general.
+
+<Proof>
+Write $S = \operatorname{span}(w_1, \dots, w_n)$.
+
+**Step 1: the exchange.** We show by induction on $k$, for $0 \le k \le \min(m, n)$, that after
+renumbering the $w_j$ the list
+$$
+v_1, \dots, v_k, w_{k+1}, \dots, w_n \tag{1}
+$$
+spans $S$. For $k = 0$ this is the given list $w_1, \dots, w_n$, which spans $S$ by definition.
+
+Suppose that (1) spans $S$ for some $k < \min(m, n)$. The vector $v_{k+1}$ lies in $S$, so
+$$
+v_{k+1} = a_1 v_1 + \dots + a_k v_k + b_{k+1} w_{k+1} + \dots + b_n w_n
+$$
+for some scalars. If every $b_j$ were $0$, then $v_{k+1}$ would lie in the span of
+$v_1, \dots, v_k$, and the list $v_1, \dots, v_{k+1}$ would be dependent
+(<Ref id="01IG" number />). But then $v_1, \dots, v_m$ would be dependent too, since a relation
+among some of the vectors is a relation among all of them, with coefficient $0$ for the others. This
+contradicts the hypothesis. So some $b_j$ is not $0$, and we renumber $w_{k+1}, \dots, w_n$ so that
+$b_{k+1} \ne 0$.
+
+Now divide by $b_{k+1}$ and solve for $w_{k+1}$. This expresses $w_{k+1}$ as a combination of
+the vectors of the list
+$$
+v_1, \dots, v_k, v_{k+1}, w_{k+2}, \dots, w_n . \tag{2}
+$$
+So the span of (2) contains every vector of the list (1), and therefore contains $S$. It is also
+contained in $S$, because each $v_i$ and each $w_j$ lies in $S$. So (2) spans $S$, and (2) is the list
+(1) with $k + 1$ in place of $k$.
+
+**Step 2: the count.** Suppose, for a contradiction, that $m > n$. Then $\min(m, n) = n$, and Step 1
+with $k = n$ says that $v_1, \dots, v_n$ spans $S$, with all the $w$s taken out. Since $m > n$, there
+is another vector $v_{n+1}$, and it lies in $S = \operatorname{span}(v_1, \dots, v_n)$. So
+$v_1, \dots, v_{n+1}$ is dependent (<Ref id="01IG" number />), and hence so is $v_1, \dots, v_m$. This
+contradicts the hypothesis, so $m \le n$.
+</Proof>
+
+The hypothesis that the $v$s are independent cannot be dropped. The list $u_1, u_2, u_1 + u_2$ has
+three vectors, all lying in the span of the two vectors $u_1, u_2$.
+
+## Dimension
+
+With the exchange lemma in hand, the facts we wanted about bases follow quickly. A basis can be
+reached from two sides. We can start with a list that spans and throw out superfluous vectors, or
+start with a list that is independent and add missing ones. Both processes stop, and whichever way we
+go, the number of vectors at the end is the same.
+
+<Theorem id="01IJ" name="Bases and dimension">
+Let $V$ be finite-dimensional.
+
+1. Every finite list that spans $V$ contains a basis of $V$ (as a sublist). In particular $V$ has
+   a basis.
+2. Every linearly independent list in $V$ can be extended to a basis of $V$.
+3. All bases of $V$ have the same length.
+</Theorem>
+
+<Proof>
+**(1)** Let $w_1, \dots, w_n$ span $V$. It has finitely many sublists, and at least one of them, the
+empty one, is independent. Let $L$ be an independent sublist of the greatest possible length. We
+claim that every $w_j$ lies in $\operatorname{span}(L)$. If $w_j$ is in $L$, this holds. If not, then
+adding $w_j$ to $L$ gives a longer sublist, which must be dependent by the choice of $L$, and so
+$w_j \in \operatorname{span}(L)$ (<Ref id="01IG" number />). So the subspace $\operatorname{span}(L)$
+contains every $w_j$, and hence contains their span, which is $V$. So $L$ is independent and spans
+$V$, which makes it a basis. Since $V$ is finite-dimensional, some finite list spans it, and so
+$V$ has a basis.
+
+**(2)** Let $L$ be an independent list in $V$, and let $n$ be the length of some finite list that
+spans $V$. If $L$ spans $V$, it is already a basis. If not, choose a vector
+$v \notin \operatorname{span}(L)$ and add it to $L$. The new list is still independent
+(<Ref id="01IG" number />). Repeat this as long as the list does not span $V$. Each step makes the list
+one vector longer, and the exchange lemma says that an independent list in $V$ never has more than $n$
+vectors. So the process stops after finitely many steps. It can only stop when the list spans $V$,
+and then the list is a basis that contains $L$.
+
+**(3)** Let $v_1, \dots, v_m$ and $u_1, \dots, u_k$ be bases of $V$. The first list is independent
+and lies in the span of the second, so $m \le k$ by the exchange lemma. Exchanging the roles of
+the two bases gives $k \le m$. So $m = k$.
+</Proof>
+
+An infinite family cannot be a basis of a finite-dimensional space either. It would contain
+independent lists of every length, against the exchange lemma. So part 3 covers all bases.
+
+This settles the question of the opening. The plane $P$ has the basis $u_1, u_2$, so every basis of
+$P$ has exactly two vectors, over every field.
+
+<Definition id="01IK" name="Dimension">
+The *dimension* $\dim_F V$ of a finite-dimensional space $V$ is the length of any basis. We write
+$\dim V$ when the field is clear. If $V$ is not finite-dimensional we say it is
+*infinite-dimensional*.
+</Definition>
+
+So $\dim P = 2$. The standard basis $e_1, \dots, e_n$ has $n$ vectors, so $\dim F^n = n$. The empty
+list is a basis of $\{0\}$, so $\dim \{0\} = 0$. The list $1, X, \dots, X^d$ is a basis of
+$F[X]_{\le d}$, so this space has dimension $d + 1$, one more than the degree. A one-dimensional
+subspace is often called a *line*, and a two-dimensional one a *plane*.
+
+In all of this, division by nonzero scalars was essential. Suppose we allowed only integers as
+scalars and asked the same questions about $\mathbb{Z}$. The list $2, 3$ spans $\mathbb{Z}$, since
+$k = k \cdot 3 - k \cdot 2$ for every integer $k$. But it does not contain a basis: the two
+together satisfy the relation $3 \cdot 2 - 2 \cdot 3 = 0$, and neither $2$ alone nor $3$ alone spans
+$\mathbb{Z}$. So part 1 fails. The proof breaks down in the lemma on adding a vector, at the step
+where we divided by $b$. The analogue of vector spaces over a ring is taken up in <Ref id="00N6" />.
+
+<Aside kind="note">
+That *every* vector space has a basis, as $F[X]$ does, can be proved with Zorn's lemma. We do not
+need it here: in these chapters, whenever we use a basis, the space is finite-dimensional or the basis is
+written down.
+</Aside>
+
+To check directly that a list is a basis, we have to verify two things. Once the dimension is known,
+one of them is enough, provided the list has the right length. This is used all the time.
+
+<Theorem id="01IL" name="Counting with dimension" label="Corollary">
+Let $\dim V = n$. Then every linearly independent list in $V$ has length at most $n$, and every
+spanning list has length at least $n$. A list of exactly $n$ vectors is a basis as soon as it is
+linearly independent, and also as soon as it spans $V$.
+</Theorem>
+
+<Proof>
+Fix a basis of $V$. It has $n$ vectors and spans $V$, so an independent list has at most $n$ vectors
+by the exchange lemma. A finite spanning list contains a basis (<Ref id="01IJ" number />, part 1), and
+that basis has $n$ vectors, so the spanning list has at least $n$.
+
+Now take an independent list of exactly $n$ vectors. It can be extended to a basis (part 2 of the
+same theorem), and that basis also has $n$ vectors. So nothing was added, and the list was already a
+basis. Similarly, a spanning list of exactly $n$ vectors contains a basis with $n$ vectors. So
+nothing was left out, and the list itself is a basis.
+</Proof>
+
+For $t_1, t_2$ in the plane $P$, with $2 \ne 0$ in $F$, we checked independence but never checked
+that they span. We now know that we need not: two independent vectors in a space of dimension $2$
+form a basis. This is how the claim in the opening, that every real solution can be built from
+$t_1$ and $t_2$, is justified.
+
+The corollary needs finite dimension. In $F[X]$ the infinite family $X, X^2, X^3, \dots$ is independent
+and as long as the basis $1, X, X^2, \dots$, but it is not a basis, because the constant polynomial
+$1$ is not in its span.
+
+## Subspaces and sums of subspaces
+
+Dimension should behave like a size. A subspace should not be larger than the space around it, and it
+should be smaller unless it is everything. Both statements are true for finite-dimensional spaces.
+
+<Theorem id="01IM" name="Subspaces">
+Let $V$ be finite-dimensional and $U$ a subspace of $V$. Then $U$ is finite-dimensional,
+$\dim U \le \dim V$, and $\dim U = \dim V$ only if $U = V$. Moreover $U$ has a complement in $V$.
+</Theorem>
+
+The first claim needs an argument. We know that some finite list spans $V$, but its vectors need not lie
+in $U$, so it does not show at once that $U$ is spanned by a finite list. Instead we build a basis
+of $U$ from inside, as a longest independent list.
+
+<Proof>
+**A basis of $U$.** Let $n = \dim V$. An independent list of vectors of $U$ is also an independent list
+in $V$, so it has at most $n$ vectors (<Ref id="01IL" number />). So among the independent lists in
+$U$ there is one of greatest length. Call it $L$. If some $u \in U$ were outside $\operatorname{span}(L)$,
+then adding $u$ to $L$ would give a longer independent list in $U$ (<Ref id="01IG" number />), which is
+impossible. So $L$ spans $U$ and is a basis of $U$. Hence $U$ is finite-dimensional, and
+$\dim U \le n$.
+
+**The case of equality.** If $\dim U = n$, then $L$ is an independent list of $n$ vectors in $V$. So
+$L$ is a basis of $V$ (<Ref id="01IL" number />), and $U = \operatorname{span}(L) = V$.
+
+**A complement.** Let $u_1, \dots, u_k$ be a basis of $U$. Extend it to a basis
+$u_1, \dots, u_k, w_1, \dots, w_l$ of $V$ (<Ref id="01IJ" number />, part 2), and put
+$W = \operatorname{span}(w_1, \dots, w_l)$. Every vector of $V$ is a combination of the $u$s plus a
+combination of the $w$s, so $V = U + W$. Let $x \in U \cap W$. Then $x = \sum_i a_i u_i$ and also
+$x = \sum_j b_j w_j$, so
+$$
+\sum_i a_i u_i - \sum_j b_j w_j = 0 .
+$$
+This is a relation among the vectors of a basis of $V$, so all its coefficients are $0$, and $x = 0$.
+So $U \cap W = \{0\}$ and $V = U \oplus W$.
+</Proof>
+
+The statement about equality is a common way to prove that two spaces are the same: show that one lies
+inside the other and that they have the same dimension. It fails in infinite dimension. The
+polynomials with constant term $0$ form a proper subspace of $F[X]$, although both spaces are
+infinite-dimensional.
+
+For the plane $P$ in $F^3$ we have $\dim P = 2 < 3$. The subspaces of $F^3$ can only have
+dimension $0$, $1$, $2$ or $3$. Those of dimension $0$ and $3$ are $\{0\}$ and $F^3$, and the others are
+lines and planes through the origin.
+
+Next we ask for the dimension of a sum $U + W$. A first guess is $\dim U + \dim W$. Two different planes in $F^3$
+show that this is wrong, since $2 + 2 = 4$ is more than $\dim F^3 = 3$. The picture shows the
+reason. The planes meet in a line, and the guess counts that line twice.
+
+<Diagram name="00N0-two-planes-in-space" alt="Two planes through the origin in three-dimensional space, a slanted one called U and an upright one called W. They meet in a dashed line called U intersect W. Three arrows start at 0: x1 along the line of intersection, u1 inside U, and w1 inside W.">
+Two different planes through $0$ in space meet in a line. The vector $x_1$ is a basis of $U \cap W$. Together with $u_1$ it
+gives a basis of $U$, and together with $w_1$ a basis of $W$. The sum $U + W$ has the basis
+$x_1, u_1, w_1$, in which $x_1$ appears only once: $3 = 2 + 2 - 1$.
+</Diagram>
+
+<Theorem id="01IN" name="Dimension of a sum">
+If $U$ and $W$ are finite-dimensional subspaces of $V$, then $U + W$ is finite-dimensional and
+$$
+\dim(U + W) = \dim U + \dim W - \dim(U \cap W).
+$$
+In particular $\dim(U \oplus W) = \dim U + \dim W$ for a direct sum. The same equality holds for
+the external direct sum of two finite-dimensional spaces.
+</Theorem>
+
+The proof follows the picture. We start with a basis of the intersection, extend it once inside $U$
+and once inside $W$, and show that all these vectors together form a basis of $U + W$.
+
+<Proof>
+**Choosing the vectors.** The space $U \cap W$ is a subspace of the finite-dimensional space $U$, so
+it is finite-dimensional (<Ref id="01IM" number />). Take a basis $x_1, \dots, x_r$ of it. Extend it to
+a basis $x_1, \dots, x_r, u_1, \dots, u_s$ of $U$ and to a basis $x_1, \dots, x_r, w_1, \dots, w_t$ of
+$W$ (<Ref id="01IJ" number />, part 2). We claim that
+$$
+x_1, \dots, x_r, \ u_1, \dots, u_s, \ w_1, \dots, w_t
+$$
+is a basis of $U + W$. If so, then $U + W$ is finite-dimensional and
+$$
+\dim(U + W) = r + s + t = (r + s) + (r + t) - r = \dim U + \dim W - \dim(U \cap W) .
+$$
+
+**The list spans.** A vector of $U + W$ is a vector of $U$ plus a vector of $W$. The first is a
+combination of the $x$s and $u$s, and the second is a combination of the $x$s and $w$s.
+
+**The list is independent.** Suppose that
+$$
+\sum_i a_i x_i + \sum_j b_j u_j + \sum_k c_k w_k = 0 .
+$$
+We move the $w$s to one side, so that the two sides lie in different subspaces:
+$$
+\sum_k c_k w_k = -\sum_i a_i x_i - \sum_j b_j u_j .
+$$
+The left side lies in $W$ and the right side lies in $U$. So this vector lies in $U \cap W$, and it can
+be written as $\sum_i d_i x_i$ for some scalars $d_i$. Then
+$\sum_k c_k w_k - \sum_i d_i x_i = 0$ is a relation among the basis $x_1, \dots, x_r, w_1, \dots, w_t$
+of $W$, so every $c_k$ is $0$. The original relation now involves only the $x$s and $u$s, which
+form a basis of $U$. So every $a_i$ and every $b_j$ is $0$ as well.
+
+**Direct sums.** For a direct sum, $U \cap W = \{0\}$ has dimension $0$, and the formula becomes
+$\dim(U \oplus W) = \dim U + \dim W$.
+
+**External direct sums.** Let $v_1, \dots, v_m$ be a basis of $V$ and $w_1, \dots, w_n$ a basis of $W$,
+for two finite-dimensional spaces $V$ and $W$. For scalars $a_i$ and $b_j$, the equation
+$$
+(v, w) = \sum_i a_i (v_i, 0) + \sum_j b_j (0, w_j)
+$$
+says that $v = \sum_i a_i v_i$ and $w = \sum_j b_j w_j$. For given $v$ and $w$ this holds for exactly one
+choice of the scalars (<Ref id="01IH" number />). By the same lemma, the $m + n$ pairs $(v_i, 0)$ and
+$(0, w_j)$ form a basis of $V \oplus W$.
+</Proof>
+
+The formula resembles the count $\#(A \cup B) = \#A + \#B - \#(A \cap B)$ for finite sets. The
+resemblance ends with two subspaces. For three finite sets there is a similar formula, but for three
+subspaces the corresponding formula is false, as Exercise 6 shows.
+
+When the field is finite, a finite-dimensional space is a finite set, and its dimension determines
+its size.
+
+<Theorem id="01IO" name="Counting vectors" label="Corollary">
+If $F$ is a finite field with $q$ elements and $\dim V = n$, then $V$ has exactly $q^n$ elements.
+</Theorem>
+
+<Proof>
+Fix a basis $v_1, \dots, v_n$ of $V$. By the coordinates lemma (<Ref id="01IH" number />), the map
+$F^n \to V$ that sends $(a_1, \dots, a_n)$ to $a_1 v_1 + \dots + a_n v_n$ is a bijection. The set $F^n$
+has $q^n$ elements, because each of the $n$ entries can be chosen in $q$ ways.
+</Proof>
+
+This explains the count of bit strings in the opening. The strings of length $n$ with an even number
+of $1$s form the subspace $x_1 + \dots + x_n = 0$ of $\mathbb{F}_2^n$. It has $2^{n-1}$ elements, so
+its dimension is $n - 1$. Exercise 1 finds a basis.
+
+## Examples
+
+**Extending a list to a basis.** The vectors $(1, 1, 1)$ and $(0, 1, 1)$ in $\mathbb{Q}^3$ are
+independent. In a relation $a(1, 1, 1) + b(0, 1, 1) = 0$ the first entry gives $a = 0$, and then
+the second gives $b = 0$. Since $\dim \mathbb{Q}^3 = 3$, one more vector is needed for a basis, and any vector
+outside the span will do. A vector of the span has the form $(a, a + b, a + b)$, so its last two
+entries are equal. So $e_3 = (0, 0, 1)$ is outside, and $(1, 1, 1), (0, 1, 1), e_3$ is a basis of
+$\mathbb{Q}^3$. We could have chosen $e_2$, but not $e_1$, which is $(1, 1, 1) - (0, 1, 1)$.
+
+**Polynomials of bounded degree.** We have seen that $\dim F[X]_{\le d} = d + 1$. The whole of $F[X]$
+is infinite-dimensional. If finitely many polynomials spanned it, let $m$ be larger than all their
+degrees. Every combination of them has degree less than $m$, or is $0$, so $X^m$ would not be in
+their span.
+
+**Complex numbers.** Every $z \in \mathbb{C}$ is $a \cdot 1 + b \cdot i$ for exactly one pair
+$a, b \in \mathbb{R}$. So $1, i$ is a basis of $\mathbb{C}$ over $\mathbb{R}$, and
+$\dim_{\mathbb{R}} \mathbb{C} = 2$. Now regard $\mathbb{C}$ as a vector space over $\mathbb{C}$ itself.
+Every $z$ is $z \cdot 1$, so the single vector $1$ is a basis, and $\dim_{\mathbb{C}} \mathbb{C} = 1$.
+The same set has different dimensions over different fields, and this is why we write the field in
+$\dim_F$ when there is any doubt.
+
+**The reals over the rationals.** Suppose a vector space over $\mathbb{Q}$ has finite dimension $n$.
+Sending each vector to its coordinates in a basis is a bijection onto $\mathbb{Q}^n$
+(<Ref id="01IH" number />). The set $\mathbb{Q}$ is countable, and so is $\mathbb{Q}^n$. Since
+$\mathbb{R}$ is uncountable, by Cantor's diagonal argument, $\mathbb{R}$ cannot have finite dimension
+over $\mathbb{Q}$.
+
+**Two subspaces of $F^4$.** Let $U$ and $W$ be subspaces of $F^4$, each of dimension $3$. By the
+theorem on the dimension of a sum,
+$$
+\dim(U \cap W) = \dim U + \dim W - \dim(U + W) = 6 - \dim(U + W).
+$$
+The sum $U + W$ is a subspace of $F^4$, so its dimension is at most $4$. Hence
+$\dim(U \cap W) \ge 2$. Two $3$-dimensional subspaces of $F^4$ always share at least a plane. We reached
+this conclusion without a picture of $F^4$ and without knowing anything else about $U$ and $W$.
+
+**The lines in $\mathbb{F}_3^2$.** The space $\mathbb{F}_3^2$ has $3^2 = 9$ vectors, so we can draw all of
+them. A line has $3$ vectors, namely $0$ and two others, which are $v$ and $2v = -v$.
+
+<Diagram name="00N0-lines-in-f3-squared" alt="The nine vectors of the plane over the field with three elements, drawn as a three by three grid with coordinates 0, 1, 2. The origin has its own mark. The other eight vectors carry four different marks, two vectors for each: a filled circle for the span of (1,0), a square for the span of (0,1), a triangle for the span of (1,1), containing (1,1) and (2,2), and a diamond for the span of (1,2), containing (1,2) and (2,1).">
+The nonzero vectors of $\mathbb{F}_3^2$, marked by the line through $0$ on which they lie. Every
+nonzero vector lies on exactly one line, and each line contains two of them, so there are
+$8/2 = 4$ lines. The two diamonds do lie on one line, because $2 \cdot (1, 2) = (2, 4) = (2, 1)$.
+</Diagram>
+
+Exercise 2 carries out the same count for every finite field and every dimension.
+
+**Counting bases over a finite field.** Let $F$ have $q$ elements, and let $n \ge 1$. We build an
+ordered basis $v_1, \dots, v_n$ of $F^n$ one vector at a time, keeping the list independent. The first
+vector $v_1$ may be any of the $q^n - 1$ nonzero vectors. Suppose $v_1, \dots, v_k$ are chosen and
+independent, with $k < n$. The longer list stays independent exactly when $v_{k+1}$ lies outside
+$\operatorname{span}(v_1, \dots, v_k)$ (<Ref id="01IG" number />). This span has the basis
+$v_1, \dots, v_k$, so it has $q^k$ elements, and there are $q^n - q^k$ choices for $v_{k+1}$. After
+$n$ steps we have $n$ independent vectors in $F^n$, which form a basis (<Ref id="01IL" number />). So
+there are
+$$
+(q^n - 1)(q^n - q)(q^n - q^2) \cdots (q^n - q^{n-1})
+$$
+ordered bases of $F^n$. For $\mathbb{F}_2^2$ this is $3 \cdot 2 = 6$, for $\mathbb{F}_3^2$ it is
+$8 \cdot 6 = 48$, and for $\mathbb{F}_2^3$ it is $7 \cdot 6 \cdot 4 = 168$. In <Ref id="00N1" /> the same
+number appears as the order of the group of invertible $n \times n$ matrices.
+
+## Exercises
+
+<Exercise id="02X3" difficulty="1">
+Let $n \ge 1$. Find a basis of $U = \{x \in F^n : x_1 + x_2 + \dots + x_n = 0\}$ and its dimension.
+
+<Solution>
+
+For $n = 3$ this is the plane $P$ of the chapter, with the basis $u_1 = e_1 - e_3$ and
+$u_2 = e_2 - e_3$. This suggests what to try in general. The vectors $u_i = e_i - e_n$, for
+$1 \le i \le n - 1$, lie in $U$, since their entries are $1$, $-1$ and zeros.
+
+*They span $U$.* If $x \in U$, then $x_n = -(x_1 + \dots + x_{n-1})$, so
+$$
+x = x_1 u_1 + \dots + x_{n-1} u_{n-1} .
+$$
+Indeed the $i$-th entries agree for $i \lt n$, and the last entry on the right is
+$-x_1 - \dots - x_{n-1} = x_n$.
+
+*They are independent.* For $i \lt n$, the $i$-th entry of $a_1 u_1 + \dots + a_{n-1} u_{n-1}$ is $a_i$.
+So the combination is $0$ only if every $a_i$ is $0$.
+
+Hence $u_1, \dots, u_{n-1}$ is a basis and $\dim U = n - 1$. For $n = 1$ the list is empty and
+$U = \{0\}$. Over $\mathbb{F}_2$, a bit string has sum $0$ exactly when it has an even number of $1$s,
+so $U$ is the set of such strings from the opening. It has dimension $n - 1$, so it has $2^{n-1}$
+elements (<Ref id="01IO" number />), as we counted there.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02X4" difficulty="2">
+Let $p$ be a prime. Show that $\mathbb{F}_p^2$ has exactly $p + 1$ subspaces of dimension $1$.
+More generally, show that if $F$ has $q$ elements then $F^n$ has $(q^n - 1)/(q - 1)$ subspaces of
+dimension $1$, for $n \ge 1$.
+
+<Solution>
+
+We count nonzero vectors in two ways, as in the figure for $\mathbb{F}_3^2$. There are $q^n - 1$ of them
+in $F^n$.
+
+A $1$-dimensional subspace $L$ has $q$ elements (<Ref id="01IO" number />), so it contains $q - 1$ nonzero
+vectors.
+
+Every nonzero vector $v$ lies in exactly one such subspace. It lies in $\operatorname{span}(v)$, which
+has dimension $1$ because the one-vector list $v$ is independent. If also $v \in L$ with $\dim L = 1$,
+then $v$ is an independent list of length $1$ in $L$, hence a basis of $L$ (<Ref id="01IL" number />),
+so $L = \operatorname{span}(v)$.
+
+So the $q^n - 1$ nonzero vectors are divided into groups of $q - 1$, one group for each
+$1$-dimensional subspace, and there are $(q^n - 1)/(q - 1)$ subspaces. For $n = 2$ and $q = p$ this is
+$(p^2 - 1)/(p - 1) = p + 1$. For $p = 2, 3, 5, 7$ this gives $3, 4, 6, 8$ lines.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02X5" difficulty="3">
+Let $F$ be a finite field. Show that $F$ has $p^n$ elements for some prime $p$ and some
+$n \ge 1$.
+
+<Hint>
+
+Look at the multiples $1, \ 1 + 1, \ 1 + 1 + 1, \dots$ of $1$ in $F$. They cannot all be different.
+
+</Hint>
+
+<Hint>
+
+Show that these multiples form a field with $p$ elements inside $F$. Then regard $F$ as a vector space
+over that field.
+
+</Hint>
+
+<Solution>
+
+**A prime number.** For an integer $k \ge 0$ write $k \cdot 1 \in F$ for the sum of $k$ copies of $1$. The
+distributive law gives $(j \cdot 1)(k \cdot 1) = (jk) \cdot 1$. Since $F$ is finite, the elements
+$k \cdot 1$ cannot all be different, so $j \cdot 1 = k \cdot 1$ for some $j \lt k$, and then
+$(k - j) \cdot 1 = 0$. So there are positive integers $m$ with $m \cdot 1 = 0$. Let $p$ be the smallest
+one. It is not $1$, because $1 \ne 0$ in $F$. Suppose $p = ab$ with $1 \lt a, b \lt p$. Then
+$(a \cdot 1)(b \cdot 1) = p \cdot 1 = 0$, and in a field this forces $a \cdot 1 = 0$ or $b \cdot 1 = 0$.
+That contradicts the choice of $p$. So $p$ is prime.
+
+**A small field inside $F$.** Let $K = \{0 \cdot 1, \ 1 \cdot 1, \ \dots, \ (p - 1) \cdot 1\}$. These
+$p$ elements are different: if $j \cdot 1 = k \cdot 1$ with $0 \le j \lt k \lt p$, then
+$(k - j) \cdot 1 = 0$ with $0 \lt k - j \lt p$, against the choice of $p$. Since $p \cdot 1 = 0$, the
+element $k \cdot 1$ depends only on the remainder of $k$ modulo $p$, so every $k \cdot 1$ lies in $K$.
+Hence $K$ contains $0$ and $1$ and is closed under addition and multiplication. It contains the
+negative $(p - k) \cdot 1$ of $k \cdot 1$. Finally, if $1 \le k \lt p$, then $k$ has an inverse modulo
+the prime $p$, that is, there is an integer $l \ge 1$ with $kl \equiv 1 \pmod p$, and so
+$(k \cdot 1)(l \cdot 1) = 1$. So every nonzero element of $K$ has an inverse in $K$, and $K$ is a field with $p$
+elements.
+
+**Counting.** Now $F$ is a vector space over its subfield $K$, as in the fourth example of a
+vector space above. It is finite-dimensional, because the finite list of all its elements spans it.
+Let $n = \dim_K F$. Then $F$ has $p^n$ elements (<Ref id="01IO" number />), and $n \ge 1$ because
+$F \ne \{0\}$.
+
+For example, there is no field with $6$ elements, since $6$ is not a power of a prime.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02X6" difficulty="2">
+Let $U$ and $W$ be subspaces of $V$. Show that $U \cup W$ is a subspace if and only if
+$U \subseteq W$ or $W \subseteq U$. Use this to explain why the definition of $U + W$ is the
+right one.
+
+<Solution>
+
+If one of the subspaces contains the other, the union is the larger one, which is a subspace.
+
+Conversely, suppose neither contains the other. Choose $u \in U$ with $u \notin W$, and $w \in W$ with
+$w \notin U$. We show that $u + w$ is in neither subspace. If $u + w$ were in $U$, then
+$w = (u + w) - u$ would be in $U$, which is false. If $u + w$ were in $W$, then $u = (u + w) - w$ would
+be in $W$, also false. So $u + w \notin U \cup W$, although $u$ and $w$ both lie in the union. The union
+is not closed under addition, so it is not a subspace.
+
+This tells us what a subspace containing both $U$ and $W$ must contain, namely every sum $u + w$. The
+set $U + W$ of all these sums is already a subspace, so it is the smallest subspace that contains
+$U$ and $W$. For the two coordinate axes in $F^2$, the union is a cross that misses $(1, 1)$, while the
+sum is all of $F^2$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="1USG" difficulty="1">
+Show that $1, \ X - 1, \ (X - 1)^2$ is a basis of $F[X]_{\le 2}$, and find the coordinates of $X^2$ in
+this basis.
+
+<Solution>
+
+The space $F[X]_{\le 2}$ has dimension $3$, and the list has $3$ vectors, so it is enough to show that the
+list is independent (<Ref id="01IL" number />). Suppose $a + b(X - 1) + c(X - 1)^2 = 0$. Expanding,
+$$
+(a - b + c) + (b - 2c)X + cX^2 = 0 .
+$$
+The coefficient of $X^2$ gives $c = 0$. Then the coefficient of $X$ gives $b = 0$, and the constant term
+gives $a = 0$. We did not divide by anything, so this works over every field.
+
+For the coordinates of $X^2$, we want $c = 1$, $b - 2c = 0$ and $a - b + c = 0$. So $c = 1$, $b = 2$ and
+$a = 1$:
+$$
+X^2 = 1 + 2(X - 1) + (X - 1)^2 .
+$$
+The coordinates are $(1, 2, 1)$. The same identity comes from writing $X = 1 + (X - 1)$ and squaring.
+
+</Solution>
+</Exercise>
+
+<Exercise id="1USH" difficulty="2">
+For finite sets $A$, $B$, $C$ the number of elements of $A \cup B \cup C$ is
+$$
+\#A + \#B + \#C - \#(A \cap B) - \#(A \cap C) - \#(B \cap C) + \#(A \cap B \cap C) .
+$$
+Show by an example in $F^2$ that the corresponding formula for $\dim(U + W + Z)$ is false, where $U$,
+$W$, $Z$ are subspaces and $U + W + Z = (U + W) + Z$. Then show that in every finite-dimensional
+space
+$$
+\dim(U + W + Z) \le \dim U + \dim W + \dim Z .
+$$
+
+<Solution>
+
+Take $U = \operatorname{span}(e_1)$, $W = \operatorname{span}(e_2)$ and
+$Z = \operatorname{span}(e_1 + e_2)$, three different lines in $F^2$. Any two of them meet only in $0$: a
+common nonzero vector would be a basis of both lines, and they would be equal. So all the
+intersections have dimension $0$, and the formula would give $1 + 1 + 1 = 3$. But
+$U + W + Z = F^2$ has dimension $2$.
+
+The formula for sets relies on the rule $(A \cup B) \cap C = (A \cap C) \cup (B \cap C)$. The corresponding
+rule for subspaces is false. Here $(U + W) \cap Z = F^2 \cap Z = Z$, while
+$(U \cap Z) + (W \cap Z) = \{0\}$.
+
+For the inequality, the theorem on the dimension of a sum gives
+$\dim(U' + W') \le \dim U' + \dim W'$ for any two subspaces, since $\dim(U' \cap W') \ge 0$. Applying this
+twice,
+$$
+\dim\bigl((U + W) + Z\bigr) \le \dim(U + W) + \dim Z \le \dim U + \dim W + \dim Z .
+$$
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+We now have a way to measure the size of a vector space by a single number, and we know that a
+basis describes every vector by its coordinates. The next pages use both facts constantly.
+
+- <Ref id="00N1" /> studies the maps between vector spaces that respect addition and scaling, and uses
+  bases to turn them into matrices.
+- A field $K$ containing a field $F$ is a vector space over $F$, as we saw for $\mathbb{C}$ over
+  $\mathbb{R}$. Its dimension is called the degree $[K : F]$, and it is the basic measure of how much
+  larger $K$ is than $F$. Field theory, starting in <Ref id="00O0" />, uses it throughout, and the
+  argument of Exercise 3 is its first application.
+- The counts over finite fields return with the group $\operatorname{GL}_2(\mathbb{F}_p)$ of
+  invertible $2 \times 2$ matrices over $\mathbb{F}_p$, whose order is the number of ordered bases
+  of $\mathbb{F}_p^2$. Much later in the book, the points on an elliptic curve whose order divides a
+  prime $p$ will form a $2$-dimensional vector space over $\mathbb{F}_p$, and the symmetries of that space
+  are recorded by matrices in this group.

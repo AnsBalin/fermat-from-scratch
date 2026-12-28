@@ -1,0 +1,436 @@
+---
+id: "0051"
+title: "Greatest common divisors and Euclid's algorithm"
+summary: "The greatest common divisor of two integers, and Euclid's algorithm for computing it by repeated division."
+kind: technique
+area: foundations
+level: undergrad
+unit: number-theory
+requires: ["0050"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 45
+sources:
+  - "euclid Book VII, Propositions 1-2"
+  - "hardy-wright §§2.9-2.10"
+  - "ireland-rosen Ch. 1 §2"
+  - "knuth-taocp2 §4.5.2"
+lean:
+  - "Nat.gcd"
+  - "Nat.gcd_rec"
+  - "Nat.dvd_gcd"
+tags: ["gcd", "euclidean-algorithm", "coprime"]
+---
+
+Take a rectangle measuring $21$ by $6$, and try to tile it with equal squares whose side is a whole
+number, lined up in rows and columns. A row of squares of side $d$ fits exactly along the side of
+length $21$ when $d \mid 21$, and a column fits exactly along the side of length $6$ when $d \mid 6$.
+So squares of side $d$ tile the rectangle exactly when $d$ divides both $21$ and $6$. Squares of
+side $1$ work, and so do squares of side $3$. Squares of side $2$ do not: they fit along the short
+side but not along the long one. Which is the largest square that works?
+
+For $21$ and $6$ we could list the divisors of each number and compare the lists. For numbers with
+twenty digits that would be hopeless. There is a better way, which never lists a divisor. Cut
+squares off the rectangle greedily, each as large as possible. From the $21 \times 6$ rectangle we
+can cut three $6 \times 6$ squares, which leaves a $3 \times 6$ strip. In symbols,
+$$
+21 = 3 \cdot 6 + 3 .
+$$
+From the $3 \times 6$ strip we can cut two $3 \times 3$ squares, and nothing is left:
+$$
+6 = 2 \cdot 3 + 0 .
+$$
+So $3 \times 3$ squares tile the strip. Each $6 \times 6$ square is tiled by four of them, so they
+tile the whole rectangle too.
+
+Could a larger square tile the rectangle? Suppose squares of side $d$ tile it, so that $d \mid 21$
+and $d \mid 6$. Then $d$ divides $21 - 3 \cdot 6 = 3$, by the rules for divisibility in
+<Ref id="0050" />, so these squares also tile the leftover $3 \times 6$ strip. No square larger
+than $3 \times 3$ fits in a strip of width $3$. So the largest square that tiles the rectangle has
+side $3$.
+
+Each cut is a division with remainder. The argument just given shows that a square tiles the
+rectangle before a cut exactly when it tiles the strip left after the cut, so the cuts never change
+the answer. On any rectangle with whole-number sides the cutting eventually stops, and the side of
+the last squares cut is the answer. This procedure is *Euclid's algorithm*. It is more than two
+thousand years old, and it is still how computers find the largest common divisor of two numbers.
+Figure 1 shows the cutting on two rectangles.
+
+<Diagram name="0051-euclid-tiling" alt="Left: a 21 by 6 rectangle cut into three 6 by 6 squares and two 3 by 3 squares. Right: a 34 by 21 rectangle cut into single squares of sides 21, 13, 8, 5, 3 and 2, and two squares of side 1. The last, smallest squares are shaded in each.">
+Euclid's algorithm as cutting squares. On the left, $21 = 3 \cdot 6 + 3$ and $6 = 2 \cdot 3$, so the
+greatest common divisor is $3$. On the right, $34 = 1 \cdot 21 + 13$, $21 = 1 \cdot 13 + 8$, and so on
+down to $2 = 2 \cdot 1$: the greatest common divisor is $1$.
+</Diagram>
+
+The right-hand rectangle measures $34$ by $21$, two consecutive Fibonacci numbers. Every cut but the
+last removes a single square, so each step shrinks the rectangle as little as it possibly can. Even
+so, only seven divisions are needed, and no rectangle with whole-number sides up to $34$ needs more.
+
+The largest common divisor of two numbers turns up at the very start of any argument about
+$a^n + b^n = c^n$. If an integer $d > 1$ divides all of $a$, $b$ and $c$, then dividing through by
+$d^n$ gives a smaller solution $(a/d, b/d, c/d)$. So we may as well assume that $a$, $b$ and $c$
+have no common divisor other than $\pm 1$, and every later argument about a solution starts there.
+
+Euclid's algorithm does more than compute this number. It also proves a fact about it that we use
+throughout the book: every common divisor of two numbers divides the greatest one. For $21$ and
+$6$, the common divisors are $\pm 1$ and $\pm 3$, and each of them divides $3$. Nothing in the
+definition says that this must happen, and in this chapter we prove that it always does.
+
+## Common divisors
+
+Throughout, $a$ and $b$ are integers. A *common divisor* of $a$ and $b$ is an integer $d$ with
+$d \mid a$ and $d \mid b$.
+
+If $a$ and $b$ are not both $0$, they have only finitely many common divisors. Suppose, say, that
+$a \ne 0$. Every common divisor $d$ divides $a$, so $|d| \le |a|$ by rule 4 of the divisibility
+lemma (<Ref id="017J" />). That leaves at most $2|a| + 1$ candidates. Also $1$ is always a common
+divisor. So among the common divisors there is a largest one, and it is at least $1$.
+
+<Definition id="017L" name="Greatest common divisor; coprime">
+If $a$ and $b$ are not both zero, their *greatest common divisor* $\gcd(a, b)$ is the largest
+integer dividing both. We set $\gcd(0, 0) \coloneqq 0$. We say $a$ and $b$ are *coprime* (or
+*relatively prime*) if $\gcd(a, b) = 1$, that is, if their only common divisors are $\pm 1$.
+</Definition>
+
+The symbol $\coloneqq$, used throughout the book, means "is defined to be". We often shorten
+"greatest common divisor" to *gcd*. The value $\gcd(0, 0) = 0$ looks odd, since $0$ is not the
+largest of anything here. The pair $(0, 0)$ is special because every integer divides $0$, so every
+integer is a common divisor and there is no largest one. The choice $0$ is explained after the main
+theorem below.
+
+For example, $\gcd(21, 6) = 3$, as the rectangle showed. And $8$ and $15$ are coprime: the positive
+divisors of $8$ are $1, 2, 4, 8$, those of $15$ are $1, 3, 5, 15$, and only $1$ is on both lists.
+
+Some values of the gcd can be read off from the definition.
+
+- **Signs do not matter.** An integer $d$ divides $a$ exactly when it divides $-a$, since $a = kd$
+  is the same as $-a = (-k)d$. So $a, b$ and $|a|, |b|$ have the same common divisors, and
+  $\gcd(a, b) = \gcd(|a|, |b|)$. For instance $\gcd(-12, 18) = \gcd(12, 18) = 6$.
+- **Order does not matter.** The definition is symmetric in $a$ and $b$, so
+  $\gcd(a, b) = \gcd(b, a)$.
+- **Zero.** Every integer divides $0$, so the common divisors of $a$ and $0$ are just the divisors
+  of $a$. If $a \ne 0$, the largest of these is $|a|$, so $\gcd(a, 0) = |a|$. This also holds when
+  $a = 0$, by the definition of $\gcd(0, 0)$.
+
+## Euclid's algorithm
+
+The step that drove the rectangle argument was this: $21 = 3 \cdot 6 + 3$, and the pairs $21, 6$ and
+$6, 3$ have the same common divisors. The same is true for any equation of that shape.
+
+<Theorem id="017M" name="Common divisors survive a division step" label="Lemma">
+If $a = qb + r$ for integers $a, b, q, r$, then $a, b$ and $b, r$ have exactly the same common
+divisors. In particular $\gcd(a, b) = \gcd(b, r)$.
+</Theorem>
+
+<Proof>
+The idea is that $r$ is built from $a$ and $b$, and $a$ is built from $b$ and $r$.
+
+**The common divisors agree.** Let $d$ be a common divisor of $a$ and $b$. Since $r = a - qb$, rule 3
+of the divisibility lemma (<Ref id="017J" />, with $x = 1$ and $y = -q$) shows that $d \mid r$. So
+$d$ is a common divisor of $b$ and $r$. Conversely, let $d$ be a common divisor of $b$ and $r$.
+Since $a = qb + r$, the same rule (with $x = q$ and $y = 1$) shows that $d \mid a$. So $d$ is a
+common divisor of $a$ and $b$.
+
+**The gcds agree.** Suppose first that neither pair is $(0, 0)$. Then each gcd is the largest
+element of the set of common divisors, and the two sets are the same, so the two gcds are equal.
+
+Suppose instead that one of the pairs is $(0, 0)$. Its common divisors are all the integers, so
+every integer is a common divisor of the other pair as well. The other pair must then be $(0, 0)$
+too: if it contained a nonzero number $c$, then $|c| + 1$ would be a common divisor, and rule 4
+would give $|c| + 1 \le |c|$, which is false. So both pairs are $(0, 0)$, and both gcds are $0$.
+</Proof>
+
+The lemma allows any integer $q$, not only the quotient from division with remainder. That freedom
+is useful in exercises. In the algorithm, though, we always take the quotient and the remainder,
+because then the remainder is smaller than $b$, and the numbers shrink at every step.
+
+Here is the algorithm on $a = 1071$ and $b = 462$. Divide $1071$ by $462$, then divide $462$ by the
+remainder, then divide that remainder by the new remainder, and so on:
+$$
+\begin{aligned}
+1071 &= 2 \cdot 462 + 147, \\
+462 &= 3 \cdot 147 + 21, \\
+147 &= 7 \cdot 21 + 0 .
+\end{aligned}
+$$
+By the lemma, applied to each line in turn, the pairs $1071, 462$ and $462, 147$ and $147, 21$ and
+$21, 0$ all have the same common divisors. The common divisors of $21$ and $0$ are the divisors of
+$21$. So the common divisors of $1071$ and $462$ are exactly $\pm 1, \pm 3, \pm 7, \pm 21$, and
+$\gcd(1071, 462) = 21$. We found this in three divisions, without factorising anything.
+
+In general, let $a \in \mathbb{Z}$ and $b \ge 1$. Put $r_{-1} = a$ and $r_0 = b$. As long as the
+latest remainder $r_i$ is not $0$, divide $r_{i-1}$ by $r_i$ to get the next remainder $r_{i+1}$:
+$$
+\begin{aligned}
+r_{-1} &= q_1 r_0 + r_1, & 0 &\le r_1 < r_0, \\
+r_0 &= q_2 r_1 + r_2, & 0 &\le r_2 < r_1, \\
+&\;\;\vdots \\
+r_{n-2} &= q_n r_{n-1} + r_n, & 0 &< r_n < r_{n-1}, \\
+r_{n-1} &= q_{n+1} r_n + 0 .
+\end{aligned}
+$$
+For $1071$ and $462$ this reads $r_{-1} = 1071$, $r_0 = 462$, $r_1 = 147$, $r_2 = 21$ and $r_3 = 0$,
+so $n = 2$ and the last nonzero remainder is $r_2 = 21$.
+
+<Theorem id="017N" name="Euclid's algorithm">
+Let $a \in \mathbb{Z}$ and $b \ge 1$. The algorithm above stops after at most $b$ divisions: some
+remainder $r_{n+1}$ is $0$, where $n \ge 0$. The last nonzero remainder $r_n$ (with $r_0 = b$ if
+the first division is already exact) satisfies:
+
+1. the common divisors of $a$ and $b$ are exactly the divisors of $r_n$;
+2. $\gcd(a, b) = r_n$.
+
+Consequently, for all integers $a, b$, every common divisor of $a$ and $b$ divides $\gcd(a, b)$.
+</Theorem>
+
+<Proof>
+We show that the algorithm stops, then prove parts 1 and 2, then deduce the final sentence for all
+pairs of integers.
+
+**Termination.** Each remainder is non-negative and smaller than the one before, so
+$$
+b = r_0 > r_1 > r_2 > \cdots \ge 0 .
+$$
+A strictly decreasing sequence of integers goes down by at least $1$ at each step, so
+$r_i \le b - i$ for as long as the sequence runs. Suppose none of $r_1, \dots, r_{b-1}$ is $0$. Then
+the algorithm runs on to produce $r_b$, and $0 \le r_b \le b - b = 0$, so $r_b = 0$. Either way some
+remainder $r_i$ with $1 \le i \le b$ is $0$, and the algorithm stops after at most $b$ divisions. Let $r_{n+1}$ be the first remainder equal to
+$0$. Then $r_n \ne 0$, so $r_n \ge 1$. (If $n = 0$, this is $r_0 = b \ge 1$.)
+
+**Part 1.** For each $i$ from $0$ to $n$, the line
+$$
+r_{i-1} = q_{i+1} r_i + r_{i+1}
+$$
+has the shape of the lemma, so the pairs $r_{i-1}, r_i$ and $r_i, r_{i+1}$ have the same common
+divisors. Going down the lines from $i = 0$ to $i = n$, the common divisors of
+$a, b = r_{-1}, r_0$ are the same as those of $r_0, r_1$, which are the same as those of $r_1, r_2$,
+and so on, down to $r_n, r_{n+1} = r_n, 0$. Every integer divides $0$, so the common divisors of
+$r_n$ and $0$ are just the divisors of $r_n$.
+
+**Part 2.** By part 1, the common divisors of $a$ and $b$ are the divisors of $r_n$. Since
+$r_n \ge 1$, rule 4 of the divisibility lemma says that every divisor of $r_n$ is at most $r_n$, and
+$r_n$ divides itself. So the largest common divisor of $a$ and $b$ is $r_n$.
+
+**The final sentence.** Now let $a, b$ be any integers, and let $d$ be a common divisor of them.
+There are three cases.
+
+- If $a = b = 0$, then $\gcd(a, b) = 0$, which every integer divides.
+- If $b = 0$ and $a \ne 0$, then $\gcd(a, b) = |a|$. Since $d$ divides $a$, it divides $|a|$.
+- Otherwise $b \ne 0$. Then $|b| \ge 1$, and $d$ is also a common divisor of $a$ and $|b|$. Run the
+  algorithm on $a$ and $|b|$. By part 1, $d$ divides the last nonzero remainder, and by part 2 this
+  remainder is $\gcd(a, |b|)$, which equals $\gcd(a, b)$ because signs do not matter.
+</Proof>
+
+The final sentence gives a second description of the gcd, one that does not mention size: it is
+the non-negative common divisor that every common divisor divides. Later in the book this is the
+description that matters. In other number systems, such as the polynomials, "largest" may have no
+meaning, but "divides" still does, so it is this description that carries over.
+
+It also explains the choice $\gcd(0, 0) = 0$. For the pair $(0, 0)$, every integer is a common
+divisor, and $0$ is the one non-negative integer that every integer divides. So $0$ is the only
+value for which the final sentence stays true; <Ref id="02OP" /> shows that no positive value
+would do.
+
+<Aside kind="history">
+The algorithm is in Euclid's *Elements*, written around 300 BC, where it works by repeatedly taking
+the smaller away from the larger. Book VII states it for whole numbers and Book X for lengths. In 1844 Gabriel Lamé
+showed that consecutive Fibonacci numbers are the slowest case. As a consequence, the number of
+divisions is never more than five times the number of decimal digits of the smaller number. This
+is often counted among the first results about how fast an algorithm runs.
+</Aside>
+
+## Examples
+
+**The slowest case.** Consecutive Fibonacci numbers make every quotient $1$ until the very end:
+$$
+\begin{aligned}
+89 &= 1 \cdot 55 + 34, \\
+55 &= 1 \cdot 34 + 21, \\
+34 &= 1 \cdot 21 + 13, \\
+&\;\;\vdots \\
+3 &= 1 \cdot 2 + 1, \\
+2 &= 2 \cdot 1 + 0 .
+\end{aligned}
+$$
+The remainders walk down the Fibonacci sequence $34, 21, 13, 8, 5, 3, 2, 1$, and there are nine
+divisions in all, ending with $\gcd(89, 55) = 1$. Compare this with the bound in the theorem, which
+allows up to $55$ divisions. The bound is crude, but it is all the proof needs.
+
+**A quick computation.** For $48$ and $18$ the divisions are $48 = 2 \cdot 18 + 12$, then
+$18 = 1 \cdot 12 + 6$, then $12 = 2 \cdot 6 + 0$. So $\gcd(48, 18) = 6$. By the theorem the common
+divisors of $48$ and $18$ are exactly the divisors of $6$, namely $\pm 1, \pm 2, \pm 3, \pm 6$.
+
+<Exercise id="1URA" kind="check">
+Compute $\gcd(-75, 40)$ with the algorithm.
+
+<Solution>
+Since signs do not matter, compute $\gcd(75, 40)$, or run the algorithm directly with $a = -75$.
+Directly: $-75 = (-2) \cdot 40 + 5$, then $40 = 8 \cdot 5 + 0$. So $\gcd(-75, 40) = 5$.
+</Solution>
+</Exercise>
+
+**Consecutive integers are coprime.** Let $n$ be any integer. The lemma allows any equation
+$a = qb + r$, not only the one that comes from division with remainder. Applied to
+$n + 1 = 1 \cdot n + 1$, it gives
+$$
+\gcd(n + 1, n) = \gcd(n, 1) = 1 ,
+$$
+since the only positive divisor of $1$ is $1$. For $n \ge 2$ this is exactly Euclid's algorithm:
+the divisions are $n + 1 = 1 \cdot n + 1$ and $n = n \cdot 1 + 0$. For $n = 1$, $0$ and negative
+$n$, the lemma still applies, even though the equation is no longer a division with remainder.
+
+**The lemma needs both directions.** The lemma says that the two pairs have the *same* common
+divisors, and both inclusions were needed. If we only knew that every common divisor of $a, b$
+divides $r$, we could conclude $\gcd(a, b) \le \gcd(b, r)$, but not equality. In the rectangle,
+this is the difference between "a square that tiles the rectangle also tiles the strip" and "a
+square that tiles the strip also tiles the rectangle". The opening needed both: the first to show
+that nothing larger than $3$ works, the second to show that $3$ does.
+
+## Exercises
+
+<Exercise id="02OO" difficulty="1" about="017N">
+Use Euclid's algorithm to compute $\gcd(2024, 1785)$.
+
+<Solution>
+
+The divisions are
+$$
+\begin{aligned}
+2024 &= 1 \cdot 1785 + 239, \\
+1785 &= 7 \cdot 239 + 112, \\
+239 &= 2 \cdot 112 + 15, \\
+112 &= 7 \cdot 15 + 7, \\
+15 &= 2 \cdot 7 + 1, \\
+7 &= 7 \cdot 1 + 0 .
+\end{aligned}
+$$
+The last nonzero remainder is $1$, so $\gcd(2024, 1785) = 1$: the two numbers are coprime. As a
+check, $2024 = 2^3 \cdot 11 \cdot 23$ and $1785 = 3 \cdot 5 \cdot 7 \cdot 17$ have no prime factor
+in common.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02OP" difficulty="1" about="017L">
+Explain why the final sentence of the theorem on Euclid's algorithm would fail for the pair
+$(0, 0)$ if we had defined $\gcd(0, 0)$ to be some positive integer $m$.
+
+<Solution>
+
+Every integer is a common divisor of $0$ and $0$. In particular $m + 1$ is a common divisor. But
+$m + 1 \nmid m$: since $m \ne 0$, rule 4 of the divisibility lemma would give $m + 1 \le m$, which
+is false. So "every common divisor divides the gcd" would fail. With $\gcd(0, 0) = 0$ it holds,
+because every integer divides $0$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02OQ" difficulty="2" about="017M">
+Show that for every integer $n$, $\gcd(n^2 + 1, n + 1)$ is $1$ if $n$ is even and $2$ if $n$ is odd.
+
+<Hint>
+
+The lemma holds for any equation $a = qb + r$. Look for one with $a = n^2 + 1$, $b = n + 1$ and
+$r$ a constant.
+
+</Hint>
+
+<Solution>
+
+The idea is to use the lemma with a quotient that is not the one from division with remainder,
+since the lemma holds for any equation $a = qb + r$.
+
+Expanding, $(n - 1)(n + 1) = n^2 - 1$, so
+$$
+n^2 + 1 = (n - 1)(n + 1) + 2 .
+$$
+By the lemma, $\gcd(n^2 + 1, n + 1) = \gcd(n + 1, 2)$. The positive divisors of $2$ are $1$ and
+$2$, so this gcd is $2$ if $2 \mid n + 1$, and $1$ otherwise. Finally, $n + 1$ is even exactly when
+$n$ is odd. (For $n = -1$ the pair is $2, 0$, whose gcd is $2$, as claimed.)
+
+</Solution>
+</Exercise>
+
+<Exercise id="02OR" difficulty="2" about="017N">
+Let $k \ge 1$. Show that $\gcd(ka, kb) = k \gcd(a, b)$ for all integers $a, b$. Deduce that if
+$g = \gcd(a, b) \ge 1$, then $a/g$ and $b/g$ are coprime.
+
+<Solution>
+
+The idea is to multiply every line of Euclid's algorithm by $k$.
+
+If $b = 0$, both sides equal $k|a|$, because $\gcd(ka, 0) = |ka| = k|a|$. If $b \ne 0$, then since
+gcds ignore signs, and $\gcd(ka, kb) = \gcd(ka, k|b|)$, we may replace $b$ by $|b|$ and assume
+$b \ge 1$. Run the algorithm on $a$ and $b$, with remainders $r_1, \dots, r_n$ and $r_{n+1} = 0$.
+Multiplying the line $r_{i-1} = q_{i+1} r_i + r_{i+1}$ by $k$ gives
+$$
+k r_{i-1} = q_{i+1} (k r_i) + k r_{i+1}, \qquad 0 \le k r_{i+1} < k r_i ,
+$$
+where the inequalities hold because $k \ge 1$. By the uniqueness of division with remainder
+(<Ref id="017K" />), this is exactly the division of $k r_{i-1}$ by $k r_i$. So the algorithm on
+$ka$ and $kb$ produces the remainders $k r_1, \dots, k r_n$ and then $0$, and by the theorem
+$\gcd(ka, kb) = k r_n = k\gcd(a, b)$.
+
+For the deduction, write $a = g a'$ and $b = g b'$, where $a' = a/g$ and $b' = b/g$ are integers
+because $g$ divides $a$ and $b$. Then $g = \gcd(g a', g b') = g \gcd(a', b')$, and dividing by
+$g \ge 1$ gives $\gcd(a', b') = 1$. This is the precise form of "divide out the common factor",
+the first step in putting a solution of Fermat's equation into a standard shape.
+
+</Solution>
+</Exercise>
+
+<Exercise id="02OS" difficulty="3" about="017M">
+Show that for all integers $m, n \ge 1$,
+$$
+\gcd(2^m - 1,\, 2^n - 1) = 2^{\gcd(m, n)} - 1 .
+$$
+For example, $\gcd(2^{12} - 1, 2^8 - 1) = \gcd(4095, 255) = 15 = 2^4 - 1$.
+
+<Hint>
+
+When $m > n$, compare $2^m - 1$ with $2^{m-n}(2^n - 1)$.
+
+</Hint>
+
+<Hint>
+
+Use strong induction on $m + n$, and the lemma twice: once for the numbers $2^m - 1$, $2^n - 1$ and
+once for the exponents $m$, $n$.
+
+</Hint>
+
+<Solution>
+
+The idea is that Euclid's algorithm on the numbers $2^m - 1$ and $2^n - 1$ shadows a form of
+Euclid's algorithm on the exponents $m$ and $n$, in which we subtract the smaller from the larger
+instead of dividing.
+
+We use strong induction on $m + n$. If $m = n$, both sides equal $2^m - 1$. Otherwise, since both
+sides are symmetric in $m$ and $n$, we may assume $m > n$. Then
+$$
+2^m - 1 = 2^{m-n}(2^n - 1) + (2^{m-n} - 1) ,
+$$
+because the right-hand side expands to $2^m - 2^{m-n} + 2^{m-n} - 1$. By the lemma, with
+$q = 2^{m-n}$,
+$$
+\gcd(2^m - 1,\, 2^n - 1) = \gcd(2^n - 1,\, 2^{m-n} - 1) .
+$$
+Here $m - n \ge 1$ and $n + (m - n) = m < m + n$, so the induction hypothesis applies to the pair
+$n, m - n$, and the right-hand side is $2^{\gcd(n, m-n)} - 1$. Finally $m = 1 \cdot n + (m - n)$, so
+the lemma also gives $\gcd(m, n) = \gcd(n, m - n)$. Putting these together,
+$\gcd(2^m - 1, 2^n - 1) = 2^{\gcd(m, n)} - 1$.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+- <Ref id="0052" /> runs Euclid's algorithm backwards to write $\gcd(a, b)$ as $ax + by$. That
+  identity is the key to what follows: Euclid's lemma on primes, unique factorisation, and inverses
+  modulo $n$.
+- The description "the common divisor that every common divisor divides" is the one that carries
+  over to other rings, such as $\mathbb{Z}[i]$ and polynomial rings over a field. In those rings it
+  becomes a statement about ideals, which are defined in <Ref id="0015" />: an ideal generated by
+  two elements is generated by a single element. That is the theme of that chapter.

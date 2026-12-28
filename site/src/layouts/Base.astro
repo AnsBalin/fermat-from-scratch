@@ -1,0 +1,276 @@
+---
+import '@fontsource/stix-two-text/400.css';
+import '@fontsource/stix-two-text/400-italic.css';
+import '@fontsource/stix-two-text/600.css';
+import '@fontsource/stix-two-text/600-italic.css';
+import '@fontsource/stix-two-text/700.css';
+import 'katex/dist/katex.min.css';
+import '../styles/global.css';
+import BookmarkMenu from '../components/BookmarkMenu.astro';
+import Report from '../components/Report.astro';
+import SearchDialog from '../components/SearchDialog.astro';
+import SiteMenu from '../components/SiteMenu.astro';
+import { withBase } from '../lib/graph';
+import { texToPlain } from '../lib/tex';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** "wide" removes the reading-measure constraint (used by the map); "compare" fills the window. */
+  width?: 'text' | 'wide' | 'compare';
+  /** Ask search engines to leave the page out. */
+  noindex?: boolean;
+}
+
+const { title: rawTitle, description: rawDescription = "Every piece of mathematics needed to understand the proof of Fermat's Last Theorem, from first principles.", width = 'text', noindex = false } = Astro.props;
+// Titles and summaries may contain $...$ maths: <title> and meta tags get readable plain text.
+const title = texToPlain(rawTitle);
+const description = texToPlain(rawDescription);
+const siteName = "Fermat from scratch";
+const fullTitle = title === siteName ? title : `${title} · ${siteName}`;
+const path = Astro.url.pathname;
+const isActive = (p: string) => path.startsWith(withBase(p));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <title>{fullTitle}</title>
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+    <link rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/" />
+    <script is:inline>
+      // Apply the saved theme before first paint to avoid a flash.
+      (() => {
+        try {
+          const t = localStorage.getItem('theme');
+          if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+        } catch {}
+        // The menu shows "Bookmarks" to a reader who has some (src/lib/bookmark-store.ts).
+        try {
+          if (localStorage.getItem('bookmarks')) document.documentElement.setAttribute('data-bookmarks', '');
+        } catch {}
+      })();
+    </script>
+  </head>
+  <body class={`width-${width}`}>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="wordmark" href={withBase('/')}>
+          <span class="wordmark__mark" aria-hidden="true">aⁿ+bⁿ≠cⁿ</span>
+          <span class="wordmark__name">Fermat <em>from scratch</em></span>
+        </a>
+        <nav class="site-nav" aria-label="Main">
+          <a class="nav-inline" href={withBase('/units/')} aria-current={isActive('/units') ? 'page' : undefined}>Units</a>
+          <a class="nav-inline" href={withBase('/map/')} aria-current={isActive('/map') ? 'page' : undefined}>Map</a>
+          <BookmarkMenu />
+          <button class="search-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K" title="Search (press /)">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m15 15 5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <span class="search-open__label">Search</span>
+            <kbd aria-hidden="true">/</kbd>
+          </button>
+          <SiteMenu />
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      {!noindex && <Report />}
+      <p>
+        <span>A free textbook that proves <a href={withBase('/nodes/0000/')}>Fermat's Last Theorem</a>.</span>
+        <span><a href={withBase('/introduction/')}>Introduction</a> · <a href={withBase('/units/')}>Units</a> · <a href={withBase('/map/')}>Map</a> · <a href={withBase('/bibliography/')}>Bibliography</a> · <a href={withBase('/history/')}>History</a> · <a href={withBase('/about/')}>About</a> · <a href={withBase('/graph.json')}>Page data (JSON)</a></span>
+      </p>
+      <p class="site-footer__licence">
+        <span>Text: <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">CC BY-SA 4.0</a>. Code: <a href="https://opensource.org/license/mit">MIT</a>.</span>
+      </p>
+    </footer>
+
+    <SearchDialog />
+
+    <script>
+      const root = document.documentElement;
+      const btn = document.querySelector<HTMLButtonElement>('.theme-toggle');
+      const systemDark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
+      btn?.addEventListener('click', () => {
+        const current = root.dataset.theme ?? (systemDark() ? 'dark' : 'light');
+        const next = current === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        try {
+          localStorage.setItem('theme', next);
+        } catch {}
+        window.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+    </script>
+    <script>
+      // Hover cards: over a link to a result, show its statement. The statement is read from the
+      // target page's own HTML (fetched once per page), so the build renders nothing extra.
+      // By touch there is no hover: a tap on the link opens the card, and a link in the card opens the page.
+      const pages = new Map<string, Promise<Document | null>>();
+      const load = (url: string) => {
+        if (!pages.has(url)) {
+          pages.set(
+            url,
+            fetch(url)
+              .then((r) => (r.ok ? r.text() : null))
+              .then((t) => (t ? new DOMParser().parseFromString(t, 'text/html') : null))
+              .catch(() => null),
+          );
+        }
+        return pages.get(url)!;
+      };
+      let card: HTMLDivElement | null = null;
+      let current: HTMLAnchorElement | null = null;
+      let hideTimer: number | undefined;
+      // The last kind of pointer used ('' for the keyboard). A media query cannot tell on a laptop
+      // with a touch screen, and some phones claim that they can hover.
+      let pointer = '';
+      const byTouch = () => pointer === 'touch' || pointer === 'pen';
+      const hide = () => {
+        card?.remove();
+        card = null;
+        current = null;
+      };
+      // The statement that a link points to, ready to put in a card.
+      const statement = async (a: HTMLAnchorElement) => {
+        const url = new URL(a.href, location.href);
+        const anchor = decodeURIComponent(url.hash.slice(1));
+        const samePage = url.pathname === location.pathname;
+        const doc = samePage ? document : await load(url.pathname);
+        const env = doc?.getElementById(anchor);
+        if (!env) return null;
+        const clone = env.cloneNode(true) as HTMLElement;
+        clone.removeAttribute('id');
+        clone.querySelector('.env__used')?.remove();
+        clone.querySelector('.bookmark')?.remove();
+        // An exercise's card shows the statement only.
+        clone.querySelectorAll('.solution').forEach((el) => el.remove());
+        // Number the clone as on its own page: CSS counters do not survive the move.
+        const label = clone.querySelector('.env__label');
+        const ref = clone.querySelector('.env__ref');
+        if (label && ref && !clone.classList.contains('env--hand-numbered')) {
+          label.textContent = `${label.textContent} ${ref.textContent?.split('.').pop()}`;
+          clone.classList.add('env--hand-numbered');
+        }
+        return clone;
+      };
+      const show = async (a: HTMLAnchorElement) => {
+        clearTimeout(hideTimer);
+        if (current === a) return;
+        hide();
+        current = a;
+        const clone = await statement(a);
+        if (!clone || current !== a) return;
+        card = document.createElement('div');
+        card.className = 'result-card';
+        card.setAttribute('role', 'tooltip');
+        card.append(clone);
+        document.body.append(card);
+        const r = a.getBoundingClientRect();
+        const w = card.offsetWidth;
+        card.style.left = `${Math.max(8, Math.min(window.scrollX + r.left, window.scrollX + document.documentElement.clientWidth - w - 8))}px`;
+        const below = r.bottom + 8 + card.offsetHeight < window.innerHeight;
+        card.style.top = `${window.scrollY + (below ? r.bottom + 6 : r.top - card.offsetHeight - 6)}px`;
+        card.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+        card.addEventListener('mouseleave', () => (hideTimer = window.setTimeout(hide, 200)));
+      };
+      // The card for a tap. It stays until the reader taps elsewhere, and takes the side of the link
+      // with more room. `at` is the link's place on the page: a link inside a card reuses the card's.
+      let at = { left: 0, top: 0, bottom: 0 };
+      const showTapped = async (a: HTMLAnchorElement) => {
+        clearTimeout(hideTimer);
+        if (!card?.contains(a)) {
+          const r = a.getBoundingClientRect();
+          at = { left: r.left + window.scrollX, top: r.top + window.scrollY, bottom: r.bottom + window.scrollY };
+        }
+        hide();
+        current = a;
+        const box = document.createElement('div');
+        box.className = 'result-card result-card--tap';
+        box.setAttribute('role', 'dialog');
+        box.setAttribute('aria-label', a.textContent?.trim() || 'Preview');
+        box.tabIndex = -1;
+        const body = document.createElement('div');
+        body.className = 'result-card__body';
+        body.textContent = 'Loading…';
+        const open = document.createElement('a');
+        open.className = 'result-card__open';
+        open.href = a.href;
+        open.innerHTML =
+          'Open page <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3H3v10h10V9.5M9.5 2.5h4v4M13.5 2.5 7.5 8.5"/></svg>';
+        box.append(body, open);
+        card = box;
+        document.body.append(box);
+        const place = () => {
+          const header = document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0;
+          const above = at.top - window.scrollY - Math.max(0, header) - 14;
+          const below = window.innerHeight - (at.bottom - window.scrollY) - 14;
+          box.style.maxHeight = '';
+          const under = box.offsetHeight <= below || below >= above;
+          box.style.maxHeight = `${Math.min(box.offsetHeight, Math.max(160, under ? below : above))}px`;
+          const right = window.scrollX + document.documentElement.clientWidth - box.offsetWidth - 8;
+          box.style.left = `${Math.max(8, Math.min(at.left, right))}px`;
+          box.style.top = `${under ? at.bottom + 6 : at.top - box.offsetHeight - 6}px`;
+        };
+        place();
+        box.focus({ preventScroll: true });
+        const clone = await statement(a);
+        if (card !== box) return;
+        if (!clone) {
+          // No statement to show (offline, say): follow the link as usual.
+          hide();
+          location.href = a.href;
+          return;
+        }
+        body.replaceChildren(clone);
+        place();
+      };
+      const linkOf = (e: Event) => (e.target as Element | null)?.closest?.('a[data-result]') as HTMLAnchorElement | null;
+      for (const type of ['pointerover', 'pointerdown'] as const) {
+        document.addEventListener(type, (e) => (pointer = e.pointerType), true);
+      }
+      document.addEventListener('click', (e) => {
+        const a = linkOf(e);
+        if (a && byTouch()) {
+          e.preventDefault();
+          if (current === a && card) hide();
+          else showTapped(a);
+        } else if (card?.contains(e.target as Node) && (e.target as Element).closest('a')) {
+          // A link to a place on this page leaves the page loaded, so close the card once it is followed.
+          setTimeout(hide);
+        }
+      });
+      // A tap elsewhere closes the card. Scrolling does not: it ends in pointercancel, not pointerup.
+      document.addEventListener('pointerup', (e) => {
+        if (byTouch() && card && !card.contains(e.target as Node) && !linkOf(e)) hide();
+      });
+      document.addEventListener('mouseover', (e) => {
+        if (byTouch()) return;
+        const a = linkOf(e);
+        if (a && window.matchMedia('(hover: hover)').matches) show(a);
+      });
+      document.addEventListener('mouseout', (e) => {
+        if (!byTouch() && linkOf(e)) hideTimer = window.setTimeout(hide, 200);
+      });
+      document.addEventListener('focusin', (e) => {
+        const a = linkOf(e);
+        if (a && !byTouch()) show(a);
+      });
+      document.addEventListener('focusout', (e) => {
+        if (!byTouch() && linkOf(e)) hideTimer = window.setTimeout(hide, 200);
+      });
+      document.addEventListener('keydown', (e) => {
+        pointer = '';
+        if (e.key === 'Escape') hide();
+      });
+    </script>
+  </body>
+</html>

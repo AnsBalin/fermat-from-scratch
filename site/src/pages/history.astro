@@ -1,0 +1,33 @@
+---
+// The text is in content/history.mdx: edit it there. It is written like a page of the book (same
+// components and maths), but it stands outside the map of prerequisites.
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import matter from 'gray-matter';
+import Base from '../layouts/Base.astro';
+import PageBody from '../components/PageBody.astro';
+import WrittenBy from '../components/WrittenBy.astro';
+import { renderBody } from '../lib/page-body.mjs';
+import { getGraph } from '../lib/graph';
+import { getReferences } from '../lib/references';
+
+const path = '../content/history.mdx';
+const { data, content } = matter(readFileSync(resolve(process.cwd(), path), 'utf8'));
+
+// `npm run check` reads only the pages of the book, so links are checked here.
+const g = await getGraph();
+for (const [, id] of content.matchAll(/<Ref id="([^"]+)"/g)) if (!g.byId.has(id)) throw new Error(`${path}: <Ref id="${id}" /> is not a page`);
+for (const [, key] of content.matchAll(/<Cite key="([^"]+)"/g)) if (!getReferences().byKey.has(key)) throw new Error(`${path}: no reference ${key}`);
+---
+
+<Base title={data.title} description={data.description}>
+  <article class="page history">
+    <h1>{data.title}</h1>
+    <ul class="badges" aria-label="About this page">
+      <WrittenBy by={data.written_by} />
+    </ul>
+    <div class="prose">
+      <PageBody parts={renderBody(content, path)} />
+    </div>
+  </article>
+</Base>

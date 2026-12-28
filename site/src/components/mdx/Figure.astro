@@ -1,0 +1,31 @@
+---
+import { renderInlineTex, texToPlain } from '../../lib/tex';
+// <Figure src="/diagrams/0110-1.svg" caption="..." alt="..." />
+// `src` is relative to site/public; the configured base path is prepended automatically.
+// A caption with maths can be given as children instead of the `caption` prop.
+import { withBase } from '../../lib/graph';
+
+interface Props {
+  src: string;
+  caption?: string;
+  alt?: string;
+  width?: number | string;
+}
+
+const { src, caption, alt, width } = Astro.props;
+const isExternal = /^(https?:)?\/\//.test(src) || src.startsWith('data:');
+const url = isExternal ? src : withBase(src);
+const hasSlot = Astro.slots.has('default');
+---
+
+<figure class="figure">
+  <img src={url} alt={texToPlain(alt ?? caption ?? '')} width={width} loading="lazy" decoding="async" />
+  {
+    (caption || hasSlot) && (
+      <figcaption>
+        {caption && <Fragment set:html={renderInlineTex(caption)} />}
+        <slot />
+      </figcaption>
+    )
+  }
+</figure>

@@ -1,0 +1,426 @@
+---
+# Exemplar node (docs/examples/, not part of the graph).
+# The id "XXXX" and the empty `requires` are placeholders: a reviewer copying this node into
+# content/nodes/ will substitute the real id from tools/next-id.mjs and the real prerequisite ids
+# (Weierstrass equations and discriminants; reduction types and minimal models; conductor of an
+# elliptic curve; statement of FLT and reduction to prime exponents). Every <Ref id="XXXX" /> in the
+# body is likewise a placeholder; the prose next to each says which node it should point to.
+id: "XXXX"
+title: "The Frey curve"
+summary: "From a hypothetical solution of a^p + b^p = c^p we build an elliptic curve whose discriminant and conductor are too well behaved to exist."
+kind: construction
+area: flt-proof
+level: grad
+requires: []
+recommended: []
+depth: full
+status: drafted
+written_by: claude-opus-5-5
+est_minutes: 50
+sources:
+  - "Darmon, Diamond, Taylor, Fermat's Last Theorem (1995), §1 and §4"
+  - "Silverman, The Arithmetic of Elliptic Curves, 2nd ed., III.1 and VII.5"
+  - "Frey, Links between stable elliptic curves and certain diophantine equations, Ann. Univ. Sarav. 1 (1986)"
+  - "Serre, Sur les représentations modulaires de degré 2 de Gal(Qbar/Q), Duke Math. J. 54 (1987)"
+  - "Ribet, On modular representations of Gal(Qbar/Q) arising from modular forms, Invent. Math. 100 (1990)"
+lean:
+  # Names as given in the FLT Lean proof (FreyPackage); reviewer: confirm exact declaration names.
+  - "FreyPackage"
+  - "FreyPackage.freyCurve"
+tags: ["frey-curve", "semistable", "discriminant", "conductor"]
+---
+
+Fermat's Last Theorem is a statement about integers, and for three hundred years every attack on it
+stayed with integers. The proof that finally worked goes a long way round. It assumes a solution
+exists, turns that solution into an elliptic curve, and then shows that this curve has properties
+no elliptic curve can have. This node is the turn in the road: the construction of that curve.
+
+Everything later in the proof (Galois representations, modularity, level lowering) is about the
+curve built here. The specific payoff of this node is a single formula, the discriminant
+$\Delta_{\min} = 2^{-8}(abc)^{2p}$, together with the fact that the curve is *semistable*. These two
+facts are exactly what Ribet's theorem and the modularity theorem consume.
+
+Start with something we can draw. Pick three numbers $A, B, C$ with $A + B = C$, say
+$3 + 32 = 35$, and write down the cubic curve whose right-hand side vanishes at $0$, $A$ and $-B$:
+
+$$
+y^2 = x(x - 3)(x + 32).
+$$
+
+The three roots $-32$, $0$, $3$ are the points where the curve crosses the $x$-axis. A cubic
+$y^2 = (x - e_1)(x - e_2)(x - e_3)$ is singular exactly when two roots collide, and the
+discriminant measures how far apart they are:
+
+$$
+\Delta = 16\,(e_1 - e_2)^2 (e_2 - e_3)^2 (e_3 - e_1)^2 .
+$$
+
+For the roots $0, A, -B$ the three differences are $A$, $B$ and $A + B = C$. So the discriminant is
+$16(ABC)^2$, built only from the three numbers we started with.
+
+Now suppose $A = a^p$, $B = b^p$, $C = c^p$ come from a solution of Fermat's equation. Then the
+discriminant is $16(abc)^{2p}$: up to a power of two, a perfect $2p$-th power. Discriminants of
+elliptic curves are not supposed to look like that. A prime $\ell$ divides the discriminant exactly
+when the curve goes bad modulo $\ell$, and the exponent of $\ell$ measures how badly. Here every
+exponent (away from $2$) is a multiple of $p$. Gerhard Frey's insight was that this makes the curve's
+$p$-torsion behave as though the curve had almost no bad primes at all, and that this is impossible.
+
+<Interactive name="frey-curve" />
+
+*Text alternative.* The interactive lets you enter $a, b, c, p$ and draws the real points of
+$y^2 = x(x - a^p)(x + b^p)$, rescaled so that the roots stay on screen. Beneath the plot it factors
+$abc$, prints the minimal discriminant with each prime's exponent, and marks the exponents that are
+divisible by $p$. For a genuine solution every odd exponent would be marked; for a near miss such as
+$3^5 + 2^5 = 275$, the primes dividing $275 = 5^2 \cdot 11$ break the pattern. Whenever $a$ and $b$
+are coprime and normalised as below, the reduction is multiplicative at every bad prime.
+
+## Frey packages and Frey curves
+
+Throughout, $p$ is a prime with $p \geq 5$, and $a, b, c$ are nonzero integers. For an integer
+$n \neq 0$ and a prime $\ell$, $v_\ell(n)$ is the exponent of $\ell$ in $n$, and
+$\operatorname{rad}(n)$ is the product of the distinct primes dividing $n$. Conventions for
+Weierstrass equations and their invariants $c_4$, $\Delta$ are those of
+<Ref id="XXXX" /> (general Weierstrass equations).
+
+The exponents $4$ (Fermat) and $3$ (Euler) have classical proofs, and every exponent
+$n \geq 3$ is divisible by $4$ or by an odd prime, so it is enough to rule out solutions for primes
+$p \geq 5$. The construction needs a solution in a convenient shape.
+
+<Definition name="Frey package">
+A *Frey package* is a tuple $(a, b, c, p)$ with $p \geq 5$ prime and $a, b, c$ nonzero integers such
+that
+
+1. $a^p + b^p = c^p$;
+2. $\gcd(a, b) = 1$;
+3. $a \equiv -1 \pmod 4$;
+4. $b$ is even.
+
+We write $A = a^p$, $B = b^p$, $C = c^p$, so that $A + B = C$.
+</Definition>
+
+Conditions 3 and 4 are a normalisation: Exercise 2 shows that any nontrivial solution can be
+rearranged into a Frey package. Coprimality is the substantive condition, and it is free too,
+since dividing a solution by $\gcd(a,b)^p$ gives another solution.
+
+<Definition name="Frey curve">
+The *Frey curve* of a Frey package $(a, b, c, p)$ is the elliptic curve over $\mathbf{Q}$
+$$
+E \colon\; y^2 = x\,(x - a^p)\,(x + b^p).
+$$
+Expanded, this is $y^2 = x^3 + (B - A)x^2 - AB\,x$.
+</Definition>
+
+We prove four facts about $E$: its invariants, an integral model with good behaviour at $2$, its
+minimal discriminant, and its semistability with conductor $\operatorname{rad}(abc)$. The key idea
+throughout is that coprimality makes $A$, $B$, $C$ share no prime, so each bad prime "sees" only one
+of them.
+
+## The invariants
+
+<Theorem name="Invariants of the Frey curve">
+The curve $E$ has
+$$
+c_4 = 16\,(A^2 + AB + B^2), \qquad \Delta = 16\,(ABC)^2 = 16\,(abc)^{2p}.
+$$
+In particular $\Delta \neq 0$, so $E$ is an elliptic curve.
+</Theorem>
+
+<Proof>
+The model has $a_1 = a_3 = a_6 = 0$, $a_2 = B - A$ and $a_4 = -AB$. With the standard quantities
+$b_2 = 4a_2$, $b_4 = 2a_4$, $b_6 = 0$, the formula $c_4 = b_2^2 - 24 b_4$ gives
+$$
+c_4 = 16(B - A)^2 + 48AB = 16(A^2 + AB + B^2).
+$$
+For the discriminant, use the fact (proved in <Ref id="XXXX" />) that a curve $y^2 = f(x)$ with
+$f$ monic cubic has $\Delta = 16 \operatorname{disc}(f)$, and $\operatorname{disc}(f)$ is the
+product of the squared differences of the roots. The roots of $f$ are $0$, $A$, $-B$, with
+differences $A$, $A + B = C$ and $B$, so $\Delta = 16 A^2 B^2 C^2$. Finally $ABC = (abc)^p$, and
+$\Delta \ne 0$ because $a, b, c$ are nonzero.
+</Proof>
+
+## An integral model that behaves at 2
+
+The model $E$ has integer coefficients, but at the prime $2$ it is wasteful: $v_2(\Delta)$ is at
+least $4$ from the factor $16$, and $c_4$ is divisible by $16$. A change of variables can remove
+these powers of $2$, and this is where the normalisation $a \equiv -1 \pmod 4$, $b$ even is used.
+
+<Theorem name="The integral model">
+The substitution $x = 4X$, $y = 8Y + 4X$ transforms $E$ into
+$$
+E' \colon\; Y^2 + XY = X^3 + \frac{B - 1 - A}{4}\, X^2 - \frac{AB}{16}\, X,
+$$
+whose coefficients are integers. Its invariants are
+$$
+c_4' = A^2 + AB + B^2, \qquad \Delta' = 2^{-8}(ABC)^2 = 2^{-8}(abc)^{2p}.
+$$
+</Theorem>
+
+<Proof>
+**Step 1: the substitution.** With $x = 4X$, $y = 8Y + 4X$ the left side becomes
+$y^2 = 64Y^2 + 64XY + 16X^2$ and the right side becomes
+$64X^3 + 16(B - A)X^2 - 4AB\,X$. Dividing by $64$ and moving $\tfrac14 X^2$ across,
+$$
+Y^2 + XY = X^3 + \frac{B - A - 1}{4} X^2 - \frac{AB}{16} X .
+$$
+
+**Step 2: integrality.** Since $p$ is odd and $a \equiv -1 \pmod 4$, we get
+$A = a^p \equiv (-1)^p = -1 \pmod 4$. Since $b$ is even and $p \geq 5$, we get $2^5 \mid B$. Hence
+$B - 1 - A \equiv 0 - 1 + 1 = 0 \pmod 4$, and $16 \mid AB$. Both new coefficients are integers.
+(This is the first place $p \geq 5$ matters: for $p = 3$ and $b \equiv 2 \pmod 4$ we would only have
+$8 \mid B$.)
+
+**Step 3: invariants.** A change of variables $x = u^2 X + r$, $y = u^3 Y + s u^2 X + t$ scales
+$c_4$ by $u^{-4}$ and $\Delta$ by $u^{-12}$. Our substitution has $u = 2$, $r = 0$, $s = 1$, $t = 0$
+(indeed $u^2 = 4$, $u^3 = 8$, $su^2 = 4$). So $c_4' = 2^{-4}c_4 = A^2 + AB + B^2$ and
+$\Delta' = 2^{-12} \cdot 16(ABC)^2 = 2^{-8}(ABC)^2$.
+</Proof>
+
+## Minimality and semistability
+
+Recall from <Ref id="XXXX" /> (reduction of elliptic curves) the criterion we need: if a Weierstrass
+equation with integer coefficients has $\ell \nmid c_4$, then it is minimal at $\ell$; it has good
+reduction at $\ell$ if $\ell \nmid \Delta$, and multiplicative reduction at $\ell$ if
+$\ell \mid \Delta$. A curve is *semistable* if its reduction at every prime is good or
+multiplicative, and then its conductor is the product of the primes of bad reduction.
+
+<Theorem name="The Frey curve is semistable">
+The model $E'$ is a global minimal model, so the minimal discriminant of $E$ is
+$$
+\Delta_{\min} = 2^{-8}(abc)^{2p}.
+$$
+The curve $E$ has good reduction at every prime not dividing $abc$ and multiplicative reduction at
+every prime dividing $abc$. In particular $E$ is semistable with conductor
+$N_E = \operatorname{rad}(abc)$.
+</Theorem>
+
+<Proof>
+The idea is to show that no prime divides both $\Delta'$ and $c_4'$; the criterion above then does
+all the work.
+
+**Step 1: $A$, $B$, $C$ are pairwise coprime.** A prime dividing two of them divides the third,
+since $A + B = C$, so it divides $a$ and $b$, contradicting $\gcd(a, b) = 1$.
+
+**Step 2: odd primes.** Let $\ell$ be an odd prime. If $\ell \nmid abc$ then $\ell \nmid \Delta'$, so
+$E'$ has good reduction at $\ell$. If $\ell \mid abc$, then by Step 1 it divides exactly one of $A$,
+$B$, $C$, and we compute $c_4' = A^2 + AB + B^2$ modulo $\ell$ in each case:
+- if $\ell \mid A$, then $c_4' \equiv B^2$, which is nonzero since $\ell \nmid B$;
+- if $\ell \mid B$, then $c_4' \equiv A^2 \not\equiv 0$;
+- if $\ell \mid C$, then $B \equiv -A$ and $c_4' \equiv A^2 - A^2 + A^2 = A^2 \not\equiv 0$.
+
+So $\ell \nmid c_4'$ while $\ell \mid \Delta'$: the model is minimal at $\ell$ with multiplicative
+reduction.
+
+**Step 3: the prime 2.** Since $A$ is odd and $B$ is even, $c_4' = A^2 + AB + B^2$ is odd. Also
+$v_2(\Delta') = 2p\,v_2(b) - 8 \geq 10 - 8 = 2$, using $v_2(b) \geq 1$ and $p \geq 5$ (the second
+place this hypothesis matters). So $2 \mid \Delta'$ and $2 \nmid c_4'$: minimal at $2$ with
+multiplicative reduction.
+
+**Conclusion.** $E'$ is minimal at every prime, so $\Delta_{\min} = \Delta'$. The bad primes are
+exactly the primes dividing $abc$ (note $2 \mid b$), all multiplicative, so
+$N_E = \prod_{\ell \mid abc} \ell = \operatorname{rad}(abc)$.
+</Proof>
+
+## The exponents in the discriminant
+
+The last fact is the one that makes the curve remarkable. It is now a one-line consequence of the
+formula for $\Delta_{\min}$.
+
+<Theorem name="Exponents of the minimal discriminant">
+For every odd prime $\ell \mid abc$, $\;v_\ell(\Delta_{\min}) = 2p\,v_\ell(abc)$ is divisible by $p$.
+At $\ell = 2$, $\;v_2(\Delta_{\min}) = 2p\,v_2(b) - 8$ is *not* divisible by $p$.
+</Theorem>
+
+<Proof>
+The first claim is read off from $\Delta_{\min} = 2^{-8}(abc)^{2p}$, since $2^{-8}$ has no odd
+prime factor. For the second, $v_2(abc) = v_2(b)$ because $a$ is odd and $c$ is odd (as $c^p = A + B$
+is odd). If $p$ divided $2p\,v_2(b) - 8$ it would divide $8$, impossible for $p \geq 5$.
+</Proof>
+
+## Examples
+
+**A toy curve (not from Fermat).** Take $A = 3$, $B = 32$, $C = 35$; the normalisation holds
+($3 \equiv -1 \bmod 4$, $2^5 \mid 32$) though nothing is a $p$-th power. The integral model is
+$$
+Y^2 + XY = X^3 + 7X^2 - 6X,
+$$
+with $c_4' = 9 + 96 + 1024 = 1129$ (an odd prime) and
+$\Delta' = (3 \cdot 32 \cdot 35)^2 / 2^8 = 3360^2/256 = 44100 = 2^2 \cdot 3^2 \cdot 5^2 \cdot 7^2$.
+The argument of the semistability theorem applies verbatim (it only used $A+B=C$, coprimality and the
+congruences), so this curve is semistable of conductor $2 \cdot 3 \cdot 5 \cdot 7 = 210$.
+
+**A near miss.** Take $a = 3$, $b = 2$, $p = 5$: then $A = 243$, $B = 32$ and
+$C = 275 = 5^2 \cdot 11$, which is not a fifth power. The curve $y^2 = x(x - 243)(x + 32)$ is still
+semistable, of conductor $2 \cdot 3 \cdot 5 \cdot 11 = 330$, with
+$$
+\Delta_{\min} = \frac{(243 \cdot 32 \cdot 275)^2}{2^8} = 2^2 \cdot 3^{10} \cdot 5^4 \cdot 11^2 .
+$$
+At $3$ the exponent $10$ is divisible by $5$, because $243 = 3^5$. At $5$ and $11$ the exponents $4$
+and $2$ are not. A genuine solution would make these exponents multiples of $5$ too; that is the
+property the next section shows to be impossible.
+
+**Why coprimality is needed.** Multiply a coprime triple by an odd prime $\ell$ that does not divide
+$ABC(A^2 + AB + B^2)$: $(A, B, C)$ becomes $(\ell^pA, \ell^pB, \ell^pC)$. Then $\ell^{2p} \mid c_4$ and
+$\ell^{6p} \mid \Delta$, with exactly these exponents. A change of variables $x = u^2X$ with
+$u = \ell^k$ divides $c_4$ by $\ell^{4k}$ and $\Delta$ by $\ell^{12k}$, and keeps the coefficients
+integral only for $2k \leq p$ (look at $a_4 = -\ell^{2p}AB$). Since $p$ is odd the best choice is
+$k = (p-1)/2$, which leaves $v_\ell(c_4) = 2$ and $v_\ell(\Delta) = 6$. That model is minimal at $\ell$
+because $v_\ell(c_4) < 4$, and $\ell$ divides both $c_4$ and $\Delta$, so the reduction at $\ell$ is
+additive. Semistability fails: coprimality is what keeps each bad prime multiplicative.
+
+## Exercises
+
+<Exercise difficulty="1">
+Show that the three points $(0, 0)$, $(A, 0)$ and $(-B, 0)$ lie on $E$, that each has order $2$ in
+$E(\mathbf{Q})$, and conclude that $E(\mathbf{Q})$ contains a subgroup isomorphic to
+$(\mathbf{Z}/2)^2$.
+
+<Solution>
+
+Each point has $y = 0$ and an $x$-coordinate that is a root of $x(x - A)(x + B)$, so it lies on $E$.
+On a curve $y^2 = f(x)$ the negative of $(x_0, y_0)$ is $(x_0, -y_0)$, so a point with $y_0 = 0$
+equals its own negative and, not being the identity $O$, has order exactly $2$. The set
+$\{O, (0,0), (A,0), (-B,0)\}$ consists of $O$ and all points of order $2$ (these are exactly the
+points with $y = 0$, and $f$ has only these three roots). It is closed under addition: the sum of two
+distinct points of order $2$ is the third, because the line $y = 0$ through them meets $E$ in the
+third root, and $P + Q + R = O$ for collinear points gives $P + Q = -R = R$. A group of order $4$ in
+which every nonidentity element has order $2$ is $(\mathbf{Z}/2)^2$.
+
+</Solution>
+</Exercise>
+
+<Exercise difficulty="2">
+Let $p \geq 5$ be prime and suppose $a, b, c$ are nonzero integers with $a^p + b^p = c^p$ and
+$\gcd(a, b) = 1$. Show that, after permuting and changing signs, we obtain a Frey package: nonzero
+coprime $a', b', c'$ with $a'^p + b'^p = c'^p$, $a' \equiv -1 \pmod 4$ and $b'$ even.
+
+<Solution>
+
+The idea is that, because $p$ is odd, $(-t)^p = -t^p$, so any of the three terms can be moved to the
+other side with a sign change.
+
+First, exactly one of $a, b, c$ is even. They are not all odd, since odd plus odd is even. Two of them
+cannot be even: if $2$ divided two of $a, b, c$, then it would divide the third $p$-th power, so all
+three would be even, against $\gcd(a, b) = 1$.
+
+Now arrange for the even one to sit in the second slot. If $b$ is even, do nothing. If $a$ is even,
+swap $a$ and $b$. If $c$ is even, rewrite the equation as $a^p + (-c)^p = (-b)^p$ and rename. In every
+case the new triple still satisfies the equation, and the gcd of the first two entries is still $1$
+because any common prime of two entries divides the third.
+
+Finally, the first entry $a$ is odd, so $a \equiv 1$ or $3 \pmod 4$. If $a \equiv 1$, replace
+$(a, b, c)$ by $(-a, -b, -c)$; the equation holds because $p$ is odd, $-a \equiv 3 \equiv -1 \pmod 4$,
+and $-b$ is still even. The result is a Frey package.
+
+</Solution>
+</Exercise>
+
+<Exercise difficulty="1">
+For the near miss $a = 3$, $b = 2$, $p = 5$ of the Examples, write down the integral model $E'$
+explicitly and check that $c_4'$ is coprime to $330$.
+
+<Solution>
+
+Here $A = 243$, $B = 32$. The coefficients are $(B - 1 - A)/4 = (32 - 1 - 243)/4 = -212/4 = -53$ and
+$-AB/16 = -7776/16 = -486$, so
+$$
+E' \colon\; Y^2 + XY = X^3 - 53X^2 - 486X .
+$$
+Then $c_4' = A^2 + AB + B^2 = 59049 + 7776 + 1024 = 67849$. It is odd; its digit sum is $34$, so
+$3 \nmid c_4'$; it ends in $9$, so $5 \nmid c_4'$; and $67849 = 11 \cdot 6168 + 1$, so
+$11 \nmid c_4'$. Hence $\gcd(c_4', 330) = 1$, confirming multiplicative reduction at each prime
+dividing $330$.
+
+</Solution>
+</Exercise>
+
+<Exercise difficulty="2">
+Compute the $j$-invariant $j = c_4^3/\Delta$ of the Frey curve in terms of $A$ and $B$, and show that
+for every odd prime $\ell \mid abc$ we have $v_\ell(j) = -2p\,v_\ell(abc)$. (A negative valuation of
+$j$ is the hallmark of multiplicative reduction; see the Tate curve in <Ref id="XXXX" />.)
+
+<Solution>
+
+Using the original model, $c_4 = 16(A^2 + AB + B^2)$ and $\Delta = 16(ABC)^2$, so
+$$
+j = \frac{16^3 (A^2 + AB + B^2)^3}{16 (ABC)^2} = \frac{2^8 (A^2 + AB + B^2)^3}{(ABC)^2}.
+$$
+(The same value comes from $E'$, as it must: $c_4'^3/\Delta' = (A^2+AB+B^2)^3 \cdot 2^8/(ABC)^2$.)
+Let $\ell$ be an odd prime dividing $abc$. In the proof of semistability we showed
+$\ell \nmid A^2 + AB + B^2$, and $\ell \nmid 2^8$, so the numerator is an $\ell$-adic unit. The
+denominator has $v_\ell((ABC)^2) = 2p\,v_\ell(abc)$. Therefore $v_\ell(j) = -2p\,v_\ell(abc)$.
+
+</Solution>
+</Exercise>
+
+<Exercise difficulty="3">
+Szpiro's conjecture predicts that for every $\varepsilon > 0$ there is a constant $K_\varepsilon$
+with $|\Delta_{\min}(E)| \leq K_\varepsilon\, N_E^{\,6 + \varepsilon}$ for all elliptic curves
+$E/\mathbf{Q}$. Show that Frey curves would violate any bound of the form
+$|\Delta_{\min}| \leq K\, N_E^{\,s}$ with $K, s$ fixed, if there were Frey packages with
+$p \to \infty$. (So Szpiro's conjecture implies FLT for all large enough exponents.)
+
+<Solution>
+
+The key idea is that $\Delta_{\min}$ is roughly $N_E^{2p}$, and $2p$ is unbounded.
+
+Let $(a, b, c, p)$ be a Frey package and $N = N_E = \operatorname{rad}(abc)$. Since
+$\operatorname{rad}(abc) \leq |abc|$, we get
+$$
+|\Delta_{\min}| = 2^{-8}|abc|^{2p} \geq 2^{-8} N^{2p}.
+$$
+Note $N \geq 2$, since $2 \mid b$. Suppose $|\Delta_{\min}| \leq K N^s$ for all Frey curves. Then
+$2^{-8} N^{2p} \leq K N^s$, so $N^{2p - s} \leq 2^8 K$. If $2p > s$, then $N \geq 2$ gives
+$2^{2p - s} \leq 2^8 K$, that is $p \leq \tfrac12\bigl(s + 8 + \log_2 K\bigr)$. This bounds $p$, so
+Frey packages with arbitrarily large $p$ would contradict the inequality. Under Szpiro's conjecture
+with $\varepsilon = 1$ (so $s = 7$, $K = K_1$), no Frey package has
+$p > \tfrac12\bigl(15 + \log_2 K_1\bigr)$, and FLT holds for all larger prime exponents.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+### Why the curve should not exist
+
+The facts proved above are the input to the rest of the proof. Here is the argument they feed, as a
+map of the nodes still to come.
+
+1. **The mod $p$ representation.** The $p$-torsion points $E[p]$ form a 2-dimensional
+   $\mathbf{F}_p$-vector space with an action of $\operatorname{Gal}(\overline{\mathbf{Q}}/\mathbf{Q})$,
+   giving $\bar\rho_{E,p}$ (<Ref id="XXXX" />). Because $E$ is semistable with full rational
+   $2$-torsion and $p \geq 5$, Mazur's theorem shows that $\bar\rho_{E,p}$ is irreducible
+   (<Ref id="XXXX" />).
+2. **Ramification is controlled by the exponents.** At a prime $\ell \neq p$ of multiplicative
+   reduction, Tate's uniformisation shows that $\bar\rho_{E,p}$ is unramified at $\ell$ exactly when
+   $p \mid v_\ell(\Delta_{\min})$; at $\ell = p$ the same divisibility makes $\bar\rho_{E,p}$
+   *finite flat*. By the exponent theorem above, this happens at every odd prime. So $\bar\rho_{E,p}$
+   is ramified only at $2$ (and in the mild, finite flat way at $p$): Serre's conductor of
+   $\bar\rho_{E,p}$ is $2$ and its weight is $2$.
+3. **Modularity.** Wiles and Taylor-Wiles proved that every semistable elliptic curve over
+   $\mathbf{Q}$ is modular (<Ref id="XXXX" />). So $\bar\rho_{E,p}$ comes from a weight-2 newform of
+   level $N_E = \operatorname{rad}(abc)$.
+4. **Level lowering.** Ribet's theorem, Serre's "epsilon conjecture", strips from the level every
+   prime at which $\bar\rho_{E,p}$ is unramified (<Ref id="XXXX" />). The level falls to $2$.
+5. **Contradiction.** There are no nonzero weight-2 cusp forms of level $2$, because the modular curve
+   $X_0(2)$ has genus $0$ (<Ref id="XXXX" />).
+
+This is the precise sense in which the Frey curve is "too good to be true": its discriminant is so
+close to a perfect $p$-th power that its $p$-torsion can see only the prime $2$, and no modular
+object of level $2$ exists to account for it.
+
+<Aside kind="history">
+Yves Hellegouarch studied curves of this shape in the 1970s in connection with torsion points.
+Gerhard Frey proposed in 1984-86 that the curve attached to a Fermat solution could not be modular.
+Jean-Pierre Serre made this precise in 1987 with his conjectures on modular mod $p$ representations;
+the special case needed, the epsilon conjecture, was proved by Ken Ribet (announced 1986, published
+1990). Andrew Wiles, with Richard Taylor, proved the semistable modularity theorem in 1994, published
+1995.
+</Aside>
+
+### In the Lean proof
+
+The Lean 4 formalisation at github.com/anthropics/fermats-last-theorem packages the four conditions of
+our Frey package definition into a structure `FreyPackage`, and defines the Frey curve through
+exactly the integral model $E'$ above, with $a_1 = 1$, $a_2 = (b^p - 1 - a^p)/4$, $a_3 = 0$,
+$a_4 = -a^p b^p/16$, $a_6 = 0$. Working with $E'$ rather than $E$ means the curve is minimal from the
+start, so semistability at $2$ is a statement about this model directly.

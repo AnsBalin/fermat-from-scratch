@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getUnits, unitUrl, withBase, minutesLabel, DIFFICULTY_LABEL } from '../../lib/graph';
+import { DIFFICULTIES } from '../../content.config';
+
+const units = await getUnits();
+const totalMinutes = units.list.reduce((s, u) => s + u.minutes, 0);
+const groups = DIFFICULTIES.map((d) => ({ key: d, units: units.list.filter((u) => u.difficulty === d) })).filter((g) => g.units.length);
+const pageCount = (u: (typeof units.list)[number]) => u.pages.length + (u.overview ? 1 : 0);
+---
+
+<Base title="Units" description="Every unit of the book, from elementary number theory to the proof of Fermat's Last Theorem.">
+  <div class="page">
+    <h1>Units</h1>
+    <p class="dek">
+      The early units cover undergraduate mathematics, and the later ones build the proof. Each unit lists its
+      prerequisites.
+    </p>
+    <p class="units-intro">
+      About {Math.round(totalMinutes / 6000) * 100} hours of reading. <a href={withBase('/map/')}>See the map</a>.
+    </p>
+    {
+      groups.map((g) => (
+        <section>
+          <h2 class="section-title" data-difficulty={g.key}><span class="difficulty-dot" /> {DIFFICULTY_LABEL[g.key]}</h2>
+          <ol class="unit-list">
+            {g.units.map((u) => (
+              <li value={u.number}>
+                <span class="unit-code">{u.code}</span> <a href={unitUrl(u.id)}>{u.title}</a>
+                <span class="unit-list__summary">{u.summary}</span>
+                <span class="unit-list__meta">
+                  {u.optional && <>Optional, not used in the proof · </>}{pageCount(u)} {pageCount(u) === 1 ? 'page' : 'pages'} · {minutesLabel(u.minutes)}
+                </span>
+                {u.after.length > 0 && <span class="unit-list__meta">Prerequisites: {u.after.map((a) => units.byId.get(a)!.title).join('; ')}</span>}
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))
+    }
+  </div>
+</Base>

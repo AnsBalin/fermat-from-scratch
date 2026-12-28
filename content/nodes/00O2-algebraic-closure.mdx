@@ -1,0 +1,728 @@
+---
+id: "00O2"
+title: 'Algebraic closure'
+summary: 'Every field has an algebraic closure, unique up to non-unique isomorphism, and embeddings of algebraic extensions extend into any algebraically closed field.'
+kind: theorem
+area: field-theory
+level: undergrad
+unit: galois-theory
+requires: ["00O1"]
+recommended: ["00NM", "00NS"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "lang-algebra Ch. V"
+  - "dummit-foote Ch. 13"
+lean:
+  - 'AlgebraicClosure'
+  - 'IsAlgClosed.lift'
+tags: []
+---
+
+Over the field $\mathbb{F}_2$ the polynomials $x^2 + x + 1$ and $x^3 + x + 1$ have no roots. In
+<Ref id="00O1" /> we built roots for each of them: an element $\beta$ of a field with $4$ elements,
+with $\beta^2 + \beta + 1 = 0$, and an element $\gamma$ of a field with $8$ elements, with
+$\gamma^3 + \gamma + 1 = 0$. What is $\beta + \gamma$?
+
+As things stand, the question makes no sense. The two elements live in different fields, which were
+constructed separately, and there is no addition between them. Over $\mathbb{Q}$ this difficulty never
+arose. We could add $\sqrt 2$ and $\sqrt[3]{2}$ without a thought, because both are complex numbers. The
+complex numbers contain a root of every nonconstant polynomial with complex coefficients. This is the
+fundamental theorem of algebra, proved in <Ref id="00NS" /> with complex analysis. So every question
+about roots of rational polynomials can be asked and answered inside $\mathbb{C}$.
+
+For the two polynomials over $\mathbb{F}_2$ there is an easy repair. A splitting field of the product
+$(x^2 + x + 1)(x^3 + x + 1)$ contains roots of both, and there they can be added. The same works for
+any finite number of polynomials. But the next question may bring a new polynomial, and then a
+new field. What we would like is a single field that contains all roots of all polynomials over
+$\mathbb{F}_2$ at once, and to fix it once and for all, as we do with $\mathbb{C}$. More generally we ask this
+for an arbitrary field $K$.
+
+Two simple attempts fail. We cannot take a splitting field of the product of all polynomials,
+since there are infinitely many of them and the product is not a polynomial. And we cannot take the union of all the
+fields obtained by adjoining roots, since they are not subsets of one common set, and a union of
+unrelated fields has no addition. This is exactly the problem with $\beta + \gamma$.
+
+This chapter shows that the field we want always exists, and that it is unique up to isomorphism. It
+is called the algebraic closure of $K$ and is written $\overline{K}$. When the polynomials over $K$ can be listed in
+a sequence, we can adjoin their roots one polynomial after another (Exercise 5). In general there is no such list, and
+the proof needs a tool from set theory, Zorn's lemma.
+
+There is one more surprise. The isomorphism between two algebraic closures is in general not unique, and an
+algebraic closure can have many isomorphisms with itself. This is not a defect. The isomorphisms of
+$\overline{\mathbb{Q}}$ with itself form a group, and the way this group acts on algebraic numbers, and on
+objects built from them, is what the proof of Fermat's Last Theorem studies.
+
+## Algebraically closed fields
+
+Throughout, $K$ is a field. We use the language of <Ref id="00O0" /> and <Ref id="00O1" />:
+algebraic elements and minimal polynomials $m_{\alpha,K}$, splitting of polynomials, and
+homomorphisms extending a given one.
+
+We first name the property that makes $\mathbb{C}$ so convenient.
+
+<Definition id="01U9" name="Algebraically closed field">
+A field $\Omega$ is *algebraically closed* if every nonconstant polynomial in $\Omega[x]$ has a root
+in $\Omega$.
+</Definition>
+
+The definition asks for only one root, but it asks this for polynomials with coefficients anywhere
+in $\Omega$. The field $\mathbb{R}$ is not algebraically closed, since $x^2 + 1$ has no real root. No
+finite field is algebraically closed (Exercise 1). By the fundamental theorem of algebra
+$\mathbb{C}$ is. The next lemma says the same thing in several ways, and we shall use whichever is
+convenient.
+
+<Theorem id="01UD" name="Algebraically closed fields" label="Lemma">
+For a field $\Omega$ the following are equivalent.
+
+1. $\Omega$ is algebraically closed.
+2. Every nonconstant polynomial in $\Omega[x]$ splits over $\Omega$.
+3. Every irreducible polynomial in $\Omega[x]$ has degree $1$.
+4. If $L/\Omega$ is an algebraic extension, then $L = \Omega$.
+</Theorem>
+
+<Proof>
+We show that each statement implies the next, and that the last implies the first.
+
+**(1 ⇒ 2)** We use induction on the degree $n \ge 1$ of $f$. If $n = 1$, then $f = c(x - a)$ splits.
+If $n \gt 1$, then $f$ has a root $a \in \Omega$, so $f = (x - a)g$ with $\deg g = n - 1$ and the same
+leading coefficient (factor theorem, <Ref id="01A6" number />). By induction $g$ splits, so $f$ does.
+
+**(2 ⇒ 3)** An irreducible $g$ is nonconstant, so $g = c\prod_{i=1}^n (x - \alpha_i)$ with
+$n = \deg g$ and $\alpha_i \in \Omega$. If $n \ge 2$, this writes $g$ as the product of $x - \alpha_1$ and a polynomial of degree
+$n - 1 \ge 1$, so $g$ is not irreducible. Hence $n = 1$.
+
+**(3 ⇒ 4)** Let $\alpha \in L$. Its minimal polynomial over $\Omega$ is irreducible
+(<Ref id="01TY" number />), so it has degree $1$. It is therefore $x - a$ with $a \in \Omega$, and
+$\alpha = a \in \Omega$.
+
+**(4 ⇒ 1)** Let $f \in \Omega[x]$ be nonconstant. By Kronecker's theorem (<Ref id="01U3" number />) there is a
+finite extension $L/\Omega$ containing a root $\alpha$ of $f$. Finite extensions are algebraic
+(<Ref id="01TZ" number />), so $L = \Omega$ and $\alpha \in \Omega$.
+</Proof>
+
+Statement 4 explains the word "closed": nothing can be added to $\Omega$ by adjoining roots of
+polynomials.
+
+## Algebraic closures
+
+The field $\mathbb{C}$ contains all the roots of polynomials over $\mathbb{Q}$, but it also contains
+a great deal that has nothing to do with polynomials over $\mathbb{Q}$, namely the transcendental numbers
+(<Ref id="00O0" />, Exercise 5). The field we are looking for should contain all roots and nothing
+superfluous.
+
+<Definition id="01UA" name="Algebraic closure">
+An *algebraic closure* of $K$ is an extension $\overline{K}/K$ that is algebraic and such that
+$\overline{K}$ is algebraically closed.
+</Definition>
+
+So $\mathbb{C}$ is an algebraic closure of $\mathbb{R}$. It is algebraically closed, and
+$[\mathbb{C} : \mathbb{R}] = 2$ is finite, so $\mathbb{C}/\mathbb{R}$ is algebraic. But $\mathbb{C}$ is not an algebraic
+closure of $\mathbb{Q}$, because $\mathbb{C}/\mathbb{Q}$ is not algebraic.
+
+The natural candidate for an algebraic closure of $\mathbb{Q}$ is the field $\overline{\mathbb{Q}}$ of
+all complex numbers that are algebraic over $\mathbb{Q}$. It is a field (<Ref id="01TZ" number />, part 4)
+and is algebraic over $\mathbb{Q}$. Is it algebraically closed? A polynomial with *rational* coefficients has its roots
+in $\overline{\mathbb{Q}}$ by definition. The definition of algebraically closed, however, also requires roots of polynomials
+such as
+$$
+x^5 - \sqrt 2\,x + \sqrt[3]{7} ,
+$$
+whose coefficients are algebraic numbers. The next lemma says that these take care of themselves. For an
+algebraic extension of $K$, it is enough to look at polynomials with coefficients in $K$.
+
+<Theorem id="01UF" name="A criterion for algebraic closedness" label="Lemma">
+Let $L/K$ be an algebraic extension such that every nonconstant polynomial in $K[x]$ splits over
+$L$. Then $L$ is algebraically closed, so $L$ is an algebraic closure of $K$.
+</Theorem>
+
+The idea of the proof is that a root $\beta$ of a polynomial over $L$, found in some larger field, is
+algebraic over $K$. Its minimal polynomial over $K$ already splits over $L$, and $\beta$ is one of
+its roots, so $\beta$ was in $L$.
+
+<Proof>
+Let $g \in L[x]$ be nonconstant. By Kronecker's theorem (<Ref id="01U3" number />) there is a finite extension of $L$ that
+contains a root $\beta$ of $g$. Let $F = L(\beta)$. The extension $F/L$ is finite, hence algebraic, and $L/K$ is
+algebraic. So $\beta$ is algebraic over $K$ by transitivity (<Ref id="01TZ" number />, part 5).
+
+The minimal polynomial $h = m_{\beta,K}$ is nonconstant with coefficients in $K$, so it splits over
+$L$ by hypothesis: $h = \prod_j (x - \gamma_j)$ with $\gamma_j \in L$. In $F$ we have
+$0 = h(\beta) = \prod_j (\beta - \gamma_j)$, so $\beta = \gamma_j$ for some $j$, and $\beta \in L$.
+
+So $g$ has a root in $L$. As $g$ was arbitrary, $L$ is algebraically closed. Since $L/K$ is
+algebraic, $L$ is an algebraic closure of $K$.
+</Proof>
+
+This settles the case of $\mathbb{Q}$, and of every field that lies inside an algebraically closed field.
+
+<Theorem id="01UK" name="Algebraic closures inside an algebraically closed field" label="Corollary">
+Let $\Omega$ be algebraically closed and $K \subseteq \Omega$ a subfield. The set of elements of
+$\Omega$ that are algebraic over $K$ is an algebraic closure of $K$.
+</Theorem>
+
+<Proof>
+Let $A$ be the set of elements of $\Omega$ that are algebraic over $K$. It is a subfield
+containing $K$ (<Ref id="01TZ" number />, part 4), and it is algebraic over $K$. Let $f \in K[x]$ be
+nonconstant. By <Ref id="01UD" number />, $f = c\prod_i (x - \alpha_i)$ with $\alpha_i \in \Omega$.
+Each $\alpha_i$ is a root of $f$, hence algebraic over $K$, hence in $A$. So $f$ splits over $A$. By
+<Ref id="01UF" number />, $A$ is an algebraic closure of $K$.
+</Proof>
+
+In particular $\overline{\mathbb{Q}}$, the field of algebraic numbers in $\mathbb{C}$, is an algebraic
+closure of $\mathbb{Q}$. The polynomial $x^5 - \sqrt 2\,x + \sqrt[3]{7}$ has five roots in $\mathbb{C}$, counted with repetitions, and all of
+them are algebraic over $\mathbb{Q}$.
+
+For $K = \mathbb{F}_2$ the corollary does not help yet. We have no algebraically closed field that contains
+$\mathbb{F}_2$, and producing one is the task of the next three sections.
+
+## Zorn's lemma and maximal ideals
+
+Many constructions in algebra proceed by steps: as long as something is missing, add it. If the
+steps are finite in number, or can be numbered $1, 2, 3, \dots$, there is no difficulty of principle.
+When they cannot be numbered, we need a statement which says that such a process of enlarging can be brought to an
+end. That is what Zorn's lemma provides.
+
+It is formulated for ordered sets. A *partially ordered set* is a set $P$ with a relation $\le$ that is reflexive, antisymmetric and
+transitive. The standard example is a collection of subsets of a set, ordered by inclusion. Two
+elements need not be comparable: neither of $\lbrace 1 \rbrace$ and $\lbrace 2 \rbrace$ is contained in the other. A
+*chain* is a subset $Q \subseteq P$ in which any two elements are comparable. An
+*upper bound* of $Q$ is an element $u \in P$ with $q \le u$ for all $q \in Q$. An element $m \in P$ is
+*maximal* if $m \le p$ implies $p = m$, that is, if nothing in $P$ is strictly larger than $m$.
+
+<Definition id="01UC" name="Zorn's lemma (taken as an axiom)">
+Let $P$ be a nonempty partially ordered set in which every nonempty chain has an upper bound. Then
+$P$ has a maximal element.
+</Definition>
+
+The condition on chains is what rules out an endless climb. The set $\mathbb{Z}$ with its usual order has no maximal
+element, and indeed $\mathbb{Z}$ is itself a chain without an upper bound. In applications to sets ordered by
+inclusion, the upper bound of a chain is almost always the union of its members, and the point to
+verify is that the union again belongs to $P$.
+
+Zorn's lemma is equivalent to the axiom of choice, and this book takes it as an axiom of set theory,
+as <Ref id="00NM" /> does for Tychonoff's theorem. We state it here so that this chapter can be read
+without the topology. Its first use shows the pattern of all the others.
+
+<Theorem id="01UE" name="Maximal ideals exist" label="Lemma">
+Let $A$ be a commutative ring and $J$ an ideal of $A$ with $J \ne A$. Then $J$ is contained in a
+maximal ideal of $A$.
+</Theorem>
+
+<Proof>
+Let $P$ be the set of ideals $J'$ of $A$ with $J \subseteq J' \ne A$, ordered by
+inclusion. It is nonempty, since $J \in P$.
+
+**Chains have upper bounds.** Let $Q \subseteq P$ be a nonempty chain and let $U$ be the
+union of its members. We show that $U \in P$. Let $a, b \in U$, say $a \in J_1$ and $b \in J_2$ with
+$J_1, J_2 \in Q$. Since $Q$ is a chain, one of $J_1$ and $J_2$ contains the other, so $a$ and $b$
+both lie in the larger one, and so does $a + b$. Also $ra \in J_1 \subseteq U$ for every $r \in A$. So $U$ is an ideal.
+It contains $J$. An ideal that contains $1$ is all of $A$, so no member of $Q$ contains $1$, and
+hence $1 \notin U$ and $U \ne A$. So $U \in P$, and it is an upper bound of $Q$.
+
+**The maximal element is a maximal ideal.** By Zorn's lemma, $P$ has a maximal element
+$\mathfrak{m}$. It is an ideal with $\mathfrak{m} \ne A$. If $J'$ is an ideal with
+$\mathfrak{m} \subseteq J'$ and $J' \ne A$, then $J \subseteq J'$, so $J' \in P$, and maximality in $P$ gives
+$J' = \mathfrak{m}$. So $\mathfrak{m}$ is a maximal ideal of $A$.
+</Proof>
+
+A union of two ideals is in general not an ideal, because the sum of an element of one and an element of
+the other may lie in neither. The proof works because the ideals form a chain.
+
+## Polynomial rings in infinitely many variables
+
+To adjoin the roots of all polynomials at once we shall need a separate symbol for each root, and
+there are infinitely many. So we need polynomials in infinitely many variables. Each single polynomial
+will still involve only finitely many of them.
+
+Let $I$ be any set. A
+*monomial* in variables $x_i$ ($i \in I$) is a product $x_{i_1}^{e_1} \cdots x_{i_k}^{e_k}$ of
+finitely many of them. Formally it is a function $e \colon I \to \lbrace 0, 1, 2, \dots \rbrace$
+that is zero outside a finite set, and we write it $x^e$. A *polynomial* over $K$ is a finite sum of terms $c\,x^e$ with
+$c \in K$ and $x^e$ a monomial. Formally it is a function from monomials to $K$ that is zero outside a
+finite set. Polynomials are added termwise and multiplied by expanding products, with
+$x^e x^{e'} = x^{e + e'}$. They form a commutative ring $K[x_i : i \in I]$.
+
+The ring axioms hold for the following reason. Any computation in this ring, such as checking one instance of an axiom, involves finitely many
+polynomials and hence finitely many variables. So it takes place in a polynomial ring in finitely
+many variables, which is built by adjoining one variable at a time as in <Ref id="0080" />.
+
+For the same reason we may substitute values for the variables. Given a ring homomorphism
+$\sigma \colon K \to B$ to a commutative ring $B$ and any elements $b_i \in B$, one for each $i \in I$, the rule
+$$
+\sum_e c_e\, x^e \;\mapsto\; \sum_e \sigma(c_e) \prod_{i} b_i^{\,e(i)}
+$$
+is a ring homomorphism $K[x_i : i \in I] \to B$ that extends $\sigma$ and sends each $x_i$ to $b_i$.
+It is called an *evaluation homomorphism*.
+
+## Existence of algebraic closures
+
+Here is the construction for a single polynomial, $f = x^2 + x + 1$ over $\mathbb{F}_2$. Introduce
+two symbols $x_1$ and $x_2$ for its roots, and work in the ring $\mathbb{F}_2[x_1, x_2]$. For $x_1$ and
+$x_2$ to be the roots of $f$ we need $f = (x - x_1)(x - x_2) = x^2 - (x_1 + x_2)x + x_1x_2$. Comparing coefficients, and using
+$-1 = 1$, this amounts to two relations:
+$$
+x_1 + x_2 = 1, \qquad x_1x_2 = 1 .
+$$
+We impose them by dividing by the ideal $J = (x_1 + x_2 + 1,\ x_1x_2 + 1)$. In the quotient $x_2 = x_1 + 1$, and the
+second relation becomes $x_1^2 + x_1 + 1 = 0$. So the quotient is
+$\mathbb{F}_2[x_1]/(x_1^2 + x_1 + 1)$, the field with four elements.
+
+We were a little lucky that the quotient is a field. Do the same for $x^2 - 1$ over $\mathbb{Q}$. The relations
+are $x_1 + x_2 = 0$ and $x_1x_2 = -1$, and the quotient is $\mathbb{Q}[x_1]/(x_1^2 - 1)$. This is not
+a field, since $(x_1 - 1)(x_1 + 1) = 0$ in it. The relations do not decide whether $x_1$ is to be $1$ or $-1$. To
+get a field we must impose further relations, for instance $x_1 = 1$. We do this by enlarging the ideal $J$ to a maximal ideal.
+
+The general construction does the same for all polynomials together. There is one danger: a large number of
+relations might contradict each other. Imposing $x_1 + x_2 = 0$, $x_1x_2 = -1$ and $x_1 = 2$ would give $-4 = -1$, hence
+$3 = 0$ and $1 = 0$, and the quotient ring would collapse to zero. The heart of the proof is that our relations
+are harmless. A contradiction would be a single equation, so it would involve only finitely many of the relations, and any
+finitely many of them can be satisfied at once, inside a splitting field.
+
+<Theorem id="01UG" name="Existence of algebraic closures">
+Every field $K$ has an algebraic closure.
+</Theorem>
+
+<Proof>
+**The ring and the relations.** Let $\mathcal{P}$ be the set of monic nonconstant polynomials in $K[x]$. Let $R$ be the
+polynomial ring over $K$ in variables $x_{f,i}$, one for each $f \in \mathcal{P}$ and each
+$1 \le i \le \deg f$. For $f \in \mathcal{P}$ of degree $d$, expand in $R[x]$:
+$$
+f(x) - \prod_{i=1}^{d} (x - x_{f,i}) = \sum_{k=0}^{d-1} c_{f,k}\, x^k, \qquad c_{f,k} \in R . \tag{1}
+$$
+There is no term in $x^d$ because both $f$ and the product are monic of degree $d$. The relations we want to impose are
+$c_{f,k} = 0$. Let $J$ be the ideal of $R$ generated by all the $c_{f,k}$.
+
+**Step 1: $J \ne R$.** Suppose $1 \in J$. Then
+$$
+1 = \sum_{j=1}^{N} r_j\, c_{f_j, k_j}
+$$
+for some $r_j \in R$ and finitely many pairs $(f_j, k_j)$. Here $N \ge 1$, since $1 \ne 0$ in $R$. Let
+$g_1, \dots, g_s$ be the distinct polynomials among $f_1, \dots, f_N$, and let $E$ be a splitting field
+of the product $g_1 \cdots g_s$ over $K$ (<Ref id="01U4" number />). Each $g_t$ divides this
+product, so it splits over $E$ (<Ref id="01U2" number />), say
+$g_t = \prod_i (x - \alpha_{t,i})$ with $\alpha_{t,i} \in E$.
+
+Let $\varepsilon \colon R \to E$ be the evaluation homomorphism that is the
+identity on $K$, sends $x_{g_t, i}$ to $\alpha_{t,i}$, and sends all other variables to $0$. Applying
+$\varepsilon$ to the coefficients of (1) for $f = g_t$ gives
+$$
+\sum_{k} \varepsilon(c_{g_t,k})\, x^k = g_t(x) - \prod_i (x - \alpha_{t,i}) = 0
+$$
+in $E[x]$. So $\varepsilon(c_{f_j,k_j}) = 0$ for every $j$, and
+$1 = \varepsilon(1) = \sum_j \varepsilon(r_j)\,\varepsilon(c_{f_j,k_j}) = 0$
+in the field $E$, a contradiction.
+
+**Step 2: a field in which everything splits.** Since $J \ne R$, there is a maximal ideal
+$\mathfrak{m} \supseteq J$ of $R$ (<Ref id="01UE" number />), and $\Omega = R/\mathfrak{m}$ is a field
+(<Ref id="019P" number />). The composite $K \to R \to \Omega$ is a ring homomorphism of fields,
+hence injective (<Ref id="01TV" number />), and we regard $\Omega$ as an extension of $K$. Write
+$a_{f,i}$ for the class of $x_{f,i}$. Now reduce the coefficients of (1) modulo $\mathfrak{m}$. Since
+$c_{f,k} \in J \subseteq \mathfrak{m}$, the right side becomes $0$, and
+$$
+f = \prod_{i=1}^{\deg f} (x - a_{f,i}) \quad \text{in } \Omega[x]
+$$
+for every $f \in \mathcal{P}$. A nonconstant polynomial in $K[x]$ is its leading coefficient times
+some $f \in \mathcal{P}$, so every nonconstant polynomial in $K[x]$ splits over $\Omega$.
+
+**Step 3: keeping only the algebraic elements.** Let $\overline{K}$ be the set of elements of
+$\Omega$ that are algebraic over $K$. It is a subfield containing $K$ (<Ref id="01TZ" number />, part 4), and it is algebraic
+over $K$. For $f \in \mathcal{P}$, each $a_{f,i}$ is a root of $f$, hence algebraic over $K$, hence in
+$\overline{K}$. So every nonconstant polynomial in $K[x]$ splits over $\overline{K}$, and by
+<Ref id="01UF" number />, $\overline{K}$ is an algebraic closure of $K$.
+</Proof>
+
+(In fact Step 3 removes nothing. The field $\Omega$ is generated over $K$ by the elements $a_{f,i}$, which are
+algebraic. But the argument as given does not need this.)
+
+So there is a field $\overline{\mathbb{F}}_2$ that contains roots $\beta$ of $x^2 + x + 1$ and $\gamma$ of
+$x^3 + x + 1$. In it the sum $\beta + \gamma$ has a meaning, and it is again algebraic over
+$\mathbb{F}_2$.
+
+## Extension of embeddings
+
+An algebraic closure is defined by containing enough roots. Its usefulness comes from a property about maps.
+In <Ref id="00O1" /> we extended a homomorphism $K \to E$ to $K(\alpha)$, provided that $E$ contains a
+suitable root. If $E$ is algebraically closed, a suitable root always exists, so we can extend
+again and again. This suggests that a homomorphism from $K$ to an algebraically closed field extends to every
+algebraic extension $L$ of $K$, however large.
+
+When $L$ is generated by a sequence of elements $\alpha_1, \alpha_2, \dots$, we could extend to
+$K(\alpha_1)$, then to $K(\alpha_1, \alpha_2)$, and so on. In general we use Zorn's lemma to
+reach the end of the process.
+
+<Theorem id="01UH" name="Extension of embeddings">
+Let $L/K$ be an algebraic extension, $\Omega$ an algebraically closed field and
+$\sigma \colon K \to \Omega$ a ring homomorphism. Then $\sigma$ extends to a homomorphism
+$\tau \colon L \to \Omega$. If moreover $L$ is algebraically closed and $\Omega$ is algebraic over
+$\sigma(K)$, then every such $\tau$ is an isomorphism.
+</Theorem>
+
+The idea of the proof is to extend $\sigma$ as far as possible. Zorn's lemma provides an extension that
+cannot be extended any further. If it were not defined on all of $L$, the one-step lemma (<Ref id="01U5" number />)
+would extend it further after all, because $\Omega$ contains a root of every nonconstant polynomial.
+
+<Proof>
+**Existence, step 1: the ordered set.** Let $P$ be the set of pairs $(M, \rho)$ where $M$ is an
+intermediate field of $L/K$ and $\rho \colon M \to \Omega$ is a homomorphism extending $\sigma$. We put
+$(M, \rho) \le (M', \rho')$ if $M \subseteq M'$ and $\rho'$ extends $\rho$. This is a partial order,
+and $P$ is nonempty because it contains $(K, \sigma)$.
+
+**Step 2: chains have upper bounds.** Let $Q \subseteq P$ be a nonempty chain. Let $M^*$ be the union
+of the fields $M$ with $(M, \rho) \in Q$, and define $\rho^* \colon M^* \to \Omega$ by
+$\rho^*(a) = \rho(a)$ whenever $a \in M$ and $(M, \rho) \in Q$. This is well defined. If $a$ lies in $M_1$ and in $M_2$ for
+two members $(M_1, \rho_1)$ and $(M_2, \rho_2)$ of $Q$, one of them is the larger, say the second, and then $\rho_2$
+extends $\rho_1$, so $\rho_1(a) = \rho_2(a)$.
+
+Any two elements $a, b \in M^*$ lie in one field $M$ of the chain, the larger of the two fields
+containing them. So $a \pm b$, $ab$, and $a^{-1}$ for $a \ne 0$, lie in $M \subseteq M^*$. Moreover
+$\rho^*(a + b) = \rho(a + b) = \rho(a) + \rho(b) = \rho^*(a) + \rho^*(b)$, and likewise for products. So
+$M^*$ is an intermediate field and $\rho^*$ is a homomorphism extending $\sigma$. The pair $(M^*, \rho^*)$
+is an upper bound of $Q$ in $P$.
+
+**Step 3: a maximal element is defined on $L$.** By Zorn's lemma, $P$ has a maximal element
+$(M, \tau)$. Suppose $M \ne L$ and pick $\alpha \in L$ with $\alpha \notin M$. As $\alpha$ is
+algebraic over $K$, it is algebraic over $M$. Let $m = m_{\alpha,M}$. Then $\tau m \in \Omega[x]$ is
+nonconstant, so it has a root in the algebraically closed field $\Omega$. By
+<Ref id="01U5" number />, $\tau$ extends to a homomorphism $\tau' \colon M(\alpha) \to \Omega$,
+and $(M(\alpha), \tau')$ is strictly larger than $(M, \tau)$ in $P$. This contradicts maximality. So
+$M = L$, and $\tau$ is an extension of $\sigma$ to $L$.
+
+**The isomorphism statement.** Now suppose $L$ is algebraically closed and $\Omega$ is algebraic over
+$\sigma(K)$. Let $\tau \colon L \to \Omega$ extend $\sigma$. It is injective, so it is an isomorphism from
+$L$ to the subfield $\tau(L)$ of $\Omega$. The field $\tau(L)$ is algebraically closed, being isomorphic to $L$: a nonconstant polynomial over
+$\tau(L)$ is $\tau g$ for a nonconstant $g \in L[x]$, and if $g(a) = 0$ then
+$(\tau g)(\tau(a)) = \tau(g(a)) = 0$. Each $\omega \in \Omega$ is a root of a nonzero polynomial with
+coefficients in $\sigma(K) \subseteq \tau(L)$, so $\Omega$ is algebraic over $\tau(L)$. By part 4 of
+<Ref id="01UD" number />, $\Omega = \tau(L)$. So $\tau$ is surjective.
+</Proof>
+
+We check that each hypothesis is needed.
+
+- If $\Omega$ is not algebraically closed, there may be no extension: the inclusion $\mathbb{Q} \to \mathbb{R}$ does not extend to
+  $\mathbb{Q}(i)$.
+- If $L/K$ is not algebraic, there may be no extension either. Take $K = \mathbb{Q}$, $L = \mathbb{Q}(t)$, the field of rational functions,
+  and $\Omega = \overline{\mathbb{Q}}$. A homomorphism $\tau \colon \mathbb{Q}(t) \to \overline{\mathbb{Q}}$ would send $t$ to an algebraic number, so
+  $g(\tau(t)) = 0$ for some nonzero $g \in \mathbb{Q}[x]$. Then $\tau(g(t)) = 0$ with $g(t) \ne 0$, which contradicts injectivity.
+- In the last statement, the inclusion $\overline{\mathbb{Q}} \to \mathbb{C}$ is not an isomorphism, although both fields are
+  algebraically closed. Here $\Omega = \mathbb{C}$ is not algebraic over $\mathbb{Q}$.
+
+<Theorem id="01UI" name="Uniqueness of algebraic closures" label="Corollary">
+If $\overline{K}$ and $\overline{K}'$ are algebraic closures of $K$, there is a $K$-isomorphism
+$\overline{K} \to \overline{K}'$.
+</Theorem>
+
+<Proof>
+Apply <Ref id="01UH" number /> with $L = \overline{K}$, $\Omega = \overline{K}'$ and $\sigma$ the
+inclusion $K \to \overline{K}'$. The extension $\overline{K}/K$ is algebraic and $\overline{K}'$ is
+algebraically closed, so $\sigma$ extends to $\tau \colon \overline{K} \to \overline{K}'$, which fixes
+$K$. Since $\overline{K}$ is algebraically closed and $\overline{K}'$ is algebraic over
+$\sigma(K) = K$, the map $\tau$ is an isomorphism.
+</Proof>
+
+The isomorphism is in general not unique. Complex conjugation $z \mapsto \bar z$ is an isomorphism of
+$\mathbb{C}$ with itself that fixes every real number. So it is a second $\mathbb{R}$-isomorphism between the algebraic
+closure $\mathbb{C}$ of $\mathbb{R}$ and itself, besides the identity. For this reason we do not say that two algebraic closures "are the same".
+Instead, one fixes an algebraic closure $\overline{K}$ once and for all and works inside it. For
+$K = \mathbb{Q}$ this book fixes $\overline{\mathbb{Q}}$ as the field of algebraic numbers in
+$\mathbb{C}$.
+
+## Conjugates
+
+Complex conjugation exchanges $i$ and $-i$. From the point of view of the real numbers the two square roots of $-1$ cannot be
+told apart: everything that is true of one, and can be said using real numbers and the
+operations of a field, is true of the other. The same holds for the roots of any irreducible polynomial, once we work in an
+algebraic closure. This is why they are given the following name.
+
+<Definition id="01UB" name="Conjugates">
+Let $\overline{K}$ be an algebraic closure of $K$ and $\alpha \in \overline{K}$. The *conjugates* of
+$\alpha$ over $K$ are the roots of $m_{\alpha,K}$ in $\overline{K}$.
+</Definition>
+
+Over $\mathbb{R}$, the conjugates of a non-real complex number $z$ are $z$ and $\bar z$, since
+$m_{z,\mathbb{R}} = (x - z)(x - \bar z)$. So the word agrees with its older meaning. Every
+$\alpha$ is one of its own conjugates.
+
+The conjugates depend on $K$, because the minimal polynomial does. Let $\beta = \sqrt[4]{2} \gt 0$. Its
+minimal polynomial over $\mathbb{Q}$ is $x^4 - 2$, so it has the four conjugates $\beta$, $i\beta$,
+$-\beta$ and $-i\beta$. Over $\mathbb{Q}(\sqrt 2)$ the polynomial factors,
+$$
+x^4 - 2 = (x^2 - \sqrt 2)(x^2 + \sqrt 2) .
+$$
+Both factors are irreducible over $\mathbb{Q}(\sqrt 2)$. The degree of $\beta$ over
+$\mathbb{Q}(\sqrt 2)$ is $4/2 = 2$ by the tower law, so $x^2 - \sqrt 2$ is its minimal polynomial, and the other factor
+has no real root. So the four numbers fall into two pairs of conjugates.
+
+<Diagram name="00O2-conjugates" alt="Two copies of the complex plane, each with the four points beta, i beta, minus beta and minus i beta on a circle around 0. On the left all four are drawn alike and joined in a square, labelled as conjugate over Q. On the right the points beta and minus beta are round and joined by a solid horizontal segment, and i beta and minus i beta are square and joined by a dashed vertical segment, labelled as conjugate over Q(root 2).">
+The four roots of $x^4 - 2$, with $\beta = \sqrt[4]{2}$. Over $\mathbb{Q}$ they are all conjugate. Over
+$\mathbb{Q}(\sqrt 2)$ they form two pairs, because the elements of a pair have the same square,
+$\sqrt 2$ or $-\sqrt 2$, and these are now numbers of the base field.
+</Diagram>
+
+The next result makes precise that conjugate elements cannot be told apart. It says that some automorphism of
+$\overline{K}$ over $K$ carries one to the other.
+
+<Theorem id="01UJ" name="Embeddings and conjugates" label="Corollary">
+Let $\overline{K}$ be an algebraic closure of $K$.
+
+1. Every algebraic extension $L/K$ has a $K$-embedding $L \to \overline{K}$.
+2. If $K \subseteq M \subseteq \overline{K}$, every $K$-embedding $\sigma \colon M \to \overline{K}$
+   extends to an automorphism of $\overline{K}$ over $K$.
+3. For $\alpha, \beta \in \overline{K}$, $\beta$ is a conjugate of $\alpha$ over $K$ if and only if
+   $\beta = \tau(\alpha)$ for some automorphism $\tau$ of $\overline{K}$ over $K$.
+</Theorem>
+
+<Proof>
+**Part 1.** Apply <Ref id="01UH" number /> to the inclusion $K \to \overline{K}$.
+
+**Part 2.** The extension $\overline{K}/M$ is algebraic, since each $\gamma \in \overline{K}$ is a root of
+$m_{\gamma,K} \in M[x]$. By <Ref id="01UH" number />, applied with $M$ in place of $K$ and with
+$L = \Omega = \overline{K}$, the map $\sigma$ extends to a homomorphism
+$\tau \colon \overline{K} \to \overline{K}$. To see that $\tau$ is an isomorphism we need that $\overline{K}$ is algebraic
+over $\sigma(M)$. Since $\sigma$ fixes $K$, we have $K = \sigma(K) \subseteq \sigma(M)$, and
+$\overline{K}$ is algebraic over $K$, hence over $\sigma(M)$. So the second part of
+<Ref id="01UH" number /> applies. The automorphism $\tau$ fixes $K$ because $\sigma$ does.
+
+**Part 3.** Let $m = m_{\alpha,K}$. If $\tau$ is an automorphism of $\overline{K}$ over $K$, applying it to
+$m(\alpha) = 0$ gives $m(\tau(\alpha)) = 0$, because $\tau$ fixes the coefficients of $m$. So
+$\tau(\alpha)$ is a conjugate of $\alpha$.
+
+Conversely, let $\beta$ be a root of $m$ in $\overline{K}$. By
+<Ref id="01U5" number />, applied to the inclusion $K \to \overline{K}$, there is a $K$-embedding
+$\sigma \colon K(\alpha) \to \overline{K}$ with $\sigma(\alpha) = \beta$. By part 2 it extends to an
+automorphism $\tau$ of $\overline{K}$ over $K$, and $\tau(\alpha) = \beta$.
+</Proof>
+
+Part 1 says that, up to isomorphism, all algebraic extensions of $K$ can be found inside the one
+field $\overline{K}$. Part 3 turns a question about roots of polynomials into a question about a group
+acting on $\overline{K}$: the conjugates of $\alpha$ are exactly the elements to which the automorphisms move it.
+
+<Exercise id="1UVA" kind="check">
+Is there an automorphism of $\overline{\mathbb{Q}}$ that sends $\sqrt 2$ to $\sqrt 3$? One that sends
+$\sqrt 2$ to $-\sqrt 2$?
+
+<Solution>
+
+Every automorphism of $\overline{\mathbb{Q}}$ fixes $\mathbb{Q}$, since it fixes $1$. The conjugates of $\sqrt 2$ over $\mathbb{Q}$ are the roots
+$\sqrt 2$ and $-\sqrt 2$ of $x^2 - 2$. So there is none for $\sqrt 3$, and there is one for
+$-\sqrt 2$.
+
+</Solution>
+</Exercise>
+
+## Examples
+
+**The sum from the opening.** In $\overline{\mathbb{F}}_2$ let $\beta$ and $\gamma$ be roots of
+$x^2 + x + 1$ and $x^3 + x + 1$, and let $\delta = \beta + \gamma$. We find its minimal polynomial over
+$\mathbb{F}_2$. In characteristic $2$ we have $\gamma = \delta + \beta$, so
+$(\delta + \beta)^3 + (\delta + \beta) + 1 = 0$. Expanding, and using $\beta^2 = \beta + 1$ and $\beta^3 = 1$, gives
+$$
+\delta^3 + \beta\delta^2 + (\beta + 1)\delta + 1 + \delta + \beta + 1 = \delta^3 + \beta(\delta^2 + \delta + 1) = 0 .
+$$
+Here $\delta^2 + \delta + 1 \ne 0$, since otherwise $\delta^3 = 0$, so $\delta = 0$, and then
+$\delta^2 + \delta + 1 = 1$. So $\beta = \delta^3/(\delta^2 + \delta + 1)$ lies in
+$\mathbb{F}_2(\delta)$, and so does $\gamma = \delta + \beta$. The field $\mathbb{F}_2(\delta) = \mathbb{F}_2(\beta, \gamma)$ contains elements of
+degrees $2$ and $3$, so its degree is a multiple of $6$, and it is at most $2 \cdot 3 = 6$ (<Ref id="01TZ" number />). So $\delta$ has degree $6$. Substituting the
+expression for $\beta$ into $\beta^2 + \beta + 1 = 0$ and clearing denominators,
+$$
+\delta^6 + \delta^3(\delta^2 + \delta + 1) + (\delta^2 + \delta + 1)^2 = \delta^6 + \delta^5 + \delta^3 + \delta^2 + 1 = 0 ,
+$$
+where the two terms $\delta^4$ cancel. So the minimal polynomial of $\beta + \gamma$ is
+$x^6 + x^5 + x^3 + x^2 + 1$, whichever roots $\beta$ and $\gamma$ we chose.
+
+**The algebraic numbers.** The field $\overline{\mathbb{Q}}$ of complex numbers that
+are algebraic over $\mathbb{Q}$ is an algebraic closure of $\mathbb{Q}$ by <Ref id="01UK" number />. It is countable
+(<Ref id="00O0" />, Exercise 5), while $\mathbb{C}$ is not. So it is much smaller than $\mathbb{C}$,
+although it contains the roots of all polynomials with algebraic coefficients.
+
+**Complex conjugation on $\overline{\mathbb{Q}}$.** If $z$ is a root of a polynomial with rational
+coefficients, then $\bar z$ is a root of the same polynomial. So complex conjugation maps $\overline{\mathbb{Q}}$ to
+itself, and it restricts to an automorphism of $\overline{\mathbb{Q}}$ over $\mathbb{Q}$. It is not the
+identity, since it exchanges $i$ and $-i$.
+
+**Conjugates of the cube root of two.** In $\overline{\mathbb{Q}}$, the conjugates of
+$\alpha = \sqrt[3]{2}$ over $\mathbb{Q}$ are the roots of $x^3 - 2$, namely $\alpha$, $\alpha\omega$
+and $\alpha\omega^2$ (<Ref id="00O1" />, opening). By <Ref id="01UJ" number /> there is an automorphism $\tau$ of
+$\overline{\mathbb{Q}}$ with $\tau(\alpha) = \alpha\omega$. It is not complex conjugation, which fixes the real number $\alpha$. The existence of $\tau$ comes from Zorn's lemma,
+through <Ref id="01UH" number />, and the proof gives no description of $\tau$ on all of $\overline{\mathbb{Q}}$.
+What we can describe is its restriction to the splitting field $\mathbb{Q}(\alpha, \omega)$, which is
+one of the six automorphisms found in <Ref id="00O1" />, Exercise 5.
+
+**A field with many roots that is not algebraically closed.** The field
+$\mathbb{Q}(\sqrt[3]{2}, \omega)$ contains every root of $x^3 - 2$, but it is not algebraically closed.
+It has degree $6$ over $\mathbb{Q}$, while every complex root of $x^4 - 2$ has degree
+$4$ over $\mathbb{Q}$ (the polynomial is irreducible by Eisenstein at $2$). Since $4$ does not divide
+$6$, the polynomial $x^4 - 2$ has no root in it (<Ref id="01TZ" number />). The same argument, with $x^n - 2$ for a
+number $n$ larger than the degree, shows that no finite extension of $\mathbb{Q}$ is algebraically closed.
+
+## Exercises
+
+<Exercise id="032C" difficulty="1">
+Show that an algebraically closed field is infinite.
+
+<Solution>
+
+Let $\Omega$ be a finite field with elements $a_1, \dots, a_q$. The polynomial
+$$
+f = (x - a_1)(x - a_2) \cdots (x - a_q) + 1
+$$
+has degree $q \ge 2$ (a field has at least the two elements $0 \ne 1$), so it is nonconstant. For
+every $a \in \Omega$, one factor $a - a_i$ is $0$, so $f(a) = 1 \ne 0$. So $f$ has no root, and
+$\Omega$ is not algebraically closed.
+
+</Solution>
+</Exercise>
+
+<Exercise id="032D" difficulty="1">
+Find the conjugates of $\theta = \sqrt 2 + \sqrt 3$ over $\mathbb{Q}$, and over $\mathbb{Q}(\sqrt 2)$,
+inside $\overline{\mathbb{Q}}$. How many homomorphisms $\mathbb{Q}(\theta) \to \overline{\mathbb{Q}}$
+are there?
+
+<Solution>
+
+By <Ref id="00O0" /> (Examples), $m_{\theta,\mathbb{Q}} = x^4 - 10x^2 + 1$. For each choice of signs,
+$\gamma = \pm\sqrt 2 \pm \sqrt 3$ satisfies $\gamma^2 = 5 \pm 2\sqrt 6$, so $(\gamma^2 - 5)^2 = 24$
+and $\gamma^4 - 10\gamma^2 + 1 = 0$. The four numbers $\pm\sqrt 2 \pm \sqrt 3$ are distinct (their
+values are about $\pm 3.15$ and $\pm 0.32$), so they are all four roots: the conjugates of $\theta$
+over $\mathbb{Q}$. Over $\mathbb{Q}(\sqrt 2)$ the minimal polynomial is $x^2 - 2\sqrt 2\,x - 1$
+(<Ref id="00O0" />, Exercise 2), with roots $\sqrt 2 \pm \sqrt 3$, so the conjugates are
+$\sqrt 2 + \sqrt 3$ and $\sqrt 2 - \sqrt 3$. Every homomorphism $\mathbb{Q}(\theta) \to \overline{\mathbb{Q}}$
+fixes $\mathbb{Q}$ (it fixes $1$, hence the prime subfield), so by <Ref id="01U5" number /> there
+are exactly $4$ of them, one for each conjugate.
+
+</Solution>
+</Exercise>
+
+<Exercise id="032E" difficulty="2">
+Let $L/K$ be an algebraic extension and $\sigma \colon L \to L$ a $K$-embedding. Show that $\sigma$
+is surjective. Deduce that every $K$-embedding $\overline{K} \to \overline{K}$ is an automorphism.
+
+<Solution>
+
+Let $\alpha \in L$, let $m = m_{\alpha,K}$, and let $S$ be the set of roots of $m$ in $L$. It is
+finite (at most $\deg m$ elements, <Ref id="01A6" number />) and contains $\alpha$. For $\beta \in S$,
+$m(\sigma(\beta)) = \sigma(m(\beta)) = 0$, because $\sigma$ fixes the coefficients of $m$; so
+$\sigma$ maps $S$ into $S$. It is injective (<Ref id="01TV" number />), and an injective map from
+a finite set to itself is surjective. So $\alpha = \sigma(\beta)$ for some $\beta \in S$, and
+$\alpha \in \sigma(L)$. The second statement is the case $L = \overline{K}$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="032F" difficulty="2">
+Show that the group of automorphisms of $\overline{\mathbb{Q}}$ over $\mathbb{Q}$ is infinite.
+
+<Hint>
+
+Use the roots of $x^n - 2$.
+
+</Hint>
+
+<Solution>
+
+Fix $n \ge 1$, let $\beta = 2^{1/n} \in \mathbb{R}$, and let
+$\zeta = \cos(2\pi/n) + i\sin(2\pi/n)$. By de Moivre's formula the numbers $\zeta^k\beta$,
+$0 \le k \le n - 1$, are $n$ distinct roots of $x^n - 2$, which is irreducible over $\mathbb{Q}$
+(Eisenstein at $2$) and so is the minimal polynomial of $\beta$. They are algebraic, so they lie in
+$\overline{\mathbb{Q}}$, and they are conjugates of $\beta$. By <Ref id="01UJ" number /> there are automorphisms
+$\tau_0, \dots, \tau_{n-1}$ of $\overline{\mathbb{Q}}$ over $\mathbb{Q}$ with
+$\tau_k(\beta) = \zeta^k\beta$. They are pairwise distinct, as they differ at $\beta$. So the group
+has at least $n$ elements for every $n$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="032G" difficulty="3">
+Let $K$ be a countable field. Construct an algebraic closure of $K$ without using Zorn's lemma.
+
+<Hint>
+
+List the polynomials and adjoin their roots one polynomial at a time.
+
+</Hint>
+
+<Solution>
+
+The set $K[x]$ is countable: polynomials of degree $n$ correspond to elements of a subset of
+$K^{n+1}$, and a countable union of countable sets is countable. The monic nonconstant
+polynomials form an infinite subset (it contains every $x^n$), so we can list them as
+$f_1, f_2, f_3, \dots$.
+
+Put $E_0 = K$, and for $n \ge 1$ let $E_n$ be a splitting field of $f_n$ over $E_{n-1}$
+(<Ref id="01U4" number />). This construction makes $E_{n-1}$ a subfield of $E_n$ through an
+injective homomorphism; renaming the elements of $E_n$ that correspond to elements of $E_{n-1}$, we
+may assume $E_{n-1} \subseteq E_n$ as sets, with the same operations on $E_{n-1}$. Let
+$E = \bigcup_n E_n$. Any two elements of $E$ lie in a common $E_n$, and we add and multiply them
+there; the result does not depend on $n$, since the $E_n$ are nested subfields. So $E$ is a field
+containing $K$.
+
+Each element of $E$ lies in some $E_n$, and $E_n/K$ is finite by the tower law (each step is a
+splitting field, hence finite). So $E/K$ is algebraic (<Ref id="01TZ" number />). Each $f_n$
+splits over $E_n \subseteq E$, and every nonconstant polynomial in $K[x]$ is a constant times some
+$f_n$. By <Ref id="01UF" number />, $E$ is an algebraic closure of $K$. Countability was used to arrange the
+polynomials in a sequence. For an uncountable field no such list exists, and Zorn's lemma takes its
+place. (We still chose a splitting field at every step. But these are choices made one after another in a sequence,
+which is a much weaker use of choice than Zorn's lemma.)
+
+</Solution>
+</Exercise>
+
+<Exercise id="1UVB" difficulty="1">
+Let $L/K$ be an algebraic extension and let $\overline{L}$ be an algebraic closure of $L$. Show that
+$\overline{L}$ is also an algebraic closure of $K$. Deduce that an algebraic closure of
+$\mathbb{Q}(\sqrt 2)$ is isomorphic to $\overline{\mathbb{Q}}$.
+
+<Solution>
+
+The field $\overline{L}$ is algebraically closed, a property that does not mention $L$ or $K$. It is
+algebraic over $L$, and $L$ is algebraic over $K$, so it is algebraic over $K$ by transitivity
+(<Ref id="01TZ" number />, part 5). So it is an algebraic closure of $K$. For $K = \mathbb{Q}$ and
+$L = \mathbb{Q}(\sqrt 2)$, both $\overline{L}$ and $\overline{\mathbb{Q}}$ are algebraic closures of
+$\mathbb{Q}$, and they are isomorphic by <Ref id="01UI" number />.
+
+</Solution>
+</Exercise>
+
+<Exercise id="1UVC" difficulty="2">
+Let $R_0 = \overline{\mathbb{Q}} \cap \mathbb{R}$ be the field of real algebraic numbers.
+
+(a) Show that $\overline{\mathbb{Q}} = R_0(i)$, so that $[\overline{\mathbb{Q}} : R_0] = 2$.
+
+(b) Let $\tau$ be an automorphism of $\overline{\mathbb{Q}}$ with
+$\tau(\sqrt[3]{2}) = \omega\sqrt[3]{2}$. Show that $\tau$ is not continuous for the usual distance on
+$\mathbb{C}$, and that $\tau(R_0) \ne R_0$.
+
+<Solution>
+
+(a) Let $z = a + bi \in \overline{\mathbb{Q}}$ with $a, b \in \mathbb{R}$. Then $\bar z$ is algebraic
+too (Examples), and so are $a = \tfrac12(z + \bar z)$ and $b = \tfrac1{2i}(z - \bar z)$, since the
+algebraic numbers form a field containing $i$. So $a, b \in R_0$ and $z \in R_0(i)$. The reverse inclusion
+holds because $i$ is algebraic. As $i \notin R_0$ is a root of $x^2 + 1$, the degree is $2$.
+
+(b) The automorphism $\tau$ fixes every rational number. Choose rational numbers $q_n$ with
+$q_n \to \sqrt[3]{2}$. If $\tau$ were continuous, then $\tau(q_n) = q_n$ would converge to
+$\tau(\sqrt[3]{2})$, so $\tau(\sqrt[3]{2}) = \sqrt[3]{2}$, which is false. The field $\tau(R_0)$ contains
+$\tau(\sqrt[3]{2}) = \omega\sqrt[3]{2}$, which is not real, so $\tau(R_0) \ne R_0$.
+
+So the usual distance on $\mathbb{C}$, which guides us among complex numbers, is of no help in
+understanding automorphisms of $\overline{\mathbb{Q}}$ such as this one.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+- The separable degree of a finite extension $L/K$ counts the $K$-embeddings of $L$ into
+  $\overline{K}$ (<Ref id="00O3" />). <Ref id="01UH" number /> guarantees that there is at least one, and
+  <Ref id="01U5" number /> counts them one generator at a time.
+- Inside a fixed $\overline{K}$, normal extensions are those mapped to themselves by every
+  automorphism of $\overline{K}$ over $K$. This is proved with <Ref id="01UJ" number /> in <Ref id="00O9" />.
+- The automorphisms of $\overline{K}$ over $K$ form a group. For $K = \mathbb{Q}$, and more generally
+  for the perfect fields of <Ref id="00O3" />, it is the absolute Galois group
+  $G_K = \operatorname{Gal}(\overline{K}/K)$, studied in <Ref id="00OI" />. For an elliptic curve over
+  $\mathbb{Q}$, the points of order $p$ have coordinates in $\overline{\mathbb{Q}}$, and the action of
+  $G_{\mathbb{Q}}$ on them gives the Galois representations at the heart of the proof of Fermat's
+  Last Theorem.
+- For a prime $p$, $\overline{\mathbb{F}}_p$ is the union of the finite fields $\mathbb{F}_{p^{n}}$
+  inside it (<Ref id="00O8" />).

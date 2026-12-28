@@ -1,0 +1,773 @@
+---
+id: "00QK"
+title: "Group cohomology: cochains and the long exact sequence"
+summary: "Cohomology of a group with coefficients in a $G$-module, computed by inhomogeneous cochains: $H^0$ is invariants, $H^1$ is crossed homomorphisms modulo principal ones, $H^2$ classifies extensions."
+kind: definition
+area: group-cohomology
+level: grad
+unit: class-field-theory
+requires: ["00PL", "00AK", "0026"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 75
+sources:
+  - "serre-local-fields Ch. VII"
+  - "cassels-frohlich Ch. IV (Atiyah-Wall)"
+  - "brown-cohomology Ch. III-IV"
+lean:
+  - "groupCohomology"
+tags: []
+---
+
+Which rational numbers become squares in $\mathbb{Q}(i)$? Every square of $\mathbb{Q}$ does, and so
+does $-1 = i^2$. These are all: if $x \in \mathbb{Q}$ and $x = (a + bi)^2 = a^2 - b^2 + 2abi$ with
+$a, b \in \mathbb{Q}$, then $ab = 0$, so $x = a^2$ or $x = -b^2$. Modulo squares of $\mathbb{Q}^\times$
+the answer is the group $\lbrace \pm 1\rbrace$, of order $2$.
+
+There is a way to see this answer coming without solving any equation. Let $L/K$ be a finite Galois
+extension with group $G$, and let $n \ge 1$. The $n$-th power map on $L^\times$ fits into a short
+exact sequence
+$$
+1 \to \mu_n(L) \to L^\times \xrightarrow{\;x \mapsto x^n\;} L^{\times n} \to 1 ,
+$$
+where $\mu_n(L)$ is the group of $n$-th roots of unity in $L$ and $L^{\times n}$ the group of $n$-th
+powers. All three groups carry an action of $G$. Taking the elements fixed by $G$ gives the
+sequence $1 \to \mu_n(K) \to K^\times \to K^\times \cap L^{\times n}$, which is still exact, but the
+last map need not be surjective: its cokernel $(K^\times \cap L^{\times n})/K^{\times n}$ is exactly
+the group of elements of $K$ that become $n$-th powers in $L$, modulo those that already are $n$-th
+powers in $K$. Group cohomology measures this failure. We shall see that taking invariants extends
+to a long exact sequence whose next terms are $H^1(G, \mu_n(L)) \to H^1(G, L^\times)$, and Hilbert's
+Theorem 90 (<Ref id="016S" />) says that $H^1(G, L^\times)$ is trivial. So the cokernel is
+$H^1(G, \mu_n(L))$, which for $\mathbb{Q}(i)/\mathbb{Q}$ and $n = 2$ is the group of homomorphisms
+from $G \cong \mathbb{Z}/2$ to $\lbrace\pm 1\rbrace$: a group of order $2$, as found above.
+
+This pattern, an exact sequence of modules with a group action whose invariants are no longer
+exact, comes back again and again in the arithmetic behind Fermat's Last Theorem: later in the book
+the same construction is applied to the points of finite order on an elliptic curve, and to the
+question of how a representation of a Galois group can be deformed. In this chapter we build the machine for an arbitrary group $G$, with no topology.
+We define the groups $H^n(G, A)$ by explicit cochains, prove that they are the Ext groups of
+<Ref id="00PL" /> over the group ring, so that the long exact sequence comes for free, and interpret
+the first three of them: invariants, crossed homomorphisms, and group extensions.
+
+## Modules over a group
+
+Throughout, $G$ is a group, written multiplicatively with identity $1$.
+
+<Definition id="04H0" name="G-module" notation="$A^G$">
+A *$G$-module* is an abelian group $A$, written additively, together with an action of $G$ on $A$ by
+group automorphisms: a map $G \times A \to A$, $(g, a) \mapsto ga$, with
+$$
+g(a + b) = ga + gb, \qquad (gh)a = g(ha), \qquad 1a = a
+$$
+for all $g, h \in G$ and $a, b \in A$. A *homomorphism of $G$-modules* (or *$G$-map*) is an additive
+map $f \colon A \to B$ with $f(ga) = gf(a)$. The *invariants* of $A$ are
+$A^G = \lbrace a \in A : ga = a \text{ for all } g \in G\rbrace$.
+</Definition>
+
+Let $\mathbb{Z}[G]$ be the group ring: the free abelian group on the elements of $G$, with the
+multiplication that extends the multiplication of $G$ bilinearly. A $G$-module is the same thing as a
+left $\mathbb{Z}[G]$-module: given the action, $\bigl(\sum_g n_g g\bigr) a = \sum_g n_g\, ga$, and
+conversely the elements of $G \subset \mathbb{Z}[G]$ act by automorphisms. Homomorphisms of
+$G$-modules are the $\mathbb{Z}[G]$-linear maps, and we write $\operatorname{Hom}_G(A, B)$ for the
+group of them. The ring $\mathbb{Z}[G]$ is commutative only when $G$ is abelian, so we work with left
+modules over a possibly noncommutative ring. The homological algebra of <Ref id="00PI" />,
+<Ref id="00PK" /> and <Ref id="00PL" /> holds in this setting with the same proofs, as the notes in
+those chapters explain; the only change is that $\operatorname{Hom}_G$ and $\operatorname{Ext}$ are
+abelian groups rather than modules over the ring.
+
+Here are the modules we meet most often.
+
+- Any abelian group $A$ with $ga = a$ for all $g$. This is a *trivial* $G$-module, and $A^G = A$. When
+  we write $\mathbb{Z}$, $\mathbb{Z}/m$ or $\mathbb{Q}$ as a $G$-module without comment, the action
+  is trivial.
+- $\mathbb{Z}[G]$ itself, acted on by left multiplication.
+- For a finite Galois extension $L/K$ with group $G$: the additive group $L$, the multiplicative
+  group $L^\times$ (written multiplicatively, so that the action reads $a \mapsto \sigma(a)$), and the
+  roots of unity $\mu_n(L)$. Here $L^G = K$ and $(L^\times)^G = K^\times$ by Galois theory.
+- For an abelian group $B$, the group $\operatorname{Map}(G, B)$ of all functions $G \to B$, with
+  $(gf)(x) = f(xg)$. It is a $G$-module because $((gh)f)(x) = f(xgh) = (hf)(xg) = (g(hf))(x)$. We
+  call it the module *coinduced* from $B$.
+
+The invariants are a $\operatorname{Hom}$ group. A $G$-map $\varphi \colon \mathbb{Z} \to A$ is
+determined by $a = \varphi(1)$, and $\varphi$ is $G$-linear exactly when $ga = g\varphi(1) = \varphi(g \cdot 1) = \varphi(1) = a$
+for all $g$. So
+$$
+\operatorname{Hom}_G(\mathbb{Z}, A) \cong A^G, \qquad \varphi \mapsto \varphi(1), \tag{1}
+$$
+naturally in $A$. The functor $A \mapsto A^G$ is left exact, being a $\operatorname{Hom}$ functor
+(or directly: if $A' \subseteq A$, then $A'^G = A' \cap A^G$), and the example at the start of this
+chapter showed that it is not exact. Group cohomology will be its sequence of right derived functors. We first give the
+concrete description, by cochains, that is used in every computation.
+
+## Cochains and cohomology
+
+<Definition id="04H1" name="Inhomogeneous cochains and group cohomology" notation="$C^n(G, A)$ $H^n(G, A)$ $Z^n(G, A)$ $B^n(G, A)$">
+Let $A$ be a $G$-module and $n \ge 0$. The group of *$n$-cochains* is
+$C^n(G, A) = \operatorname{Map}(G^n, A)$, the functions of $n$ variables in $G$ with values in $A$;
+for $n = 0$ this is $A$ (functions on a one-point set). The *coboundary*
+$d \colon C^n(G, A) \to C^{n+1}(G, A)$ is
+$$
+\begin{aligned}
+(df)(g_1, \dots, g_{n+1}) = {} & g_1 f(g_2, \dots, g_{n+1}) + \sum_{i=1}^{n} (-1)^i f(g_1, \dots, g_{i-1}, g_ig_{i+1}, g_{i+2}, \dots, g_{n+1}) \\
+& + (-1)^{n+1} f(g_1, \dots, g_n) .
+\end{aligned}
+$$
+The *$n$-cocycles* are
+$Z^n(G, A) = \ker d$, the *$n$-coboundaries* are $B^n(G, A) = d\,C^{n-1}(G, A)$ (with
+$B^0 = 0$), and the *$n$-th cohomology group* of $G$ with coefficients in $A$ is
+$$
+H^n(G, A) = Z^n(G, A)/B^n(G, A) .
+$$
+</Definition>
+
+The quotient makes sense because $d \circ d = 0$, which we prove in <Ref id="04H3" />.
+
+In the three lowest degrees the formula reads, for $a \in A = C^0$, $c \in C^1$ and $f \in C^2$,
+$$
+(da)(g) = ga - a, \qquad (dc)(g, h) = gc(h) - c(gh) + c(g),
+$$
+$$
+(df)(g, h, k) = gf(h, k) - f(gh, k) + f(g, hk) - f(g, h) .
+$$
+So $Z^1(G, A)$ consists of the functions $c \colon G \to A$ with $c(gh) = c(g) + gc(h)$, the *crossed
+homomorphisms*, and $B^1(G, A)$ of the *principal* ones $g \mapsto ga - a$. These are the groups of
+<Ref id="016R" />, written additively. A $G$-map $u \colon A \to B$ induces
+$u_* \colon C^n(G, A) \to C^n(G, B)$, $f \mapsto u \circ f$, which commutes with $d$ because $u$
+commutes with the action; so $H^n(G, -)$ is an additive functor from $G$-modules to abelian groups.
+
+The definition of $d$ looks arbitrary. It comes from a free resolution of $\mathbb{Z}$, and that is
+also how we prove $d \circ d = 0$.
+
+### The standard resolution
+
+For $n \ge 0$ let $P_n = \mathbb{Z}[G^{n+1}]$ be the free abelian group on the $(n+1)$-tuples
+$(g_0, \dots, g_n)$ of elements of $G$, with $G$ acting diagonally:
+$g(g_0, \dots, g_n) = (gg_0, \dots, gg_n)$. Define
+$$
+\partial(g_0, \dots, g_n) = \sum_{i=0}^{n} (-1)^i (g_0, \dots, \widehat{g_i}, \dots, g_n)
+\quad (n \ge 1), \qquad \varepsilon(g_0) = 1 \in \mathbb{Z},
+$$
+where the hat means that the entry is left out. These maps are $G$-linear, since multiplying every
+entry by $g$ commutes with deleting one of them, and $\varepsilon(gg_0) = 1 = g\,\varepsilon(g_0)$ for
+the trivial action on $\mathbb{Z}$.
+
+<Theorem id="04H2" name="The standard resolution" label="Proposition">
+1. Each $P_n$ is a free $\mathbb{Z}[G]$-module, with basis the tuples
+   $[g_1 | \cdots | g_n] \coloneqq (1, g_1, g_1g_2, \dots, g_1g_2\cdots g_n)$ for
+   $(g_1, \dots, g_n) \in G^n$; for $n = 0$ the basis is the single element $[\,] = (1)$.
+2. $P_\bullet = (P_n, \partial)$ with augmentation $\varepsilon$ is a free resolution of the trivial
+   $G$-module $\mathbb{Z}$.
+</Theorem>
+
+<Proof>
+(1) Every tuple can be written uniquely as $g_0 \cdot (1, h_1, \dots, h_n)$, namely with
+$h_i = g_0^{-1}g_i$. So the tuples with first entry $1$ form a basis of $P_n$ over $\mathbb{Z}[G]$:
+$P_n$ is the direct sum over these tuples of copies of $\mathbb{Z}[G]$. The map
+$(g_1, \dots, g_n) \mapsto (1, g_1, g_1g_2, \dots, g_1\cdots g_n)$ is a bijection from $G^n$ to the
+tuples with first entry $1$, whose inverse sends $(1, h_1, \dots, h_n)$ to $(g_1, \dots, g_n)$ with $g_i = h_{i-1}^{-1}h_i$,
+where $h_0 = 1$.
+
+(2) First, $\partial\partial = 0$ and $\varepsilon\partial = 0$. Deleting entry $i$ and then entry $j$
+of what remains, for $j \lt i$, gives the same tuple as deleting entry $j$ and then entry $i - 1$ of
+what remains, with signs $(-1)^{i + j}$ and $(-1)^{j + i - 1}$; so the terms of $\partial\partial$
+cancel in pairs. Also $\varepsilon\partial(g_0, g_1) = \varepsilon(g_1) - \varepsilon(g_0) = 0$.
+
+For exactness we use a contracting homotopy of the augmented complex
+$\cdots \to P_1 \to P_0 \xrightarrow{\varepsilon} \mathbb{Z} \to 0$, regarded only as a complex of
+abelian groups. Define additive maps $s_{-1} \colon \mathbb{Z} \to P_0$, $s_{-1}(1) = (1)$, and
+$s_n \colon P_n \to P_{n+1}$, $s_n(g_0, \dots, g_n) = (1, g_0, \dots, g_n)$. Then
+$\varepsilon s_{-1} = \mathrm{id}_{\mathbb{Z}}$, and for a tuple $x = (g_0, \dots, g_n)$,
+$$
+\partial s_n(x) = (g_0, \dots, g_n) + \sum_{i=0}^{n} (-1)^{i+1}(1, g_0, \dots, \widehat{g_i}, \dots, g_n)
+= x - s_{n-1}\partial(x) \qquad (n \ge 1),
+$$
+while $\partial s_0(g_0) = (g_0) - (1) = (g_0) - s_{-1}\varepsilon(g_0)$. So
+$\partial s + s\partial = \mathrm{id}$ in every degree of the augmented complex: it is contractible, and
+a contractible complex is exact (<Ref id="02I6" />). The $P_n$ are free over $\mathbb{Z}[G]$ by
+part 1.
+</Proof>
+
+The basis of part 1 is the *bar basis*; the elements $[g_1 | \cdots | g_n]$ are written with bars for
+this reason. Notice that the contracting homotopy is not $G$-linear. Exactness is a statement about
+abelian groups, and that is all we used it for.
+
+Since $P_n$ is free on the bar basis, a $G$-map $P_n \to A$ is the same as a function from the basis
+to $A$ (<Ref id="01KG" />, which holds over $\mathbb{Z}[G]$ with the same proof). This identifies
+$\operatorname{Hom}_G(P_n, A)$ with $C^n(G, A)$.
+
+<Theorem id="04H3" name="Cochains as homomorphisms from the standard resolution" label="Lemma">
+For a $G$-module $A$ and $n \ge 0$, the map
+$$
+\Phi_n \colon \operatorname{Hom}_G(P_n, A) \to C^n(G, A), \qquad \Phi_n(\varphi)(g_1, \dots, g_n) = \varphi([g_1 | \cdots | g_n]),
+$$
+is an isomorphism, natural in $A$, and $\Phi_{n+1}(\varphi \circ \partial) = d\,\Phi_n(\varphi)$. Hence
+$d \circ d = 0$, and $\Phi$ is an isomorphism of cochain complexes
+$\operatorname{Hom}_G(P_\bullet, A) \cong C^\bullet(G, A)$.
+</Theorem>
+
+<Proof>
+$\Phi_n$ is bijective by part 1 of the proposition and the universal property of free modules, and it
+commutes with composition by a $G$-map $A \to B$, which is naturality. Let $f = \Phi_n(\varphi)$ and
+write $x_k = g_1 \cdots g_k$, so that $[g_1 | \cdots | g_{n+1}] = (1, x_1, \dots, x_{n+1})$. We
+compute $\varphi(\partial(1, x_1, \dots, x_{n+1}))$ term by term.
+
+- Deleting the entry $1$ leaves $(x_1, \dots, x_{n+1}) = g_1 \cdot (1, g_2, g_2g_3, \dots, g_2\cdots g_{n+1}) = g_1[g_2 | \cdots | g_{n+1}]$, and $\varphi$
+  of it is $g_1 f(g_2, \dots, g_{n+1})$, since $\varphi$ is $G$-linear.
+- For $1 \le i \le n$, deleting $x_i$ leaves $(1, x_1, \dots, x_{i-1}, x_{i+1}, \dots, x_{n+1})$, which
+  is the bar element $[g_1 | \cdots | g_{i-1} | g_ig_{i+1} | g_{i+2} | \cdots | g_{n+1}]$, with sign $(-1)^i$.
+- Deleting $x_{n+1}$ leaves $[g_1 | \cdots | g_n]$, with sign $(-1)^{n+1}$.
+
+The sum is $(df)(g_1, \dots, g_{n+1})$, which proves $\Phi_{n+1}(\varphi\partial) = d\Phi_n(\varphi)$.
+Since $\partial\partial = 0$, we get $dd\,\Phi_n(\varphi) = \Phi_{n+2}(\varphi\partial\partial) = 0$
+for every $\varphi$, and every cochain is some $\Phi_n(\varphi)$.
+</Proof>
+
+### Cohomology as Ext and as a derived functor
+
+The lemma says that the cochain complex is $\operatorname{Hom}_G(-, A)$ applied to one particular free
+resolution of $\mathbb{Z}$. By definition (<Ref id="02KC" />), the cohomology of such a complex is
+$\operatorname{Ext}$, and any other projective resolution gives the same answer.
+
+<Theorem id="04H4" name="Group cohomology is Ext" long="Group cohomology as Ext and as derived functors of invariants">
+Let $A$ be a $G$-module and $n \ge 0$.
+
+1. $H^n(G, A) \cong \operatorname{Ext}^n_{\mathbb{Z}[G]}(\mathbb{Z}, A)$, naturally in $A$.
+2. For every projective resolution $Q_\bullet \to \mathbb{Z}$ of the trivial module $\mathbb{Z}$ over
+   $\mathbb{Z}[G]$, any chain map $Q_\bullet \to P_\bullet$ over $\mathrm{id}_{\mathbb{Z}}$ induces an
+   isomorphism $H^n(G, A) \cong H^n(\operatorname{Hom}_G(Q_\bullet, A))$, natural in $A$ and
+   independent of the chain map.
+3. For every injective resolution $A \to I^\bullet$ of $A$ over $\mathbb{Z}[G]$,
+   $H^n(G, A) \cong H^n\bigl((I^\bullet)^G\bigr)$. In other words, $H^n(G, -)$ is the $n$-th right
+   derived functor of $A \mapsto A^G$ (<Ref id="02K9" />).
+
+In particular $H^0(G, A) = A^G$.
+</Theorem>
+
+<Proof>
+By <Ref id="04H3" />, $H^n(G, A) = H^n(C^\bullet(G, A)) \cong H^n(\operatorname{Hom}_G(P_\bullet, A))$,
+naturally in $A$, where $P_\bullet$ is the standard resolution, which is a projective resolution of
+$\mathbb{Z}$ by the proposition. The right-hand side computes
+$\operatorname{Ext}^n_{\mathbb{Z}[G]}(\mathbb{Z}, A)$ (<Ref id="02KC" />), and part 2 of
+<Ref id="02KA" /> says that any other projective resolution $Q_\bullet$, compared with $P_\bullet$ by a
+chain map over the identity, gives the same groups by a canonical isomorphism. A $G$-map $A \to B$
+acts on $\operatorname{Hom}_G(Q_\bullet, -)$ by composition on the left, and the comparison maps act
+by composition on the right, so the two commute and the isomorphisms are natural in $A$. This proves
+1 and 2. For 3, balancing (<Ref id="02KK" />) gives
+$\operatorname{Ext}^n(\mathbb{Z}, A) \cong H^n(\operatorname{Hom}_G(\mathbb{Z}, I^\bullet))$, and by (1)
+$\operatorname{Hom}_G(\mathbb{Z}, I^q) = (I^q)^G$, compatibly with the differentials since (1) is
+natural. Injective resolutions exist over $\mathbb{Z}[G]$ because every module embeds in an injective
+one (<Ref id="02IR" />). Finally $H^0(G, A) = \ker(d \colon A \to C^1) = \lbrace a : ga - a = 0 \text{ for all } g\rbrace = A^G$.
+</Proof>
+
+Each description has its use. Cochains are concrete: degree $1$ and $2$ classes have the
+interpretations below, and explicit formulas for maps between cohomology groups are written with
+them. Part 2 lets us compute with a small resolution when one is available, as for cyclic groups in
+the examples. Part 3 explains why the theory is canonical: it depends only on the functor of
+invariants.
+
+## The long exact sequence
+
+<Theorem id="04H5" name="Long exact sequence of group cohomology">
+Let $0 \to A' \xrightarrow{i} A \xrightarrow{p} A'' \to 0$ be a short exact sequence of $G$-modules.
+There are homomorphisms $\delta \colon H^n(G, A'') \to H^{n+1}(G, A')$ such that
+$$
+0 \to A'^G \to A^G \to A''^G \xrightarrow{\delta} H^1(G, A') \to H^1(G, A) \to H^1(G, A'')
+\xrightarrow{\delta} H^2(G, A') \to \cdots
+$$
+is exact. In degree $0$, $\delta(a'')$ is the class of the crossed homomorphism
+$g \mapsto i^{-1}(ga - a)$, for any $a \in A$ with $p(a) = a''$. The sequence is natural: a
+commutative diagram of short exact sequences of $G$-modules gives a commutative ladder of long exact
+sequences. Under the isomorphisms of <Ref id="04H4" />, it is the long exact sequence of
+$\operatorname{Ext}_{\mathbb{Z}[G]}(\mathbb{Z}, -)$ in the second variable (<Ref id="02KF" />).
+</Theorem>
+
+<Proof>
+A function into $A''$ lifts pointwise to a function into $A$, and a function into $A$ whose values
+lie in $i(A')$ is $i$ composed with a unique function into $A'$. So
+$0 \to C^n(G, A') \to C^n(G, A) \to C^n(G, A'') \to 0$ is exact for each $n$, and these sequences form
+a short exact sequence of cochain complexes, because $i_*$ and $p_*$ commute with $d$. Its long exact
+cohomology sequence (<Ref id="02IB" />, for cochain complexes) is the sequence of the theorem, with
+$H^0 = (-)^G$. The connecting map takes a cocycle of $C^\bullet(G, A'')$, lifts it to a cochain of
+$A$, applies $d$ and pulls back to $A'$; for $a'' \in A''^G$ with lift $a$ this gives
+$i^{-1}(da) = i^{-1}(g \mapsto ga - a)$. Naturality is <Ref id="02IC" />. In the proof of
+<Ref id="02KF" />, the Ext sequence is the long exact sequence of
+$0 \to \operatorname{Hom}_G(P_\bullet, A') \to \operatorname{Hom}_G(P_\bullet, A) \to \operatorname{Hom}_G(P_\bullet, A'') \to 0$
+for a projective resolution $P_\bullet$; taking the standard resolution and applying the isomorphism
+$\Phi$ of <Ref id="04H3" />, which is natural in the coefficients, turns this short exact
+sequence of complexes into ours.
+</Proof>
+
+We now return to the example that opened this chapter. For a finite Galois extension $L/K$ with group $G$ and $n \ge 1$,
+the long exact sequence of $1 \to \mu_n(L) \to L^\times \to L^{\times n} \to 1$, written
+multiplicatively, begins
+$$
+1 \to \mu_n(K) \to K^\times \xrightarrow{\;x \mapsto x^n\;} K^\times \cap L^{\times n} \xrightarrow{\;\delta\;} H^1(G, \mu_n(L)) \to H^1(G, L^\times) .
+$$
+The last group is trivial by Hilbert 90 (<Ref id="016S" />), so $\delta$ induces an isomorphism
+$$
+(K^\times \cap L^{\times n})/K^{\times n} \cong H^1(G, \mu_n(L)) . \tag{2}
+$$
+Explicitly, if $a = b^n$ with $a \in K^\times$ and $b \in L^\times$, then $\delta(a)$ is the class of
+$\sigma \mapsto \sigma(b)/b$, which is an $n$-th root of unity because $\sigma(b)^n = \sigma(a) = a = b^n$.
+No hypothesis on $n$ or on the characteristic is needed. This is the starting point of Kummer theory.
+
+## The first cohomology group
+
+### Low degrees and trivial actions
+
+By the cochain description, $H^1(G, A)$ is the group of crossed homomorphisms modulo principal ones.
+Two special cases are used constantly.
+
+<Theorem id="04H6" name="First cohomology with trivial action" label="Proposition">
+1. If $G$ acts trivially on $A$, then $H^1(G, A) = \operatorname{Hom}(G, A)$, the group homomorphisms
+   from $G$ to $A$.
+2. Every crossed homomorphism $c$ satisfies $c(1) = 0$ and $c(g^{-1}) = -g^{-1}c(g)$.
+</Theorem>
+
+<Proof>
+(1) With trivial action the cocycle condition $c(gh) = c(g) + gc(h)$ reads $c(gh) = c(g) + c(h)$, and
+the principal crossed homomorphisms $g \mapsto ga - a$ are all $0$. (2) Taking $g = h = 1$ gives
+$c(1) = 2c(1)$, so $c(1) = 0$; then $0 = c(g^{-1}g) = c(g^{-1}) + g^{-1}c(g)$.
+</Proof>
+
+For instance $H^1(G, \mathbb{Z}) = \operatorname{Hom}(G, \mathbb{Z}) = 0$ for every finite group $G$,
+since $\mathbb{Z}$ has no nonzero elements of finite order, and
+$H^1(G, \mathbb{Z}/m) = \operatorname{Hom}(G, \mathbb{Z}/m)$. In the Kummer isomorphism (2), if
+$\mu_n(L) = \mu_n(K)$ is contained in $K$, then $G$ acts trivially on it and the right-hand side is
+$\operatorname{Hom}(G, \mu_n(K))$.
+
+### Nonabelian coefficients and splittings
+
+Degree $1$ makes sense even when the coefficients are not abelian, and in that generality it has a
+transparent meaning. Let $A$ be a group, written multiplicatively, on which $G$ acts by automorphisms
+$a \mapsto g(a)$ (with $(gh)(a) = g(h(a))$ and $1(a) = a$).
+
+<Definition id="04H7" name="Nonabelian first cohomology" long="First cohomology with nonabelian coefficients">
+A *crossed homomorphism* (or *$1$-cocycle*) is a map $c \colon G \to A$ with
+$c(gh) = c(g)\,g(c(h))$ for all $g, h \in G$. Two crossed homomorphisms $c$, $c'$ are *cohomologous*
+if there is $b \in A$ with $c'(g) = b^{-1}c(g)\,g(b)$ for all $g$. The set of cohomology classes is
+written $H^1(G, A)$; it is a *pointed set*, with distinguished element the class of the constant map
+$c(g) = 1$. We put $H^0(G, A) = A^G$, a subgroup of $A$.
+</Definition>
+
+The relation is an equivalence relation. If $c$ is a crossed homomorphism and
+$c'(g) = b^{-1}c(g)g(b)$, then
+$$
+c'(g)\,g(c'(h)) = b^{-1}c(g)\,g(b)\,g(b)^{-1}g(c(h))\,gh(b) = b^{-1}c(gh)\,gh(b) = c'(gh),
+$$
+so $c'$ is again a crossed homomorphism. Taking $b = 1$ shows reflexivity; $c(g) = b\,c'(g)\,g(b)^{-1}$ is the
+relation with $b^{-1}$ in place of $b$, which gives symmetry; and if $c''$ is obtained from $c'$ by
+$b'$, then $c''(g) = (bb')^{-1}c(g)\,g(bb')$, which gives transitivity. When $A$ is abelian and
+written additively, the relation says $c' - c = db$, so this $H^1$ is the group $Z^1/B^1$ of the
+cochain definition. For nonabelian $A$ there is in general no group structure on $H^1(G, A)$.
+
+Let $A \rtimes G$ be the semidirect product for this action (<Ref id="01D3" />): the set $A \times G$
+with $(a, g)(b, h) = (a\,g(b), gh)$, which is a group by <Ref id="01D5" />, with the projection
+$\pi(a, g) = g$ a surjective homomorphism with kernel $A \times \lbrace 1\rbrace$. A *section* of
+$\pi$ is a homomorphism $s \colon G \to A \rtimes G$ with $\pi s = \mathrm{id}_G$. The group $A$,
+embedded as $a \mapsto (a, 1)$, acts on sections by conjugation.
+
+<Theorem id="04H8" name="First cohomology classifies splittings">
+The map sending a crossed homomorphism $c$ to $s_c(g) = (c(g), g)$ is a bijection from $Z^1(G, A)$ to
+the set of sections of $\pi \colon A \rtimes G \to G$. Two crossed homomorphisms are cohomologous if
+and only if the corresponding sections are conjugate by an element of $A$. Hence $H^1(G, A)$ is in
+bijection with the sections of $\pi$ up to conjugation by $A$, and the distinguished class corresponds
+to $g \mapsto (1, g)$.
+</Theorem>
+
+<Proof>
+Any map $s$ with $\pi s = \mathrm{id}$ has the form $s(g) = (c(g), g)$ for a unique map $c \colon G \to A$.
+It is a homomorphism exactly when
+$$
+s(g)s(h) = (c(g)\,g(c(h)), gh) \quad \text{equals} \quad s(gh) = (c(gh), gh)
+$$
+for all $g, h$, that is, when $c$ is a crossed homomorphism. For conjugation, compute in
+$A \rtimes G$ with $(b, 1)^{-1} = (b^{-1}, 1)$:
+$$
+(b, 1)^{-1}(c(g), g)(b, 1) = (b^{-1}c(g), g)(b, 1) = (b^{-1}c(g)\,g(b), g) .
+$$
+So conjugating $s_c$ by $(b, 1)^{-1}$ gives $s_{c'}$ with $c'(g) = b^{-1}c(g)g(b)$, and every
+conjugate of $s_c$ by an element of $A$ arises this way, as $b$ runs through $A$.
+</Proof>
+
+## The second cohomology group and group extensions
+
+Let $A$ be a $G$-module. We look for groups $E$ that contain $A$ as a normal subgroup with quotient
+$G$, in such a way that conjugation in $E$ induces the given action. The semidirect product
+$A \rtimes G$ is one; the cyclic group $\mathbb{Z}/4$, containing $A = 2\mathbb{Z}/4 \cong \mathbb{Z}/2$ with
+quotient $G = \mathbb{Z}/2$ acting trivially, is another, and it is not a semidirect product because no
+element of order $2$ maps onto the generator of the quotient. The second cohomology group sorts all
+such $E$.
+
+<Definition id="04H9" name="Group extension">
+An *extension of $G$ by the $G$-module $A$* is an exact sequence of groups
+$$
+1 \to A \xrightarrow{\iota} E \xrightarrow{\pi} G \to 1
+$$
+(with $\iota(a + b) = \iota(a)\iota(b)$) such that $x\,\iota(a)\,x^{-1} = \iota(\pi(x)a)$ for all
+$x \in E$ and $a \in A$. Two extensions $E$, $E'$ are *equivalent* if there is a group isomorphism
+$\theta \colon E \to E'$ with $\theta\iota = \iota'$ and $\pi'\theta = \pi$. The extension *splits*
+if $\pi$ has a homomorphic section.
+</Definition>
+
+Conversely, every exact sequence $1 \to A \to E \to G \to 1$ of groups with $A$ abelian is an extension
+of $G$ by a uniquely determined $G$-module structure on $A$: conjugation by $x \in E$ preserves the
+normal subgroup $\iota(A)$, and since $A$ is abelian, conjugation by elements of $\iota(A)$ is
+trivial on it, so the action depends only on $\pi(x)$.
+
+Fix an extension and choose a *set-theoretic section*: any map $s \colon G \to E$ with $\pi s = \mathrm{id}_G$.
+For $g, h \in G$, the elements $s(g)s(h)$ and $s(gh)$ have the same image $gh$ in $G$, so they differ
+by an element of $\iota(A)$: there is a unique $f(g, h) \in A$ with
+$$
+s(g)\,s(h) = \iota\bigl(f(g, h)\bigr)\,s(gh) . \tag{3}
+$$
+
+<Theorem id="04HA" name="The cocycle of an extension" label="Lemma">
+1. The function $f$ of (3) is a $2$-cocycle.
+2. Replacing $s$ by another set-theoretic section $s'$ replaces $f$ by a cohomologous cocycle, and
+   every cocycle cohomologous to $f$ arises from some $s'$. Equivalent extensions give the same set of
+   cocycles. So the class $[E] \in H^2(G, A)$ of $f$ depends only on the equivalence class of $E$.
+3. Every $2$-cocycle is cohomologous to a *normalised* one, with $f(1, g) = f(g, 1) = 0$ for all $g$.
+</Theorem>
+
+<Proof>
+(1) We expand $s(g)s(h)s(k)$ in two ways, using (3) and the rule $s(g)\iota(a) = \iota(ga)s(g)$, which
+is the definition of an extension. On the one hand
+$$
+\bigl(s(g)s(h)\bigr)s(k) = \iota(f(g, h))\,s(gh)s(k) = \iota\bigl(f(g, h) + f(gh, k)\bigr)\,s(ghk) .
+$$
+On the other hand
+$$
+s(g)\bigl(s(h)s(k)\bigr) = s(g)\,\iota(f(h, k))\,s(hk) = \iota\bigl(gf(h, k)\bigr)\,s(g)s(hk) = \iota\bigl(gf(h, k) + f(g, hk)\bigr)\,s(ghk) .
+$$
+Associativity in $E$ and injectivity of $\iota$ give $f(g, h) + f(gh, k) = gf(h, k) + f(g, hk)$,
+which says $(df)(g, h, k) = 0$.
+
+(2) Another section has the form $s'(g) = \iota(c(g))s(g)$ for a unique $c \colon G \to A$, and every
+$c$ gives a section. Then
+$$
+s'(g)s'(h) = \iota(c(g))\,s(g)\,\iota(c(h))\,s(h) = \iota\bigl(c(g) + gc(h) + f(g, h)\bigr)s(gh)
+= \iota\bigl(c(g) + gc(h) + f(g, h) - c(gh)\bigr)s'(gh),
+$$
+so the new cocycle is $f + dc$. If $\theta \colon E \to E'$ is an equivalence, then $\theta s$ is a
+section of $\pi'$, and applying $\theta$ to (3) shows that it has the same cocycle $f$.
+
+(3) Let $f$ be a cocycle and $c$ the constant cochain with value $f(1, 1)$. Then
+$(dc)(g, h) = gf(1, 1) - f(1, 1) + f(1, 1) = gf(1, 1)$. The cocycle condition at $(1, 1, h)$ reads
+$f(1, h) - f(1, h) + f(1, h) - f(1, 1) = 0$, so $f(1, h) = f(1, 1)$; at $(h, 1, 1)$ it reads
+$hf(1, 1) - f(h, 1) + f(h, 1) - f(h, 1) = 0$, so $f(h, 1) = hf(1, 1)$. Hence $f - dc$ vanishes at
+$(1, h)$ and at $(h, 1)$.
+</Proof>
+
+<Theorem id="04HB" name="Second cohomology classifies extensions">
+Let $A$ be a $G$-module. The map $E \mapsto [E]$ is a bijection from the set of equivalence classes of
+extensions of $G$ by $A$ to $H^2(G, A)$. The split extensions, which are those equivalent to
+$A \rtimes G$, form the class mapped to $0$.
+</Theorem>
+
+The idea is to build, from a normalised cocycle $f$, a group structure on the set $A \times G$ in
+which (3) holds for the section $g \mapsto (0, g)$. The cocycle condition turns out to be exactly
+associativity.
+
+<Proof>
+**Construction.** Let $f$ be a normalised $2$-cocycle. On $E_f = A \times G$ define
+$$
+(a, g)(b, h) = \bigl(a + gb + f(g, h),\; gh\bigr) .
+$$
+Associativity: both $\bigl((a, g)(b, h)\bigr)(c, k)$ and $(a, g)\bigl((b, h)(c, k)\bigr)$ have second
+coordinate $ghk$, and their first coordinates are
+$a + gb + f(g, h) + ghc + f(gh, k)$ and $a + gb + ghc + gf(h, k) + f(g, hk)$, which agree by the
+cocycle condition. The element $(0, 1)$ is an identity because $f(1, h) = f(g, 1) = 0$. For
+inverses, $(a, g)(x, g^{-1}) = (0, 1)$ with $x = -g^{-1}a - g^{-1}f(g, g^{-1})$, and then
+$(x, g^{-1})(a, g) = \bigl(-g^{-1}f(g, g^{-1}) + f(g^{-1}, g), 1\bigr)$, which is $(0, 1)$ because the
+cocycle condition at $(g^{-1}, g, g^{-1})$ reads
+$g^{-1}f(g, g^{-1}) - f(1, g^{-1}) + f(g^{-1}, 1) - f(g^{-1}, g) = 0$, and $f$ is normalised. So
+$E_f$ is a group. The maps $\iota(a) = (a, 1)$ and
+$\pi(a, g) = g$ are homomorphisms, since $f(1, 1) = 0$, and $1 \to A \to E_f \to G \to 1$ is exact.
+With $s(g) = (0, g)$ we have $s(g)\iota(a) = (ga, g) = \iota(ga)s(g)$, which gives the extension
+condition for the elements $s(g)$, and hence for all $x = \iota(b)s(g)$ because $A$ is abelian.
+Finally $s(g)s(h) = (f(g, h), gh) = \iota(f(g, h))s(gh)$, so the class of $E_f$ is $[f]$. With
+part 3 of the lemma, every class in $H^2(G, A)$ is the class of an extension.
+
+**Injectivity.** Suppose $[E] = [E']$. By part 2 of the lemma we may choose sections $s$ and $s'$
+with the same cocycle $f$. Every element of $E$ is uniquely $\iota(a)s(g)$, with $g = \pi$ of it, and
+similarly in $E'$. Define $\theta(\iota(a)s(g)) = \iota'(a)s'(g)$. It is bijective, and it is a
+homomorphism because in both groups
+$$
+\iota(a)s(g)\cdot\iota(b)s(h) = \iota\bigl(a + gb + f(g, h)\bigr)s(gh)
+$$
+by the extension condition and (3). Clearly $\theta\iota = \iota'$ and $\pi'\theta = \pi$.
+
+**Split extensions.** If $\pi$ has a homomorphic section $s$, its cocycle is $0$ by (3). Conversely
+if $[E] = 0$, part 2 of the lemma gives a section with cocycle $0$, which by (3) is a homomorphism.
+The semidirect product $A \rtimes G$ is the group $E_0$ of the construction, so all split extensions
+are equivalent to it.
+</Proof>
+
+In the example above, $E = \mathbb{Z}/4$ and the section $s(0) = 0$, $s(1) = 1$ give $s(1) + s(1) = 2 = \iota(1) + s(0)$,
+so $f(1, 1) = 1$ and $f$ vanishes elsewhere. This cocycle is not a coboundary (see the exercises),
+consistent with the fact that $\mathbb{Z}/4 \to \mathbb{Z}/2$ has no homomorphic section.
+
+## Coinduced modules and dimension shifting
+
+Some modules have no cohomology in positive degrees, and every module embeds in one of them. This
+lets us move between degrees, as with projective modules for Ext (<Ref id="02KM" />).
+
+<Theorem id="04HC" name="Coinduced modules are acyclic">
+Let $B$ be an abelian group and $M = \operatorname{Map}(G, B)$ with $(gf)(x) = f(xg)$. Then
+$H^n(G, M) = 0$ for all $n \ge 1$, and $H^0(G, M) = M^G$ is the group of constant functions.
+</Theorem>
+
+<Proof>
+The idea is that $G$-maps into $M$ are the same as additive maps into $B$, so the cochains of $M$ are
+the cochains of $B$ over the trivial group, which has no higher cohomology.
+
+The module $M$ is the module $\operatorname{Hom}_{\mathbb{Z}}(\mathbb{Z}[G], B)$ of <Ref id="02IQ" />,
+with ring $\mathbb{Z}[G]$: an additive map on $\mathbb{Z}[G]$ is a function on the basis $G$, and the
+rule $(a\varphi)(x) = \varphi(xa)$ there is our action. By that lemma,
+$\Theta \colon \operatorname{Hom}_G(N, M) \to \operatorname{Hom}_{\mathbb{Z}}(N, B)$,
+$\Theta(\psi)(y) = \psi(y)(1)$, is a bijection for every $G$-module $N$. It is additive, and it is
+natural in $N$: for a $G$-map $u \colon N' \to N$, $\Theta(\psi u) = \Theta(\psi)u$. Applied to the
+standard resolution, it gives an isomorphism of cochain complexes
+$\operatorname{Hom}_G(P_\bullet, M) \cong \operatorname{Hom}_{\mathbb{Z}}(P_\bullet, B)$. Now
+$P_\bullet \to \mathbb{Z}$ is also a resolution of $\mathbb{Z}$ by free abelian groups, since
+$\mathbb{Z}[G^{n+1}]$ is free on $G^{n+1}$ and exactness does not depend on the ring. So the
+cohomology of the right-hand side is $\operatorname{Ext}^n_{\mathbb{Z}}(\mathbb{Z}, B)$, which is $0$
+for $n \ge 1$ because $\mathbb{Z}$ is projective over $\mathbb{Z}$ (<Ref id="02KE" />, part 2). By
+<Ref id="04H4" />, $H^n(G, M) = 0$ for $n \ge 1$. In degree $0$, $gf = f$ for all $g$ says
+$f(xg) = f(x)$ for all $x, g$, so $f$ is constant.
+</Proof>
+
+Every $G$-module $A$ embeds in a coinduced module: let $\iota_A \colon A \to \operatorname{Map}(G, A)$,
+$\iota_A(a)(x) = xa$, where on the right $A$ is regarded as an abelian group. It is a $G$-map, since
+$(g\,\iota_A(a))(x) = \iota_A(a)(xg) = xga = \iota_A(ga)(x)$, and it is injective because
+$\iota_A(a)(1) = a$.
+
+<Theorem id="04HD" name="Dimension shifting" label="Corollary">
+Let $A$ be a $G$-module, and let $0 \to A \to M \to C \to 0$ be exact with $H^n(G, M) = 0$ for all
+$n \ge 1$; for instance $M = \operatorname{Map}(G, A)$ and $C = M/\iota_A(A)$. Then the connecting
+maps give isomorphisms
+$$
+H^n(G, C) \cong H^{n+1}(G, A) \quad (n \ge 1), \qquad H^1(G, A) \cong \operatorname{coker}\bigl(M^G \to C^G\bigr).
+$$
+</Theorem>
+
+<Proof>
+In the long exact sequence, $H^n(G, C) \to H^{n+1}(G, A)$ sits between $H^n(G, M) = 0$ and
+$H^{n+1}(G, M) = 0$ when $n \ge 1$, and for $n = 0$ the sequence reads
+$M^G \to C^G \to H^1(G, A) \to H^1(G, M) = 0$.
+</Proof>
+
+Dimension shifting reduces statements about all degrees to statements about degree $0$ or $1$, and it
+is the main technique of <Ref id="00QL" />.
+
+## Examples
+
+**Cyclic groups.** Let $G$ be cyclic of order $m \ge 1$ with generator $\sigma$, and let
+$N_G = 1 + \sigma + \cdots + \sigma^{m-1} \in \mathbb{Z}[G]$, the *norm element*. The ring $\mathbb{Z}[G]$
+is commutative, and $\sigma N_G = N_G$, so $(\sigma - 1)N_G = 0$. We claim that
+$$
+\cdots \xrightarrow{\;N_G\;} \mathbb{Z}[G] \xrightarrow{\;\sigma - 1\;} \mathbb{Z}[G] \xrightarrow{\;N_G\;} \mathbb{Z}[G] \xrightarrow{\;\sigma - 1\;} \mathbb{Z}[G] \xrightarrow{\;\varepsilon\;} \mathbb{Z} \to 0 ,
+$$
+where the maps are multiplication by the elements shown and $\varepsilon(\sum a_i\sigma^i) = \sum a_i$,
+is a free resolution of $\mathbb{Z}$. Write $x = \sum_{i=0}^{m-1} a_i\sigma^i$.
+
+- $\ker\varepsilon = (\sigma - 1)\mathbb{Z}[G]$: if $\sum a_i = 0$ then $x = \sum a_i(\sigma^i - 1)$, and
+  $\sigma^i - 1 = (\sigma - 1)(1 + \sigma + \cdots + \sigma^{i-1})$. The reverse inclusion holds since
+  $\varepsilon(\sigma - 1) = 0$.
+- $\ker(\sigma - 1) = \mathbb{Z}N_G$: the coefficient of $\sigma^i$ in $\sigma x$ is $a_{i-1}$ (indices
+  modulo $m$), so $\sigma x = x$ forces all $a_i$ to be equal. And $\mathbb{Z}N_G$ is the image of $N_G$,
+  because $N_Gx = \varepsilon(x)N_G$, which follows from $N_G\sigma^i = N_G$.
+- $\ker N_G = \ker\varepsilon = (\sigma - 1)\mathbb{Z}[G]$, again because $N_Gx = \varepsilon(x)N_G$.
+
+By part 2 of <Ref id="04H4" /> this resolution computes $H^n(G, A)$. A $G$-map
+$\varphi \colon \mathbb{Z}[G] \to A$ is determined by $\varphi(1)$, and composing $\varphi$ with
+multiplication by $u \in \mathbb{Z}[G]$ gives the map with value $\varphi(u) = u\varphi(1)$ at $1$. So
+$\operatorname{Hom}_G$ of the resolution is
+$$
+A \xrightarrow{\;\sigma - 1\;} A \xrightarrow{\;N_G\;} A \xrightarrow{\;\sigma - 1\;} A \xrightarrow{\;N_G\;} \cdots ,
+$$
+and for $k \ge 1$
+$$
+H^0(G, A) = A^G, \qquad H^{2k-1}(G, A) = \frac{\ker(N_G \colon A \to A)}{(\sigma - 1)A}, \qquad H^{2k}(G, A) = \frac{A^G}{N_GA} .
+$$
+For $A = \mathbb{Z}$ with trivial action, $\sigma - 1$ acts as $0$ and $N_G$ as multiplication by $m$, so
+$H^n(G, \mathbb{Z})$ is $\mathbb{Z}$, $0$, $\mathbb{Z}/m$, $0$, $\mathbb{Z}/m$, $\dots$ for
+$n = 0, 1, 2, 3, 4, \dots$. For a cyclic extension $L/K$ with group $G$, the formula in degree $1$ says
+$H^1(G, L^\times) = \lbrace a : N_{L/K}(a) = 1\rbrace/\lbrace \sigma(b)/b\rbrace$, and its vanishing is
+Hilbert's Theorem 90 for cyclic extensions (<Ref id="016T" />).
+
+**The infinite cyclic group.** Let $G = \langle t\rangle$ be infinite cyclic, so that
+$\mathbb{Z}[G] = \mathbb{Z}[t, t^{-1}]$ is the ring of Laurent polynomials. Then
+$0 \to \mathbb{Z}[G] \xrightarrow{\;t - 1\;} \mathbb{Z}[G] \xrightarrow{\;\varepsilon\;} \mathbb{Z} \to 0$
+is a free resolution: multiplication by $t - 1$ is injective because $\mathbb{Z}[t, t^{-1}]$ is an
+integral domain, and $\ker\varepsilon = (t - 1)\mathbb{Z}[G]$ as before, using also
+$t^{-i} - 1 = -t^{-i}(t^i - 1)$. Hence $H^0(G, A) = A^G$, $H^1(G, A) = A/(t - 1)A$ and $H^n(G, A) = 0$
+for $n \ge 2$. In cochain terms, a crossed homomorphism is determined by $c(t)$, which can be any
+element of $A$, and changing $c$ by $da$ changes $c(t)$ by $ta - a$. (Given $a \in A$, put
+$c(t^k) = u_ka$, where $u_k \in \mathbb{Z}[G]$ is the unique element with $(t - 1)u_k = t^k - 1$, namely
+$u_0 = 0$, $u_k = 1 + t + \cdots + t^{k-1}$ for $k \gt 0$ and $u_k = -(t^{-1} + \cdots + t^{k})$ for $k \lt 0$.
+Multiplying by $t - 1$, which is injective, shows $u_{k+l} = u_k + t^ku_l$, which is the cocycle condition, and
+$c(t) = a$.) This example returns, for the
+profinite completion $\hat{\mathbb{Z}}$, as the Galois group of a finite field.
+
+**Kummer theory for $\mathbb{Q}(i)$.** In the isomorphism (2) take $L = \mathbb{Q}(i)$, $K = \mathbb{Q}$,
+$n = 2$. Here $\mu_2 = \lbrace \pm 1\rbrace \subset \mathbb{Q}$, so
+$H^1(G, \mu_2) = \operatorname{Hom}(\mathbb{Z}/2, \lbrace\pm 1\rbrace)$ has order $2$, matching the
+computation in the introduction: the class of $-1 = i^2$ maps to the crossed homomorphism
+$\sigma \mapsto \sigma(i)/i = -1$ for complex conjugation $\sigma$, which is the nontrivial
+homomorphism.
+
+## Exercises
+
+<Exercise id="04HE" difficulty="1" about="04H4">
+Let $G = \lbrace 1, \sigma\rbrace$ have order $2$ and act on $\mathbb{Z}$ by $\sigma a = -a$. Compute
+$H^0(G, \mathbb{Z})$ and $H^1(G, \mathbb{Z})$, once with crossed homomorphisms and once with the formula
+for cyclic groups. Also compute $H^n(\mathbb{Z}/m, \mathbb{Z}/m)$ for trivial action and all $n$.
+
+<Solution>
+
+The invariants are $\lbrace a : -a = a\rbrace = 0$. A crossed homomorphism has $c(1) = 0$ and is
+determined by $a = c(\sigma)$; the only condition left is at $(\sigma, \sigma)$:
+$0 = c(\sigma^2) = c(\sigma) + \sigma c(\sigma) = a - a$, which always holds. So $Z^1 \cong \mathbb{Z}$.
+The principal ones are $\sigma \mapsto \sigma b - b = -2b$, so $B^1 \cong 2\mathbb{Z}$ and
+$H^1(G, \mathbb{Z}) \cong \mathbb{Z}/2$. With the cyclic formula: $N_G = 1 + \sigma$ acts as $a - a = 0$,
+so $\ker N_G = \mathbb{Z}$, and $(\sigma - 1)\mathbb{Z} = 2\mathbb{Z}$, giving $\mathbb{Z}/2$ again.
+
+For $G$ cyclic of order $m$ acting trivially on $A = \mathbb{Z}/m$: $\sigma - 1$ acts as $0$ and $N_G$ as
+multiplication by $m$, which is $0$ on $\mathbb{Z}/m$. So every kernel is $\mathbb{Z}/m$ and every
+image is $0$, and $H^n(\mathbb{Z}/m, \mathbb{Z}/m) \cong \mathbb{Z}/m$ for all $n \ge 0$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="04HF" difficulty="2" about="04HB">
+Let $G = \mathbb{Z}/2 = \lbrace 0, 1\rbrace$ act trivially on $A = \mathbb{Z}/2$.
+
+1. Show that the cocycle $f$ with $f(1, 1) = 1$ and $f = 0$ elsewhere, which comes from the extension
+   $\mathbb{Z}/4$, is not a coboundary.
+2. Which cocycle does the extension $\mathbb{Z}/2 \times \mathbb{Z}/2$ (with $A$ the first factor) give
+   with the section $s(g) = (0, g)$?
+3. Use the formula for cyclic groups to show that $H^2(G, A)$ has exactly two elements, and deduce
+   that these two extensions are, up to equivalence, all the extensions of $G$ by $A$.
+
+<Solution>
+
+1. For $c \colon G \to A$, $(dc)(g, h) = c(h) - c(g + h) + c(g)$. If $f = dc$, then evaluating at
+   $(0, 0)$ gives $0 = f(0, 0) = c(0)$, and then at $(1, 1)$, $1 = f(1, 1) = 2c(1) - c(0) = 0$ in
+   $\mathbb{Z}/2$, a contradiction.
+2. The section $s(g) = (0, g)$ is a homomorphism, so $f = 0$ by (3). This extension is split.
+3. The formula for a cyclic group of order $2$ acting trivially on $\mathbb{Z}/2$ gives
+   $H^2 = A^G/N_GA = (\mathbb{Z}/2)/2(\mathbb{Z}/2) = \mathbb{Z}/2$, consistent with the two classes
+   $0$ (split extension) and $[f]$ (the extension $\mathbb{Z}/4$). By the classification theorem, every
+   extension of $\mathbb{Z}/2$ by $\mathbb{Z}/2$ is equivalent to one of these two, so every group of
+   order $4$ with a subgroup of order $2$ is isomorphic to $\mathbb{Z}/4$ or $(\mathbb{Z}/2)^2$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="04HG" difficulty="2" about="04H5">
+Let $G$ be a finite group and $m \ge 1$. Using the long exact sequence of
+$0 \to \mathbb{Z} \xrightarrow{m} \mathbb{Z} \to \mathbb{Z}/m \to 0$ (trivial actions), show that
+$\operatorname{Hom}(G, \mathbb{Z}/m)$ is isomorphic to the subgroup of $H^2(G, \mathbb{Z})$ of elements
+killed by $m$.
+
+<Hint>
+
+Multiplication by $m$ on $\mathbb{Z}$ induces multiplication by $m$ on $H^n(G, \mathbb{Z})$, because
+$H^n(G, -)$ is additive.
+
+</Hint>
+
+<Solution>
+
+The long exact sequence contains
+$$
+H^1(G, \mathbb{Z}) \to H^1(G, \mathbb{Z}/m) \xrightarrow{\;\delta\;} H^2(G, \mathbb{Z}) \xrightarrow{\;m\;} H^2(G, \mathbb{Z}) .
+$$
+The last map is the map induced by multiplication by $m$ on $\mathbb{Z}$, which is $m$ times the
+identity, as $H^2(G, -)$ is additive. By the proposition on trivial actions,
+$H^1(G, \mathbb{Z}) = \operatorname{Hom}(G, \mathbb{Z}) = 0$, since $G$ is finite and $\mathbb{Z}$ is
+torsion-free, and $H^1(G, \mathbb{Z}/m) = \operatorname{Hom}(G, \mathbb{Z}/m)$. Exactness says that
+$\delta$ is injective with image the kernel of multiplication by $m$. For $G$ cyclic of order $n$ this
+gives $\operatorname{Hom}(\mathbb{Z}/n, \mathbb{Z}/m) \cong \mathbb{Z}/\gcd(m, n)$, which is indeed
+the $m$-torsion of $H^2(G, \mathbb{Z}) = \mathbb{Z}/n$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="04HH" difficulty="3" about="04H1">
+Let $A$ be a $G$-module. A *$G$-torsor under $A$* is a nonempty set $X$ with an action of the group $A$,
+written $(a, x) \mapsto a + x$, that is simply transitive (for $x, y \in X$ there is exactly one
+$a$ with $a + x = y$), together with an action of $G$ on $X$ such that $g(a + x) = ga + gx$. An
+isomorphism of torsors is a bijection compatible with both actions. Show that isomorphism classes of
+$G$-torsors under $A$ are in bijection with $H^1(G, A)$, with the trivial class corresponding to $A$
+itself.
+
+<Hint>
+
+Choose a point $x \in X$ and compare $gx$ with $x$.
+
+</Hint>
+
+<Solution>
+
+Given $X$ and $x \in X$, let $c(g)$ be the unique element of $A$ with $gx = c(g) + x$. Then
+$$
+(gh)x = g(c(h) + x) = gc(h) + gx = \bigl(gc(h) + c(g)\bigr) + x ,
+$$
+so $c(gh) = c(g) + gc(h)$ and $c$ is a crossed homomorphism. Another point is $x' = b + x$, and
+$gx' = gb + c(g) + x = \bigl(gb - b + c(g)\bigr) + x'$, so $c$ changes by the coboundary $db$. An
+isomorphism $\theta \colon X \to X'$ carries $x$ to a point $\theta(x)$ with the same cocycle, since
+$g\theta(x) = \theta(gx) = c(g) + \theta(x)$. So the class $[c] \in H^1(G, A)$ depends only on the
+isomorphism class of $X$.
+
+Surjectivity: for a crossed homomorphism $c$, let $X_c = A$ with $A$ acting by addition and
+$g * x = c(g) + gx$. This is an action: $g * (h * x) = c(g) + gc(h) + ghx = c(gh) + ghx = (gh) * x$,
+and $1 * x = x$ since $c(1) = 0$. It is compatible: $g * (a + x) = c(g) + ga + gx = ga + g * x$. With
+the point $0$, $g * 0 = c(g) + 0$, so $X_c$ gives $c$. Injectivity: if $X$, $X'$ give cohomologous
+cocycles, move the base point of $X'$ so that the cocycles are equal, say $gx = c(g) + x$ and
+$gx' = c(g) + x'$. Then $\theta(a + x) = a + x'$ is a bijection compatible with $A$, and
+$\theta(g(a + x)) = \theta(ga + c(g) + x) = ga + c(g) + x' = g(a + x')$. The trivial class is $c = 0$,
+that is, $X_0 = A$ with its own action.
+
+</Solution>
+</Exercise>
+
+<Exercise id="04HI" difficulty="2" about="04HC">
+Prove directly with crossed homomorphisms that $H^1(G, \operatorname{Map}(G, B)) = 0$ for every
+abelian group $B$.
+
+<Hint>
+
+Try $b(x) = c(x)(1)$, or a small modification of it.
+
+</Hint>
+
+<Solution>
+
+Let $M = \operatorname{Map}(G, B)$ and let $c \colon G \to M$ be a crossed homomorphism:
+$c(gh) = c(g) + g\,c(h)$, which evaluated at $x \in G$ reads $c(gh)(x) = c(g)(x) + c(h)(xg)$. Define
+$b \in M$ by $b(x) = -c(x)(1)$. Then
+$$
+(gb - b)(x) = b(xg) - b(x) = -c(xg)(1) + c(x)(1) = -\bigl(c(x)(1) + c(g)(x)\bigr) + c(x)(1) = -c(g)(x),
+$$
+using the cocycle identity with $(x, g)$ at the point $1$. So $c(g) = -(gb - b) = g(-b) - (-b)$, and
+$c$ is principal.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The next chapter, <Ref id="00QL" />, compares the cohomology of a group with that of its subgroups and
+quotients (restriction, inflation, corestriction and Shapiro's lemma), using the cochains and the
+dimension shifting of this chapter. For finite groups the cohomology and homology are spliced into
+Tate cohomology in <Ref id="0DI3" />, and the cyclic computation above becomes its periodicity. For
+profinite groups such as absolute Galois groups, <Ref id="00QN" /> restricts to continuous cochains,
+and Galois cohomology proper starts in <Ref id="00QO" />, where the Kummer isomorphism (2) is
+extended to all fields. The interpretation of $H^1$ through splittings and of $H^2$ through extensions
+returns in deformation theory (<Ref id="003M" />), where $H^1$ of the adjoint representation is a
+tangent space and $H^2$ holds the obstructions to lifting.

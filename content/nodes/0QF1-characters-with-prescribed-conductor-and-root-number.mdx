@@ -1,0 +1,618 @@
+---
+id: "0QF1"
+title: "Characters, conductors and deep twists"
+summary: "Tate's constant under shallow twists, characters with prescribed conductors and root numbers, conductors through the norm of a cubic extension, and deep twists on $\\mathrm{GL}_2$."
+kind: theorem
+area: automorphic-forms
+level: research
+unit: gl3-tools
+requires: ["00U3"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 70
+sources:
+  - "jacquet-shalika1985"
+  - "jacquet-langlands1970"
+  - "lean-flt"
+lean:
+  - "LanglandsTunnell.TateLocal.stdRootNumberAt_mul_of_hasConductorExponentAt_zero"
+  - "LanglandsTunnell.TateLocal.stdRootNumberAt_mul_of_two_mul_conductorExponent_le"
+  - "LanglandsTunnell.CubicInduction.exists_prod_eq_localChar_and_prod_stdRootNumberAt_eq_of_saturated"
+  - "LanglandsTunnell.TateLocal.exists_hasConductorExponentAt_comp_norm_and_le_ramificationIdx_mul"
+  - "LanglandsTunnell.TateLocal.hasConductorExponentAt_comp_norm_of_finrank_eq_three"
+  - "AutomorphicForm.WhittakerModel.exists_torusZeta_dual_eq_stdRootNumberAt_mul_stdRootNumberAt_mul_of_admissible_of_le_of_norm_eq_one"
+tags: []
+---
+
+Let $p$ be an odd prime and let $\lambda$ be a character of $\mathbb{Q}_p^\times$ that is trivial on $1 + p^2\mathbb{Z}_p$ but
+not on $1 + p\mathbb{Z}_p$, so that its conductor exponent is $2$. For $x, y \in p\mathbb{Z}_p$ the product $(1 + x)(1 + y)$
+differs from $1 + x + y$ by a factor in $1 + p^2\mathbb{Z}_p$, so $x \mapsto \lambda(1 + x)$ is a character of the additive group
+$p\mathbb{Z}_p/p^2\mathbb{Z}_p$, and it is not trivial. Every nontrivial character of this group has the form $x \mapsto \psi(cx)$ for the standard additive character
+$\psi$ of $\mathbb{Q}_p$ and some $c$ with $p^2c \in \mathbb{Z}_p^\times$. Tate's local constant of $\lambda$ is then a Gauss sum over
+$(\mathbb{Z}/p^2)^\times$, and this Gauss sum can be evaluated: all its terms cancel except those near $c$, and the result is
+$\varepsilon(\tfrac12, \lambda, \psi) = \lambda(c)^{-1}\psi(c)$ (<Ref id="0QQC" /> below).
+
+Now twist $\lambda$ by a character $\zeta$ that is trivial on $1 + p\mathbb{Z}_p$. The product $\lambda\zeta$ has the same restriction to
+$1 + p\mathbb{Z}_p$, hence the same $c$, and the same formula gives $\varepsilon(\tfrac12, \lambda\zeta, \psi) = \zeta(c)^{-1}\varepsilon(\tfrac12, \lambda, \psi)$.
+The root number of the twist depends on $\zeta$ only through the single value $\zeta(c)$.
+
+This is the simplest case of a general phenomenon. When a character $\lambda$ is ramified much more deeply than an object it twists,
+the local constant of the twist depends on that object only through a few simple invariants. For the character $\zeta$ above the
+invariant is one of its values. For an irreducible representation of $\operatorname{GL}_2(\mathbb{Q}_p)$ we shall see that it is the
+central character. The case of characters serves here as a model. It is the case of $\operatorname{GL}_2$, which has its own
+proof (<Ref id="0QQ8" /> below), that later chapters use.
+
+These questions come from the cubic step in Tunnell's proof of the Langlands-Tunnell theorem. There we need the
+local factors of an automorphic representation of $\operatorname{GL}_3$ at finitely many bad primes, and we never compute its
+local components there. Instead we twist everything by a Dirichlet character that is very deeply ramified at those primes. After the
+twist the local factors depend only on data we control. To carry this out we have to know how conductors behave under products and
+under the norm map of a cubic extension, how to find characters whose conductors and root numbers have prescribed values, and what a
+deep twist does to a representation of $\operatorname{GL}_2$. These local facts are proved here.
+
+## Conductors
+
+Throughout, $F$ is a non-archimedean local field with ring of integers $\mathcal{O}$, maximal ideal $\mathfrak{p}$, uniformiser
+$\varpi$ and residue field of order $q$, and $v$ is its normalised valuation. We put $U^{(0)} = \mathcal{O}^\times$ and
+$U^{(m)} = 1 + \mathfrak{p}^m$ for $m \ge 1$, and we write $S_n = \varpi^n\mathcal{O}^\times$ for the shells, so that $F^\times$ is
+the disjoint union of the $S_n$. A *character* is a quasi-character in the sense of <Ref id="04QC" />, and $a(\chi)$ is its conductor
+exponent, the least $a \ge 0$ with $\chi(U^{(a)}) = 1$.
+
+<Theorem id="0QQ0" name="Conductors of products and characters of given conductor" label="Lemma">
+1. For characters $\chi_1, \chi_2$ of $F^\times$, $a(\chi_1\chi_2) \le \max(a(\chi_1), a(\chi_2))$, with equality if
+   $a(\chi_1) \ne a(\chi_2)$.
+2. Let $a \ge 0$ be an integer, with $a \ne 1$ if $q = 2$, and let $z \in \mathbb{C}^\times$. There is a character $\chi$ of $F^\times$
+   with $a(\chi) = a$, $\chi(\varpi) = z$ and $\lvert\chi(u)\rvert = 1$ for all $u \in \mathcal{O}^\times$. If $q = 2$, no character
+   has conductor exponent $1$.
+</Theorem>
+
+<Proof>
+Part 1. Put $a_i = a(\chi_i)$ and suppose $a_1 \le a_2$. Both characters are trivial on $U^{(a_2)}$, and so is their product. If
+$a_1 \lt a_2$, then $a_2 \ge 1$ and $\chi_1$ is trivial on $U^{(a_2 - 1)}$, while $\chi_2$ is not. So $\chi_1\chi_2$ is not trivial
+on $U^{(a_2 - 1)}$, and $a(\chi_1\chi_2) = a_2$.
+
+Part 2. For $a = 0$ take the unramified character with $\chi(\varpi) = z$. Let $a \ge 1$. The group $A = \mathcal{O}^\times/U^{(a)}$ is
+finite and abelian, and $B = U^{(a - 1)}/U^{(a)}$ is a subgroup of it. For $a \ge 2$ the map $1 + x \mapsto x$ identifies $B$ with
+$\mathfrak{p}^{a - 1}/\mathfrak{p}^a$, which has $q$ elements. For $a = 1$, $B = A$ is the multiplicative group of the residue field,
+with $q - 1$ elements. In either case, under our assumption, $B$ is not trivial, so it has a nontrivial character
+(<Ref id="01C5" />, part 5), and this extends to a character $\eta$ of $A$ (<Ref id="01C7" />). Its values are roots of unity
+(<Ref id="01C5" />, part 1). Every $x \in F^\times$ is uniquely $\varpi^nu$ with $u \in \mathcal{O}^\times$, and
+$\chi(\varpi^nu) = z^n\eta(u \bmod U^{(a)})$ is a homomorphism, continuous because it is trivial on the open subgroup $U^{(a)}$.
+It is trivial on $U^{(a)}$ and not on $U^{(a - 1)}$, so $a(\chi) = a$. If $q = 2$, then $U^{(0)} = U^{(1)}$, since the residue field
+has only one nonzero element, so a character trivial on $U^{(1)}$ is unramified.
+</Proof>
+
+## Tate's constant as a Gauss integral
+
+Fix a nontrivial additive character $\psi$ of $F$ with conductor exponent $d = d(\psi)$, so that $\psi$ is trivial on
+$\mathfrak{p}^{-d}$ and not on $\mathfrak{p}^{-d-1}$, and let $dx$ be the self-dual Haar measure, with
+$\operatorname{vol}(\mathcal{O}) = q^{-d/2}$ (<Ref id="04QA" />). As in <Ref id="00U3" /> we write
+$\varepsilon(s, \chi, \psi) = \varepsilon(\chi\lvert\cdot\rvert^s, \psi)$ for Tate's local constant of <Ref id="04QO" />. For ramified $\chi$
+that constant is an integral over $\mathcal{O}^\times$. It is more useful to write it as an integral over one shell, and to know that
+the analogous integrals over all other shells vanish. The vanishing is always proved in the same way. A substitution
+$x \mapsto xu$ with $u \in \mathcal{O}^\times$ does not change the integral over a shell, but it changes the integrand. On every
+shell except one, $u$ can be chosen so that only one of the two factors $\chi(x)^{-1}$ and $\psi(x)$ feels the substitution, and then
+the integral cancels.
+
+<Theorem id="0QQ1" name="Tate's constant on one shell" label="Lemma">
+Let $\chi$ be a character of $F^\times$ with $a = a(\chi) \ge 1$.
+
+1. For every integer $k$, $\int_{S_k}\chi(x)^{-1}\psi(x)\,dx = 0$ unless $k = -(a + d)$.
+2. For all $s \in \mathbb{C}$,
+   $$
+   \varepsilon(s, \chi, \psi) = q^{-(a + d)s}\,\varepsilon(0, \chi, \psi), \qquad \varepsilon(0, \chi, \psi) = \int_{S_{-(a + d)}}\chi(x)^{-1}\psi(x)\,dx .
+   $$
+3. For $m \in \mathbb{Z}$ and $y \in F^\times$, the integral $\int_{S_m}\chi(x)^{-1}\psi(xy)\,dx$ vanishes unless $v(y) = -(m + a + d)$,
+   and in that case it equals $\chi(y)\lvert y\rvert^{-1}\varepsilon(0, \chi, \psi)$.
+4. $\varepsilon(0, \chi, \psi)\,\varepsilon(0, \chi^{-1}, \psi) = \chi(-1)\,q^{a + d}$. If $\chi$ is unitary, then
+   $\lvert\varepsilon(\tfrac12, \chi, \psi)\rvert = 1$; this holds for unitary unramified $\chi$ as well.
+</Theorem>
+
+<Proof>
+Part 1. Write $J_k$ for the integral, and distinguish three ranges of $k$.
+
+Suppose first that $k \ge -d$. Then $\psi = 1$ on $S_k \subseteq \mathfrak{p}^{-d}$. The substitution
+$x \mapsto xu$, for $u \in \mathcal{O}^\times$, preserves $S_k$ and $dx$ (<Ref id="04Q2" />, part 4), so $J_k = \chi(u)^{-1}J_k$, and
+$J_k = 0$ because $\chi$ is ramified.
+
+Now let $-(a + d) \lt k \lt -d$, and put $j = -k - d$, so that $1 \le j \lt a$. For $w \in \mathfrak{p}^j$ the
+substitution $x \mapsto x(1 + w)$ preserves $S_k$ and $dx$, and $\psi(x(1 + w)) = \psi(x)\psi(xw) = \psi(x)$ because
+$xw \in \mathfrak{p}^{k + j} = \mathfrak{p}^{-d}$. So $J_k = \chi(1 + w)^{-1}J_k$ for all $w \in \mathfrak{p}^j$. Since $j \lt a$, $\chi$ is
+not trivial on $U^{(j)}$, and $J_k = 0$.
+
+Finally let $k \lt -(a + d)$. In the substitution $x \mapsto x(1 + w)$ with $w \in \mathfrak{p}^a$ the value of $\chi$ does not change, so
+$J_k = \int_{S_k}\chi(x)^{-1}\psi(x)\psi(xw)\,dx$ for each such $w$. Integrating over $w \in \mathfrak{p}^a$ and exchanging the integrals
+(<Ref id="04Q4" />) gives $\operatorname{vol}(\mathfrak{p}^a)J_k = \int_{S_k}\chi(x)^{-1}\psi(x)\int_{\mathfrak{p}^a}\psi(xw)\,dw\,dx$. By
+<Ref id="04Q8" /> the inner integral vanishes unless $x \in \mathfrak{p}^{-a - d}$, which is false on $S_k$. So $J_k = 0$.
+
+Part 2. <Ref id="04QO" /> gives, with $c = \chi\lvert\cdot\rvert^s$ and $n = a + d$,
+$\varepsilon(c, \psi) = q^nc(\varpi)^n\int_{\mathcal{O}^\times}\psi(\varpi^{-n}u)c(u)^{-1}\,d^\times u$, where $d^\times u = du$ on
+$\mathcal{O}^\times$. Substituting $x = \varpi^{-n}u$, so that $dx = q^n\,du$ and $c(x)^{-1} = c(\varpi)^nc(u)^{-1}$, turns this into
+$\int_{S_{-n}}\psi(x)c(x)^{-1}\,dx$. On $S_{-n}$ we have $\lvert x\rvert^{-s} = q^{-ns}$, which gives both formulas.
+
+Part 3. Substitute $x = x'/y$. Then $x' \in S_{m + v(y)}$, $dx = \lvert y\rvert^{-1}dx'$ and $\chi(x)^{-1} = \chi(y)\chi(x')^{-1}$, so the
+integral is $\chi(y)\lvert y\rvert^{-1}J_{m + v(y)}$. By part 1 this vanishes unless $m + v(y) = -(a + d)$, and then $J_{-(a+d)}$ is
+$\varepsilon(0, \chi, \psi)$ by part 2.
+
+Part 4. By <Ref id="04QV" />, $\varepsilon(c, \psi)\varepsilon(\hat c, \psi) = c(-1)$ with $\hat c = c^{-1}\lvert\cdot\rvert$. Take
+$c = \chi\lvert\cdot\rvert^s$ with $0 \lt \sigma(c) \lt 1$; then $\hat c = \chi^{-1}\lvert\cdot\rvert^{1 - s}$, and part 2 gives
+$q^{-(a + d)s}\varepsilon(0, \chi, \psi)\,q^{-(a + d)(1 - s)}\varepsilon(0, \chi^{-1}, \psi) = \chi(-1)$, which is the first claim. For unitary
+$\chi$, complex conjugation and the substitution $x \mapsto -x$ give
+$\overline{\varepsilon(0, \chi, \psi)} = \int_{S_{-(a+d)}}\chi(x)\psi(-x)\,dx = \chi(-1)\varepsilon(0, \chi^{-1}, \psi)$. Hence
+$\lvert\varepsilon(0, \chi, \psi)\rvert^2 = q^{a + d}$ and $\lvert\varepsilon(\frac12, \chi, \psi)\rvert = 1$. For unramified unitary $\chi$,
+$\varepsilon(\frac12, \chi, \psi) = q^{d/2}\chi(\varpi)^dq^{-d/2}$ by <Ref id="04QO" />, of absolute value $1$.
+</Proof>
+
+One consequence of this lemma is used again in later chapters, namely the effect of an unramified twist on the constant. It is part 1 of
+<Ref id="0QQ4" /> below. Part 2 of that theorem is the general form of the opening example, and explains why a shallow twist changes
+the constant so little. No later chapter depends on part 2 or on the additive parameters introduced for it, and a reader in a hurry may
+go straight to part 1 of the theorem.
+
+The opening example rested on writing a character near $1$ through the additive character $\psi$. The number $c$ found there gets a
+name.
+
+<Definition id="0QQ2" name="Additive parameter of a ramified character" notation="$c_\lambda$">
+Let $\lambda$ be a character of $F^\times$ with $a = a(\lambda) \ge 1$. An *additive parameter* of $\lambda$ (with respect to $\psi$) is an
+element $c_\lambda \in F^\times$ with $v(c_\lambda) = -(a + d)$ and
+$$
+\lambda(1 + x) = \psi(c_\lambda x) \qquad \text{for all } x \in \mathfrak{p}^{\lceil a/2\rceil} .
+$$
+</Definition>
+
+<Theorem id="0QQ3" name="Additive parameters exist" label="Lemma">
+Every character $\lambda$ with $a(\lambda) \ge 1$ has an additive parameter, and any two differ by a factor in $U^{(\lfloor a/2\rfloor)}$, where
+$a = a(\lambda)$.
+</Theorem>
+
+<Proof>
+Put $a = a(\lambda)$ and $m = \lceil a/2\rceil$. If $a = 1$, then $m = 1$, the condition on $\mathfrak{p}^m$ says only that $\lambda$ is
+trivial on $U^{(1)}$, and every $c$ with $v(c) = -(1 + d)$ is an additive parameter; any two differ by a unit, as claimed.
+
+Let $a \ge 2$, so $1 \le m \lt a$. For $x, y \in \mathfrak{p}^m$ we have $(1 + x)(1 + y) = (1 + x + y)(1 + xy/(1 + x + y))$ and
+$xy \in \mathfrak{p}^{2m} \subseteq \mathfrak{p}^a$. So $\phi(x) = \lambda(1 + x)$ is a homomorphism from the finite group
+$\mathfrak{p}^m/\mathfrak{p}^a$ to $\mathbb{C}^\times$. For $c \in \mathfrak{p}^{-a - d}$ the map $x \mapsto \psi(cx)$ is also a character of
+$\mathfrak{p}^m/\mathfrak{p}^a$, and it is trivial exactly when $c\mathfrak{p}^m \subseteq \mathfrak{p}^{-d}$, that is, when
+$c \in \mathfrak{p}^{-m - d}$. So $c \mapsto \psi(c\,\cdot)$ is an injective homomorphism from $\mathfrak{p}^{-a - d}/\mathfrak{p}^{-m - d}$
+to the character group of $\mathfrak{p}^m/\mathfrak{p}^a$. Both groups have $q^{a - m}$ elements (<Ref id="01C5" />, part 4), so it is
+bijective, and $\phi = \psi(c\,\cdot)$ for some $c \in \mathfrak{p}^{-a - d}$, unique modulo $\mathfrak{p}^{-m - d}$. Since $\lambda$ is not
+trivial on $U^{(a - 1)}$ and $a - 1 \ge m$, the character $\psi(c\,\cdot)$ is not trivial on $\mathfrak{p}^{a - 1}$, so
+$c\mathfrak{p}^{a - 1} \not\subseteq \mathfrak{p}^{-d}$ and $v(c) = -(a + d)$. Two choices differ by an element of
+$\mathfrak{p}^{-m - d} = c\,\mathfrak{p}^{a - m}$, that is, by a factor in $1 + \mathfrak{p}^{a - m} = U^{(\lfloor a/2\rfloor)}$.
+</Proof>
+
+In the next theorem, part 1 says how the constant moves under an unramified twist. Part 2 says that a twist by a character ramified
+at most half as deeply as $\lambda$ changes the constant by a single value of the twisting character.
+
+<Theorem id="0QQ4" name="Tate's constant under unramified and shallow twists" lean="LanglandsTunnell.TateLocal.stdRootNumberAt_mul_of_hasConductorExponentAt_zero LanglandsTunnell.TateLocal.stdRootNumberAt_mul_of_two_mul_conductorExponent_le">
+Let $\lambda$ be a character of $F^\times$ with $a = a(\lambda)$.
+
+1. For every unramified character $u$, $\varepsilon(s, \lambda u, \psi) = u(\varpi)^{a + d}\,\varepsilon(s, \lambda, \psi)$.
+2. Suppose $a \ge 1$ and let $c_\lambda$ be an additive parameter of $\lambda$. For every character $\zeta$ with $2a(\zeta) \le a$,
+   $$
+   \varepsilon(s, \lambda\zeta, \psi) = \zeta(c_\lambda)^{-1}\,\varepsilon(s, \lambda, \psi) .
+   $$
+</Theorem>
+
+<Proof>
+Part 1. If $a = 0$, then $\lambda u$ is unramified and <Ref id="04QO" /> gives
+$\varepsilon(s, \lambda u, \psi) = q^{d/2}(\lambda u)(\varpi)^dq^{-ds} = u(\varpi)^d\varepsilon(s, \lambda, \psi)$. If $a \ge 1$, then
+$a(\lambda u) = a$ by <Ref id="0QQ0" />, and on the shell $S_{-(a + d)}$ we have $u(x)^{-1} = u(\varpi)^{a + d}$. The formula of
+<Ref id="0QQ1" />, part 2, for $\lambda u$ is therefore $u(\varpi)^{a + d}$ times the one for $\lambda$.
+
+Part 2. Put $m = \lceil a/2\rceil$, $c = c_\lambda$, and $\chi = \lambda\zeta$. Since $a(\zeta) \le a/2 \lt a$, <Ref id="0QQ0" /> gives
+$a(\chi) = a$, and since $a(\zeta) \le m$, also $\chi(1 + x) = \psi(cx)$ for $x \in \mathfrak{p}^m$. If $a = 1$, then $\zeta$ is
+unramified, and part 1 gives the claim, because $\zeta(c)^{-1} = \zeta(\varpi)^{1 + d}$. Let $a \ge 2$; then $\lfloor a/2\rfloor \ge 1$.
+For $w \in \mathfrak{p}^m$ the substitution $x \mapsto x(1 + w)$ preserves $S_{-(a+d)}$ and $dx$, and
+$$
+\chi(x(1 + w))^{-1}\psi(x(1 + w)) = \chi(x)^{-1}\psi(x)\,\psi\bigl((x - c)w\bigr) .
+$$
+So the integral $\varepsilon(0, \chi, \psi)$ does not change when its integrand is multiplied by $\psi((x - c)w)$. We average over
+$w \in \mathfrak{p}^m$ as in the proof of <Ref id="0QQ1" />. By <Ref id="04Q8" /> the average of $\psi((x - c)w)$ is $1$ if
+$x - c \in \mathfrak{p}^{-m - d}$ and $0$ otherwise. Hence $\varepsilon(0, \chi, \psi)$ is the integral of $\chi(x)^{-1}\psi(x)$ over the set of $x \in S_{-(a + d)}$ with
+$x - c \in \mathfrak{p}^{-m - d}$. Since $v(c) = -(a + d)$, that set is $D = c\,U^{(a - m)} = c\,U^{(\lfloor a/2\rfloor)}$. The same holds for
+$\chi = \lambda$. Now $a(\zeta) \le \lfloor a/2\rfloor$, so $\zeta(x) = \zeta(c)$ for $x \in D$, and therefore
+$\varepsilon(0, \lambda\zeta, \psi) = \zeta(c)^{-1}\varepsilon(0, \lambda, \psi)$. Both characters have conductor exponent $a$, so
+<Ref id="0QQ1" />, part 2, multiplies both sides by the same power $q^{-(a + d)s}$.
+</Proof>
+
+Part 2 is consistent with part 1. For unramified $\zeta$ the value $\zeta(c_\lambda)^{-1}$ is $\zeta(\varpi)^{a + d}$, because
+$v(c_\lambda) = -(a + d)$. The bound $2a(\zeta) \le a$ is what makes $\zeta$ constant on the small set $D$ near $c_\lambda$ that carries the
+Gauss integral. Without it the twist moves weight to other parts of the shell, and the formula fails (<Ref id="0QQD" />).
+
+## Three characters with prescribed conductors, product and root number
+
+Later we start from a Hecke character $\nu$ of a cubic field and construct from it an automorphic form on $\operatorname{GL}_3$. At a bad
+prime $p$ we do not know which local representation belongs to $\nu$, and we use a stand-in for it. This is a principal series
+$I(\nu_1, \nu_2, \nu_3)$, induced from three characters of $\mathbb{Q}_p^\times$ just as $B(\mu_1, \mu_2)$ is induced from two. Its
+$L$-factor is $\prod_iL(s, \nu_i)$ and its $\varepsilon$-factor is $\prod_i\varepsilon(s, \nu_i, \psi)$, and these must agree with the factors
+that $\nu$ has at the places above $p$. When $\nu$ is ramified at all these places its $L$-factors are $1$, so we want all three $\nu_i$ to be
+ramified. The $\varepsilon$-factors then agree if the sum of the three conductor exponents and the product of the three root numbers have
+the right values. In addition the product $\nu_1\nu_2\nu_3$ must be a given character, the central character.
+
+So three quantities are prescribed. Part 1 of <Ref id="0QQ4" /> shows how to move a root number while the conductors stay fixed.
+
+<Theorem id="0QQ5" name="Three characters with prescribed conductor sum, product and root number" lean="LanglandsTunnell.CubicInduction.exists_prod_eq_localChar_and_prod_stdRootNumberAt_eq_of_saturated">
+Let $\omega$ be a unitary character of $F^\times$ with $t = a(\omega)$, let $A$ be an integer with $A \ge 2t + 10$, and let
+$\beta \in \mathbb{C}$ with $\lvert\beta\rvert = 1$. There are unitary characters $\nu_1, \nu_2, \nu_3$ of $F^\times$, all ramified, with
+$$
+a(\nu_1) + a(\nu_2) + a(\nu_3) = A, \qquad \nu_1\nu_2\nu_3 = \omega, \qquad
+\prod_{i = 1}^3\varepsilon(\tfrac12, \nu_i, \psi) = \beta .
+$$
+One can take $a(\nu_1) = a(\nu_3) \gt a(\nu_2) \ge 2$.
+</Theorem>
+
+<Proof>
+The idea is to choose the first two characters with different conductors, let the third be determined by the product, and then correct
+the root number by twisting $\nu_1$ by an unramified character $u$ and $\nu_2$ by $u^{-1}$. This leaves the product and the
+conductors alone. It moves the root number because the two conductors are different.
+
+Let $a_2 \in \lbrace 2, 3\rbrace$ have the parity of $A$, and put $a_1 = (A - a_2)/2$. Then $a_1 \ge (A - 3)/2 \ge t + \frac72$, so
+$a_1 \ge t + 4$, and in particular $a_1 \gt t$ and $a_1 \ge 4 \gt a_2$. By <Ref id="0QQ0" />, part 2 (which applies because
+$a_1, a_2 \ge 2$), there are unitary characters $\nu'_1, \nu'_2$ with $a(\nu'_i) = a_i$. Put $\nu'_3 = \omega(\nu'_1\nu'_2)^{-1}$. By
+<Ref id="0QQ0" />, part 1, $a(\nu'_1\nu'_2) = a_1$ since $a_2 \lt a_1$, and then $a(\nu'_3) = a_1$ since $t \lt a_1$. So the three
+conductor exponents are $a_1, a_2, a_1$, all positive, with sum $2a_1 + a_2 = A$, and $\nu'_1\nu'_2\nu'_3 = \omega$.
+
+Let $\beta_0 = \prod_i\varepsilon(\frac12, \nu'_i, \psi)$, which has absolute value $1$ by <Ref id="0QQ1" />, part 4. Choose
+$z \in \mathbb{C}$ with $\lvert z\rvert = 1$ and $z^{a_1 - a_2} = \beta/\beta_0$; this is possible because $a_1 - a_2 \ge 1$. Let $u$ be the
+unramified character with $u(\varpi) = z$, and put $\nu_1 = \nu'_1u$, $\nu_2 = \nu'_2u^{-1}$, $\nu_3 = \nu'_3$. These are unitary, have the same
+conductor exponents and the same product $\omega$. By <Ref id="0QQ4" />, part 1,
+$$
+\prod_{i=1}^3\varepsilon(\tfrac12, \nu_i, \psi) = z^{a_1 + d}\,z^{-(a_2 + d)}\,\beta_0 = z^{a_1 - a_2}\beta_0 = \beta . 
+$$
+</Proof>
+
+The bound $A \ge 2t + 10$ is generous, and it does not depend on $q$; it is convenient rather than sharp. Some lower bound is necessary.
+Since $a(\nu_1\nu_2\nu_3) \le \max_i a(\nu_i)$ by <Ref id="0QQ0" />, one of the three characters has conductor exponent at least $t$, so $A \ge t + 2$ is
+needed. If $q = 2$ there are no characters of conductor exponent $1$, so then $A \ge 6$ is needed as well.
+
+## Composing with the norm of a cubic extension
+
+To twist a Hecke character of a cubic field $K$ by a Dirichlet character, one composes the Dirichlet character with the norm. If $w$ is a place of $K$ above
+$p$, a character $\lambda$ of $\mathbb{Q}_p^\times$ gives the character $\lambda \circ N_{K_w/\mathbb{Q}_p}$ of $K_w^\times$. We need to know how
+deeply ramified it is. As an example,
+take the field of discriminant $-23$ generated by a root of $x^3 - x - 1$. Modulo $23$ the polynomial factors
+as $(x - 3)(x - 10)^2$, and $23 = \mathfrak{p}_1\mathfrak{p}_2^2$: one place with $K_w = \mathbb{Q}_{23}$, and one place where $K_w$ is a
+ramified quadratic extension of $\mathbb{Q}_{23}$. At the first place $\lambda \circ N = \lambda$. At the second the theorem below shows
+that $a(\lambda \circ N) = 2a(\lambda) - 1$ for $a(\lambda) \ge 2$.
+
+<Theorem id="0QQ6" name="Conductor of a character composed with the norm" lean="LanglandsTunnell.TateLocal.exists_hasConductorExponentAt_comp_norm_and_le_ramificationIdx_mul LanglandsTunnell.TateLocal.hasConductorExponentAt_comp_norm_of_finrank_eq_three">
+Let $E/\mathbb{Q}_p$ be a finite extension of degree $n \le 3$ with ramification index $e$, let $N = N_{E/\mathbb{Q}_p}$, and let
+$\lambda$ be a character of $\mathbb{Q}_p^\times$ with $a = a(\lambda)$.
+
+1. If $a = 0$, then $a(\lambda \circ N) = 0$. If $a \ge 1$, then $a(\lambda \circ N) \le e(a - 1) + 1 \le ea$.
+2. If $p \nmid n$ and $a \ge 2$, then $a(\lambda \circ N) = e(a - 1) + 1$.
+3. If $a \ge 4$, then $a(\lambda \circ N) \ge e(a - 1 - v_p(n)) + 1 \ge e(a - 2) + 1$.
+</Theorem>
+
+<Proof>
+For the upper bound we show that the norm maps a sufficiently small unit group of $E$ into $U^{(a)}$, by expanding a determinant.
+For the lower bound we evaluate $\lambda \circ N$ on elements of $\mathbb{Q}_p$, whose norm is simply their $n$-th power.
+
+Write $U_E^{(m)}$ for the unit groups of $E$, $v_E$ for its normalised valuation, and choose a $\mathbb{Z}_p$-basis of
+$\mathcal{O}_E$, which is free of rank $n$ (<Ref id="03N0" />). For $y \in \mathcal{O}_E$ let $M_y$ be the matrix of multiplication by $y$ in
+this basis; it has entries in $\mathbb{Z}_p$, and $N(y) = \det M_y$ (<Ref id="01WK" />). Recall that $v_E(x) = e\,v_p(x)$ for
+$x \in \mathbb{Q}_p$ (<Ref id="03N0" />, part 4).
+
+Part 1. For $u \in \mathcal{O}_E^\times$ both $N(u)$ and $N(u^{-1}) = N(u)^{-1}$ lie in $\mathbb{Z}_p$, so $N(u) \in \mathbb{Z}_p^\times$; this
+gives the case $a = 0$. Let $a \ge 1$ and $x \in U_E^{(e(a - 1) + 1)}$. Since $v_E(p^{a - 1}) = e(a - 1)$, we can write $x = 1 + p^{a - 1}t$
+with $v_E(t) \ge 1$. Expanding the determinant,
+$$
+N(x) = \det(1 + p^{a - 1}M_t) = 1 + \sum_{k = 1}^n p^{k(a - 1)}c_k ,
+$$
+where $c_k \in \mathbb{Z}_p$ is the sum of the principal $k \times k$ minors of $M_t$. Modulo $p$, $M_t$ is the matrix of multiplication by $t$
+on $\mathcal{O}_E/p\mathcal{O}_E$, which is nilpotent because $v_E(t^e) \ge e = v_E(p)$. A nilpotent matrix over the field $\mathbb{F}_p$ has
+characteristic polynomial $X^n$, and the $c_k$ are, up to sign, the coefficients of the characteristic polynomial of $M_t$. So
+$c_k \in p\mathbb{Z}_p$ for $k \ge 1$, and each term of the sum lies in $p^{1 + k(a - 1)}\mathbb{Z}_p \subseteq p^a\mathbb{Z}_p$. Hence
+$N(x) \in U^{(a)}$, $\lambda(N(x)) = 1$, and $a(\lambda \circ N) \le e(a - 1) + 1$.
+
+Part 3 and the lower bound in part 2. Write $n = p^rn'$ with $p \nmid n'$; here $r = v_p(n) \in \lbrace 0, 1\rbrace$ because $n \le 3$, and
+$r = 1$ only if $n = p \in \lbrace 2, 3\rbrace$. Put $j = a - 1 - r$. We claim that for every $y \in \mathbb{Z}_p$ the element
+$x_y = 1 + p^jy$ satisfies
+$$
+x_y^n \equiv 1 + n'p^{a - 1}y \pmod{p^a} .
+$$
+If $r = 0$, then $j = a - 1$ and the binomial terms of degree $k \ge 2$ lie in $p^{2(a - 1)}\mathbb{Z}_p \subseteq p^a\mathbb{Z}_p$, since $a \ge 2$. If
+$n = p = 3$, then $x_y^3 = 1 + 3^{j + 1}y + 3^{2j + 1}y^2 + 3^{3j}y^3$, and $2j + 1 \ge j + 2 = a$ and $3j \ge a$ because $j \ge 1$. If
+$n = p = 2$, then $x_y^2 = 1 + 2^{j + 1}y + 2^{2j}y^2$ and $2j \ge j + 2 = a$ because $j \ge 2$. This proves the claim, and here is where
+$a \ge 4$ is used.
+
+The group $U^{(a - 1)}/U^{(a)}$ consists of the classes of $1 + p^{a - 1}y$, and $\lambda$ is not trivial on it. Since $p \nmid n'$, as $y$ runs over
+$\mathbb{Z}_p$ the classes of $1 + n'p^{a - 1}y$ run over the whole group, so $\lambda(x_y^n) \ne 1$ for some $y$. For $x \in \mathbb{Q}_p$ the
+matrix $M_x$ is the scalar $x$, so $N(x_y) = x_y^n$. Finally $x_y \in U_E^{(ej)}$, because $v_E(p^jy) \ge ej$. So $\lambda \circ N$ is not trivial on
+$U_E^{(ej)}$, and $a(\lambda \circ N) \ge ej + 1 = e(a - 1 - r) + 1$, which is at least $e(a - 2) + 1$. When $r = 0$ the same argument
+needs only $a \ge 2$, and together with part 1 it gives the equality of part 2.
+</Proof>
+
+When $p$ divides the degree, some lower bound on $a$ is needed in part 3. Take $E = \mathbb{Q}_2(\sqrt2)$, so that $n = e = 2$, and let $\lambda$ be
+the character of $\mathbb{Q}_2^\times$ with $\lambda(2) = 1$, $\lambda(u) = 1$ for units $u \equiv \pm1 \pmod 8$ and $\lambda(u) = -1$ for units
+$u \equiv \pm3 \pmod 8$. Then $a(\lambda) = 3$. A unit of $E$ is $x + y\sqrt2$ with $x \in \mathbb{Z}_2^\times$ and $y \in \mathbb{Z}_2$, and its norm $x^2 - 2y^2$ is
+congruent to $1$ or $-1$ modulo $8$, according as $y$ is even or odd. The uniformiser $\sqrt2$ has norm $-2$. So $\lambda \circ N$ is trivial and has conductor
+exponent $0$, although $a(\lambda) = 3$. For $a(\lambda) \ge 4$ such a collapse cannot happen.
+
+Since $\sum_{w \mid p}e_wf_w = 3$ for a cubic field $K$, part 1 bounds $\sum_{w \mid p}f_w\,a(\lambda \circ N_{K_w/\mathbb{Q}_p})$ by $3a(\lambda)$,
+while part 3 shows that for $a(\lambda) \ge 4$ each exponent
+$a(\lambda \circ N_{K_w/\mathbb{Q}_p})$ is at least $e_w\,a(\lambda) - 5$, because $e_w \le 3$. In the example above, $a = a(\lambda) \ge 2$ gives conductor exponents $a$ and
+$2a - 1$ at the two places above $23$.
+
+## Deep twists on GL2
+
+Now let $\tau$ be an irreducible admissible infinite-dimensional representation of $G = \operatorname{GL}_2(F)$, with central character
+$\theta$ and Whittaker model $\mathcal{W}(\tau, \psi)$. We use the notation of <Ref id="00U3" />: $n(x)$, $t(a)$,
+$w = \begin{pmatrix}0&1\\-1&0\end{pmatrix}$, right translation $\rho$, the zeta integral $\zeta(s, W, \chi)$ with $d^\times a$ giving
+$\mathcal{O}^\times$ volume $1$, and the gamma factor $\gamma(s, \tau \otimes \chi, \psi)$ of <Ref id="0O95" />, defined by
+$\zeta(1 - s, \rho(w)W, (\theta\chi)^{-1}) = \gamma(s, \tau \otimes \chi, \psi)\,\zeta(s, W, \chi)$. The groups $K(c)$ and
+$K_1(\varpi^c)$ are those of <Ref id="0045" />. Both consist of matrices in $K = \operatorname{GL}_2(\mathcal{O})$. Those in $K(c)$ are congruent
+to the identity modulo $\varpi^c$, while for $K_1(\varpi^c)$ only the bottom row is required to be congruent to $(0, 1)$. For $c = 0$ both are $K$.
+Throughout this section we assume $d = d(\psi) = 0$, as for the standard character of $\mathbb{Q}_p$.
+
+The size of $\tau$ is measured by the least $c$ such that $\tau$ has a nonzero vector fixed by $K_1(\varpi^c)$. Such a $c$ exists by
+<Ref id="0NX6" />.
+
+Consider first an irreducible principal series $\tau = B(\mu_1, \mu_2)$ with $\mu_1$ and $\mu_2$ unramified, which has a vector fixed by
+$K_1(\varpi^0) = K$, and let $\lambda$ be any ramified character, of conductor exponent $a$. By <Ref id="0O98" />, parts 1 and 5,
+$L(s, \tau \otimes \lambda) = 1$ and the $\varepsilon$-factor of $\tau \otimes \lambda$ is
+$\varepsilon(s, \mu_1\lambda, \psi)\varepsilon(s, \mu_2\lambda, \psi)$. Now $\mu_1$, $\mu_2$ and $\theta = \mu_1\mu_2$ are unramified, so
+part 1 of <Ref id="0QQ4" />, with $d = 0$, gives
+$$
+\begin{aligned}
+\varepsilon(s, \mu_1\lambda, \psi)\,\varepsilon(s, \mu_2\lambda, \psi) &= \mu_1(\varpi)^a\mu_2(\varpi)^a\,\varepsilon(s, \lambda, \psi)^2 = \theta(\varpi)^a\,\varepsilon(s, \lambda, \psi)^2 \\
+&= \varepsilon(s, \lambda, \psi)\,\varepsilon(s, \theta\lambda, \psi) .
+\end{aligned}
+$$
+The two characters $\mu_1$ and $\mu_2$ have entered only through their product. Since the $L$-factors are $1$, the gamma factor of
+$\tau \otimes \lambda$ equals its $\varepsilon$-factor. <Ref id="0QQ8" /> says that the gamma factor is given by the same formula for every
+$\tau$, supercuspidal representations included, as soon as $a(\lambda)$ is larger than the level $c$ of a vector in $\tau$. For its
+proof we need to know that the characters from which $\tau$ is built are no more ramified than $c$.
+
+<Theorem id="0QQ7" name="Characters of a representation with a vector of level c" label="Lemma">
+Suppose that $\tau$ has a nonzero vector fixed by $K_1(\varpi^c)$ for some $c \ge 0$. Then $a(\theta) \le c$. If $\tau \cong B(\mu_1, \mu_2)$, then
+$a(\mu_1) \le c$ and $a(\mu_2) \le c$. If $\tau \cong \chi \otimes \operatorname{St}$, then $a(\chi) \le c$.
+</Theorem>
+
+<Proof>
+For $z \in U^{(c)}$ the scalar matrix $z$ lies in $K_1(\varpi^c)$, so $\theta(z)$ fixes the given vector, and $\theta$ is trivial on $U^{(c)}$.
+
+If $\tau \cong \chi \otimes \operatorname{St}$, then $\tau$ is a subrepresentation of $B(\chi\lvert\cdot\rvert^{1/2}, \chi\lvert\cdot\rvert^{-1/2})$
+(<Ref id="0NT7" />, part 2). So in both remaining cases some $B(\mu_1, \mu_2)$, with $\mu_1 = \chi\lvert\cdot\rvert^{1/2}$ in the second case,
+contains a nonzero function $f$ fixed by $K_1(\varpi^c)$. Here $f(bg) = \mu_1(\alpha)\mu_2(\delta)\lvert\alpha/\delta\rvert^{1/2}f(g)$ for
+$b = \begin{pmatrix}\alpha&*\\0&\delta\end{pmatrix}$. Since $G = BK$ (<Ref id="0NP1" />) and $f \ne 0$, there is $k_0 \in K$ with $f(k_0) \ne 0$.
+Let $u \in U^{(c)}$ and $b = \operatorname{diag}(u, 1)$. The group $K(c)$ is normal in $K$ and contained in $K_1(\varpi^c)$, and $b \in K(c)$, so
+$k_0^{-1}bk_0 \in K_1(\varpi^c)$ and
+$$
+\mu_1(u)f(k_0) = f(bk_0) = f\bigl(k_0\cdot k_0^{-1}bk_0\bigr) = f(k_0) .
+$$
+So $\mu_1$ is trivial on $U^{(c)}$, and the same argument with $\operatorname{diag}(1, u)$ gives this for $\mu_2$.
+</Proof>
+
+To compute the gamma factor of a deep twist we shall evaluate both sides of the local functional equation on one explicit Whittaker
+function. The difficulty is the action of $w$, which for a general $\tau$ we do not know. The following matrix identity gets round it.
+For $x \in F^\times$,
+$$
+w\,n(x) = n(-x^{-1})\,(-x)\,t(x^{-2})\begin{pmatrix}1&0\\x^{-1}&1\end{pmatrix}, \tag{1}
+$$
+where $-x$ stands for the scalar matrix. Both sides equal $\begin{pmatrix}0&1\\-1&-x\end{pmatrix}$. If $v(x) \le -c$, the last factor lies
+in $K_1(\varpi^c)$ and fixes a vector $W^\circ$ of level $c$. For such $x$ the vector $\rho(w\,n(x))W^\circ$ is obtained from $W^\circ$ by a
+translation $n(-x^{-1})$, the scalar $\theta(-x)$ and a diagonal matrix, and the effect of each of these on the values
+$W^\circ(t(y))$ is known. These values will cancel when we take the quotient of the two sides, and only the central
+character of $\tau$ remains.
+
+<Theorem id="0QQ8" name="Deep twists of representations of GL2" lean="AutomorphicForm.WhittakerModel.exists_torusZeta_dual_eq_stdRootNumberAt_mul_stdRootNumberAt_mul_of_admissible_of_le_of_norm_eq_one">
+Let $\tau$ be an irreducible admissible infinite-dimensional representation of $\operatorname{GL}_2(F)$ with central character $\theta$ and a
+nonzero vector fixed by $K_1(\varpi^c)$, where $c \ge 0$, and let $d(\psi) = 0$. Let $\lambda$ be a character of $F^\times$ with $a(\lambda) \ge c + 1$.
+Then
+$$
+L(s, \tau \otimes \lambda) = 1, \qquad \gamma(s, \tau \otimes \lambda, \psi) = \varepsilon(s, \lambda, \psi)\,\varepsilon(s, \theta\lambda, \psi) .
+$$
+</Theorem>
+
+<Proof>
+Put $a = a(\lambda)$. By <Ref id="0QQ7" /> and <Ref id="0QQ0" />, $a(\theta\lambda) = a$.
+
+*The $L$-factor.* By <Ref id="0NTA" /> the representation $\tau$ is supercuspidal, or $\tau \cong B(\mu_1, \mu_2)$ irreducible, or
+$\tau \cong \chi \otimes \operatorname{St}$. By <Ref id="0O92" />, part 3, with the character $\lambda$, and <Ref id="0O91" />, part 2, which
+identifies the zeta integrals of $\tau$ twisted by $\lambda$ with those of $\tau \otimes \lambda$, the factor $L(s, \tau \otimes \lambda)$ is
+$1$, or $L(s, \mu_1\lambda)L(s, \mu_2\lambda)$, or $L(s, \chi\lambda\lvert\cdot\rvert^{1/2})$. In the last two cases the characters
+$\mu_i\lambda$ and $\chi\lambda$ have conductor exponent $a \ge 1$ by <Ref id="0QQ7" /> and <Ref id="0QQ0" />, so their $L$-factors are $1$
+(<Ref id="04QJ" />).
+
+*A vector of level $c$.* Let $W^\circ \in \mathcal{W}(\tau, \psi)$ be nonzero and fixed by $K_1(\varpi^c)$, and $\kappa(y) = W^\circ(t(y))$. Since
+$n(x) \in K_1(\varpi^c)$ for $x \in \mathcal{O}$, <Ref id="0NX1" />, part 3, gives $\kappa(y) = 0$ for $v(y) \lt 0$. Since $t(u) \in K_1(\varpi^c)$ for
+$u \in \mathcal{O}^\times$, $\kappa$ is constant on each shell. By <Ref id="0NX2" />, part 1, $\kappa \ne 0$, so there is $m \ge 0$ with
+$\kappa(\varpi^m) \ne 0$. Put $n = a + m$; then $n \gt c$.
+
+*The test vector.* We form a combination of the translates $\rho(n(x))W^\circ$ with $v(x) = -n$, a range in which identity (1) can be
+used. The weight $\lambda(x)$ makes the values on the torus Gauss integrals, so that they live on a single shell. Let
+$$
+W_1 = \int_{S_{-n}}\lambda(x)\,\rho(n(x))W^\circ\,dx .
+$$
+For $x \in S_{-n}$ and $y \in \mathcal{O}$, $\lambda(x + y) = \lambda(x)\lambda(1 + y/x) = \lambda(x)$ because $v(y/x) \ge n \ge a$, and
+$\rho(n(x + y))W^\circ = \rho(n(x))W^\circ$. So the integrand is constant on the cosets of $\mathcal{O}$ in $S_{-n}$, $W_1$ is a finite linear
+combination of translates of $W^\circ$, and $W_1 \in \mathcal{W}(\tau, \psi)$. By <Ref id="0NX1" />, part 1,
+$W_1(t(y)) = \kappa(y)\int_{S_{-n}}\lambda(x)\psi(xy)\,dx$. By <Ref id="0QQ1" />, part 3, applied to $\lambda^{-1}$, this vanishes unless
+$v(y) = n - a = m$, where it equals $\kappa(\varpi^m)\lambda(y)^{-1}\lvert y\rvert^{-1}\varepsilon(0, \lambda^{-1}, \psi)$. Hence
+$$
+\begin{aligned}
+\zeta(s, W_1, \lambda) &= \int_{S_m}\kappa(\varpi^m)\,\varepsilon(0, \lambda^{-1}, \psi)\,\lvert y\rvert^{s - 3/2}\,d^\times y \\
+&= \kappa(\varpi^m)\,\varepsilon(0, \lambda^{-1}, \psi)\,q^{m(3/2 - s)} .
+\end{aligned}
+$$
+
+*The dual integral.* For $x \in S_{-n}$ the last matrix in (1) lies in $K_1(\varpi^c)$, because $v(x^{-1}) = n \gt c$. Since
+$t(y)n(-x^{-1}) = n(-y/x)t(y)$, identity (1) gives
+$$
+\begin{aligned}
+W^\circ\bigl(t(y)\,w\,n(x)\bigr) &= \psi(-y/x)\,\theta(-x)\,\kappa(y/x^2) \\
+&= \theta(-1)\,\psi(-y/x)\,\theta(x)\,\kappa(y\varpi^{2n}) ,
+\end{aligned}
+$$
+using that $\kappa$ is constant on shells. Multiply by $\lambda(x)$, integrate over $S_{-n}$ and substitute $x \mapsto x^{-1}$. This maps $S_{-n}$ to
+$S_n$, and it multiplies $dx$ by $\lvert x\rvert^{-2} = q^{2n}$, because $dx/\lvert x\rvert$ is a multiple of the invariant measure $d^\times x$ (<Ref id="04Q3" />),
+which inversion preserves:
+$$
+(\rho(w)W_1)(t(y)) = \theta(-1)\,\kappa(y\varpi^{2n})\,q^{2n}\int_{S_n}(\theta\lambda)(x)^{-1}\psi(-yx)\,dx .
+$$
+By <Ref id="0QQ1" />, part 3, for $\theta\lambda$, this vanishes unless $v(y) = -(n + a)$, and then
+$v(y\varpi^{2n}) = m$ and the integral equals $(\theta\lambda)(-y)\lvert y\rvert^{-1}\varepsilon(0, \theta\lambda, \psi)$. Using
+$\theta(-1)(\theta\lambda)(-1) = \lambda(-1)$ and $\lvert y\rvert = q^{n + a}$ on $S_{-(n + a)}$,
+$$
+\begin{aligned}
+\zeta(1 - s, \rho(w)W_1, (\theta\lambda)^{-1})
+&= \lambda(-1)\,\kappa(\varpi^m)\,q^{2n}q^{-(n + a)}\,\varepsilon(0, \theta\lambda, \psi)\,q^{(n + a)(1/2 - s)} \\
+&= \lambda(-1)\,\kappa(\varpi^m)\,\varepsilon(0, \theta\lambda, \psi)\,q^{m}q^{(m + 2a)(1/2 - s)} ,
+\end{aligned}
+$$
+where the second line uses $n = a + m$.
+
+*The ratio.* Both integrals run over a single shell, so they converge for all $s$, and $\zeta(s, W_1, \lambda)$ is not identically zero
+because $\kappa(\varpi^m) \ne 0$ and $\varepsilon(0, \lambda^{-1}, \psi) \ne 0$ (<Ref id="0QQ1" />, part 4). By the uniqueness in
+<Ref id="0O95" />, $\gamma(s, \tau \otimes \lambda, \psi)$ is the quotient of the two displays:
+$$
+\gamma(s, \tau \otimes \lambda, \psi) = \lambda(-1)\,\frac{\varepsilon(0, \theta\lambda, \psi)}{\varepsilon(0, \lambda^{-1}, \psi)}\,q^{2a(1/2 - s)}
+= \varepsilon(0, \theta\lambda, \psi)\,\varepsilon(0, \lambda, \psi)\,q^{-2as} ,
+$$
+where the second step uses $\varepsilon(0, \lambda, \psi)\varepsilon(0, \lambda^{-1}, \psi) = \lambda(-1)q^a$ (<Ref id="0QQ1" />, part 4). Since $\lambda$ and
+$\theta\lambda$ both have conductor exponent $a$, <Ref id="0QQ1" />, part 2, identifies the right side with
+$\varepsilon(s, \lambda, \psi)\,\varepsilon(s, \theta\lambda, \psi)$.
+</Proof>
+
+The hypothesis $a(\lambda) \ge c + 1$ cannot be weakened to $a(\lambda) \ge c$. <Ref id="0QQF" /> gives a representation with a vector of level
+$c = a(\lambda)$ for which $L(s, \tau \otimes \lambda) \ne 1$.
+
+## Examples
+
+**Root numbers at $p = 2$.** Let $F = \mathbb{Q}_2$ with the standard character $\psi(x) = e^{2\pi i\lbrace x\rbrace_2}$, so $d = 0$ and
+$\operatorname{vol}(\mathbb{Z}_2) = 1$. Let $\chi$ be the character with $\chi(2) = 1$ and $\chi(u) = (-1)^{(u - 1)/2}$ on $\mathbb{Z}_2^\times$; it is
+trivial on $U^{(2)} = 1 + 4\mathbb{Z}_2$ and not on $U^{(1)}$, so $a(\chi) = 2$. The shell $S_{-2} = \frac14\mathbb{Z}_2^\times$ is the union of
+$\frac14 + \mathbb{Z}_2$ and $\frac34 + \mathbb{Z}_2$, each of volume $1$, on which $\chi^{-1}$ is $1$ and $-1$ and $\psi$ is $i$ and $-i$. So
+<Ref id="0QQ1" /> gives $\varepsilon(0, \chi, \psi) = i - (-i) = 2i$ and $\varepsilon(\frac12, \chi, \psi) = 2^{-1}\cdot 2i = i$. If instead
+$\chi(2) = z$, then <Ref id="0QQ4" />, part 1, gives $\varepsilon(\frac12, \chi, \psi) = z^2i$. There are no characters of $\mathbb{Q}_2^\times$ with
+conductor exponent $1$, which is why <Ref id="0QQ5" /> uses conductor exponents $2$ or $3$ for its middle character.
+
+**Three characters.** Take $t = 0$ (so $\omega$ is unramified) and $A = 11$. The proof of <Ref id="0QQ5" /> takes $a_2 = 3$ and $a_1 = 4$, so the
+conductor exponents are $4, 3, 4$. The root number is corrected by $u(\varpi) = z$ with $z^{1} = \beta/\beta_0$, a single choice. With
+$A = 10$ it takes $a_2 = 2$, $a_1 = 4$, and $z$ is one of the two square roots of $\beta/\beta_0$.
+
+**The field of discriminant $-23$.** Let $K = \mathbb{Q}(\alpha)$ with $\alpha^3 = \alpha + 1$. The polynomial $x^3 - x - 1$ has no root
+modulo $2$ or $3$, so $2$ and $3$ are inert, with $K_w/\mathbb{Q}_p$ unramified of degree $3$. Modulo $5$ it factors as
+$(x - 2)(x^2 + 2x + 3)$ with an irreducible quadratic factor, so $5$ has places of degrees $1$ and $2$, both unramified. Modulo $23$ it is
+$(x - 3)(x - 10)^2$. For a character $\lambda$ of $\mathbb{Q}_p^\times$ with $a(\lambda) = a \ge 2$, <Ref id="0QQ6" />, part 2, gives the
+conductor exponents of $\lambda \circ N_{K_w/\mathbb{Q}_p}$: $a$ at the inert place above $2$ (where $p = 2 \nmid 3$), $a$ and $a$ at the two places
+above $5$, and $a$ and $2a - 1$ at the two places above $23$. At $p = 3$ the degree is divisible by $p$, and part 3 gives only
+$a(\lambda \circ N) \ge a - 1$ for $a \ge 4$; part 1 gives $a(\lambda \circ N) \le a$.
+
+## Exercises
+
+<Exercise id="0QQB" difficulty="1" about="0QQ6">
+Let $K$ be the cubic field of discriminant $-23$ and $\lambda$ a character of $\mathbb{Q}_p^\times$ with $a(\lambda) = a \ge 2$. Compute
+$\sum_{w \mid p}f_w\,a(\lambda \circ N_{K_w/\mathbb{Q}_p})$ for $p = 5$ and $p = 23$, and compare with the bound $3a$.
+
+<Solution>
+
+At $p = 5$ the two places are unramified, with $(e_w, f_w) = (1, 1)$ and $(1, 2)$, and $5 \nmid 1$, $5 \nmid 2$. By <Ref id="0QQ6" />, part 2, each
+conductor exponent is $1\cdot(a - 1) + 1 = a$, so the sum is $1\cdot a + 2\cdot a = 3a$, and the bound is attained. At $p = 23$ the places have
+$(e_w, f_w) = (1, 1)$ and $(2, 1)$, with local degrees $1$ and $2$, both prime to $23$. Part 2 gives $a$ and $2(a - 1) + 1 = 2a - 1$, so the
+sum is $3a - 1$. The bound $3a$ is missed by $1$, the contribution of the ramification: at the ramified place the norm of
+$U_E^{(2a - 1)}$ already lies in $U^{(a)}$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0QQC" difficulty="2" about="0QQ4">
+Let $\lambda$ be a character with $a = a(\lambda) = 2m \ge 2$ even and additive parameter $c = c_\lambda$. Show that
+$$
+\varepsilon(s, \lambda, \psi) = \lambda(c)^{-1}\psi(c)\,q^{(a + d)(1/2 - s)} .
+$$
+Deduce part 2 of <Ref id="0QQ4" /> for even $a$ directly from this formula.
+
+<Hint>
+
+The proof of <Ref id="0QQ4" /> shows that the Gauss integral is carried by $c\,U^{(m)}$. Evaluate the integrand there.
+
+</Hint>
+
+<Solution>
+
+As in the proof of <Ref id="0QQ4" />, part 2 (with $\zeta = 1$), $\varepsilon(0, \lambda, \psi)$ is the integral of $\lambda(x)^{-1}\psi(x)$ over
+$D = c\,U^{(m)}$, since $a - m = m$. For $x = c(1 + y)$ with $y \in \mathfrak{p}^m$ we have
+$\lambda(x)^{-1}\psi(x) = \lambda(c)^{-1}\lambda(1 + y)^{-1}\psi(c)\psi(cy) = \lambda(c)^{-1}\psi(c)$, because $\lambda(1 + y) = \psi(cy)$. So the
+integrand is constant on $D$, and $D = c + c\mathfrak{p}^m$ has volume $\lvert c\rvert q^{-m}q^{-d/2} = q^{a + d - m - d/2} = q^{(a + d)/2}$, using
+$a - m = m = a/2$. Hence $\varepsilon(0, \lambda, \psi) = \lambda(c)^{-1}\psi(c)q^{(a + d)/2}$, and <Ref id="0QQ1" />, part 2, gives the formula.
+
+If $2a(\zeta) \le a$, then $\zeta$ is trivial on $U^{(m)}$, so $\lambda\zeta$ has conductor exponent $a$ and the same additive parameter $c$. The formula
+for $\lambda\zeta$ is $(\lambda\zeta)(c)^{-1}\psi(c)q^{(a + d)(1/2 - s)} = \zeta(c)^{-1}\varepsilon(s, \lambda, \psi)$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0QQD" difficulty="1" about="0QQ4">
+Show that the hypothesis $2a(\zeta) \le a$ in part 2 of <Ref id="0QQ4" /> cannot be dropped: take $d = 0$, a character $\lambda$ with $a(\lambda) = 2$,
+and $\zeta = \lambda^{-1}$.
+
+<Solution>
+
+Here $a(\zeta) = 2$, so $2a(\zeta) = 4 \gt 2$. Let $c$ be an additive parameter of $\lambda$. The product $\lambda\zeta$ is the trivial character, and
+<Ref id="04QO" /> with $d = 0$ gives $\varepsilon(s, 1, \psi) = 1$. On the other hand <Ref id="0QQC" />, with $a = 2$, gives
+$$
+\zeta(c)^{-1}\varepsilon(s, \lambda, \psi) = \lambda(c)\cdot\lambda(c)^{-1}\psi(c)\,q^{2(1/2 - s)} = \psi(c)\,q^{1 - 2s} ,
+$$
+which is not constant in $s$. So the conclusion of part 2 fails. The twist has lowered the conductor, and the Gauss integral has moved to
+a different shell.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0QQE" difficulty="2" about="0QQ8">
+Let $\tau = B(\mu_1, \mu_2)$ be irreducible and let $\lambda$ be a character with $2a(\mu_1) \le a(\lambda)$ and $2a(\mu_2) \le a(\lambda)$, $a(\lambda) \ge 1$.
+Without using <Ref id="0QQ8" />, show that $\varepsilon(s, \mu_1\lambda, \psi)\varepsilon(s, \mu_2\lambda, \psi) = \varepsilon(s, \lambda, \psi)\varepsilon(s, \theta\lambda, \psi)$,
+where $\theta = \mu_1\mu_2$, and conclude that the two formulas for $\gamma(s, \tau \otimes \lambda, \psi)$, from <Ref id="0O95" /> and from <Ref id="0QQ8" />, agree
+when both apply.
+
+<Solution>
+
+Let $c$ be an additive parameter of $\lambda$. By <Ref id="0QQ4" />, part 2, $\varepsilon(s, \mu_i\lambda, \psi) = \mu_i(c)^{-1}\varepsilon(s, \lambda, \psi)$ for
+$i = 1, 2$. Also $a(\theta) \le \max(a(\mu_1), a(\mu_2))$ by <Ref id="0QQ0" />, so $2a(\theta) \le a(\lambda)$ and
+$\varepsilon(s, \theta\lambda, \psi) = \theta(c)^{-1}\varepsilon(s, \lambda, \psi)$. Both sides equal $\theta(c)^{-1}\varepsilon(s, \lambda, \psi)^2$. The
+characters $\mu_i\lambda$ are ramified (<Ref id="0QQ0" />), so $L(s, \mu_i\lambda) = L(1 - s, (\mu_i\lambda)^{-1}) = 1$ and
+$\gamma(s, \mu_i\lambda, \psi) = \varepsilon(s, \mu_i\lambda, \psi)$. Hence the formula $\gamma(s, \mu_1\lambda, \psi)\gamma(s, \mu_2\lambda, \psi)$ of
+<Ref id="0O95" /> equals $\varepsilon(s, \lambda, \psi)\varepsilon(s, \theta\lambda, \psi)$. (The hypothesis $\sigma(\mu_1\mu_2^{-1}) \gt -1$ there can be
+arranged by swapping $\mu_1$ and $\mu_2$, which does not change the product.)
+
+</Solution>
+</Exercise>
+
+<Exercise id="0QQF" difficulty="2" about="0QQ8 0QQ7">
+Let $\lambda$ be a unitary character with $a(\lambda) = a \ge 1$, and $\tau = B(\lambda^{-1}, 1)$. Show that $\tau$ is irreducible, that
+$L(s, \tau \otimes \lambda) \ne 1$, and that $\tau$ has a nonzero vector fixed by $K_1(\varpi^c)$ for $c = a$ but for no $c \lt a$. Which hypothesis of
+<Ref id="0QQ8" /> fails?
+
+<Solution>
+
+The quotient $\lambda^{-1}\cdot 1^{-1} = \lambda^{-1}$ is ramified, so it is neither $\lvert\cdot\rvert$ nor $\lvert\cdot\rvert^{-1}$, and $\tau$ is irreducible by
+<Ref id="0NT5" />. By <Ref id="0O92" />, part 3, and <Ref id="0O91" />, part 2, $L(s, \tau \otimes \lambda) = L(s, 1)L(s, \lambda) = (1 - q^{-s})^{-1}$, which is
+not $1$. If $\tau$ had a nonzero vector fixed by $K_1(\varpi^c)$, then <Ref id="0QQ7" /> would give $a(\lambda^{-1}) \le c$, that is $c \ge a$. So the hypothesis
+$a(\lambda) \ge c + 1$ fails for every $c$ for which such a vector exists, and the conclusion $L = 1$ of <Ref id="0QQ8" /> indeed fails.
+
+For $c = a$ there is such a vector. Put $H = K_1(\varpi^a)$ and define $f$ on $BwH$ by
+$f(bwk) = \lambda(\alpha)^{-1}\lvert\alpha/\delta\rvert^{1/2}$, where $b \in B$ has diagonal entries $\alpha, \delta$ and $k \in H$, and by $f = 0$ elsewhere. This is well defined
+if the factor is $1$ for every $b \in B \cap wHw^{-1}$. For $k = \begin{pmatrix}x&y\\z&t\end{pmatrix} \in H$ we have
+$wkw^{-1} = \begin{pmatrix}t&-z\\-y&x\end{pmatrix}$. If this matrix lies in $B$, then $y = 0$, and its diagonal entries are $\alpha = t \in U^{(a)}$ and
+$\delta = x \in \mathcal{O}^\times$, so the factor is $\lambda(t)^{-1} = 1$. So $f$ is a nonzero element of $B(\lambda^{-1}, 1)$ fixed by $H$.
+
+</Solution>
+</Exercise>
+
+
+## Where this leads
+
+<Ref id="0QFC" /> uses <Ref id="0QQ6" /> to see how deeply a twist by a Dirichlet character ramifies at the places of the cubic field, and
+<Ref id="0QQ5" /> to choose, at each bad prime, a principal series of $\operatorname{GL}_3$ whose local constants match those of the Hecke
+character.
+
+<Ref id="0QFE" /> uses the conductor bounds of <Ref id="0QQ6" /> to make the choice of the deep twist at the bad places and to prove that the remaining characters induce cuspidal
+representations of uniformly bounded level.
+
+The theorem on $\operatorname{GL}_2$ is used on the Rankin-Selberg side. <Ref id="0QFK" /> uses <Ref id="0QQ8" /> to show that after a deep twist the Weyl element acts on
+Kirillov functions of a fixed type through the central character alone, and <Ref id="0QFJ" /> turns this into the stability of
+$\operatorname{GL}_2 \times \operatorname{GL}_3$ gamma factors, which <Ref id="0QFG" /> uses at the fixed bad primes, with deep characters provided by <Ref id="0QQ0" />. All of this feeds the twisted
+functional equations of the cubic base change in <Ref id="0BH8" />, which Tunnell's proof of the Langlands-Tunnell theorem needs.

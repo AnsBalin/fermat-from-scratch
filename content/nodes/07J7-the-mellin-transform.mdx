@@ -1,0 +1,1116 @@
+---
+id: "07J7"
+title: "The Mellin transform"
+summary: "Fourier analysis on the multiplicative group of positive reals: Mellin inversion, poles and asymptotic expansions, and how symmetry under $y \\mapsto 1/y$ becomes a functional equation."
+kind: theorem
+area: analysis
+level: grad
+unit: fourier-analysis
+requires: ["07J6", "07J5"]
+recommended: ["0025"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "iwaniec-kowalski Ch. 4-5"
+  - "titchmarsh-zeta Ch. II"
+  - "bump §1.9"
+lean:
+  - "mellin"
+  - "mellinInv_mellin_eq"
+  - "WeakFEPair.functional_equation"
+tags: []
+---
+
+Substitute $x = ny$ in the integral that defines the Gamma function. For every integer $n \ge 1$ and
+$\operatorname{Re} s \gt 0$ it becomes
+$$
+\Gamma(s)\,n^{-s} = \int_0^\infty e^{-ny}\,y^s\,\frac{dy}{y} .
+$$
+Multiply by a coefficient $a_n$ and add up over $n$. Wherever the sum and the integral may be exchanged,
+$$
+\Gamma(s)\sum_{n \ge 1}\frac{a_n}{n^s} = \int_0^\infty\Bigl(\sum_{n \ge 1}a_ne^{-ny}\Bigr)y^s\,\frac{dy}{y} .
+$$
+On the left is a Dirichlet series. On the right is a power series in the variable $q = e^{-y}$. The same
+numbers $a_n$ are packaged in two different ways, and one integral carries the second package to the
+first. This is how the $L$-function of a modular form is obtained from the form, and how the functional
+equation of the zeta function comes out of the symmetry of a theta series.
+
+The integral operation is the *Mellin transform*, which takes a function $f$ on $(0, \infty)$ to
+$\int_0^\infty f(y)y^s\,dy/y$. It is not a new kind of transform. The positive real numbers form a group under
+multiplication, the exponential map $u \mapsto e^u$ identifies $\mathbb{R}$ under addition with this
+group, and $dy/y$ corresponds to $du$. For $s = it$ the function $y^s$ becomes the wave
+$e^{itu}$. So the Mellin transform on a vertical line is the Fourier transform in the variable
+$u = \log y$, and the theorems of the last few chapters translate at once. Inversion in particular
+gives a way back from a Dirichlet series to the function it came from.
+
+There is one gain over the Fourier transform. Here $s$ moves in a region of the
+complex plane, not only on a line, so complex analysis is available. We can move the line of integration, and
+the poles that we cross on the way contain precise information about $f$. The second half of the chapter
+uses this twice: first to read off the behaviour of $f$ near $0$ from the poles of its transform, and
+then to show that a symmetry of $f$ under $y \mapsto 1/y$ and a functional equation under
+$s \mapsto k - s$ are the same thing.
+
+## The transform
+
+Throughout, $s = \sigma + it$ with $\sigma$ and $t$ real, and $y^s = e^{s\log y}$ for $y \gt 0$, so that
+$\lvert y^s\rvert = y^\sigma$. The measure $dy/y$ on $(0, \infty)$ is Lebesgue measure with density $1/y$.
+It is invariant under $y \mapsto cy$ for $c \gt 0$ and under $y \mapsto 1/y$, by the change of variables formula
+(<Ref id="06M7" />).
+
+<Definition id="07Y0" name="Mellin transform" notation="$\mathcal{M}f(s)$">
+Let $f \colon (0, \infty) \to \mathbb{C}$ be Lebesgue measurable, and let
+$$
+I_f = \Bigl\lbrace \sigma \in \mathbb{R} : \int_0^\infty\lvert f(y)\rvert\,y^\sigma\,\frac{dy}{y} \lt \infty\Bigr\rbrace .
+$$
+The *Mellin transform* of $f$ is the function
+$$
+\mathcal{M}f(s) = \int_0^\infty f(y)\,y^s\,\frac{dy}{y} , \qquad \operatorname{Re}s \in I_f .
+$$
+We say that $\mathcal{M}f$ *converges absolutely* at $s$, or on the line $\operatorname{Re}s = \sigma$, when
+$\sigma = \operatorname{Re}s \in I_f$. The set $\lbrace s : \operatorname{Re}s \in I_f\rbrace$ is the
+*strip of absolute convergence*.
+</Definition>
+
+Only the real part of $s$ matters for absolute convergence, because $\lvert f(y)y^s\rvert = \lvert f(y)\rvert y^\sigma$.
+The size of $y^\sigma$ pulls in opposite directions at the two ends of $(0, \infty)$: a larger $\sigma$ helps
+near $0$ and hurts near $\infty$. This is the reason that the region is a strip.
+
+<Theorem id="07Y1" name="The strip of absolute convergence">
+Let $f \colon (0, \infty) \to \mathbb{C}$ be Lebesgue measurable.
+
+1. The set $I_f$ is an interval (possibly empty, a single point, or unbounded). If $\sigma_1 \le \sigma_2$ lie in $I_f$,
+   then $\mathcal{M}f$ is continuous on the closed strip $\sigma_1 \le \operatorname{Re}s \le \sigma_2$ and bounded there by
+   $\int_0^\infty\lvert f(y)\rvert(y^{\sigma_1} + y^{\sigma_2})\,dy/y$.
+2. On the open strip $\lbrace s : \operatorname{Re}s \text{ is an interior point of } I_f\rbrace$ the function $\mathcal{M}f$ is
+   holomorphic, with derivative $\int_0^\infty f(y)(\log y)\,y^s\,dy/y$.
+3. Suppose that $a \lt b$ are real, that $\lvert f(y)\rvert \le Cy^{-a}$ for $0 \lt y \le 1$ and that
+   $\lvert f(y)\rvert \le Cy^{-b}$ for $y \ge 1$. Then $(a, b) \subseteq I_f$.
+</Theorem>
+
+<Proof>
+(1) Let $\sigma_1 \le \sigma \le \sigma_2$. For $y \ge 1$ we have $y^\sigma \le y^{\sigma_2}$, and for $y \le 1$ we have
+$y^\sigma \le y^{\sigma_1}$. So for every $y \gt 0$
+$$
+y^\sigma \le y^{\sigma_1} + y^{\sigma_2} . \tag{1}
+$$
+If $\sigma_1, \sigma_2 \in I_f$, integrating against $\lvert f(y)\rvert\,dy/y$ shows that $\sigma \in I_f$, so $I_f$ is an
+interval, and it gives the bound for $\lvert\mathcal{M}f(s)\rvert$. The integrand $f(y)y^s$ is continuous in $s$ and
+dominated on the closed strip by the integrable function $\lvert f(y)\rvert(y^{\sigma_1} + y^{\sigma_2})$, so
+$\mathcal{M}f$ is continuous there by <Ref id="06K3" />.
+
+(2) Let $\sigma_0$ be an interior point of $I_f$ and choose $\sigma_1 \lt \sigma_0 \lt \sigma_2$ in $I_f$. For each $y$ the
+function $s \mapsto f(y)y^s$ is holomorphic, and by (1) it is dominated on the open strip
+$\sigma_1 \lt \operatorname{Re}s \lt \sigma_2$ by one integrable function. So the theorem on
+holomorphic parameter integrals (<Ref id="06K7" />) applies, and allows differentiation under the integral sign.
+
+(3) Let $a \lt \sigma \lt b$. Then
+$$
+\begin{aligned}
+\int_0^\infty\lvert f(y)\rvert y^\sigma\,\frac{dy}{y} &\le C\int_0^1y^{\sigma - a - 1}\,dy + C\int_1^\infty y^{\sigma - b - 1}\,dy = \frac{C}{\sigma - a} + \frac{C}{b - \sigma} \\
+&\lt \infty .
+\end{aligned}
+$$
+</Proof>
+
+For $f(y) = e^{-y}$ part (3) applies with $a = 0$ and every $b$, so the transform converges for
+$\operatorname{Re}s \gt 0$, and it is $\Gamma(s)$ (<Ref id="01TA" />). For $f = 1$ the set $I_f$ is empty. For
+$f(y) = (1 + \lvert\log y\rvert)^{-2}$ it is the single point $\sigma = 0$, since $\int_{-\infty}^\infty(1 + \lvert u\rvert)^{-2}\,du$ is
+finite while a factor $e^{\sigma u}$ with $\sigma \ne 0$ makes the integral diverge.
+
+The next lemma is the dictionary with the Fourier transform. We write $F_\sigma$ for $f$ in the
+additive variable $u = \log y$, weighted by $e^{\sigma u}$.
+
+<Theorem id="07Y2" label="Lemma" name="The Mellin transform as a Fourier transform">
+Let $f \colon (0, \infty) \to \mathbb{C}$ be Lebesgue measurable and $\sigma \in \mathbb{R}$, and put $F_\sigma(u) = f(e^u)e^{\sigma u}$ for $u \in \mathbb{R}$.
+
+1. For $1 \le p \lt \infty$,
+   $$
+   \int_{-\infty}^\infty\lvert F_\sigma(u)\rvert^p\,du = \int_0^\infty\lvert f(y)\rvert^p\,y^{p\sigma}\,\frac{dy}{y} .
+   $$
+   In particular $\sigma \in I_f$ if and only if $F_\sigma \in L^1(\mathbb{R})$.
+2. If $\sigma \in I_f$, then for every real $\xi$
+   $$
+   \mathcal{M}f(\sigma + 2\pi i\xi) = \widehat{F_\sigma}(-\xi) .
+   $$
+</Theorem>
+
+<Proof>
+The map $u \mapsto e^u$ is a smooth bijection $\mathbb{R} \to (0, \infty)$ with derivative $e^u \gt 0$. So by
+<Ref id="06M7" />, for measurable $h$ on $(0, \infty)$ with $h \ge 0$ or $h/y$ integrable,
+$$
+\int_0^\infty h(y)\,\frac{dy}{y} = \int_{-\infty}^\infty h(e^u)\,du .
+$$
+For $h(y) = \lvert f(y)\rvert^py^{p\sigma}$ this is (1). For $h(y) = f(y)y^{\sigma + 2\pi i\xi}$ the right side is
+$\int f(e^u)e^{\sigma u}e^{2\pi i\xi u}\,du = \widehat{F_\sigma}(-\xi)$, which is (2).
+</Proof>
+
+One consequence is immediate. The Fourier transform of an integrable function tends to $0$ at infinity, by the
+Riemann-Lebesgue lemma (<Ref id="07Q1" />, part 3), so
+$\mathcal{M}f(\sigma + it) \to 0$ as $\lvert t\rvert \to \infty$ for each $\sigma \in I_f$.
+
+We collect the rules of computation. We write
+$$
+Df(y) = y\,f'(y)
+$$
+for differentiable $f$. In the variable $u = \log y$ this is simply $d/du$, because
+$\frac{d}{du}f(e^u) = e^uf'(e^u)$. The *multiplicative convolution* of $f$ and $g$ is
+$$
+(f \star g)(y) = \int_0^\infty f(y/x)\,g(x)\,\frac{dx}{x}
+$$
+wherever this integral converges absolutely, and we set $(f \star g)(y) = 0$ at all other $y$.
+
+<Theorem id="07Y3" name="Rules for the Mellin transform" notation="$Df = yf'(y)$, $f \star g$">
+Let $f, g \colon (0, \infty) \to \mathbb{C}$ be measurable.
+
+1. For $c \gt 0$, the transform of $f(cy)$ is $c^{-s}\mathcal{M}f(s)$, for $\operatorname{Re}s \in I_f$.
+2. For $a \in \mathbb{C}$, the transform of $y^af(y)$ is $\mathcal{M}f(s + a)$, for $\operatorname{Re}(s + a) \in I_f$.
+3. The transform of $f(1/y)$ is $\mathcal{M}f(-s)$, for $-\operatorname{Re}s \in I_f$. More generally, for real $c \ne 0$ the transform of
+   $f(y^c)$ is $\lvert c\rvert^{-1}\mathcal{M}f(s/c)$, for $\operatorname{Re}(s)/c \in I_f$.
+4. Let $f$ be continuously differentiable and $\operatorname{Re}s \in I_f \cap I_{Df}$. Then
+   $\mathcal{M}(Df)(s) = -s\,\mathcal{M}f(s)$.
+5. Let $\sigma \in I_f \cap I_g$. Then the integral defining $(f \star g)(y)$ converges absolutely for almost every $y$,
+   $\sigma \in I_{f \star g}$, and $\mathcal{M}(f \star g)(s) = \mathcal{M}f(s)\,\mathcal{M}g(s)$ for $\operatorname{Re}s = \sigma$.
+</Theorem>
+
+<Proof>
+(1) Substitute $x = cy$; then $dx/x = dy/y$ and $y^s = c^{-s}x^s$.
+
+(2) This is the identity $y^ay^s = y^{s + a}$.
+
+(3) In the variable $u = \log y$ the transform of $f(y^c)$ is $\int f(e^{cu})e^{su}\,du$. Substituting $v = cu$ gives
+$\lvert c\rvert^{-1}\int f(e^v)e^{(s/c)v}\,dv$. The absolute value appears because for $c \lt 0$ the limits of integration are
+exchanged. The case $c = -1$ is the first statement.
+
+(4) The derivative of $f(y)y^s$ is $(Df(y) + sf(y))\,y^{s-1}$. So for $0 \lt x \lt X$ the fundamental theorem of
+calculus gives
+$$
+f(X)X^s - f(x)x^s = \int_x^X\bigl(Df(y) + sf(y)\bigr)\,y^s\,\frac{dy}{y} . \tag{2}
+$$
+Since $\operatorname{Re}s$ lies in both $I_{Df}$ and $I_f$, the integrand on the right is integrable over $(0, \infty)$ for the measure $dy/y$. Hence the right side has a limit
+as $X \to \infty$ with $x$ fixed, and so $f(X)X^s$ tends to some $L \in \mathbb{C}$. Write $\sigma = \operatorname{Re}s$. If $L \ne 0$, then
+$\lvert f(X)\rvert X^\sigma \ge \lvert L\rvert/2$ for all large $X$, and $\int^\infty\lvert f(y)\rvert y^\sigma\,dy/y$ would diverge, against
+$\sigma \in I_f$. So $L = 0$. In the same way $f(x)x^s \to 0$ as $x \to 0$, because $\int_0dy/y$ also diverges.
+Letting $X \to \infty$ and $x \to 0$ in (2) gives $0 = \mathcal{M}(Df)(s) + s\mathcal{M}f(s)$.
+
+(5) Put $F(u) = f(e^u)e^{\sigma u}$, $G(u) = g(e^u)e^{\sigma u}$ and $H(u) = (f \star g)(e^u)e^{\sigma u}$. With $x = e^v$ and $y = e^u$,
+$$
+H(u) = \int_{-\infty}^\infty f(e^{u - v})e^{\sigma(u - v)}\,g(e^v)e^{\sigma v}\,dv = (F * G)(u) .
+$$
+Since $F$ and $G$ are integrable, this convolution converges absolutely for almost every $u$ and is integrable
+(<Ref id="07O2" />), and
+$\widehat{F * G} = \widehat F\,\widehat G$ (<Ref id="07Q2" />, part 6).
+By the lemma above, evaluated at $-\xi$, this is the statement for $s = \sigma + 2\pi i\xi$.
+</Proof>
+
+For example, $e^{-\pi y^2}$ is obtained from $e^{-y}$ by replacing $y$ with $\pi y$ and then $y$ with $y^2$. Rules (1) and (3)
+give its transform as
+$$
+\int_0^\infty e^{-\pi y^2}y^s\,\frac{dy}{y} = \tfrac12\,\pi^{-s/2}\,\Gamma\bigl(\tfrac s2\bigr) , \qquad \operatorname{Re}s \gt 0 . \tag{3}
+$$
+
+Rule (4) shows how smoothness of $f$ turns into decay of $\mathcal{M}f$ along vertical lines. The Fourier transform has the same property.
+Each application of $D$ gains one power of $\lvert s\rvert$.
+
+<Theorem id="07Y4" label="Corollary" name="Smoothness gives decay on vertical lines">
+Let $b \ge 1$ be an integer, and let $f$ be $b$ times continuously differentiable on $(0, \infty)$. Let $\sigma_1 \le \sigma_2$ be real numbers lying in $I_{D^jf}$ for every $0 \le j \le b$. Then for $\sigma_1 \le \operatorname{Re}s \le \sigma_2$, $s \ne 0$,
+$$
+\begin{gathered}
+\mathcal{M}(D^bf)(s) = (-s)^b\,\mathcal{M}f(s) , \\
+\lvert\mathcal{M}f(s)\rvert \le \frac{1}{\lvert s\rvert^b}\int_0^\infty\lvert D^bf(y)\rvert\,(y^{\sigma_1} + y^{\sigma_2})\,\frac{dy}{y} .
+\end{gathered}
+$$
+</Theorem>
+
+<Proof>
+The first formula is rule (4) applied $b$ times, to $f, Df, \dots, D^{b-1}f$. The second follows from it and from the bound for
+$\mathcal{M}(D^bf)$ on the closed strip in <Ref id="07Y1" />(1).
+</Proof>
+
+We apply this to the Gamma function straight away, since almost every integral on this page contains it.
+The exact rate of decay, which is exponential, will follow from Stirling's formula (<Ref id="0804" />). The following is weaker, but it needs
+only rule (4), and it is enough here.
+
+<Theorem id="07Y5" label="Proposition" name="Rapid decay of the Gamma function">
+Let $\sigma_1 \le \sigma_2$ be real and $N \ge 0$ an integer. There is a constant $C$ with
+$$
+\lvert\Gamma(\sigma + it)\rvert \le C\,\lvert t\rvert^{-N} \qquad\text{for } \sigma_1 \le \sigma \le \sigma_2,\ \lvert t\rvert \ge 1 .
+$$
+</Theorem>
+
+<Proof>
+Suppose first that $\sigma_1 \gt 0$. Let $f(y) = e^{-y}$. If $P$ is a polynomial, then $D(P(y)e^{-y}) = y(P'(y) - P(y))e^{-y}$ is again a
+polynomial times $e^{-y}$. So every $D^jf$ is a polynomial times $e^{-y}$, and it is integrable against $y^\sigma\,dy/y$ for every $\sigma \gt 0$ by the convergence of the
+Gamma integral. The corollary above with $b = N$ (for $N = 0$, the bound in <Ref id="07Y1" />(1)) gives
+$\lvert\Gamma(s)\rvert \le C\lvert s\rvert^{-N} \le C\lvert t\rvert^{-N}$.
+
+In general choose an integer $n \ge 1$ with $\sigma_1 + n \gt 0$. By the functional equation of $\Gamma$ (<Ref id="01TB" />(2)),
+$$
+\Gamma(s) = \frac{\Gamma(s + n)}{s(s + 1)\cdots(s + n - 1)} .
+$$
+For $\lvert t\rvert \ge 1$ every factor in the denominator has absolute value at least $1$, so the bound for the strip
+$\sigma_1 + n \le \sigma \le \sigma_2 + n$ gives the one we want.
+</Proof>
+
+## Inversion
+
+To write down the way back we need integrals along vertical lines. For real $\sigma$ and a measurable function $\Phi$ on the line
+$\operatorname{Re}s = \sigma$ with $\int_{-\infty}^\infty\lvert\Phi(\sigma + it)\rvert\,dt \lt \infty$, put
+$$
+\int_{(\sigma)}\Phi(s)\,ds = i\int_{-\infty}^\infty\Phi(\sigma + it)\,dt .
+$$
+<Notation id="07Y6" symbol="$\int_{(\sigma)}\Phi(s)\,ds$" name="integral along the vertical line Re s = sigma, upwards" />
+
+This is the contour integral along the line, travelled upwards: with $s = \sigma + it$ we have $ds = i\,dt$. The same integral is
+often written $\int_{\sigma - i\infty}^{\sigma + i\infty}$.
+
+<Theorem id="07Y7" name="Mellin inversion">
+Let $f \colon (0, \infty) \to \mathbb{C}$ be continuous and $\sigma$ a real number with
+$$
+\int_0^\infty\lvert f(y)\rvert\,y^\sigma\,\frac{dy}{y} \lt \infty \qquad\text{and}\qquad
+\int_{-\infty}^\infty\lvert\mathcal{M}f(\sigma + it)\rvert\,dt \lt \infty .
+$$
+Then for every $y \gt 0$
+$$
+f(y) = \frac{1}{2\pi i}\int_{(\sigma)}\mathcal{M}f(s)\,y^{-s}\,ds .
+$$
+</Theorem>
+
+<Proof>
+Let $F_\sigma(u) = f(e^u)e^{\sigma u}$. This is a continuous function in $L^1(\mathbb{R})$, and
+$\widehat{F_\sigma}(\xi) = \mathcal{M}f(\sigma - 2\pi i\xi)$ by <Ref id="07Y2" />, so $\widehat{F_\sigma}$ is integrable too.
+Fourier inversion (<Ref id="07Q9" />, part 2) gives for every real $u$
+$$
+f(e^u)e^{\sigma u} = \int_{-\infty}^\infty\mathcal{M}f(\sigma - 2\pi i\xi)\,e^{2\pi iu\xi}\,d\xi
+= \frac{1}{2\pi}\int_{-\infty}^\infty\mathcal{M}f(\sigma + it)\,e^{-iut}\,dt ,
+$$
+where $t = -2\pi\xi$. Multiply by $e^{-\sigma u}$ and write $y = e^u$. The integrand becomes $\mathcal{M}f(\sigma + it)y^{-(\sigma + it)}$, which is the
+assertion.
+</Proof>
+
+If $f$ is only measurable, the same proof gives the formula for almost every $y$. By <Ref id="07Y4" />, the second condition holds as soon as $f$ is
+twice continuously differentiable with $\sigma \in I_f \cap I_{Df} \cap I_{D^2f}$: the transform is then bounded on the line and
+$O(\lvert t\rvert^{-2})$.
+
+For $f(y) = e^{-y}$ the transform is $\Gamma(s)$, which is integrable on each vertical line $\operatorname{Re}s = \sigma \gt 0$ by
+<Ref id="07Y5" />. So for all $\sigma \gt 0$ and $y \gt 0$
+$$
+e^{-y} = \frac{1}{2\pi i}\int_{(\sigma)}\Gamma(s)\,y^{-s}\,ds . \tag{4}
+$$
+
+<Theorem id="07Y8" label="Corollary" name="Uniqueness for the Mellin transform">
+Let $f, g \colon (0, \infty) \to \mathbb{C}$ be continuous and $\sigma \in I_f \cap I_g$. If $\mathcal{M}f(\sigma + it) = \mathcal{M}g(\sigma + it)$ for
+every real $t$, then $f = g$. If $f$ and $g$ are only measurable, then $f = g$ almost everywhere.
+</Theorem>
+
+<Proof>
+The function $h = f - g$ has $\sigma \in I_h$ and $\mathcal{M}h = 0$ on the line $\operatorname{Re}s = \sigma$. So the integrable function $H_\sigma(u) = h(e^u)e^{\sigma u}$ has
+Fourier transform $0$, and vanishes almost everywhere (<Ref id="07QA" />). The map $u \mapsto e^u$ carries null sets to null sets (<Ref id="06M7" />), so $h = 0$ almost everywhere. If $h$ is continuous, the open set where $h \ne 0$ has measure $0$, so it is empty.
+</Proof>
+
+The same dictionary translates the Plancherel theorem.
+
+<Theorem id="07Y9" name="Parseval's formula for the Mellin transform" long="Mellin-Parseval formula">
+Let $\sigma$ be real, and let $f, g \colon (0, \infty) \to \mathbb{C}$ be measurable functions for which $y^\sigma f$ and $y^\sigma g$ lie in
+$L^1 \cap L^2$ for the measure $dy/y$. Then $t \mapsto \mathcal{M}f(\sigma + it)$ and $t \mapsto \mathcal{M}g(\sigma + it)$ lie in $L^2(\mathbb{R})$, and
+$$
+\int_0^\infty\lvert f(y)\rvert^2\,y^{2\sigma}\,\frac{dy}{y} = \frac{1}{2\pi}\int_{-\infty}^\infty\lvert\mathcal{M}f(\sigma + it)\rvert^2\,dt ,
+$$
+$$
+\int_0^\infty f(y)\overline{g(y)}\,y^{2\sigma}\,\frac{dy}{y}
+= \frac{1}{2\pi}\int_{-\infty}^\infty\mathcal{M}f(\sigma + it)\,\overline{\mathcal{M}g(\sigma + it)}\,dt .
+$$
+</Theorem>
+
+<Proof>
+Put $F_\sigma(u) = f(e^u)e^{\sigma u}$ and $G_\sigma(u) = g(e^u)e^{\sigma u}$. By <Ref id="07Y2" /> these functions lie in $L^1(\mathbb{R}) \cap L^2(\mathbb{R})$, and
+$\widehat{F_\sigma}(\xi) = \mathcal{M}f(\sigma - 2\pi i\xi)$, $\widehat{G_\sigma}(\xi) = \mathcal{M}g(\sigma - 2\pi i\xi)$. Parseval's formula for functions in $L^1 \cap L^2$ (<Ref id="07U1" />) says that
+$\widehat{F_\sigma}$ and $\widehat{G_\sigma}$ lie in $L^2(\mathbb{R})$ and that
+$$
+\begin{aligned}
+\int_{-\infty}^\infty F_\sigma(u)\overline{G_\sigma(u)}\,du &= \int_{-\infty}^\infty\mathcal{M}f(\sigma - 2\pi i\xi)\,\overline{\mathcal{M}g(\sigma - 2\pi i\xi)}\,d\xi \\
+&= \frac{1}{2\pi}\int_{-\infty}^\infty\mathcal{M}f(\sigma + it)\,\overline{\mathcal{M}g(\sigma + it)}\,dt .
+\end{aligned}
+$$
+With $y = e^u$ the left side becomes $\int_0^\infty f(y)\overline{g(y)}\,y^{2\sigma}\,dy/y$. This is the second formula, and the first is the case $g = f$.
+</Proof>
+
+For $\sigma = \frac12$ the left side of the first formula is $\int_0^\infty\lvert f(y)\rvert^2\,dy$. So ordinary square-integrable functions on the
+half-line correspond to the line $\operatorname{Re}s = \frac12$. The correspondence is complete: since $f \mapsto F_{1/2}$ is a unitary isomorphism of
+$L^2((0, \infty), dy)$ with $L^2(\mathbb{R})$, and the Fourier transform is a unitary operator on $L^2(\mathbb{R})$ (<Ref id="07U2" />), the Mellin transform extends to a unitary
+isomorphism from $L^2((0, \infty), dy)$ onto $L^2(\mathbb{R}, dt/2\pi)$.
+
+## Moving the line of integration
+
+We now start from the other side, with a function $\Phi(s)$, and ask when it is a Mellin transform. The candidate for $f$ is given by the
+inversion formula. That formula should not depend on which vertical line we use, and to see this we shift one line to another with
+the residue theorem. The same shift, across poles this time, will be used again and again, so we state it once in general.
+
+<Theorem id="07YA" label="Lemma" name="Moving a vertical line">
+Let $\sigma_1 \lt \sigma_2$, and let $U$ be an open set containing the closed strip $\sigma_1 \le \operatorname{Re}s \le \sigma_2$. Let $\Phi$ be holomorphic on
+$U$ except at finitely many points $p_1, \dots, p_m$, all with $\sigma_1 \lt \operatorname{Re}p_j \lt \sigma_2$. Suppose that there are $C$, $T_0$ and
+$\delta \gt 0$ with
+$$
+\lvert\Phi(\sigma + it)\rvert \le C\lvert t\rvert^{-1-\delta} \qquad\text{for } \sigma_1 \le \sigma \le \sigma_2,\ \lvert t\rvert \ge T_0 .
+$$
+Then $\Phi$ is integrable on the lines $\operatorname{Re}s = \sigma_1$ and $\operatorname{Re}s = \sigma_2$, and
+$$
+\frac{1}{2\pi i}\int_{(\sigma_2)}\Phi(s)\,ds = \frac{1}{2\pi i}\int_{(\sigma_1)}\Phi(s)\,ds + \sum_{j=1}^m\operatorname{Res}_{p_j}\Phi .
+$$
+The same holds with $\Phi(s)y^{-s}$ in place of $\Phi(s)$, for every $y \gt 0$.
+</Theorem>
+
+<Proof>
+On the two lines $\Phi$ is continuous, and it is $O(\lvert t\rvert^{-1-\delta})$ for large $\lvert t\rvert$, so it is integrable. For
+$T \ge \max(T_0, 1)$ larger than every $\lvert\operatorname{Im}p_j\rvert$, let $R_T$ be the closed rectangle with corners $\sigma_1 \pm iT$ and $\sigma_2 \pm iT$, with
+its boundary run through anticlockwise. This is a convex polygon inside $U$, so its boundary has winding number $1$ about each interior point and $0$ about each point outside
+(<Ref id="01SH" />). In particular it is homologous to zero in $U$, and the residue theorem (<Ref id="01SX" />) gives
+$$
+\frac{1}{2\pi i}\int_{\partial R_T}\Phi(s)\,ds = \sum_{j=1}^m\operatorname{Res}_{p_j}\Phi .
+$$
+The two horizontal sides contribute at most $2(\sigma_2 - \sigma_1)\,CT^{-1-\delta}$ in absolute value to $\int_{\partial R_T}\Phi$, which tends to $0$ as
+$T \to \infty$. The right side is run through upwards and the left side downwards, so in the limit they
+contribute $\int_{(\sigma_2)}\Phi\,ds - \int_{(\sigma_1)}\Phi\,ds$. This is the formula.
+
+Finally $\lvert y^{-s}\rvert = y^{-\sigma}$ is bounded for $\sigma_1 \le \sigma \le \sigma_2$, and $y^{-s}$ is entire in $s$, so $\Phi(s)y^{-s}$ satisfies the same
+hypotheses with another constant.
+</Proof>
+
+<Theorem id="07YB" name="The inverse Mellin transform">
+Let $a \lt b$ (with $a = -\infty$ and $b = \infty$ allowed), and let $\Phi$ be holomorphic on the strip $a \lt \operatorname{Re}s \lt b$. Suppose that for every compact
+$K \subset (a, b)$ there are $C_K$ and $\varepsilon_K \gt 0$ with
+$$
+\lvert\Phi(\sigma + it)\rvert \le C_K(1 + \lvert t\rvert)^{-1-\varepsilon_K} \qquad\text{for } \sigma \in K,\ t \in \mathbb{R} .
+$$
+For $y \gt 0$ and $\sigma \in (a, b)$ put
+$$
+f(y) = \frac{1}{2\pi i}\int_{(\sigma)}\Phi(s)\,y^{-s}\,ds .
+$$
+
+1. The value $f(y)$ does not depend on $\sigma$.
+2. The function $f$ is continuous, and for every $\sigma \in (a, b)$ there is $C$ with $\lvert f(y)\rvert \le Cy^{-\sigma}$ for all $y \gt 0$.
+3. The transform $\mathcal{M}f$ converges absolutely for $a \lt \operatorname{Re}s \lt b$, and $\mathcal{M}f = \Phi$ there.
+
+Moreover $f$ is the only continuous function on $(0, \infty)$ with property (3).
+</Theorem>
+
+<Proof>
+(1) For $\sigma_1 \lt \sigma_2$ in $(a, b)$ take $K = [\sigma_1, \sigma_2]$ and $U = \lbrace a \lt \operatorname{Re}s \lt b\rbrace$ in the lemma. There are no poles, so the two integrals agree.
+
+(2) By definition
+$$
+f(y) = \frac{1}{2\pi}\int_{-\infty}^\infty\Phi(\sigma + it)\,y^{-\sigma - it}\,dt , \qquad
+\lvert f(y)\rvert \le \frac{y^{-\sigma}}{2\pi}\int_{-\infty}^\infty\lvert\Phi(\sigma + it)\rvert\,dt .
+$$
+The integrand is continuous in $y$, and for $y$ in a compact subset of $(0, \infty)$ it is dominated by a constant times $\lvert\Phi(\sigma + it)\rvert$.
+So $f$ is continuous by <Ref id="06K3" />.
+
+(3) Let $\sigma \in (a, b)$ and choose $\sigma_1, \sigma_2$ with $a \lt \sigma_1 \lt \sigma \lt \sigma_2 \lt b$. By (2) we have $f(y) = O(y^{-\sigma_1})$ on $(0, 1]$ and
+$f(y) = O(y^{-\sigma_2})$ on $[1, \infty)$, so $\sigma \in I_f$ by <Ref id="07Y1" />(3). It remains to compute the transform.
+Put $G(\xi) = \Phi(\sigma + 2\pi i\xi)$, a continuous integrable function on $\mathbb{R}$. With $t = 2\pi\xi$, the formula for $f(e^u)$ says
+$$
+F_\sigma(u) = f(e^u)e^{\sigma u} = \int_{-\infty}^\infty\Phi(\sigma + 2\pi i\xi)\,e^{-2\pi iu\xi}\,d\xi = \widehat G(u) .
+$$
+We have just shown that $F_\sigma \in L^1(\mathbb{R})$. So $G$ and $\widehat G$ are both integrable and $G$ is continuous, and Fourier inversion
+(<Ref id="07Q9" />, part 2) gives
+$$
+\Phi(\sigma + 2\pi i\xi) = G(\xi) = \int_{-\infty}^\infty F_\sigma(u)\,e^{2\pi iu\xi}\,du = \widehat{F_\sigma}(-\xi) = \mathcal{M}f(\sigma + 2\pi i\xi) ,
+$$
+the last step by <Ref id="07Y2" />.
+
+The final statement is <Ref id="07Y8" />.
+</Proof>
+
+A holomorphic function may satisfy the hypotheses on several disjoint strips, separated by poles. It then has a different inverse
+transform on each of them. For example, if the line in (4) is replaced by one with $-1 \lt \sigma \lt 0$, the integral gives $e^{-y} - 1$ rather than $e^{-y}$, as one of the
+exercises shows.
+
+The cleanest form of the correspondence is for functions which are small at both ends together with their derivatives. They
+play the part of Schwartz functions for the multiplicative group.
+
+<Definition id="07YC" name="Rapidly decreasing at 0 and infinity" long="Functions rapidly decreasing at 0 and at infinity">
+A smooth function $f \colon (0, \infty) \to \mathbb{C}$ is *rapidly decreasing at $0$ and $\infty$* if $y^\sigma D^bf(y)$ is bounded on $(0, \infty)$ for every
+real $\sigma$ and every integer $b \ge 0$.
+
+An entire function $\Phi$ is *rapidly decreasing in vertical strips* if for all real $\sigma_1 \le \sigma_2$ and every integer $N \ge 0$ the function
+$(1 + \lvert t\rvert)^N\,\Phi(\sigma + it)$ is bounded on $\sigma_1 \le \sigma \le \sigma_2$, $t \in \mathbb{R}$.
+</Definition>
+
+Every smooth function with compact support in $(0, \infty)$ is of the first kind, and so is $e^{-y - 1/y}$. The function $e^{-y}$ is not, because
+it does not tend to $0$ as $y \to 0$; its transform $\Gamma(s)$ has poles.
+
+<Theorem id="07YD" name="Mellin transform of rapidly decreasing functions">
+The Mellin transform is a bijection from the space of smooth functions on $(0, \infty)$ that are rapidly decreasing at $0$ and $\infty$ onto the space of
+entire functions that are rapidly decreasing in vertical strips. Its inverse is
+$$
+\Phi \mapsto f , \qquad f(y) = \frac{1}{2\pi i}\int_{(\sigma)}\Phi(s)\,y^{-s}\,ds \quad\text{for any real } \sigma ,
+$$
+and if $f$ corresponds to $\Phi$ then $D^bf$ corresponds to $(-s)^b\Phi(s)$ for every $b \ge 0$.
+</Theorem>
+
+<Proof>
+**From $f$ to $\Phi$.** Let $f$ be rapidly decreasing at $0$ and $\infty$, and let $b \ge 0$. For real $\sigma$, the function $y^\sigma D^bf(y)$ is $O(y)$ near $0$ and $O(y^{-1})$ near
+$\infty$, because $y^{\sigma - 1}D^bf$ and $y^{\sigma + 1}D^bf$ are bounded. So $I_{D^bf} = \mathbb{R}$ for every $b$, and in particular $\Phi = \mathcal{M}f$ is entire.
+
+Let $\sigma_1 \le \sigma_2$. For $b \ge 1$, <Ref id="07Y4" /> gives $\mathcal{M}(D^bf)(s) = (-s)^b\Phi(s)$ and shows that $\lvert s\rvert^b\lvert\Phi(s)\rvert$ is bounded for $\sigma_1 \le \operatorname{Re}s \le \sigma_2$. Since $\lvert t\rvert \le \lvert s\rvert$, the function
+$\lvert t\rvert^b\lvert\Phi(\sigma + it)\rvert$ is bounded there too. For $b = 0$ the boundedness is <Ref id="07Y1" />(1). Since $(1 + \lvert t\rvert)^N \le 2^N(1 + \lvert t\rvert^N)$, the function $\Phi$ is rapidly decreasing in vertical strips.
+
+**From $\Phi$ to $f$.** Let $\Phi$ be entire and rapidly decreasing in vertical strips. The previous theorem with $a = -\infty$ and $b = \infty$ gives a continuous $f$, defined by the integral over any
+line, with $\mathcal{M}f = \Phi$ and $f(y) = O(y^{-\sigma})$ for every real $\sigma$. We differentiate under the integral sign. We have
+$\frac{\partial}{\partial y}y^{-s} = -s\,y^{-s-1}$, and for $y$ in a compact subset of $(0, \infty)$
+$$
+\bigl\lvert\Phi(s)\,s\,y^{-s-1}\bigr\rvert \le C\,\lvert s\rvert\,\lvert\Phi(s)\rvert \qquad (\operatorname{Re}s = \sigma) ,
+$$
+which is integrable in $t$. So <Ref id="06K4" /> shows that $f$ is differentiable, with
+$$
+Df(y) = \frac{1}{2\pi i}\int_{(\sigma)}(-s)\Phi(s)\,y^{-s}\,ds .
+$$
+The function $-s\Phi(s)$ is again entire and rapidly decreasing in vertical strips. So we may repeat the argument: for every $b$ the function $D^bf$ exists, is the inverse transform of $(-s)^b\Phi(s)$, is
+continuous, and is $O(y^{-\sigma})$ for every real $\sigma$. Since all $D^bf$ exist and are continuous, $u \mapsto f(e^u)$ is smooth, so $f$ is smooth, and it is rapidly
+decreasing at $0$ and $\infty$.
+
+**Bijectivity.** The second part shows that every $\Phi$ is $\mathcal{M}f$ for some $f$, and <Ref id="07Y8" /> shows that $f$ is determined by
+$\mathcal{M}f$.
+</Proof>
+
+On $\mathbb{R}^\times$ the statement has two halves, one for even and one for odd functions. It is worked out in the exercises.
+
+## Poles and the behaviour near zero
+
+The transform of $e^{-y}$ converges only for $\operatorname{Re}s \gt 0$, but the Gamma function continues to the whole plane, with poles at
+$0, -1, -2, \dots$ and residues $1, -1, \frac12, \dots$. These residues are the Taylor coefficients of $e^{-y}$ at $y = 0$. The next theorem shows that this is
+a general fact. An expansion of $f$ at $0$ in powers of $y$ continues $\mathcal{M}f$ to the left, and each term $a\,y^\alpha$ of the
+expansion produces a simple pole at $s = -\alpha$ with residue $a$.
+
+<Theorem id="07YE" name="Asymptotic expansions and poles">
+Let $f \colon (0, \infty) \to \mathbb{C}$ be measurable and let $-A \lt b$ be real numbers. Suppose that $\lvert f(y)\rvert \le Cy^{-b}$ for $y \ge 1$, and that
+$$
+\Bigl\lvert f(y) - \sum_{j=1}^Ja_jy^{\alpha_j}\Bigr\rvert \le C\,y^A \qquad\text{for } 0 \lt y \le 1 ,
+$$
+with $J \ge 0$, complex numbers $a_j$, and distinct complex numbers $\alpha_j$ satisfying $-b \lt \operatorname{Re}\alpha_j \lt A$.
+
+1. $\mathcal{M}f(s)$ converges absolutely for $\max_j(-\operatorname{Re}\alpha_j) \lt \operatorname{Re}s \lt b$ (for $-A \lt \operatorname{Re}s \lt b$ if $J = 0$).
+2. It extends to a meromorphic function on the strip $-A \lt \operatorname{Re}s \lt b$, holomorphic except for at most simple poles at the points $s = -\alpha_j$, with
+   $\operatorname{Res}_{s = -\alpha_j}\mathcal{M}f = a_j$.
+3. The function $\mathcal{M}f(s) - \sum_j\frac{a_j}{s + \alpha_j}$ is holomorphic on $-A \lt \operatorname{Re}s \lt b$ and bounded on
+   $\sigma_1 \le \operatorname{Re}s \le \sigma_2$ whenever $-A \lt \sigma_1 \le \sigma_2 \lt b$.
+
+If $f$ decays faster than every power of $y$ at $\infty$, then $b$ may be taken arbitrarily large, and $\mathcal{M}f$ is meromorphic on
+$\operatorname{Re}s \gt -A$.
+</Theorem>
+
+<Proof>
+Let $r(y) = f(y) - \sum_ja_jy^{\alpha_j}$ for $0 \lt y \le 1$. Then $\lvert f(y)\rvert \le C'y^{\alpha}$ on $(0, 1]$, where $\alpha = \min_j\operatorname{Re}\alpha_j$ (and $\alpha = A$ if $J = 0$),
+so (1) is <Ref id="07Y1" />(3). For $s$ in the strip of (1), split the integral at $1$. Since
+$\int_0^1y^{\alpha_j + s}\,dy/y = 1/(s + \alpha_j)$ for $\operatorname{Re}(s + \alpha_j) \gt 0$, we get
+$$
+\mathcal{M}f(s) = \sum_{j=1}^J\frac{a_j}{s + \alpha_j} + \int_0^1r(y)\,y^s\,\frac{dy}{y} + \int_1^\infty f(y)\,y^s\,\frac{dy}{y} . \tag{5}
+$$
+The two integrals together are the Mellin transform of the function $h$ equal to $r$ on $(0, 1]$ and to $f$ on $(1, \infty)$. It is $O(y^A)$ at $0$ and
+$O(y^{-b})$ at $\infty$, so by <Ref id="07Y1" /> its transform converges absolutely for $-A \lt \operatorname{Re}s \lt b$, is holomorphic there, and is bounded on
+closed substrips. So the right side of (5) is a meromorphic function on this strip, and it extends $\mathcal{M}f$. Its only possible poles come from the terms $a_j/(s + \alpha_j)$. The numbers $\alpha_j$ are distinct, so each term
+gives a pole at a different point, simple and with residue $a_j$ (or no pole, if $a_j = 0$). This is (2). The difference in (3) is the transform of $h$, so (3) is what we have just said about it.
+
+Finally, suppose that $f$ decays faster than every power of $y$ at $\infty$. Then the hypotheses hold for every larger value of $b$, with the same $A$, $a_j$ and $\alpha_j$. The right side of (5) does not involve $b$, so the extensions to the strips
+$-A \lt \operatorname{Re}s \lt b$ agree with one another, and together they give a meromorphic function on $\operatorname{Re}s \gt -A$.
+</Proof>
+
+An expansion at the other end works in the same way, with a change of sign. Suppose that $f(y) = O(y^{-a})$ on $(0, 1]$ and
+$f(y) = \sum_jb_jy^{-\beta_j} + O(y^{-B})$ on $[1, \infty)$, with $a \lt \operatorname{Re}\beta_j \lt B$. The theorem applies to $f(1/y)$, whose expansion at $0$ is $\sum_jb_jy^{\beta_j} + O(y^B)$ and whose transform at $s$ is
+$\mathcal{M}f(-s)$. The term $b_jy^{\beta_j}$ gives $\mathcal{M}f(-s)$ the principal part $b_j/(s + \beta_j)$. Replacing $s$ by $-s$, we find that $\mathcal{M}f$ is meromorphic on $a \lt \operatorname{Re}s \lt B$, with principal part
+$b_j/(\beta_j - s)$ at $\beta_j$. So the residue there is $-b_j$. The strip of convergence thus separates two families of poles. Those on its left come
+from the behaviour of $f$ at $0$, and those on its right from the behaviour at $\infty$.
+
+For example, let $f(y) = 1/(1 + y)$. At $0$ we have $1/(1 + y) = 1 - y + y^2 - \cdots$, and at $\infty$ we have
+$1/(1 + y) = y^{-1} - y^{-2} + y^{-3} - \cdots$. The transform is $\pi/\sin\pi s$, as we compute in the examples below. The next figure shows its poles.
+
+<Diagram name="07J7-poles-both-ends" alt="The complex plane with the strip between real part 0 and 1 shaded. Crosses mark poles at 0, -1, -2, -3 on the left, labelled with the terms 1, -y, y squared, -y cubed, and at 1, 2, 3 on the right, labelled with y to the -1, minus y to the -2, y to the -3.">The transform of $1/(1 + y)$ is $\pi/\sin\pi s$ and converges in the shaded strip. Each pole to the left of the strip matches a term of the expansion of $1/(1 + y)$ at $y = 0$, and each pole to the right a term of the expansion at $y = \infty$.</Diagram>
+
+For the zeta function, take $f(y) = 1/(e^y - 1)$. The coefficients of its expansion at $0$ are given by the Bernoulli
+numbers (<Ref id="01T7" />), and the theorem turns them into values of $\zeta$. The values at negative integers were found by Euler from
+divergent series. Here each of them is a quotient of two residues, one of the function $\Gamma(s)\zeta(s)$ and one of $\Gamma(s)$.
+
+<Theorem id="07YF" name="The zeta function at 0 and the negative integers">
+The function $\zeta(s) = \sum_{n \ge 1}n^{-s}$, defined for $\operatorname{Re}s \gt 1$, extends to a meromorphic function on $\mathbb{C}$ whose only pole is a simple
+pole at $s = 1$, with residue $1$. For every integer $k \ge 1$
+$$
+\zeta(1 - k) = (-1)^{k-1}\,\frac{B_k}{k} .
+$$
+So $\zeta(0) = -\frac12$, $\zeta(-1) = -\frac1{12}$, $\zeta(-3) = \frac1{120}$, and $\zeta(-2m) = 0$ for every $m \ge 1$.
+</Theorem>
+
+<Proof>
+Let $f(y) = 1/(e^y - 1) = \sum_{n \ge 1}e^{-ny}$ for $y \gt 0$. For $\sigma \gt 1$
+$$
+\sum_{n \ge 1}\int_0^\infty e^{-ny}y^\sigma\,\frac{dy}{y} = \Gamma(\sigma)\sum_{n \ge 1}n^{-\sigma} \lt \infty ,
+$$
+so we may integrate term by term (<Ref id="06K2" />), and $\mathcal{M}f(s) = \Gamma(s)\zeta(s)$ for $\operatorname{Re}s \gt 1$.
+
+At $\infty$ the function $f$ decays faster than every power of $y$. The function $y/(e^y - 1)$ is given by the power series $\sum_nB_ny^n/n!$ for
+$\lvert y\rvert \lt 2\pi$, so for every $J \ge 1$
+$$
+f(y) = \sum_{n=0}^{J-1}\frac{B_n}{n!}\,y^{n-1} + O(y^{J-1}) \qquad (0 \lt y \le 1) .
+$$
+We apply <Ref id="07YE" /> with $A = J - 1$ and the exponents $n - 1$ for $0 \le n \le J - 1$, which are all less than $A$. Since $J$ is arbitrary, $\Gamma(s)\zeta(s)$ extends to a meromorphic function on $\mathbb{C}$ whose poles are among
+$s = 1 - n$, $n \ge 0$, at most simple, with residue $B_n/n!$ at $1 - n$.
+
+Now multiply by $1/\Gamma(s)$, which is entire with simple zeros exactly at $0, -1, -2, \dots$ (<Ref id="01TB" />(5)). These zeros cancel all the possible poles except the one at
+$s = 1$. There the residue of $\zeta$ is $B_0/\Gamma(1) = 1$. Let $k \ge 1$. Near $s = 1 - k$ the function $\Gamma(s)$ has a simple pole with residue $(-1)^{k-1}/(k-1)!$
+(<Ref id="01TB" />(2)), and $\zeta$ is holomorphic, so the residue of the product at $1 - k$ is
+$$
+\frac{(-1)^{k-1}}{(k-1)!}\,\zeta(1 - k) = \frac{B_k}{k!} .
+$$
+This is the formula for $\zeta(1 - k)$, since $(-1)^{k-1} = (-1)^{1-k}$. The special values follow from <Ref id="01T8" />: $B_1 = -\frac12$, $B_2 = \frac16$,
+$B_4 = -\frac1{30}$, and $B_k = 0$ for odd $k \ge 3$.
+</Proof>
+
+One can also go from poles to asymptotics. If $\mathcal{M}f$ is known to continue to the left of its strip of convergence, with enough decay in $t$, then moving the line of integration in the inversion
+formula to the left past the poles $-\alpha_j$ writes $f(y)$ as the sum of the residues $a_jy^{\alpha_j}$ and an integral over the new line,
+which is a smaller power of $y$ as $y \to 0$. For $\Gamma(s)$, whose decay we know, <Ref id="07YA" /> gives in this way for every $N \ge 1$
+$$
+e^{-y} = \sum_{n=0}^{N-1}\frac{(-1)^n}{n!}\,y^n + \frac{1}{2\pi i}\int_{(\frac12 - N)}\Gamma(s)\,y^{-s}\,ds ,
+$$
+and the last term is $O(y^{N - 1/2})$.
+
+## Functional equations
+
+The substitution $y \mapsto 1/y$ changes $s$ into $-s$ in the Mellin transform, and a factor $y^k$ shifts $s$ by $k$. So if $f(1/y) = y^kf(y)$, then
+formally $\mathcal{M}f(-s) = \mathcal{M}f(s + k)$. With $-s$ in place of $s$ this reads $\mathcal{M}f(s) = \mathcal{M}f(k - s)$, a functional equation. The trouble with this one-line argument is that for the
+functions we care about the integral converges nowhere. A theta series tends to $1$ at $\infty$, and so by the symmetry it behaves like $y^{-k}$ near $0$;
+no value of $s$ suits both ends. The remedy is to subtract the constant term. This spoils the symmetry a little, and the
+damage appears as two explicit poles.
+
+We allow two functions $f$ and $g$, exchanged by the symmetry. This costs nothing in the proof, and it is needed for characters and for modular forms of
+higher level.
+
+<Theorem id="07YG" name="From inversion symmetry to a functional equation" notation="$\Lambda(f, s)$">
+Let $f, g \colon (0, \infty) \to \mathbb{C}$ be continuous, $k \gt 0$ real, and $\varepsilon \in \mathbb{C}^\times$. Suppose that there are $a_0, b_0 \in \mathbb{C}$ such that for every
+$N \ge 0$
+$$
+f(y) = a_0 + O(y^{-N}) , \qquad g(y) = b_0 + O(y^{-N}) \qquad (y \to \infty) ,
+$$
+and that $f(1/y) = \varepsilon\,y^k\,g(y)$ for all $y \gt 0$. Then:
+
+1. the integrals
+   $$
+   \Lambda(f, s) = \int_0^\infty\bigl(f(y) - a_0\bigr)y^s\,\frac{dy}{y} , \qquad \Lambda(g, s) = \int_0^\infty\bigl(g(y) - b_0\bigr)y^s\,\frac{dy}{y}
+   $$
+   converge absolutely for $\operatorname{Re}s \gt k$;
+2. the function
+   $$
+   \Lambda(f, s) + \frac{a_0}{s} + \frac{\varepsilon\,b_0}{k - s}
+   $$
+   extends to an entire function that is bounded in every vertical strip $\sigma_1 \le \operatorname{Re}s \le \sigma_2$. So $\Lambda(f, s)$ extends to a meromorphic function on $\mathbb{C}$ with at most simple poles, at $s = 0$ with residue $-a_0$ and at $s = k$ with residue $\varepsilon b_0$;
+3. as meromorphic functions on $\mathbb{C}$,
+   $$
+   \Lambda(f, s) = \varepsilon\,\Lambda(g, k - s) .
+   $$
+</Theorem>
+
+The proof cuts the integral at $1$, the fixed point of $y \mapsto 1/y$, and uses the symmetry to turn the difficult half $(0, 1]$ into an integral
+over $[1, \infty)$, where everything decays.
+
+<Proof>
+Since $f$ and $g$ are continuous, the assumption at $\infty$ gives for each $N$ a constant $C$ with $\lvert f(y) - a_0\rvert \le Cy^{-N}$ and $\lvert g(y) - b_0\rvert \le Cy^{-N}$ for all $y \ge 1$. In
+particular $g$ is bounded on $[1, \infty)$. For $0 \lt y \le 1$ the symmetry, applied at $1/y$, reads $f(y) = \varepsilon y^{-k}g(1/y)$. Hence $f(y) = O(y^{-k})$ on $(0, 1]$, and so also $f(y) - a_0 = O(y^{-k})$ there, because $k \gt 0$ and therefore $y^{-k} \ge 1$. At $\infty$ the function $f(y) - a_0$ decays faster than every power. By <Ref id="07Y1" />(3) the first integral converges absolutely for $\operatorname{Re}s \gt k$. Moreover the hypotheses are symmetric in $f$ and $g$: replacing $y$ by $1/y$ in
+$f(1/y) = \varepsilon y^kg(y)$ gives
+$$
+g(1/y) = \varepsilon^{-1}y^k f(y) . \tag{6}
+$$
+This proves (1) for both.
+
+Let $\operatorname{Re}s \gt k$. We compute the part over $(0, 1]$, substituting $1/y$ for $y$ and using the symmetry:
+$$
+\begin{aligned}
+\int_0^1f(y)\,y^s\,\frac{dy}{y} &= \int_1^\infty f(1/y)\,y^{-s}\,\frac{dy}{y} = \varepsilon\int_1^\infty g(y)\,y^{k-s}\,\frac{dy}{y} \\
+&= \varepsilon\int_1^\infty\bigl(g(y) - b_0\bigr)y^{k-s}\,\frac{dy}{y} + \frac{\varepsilon\,b_0}{s - k} ,
+\end{aligned}
+$$
+since $\int_1^\infty y^{k-s}\,dy/y = 1/(s - k)$. Also $\int_0^1a_0y^s\,dy/y = a_0/s$. Together with the part over $[1, \infty)$ this gives
+$$
+\begin{aligned}
+\Lambda(f, s) &= -\frac{a_0}{s} - \frac{\varepsilon\,b_0}{k - s} + \int_1^\infty\bigl(f(y) - a_0\bigr)y^s\,\frac{dy}{y} \\
+&\qquad + \varepsilon\int_1^\infty\bigl(g(y) - b_0\bigr)y^{k-s}\,\frac{dy}{y} .
+\end{aligned} \tag{7}
+$$
+The first integral in (7) is the Mellin transform of the function equal to $f - a_0$ on $[1, \infty)$ and to $0$ on $(0, 1)$. It converges absolutely for every $s$, so by
+<Ref id="07Y1" /> it is entire and bounded in vertical strips of finite width. The second is the corresponding transform for $g$, evaluated at $k - s$, so it has the same properties. This proves (2);
+the residue at $k$ is $\varepsilon b_0$, since $-\varepsilon b_0/(k - s) = \varepsilon b_0/(s - k)$.
+
+For (3), apply (7) with $f$ and $g$ exchanged, which by (6) means that $\varepsilon$ is replaced by $\varepsilon^{-1}$, and evaluate at $k - s$:
+$$
+\begin{aligned}
+\Lambda(g, k - s) &= -\frac{b_0}{k - s} - \frac{\varepsilon^{-1}a_0}{s} + \int_1^\infty\bigl(g(y) - b_0\bigr)y^{k-s}\,\frac{dy}{y} \\
+&\qquad + \varepsilon^{-1}\int_1^\infty\bigl(f(y) - a_0\bigr)y^s\,\frac{dy}{y} .
+\end{aligned}
+$$
+Multiplying by $\varepsilon$ gives the right side of (7).
+</Proof>
+
+Riemann's proof of the functional equation of the zeta function is the case of the simplest theta series.
+
+<Theorem id="07YH" label="Corollary" name="Riemann's functional equation" notation="$\xi(s)$">
+For $\operatorname{Re}s \gt 1$ put $\xi(s) = \pi^{-s/2}\,\Gamma\bigl(\frac s2\bigr)\,\zeta(s)$. Then
+$$
+\xi(s) + \frac1s + \frac{1}{1 - s}
+$$
+extends to an entire function, bounded in every vertical strip of finite width, and the resulting meromorphic function $\xi$ on $\mathbb{C}$ satisfies
+$$
+\xi(s) = \xi(1 - s) .
+$$
+</Theorem>
+
+<Proof>
+Let $\theta(y) = \sum_{n \in \mathbb{Z}}e^{-\pi n^2y}$ for $y \gt 0$. Poisson summation gives $\theta(1/y) = y^{1/2}\theta(y)$ (<Ref id="07WB" />, part 2, for the lattice $\mathbb{Z} \subset \mathbb{R}$, which is its own dual and has covolume $1$). The function $\theta$ is continuous, because on each
+interval $[y_0, \infty)$, $y_0 \gt 0$, the series converges uniformly. For $y \ge 1$
+$$
+0 \le \theta(y) - 1 = 2\sum_{n \ge 1}e^{-\pi n^2y} \le 2\sum_{n \ge 1}e^{-\pi ny} = \frac{2e^{-\pi y}}{1 - e^{-\pi y}} ,
+$$
+which is $O(y^{-N})$ for every $N$. So the theorem applies with $f = g = \theta$, $k = \frac12$, $\varepsilon = 1$ and $a_0 = b_0 = 1$. It gives
+$\Lambda(\theta, s) = \Lambda(\theta, \frac12 - s)$, and that
+$$
+\Lambda(\theta, s) + \frac1s + \frac{1}{\frac12 - s} \tag{8}
+$$
+is entire and bounded in vertical strips of finite width.
+
+For $\sigma \gt \frac12$ we have $\sum_{n \ge 1}\int_0^\infty e^{-\pi n^2y}y^\sigma\,dy/y = \pi^{-\sigma}\Gamma(\sigma)\sum_{n \ge 1}n^{-2\sigma} \lt \infty$, so we may integrate term by term (<Ref id="06K2" />):
+$$
+\Lambda(\theta, s) = 2\sum_{n \ge 1}\int_0^\infty e^{-\pi n^2y}\,y^s\,\frac{dy}{y} = 2\,\pi^{-s}\,\Gamma(s)\,\zeta(2s) \qquad (\operatorname{Re}s \gt \tfrac12) .
+$$
+Thus $\xi(s) = \frac12\Lambda(\theta, \frac s2)$. The functional equation becomes $\xi(s) = \frac12\Lambda(\theta, \frac{1 - s}{2}) = \xi(1 - s)$. Replacing $s$ by $s/2$ in
+(8) and halving gives $\xi(s) + \frac1s + \frac{1}{1 - s}$, because $\frac12\cdot\frac{2}{s} = \frac1s$ and $\frac12\cdot\frac{1}{(1 - s)/2} = \frac{1}{1 - s}$.
+</Proof>
+
+<Exercise id="07YI" kind="check">
+For which $s$ does $\int_0^\infty\theta(y)\,y^s\,dy/y$ converge absolutely, without subtracting the constant term?
+
+<Solution>
+
+For none. At $\infty$, $\theta(y) \to 1$, so convergence there needs $\operatorname{Re}s \lt 0$. At $0$, $\theta(y) = y^{-1/2}\theta(1/y)$ is at least $y^{-1/2}$, so
+convergence there needs $\operatorname{Re}s \gt \frac12$.
+
+</Solution>
+</Exercise>
+
+### The converse
+
+The argument can be run backwards. Suppose that we know the functional equation of $\Lambda(f, s)$ and the location of its poles. Mellin inversion expresses $f - a_0$ as an integral over a
+line to the right of all the poles, and we move this line to its mirror image under $s \mapsto k - s$. The two poles crossed on the way
+restore the constants $a_0$ and $b_0$. For the shift we must know that $\Lambda(f, s)$ is small high up in the strip. The functional equation says nothing about this, so it appears as a separate hypothesis.
+
+<Diagram name="07J7-contour-shift" alt="Two vertical lines with upward arrows, at real part k-c on the left and c on the right, joined into a rectangle by dashed horizontal segments at heights T and -T. Crosses mark the poles at 0 and k between them, and a dotted vertical line at k/2 is the axis of symmetry.">The lines $\operatorname{Re}s = c$ and $\operatorname{Re}s = k - c$ are exchanged by $s \mapsto k - s$. Between them lie the poles of $\Lambda(f, s)$ at $0$ and $k$. The dashed sides contribute nothing in the limit $T \to \infty$.</Diagram>
+
+<Theorem id="07YJ" name="From a functional equation to inversion symmetry" long="Converse theorem: from a functional equation to inversion symmetry">
+Let $k \gt 0$ and $c \gt k$ be real, $\varepsilon \in \mathbb{C}^\times$ and $a_0, b_0 \in \mathbb{C}$. Let $f, g \colon (0, \infty) \to \mathbb{C}$ be continuous functions for which
+$$
+\Lambda(f, s) = \int_0^\infty\bigl(f(y) - a_0\bigr)y^s\,\frac{dy}{y} \quad\text{and}\quad \Lambda(g, s) = \int_0^\infty\bigl(g(y) - b_0\bigr)y^s\,\frac{dy}{y}
+$$
+converge absolutely for $\operatorname{Re}s \ge c$. Suppose that:
+
+1. $\Lambda(f, s)$ extends to a meromorphic function on $\mathbb{C}$ such that $\Lambda(f, s) + \dfrac{a_0}{s} + \dfrac{\varepsilon\,b_0}{k - s}$ is entire;
+2. $\Lambda(f, k - s) = \varepsilon\,\Lambda(g, s)$ for $\operatorname{Re}s \ge c$;
+3. there are $C$ and $\delta \gt 0$ with $\lvert\Lambda(f, \sigma + it)\rvert \le C\lvert t\rvert^{-1-\delta}$ for $k - c \le \sigma \le c$ and $\lvert t\rvert \ge 1$.
+
+Then $f(1/y) = \varepsilon\,y^k\,g(y)$ for every $y \gt 0$.
+</Theorem>
+
+Condition (2) is the functional equation $\Lambda(f, s) = \varepsilon\Lambda(g, k - s)$ of the previous theorem with $s$ replaced by $k - s$. It is stated only where $\Lambda(g, s)$ is given by its integral, so it need not be assumed that $\Lambda(g, s)$ continues anywhere; by (1) and (2) it does.
+
+<Proof>
+Since $k - c \lt 0 \lt k \lt c$, the poles of $\Lambda(f, s)$ lie strictly between the lines $\operatorname{Re}s = k - c$ and $\operatorname{Re}s = c$. On the line $\operatorname{Re}s = c$ itself the extension agrees with the integral, since both are continuous for $\operatorname{Re}s \ge c$. By (3) and continuity $\Lambda(f, s)$ is integrable on both lines. Mellin inversion for the continuous
+function $f - a_0$ on the line $\operatorname{Re}s = c$ (<Ref id="07Y7" />) gives
+$$
+f(y) - a_0 = \frac{1}{2\pi i}\int_{(c)}\Lambda(f, s)\,y^{-s}\,ds .
+$$
+By (3) we may apply <Ref id="07YA" /> to $\Lambda(f, s)y^{-s}$, with $\sigma_1 = k - c$ and $\sigma_2 = c$. By (1) the residue of $\Lambda(f, s)$ at $0$ is $-a_0$ and at $k$ it is
+$\varepsilon b_0$, both poles being at most simple. So the residues of $\Lambda(f, s)y^{-s}$ are $-a_0$ and $\varepsilon b_0y^{-k}$, and
+$$
+f(y) - a_0 = -a_0 + \varepsilon\,b_0\,y^{-k} + \frac{1}{2\pi i}\int_{(k - c)}\Lambda(f, s)\,y^{-s}\,ds . \tag{9}
+$$
+In the last integral replace $s$ by $k - s$. If $s = c + it$ then $k - s = (k - c) - it$, so the line $\operatorname{Re}s = k - c$ goes over to the line $\operatorname{Re}s = c$, and with both lines run upwards no sign appears:
+$$
+\begin{aligned}
+\frac{1}{2\pi i}\int_{(k - c)}\Lambda(f, s)\,y^{-s}\,ds &= \frac{1}{2\pi i}\int_{(c)}\Lambda(f, k - s)\,y^{s-k}\,ds \\
+&= \varepsilon\,y^{-k}\,\frac{1}{2\pi i}\int_{(c)}\Lambda(g, s)\,(1/y)^{-s}\,ds ,
+\end{aligned}
+$$
+by (2). In particular $\Lambda(g, s)$ is integrable on the line $\operatorname{Re}s = c$. So Mellin inversion for $g - b_0$ shows that the right side is
+$\varepsilon y^{-k}\bigl(g(1/y) - b_0\bigr)$. Putting this into (9), all the constants cancel and
+$$
+f(y) = \varepsilon\,y^{-k}\,g(1/y) .
+$$
+This holds for all $y \gt 0$. Replacing $y$ by $1/y$ gives the assertion.
+</Proof>
+
+In practice one does not prove (3) directly. One knows that $\Lambda(f, s)$ is bounded in vertical strips, and that it decays quickly on the two edges, where it is a Gamma factor times an absolutely convergent
+series. The Phragmén-Lindelöf principle carries the decay from the edges to the inside, as the next chapter shows (<Ref id="080C" />).
+
+### Dirichlet series and exponential series
+
+We put the two theorems together in the form in which they are used for modular forms. The functions $f$ and $g$ are now series in
+$e^{-\lambda y}$, and $\Lambda(f, s)$ is a Dirichlet series multiplied by a Gamma factor.
+
+<Theorem id="07YK" name="Hecke's correspondence between exponential series and Dirichlet series" long="Hecke's correspondence (one functional equation)">
+Let $k \gt 0$, $\lambda \gt 0$ and $c \gt k$ be real and $\varepsilon \in \mathbb{C}^\times$. Let $(a_n)_{n \ge 0}$ and $(b_n)_{n \ge 0}$ be complex numbers with $\sum_{n \ge 1}\lvert a_n\rvert n^{-c}$ and
+$\sum_{n \ge 1}\lvert b_n\rvert n^{-c}$ finite. For $y \gt 0$ and $\operatorname{Re}s \ge c$ put
+$$
+\begin{gathered}
+f(y) = \sum_{n \ge 0}a_ne^{-\lambda ny} , \quad g(y) = \sum_{n \ge 0}b_ne^{-\lambda ny} , \quad \Lambda_a(s) = \lambda^{-s}\,\Gamma(s)\sum_{n \ge 1}\frac{a_n}{n^s} , \\
+\Lambda_b(s) = \lambda^{-s}\,\Gamma(s)\sum_{n \ge 1}\frac{b_n}{n^s} .
+\end{gathered}
+$$
+All these series converge absolutely, $f$ and $g$ are continuous, and $\Lambda_a(s) = \Lambda(f, s)$, $\Lambda_b(s) = \Lambda(g, s)$ for $\operatorname{Re}s \ge c$, in the notation of the previous theorems.
+
+1. Suppose that $f(1/y) = \varepsilon y^kg(y)$ for all $y \gt 0$. Then $\Lambda_a$ and $\Lambda_b$ extend to meromorphic functions on $\mathbb{C}$ with
+   $\Lambda_a(s) = \varepsilon\Lambda_b(k - s)$, and $\Lambda_a(s) + \frac{a_0}{s} + \frac{\varepsilon b_0}{k - s}$ is entire and bounded in every vertical strip of finite width.
+2. Conversely, suppose that $\Lambda_a$ and $\Lambda_b$ extend to meromorphic functions on $\mathbb{C}$ with $\Lambda_a(s) = \varepsilon\Lambda_b(k - s)$, that $\Lambda_a(s) + \frac{a_0}{s} + \frac{\varepsilon b_0}{k - s}$ is entire,
+   and that $\lvert\Lambda_a(\sigma + it)\rvert \le C\lvert t\rvert^{-1-\delta}$ for $k - c \le \sigma \le c$ and $\lvert t\rvert \ge 1$, for some $C$ and $\delta \gt 0$. Then $f(1/y) = \varepsilon y^kg(y)$ for all $y \gt 0$.
+</Theorem>
+
+<Proof>
+Let $y_0 \gt 0$. The numbers $n^ce^{-\lambda ny_0}$ are bounded, by $M$ say, so $\lvert a_ne^{-\lambda ny}\rvert \le M\lvert a_n\rvert n^{-c}$ for $n \ge 1$ and $y \ge y_0$. Hence the series for $f$ converges absolutely and uniformly on
+$[y_0, \infty)$, and $f$ is continuous. For $y \ge 1$ and $n \ge 1$ we have $(n - 1)(y - 1) \ge 0$, that is $ny \ge n + y - 1$, so
+$$
+\lvert f(y) - a_0\rvert \le \sum_{n \ge 1}\lvert a_n\rvert e^{-\lambda ny} \le e^{-\lambda(y - 1)}\sum_{n \ge 1}\lvert a_n\rvert e^{-\lambda n} ,
+$$
+which is $O(y^{-N})$ for every $N$. For $\sigma \ge c$
+$$
+\sum_{n \ge 1}\int_0^\infty\lvert a_n\rvert e^{-\lambda ny}y^\sigma\,\frac{dy}{y} = \lambda^{-\sigma}\,\Gamma(\sigma)\sum_{n \ge 1}\frac{\lvert a_n\rvert}{n^\sigma} \lt \infty .
+$$
+So by <Ref id="06K2" /> the transform of $f - a_0$ converges absolutely for $\operatorname{Re}s \ge c$ and may be computed term by term, which gives $\Lambda(f, s) = \Lambda_a(s)$. The same applies to $g$.
+
+Now (1) is <Ref id="07YG" />, whose continuations agree with $\Lambda_a$ and $\Lambda_b$ on $\operatorname{Re}s \ge c$, and (2) is <Ref id="07YJ" />.
+</Proof>
+
+<Aside kind="note">
+
+A modular form of weight $k$ for $\operatorname{SL}_2(\mathbb{Z})$ is given by a series $F(\tau) = \sum_{n \ge 0}a_ne^{2\pi in\tau}$ on the upper half-plane with $F(-1/\tau) = \tau^kF(\tau)$ (<Ref id="0516" />).
+At $\tau = iy$ this symmetry reads
+$$
+F(i/y) = i^k\,y^k\,F(iy) ,
+$$
+because $-1/(iy) = i/y$. So $f(y) = g(y) = F(iy)$ is the situation of the theorem with $\lambda = 2\pi$ and $\varepsilon = i^k$. For $L(s) = \sum_{n \ge 1}a_nn^{-s}$, the function
+$\Lambda(s) = (2\pi)^{-s}\Gamma(s)L(s)$ satisfies $\Lambda(s) = i^k\Lambda(k - s)$. In the other direction a functional equation for $L$, with control of the growth, gives back the transformation law of $F$ on the
+imaginary axis, and then everywhere on the upper half-plane by the identity theorem (<Ref id="01RZ" />). Invariance under $\tau \mapsto \tau + 1$ is built into the series. This is Hecke's converse theorem, which the next chapter proves with a weaker condition on the growth (<Ref id="080D" />).
+
+</Aside>
+
+## Examples
+
+**The transform of $1/(1 + y)$.** By <Ref id="07Y1" />(3) it converges for $0 \lt \operatorname{Re}s \lt 1$. Write $\frac{1}{1 + y} = \int_0^\infty e^{-x(1 + y)}\,dx$ and exchange the order of integration, which is allowed by
+<Ref id="06OD" /> because the same computation with $\sigma$ in place of $s$ gives a finite answer:
+$$
+\begin{aligned}
+\int_0^\infty\frac{y^s}{1 + y}\,\frac{dy}{y} &= \int_0^\infty e^{-x}\Bigl(\int_0^\infty e^{-xy}y^s\,\frac{dy}{y}\Bigr)dx = \Gamma(s)\int_0^\infty e^{-x}x^{-s}\,dx \\
+&= \Gamma(s)\,\Gamma(1 - s) = \frac{\pi}{\sin\pi s} ,
+\end{aligned}
+$$
+by the reflection formula (<Ref id="01TB" />(4)). The function $\pi/\sin\pi s$ has a simple pole at each integer $n$, with residue $(-1)^n$. For $n = -m \le 0$ this is the coefficient of $y^m$ in the expansion of $1/(1 + y)$ at $0$.
+For $n \ge 1$ it is minus the coefficient $(-1)^{n-1}$ of $y^{-n}$ in the expansion at $\infty$, as predicted.
+
+**A jump, and what inversion does there.** Let $f(y) = 1$ for $0 \lt y \lt 1$ and $f(y) = 0$ for $y \ge 1$. Then $\mathcal{M}f(s) = \int_0^1y^{s-1}\,dy = 1/s$ for $\operatorname{Re}s \gt 0$. On a vertical line $1/s$ is not integrable,
+so the inversion theorem does not apply. It could not: its right side would be a continuous function of $y$, and $f$ has a jump. At $y = 1$ the integral still has a limit if it is cut off symmetrically,
+$$
+\lim_{T \to \infty}\frac{1}{2\pi}\int_{-T}^T\frac{dt}{\sigma + it} = \lim_{T \to \infty}\frac{1}{2\pi}\int_{-T}^T\frac{\sigma\,dt}{\sigma^2 + t^2} = \frac12 ,
+$$
+which is the mean of the two one-sided limits. A function without the jump causes no such difficulty. The function equal to $1 - y$ on $(0, 1)$ and to $0$ on $[1, \infty)$ is continuous, and its transform
+$$
+\int_0^1(1 - y)\,y^{s-1}\,dy = \frac1s - \frac{1}{s + 1} = \frac{1}{s(s + 1)}
+$$
+is $O(\lvert t\rvert^{-2})$, so the inversion theorem applies to it for every $\sigma \gt 0$.
+
+**Smoothed sums of coefficients.** Let $\sum_{n \ge 1}a_nn^{-s}$ converge absolutely at $s = c$, with sum $L(s)$ for $\operatorname{Re}s \ge c$. Let $f$ be a function to which the inversion theorem applies on the line $\operatorname{Re}s = c$. Then for every $X \gt 0$
+$$
+\sum_{n \ge 1}a_n\,f\Bigl(\frac nX\Bigr) = \frac{1}{2\pi i}\int_{(c)}L(s)\,\mathcal{M}f(s)\,X^s\,ds . \tag{10}
+$$
+To see this, insert $f(n/X) = \frac{1}{2\pi i}\int_{(c)}\mathcal{M}f(s)X^sn^{-s}\,ds$ in the left side. Sum and integral may be exchanged (<Ref id="06K2" />), because $\sum_n\lvert a_n\rvert n^{-c}\int\lvert\mathcal{M}f(c + it)\rvert\,dt$ is finite. Take for $f$ the function $e^{-y}$, with transform $\Gamma(s)$, and then the function $\max(1 - y, 0)$ of the last example. For $c \gt 0$ this gives
+$$
+\begin{gathered}
+\sum_{n \ge 1}a_ne^{-n/X} = \frac{1}{2\pi i}\int_{(c)}L(s)\,\Gamma(s)\,X^s\,ds , \\
+\sum_{n \le X}a_n\Bigl(1 - \frac nX\Bigr) = \frac{1}{2\pi i}\int_{(c)}L(s)\,\frac{X^s}{s(s + 1)}\,ds .
+\end{gathered}
+$$
+If $L$ continues to the left of the line $\operatorname{Re}s = c$ and is not too large there, the line can be moved, and the poles of $L$ give the main terms as $X \to \infty$. A simple pole at $s = 1$ with residue $\rho$ contributes $\rho\,\Gamma(1)X = \rho X$ to the first sum and
+$\rho X/2$ to the second. For $a_n = 1$ and $L = \zeta$ we can check the first directly, since $\sum_{n \ge 1}e^{-n/X} = 1/(e^{1/X} - 1) = X - \frac12 + O(1/X)$.
+
+## Exercises
+
+<Exercise id="07YL" difficulty="1" about="07Y3">
+Compute the Mellin transforms of the following functions, and state where they converge absolutely.
+
+1. $\dfrac{1}{1 + y^2}$.
+2. $y\,e^{-3y}$.
+3. $\dfrac{1}{(1 + y)^2}$.
+
+<Hint>
+
+For (3), apply $D$ to $1/(1 + y)$.
+
+</Hint>
+
+<Solution>
+
+(1) Let $f(y) = 1/(1 + y)$, with $\mathcal{M}f(s) = \pi/\sin\pi s$ for $0 \lt \operatorname{Re}s \lt 1$. The function is $f(y^2)$, so rule (3) with $c = 2$ gives
+$$
+\frac12\cdot\frac{\pi}{\sin(\pi s/2)} , \qquad 0 \lt \operatorname{Re}s \lt 2 .
+$$
+For $s = 1$ this is $\frac\pi2 = \int_0^\infty dy/(1 + y^2)$, as it should be.
+
+(2) The transform of $e^{-3y}$ is $3^{-s}\Gamma(s)$ for $\operatorname{Re}s \gt 0$, by rule (1). By rule (2) the transform of $ye^{-3y}$ is $3^{-s-1}\Gamma(s + 1)$, for $\operatorname{Re}s \gt -1$.
+
+(3) With $f$ as in (1), $Df(y) = -y/(1 + y)^2$. For $0 \lt \sigma \lt 1$ both $f$ and $Df$ are integrable against $y^\sigma\,dy/y$, so rule (4) says that $y/(1 + y)^2$ has the transform $s\pi/\sin\pi s$. By rule (2) with $a = -1$, the function $1/(1 + y)^2 = y^{-1}\cdot y/(1 + y)^2$ has the transform
+$$
+\frac{(s - 1)\pi}{\sin\pi(s - 1)} = \frac{(1 - s)\,\pi}{\sin\pi s} , \qquad 1 \lt \operatorname{Re}s \lt 2 .
+$$
+The function $1/(1 + y)^2$ is bounded at $0$ and $O(y^{-2})$ at $\infty$, so its transform converges absolutely and is holomorphic for $0 \lt \operatorname{Re}s \lt 2$, and it converges nowhere else, since the function tends to $1$ at $0$ and $y^2/(1 + y)^2 \to 1$ at $\infty$. The right side is also holomorphic there, because the
+zero of $1 - s$ cancels the pole at $s = 1$. By the identity theorem the formula holds for $0 \lt \operatorname{Re}s \lt 2$. At $s = 1$ its value is the limit $1 = \int_0^\infty dy/(1 + y)^2$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="07YM" difficulty="1" about="07Y9">
+Show that for every $\sigma \gt 0$
+$$
+\int_{-\infty}^\infty\lvert\Gamma(\sigma + it)\rvert^2\,dt = 2\pi\,2^{-2\sigma}\,\Gamma(2\sigma) .
+$$
+Prove that $\lvert\Gamma(\frac12 + it)\rvert^2 = \pi/\cosh\pi t$, and deduce the value of $\int_{-\infty}^\infty dt/\cosh\pi t$.
+
+<Solution>
+
+Apply the Mellin-Parseval formula (<Ref id="07Y9" />) to $f(y) = e^{-y}$. For $\sigma \gt 0$ the function $y^\sigma e^{-y}$ lies in $L^1 \cap L^2$ for $dy/y$, and $\mathcal{M}f = \Gamma$. The left side of the formula is
+$$
+\int_0^\infty e^{-2y}\,y^{2\sigma}\,\frac{dy}{y} = 2^{-2\sigma}\,\Gamma(2\sigma) .
+$$
+This is $\frac{1}{2\pi}\int\lvert\Gamma(\sigma + it)\rvert^2\,dt$, which proves the first statement.
+
+From the integral, $\overline{\Gamma(s)} = \Gamma(\bar s)$. For $s = \frac12 + it$ we have $\bar s = 1 - s$, so by the reflection formula
+$$
+\lvert\Gamma(\tfrac12 + it)\rvert^2 = \Gamma(s)\,\Gamma(1 - s) = \frac{\pi}{\sin(\frac\pi2 + i\pi t)} = \frac{\pi}{\cos(i\pi t)} = \frac{\pi}{\cosh\pi t} .
+$$
+With $\sigma = \frac12$ the first statement gives $\int\pi/\cosh(\pi t)\,dt = 2\pi\cdot\frac12\cdot\Gamma(1) = \pi$. So $\int_{-\infty}^\infty dt/\cosh\pi t = 1$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="07YN" difficulty="2" about="07YB 07Y8">
+1. Show that for $-1 \lt \operatorname{Re}s \lt 0$
+   $$
+   \int_0^\infty(e^{-y} - 1)\,y^s\,\frac{dy}{y} = \Gamma(s) ,
+   $$
+   where the right side is the meromorphic continuation of the Gamma function.
+2. So $e^{-y}$ and $e^{-y} - 1$ are two different continuous functions with the same Mellin transform $\Gamma(s)$. Why does this not contradict the uniqueness of the Mellin transform?
+3. Compute $\dfrac{1}{2\pi i}\displaystyle\int_{(-\frac12)}\Gamma(s)\,y^{-s}\,ds$ for $y \gt 0$.
+
+<Hint>
+
+For (1), integrate by parts, or use rule (4).
+
+</Hint>
+
+<Solution>
+
+(1) Let $f(y) = e^{-y} - 1$. Near $0$ it is $O(y)$, and it is bounded, so its transform converges absolutely for $-1 \lt \operatorname{Re}s \lt 0$. Also $Df(y) = -ye^{-y}$, whose transform is $-\Gamma(s + 1)$ for $\operatorname{Re}s \gt -1$. Rule (4) gives
+$-s\,\mathcal{M}f(s) = -\Gamma(s + 1)$ for $-1 \lt \operatorname{Re}s \lt 0$. Hence $\mathcal{M}f(s) = \Gamma(s + 1)/s = \Gamma(s)$, by the functional equation of $\Gamma$.
+
+(2) The uniqueness statement compares two transforms on *one* vertical line on which both integrals converge absolutely. The transform of $e^{-y}$ converges only for $\operatorname{Re}s \gt 0$, and that of $e^{-y} - 1$ only for $-1 \lt \operatorname{Re}s \lt 0$. There is no common line.
+A Mellin transform determines its function only together with the strip on which it is taken.
+
+(3) By <Ref id="07Y5" /> the function $\Gamma$ is integrable on the line $\operatorname{Re}s = -\frac12$. So Mellin inversion for the continuous function $e^{-y} - 1$ on this line shows that the integral is $e^{-y} - 1$. This agrees with moving the line in the formula (4), which gives $e^{-y}$, from $\sigma \gt 0$ to
+$-\frac12$: the residue of $\Gamma(s)y^{-s}$ at $s = 0$ is $1$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="07YO" difficulty="2" about="07Y8 07YD">
+Let $f(y) = e^{-(\log y)^2/2}\,\sin(2\pi\log y)$ for $y \gt 0$. Compute $\mathcal{M}f(s)$ for all $s \in \mathbb{C}$, and show that $\mathcal{M}f(n) = 0$ for every integer $n$. So a function that is rapidly decreasing at $0$ and $\infty$ is not determined by its moments
+$\int_0^\infty f(y)y^n\,dy/y$, $n \in \mathbb{Z}$.
+
+<Solution>
+
+In the variable $u = \log y$,
+$$
+\begin{gathered}
+\mathcal{M}f(s) = \int_{-\infty}^\infty e^{-u^2/2}\,\sin(2\pi u)\,e^{su}\,du = \frac{1}{2i}\bigl(E(s + 2\pi i) - E(s - 2\pi i)\bigr) , \\
+E(z) = \int_{-\infty}^\infty e^{-u^2/2 + zu}\,du .
+\end{gathered}
+$$
+The transform converges absolutely everywhere. The Gaussian integral (<Ref id="03TB" />, with $t = \frac{1}{2\pi}$ and $w = \frac{iz}{2\pi}$) gives $E(z) = \sqrt{2\pi}\,e^{z^2/2}$. Now $(s \pm 2\pi i)^2/2 = s^2/2 - 2\pi^2 \pm 2\pi is$, so
+$$
+\mathcal{M}f(s) = \sqrt{2\pi}\,e^{s^2/2 - 2\pi^2}\,\frac{e^{2\pi is} - e^{-2\pi is}}{2i} = \sqrt{2\pi}\,e^{s^2/2 - 2\pi^2}\,\sin(2\pi s) .
+$$
+This vanishes at every integer, although $f \ne 0$. (It vanishes at the half-integers as well.)
+
+The function $f$ is rapidly decreasing at $0$ and $\infty$, because $D = d/du$ and every $u$-derivative of $e^{-u^2/2}\sin 2\pi u$ is $e^{-u^2/2}$ times a polynomial in $u$, $\sin 2\pi u$ and $\cos 2\pi u$; multiplied by $e^{\sigma u}$ it is still bounded.
+
+</Solution>
+</Exercise>
+
+<Exercise id="07YP" difficulty="2" about="07YD">
+Let $R \gt 1$. Show that the Mellin transform maps the smooth functions on $(0, \infty)$ that vanish outside $[1/R, R]$ bijectively onto the entire functions $\Phi$ with the property that for every $N \ge 0$ there is $C_N$ with
+$$
+\lvert\Phi(\sigma + it)\rvert \le C_N\,(1 + \lvert s\rvert)^{-N}\,R^{\lvert\sigma\rvert} \qquad\text{for all } s = \sigma + it \in \mathbb{C} .
+$$
+
+<Hint>
+
+In one direction bound $(-s)^b\Phi(s) = \mathcal{M}(D^bf)(s)$. In the other, estimate the inversion integral over the line $\operatorname{Re}s = \sigma$ for fixed $y \gt R$, and let $\sigma \to \infty$.
+
+</Hint>
+
+<Solution>
+
+Let $f$ be smooth and zero outside $[1/R, R]$. It is rapidly decreasing at $0$ and $\infty$. For $1/R \le y \le R$ we have $y^\sigma \le R^{\lvert\sigma\rvert}$, so for every $b \ge 0$
+$$
+\lvert s\rvert^b\,\lvert\mathcal{M}f(s)\rvert = \lvert\mathcal{M}(D^bf)(s)\rvert \le R^{\lvert\sigma\rvert}\int_{1/R}^R\lvert D^bf(y)\rvert\,\frac{dy}{y} .
+$$
+Taking $b = 0$ and $b = N$ and using $(1 + \lvert s\rvert)^N \le 2^N(1 + \lvert s\rvert^N)$ gives the estimate for $\Phi = \mathcal{M}f$.
+
+Conversely let $\Phi$ be entire with these bounds. It is rapidly decreasing in vertical strips, since $\lvert s\rvert \ge \lvert t\rvert$ and $R^{\lvert\sigma\rvert}$ is bounded on a strip. So $\Phi = \mathcal{M}f$ for a smooth $f$ that is rapidly decreasing at $0$ and $\infty$. For every real $\sigma$, the bound with $N = 2$ gives
+$$
+\lvert f(y)\rvert \le \frac{y^{-\sigma}}{2\pi}\int_{-\infty}^\infty\lvert\Phi(\sigma + it)\rvert\,dt \le \frac{C_2}{2\pi}\,y^{-\sigma}R^{\lvert\sigma\rvert}\int_{-\infty}^\infty\frac{dt}{(1 + \lvert t\rvert)^2} = \frac{C_2}{\pi}\,y^{-\sigma}R^{\lvert\sigma\rvert} .
+$$
+If $y \gt R$, let $\sigma \to +\infty$: the right side is $\frac{C_2}{\pi}(R/y)^\sigma \to 0$, so $f(y) = 0$. If $y \lt 1/R$, let $\sigma \to -\infty$: the right side is $\frac{C_2}{\pi}(yR)^{\lvert\sigma\rvert} \to 0$, so again $f(y) = 0$.
+
+Injectivity is part of <Ref id="07YD" />.
+
+</Solution>
+</Exercise>
+
+<Exercise id="07YQ" difficulty="2" about="07YD 07YE" name="The Mellin transform on the nonzero reals">
+For a function $f$ on $\mathbb{R}^\times$ and $\epsilon \in \lbrace 0, 1\rbrace$ put
+$$
+\mathcal{M}_\epsilon f(s) = \int_{\mathbb{R}^\times}f(x)\,\operatorname{sgn}(x)^\epsilon\,\lvert x\rvert^s\,\frac{dx}{\lvert x\rvert} .
+$$
+
+1. Let $\mathcal{V}$ be the space of smooth $f \colon \mathbb{R}^\times \to \mathbb{C}$ for which $\lvert x\rvert^\sigma\bigl(x\frac{d}{dx}\bigr)^bf(x)$ is bounded for every real $\sigma$ and every integer $b \ge 0$. Show that $f \mapsto (\mathcal{M}_0f, \mathcal{M}_1f)$ is a bijection from $\mathcal{V}$ onto the set of
+   pairs $(\Phi_0, \Phi_1)$ of entire functions that are rapidly decreasing in vertical strips, with inverse
+   $$
+   f(x) = \frac12\sum_{\epsilon \in \lbrace 0, 1\rbrace}\operatorname{sgn}(x)^\epsilon\,\frac{1}{2\pi i}\int_{(\sigma)}\Phi_\epsilon(s)\,\lvert x\rvert^{-s}\,ds .
+   $$
+2. Let $f \in \mathcal{S}(\mathbb{R})$. Show that $\mathcal{M}_\epsilon f(s)$ converges absolutely for $\operatorname{Re}s \gt 0$ and extends to a meromorphic function on $\mathbb{C}$ with at most simple poles, at the points $s = -n$ with $n \ge 0$ and $n \equiv \epsilon \pmod 2$, with residue
+   $2f^{(n)}(0)/n!$ at $-n$.
+
+<Hint>
+
+Split $f$ into its even and odd parts.
+
+</Hint>
+
+<Solution>
+
+(1) For $y \gt 0$ put $f_\epsilon(y) = f(y) + (-1)^\epsilon f(-y)$. Splitting the integral into the parts over $x \gt 0$ and $x \lt 0$ gives $\mathcal{M}_\epsilon f = \mathcal{M}f_\epsilon$. For $x \gt 0$ we have
+$$
+f(x) = \tfrac12\bigl(f_0(x) + f_1(x)\bigr) , \qquad f(-x) = \tfrac12\bigl(f_0(x) - f_1(x)\bigr) .
+$$
+So $f \mapsto (f_0, f_1)$ is a bijection from functions on $\mathbb{R}^\times$ to pairs of functions on $(0, \infty)$, and both formulas together say $f(x) = \frac12\sum_\epsilon\operatorname{sgn}(x)^\epsilon f_\epsilon(\lvert x\rvert)$ for $x \in \mathbb{R}^\times$. The operator $x\frac{d}{dx}$ commutes with $x \mapsto -x$, so
+$f \in \mathcal{V}$ if and only if $f_0$ and $f_1$ are smooth and rapidly decreasing at $0$ and $\infty$. <Ref id="07YD" />, applied to $f_0$ and $f_1$, now gives the bijection and the inversion formula.
+
+(2) Again $\mathcal{M}_\epsilon f = \mathcal{M}f_\epsilon$ with $f_\epsilon(y) = f(y) + (-1)^\epsilon f(-y)$. This function decays faster than every power at $\infty$. By Taylor's formula at $0$, for every $J \ge 1$ and $0 \lt y \le 1$
+$$
+f_\epsilon(y) = \sum_{n=0}^{J-1}\bigl(1 + (-1)^{n + \epsilon}\bigr)\frac{f^{(n)}(0)}{n!}\,y^n + O(y^J) .
+$$
+The coefficient of $y^n$ is $2f^{(n)}(0)/n!$ if $n \equiv \epsilon \pmod 2$, and $0$ otherwise. Now <Ref id="07YE" /> applies with $A = J$, for every $J$. The transform converges absolutely for $\operatorname{Re}s \gt 0$, because $f_\epsilon$ is bounded near $0$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="07YR" difficulty="2" about="07YG">
+Let $\chi$ be a primitive Dirichlet character modulo $N \gt 1$ with $\chi(-1) = (-1)^a$, $a \in \lbrace 0, 1\rbrace$, and let $\theta_\chi(t) = \sum_{n \in \mathbb{Z}}\chi(n)n^ae^{-\pi n^2t/N}$ (<Ref id="03TD" />). Use <Ref id="03TE" /> and the theorem of this page to prove that
+$$
+\Lambda(s, \chi) = \Bigl(\frac N\pi\Bigr)^{(s+a)/2}\,\Gamma\Bigl(\frac{s + a}{2}\Bigr)\,L(s, \chi)
+$$
+extends to an entire function, bounded in every vertical strip of finite width, with $\Lambda(s, \chi) = W(\chi)\,\Lambda(1 - s, \bar\chi)$. Where is $N \gt 1$ used?
+
+<Solution>
+
+The theta transformation reads $\theta_\chi(1/t) = W(\chi)\,t^{a + 1/2}\,\theta_{\bar\chi}(t)$, with $W(\chi) \ne 0$. So take $f = \theta_\chi$, $g = \theta_{\bar\chi}$, $k = a + \frac12$ and $\varepsilon = W(\chi)$. The series converge uniformly on $[t_0, \infty)$ for each $t_0 \gt 0$, so $f$ and $g$ are continuous.
+Since $N \gt 1$ we have $\chi(0) = 0$. So there is no term with $n = 0$, and for $t \ge 1$
+$$
+\lvert\theta_\chi(t)\rvert \le 2\sum_{n \ge 1}n\,e^{-\pi n^2t/N} \le 2e^{-\pi(t - 1)/N}\sum_{n \ge 1}n\,e^{-\pi n^2/N} ,
+$$
+because $(n^2 - 1)(t - 1) \ge 0$, that is $n^2t \ge n^2 + t - 1$. This is $O(t^{-M})$ for every $M$, so $a_0 = b_0 = 0$. The theorem shows that $\Lambda(\theta_\chi, w)$ is entire, bounded in vertical strips of finite width, and that $\Lambda(\theta_\chi, w) = W(\chi)\,\Lambda(\theta_{\bar\chi}, a + \frac12 - w)$.
+
+The terms $n$ and $-n$ of $\theta_\chi$ are equal, since $\chi(-n)(-n)^a = \chi(n)n^a$. For $\operatorname{Re}w \gt \frac{a + 1}{2}$ the sum $\sum_nn^{a - 2\operatorname{Re}w}$ is finite, and integration term by term gives
+$$
+\Lambda(\theta_\chi, w) = 2\sum_{n \ge 1}\chi(n)\,n^a\int_0^\infty e^{-\pi n^2t/N}\,t^w\,\frac{dt}{t} = 2\Bigl(\frac N\pi\Bigr)^w\,\Gamma(w)\,L(2w - a, \chi) .
+$$
+With $w = \frac{s + a}{2}$ this is $2\Lambda(s, \chi)$. Under $w \mapsto a + \frac12 - w$ the variable $s = 2w - a$ goes to $1 - s$. So the functional equation of $\Lambda(\theta_\chi, w)$ is
+the one asserted.
+
+The condition $N \gt 1$ was used for $\chi(0) = 0$. For $N = 1$ the character is trivial, the constant term is $1$, and we get the two poles of $\xi(s)$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="07YS" difficulty="3" about="07Y3 07YB" name="Mellin transform of the K-Bessel function">
+For $\nu \in \mathbb{C}$ and $y \gt 0$ let
+$$
+K_\nu(y) = \frac12\int_0^\infty e^{-\frac y2(x + \frac1x)}\,x^\nu\,\frac{dx}{x} .
+$$
+
+1. Show that for $\operatorname{Re}s \gt \lvert\operatorname{Re}\nu\rvert$
+   $$
+   \int_0^\infty K_\nu(y)\,y^s\,\frac{dy}{y} = 2^{s-2}\,\Gamma\Bigl(\frac{s - \nu}{2}\Bigr)\,\Gamma\Bigl(\frac{s + \nu}{2}\Bigr) .
+   $$
+2. Deduce that $K_\nu$ is a solution of the differential equation $D^2K = (y^2 + \nu^2)K$, that is, of $y^2K'' + yK' - (y^2 + \nu^2)K = 0$.
+
+<Hint>
+
+Substitute $x = w/y$ in the definition. The integral becomes a multiplicative convolution, evaluated at $y^2$.
+
+</Hint>
+
+<Hint>
+
+For (2), write $K_\nu$ by the inversion formula, differentiate under the integral sign, and use $\Gamma(z + 1) = z\Gamma(z)$ for both Gamma factors.
+
+</Hint>
+
+<Solution>
+
+(1) With $x = w/y$ the exponent $-\frac y2(x + \frac1x)$ becomes $-\frac w2 - \frac{y^2}{2w}$, and $dx/x = dw/w$. So
+$$
+K_\nu(y) = \tfrac12\,y^{-\nu}\,h(y^2) , \qquad h(z) = \int_0^\infty e^{-z/(2w)}\,w^\nu e^{-w/2}\,\frac{dw}{w} = (p \star q)(z) ,
+$$
+where $p(z) = e^{-z/2}$ and $q(w) = w^\nu e^{-w/2}$. By rules (1) and (2) their transforms are $\mathcal{M}p(z) = 2^z\Gamma(z)$ for $\operatorname{Re}z \gt 0$ and $\mathcal{M}q(z) = 2^{z + \nu}\Gamma(z + \nu)$ for $\operatorname{Re}(z + \nu) \gt 0$. By rule (5)
+$$
+\mathcal{M}h(z) = 2^{2z + \nu}\,\Gamma(z)\,\Gamma(z + \nu) , \qquad \operatorname{Re}z \gt \max(0, -\operatorname{Re}\nu) .
+$$
+By rule (3) the transform of $h(y^2)$ at $s$ is $\frac12\mathcal{M}h(s/2)$, and by rule (2) the factor $y^{-\nu}$ replaces $s$ by $s - \nu$. Altogether
+$$
+\mathcal{M}K_\nu(s) = \tfrac14\,\mathcal{M}h\Bigl(\frac{s - \nu}{2}\Bigr) = \tfrac14\,2^s\,\Gamma\Bigl(\frac{s - \nu}{2}\Bigr)\,\Gamma\Bigl(\frac{s + \nu}{2}\Bigr) ,
+$$
+for $\operatorname{Re}(s - \nu) \gt \max(0, -2\operatorname{Re}\nu)$, which is the condition $\operatorname{Re}s \gt \lvert\operatorname{Re}\nu\rvert$.
+
+(2) Write $\Phi(s) = \mathcal{M}K_\nu(s)$ and fix $\sigma \gt \lvert\operatorname{Re}\nu\rvert$. By <Ref id="07Y5" /> the function $\Phi$ decays faster than every power of $\lvert t\rvert$, uniformly for $\sigma$ in compact subsets of $(\lvert\operatorname{Re}\nu\rvert, \infty)$. The function $K_\nu$ is continuous, by dominated convergence: for
+$y \ge y_0$ the integrand is at most $e^{-\frac{y_0}{2}(x + 1/x)}x^{\operatorname{Re}\nu}$. So inversion gives $K_\nu(y) = \frac{1}{2\pi i}\int_{(\sigma)}\Phi(s)y^{-s}\,ds$, and as in the proof of <Ref id="07YD" /> we may differentiate twice under the integral sign:
+$$
+D^2K_\nu(y) = \frac{1}{2\pi i}\int_{(\sigma)}s^2\,\Phi(s)\,y^{-s}\,ds .
+$$
+On the other hand, $\Gamma(z + 1) = z\Gamma(z)$ gives
+$$
+\begin{aligned}
+\Phi(s + 2) &= 2^s\,\Gamma\Bigl(\frac{s - \nu}{2} + 1\Bigr)\,\Gamma\Bigl(\frac{s + \nu}{2} + 1\Bigr) = 4\cdot\frac{s - \nu}{2}\cdot\frac{s + \nu}{2}\,\Phi(s) \\
+&= (s^2 - \nu^2)\,\Phi(s) .
+\end{aligned}
+$$
+So $s^2\Phi(s) = \Phi(s + 2) + \nu^2\Phi(s)$. We insert this and replace $s + 2$ by $s$ in the first term, which moves the integral to the line $\operatorname{Re}s = \sigma + 2$. There the inversion formula holds as well, so
+$$
+D^2K_\nu(y) = y^2\,\frac{1}{2\pi i}\int_{(\sigma + 2)}\Phi(s)\,y^{-s}\,ds + \nu^2K_\nu(y) = (y^2 + \nu^2)\,K_\nu(y) .
+$$
+Since $D^2K = y(yK')' = y^2K'' + yK'$, this is the differential equation in its usual form.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The converse theorem on this page (<Ref id="07YJ" />) has a hypothesis on the size of $\Lambda(f, s)$ high up in a vertical strip. The next chapter (<Ref id="07J8" />) supplies it. Stirling's formula gives the
+exact decay of the Gamma function, and the Phragmén-Lindelöf principle carries bounds from the edges of a strip to its inside.
+
+Hecke's theory of the $L$-functions of modular forms rests on the correspondence above (<Ref id="07YK" />): the transformation law of a form under $\tau \mapsto -1/\tau$ and the functional equation of its
+$L$-function are equivalent. Its extension to automorphic representations of $\operatorname{GL}_2$ is the converse theorem (<Ref id="003D" />), and the step from $L$-functions back to functions uses Mellin inversion for rapidly decreasing functions.
+
+The positive real numbers can be replaced by the multiplicative group $F^\times$ of any local field $F$, with $\lvert x\rvert^s$ in place of $y^s$. For $F = \mathbb{R}$ this gives the integrals $\mathcal{M}_\epsilon f$ of the exercises. For general $F$ it gives the local zeta integrals of Tate's thesis (<Ref id="00QR" />),
+and their product over all places of a number field gives the functional equation of its Hecke $L$-functions (<Ref id="0039" />).

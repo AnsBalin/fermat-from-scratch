@@ -1,0 +1,938 @@
+---
+id: "0AP0"
+title: "Quadratic reciprocity"
+summary: "Which numbers are squares modulo a prime: Euler's criterion, Gauss's lemma, the law of quadratic reciprocity with its two supplements, and the Jacobi symbol."
+kind: theorem
+area: algebraic-number-theory
+level: undergrad
+unit: number-theory
+requires: ["0056"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 80
+sources:
+  - "ireland-rosen Ch. 5 §§1-3"
+  - "hardy-wright Ch. VI"
+  - "serre-arithmetic Ch. I §3"
+  - "gauss Section IV"
+lean:
+  - "legendreSym"
+  - "ZMod.euler_criterion"
+  - "ZMod.gauss_lemma"
+  - "ZMod.eisenstein_lemma"
+  - "legendreSym.quadratic_reciprocity"
+  - "jacobiSym.quadratic_reciprocity"
+tags: ["quadratic-reciprocity", "legendre-symbol", "jacobi-symbol"]
+---
+
+Take the numbers $n^2 - 5$ for $n = 3, 4, 5, \dots$ and factorise them:
+$$
+\begin{aligned}
+&4 = 2^2, & &11, & &20 = 2^2 \cdot 5, & &31, \\
+&44 = 2^2 \cdot 11, & &59, & &76 = 2^2 \cdot 19, & &95 = 5 \cdot 19, \\
+&116 = 2^2 \cdot 29, & &139, & &164 = 2^2 \cdot 41, & &191 .
+\end{aligned}
+$$
+The primes that turn up are $2$, $5$, $11$, $19$, $29$, $31$, $41$, $59$, $139$, $191$. Leave out
+$2$ and $5$ and look at the last digits of the others. Each of them is a $1$ or a $9$. The primes
+$3$, $7$, $13$, $17$, $23$, whose last digits are $3$ and $7$, are missing, and they stay missing
+however far the list is continued.
+
+To say that a prime $p$ divides $n^2 - 5$ for some $n$ is to say that $n^2 \equiv 5 \pmod p$ has a
+solution, or in words, that $5$ is a square modulo $p$. For one given prime this can be decided by
+trying the finitely many classes modulo $p$. The puzzle is that the answer follows a simple rule
+as $p$ varies. Here are the odd primes below $60$, not dividing $a$, modulo which $a$ is a square,
+for four values of $a$.
+
+| $a$ | primes $p \lt 60$ modulo which $a$ is a square | rule that fits |
+| --- | --- | --- |
+| $-1$ | $5, 13, 17, 29, 37, 41, 53$ | $p \equiv 1 \pmod 4$ |
+| $2$ | $7, 17, 23, 31, 41, 47$ | $p \equiv \pm 1 \pmod 8$ |
+| $3$ | $11, 13, 23, 37, 47, 59$ | $p \equiv \pm 1 \pmod{12}$ |
+| $5$ | $11, 19, 29, 31, 41, 59$ | $p \equiv \pm 1 \pmod 5$ |
+
+In each row the answer seems to depend only on the remainder of $p$ modulo one fixed number, which
+is $4$, $8$, $12$ and $5$ in the four cases. For instance, $13$ and $37$ leave the same remainder $1$
+modulo $12$, and $3$ is a square modulo both.
+
+There is no evident reason for this. Whether $5$ is a square modulo $p$ is a question about
+arithmetic modulo $p$. We look for an $n$ with $n^2 \equiv 5 \pmod p$, and the
+search for $p = 29$ among $29$ classes has no visible connection with the search for $p = 59$ among $59$ classes. The remainder of
+$p$ modulo $5$, on the other hand, belongs to arithmetic modulo $5$. The two number systems
+$\mathbb{F}_p = \mathbb{Z}/p$ and $\mathbb{F}_5 = \mathbb{Z}/5$ have nothing obvious to do with
+each other. The law of quadratic reciprocity says that they are nevertheless
+connected: for two odd primes $p$ and $q$, the question whether $q$ is a square modulo $p$ and the
+question whether $p$ is a square modulo $q$ determine each other's answers.
+
+On this page we first study the squares modulo a single prime, then prove the law, and then see how
+to use it to decide quickly whether a given number is a square modulo a given prime.
+
+## Squares modulo a prime
+
+Throughout, $p$ is an odd prime. We leave out $p = 2$ because modulo $2$ both classes are squares.
+Squaring the classes $1, 2, \dots, 6$ modulo $7$ gives
+$$
+1, \; 4, \; 2, \; 2, \; 4, \; 1 .
+$$
+The list reads the same backwards, because $7 - x \equiv -x$ has the same square as $x$. So the
+nonzero squares modulo $7$ are the three classes $1, 2, 4$, each obtained twice, and the
+classes $3, 5, 6$ are not squares. In the same way the nonzero squares modulo $11$ are
+$1, 3, 4, 5, 9$, which are five of the ten nonzero classes. The next theorem says that half of the
+nonzero classes are always squares.
+
+<Theorem id="0AU0" name="Counting squares modulo p">
+Let $p$ be an odd prime and $a$ an integer.
+
+1. If $p \nmid a$, the congruence $x^2 \equiv a \pmod p$ has either no solution or exactly two
+   solutions modulo $p$. If $x$ is one of the two, then $-x$ is the other.
+2. If $p \mid a$, the only solution is $x \equiv 0$.
+3. Exactly $\frac{p-1}{2}$ of the $p - 1$ nonzero classes modulo $p$ are squares. They are the
+   classes of $1^2, 2^2, \dots, \bigl(\frac{p-1}{2}\bigr)^2$.
+</Theorem>
+
+<Proof>
+Suppose $x^2 \equiv a$ and $y^2 \equiv a \pmod p$. Then $p$ divides $y^2 - x^2 = (y - x)(y + x)$, so
+by Euclid's lemma (<Ref id="017V" number />) $y \equiv x$ or $y \equiv -x$. So if $x$ is a solution,
+every solution is $x$ or $-x$, and $-x$ is one.
+
+(1) If $p \nmid a$, a solution $x$ has $x \not\equiv 0$. Then $x$ and $-x$ are different classes,
+because $x \equiv -x$ would give $p \mid 2x$, which is impossible as $p$ is odd and $p \nmid x$. So
+there are exactly two solutions as soon as there is one.
+
+(2) If $p \mid a$, then $x^2 \equiv 0$, and Euclid's lemma gives $x \equiv 0$.
+
+(3) The $p - 1$ nonzero classes $x$ have nonzero squares. By part 1 each nonzero square
+comes from exactly two of them, so there are $\frac{p-1}2$ nonzero squares. Every nonzero class is
+$\pm x$ for some $x$ in $1, 2, \dots, \frac{p-1}{2}$, since the remaining representatives
+$\frac{p+1}{2}, \dots, p - 1$ are the numbers $p - x \equiv -x$. So the squares of
+$1, \dots, \frac{p-1}{2}$ already give all the nonzero squares.
+</Proof>
+
+<Definition id="0AU1" name="Quadratic residue and Legendre symbol" notation="$\bigl(\frac ap\bigr)$">
+Let $p$ be an odd prime and $a$ an integer. If $p \nmid a$, we call $a$ a *quadratic residue* modulo
+$p$ if $x^2 \equiv a \pmod p$ has a solution, and a *quadratic nonresidue* modulo $p$ if it has
+none. The *Legendre symbol* is
+$$
+\Bigl(\frac ap\Bigr) =
+\begin{cases}
+\phantom{-}1 & \text{if } a \text{ is a quadratic residue modulo } p, \\
+-1 & \text{if } a \text{ is a quadratic nonresidue modulo } p, \\
+\phantom{-}0 & \text{if } p \mid a .
+\end{cases}
+$$
+</Definition>
+
+For $p = 7$ the squares found above give
+$$
+\Bigl(\frac 27\Bigr) = 1, \qquad \Bigl(\frac 37\Bigr) = -1, \qquad \Bigl(\frac{16}7\Bigr) = \Bigl(\frac 27\Bigr) = 1, \qquad \Bigl(\frac{14}7\Bigr) = 0 .
+$$
+The symbol looks like a fraction in brackets, but no division is meant. We read it "$a$ over $p$" or
+"the Legendre symbol of $a$ modulo $p$". It depends only on the class of $a$ modulo $p$. The value
+$0$ is chosen so that one formula covers all cases of the last theorem: for every integer $a$, the
+congruence $x^2 \equiv a \pmod p$ has exactly $1 + \bigl(\frac ap\bigr)$ solutions modulo $p$. This is
+$2$ for a residue, $0$ for a nonresidue, and $1$ when $p \mid a$.
+
+## Euler's criterion
+
+The definition of the symbol asks us to search for a square root. Euler found a formula that
+involves no search. Take $p = 7$ and raise each nonzero class to the power $\frac{p-1}2 = 3$:
+
+| $a$ | $1$ | $2$ | $3$ | $4$ | $5$ | $6$ |
+| --- | --- | --- | --- | --- | --- | --- |
+| $a^3 \bmod 7$ | $1$ | $1$ | $-1$ | $1$ | $-1$ | $-1$ |
+
+Only $1$ and $-1$ occur, and the value is $1$ exactly for the squares $1$, $2$, $4$.
+
+For every odd prime $p$ the first observation has a short explanation. Suppose $p \nmid a$. The square of
+$a^{(p-1)/2}$ is $a^{p-1}$, which is $1$ modulo $p$ by Fermat's little theorem
+(<Ref id="018A" number />). The only solutions of $x^2 \equiv 1 \pmod p$ are $1$ and $-1$
+(<Ref id="0AU0" number />(1)), so $a^{(p-1)/2} \equiv \pm 1$. The theorem says that the sign is
+the Legendre symbol, as in the table.
+
+<Theorem id="0AU2" name="Euler's criterion">
+Let $p$ be an odd prime. For every integer $a$,
+$$
+\Bigl(\frac ap\Bigr) \equiv a^{(p-1)/2} \pmod p .
+$$
+</Theorem>
+
+The proof uses Wilson's theorem, $(p - 1)! \equiv -1 \pmod p$, which we proved in <Ref id="02PA" />
+by pairing each class with its inverse. The idea now is to pair the classes in a different way:
+the partner of $x$ is the class $y$ with $xy \equiv a$. For $p = 7$ and the nonresidue $a = 3$ the pairs
+are $\lbrace 1, 3\rbrace$, $\lbrace 2, 5\rbrace$ and $\lbrace 4, 6\rbrace$, since $1 \cdot 3 = 3$, $2 \cdot 5 = 10$
+and $4 \cdot 6 = 24$ are all $\equiv 3 \pmod 7$. Multiplying the three pairs gives $6! \equiv 3^3$. By Wilson's
+theorem $6! \equiv -1$, so $3^3 \equiv -1$.
+
+<Proof>
+If $p \mid a$, both sides are $\equiv 0$. If $a$ is a quadratic residue, say $a \equiv b^2$, then
+$p \nmid b$, and Fermat's little theorem (<Ref id="018A" number />) gives
+$$
+a^{(p-1)/2} \equiv b^{p-1} \equiv 1 \pmod p .
+$$
+
+Now let $a$ be a quadratic nonresidue. Every nonzero class $x$ is a unit (<Ref id="0186" number />),
+so there is exactly one class $y$ with $xy \equiv a$, namely $y \equiv x^{-1}a$, and it is nonzero.
+The partner of $y$ is then $x$ again. No class is its own partner, because $x \cdot x \equiv a$
+would make $a$ a residue. So the $p - 1$ nonzero classes split into $\frac{p-1}{2}$ pairs, and the
+product of each pair is $a$. Multiplying all of them together,
+$$
+(p-1)! \equiv a^{(p-1)/2} \pmod p .
+$$
+By Wilson's theorem the left side is $-1$, which is $\bigl(\frac ap\bigr)$.
+</Proof>
+
+For example, is $2$ a square modulo $19$? We have $2^4 = 16 \equiv -3$, so $2^8 \equiv 9$ and
+$2^9 \equiv 18 \equiv -1 \pmod{19}$. So $2$ is not a square modulo $19$. The criterion shows this with a
+single power, without a list of all the squares.
+
+Two properties of the symbol follow at once. We shall use repeatedly that $1$ and $-1$ are different
+modulo $p$, since $p \nmid 2$. So if two numbers, each equal to $1$ or $-1$, are congruent modulo
+$p$, they are equal.
+
+<Theorem id="0AU3" name="The Legendre symbol is multiplicative" label="Corollary">
+Let $p$ be an odd prime. For all integers $a$ and $b$,
+$$
+\Bigl(\frac{ab}p\Bigr) = \Bigl(\frac ap\Bigr)\Bigl(\frac bp\Bigr).
+$$
+In particular $\bigl(\frac{ab^2}{p}\bigr) = \bigl(\frac ap\bigr)$ whenever $p \nmid b$.
+</Theorem>
+
+<Proof>
+If $p$ divides $a$ or $b$, both sides are $0$. Otherwise both sides are $\pm 1$, and by Euler's
+criterion both are congruent to $(ab)^{(p-1)/2} = a^{(p-1)/2}\,b^{(p-1)/2}$ modulo $p$. So they are
+equal. The last statement is the case of $a$ and $b^2$, as $\bigl(\frac{b^2}p\bigr) = 1$.
+</Proof>
+
+That a product of two residues is a residue needs no theorem, because $x^2y^2 = (xy)^2$. What is
+less expected is that the product of two *nonresidues* is always a residue. This fails for composite
+moduli. The squares of units modulo $15$ are $1$ and $4$, so $2$ and $7$ are not squares modulo
+$15$, and neither is their product $14$.
+
+<Exercise id="0AU4" kind="check">
+The numbers $3$ and $5$ are nonresidues modulo $7$. What does the corollary say about $15$, and is
+it true?
+
+<Solution>
+
+It says that $15$ is a residue modulo $7$. This is right, since $15 \equiv 1 = 1^2$.
+
+</Solution>
+</Exercise>
+
+<Theorem id="0AU5" name="First supplement: when -1 is a square">
+Let $p$ be an odd prime. Then
+$$
+\Bigl(\frac{-1}p\Bigr) = (-1)^{(p-1)/2} =
+\begin{cases}
+\phantom{-}1 & \text{if } p \equiv 1 \pmod 4, \\
+-1 & \text{if } p \equiv 3 \pmod 4 .
+\end{cases}
+$$
+</Theorem>
+
+<Proof>
+By Euler's criterion the two sides of the first equality are congruent modulo $p$, and both are
+$\pm 1$, so they are equal. The exponent $\frac{p-1}{2}$ is even for $p \equiv 1 \pmod 4$ and odd
+for $p \equiv 3 \pmod 4$.
+</Proof>
+
+For example, $-1 \equiv 12 = 25 - 13 \equiv 5^2 \pmod{13}$, while no square is $\equiv -1$ modulo $7$. The
+theorem settles the first row of the table in the opening. In terms of prime factors it says the
+following.
+
+<Theorem id="0AU6" name="Primes dividing n^2 + 1" label="Corollary">
+An odd prime $p$ divides $n^2 + 1$ for some integer $n$ if and only if $p \equiv 1 \pmod 4$. There
+are infinitely many primes $p \equiv 1 \pmod 4$.
+</Theorem>
+
+<Proof>
+The prime $p$ divides $n^2 + 1$ exactly when $n^2 \equiv -1 \pmod p$. So the first statement is the
+first supplement.
+
+For the second we adapt Euclid's proof that there are infinitely many primes. We show that for every
+integer $m \ge 2$ there is a prime $p \equiv 1 \pmod 4$ with $p \gt m$. Put $N = (m!)^2 + 1$, and let
+$p$ be a prime divisor of $N$, which exists by <Ref id="017T" number />. If $p \le m$, then $p$ would
+divide $m!$, hence also $N - (m!)^2 = 1$, which is impossible. So $p \gt m \ge 2$, and $p$ is odd. As
+$p$ divides a number of the form $n^2 + 1$, the first part gives $p \equiv 1 \pmod 4$.
+</Proof>
+
+## Gauss's lemma
+
+By multiplicativity, the symbol $\bigl(\frac ap\bigr)$ is known for every $a$ once we know it for
+$a = -1$, for $a = 2$, and for $a = q$ an odd prime. The case $-1$ is done. In the other
+cases Euler's criterion computes the symbol for one prime $p$ at a time, but it does not show how the
+answer depends on $p$: the exponent and the modulus both change with $p$. For that we need another
+description of the sign.
+
+We return to the proof of Fermat's theorem, where all the nonzero classes were multiplied by $a$.
+This time we multiply only half of them, the classes $1, 2, \dots, \frac{p-1}{2}$. Take $p = 13$ and
+$a = 5$. The multiples of $5$ by $1, \dots, 6$ are, modulo $13$,
+$$
+5, \quad 10 \equiv -3, \quad 15 \equiv 2, \quad 20 \equiv -6, \quad 25 \equiv -1, \quad 30 \equiv 4 .
+$$
+Each result has been written as plus or minus a number between $1$ and $6$. Up to signs the numbers
+$1, \dots, 6$ have only been rearranged, and there are three minus signs. Multiplying everything
+together, $5^6 \cdot 6! \equiv (-1)^3\, 6!$, so $5^6 \equiv -1 \pmod{13}$, and $5$ is a nonresidue
+modulo $13$.
+
+<Diagram name="0AP0-gauss-lemma" alt="The thirteen classes modulo 13 on a circle, with 0 at the top, 1 to 6 down the right side and -1 to -6 down the left side. Horizontal chords join h and -h. The multiples 5, 10, 2, 7, 12, 4 of 5 are marked. Each of the six chords has exactly one marked end: 2, 4 and 5 on the right side and -1, -3 and -6 on the left.">
+The classes modulo $13$, with $h$ and $-h$ joined by a chord. The six multiples $5k$, for
+$k = 1, \dots, 6$, use each chord exactly once. The three that lie on the left side (squares) are the ones
+with a minus sign.
+</Diagram>
+
+Why is no chord used twice? If two different multiples $5k$ and $5l$ were the two ends
+of one chord, then $5(k + l)$ would be divisible by $13$, and so would $k + l$. But $k + l$ is at most $12$. Nor can $5k$ and $5l$ be the
+same end, because then $13$ would divide $k - l$. This is the main step of the
+general proof.
+
+<Theorem id="0AU7" name="Gauss's lemma">
+Let $p$ be an odd prime and $p \nmid a$. Let $\mu$ be the number of integers $k$ with
+$1 \le k \le \frac{p-1}{2}$ for which the remainder of $ka$ on division by $p$ is greater than
+$\frac p2$. Then
+$$
+\Bigl(\frac ap\Bigr) = (-1)^\mu .
+$$
+</Theorem>
+
+<Proof>
+Write $m = \frac{p-1}{2}$. Let $1 \le k \le m$, and let $r_k$ be the remainder of $ka$ on division by
+$p$. It is not $0$, because $p$ divides neither $k$ nor $a$. If $r_k \lt \frac p2$, put $h_k = r_k$, so
+that $ka \equiv h_k$. If $r_k \gt \frac p2$, put $h_k = p - r_k$, so that $ka \equiv -h_k$. In both cases
+$1 \le h_k \le m$, and the minus sign occurs for exactly $\mu$ values of $k$.
+
+The numbers $h_1, \dots, h_m$ are distinct. Suppose $h_k = h_l$. Then $ka \equiv \pm la \pmod p$, and
+cancelling $a$ (<Ref id="0187" number />) gives $k \equiv \pm l$. So $p$ divides $k - l$ or $k + l$. Since
+$2 \le k + l \le 2m = p - 1$, the prime $p$ does not divide $k + l$. So $p \mid k - l$, and as
+$\lvert k - l\rvert \lt p$ this means $k = l$.
+
+So $h_1, \dots, h_m$ are the numbers $1, \dots, m$ in some order, and their product is $m!$.
+Multiplying the $m$ congruences $ka \equiv \pm h_k$ gives
+$$
+a^m \, m! \equiv (-1)^\mu\, m! \pmod p .
+$$
+The number $m!$ is not divisible by $p$, so we may cancel it: $a^m \equiv (-1)^\mu$. By Euler's
+criterion $\bigl(\frac ap\bigr) \equiv (-1)^\mu \pmod p$, and since both are $\pm 1$ they are equal.
+</Proof>
+
+The gain is that a power has been replaced by a count, and counting how many multiples of $a$ fall
+in a given range is something we can do for all $p$ at once.
+
+We begin with $a = 2$. For $p = 13$ the multiples are $2, 4, 6, 8, 10, 12$. Three of them, $8$, $10$ and $12$,
+are greater than $\frac{13}2$, so $\mu = 3$ and $2$ is a nonresidue modulo $13$. For $p = 17$ the multiples are
+$2, 4, \dots, 16$, and the four numbers $10, 12, 14, 16$ are greater than $\frac{17}2$. So $\mu = 4$, and $2$ is a
+residue modulo $17$. Indeed $6^2 = 36 \equiv 2$. The general count is no harder.
+
+<Theorem id="0AU8" name="Second supplement: when 2 is a square">
+Let $p$ be an odd prime. Then
+$$
+\Bigl(\frac 2p\Bigr) = (-1)^{(p^2-1)/8} =
+\begin{cases}
+\phantom{-}1 & \text{if } p \equiv \pm 1 \pmod 8, \\
+-1 & \text{if } p \equiv \pm 3 \pmod 8 .
+\end{cases}
+$$
+</Theorem>
+
+<Proof>
+For $1 \le k \le \frac{p-1}{2}$ the number $2k$ lies between $2$ and $p - 1$, so it is its own
+remainder. It is greater than $\frac p2$ exactly when $k \gt \frac p4$. Hence $\mu$ in Gauss's lemma
+(<Ref id="0AU7" number />) is the number of $k$ with $\frac p4 \lt k \le \frac{p-1}{2}$. We find it by taking all
+$\frac{p-1}2$ values of $k$ and subtracting those with $k \lt \frac p4$.
+
+Write $p = 8t + r$ with $r \in \lbrace 1, 3, 5, 7\rbrace$. Then $\frac p4 = 2t + \frac r4$. For $r = 1$ and $r = 3$
+the fraction $\frac r4$ is less than $1$, so the positive integers below $\frac p4$ are $1, \dots, 2t$. For $r = 5$ and
+$r = 7$ it lies between $1$ and $2$, so they are $1, \dots, 2t + 1$. Since $\frac{p-1}{2} = 4t + \frac{r-1}{2}$, we get the values
+
+| $r$ | $\frac{p-1}{2}$ | number of $k \lt \frac p4$ | $\mu$ |
+| --- | --- | --- | --- |
+| $1$ | $4t$ | $2t$ | $2t$ |
+| $3$ | $4t + 1$ | $2t$ | $2t + 1$ |
+| $5$ | $4t + 2$ | $2t + 1$ | $2t + 1$ |
+| $7$ | $4t + 3$ | $2t + 1$ | $2t + 2$ |
+
+So $\mu$ is even exactly when $r$ is $1$ or $7$, that is, when $p \equiv \pm 1 \pmod 8$.
+
+It remains to check the formula $(-1)^{(p^2-1)/8}$. Write $p = 8s \pm 1$ or $p = 8s \pm 3$ with $s$
+an integer. In the first case $\frac{p^2 - 1}{8} = 8s^2 \pm 2s$ is even. In the second
+$\frac{p^2-1}{8} = 8s^2 \pm 6s + 1$ is odd.
+</Proof>
+
+## The law of quadratic reciprocity
+
+We come to the symbols $\bigl(\frac qp\bigr)$ for two different odd primes. The figure records whether
+$q$ is a square modulo $p$ for nine small primes, with the primes congruent to $1$ modulo $4$ listed
+first. Before reading on, compare the entries on the two sides of the diagonal.
+
+<Diagram name="0AP0-residue-table" alt="A nine by nine table with rows p and columns q, both running through 5, 13, 17, 29, 3, 7, 11, 19, 23. A cell has a dot if q is a square modulo p. The table is symmetric about the diagonal except in the lower right five by five block, where both primes are 3 mod 4; there exactly one of each pair of mirror cells has a dot.">
+A dot in row $p$ and column $q$ means that $q$ is a square modulo $p$. Reflecting in the diagonal
+exchanges $p$ and $q$. Outside the dashed block the table is its own mirror image. Inside the block,
+where both primes are $3$ modulo $4$, a dot always reflects to an empty cell and an empty cell to a dot.
+</Diagram>
+
+<Theorem id="0AU9" name="Law of quadratic reciprocity" long="Gauss's law of quadratic reciprocity">
+Let $p$ and $q$ be distinct odd primes. Then
+$$
+\Bigl(\frac pq\Bigr)\Bigl(\frac qp\Bigr) = (-1)^{\frac{p-1}{2}\cdot\frac{q-1}{2}} .
+$$
+Equivalently, $\bigl(\frac pq\bigr) = \bigl(\frac qp\bigr)$ if at least one of $p$ and $q$ is
+$\equiv 1 \pmod 4$, and $\bigl(\frac pq\bigr) = -\bigl(\frac qp\bigr)$ if both are $\equiv 3 \pmod 4$.
+</Theorem>
+
+The two forms say the same thing, because $\frac{p-1}{2}\cdot\frac{q-1}{2}$ is odd exactly when both
+factors are odd, that is, when $p \equiv q \equiv 3 \pmod 4$.
+
+Before proving the law, let us see what it does. Is $7$ a square modulo $103$? Trying all classes would mean
+up to $51$ squarings. But $7$ and $103$ are both $3$ modulo $4$, so by the law the answer is the opposite of the
+answer to the question whether $103$ is a square modulo $7$. As $103 \equiv 5 \pmod 7$, and the nonzero squares modulo $7$ are
+$1, 2, 4$, it is not. So $7$ is a square modulo $103$. Indeed $25^2 = 625 = 6 \cdot 103 + 7$.
+
+The proof we give is due to Eisenstein. It turns the count in Gauss's lemma into a count of points
+with integer coordinates in a triangle. The triangles for $\bigl(\frac qp\bigr)$ and
+$\bigl(\frac pq\bigr)$ then fit together into a rectangle. For a real number $x$ we write
+$\lfloor x\rfloor$ for the greatest integer $\le x$. In particular, for an integer $c$, the quotient
+of $c$ on division by $p$ is $\lfloor c/p \rfloor$.
+
+<Theorem id="0AUA" name="Eisenstein's form of Gauss's lemma" label="Lemma">
+Let $p$ be an odd prime and $q$ an odd positive integer with $p \nmid q$. Then
+$$
+\Bigl(\frac qp\Bigr) = (-1)^{S(q, p)}, \qquad \text{where} \quad
+S(q, p) = \sum_{k=1}^{(p-1)/2} \Bigl\lfloor \frac{kq}{p} \Bigr\rfloor .
+$$
+</Theorem>
+
+For $p = 7$ and $q = 5$ the numbers $\frac{kq}p$ are $\frac57$, $\frac{10}7$ and $\frac{15}7$, so
+$S(5, 7) = 0 + 1 + 2 = 3$. This is odd, and $5$ is indeed a nonresidue modulo $7$. In the proof we do not find
+$S(q, p)$ itself. We only compare it with the number $\mu$ of Gauss's lemma, and only as far as being even or odd is
+concerned.
+
+<Proof>
+We show that $S(q, p)$ and the number $\mu$ of Gauss's lemma (<Ref id="0AU7" number />, for $a = q$) have the same parity.
+Write $m = \frac{p-1}{2}$, and let $r_k$ and $h_k$ be as in the proof of Gauss's lemma. Division
+with remainder reads
+$$
+kq = p \Bigl\lfloor \frac{kq}{p}\Bigr\rfloor + r_k \qquad (1 \le k \le m).
+$$
+We add these equations and work modulo $2$. Since $p$ and $q$ are odd, we have $kq \equiv k$ and
+$p\lfloor kq/p\rfloor \equiv \lfloor kq/p\rfloor \pmod 2$. So
+$$
+\sum_{k=1}^m k \equiv S(q, p) + \sum_{k=1}^m r_k \pmod 2 .
+$$
+Now $r_k = h_k$ for all but $\mu$ values of $k$, and for these $\mu$ values
+$r_k = p - h_k \equiv 1 + h_k \pmod 2$. Hence $\sum r_k \equiv \mu + \sum h_k$. The $h_k$ are the
+numbers $1, \dots, m$ in some order, so $\sum h_k = \sum k$. Putting this in,
+$$
+\sum_{k=1}^m k \equiv S(q, p) + \mu + \sum_{k=1}^m k \pmod 2 ,
+$$
+so $S(q, p) + \mu$ is even, and $(-1)^{S(q, p)} = (-1)^\mu = \bigl(\frac qp\bigr)$.
+</Proof>
+
+The number $S(q, p)$ has a geometric meaning. Draw the line $y = \frac qp x$. For a positive integer
+$k$, the points $(k, 1), (k, 2), \dots$ on the vertical line $x = k$ that lie on or below this line
+are those with second coordinate at most $\frac{kq}{p}$, and there are $\lfloor kq/p \rfloor$ of them. So
+$S(q, p)$ counts points with integer coordinates under the line. Reversing the roles of the two
+primes counts points on the other side.
+
+<Diagram name="0AP0-lattice-points" alt="A rectangle with corners (0,0) and (11/2, 7/2) containing the fifteen points (x, y) with x from 1 to 5 and y from 1 to 3. The diagonal y = 7x/11 passes through none of them. Seven points lie below it, in columns of 0, 1, 1, 2, 3, and eight lie above it, in rows of 1, 3, 4.">
+The case $p = 11$, $q = 7$. The columns below the diagonal contain $\lfloor 7k/11\rfloor$ points for
+$k = 1, \dots, 5$. The rows above it contain $\lfloor 11l/7\rfloor$ points for $l = 1, 2, 3$. Together
+they fill the rectangle, so $S(7, 11) + S(11, 7) = 5 \cdot 3$.
+</Diagram>
+
+<Proof of="0AU9">
+Let $R$ be the set of points $(x, y)$ with integer coordinates and $1 \le x \le \frac{p-1}{2}$,
+$1 \le y \le \frac{q-1}{2}$. It has $\frac{p-1}{2}\cdot\frac{q-1}{2}$ elements. We count them again
+according to the side of the line $py = qx$ on which they lie.
+
+*No point of $R$ is on the line.* If $py = qx$, then $p \mid qx$, and since $p \ne q$ are primes,
+Euclid's lemma gives $p \mid x$. This is impossible for $1 \le x \le \frac{p-1}{2}$.
+
+*Below the line,* where $py \lt qx$, there are $S(q, p)$ points. Fix $x = k$ with
+$1 \le k \le \frac{p-1}{2}$. The points of $R$ with this first coordinate that lie below the line are
+the $(k, y)$ with $1 \le y \lt \frac{kq}{p}$ and $y \le \frac{q-1}{2}$. The second condition holds
+automatically: since $k \lt \frac p2$ we have $y \lt \frac{kq}p \lt \frac q2$, so the integer $y$ is
+at most $\frac{q-1}{2}$. As $\frac{kq}{p}$ is not an integer, the number of such $y$ is
+$\lfloor kq/p\rfloor$. Summing over $k$ gives $S(q, p)$.
+
+*Above the line,* where $qx \lt py$, there are $S(p, q)$ points, by the same argument with the roles
+of $p$ and $q$, and of $x$ and $y$, exchanged.
+
+So $S(q, p) + S(p, q) = \frac{p-1}{2}\cdot\frac{q-1}{2}$. By Eisenstein's lemma (<Ref id="0AUA" number />), applied once for
+$p$ and once for $q$,
+$$
+\Bigl(\frac qp\Bigr)\Bigl(\frac pq\Bigr) = (-1)^{S(q, p) + S(p, q)}
+= (-1)^{\frac{p-1}{2}\cdot\frac{q-1}{2}} .
+$$
+</Proof>
+
+In the figure, $S(7, 11) = 7$ is odd and $S(11, 7) = 8$ is even. So $7$ is not a square modulo $11$,
+while $11$ is a square modulo $7$, as $11 \equiv 4 = 2^2$. Both primes are $3$ modulo $4$, and the
+answers differ.
+
+<Aside kind="history">
+Euler found the law from numerical evidence and Legendre gave an incomplete proof. Gauss found the
+first complete proof in 1796, and published it in his *Disquisitiones
+Arithmeticae* of 1801. He returned to the law several times and gave a number of quite different
+proofs, looking for one that would extend to higher powers.
+</Aside>
+
+The sign can be absorbed into one of the primes. For an odd prime $p$ put
+$p^* = (-1)^{(p-1)/2}\,p$, so that $p^* = p$ if $p \equiv 1 \pmod 4$ and $p^* = -p$ if
+$p \equiv 3 \pmod 4$. By multiplicativity and the first supplement for the prime $q$,
+$$
+\Bigl(\frac{p^*}{q}\Bigr) = \Bigl(\frac{-1}{q}\Bigr)^{\frac{p-1}{2}}\Bigl(\frac pq\Bigr)
+= (-1)^{\frac{q-1}{2}\cdot\frac{p-1}{2}}\Bigl(\frac pq\Bigr) = \Bigl(\frac qp\Bigr) .
+$$
+So for distinct odd primes the law can also be written $\bigl(\frac{p^*}q\bigr) = \bigl(\frac qp\bigr)$,
+without exceptions. For example, let $p = 3$ and $q = 7$. Then $3^* = -3 \equiv 4 = 2^2 \pmod 7$, so $-3$ is a square
+modulo $7$, just as $7 \equiv 1$ is a square modulo $3$. The number $3$ itself is not a square modulo $7$. This is the form in which the later proofs of the law find it.
+
+### How the answer depends on the prime
+
+We can now explain the patterns in the opening table. There the number $a$ was fixed and the prime
+$p$ varied. Reciprocity exchanges the two: it expresses $\bigl(\frac qp\bigr)$ through $\bigl(\frac pq\bigr)$, which
+depends only on the remainder of $p$ modulo $q$, and through a sign, which depends only on the remainder of $p$ modulo $4$.
+
+<Theorem id="0AUB" name="The symbol depends only on p modulo 4a" label="Corollary" long="Euler's form of quadratic reciprocity">
+Let $a$ be a nonzero integer, and let $p$ and $p'$ be odd primes not dividing $a$.
+
+1. If $p \equiv p' \pmod{4\lvert a\rvert}$, then $\bigl(\frac ap\bigr) = \bigl(\frac a{p'}\bigr)$.
+2. If $a \gt 0$ and $p \equiv -p' \pmod{4a}$, then $\bigl(\frac ap\bigr) = \bigl(\frac a{p'}\bigr)$.
+</Theorem>
+
+<Proof>
+The integer $a$ is a product of factors, each of which is $-1$, or $2$, or an odd prime $q$, and the
+factor $-1$ is needed only when $a \lt 0$. By multiplicativity it is enough to prove the equality for
+each factor. If $2$ occurs, then $a$ is even and $8 \mid 4a$. If an odd prime $q$ occurs, then
+$4q \mid 4a$. So the hypothesis implies the same congruence modulo $4$, modulo $8$ if $2$ occurs, and
+modulo $4q$ for each $q$ that occurs.
+
+*Part 1.* By the two supplements (<Ref id="0AU5" number /> and <Ref id="0AU8" number />), $\bigl(\frac{-1}p\bigr)$ depends only on $p$ modulo $4$ and
+$\bigl(\frac 2p\bigr)$ only on $p$ modulo $8$. For an odd prime $q$ the reciprocity law gives
+$$
+\Bigl(\frac qp\Bigr) = (-1)^{\frac{p-1}{2}\cdot\frac{q-1}{2}}\Bigl(\frac pq\Bigr) .
+$$
+With $q$ fixed, the sign depends only on $p$ modulo $4$ and the symbol on the right only on $p$
+modulo $q$. So the left side depends only on $p$ modulo $4q$.
+
+*Part 2.* Now $a \gt 0$, so no factor $-1$ occurs. For the factor $2$, the second supplement gives the same value
+for $p$ and for $p' \equiv -p \pmod 8$. Let $q$ be an odd prime factor. We compare the right side of
+the displayed formula for $p$ and for $p' \equiv -p \pmod{4q}$. The symbol changes by the factor
+$$
+\Bigl(\frac{p'}q\Bigr)\Bigl(\frac pq\Bigr) = \Bigl(\frac{-p^2}q\Bigr) = \Bigl(\frac{-1}q\Bigr) = (-1)^{\frac{q-1}{2}} .
+$$
+As $p + p' \equiv 0 \pmod 4$, exactly one of $\frac{p-1}{2}$ and $\frac{p'-1}{2}$ is odd, so
+the sign $(-1)^{\frac{p-1}{2}\cdot\frac{q-1}{2}}$ also changes by the factor $(-1)^{\frac{q-1}{2}}$. The two
+changes cancel, and $\bigl(\frac q{p'}\bigr) = \bigl(\frac qp\bigr)$.
+</Proof>
+
+So for each $a$ finitely many computations settle the question for all primes at once. For $a = 7$, say, it is
+enough to know the answer for one odd prime $p \ne 7$ in each class modulo $28$ that contains such a prime.
+
+For $a = 5$ the modulus can be smaller than $4a = 20$. Since $5 \equiv 1 \pmod 4$, the law gives
+$\bigl(\frac 5p\bigr) = \bigl(\frac p5\bigr)$ for every odd prime $p \ne 5$. The nonzero squares modulo $5$ are $1$ and $4$, so
+$5$ is a square modulo $p$ exactly when $p \equiv \pm 1 \pmod 5$. An odd number congruent to $1$
+modulo $5$ ends in $1$, and an odd number congruent to $4$ modulo $5$ ends in $9$. This is the
+pattern of last digits with which we began.
+
+Part 2 needs $a \gt 0$. For $a = -1$ and the primes $5$ and $3$ we have $5 \equiv -3 \pmod 4$, but
+$-1$ is a square modulo $5$ and not modulo $3$.
+
+## The Jacobi symbol
+
+The reciprocity law gives a method of computation. To find $\bigl(\frac ap\bigr)$ we reduce $a$
+modulo $p$, factorise the result into primes, and turn each symbol $\bigl(\frac qp\bigr)$ into
+$\bigl(\frac pq\bigr)$, where the lower number is smaller. Repeating this ends quickly, except for
+one obstacle: for large numbers the factorisation is slow. Jacobi noticed that the factorisation can
+be avoided, by allowing the lower number to be composite.
+
+<Definition id="0AUC" name="Jacobi symbol" notation="$\bigl(\frac an\bigr)$">
+Let $n$ be an odd positive integer with prime factorisation $n = p_1 p_2 \cdots p_s$, where the odd
+primes $p_i$ need not be distinct. For an integer $a$ the *Jacobi symbol* is the product of Legendre
+symbols
+$$
+\Bigl(\frac an\Bigr) = \Bigl(\frac a{p_1}\Bigr)\Bigl(\frac a{p_2}\Bigr)\cdots\Bigl(\frac a{p_s}\Bigr),
+$$
+with $\bigl(\frac a1\bigr) = 1$ for the empty product.
+</Definition>
+
+If $n$ is prime this is the Legendre symbol, so the notation is consistent. The symbol is $0$ if some
+$p_i$ divides $a$, that is, if $\gcd(a, n) \ne 1$, and it is $\pm 1$ if $\gcd(a, n) = 1$.
+
+**A warning.** For composite $n$ the value $1$ does not mean that $a$ is a square modulo $n$. For
+example
+$$
+\Bigl(\frac 2{15}\Bigr) = \Bigl(\frac 23\Bigr)\Bigl(\frac 25\Bigr) = (-1)(-1) = 1 ,
+$$
+but $2$ is not a square modulo $15$, since it is not even a square modulo $3$. In the other direction
+the symbol can be trusted. If $\gcd(a, n) = 1$ and $a \equiv x^2 \pmod n$, then $a \equiv x^2$ modulo
+every $p_i$, so every factor is $1$. Hence $\bigl(\frac an\bigr) = -1$ does show that $a$ is not a square
+modulo $n$.
+
+The Jacobi symbol is a tool for calculation, and it is useful because it obeys all the rules of the
+Legendre symbol.
+
+<Theorem id="0AUD" name="Laws of the Jacobi symbol">
+Let $m$ and $n$ be odd positive integers, and let $a$ and $b$ be integers.
+
+1. If $a \equiv b \pmod n$, then $\bigl(\frac an\bigr) = \bigl(\frac bn\bigr)$.
+2. $\bigl(\frac{ab}n\bigr) = \bigl(\frac an\bigr)\bigl(\frac bn\bigr)$ and
+   $\bigl(\frac a{mn}\bigr) = \bigl(\frac am\bigr)\bigl(\frac an\bigr)$.
+3. $\bigl(\frac{-1}n\bigr) = (-1)^{(n-1)/2}$ and $\bigl(\frac 2n\bigr) = (-1)^{(n^2-1)/8}$.
+4. If $\gcd(m, n) = 1$, then
+   $\bigl(\frac mn\bigr)\bigl(\frac nm\bigr) = (-1)^{\frac{m-1}{2}\cdot\frac{n-1}{2}}$.
+</Theorem>
+
+<Proof>
+Part 1 holds because $a \equiv b \pmod n$ implies $a \equiv b$ modulo every prime factor of $n$.
+Part 2 follows from the definition and the multiplicativity of the Legendre symbol.
+
+For parts 3 and 4 we need to know that the exponents behave well under multiplication. For odd
+positive $n$ put $\varepsilon(n) = \frac{n-1}{2}$ and $\omega(n) = \frac{n^2-1}{8}$. The second is an
+integer, because the square of an odd number is $\equiv 1 \pmod 8$. We claim that for odd $m$ and $n$
+$$
+\varepsilon(mn) \equiv \varepsilon(m) + \varepsilon(n), \qquad
+\omega(mn) \equiv \omega(m) + \omega(n) \pmod 2 .
+$$
+Indeed
+$$
+\varepsilon(mn) - \varepsilon(m) - \varepsilon(n) = \frac{(m-1)(n-1)}{2},
+$$
+which is even as $m - 1$ and $n - 1$ are both even, and
+$$
+\omega(mn) - \omega(m) - \omega(n) = \frac{(m^2-1)(n^2-1)}{8},
+$$
+which is even because $8$ divides both $m^2 - 1$ and $n^2 - 1$. Since $\varepsilon(1) = \omega(1) = 0$, it follows by
+induction that $\varepsilon(p_1 \cdots p_s) \equiv \sum_i \varepsilon(p_i)$ and
+$\omega(p_1 \cdots p_s) \equiv \sum_i \omega(p_i) \pmod 2$ for odd primes $p_i$.
+
+(3) Let $n = p_1 \cdots p_s$. By the first supplement for each $p_i$,
+$$
+\Bigl(\frac{-1}n\Bigr) = \prod_i (-1)^{\varepsilon(p_i)} = (-1)^{\sum_i \varepsilon(p_i)} = (-1)^{\varepsilon(n)} .
+$$
+The second formula follows in the same way from the second supplement, with $\omega$ in place of
+$\varepsilon$.
+
+(4) Let $m = q_1 \cdots q_t$ and $n = p_1 \cdots p_s$ be the prime factorisations. As
+$\gcd(m, n) = 1$, no $q_j$ equals a $p_i$. By part 2 and the reciprocity law for each pair,
+$$
+\Bigl(\frac mn\Bigr)\Bigl(\frac nm\Bigr)
+= \prod_{i, j} \Bigl(\frac{q_j}{p_i}\Bigr)\Bigl(\frac{p_i}{q_j}\Bigr)
+= (-1)^{\sum_{i,j} \varepsilon(q_j)\varepsilon(p_i)} .
+$$
+The exponent is $\bigl(\sum_j \varepsilon(q_j)\bigr)\bigl(\sum_i \varepsilon(p_i)\bigr)$, which is
+congruent to $\varepsilon(m)\varepsilon(n)$ modulo $2$.
+</Proof>
+
+So a Jacobi symbol $\bigl(\frac an\bigr)$ can be computed much as Euclid's algorithm computes a gcd
+(<Ref id="0051" />):
+
+1. If $n = 1$, the symbol is $1$, and we stop.
+2. Replace $a$ by its remainder modulo $n$, so that $0 \le a \lt n$. If $a = 0$ and $n \gt 1$, the
+   symbol is $0$, and we stop.
+3. Write $a = 2^e m$ with $m$ odd, and remove the factor $\bigl(\frac 2n\bigr)^e$ by the second
+   supplement.
+4. Replace $\bigl(\frac mn\bigr)$ by $\pm\bigl(\frac nm\bigr)$ using <Ref id="0AUD" number />(4), with the minus sign
+   exactly when $m \equiv n \equiv 3 \pmod 4$. Go back to step 1 with $\bigl(\frac nm\bigr)$.
+
+The reciprocity law for Jacobi symbols requires $\gcd(m, n) = 1$. If $m$ and $n$ have a common factor greater than $1$, both
+symbols are $0$, and step 4 is still correct. The lower number decreases each time, from $n$ to $m \lt n$, so the procedure ends.
+The only factorisation it uses is to divide out powers of $2$. When the $n$ we started with is a
+prime $p$, the result is the Legendre symbol and decides whether $a$ is a square modulo $p$, even
+though the symbols met on the way may have composite lower numbers.
+
+## Examples
+
+**With Legendre symbols only.** Is $219$ a square modulo the prime $383$? We have
+$219 = 3 \cdot 73$. Both $3$ and $383 = 4 \cdot 95 + 3$ are $3$ modulo $4$, while
+$73 \equiv 1 \pmod 4$. So
+$$
+\Bigl(\frac{3}{383}\Bigr) = -\Bigl(\frac{383}{3}\Bigr) = -\Bigl(\frac 23\Bigr) = 1,
+\qquad
+\Bigl(\frac{73}{383}\Bigr) = \Bigl(\frac{383}{73}\Bigr) = \Bigl(\frac{18}{73}\Bigr) .
+$$
+Here $18 = 2 \cdot 3^2$ and $73 \equiv 1 \pmod 8$, so $\bigl(\frac{18}{73}\bigr) = \bigl(\frac 2{73}\bigr) = 1$.
+The product is $1$, and $219$ is a square modulo $383$. The calculation does not produce a square root. One is $169$, since
+$169^2 = 28561 = 74 \cdot 383 + 219$.
+
+**With the Jacobi symbol.** Is $713$ a square modulo the prime $1009$? We do not factorise $713$. As
+$1009 \equiv 1 \pmod 4$ and $1009 - 713 = 296 = 2^3 \cdot 37$,
+$$
+\Bigl(\frac{713}{1009}\Bigr) = \Bigl(\frac{1009}{713}\Bigr) = \Bigl(\frac{296}{713}\Bigr)
+= \Bigl(\frac 2{713}\Bigr)^3 \Bigl(\frac{37}{713}\Bigr) .
+$$
+Since $713 = 8 \cdot 89 + 1$, the first factor is $1$. Next $37 \equiv 1 \pmod 4$ and
+$713 = 19 \cdot 37 + 10$, so
+$$
+\Bigl(\frac{37}{713}\Bigr) = \Bigl(\frac{713}{37}\Bigr) = \Bigl(\frac{10}{37}\Bigr)
+= \Bigl(\frac 2{37}\Bigr)\Bigl(\frac 5{37}\Bigr) .
+$$
+Here $37 \equiv 5 \pmod 8$, so $\bigl(\frac 2{37}\bigr) = -1$. Also
+$\bigl(\frac 5{37}\bigr) = \bigl(\frac{37}5\bigr) = \bigl(\frac 25\bigr) = -1$. The product is $1$,
+so $713$ is a square modulo $1009$. Indeed $210^2 = 44100 = 43 \cdot 1009 + 713$. Along the way we
+used symbols with lower number $713$, which is composite: $713 = 23 \cdot 31$.
+
+**Primes modulo which $3$ is a square.** Let $p \gt 3$ be a prime. By the law
+$\bigl(\frac 3p\bigr) = (-1)^{(p-1)/2}\bigl(\frac p3\bigr)$, since $\frac{3-1}{2} = 1$. The sign is
+$1$ for $p \equiv 1$ and $-1$ for $p \equiv 3 \pmod 4$. The symbol $\bigl(\frac p3\bigr)$ is $1$ for
+$p \equiv 1$ and $-1$ for $p \equiv 2 \pmod 3$. So $\bigl(\frac 3p\bigr) = 1$ when $p$ is $1$ modulo
+both $4$ and $3$, that is $p \equiv 1 \pmod{12}$, or when $p$ is $3$ modulo $4$ and $2$ modulo $3$,
+that is $p \equiv -1 \pmod{12}$. This is the third row of the opening table.
+
+**An equation with no solutions.** The equation $x^2 - 5y^2 = 7$ has no integer solution. Suppose
+$x$ and $y$ satisfy it. Then $x^2 \equiv 5y^2 \pmod 7$. If $7 \nmid y$, multiplying by the square of an
+inverse of $y$ would make $5$ a square modulo $7$, but
+$\bigl(\frac 57\bigr) = \bigl(\frac 75\bigr) = \bigl(\frac 25\bigr) = -1$. So $7 \mid y$, and then
+$7 \mid x^2$, so $7 \mid x$. Now $x^2$ and $y^2$ are both divisible by $49$, and so is $x^2 - 5y^2$. But $7$ is not divisible by
+$49$.
+
+## Exercises
+
+<Exercise id="0AUE" difficulty="1" about="0AU9 0AU5 0AU8">
+Compute $\bigl(\frac{30}{53}\bigr)$ and $\bigl(\frac{-42}{61}\bigr)$.
+
+<Solution>
+
+We have $53 \equiv 5 \pmod 8$, so $\bigl(\frac 2{53}\bigr) = -1$. Since $53 \equiv 1 \pmod 4$,
+reciprocity has no sign for this prime:
+$$
+\begin{aligned}
+\Bigl(\frac 3{53}\Bigr) &= \Bigl(\frac{53}3\Bigr) = \Bigl(\frac 23\Bigr) = -1, \\
+\Bigl(\frac 5{53}\Bigr) &= \Bigl(\frac{53}5\Bigr) = \Bigl(\frac 35\Bigr) = -1 ,
+\end{aligned}
+$$
+because the nonzero squares modulo $5$ are $1$ and $4$. So
+$\bigl(\frac{30}{53}\bigr) = (-1)(-1)(-1) = -1$.
+
+Next $-42 = -1 \cdot 2 \cdot 3 \cdot 7$. As $61 \equiv 1 \pmod 4$ and $61 \equiv 5 \pmod 8$, we have
+$\bigl(\frac{-1}{61}\bigr) = 1$ and $\bigl(\frac{2}{61}\bigr) = -1$. Also
+$$
+\begin{aligned}
+\Bigl(\frac 3{61}\Bigr) &= \Bigl(\frac{61}3\Bigr) = \Bigl(\frac 13\Bigr) = 1, \\
+\Bigl(\frac 7{61}\Bigr) &= \Bigl(\frac{61}7\Bigr) = \Bigl(\frac 57\Bigr) = \Bigl(\frac 75\Bigr) = \Bigl(\frac 25\Bigr) = -1 .
+\end{aligned}
+$$
+So $\bigl(\frac{-42}{61}\bigr) = 1 \cdot (-1) \cdot 1 \cdot (-1) = 1$. Indeed
+$18^2 = 324 = 6 \cdot 61 - 42$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0AUF" difficulty="1" about="0AU9">
+Let $p \gt 3$ be a prime. Show that $-3$ is a square modulo $p$ if and only if $p \equiv 1 \pmod 3$.
+
+<Solution>
+
+By the first supplement and the reciprocity law with $q = 3$,
+$$
+\Bigl(\frac{-3}p\Bigr) = \Bigl(\frac{-1}p\Bigr)\Bigl(\frac 3p\Bigr)
+= (-1)^{\frac{p-1}{2}} \cdot (-1)^{\frac{p-1}{2}\cdot 1}\Bigl(\frac p3\Bigr) = \Bigl(\frac p3\Bigr) .
+$$
+The only nonzero square modulo $3$ is $1$, so this is $1$ exactly when $p \equiv 1 \pmod 3$. (It is
+the case $3^* = -3$ of the formula $\bigl(\frac{3^*}{p}\bigr) = \bigl(\frac p3\bigr)$.)
+
+</Solution>
+</Exercise>
+
+<Exercise id="0AUG" difficulty="2" about="0AU1 0AU0">
+Let $p$ be an odd prime, and let $b, c$ be integers. Put $D = b^2 - 4c$.
+
+(a) Show that $x^2 + bx + c \equiv 0 \pmod p$ has exactly $1 + \bigl(\frac Dp\bigr)$ solutions
+modulo $p$.
+
+(b) For which primes $p$ does $n^2 + n + 1 \equiv 0 \pmod p$ have a solution?
+
+<Solution>
+
+(a) Complete the square: $4(x^2 + bx + c) = (2x + b)^2 - D$. Since $p$ is odd, $4$ is invertible
+modulo $p$, so $x$ is a solution if and only if $y = 2x + b$ satisfies $y^2 \equiv D$. Since $2$ is
+invertible, $x \mapsto 2x + b$ is a bijection from the classes modulo $p$ to themselves. So the
+number of solutions is the number of $y$ with $y^2 \equiv D \pmod p$, which is
+$1 + \bigl(\frac Dp\bigr)$.
+
+(b) Here $D = -3$. For $p = 3$ the symbol is $0$ and there is one solution, $n \equiv 1$. For
+$p \gt 3$ there are solutions if and only if $\bigl(\frac{-3}p\bigr) = 1$, which by the previous
+exercise means $p \equiv 1 \pmod 3$. For $p = 2$ there is none, because $n^2 + n + 1$ is always odd.
+So the primes are $3$ and those with $p \equiv 1 \pmod 3$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0AUH" difficulty="2" about="0AU2">
+Let $p \equiv 3 \pmod 4$ be a prime and let $a$ be a quadratic residue modulo $p$.
+
+(a) Show that $x = a^{(p+1)/4}$ is a solution of $x^2 \equiv a \pmod p$.
+
+(b) Find the square roots of $5$ modulo $79$.
+
+(c) What is $x^2$ if $a$ is a nonresidue instead?
+
+<Solution>
+
+(a) The exponent $\frac{p+1}4$ is an integer because $p \equiv 3 \pmod 4$. By Euler's criterion
+$$
+x^2 = a^{(p+1)/2} = a \cdot a^{(p-1)/2} \equiv a \cdot 1 = a \pmod p .
+$$
+
+(b) First, $\bigl(\frac 5{79}\bigr) = \bigl(\frac{79}5\bigr) = \bigl(\frac 45\bigr) = 1$, so roots
+exist. We compute $5^{20}$ modulo $79$ by repeated squaring:
+$$
+\begin{aligned}
+5^4 &= 625 = 8 \cdot 79 - 7 \equiv -7, \\
+5^8 &\equiv 49, \\
+5^{16} &\equiv 2401 = 30 \cdot 79 + 31 \equiv 31 .
+\end{aligned}
+$$
+So $5^{20} = 5^{16} \cdot 5^4 \equiv -217 = -3 \cdot 79 + 20 \equiv 20$. The square roots are
+$\pm 20$, and indeed $20^2 = 400 = 5 \cdot 79 + 5$.
+
+(c) Then $a^{(p-1)/2} \equiv -1$, so $x^2 \equiv -a$. This agrees with the first supplement: since
+$-1$ is a nonresidue, exactly one of $a$ and $-a$ is a residue, and the formula finds a square root
+of whichever it is.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0AUI" difficulty="2" about="0AU9">
+Show that infinitely many primes have last digit $9$.
+
+<Hint>
+
+In the proof for primes $\equiv 1 \pmod 4$ we used $(m!)^2 + 1$. Here try $N = 5\,(m!)^2 - 1$. What
+is $5N + 5$?
+
+</Hint>
+
+<Solution>
+
+A prime $p \ne 2, 5$ ends in $9$ if and only if $p \equiv 4 \pmod 5$, because a number that is $4$
+modulo $5$ ends in $4$ or $9$ and $p$ is odd. We show that for every $m \ge 2$ there is such a prime
+with $p \gt m$.
+
+Let $N = 5\,(m!)^2 - 1$. Then $N \ge 19$. A prime divisor $p$ of $N$ cannot satisfy $p \le m$, and
+cannot be $5$, since otherwise it would divide $5(m!)^2$ and so also $1$. So $p \gt m \ge 2$, and in
+particular $p$ is odd. From $5\,(m!)^2 \equiv 1 \pmod p$ we get $(5 \cdot m!)^2 \equiv 5$. So $5$ is a
+square modulo $p$, and $\bigl(\frac p5\bigr) = \bigl(\frac 5p\bigr) = 1$ by reciprocity, which gives
+$p \equiv 1$ or $4 \pmod 5$.
+
+If all prime divisors of $N$ were $\equiv 1 \pmod 5$, their product $N$ would be $\equiv 1 \pmod 5$.
+But $N \equiv -1 \pmod 5$. So some prime divisor $p$ of $N$ is $\equiv 4 \pmod 5$, and it ends in $9$. For
+example $m = 2$ gives $N = 19$, and $m = 3$ gives $N = 179$, both prime.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0AUJ" difficulty="2" about="0AU6">
+Show that the equation $y^2 = x^3 + 7$ has no integer solutions.
+
+<Hint>
+
+First show that $x$ is odd. Then add $1$ to both sides and factorise $x^3 + 8$.
+
+</Hint>
+
+<Solution>
+
+Suppose $y^2 = x^3 + 7$. If $x$ were even, then $y^2 \equiv 7 \pmod 8$. But the square of an odd number
+is $1$ modulo $8$ and that of an even number is even, so this is impossible. Hence $x$ is odd.
+
+Adding $1$ to both sides,
+$$
+y^2 + 1 = x^3 + 8 = (x + 2)(x^2 - 2x + 4) .
+$$
+The second factor is $F = (x - 1)^2 + 3$. As $x - 1$ is even, $F \equiv 3 \pmod 4$, and $F \ge 3$. So
+$F$ is odd, and not all its prime factors are $\equiv 1 \pmod 4$, since otherwise their product $F$
+would be $\equiv 1 \pmod 4$. So some prime $p \equiv 3 \pmod 4$ divides $F$, and hence $y^2 + 1$.
+This contradicts <Ref id="0AU6" number />.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0AUK" difficulty="2" about="0AUC">
+Let $n = pq$ with distinct odd primes $p$ and $q$, and let $\gcd(a, n) = 1$.
+
+(a) Show that $a$ is a square modulo $n$ if and only if $\bigl(\frac ap\bigr) = \bigl(\frac aq\bigr) = 1$.
+
+(b) Show that among the units $a$ modulo $n$ with Jacobi symbol $\bigl(\frac an\bigr) = 1$, exactly
+half are squares modulo $n$. List both kinds for $n = 15$.
+
+<Solution>
+
+We use the Chinese remainder theorem from <Ref id="02PF" />: a pair of classes modulo $p$ and modulo
+$q$ comes from exactly one class modulo $pq$, and units correspond to pairs of units.
+
+(a) If $a \equiv x^2 \pmod n$, then $a \equiv x^2$ modulo $p$ and modulo $q$, so both symbols are $1$.
+Conversely let $a \equiv u^2 \pmod p$ and $a \equiv v^2 \pmod q$. Choose $x$ with $x \equiv u \pmod p$
+and $x \equiv v \pmod q$. Then $x^2 - a$ is divisible by $p$ and by $q$, which are coprime, so it is
+divisible by $n$.
+
+(b) There are $\frac{p-1}{2}$ classes modulo $p$ with symbol $1$ and as many with symbol $-1$, and
+similarly for $q$. The Jacobi symbol is $1$ when the pair of symbols is $(1, 1)$ or $(-1, -1)$. Each of these
+two cases occurs for $\frac{p-1}{2}\cdot\frac{q-1}{2}$ units modulo $n$. By (a) the squares are
+exactly those of the first case, which are half of the total.
+
+For $n = 15$ the units with Jacobi symbol $1$ are $1, 2, 4, 8$. The squares among them are $1$ and
+$4$, and $2$ and $8$ are congruent to $2$ modulo $3$, so they are not squares.
+
+</Solution>
+</Exercise>
+
+<Exercise id="0AUL" difficulty="3" about="0AUB 0AU9">
+Euler discovered the law in the form of <Ref id="0AUB" number />. Suppose we know only the first
+supplement, multiplicativity, and the following statement (E): *if $a \gt 0$ is an integer and $p, p'$
+are odd primes not dividing $a$ with $p \equiv \pm p' \pmod{4a}$, then
+$\bigl(\frac ap\bigr) = \bigl(\frac a{p'}\bigr)$.* Deduce the law of quadratic reciprocity.
+
+<Hint>
+
+Let $p \gt q$ be odd primes. Either $p - q$ or $p + q$ is divisible by $4$. Write it as $4a$ and
+express both symbols in terms of $a$.
+
+</Hint>
+
+<Solution>
+
+Let $p \gt q$ be distinct odd primes. The law is symmetric in $p$ and $q$, so this ordering is no
+restriction.
+
+*Case 1: $p \equiv q \pmod 4$.* Write $p = q + 4a$ with $a \gt 0$. If $p$ or $q$ divided $a$, it
+would divide the other prime, which is impossible. So neither divides $a$. As $4$ is a square,
+$$
+\Bigl(\frac pq\Bigr) = \Bigl(\frac{4a}q\Bigr) = \Bigl(\frac aq\Bigr), \qquad
+\Bigl(\frac qp\Bigr) = \Bigl(\frac{-4a}p\Bigr) = \Bigl(\frac{-1}p\Bigr)\Bigl(\frac ap\Bigr) .
+$$
+Since $p \equiv q \pmod{4a}$, statement (E) gives $\bigl(\frac ap\bigr) = \bigl(\frac aq\bigr)$. So
+$\bigl(\frac pq\bigr)\bigl(\frac qp\bigr) = \bigl(\frac{-1}p\bigr)$, which is $1$ if
+$p \equiv q \equiv 1$ and $-1$ if $p \equiv q \equiv 3 \pmod 4$, as the law demands.
+
+*Case 2: $p \not\equiv q \pmod 4$.* Then one of them is $1$ and the other $3$ modulo $4$, so
+$p + q = 4a$ with $a \gt 0$. Again neither prime divides $a$. Now
+$$
+\Bigl(\frac pq\Bigr) = \Bigl(\frac{4a}q\Bigr) = \Bigl(\frac aq\Bigr), \qquad
+\Bigl(\frac qp\Bigr) = \Bigl(\frac{4a}p\Bigr) = \Bigl(\frac ap\Bigr),
+$$
+and $p \equiv -q \pmod{4a}$, so (E) gives $\bigl(\frac pq\bigr) = \bigl(\frac qp\bigr)$. This is the
+law when one of the primes is $\equiv 1 \pmod 4$.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The proof on this page is complete, but it works by a clever count, and the question from the opening
+remains: what do arithmetic modulo $p$ and arithmetic modulo $q$ have to do with each other? Later
+chapters answer it by placing both inside a larger structure.
+
+- In <Ref id="0007" /> the primes $p$ and $q$ meet in the number system obtained by adjoining a $p$-th
+  root of unity to $\mathbb{Q}$. The number $\sqrt{p^*}$ lies in it, and the law
+  $\bigl(\frac{p^*}q\bigr) = \bigl(\frac qp\bigr)$ comes out by computing one symmetry in two ways
+  (<Ref id="03RN" />).
+- In <Ref id="0DI2" /> quadratic reciprocity becomes a special case of a law that covers all
+  abelian extensions of all number fields (<Ref id="04S5" />).
+- In <Ref id="0AP3" /> the law, with both supplements, takes the form of a product formula over all
+  primes. It is used there to decide which equations $ax^2 + by^2 = cz^2$ have solutions in integers,
+  and the same formula reappears in <Ref id="00V1" />.
+- The Legendre symbol is seen again as a homomorphism of groups in <Ref id="00OE" />. Which
+  primes have a given number as a nonresidue is a question we return to in <Ref id="03XK" />.

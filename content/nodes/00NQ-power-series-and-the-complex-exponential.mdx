@@ -1,0 +1,788 @@
+---
+id: "00NQ"
+title: "Power series and the complex exponential"
+summary: "Power series are holomorphic and differentiate termwise; the complex exponential, its kernel $2\\pi i\\mathbb{Z}$, polar form and roots of unity, branches of the logarithm, and the map $q = e^{2\\pi i\\tau}$."
+kind: theorem
+area: complex-analysis
+level: undergrad
+unit: complex-analysis
+requires: ["00NP"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "ahlfors Ch. 2"
+  - "stein-shakarchi Ch. 1 §2-3"
+lean:
+  - "HasFPowerSeriesOnBall.hasSum"
+  - "Complex.exp_add"
+  - "Complex.exp_eq_one_iff"
+  - "Complex.exp_mul_I"
+  - "Complex.log"
+  - "Complex.hasDerivAt_log"
+tags: []
+---
+
+Fix a real number $\theta$, stand at the point $0$ of the complex plane, and walk according to the terms
+of the series
+$$
+1 + i\theta + \frac{(i\theta)^2}{2!} + \frac{(i\theta)^3}{3!} + \frac{(i\theta)^4}{4!} + \cdots .
+$$
+The first step has length $1$ and goes to the right, to the point $1$. Each new term is the previous one
+multiplied by $i\theta/n$. The factor $i$ turns the direction by a right angle, and for $\theta \gt 0$ the
+factor $\theta/n$ changes the length. So for $\theta = 2$ we walk $1$ to the right, $2$ up, $2$ to the left,
+$\tfrac43$ down, $\tfrac23$ to the right, $\tfrac{4}{15}$ up, and so on, along a square spiral that
+closes in on one point very quickly.
+
+<Diagram name="00NQ-exponential-spiral" alt="The complex plane with the unit circle. A path of straight steps starts at 0 and goes to 1, up to 1 + 2i, left to minus 1 + 2i, down to minus 1 + 2i/3, right to minus 1/3 + 2i/3, up to minus 1/3 + 14i/15, and then by tiny steps to a marked point on the unit circle at angle 2, measured from the positive real axis.">
+The partial sums of the series for $\theta = 2$. Every step is at a right angle to the one before, and the
+steps soon become short. The limit lies on the unit circle, at the point reached from $1$ by an arc of
+length $2$.
+</Diagram>
+
+Where does the walk end? Sort the terms by direction. The powers of $i$ run through
+$1, i, -1, -i, 1, \dots$, so the terms with an even exponent are real and the others are purely imaginary:
+$$
+\sum_{n \ge 0} \frac{(i\theta)^n}{n!}
+= \Bigl(1 - \frac{\theta^2}{2!} + \frac{\theta^4}{4!} - \cdots\Bigr)
++ i\Bigl(\theta - \frac{\theta^3}{3!} + \frac{\theta^5}{5!} - \cdots\Bigr) .
+$$
+The two brackets are the series by which $\cos\theta$ and $\sin\theta$ were defined in <Ref id="00NI" />, and
+the series we started from is the exponential series with $i\theta$ in place of a real variable. So the
+walk ends at the point $\cos\theta + i\sin\theta$, which lies on the unit circle. On the real line the
+exponential grows without bound. Along the imaginary axis it goes round and round a circle. The exponential
+and the circular functions, which look unrelated as long as we stay on the real line, are one function of a
+complex variable.
+
+This chapter studies that function. We first show that every power series in a complex variable is
+holomorphic, and can be differentiated term by term. Then we establish the main properties of the complex
+exponential, and use it to write every nonzero complex number in polar form and to extract roots. Since the
+exponential goes round the circle again and again, it takes the same value at many points, and we shall see
+that this makes the logarithm a delicate matter. At the end we turn the periodicity to our advantage: a
+function on the upper half-plane with period $1$ can be rewritten as a function of the single variable
+$q = e^{2\pi i\tau}$.
+
+## Power series are holomorphic
+
+Throughout, $B(c, r)$ is the open disc of <Ref id="00NP" />, with $B(c, \infty) = \mathbb{C}$. Power
+series and their radius of convergence $R \in [0, \infty]$ are as in <Ref id="00NI" />. By <Ref id="01ON" number />, the
+series $\sum a_n (z - c)^n$ converges absolutely at every $z$ with $\lvert z - c\rvert \lt R$, uniformly on
+each closed disc $\lvert z - c\rvert \le r$ with $r \lt R$, and it diverges when $\lvert z - c\rvert \gt R$.
+
+The simplest example is the geometric series. For $\lvert z\rvert \lt 1$,
+$$
+1 + z + z^2 + z^3 + \cdots = \frac{1}{1 - z} .
+$$
+The right side is holomorphic, with derivative $1/(1 - z)^2$ by the quotient rule. If we differentiate the
+left side one term at a time we get $1 + 2z + 3z^2 + \cdots$. Is this again the derivative? In other words,
+is
+$$
+1 + 2z + 3z^2 + 4z^3 + \cdots = \frac{1}{(1 - z)^2} \qquad \text{for } \lvert z\rvert \lt 1 ?
+$$
+For a finite sum there would be nothing to prove. For an infinite one, the question is whether two limits,
+the sum of the series and the limit defining the derivative, may be exchanged. For power series the answer
+is yes, inside the disc of convergence.
+
+<Theorem id="01R7" name="Power series are holomorphic">
+Let $\sum_{n \ge 0} a_n (z - c)^n$ be a power series with $a_n, c \in \mathbb{C}$ and radius of
+convergence $R \gt 0$, and let $f(z)$ be its sum on $D = B(c, R)$.
+
+1. The series $\sum_{n \ge 1} n a_n (z - c)^{n-1}$ and $\sum_{n \ge 0} \frac{a_n}{n+1}(z - c)^{n+1}$
+   also have radius of convergence $R$.
+2. $f$ is holomorphic on $D$, and $f'(z) = \sum_{n \ge 1} n a_n (z - c)^{n-1}$ for every $z \in D$.
+3. Hence $f$ is infinitely complex differentiable on $D$: each derivative $f^{(k)}$ is again the sum of
+   a power series with radius $R$, obtained by differentiating $k$ times term by term, and
+   $$
+   a_k = \frac{f^{(k)}(c)}{k!} \quad \text{for every } k \ge 0 .
+   $$
+4. $F(z) = \sum_{n \ge 0} \frac{a_n}{n+1}(z - c)^{n+1}$ is holomorphic on $D$ with $F' = f$.
+5. (Uniqueness) Let $\sum b_n (z - c)^n$ be a second power series, and suppose both series converge on
+   some $B(c, r)$, $r \gt 0$, and have the same sum at every point of a sequence $z_k \to c$ with
+   $z_k \ne c$. Then $a_n = b_n$ for every $n$.
+</Theorem>
+
+The second part is the central one. Its proof uses the restatement of differentiability from <Ref id="01R0" number />: the
+difference $f(w) - f(z)$ should be $w - z$ times a function of $w$ that is continuous at $w = z$. Each single
+power has such a factor, and the task is to show that these factors add up to a continuous function. This is
+where uniform convergence is needed.
+
+<Proof>
+**Part 1.** By its definition, the radius of convergence of a power series depends only on the moduli of its
+coefficients, through $\limsup_n \lvert a_n\rvert^{1/n}$. So the series $\sum a_n(z - c)^n$ and the real series
+$\sum \lvert a_n\rvert x^n$ have the same radius $R$. By part 1 of <Ref id="01OO" number />, the real series
+$\sum_{n \ge 1} n\lvert a_n\rvert x^{n-1}$ and $\sum_{n \ge 0} \frac{\lvert a_n\rvert}{n+1}x^{n+1}$ also have
+radius $R$. Their coefficients are the moduli of the coefficients of the two series in the statement, so
+those have radius $R$ too.
+
+**Part 2, the factor of each power.** Fix $z \in D$ and choose a real $r \gt 0$ with
+$\lvert z - c\rvert \lt r \lt R$. For $n \ge 1$ and $w \in \mathbb{C}$ put
+$$
+p_n(w) = \sum_{k=0}^{n-1} (w - c)^k (z - c)^{n-1-k} .
+$$
+The identity $X^n - Y^n = (X - Y)\sum_{k=0}^{n-1} X^k Y^{n-1-k}$ gives
+$$
+(w - c)^n - (z - c)^n = (w - z)\,p_n(w), \qquad p_n(z) = n(z - c)^{n-1} .
+$$
+
+**Part 2, the sum of the factors.** Let $K = \lbrace w : \lvert w - c\rvert \le r\rbrace$. For $w \in K$, each
+of the $n$ terms of $p_n(w)$ has modulus at most $r^{n-1}$, so
+$$
+\lvert a_n p_n(w)\rvert \le n\lvert a_n\rvert r^{n-1} .
+$$
+The numbers on the right have a convergent sum: by part 1 the series $\sum n a_n(z - c)^{n-1}$ has radius
+$R \gt r$, so it converges absolutely at any point at distance $r$ from $c$. By the Weierstrass M-test
+(<Ref id="01OH" number />), the series
+$$
+\varphi(w) = \sum_{n \ge 1} a_n p_n(w)
+$$
+converges uniformly on $K$. Its partial sums are polynomials in $w$, hence continuous, so $\varphi$ is
+continuous on $K$ (<Ref id="01OE" number />).
+
+**Part 2, conclusion.** Let $w \in K$ with $w \ne z$. Subtracting the convergent series for $f(w)$ and $f(z)$
+term by term (<Ref id="01MD" number />, part 6), where the terms with $n = 0$ cancel, gives
+$$
+\frac{f(w) - f(z)}{w - z} = \sum_{n \ge 1} a_n \frac{(w - c)^n - (z - c)^n}{w - z} = \sum_{n \ge 1} a_n p_n(w) = \varphi(w) .
+$$
+Every $w$ with $\lvert w - z\rvert \lt r - \lvert z - c\rvert$ lies in $K$, by the triangle inequality. So as
+$w \to z$ the difference quotient tends to $\varphi(z) = \sum_{n \ge 1} n a_n (z - c)^{n-1}$, because
+$\varphi$ is continuous at $z$.
+
+**Part 3.** By parts 1 and 2, $f'$ is the sum of a power series with radius $R$. So part 2 applies to $f'$, and
+then to its derivative, and so on. By induction on $k$, the derivative $f^{(k)}$ exists on $D$ and
+$$
+f^{(k)}(z) = \sum_{n \ge k} n(n-1)\cdots(n-k+1)\,a_n (z - c)^{n-k},
+$$
+again with radius $R$. At $z = c$ every term with $n \gt k$ vanishes, and the term $n = k$ is $k!\,a_k$.
+
+**Part 4.** By part 1, $F$ is given by a power series with radius $R$. By part 2 its derivative is
+$\sum_{n \ge 0} a_n (z - c)^n = f(z)$.
+
+**Part 5.** The idea is that near $c$ a power series is dominated by its first nonzero term, and that term is
+not $0$ away from $c$. Put $d_n = a_n - b_n$ and $h(z) = \sum_n d_n (z - c)^n$ for $z \in B(c, r)$. The series
+converges there as a difference of convergent series, and $h(z_k) = 0$ for every $k$ with $z_k \in B(c, r)$. Suppose some
+$d_n \ne 0$, and let $m$ be the least such $n$. For $z \in B(c, r)$ with $z \ne c$ the series
+$$
+h_1(z) = \sum_{n \ge m} d_n (z - c)^{n - m} = (z - c)^{-m} h(z)
+$$
+converges, being a constant multiple of a convergent series. It also converges at $z = c$. So its radius of
+convergence is at least $r$ by <Ref id="01ON" number />, and its sum is continuous on $B(c, r)$. Since
+$h_1(c) = d_m \ne 0$, there is $\delta \gt 0$ with $h_1 \ne 0$ on $B(c, \delta)$. For large $k$ we have
+$z_k \in B(c, \delta)$ and $z_k \ne c$, so $h(z_k) = (z_k - c)^m h_1(z_k) \ne 0$. This contradicts
+$h(z_k) = 0$. Hence $a_n = b_n$ for all $n$.
+</Proof>
+
+So the formula $1 + 2z + 3z^2 + \cdots = 1/(1 - z)^2$ is correct for $\lvert z\rvert \lt 1$. More
+importantly, every convergent power series is now a source of holomorphic functions, and of functions that can
+be differentiated as often as we like.
+
+The theorem speaks only about the open disc. On its boundary circle nothing is claimed, and the original
+series and the differentiated one may behave differently there. For example $\sum_{n \ge 1} z^n/n^2$ has
+radius $1$ and converges at $z = 1$, while the differentiated series $\sum_{n \ge 1} z^{n-1}/n$ is the
+harmonic series at $z = 1$ and diverges.
+
+Part 5 applies in particular when the two sums agree on a whole disc $B(c, r)$, or on a real interval
+around a real centre $c$. In the second case we learn that an identity between power series that holds for real
+numbers holds for complex numbers as well; <Ref id="030K" number /> is an example. The points $z_k$ must converge to $c$.
+It is not enough that there are infinitely many of them: we shall see below that $\sin(\pi z)$ is given by a
+power series which vanishes at every integer, and it is not the zero function.
+
+## The complex exponential
+
+We now give the series of the opening its name.
+
+<Definition id="01R8" name="The complex exponential, cosine and sine">
+For $z \in \mathbb{C}$ put
+$$
+\exp z = \sum_{n \ge 0} \frac{z^n}{n!}, \qquad
+\cos z = \sum_{k \ge 0} (-1)^k \frac{z^{2k}}{(2k)!}, \qquad
+\sin z = \sum_{k \ge 0} (-1)^k \frac{z^{2k+1}}{(2k+1)!},
+$$
+and write $e^z = \exp z$.
+</Definition>
+
+These series converge absolutely for every complex $z$, by part 1 of <Ref id="01OQ" number />, so each has radius of
+convergence $\infty$. For real $z$ they are the functions of <Ref id="00NI" />, and the notation $e^z$ agrees
+with the real power $e^x = \exp x$ there. We write $\pi$ for the real number defined in <Ref id="01OT" number />: it is twice
+the least positive zero of $\cos$.
+
+<Theorem id="01R9" name="The complex exponential">
+1. $\exp$, $\cos$ and $\sin$ are entire, with $\exp' = \exp$, $\cos' = -\sin$, $\sin' = \cos$.
+2. $e^{z + w} = e^z e^w$ for all $z, w \in \mathbb{C}$. Consequently $e^z \ne 0$, $e^{-z} = 1/e^z$, and
+   $(e^z)^n = e^{nz}$ for every integer $n$. Moreover $\overline{e^z} = e^{\bar z}$.
+3. (Euler's formula) For every $z \in \mathbb{C}$,
+   $$
+   e^{iz} = \cos z + i\sin z, \qquad \cos z = \frac{e^{iz} + e^{-iz}}{2}, \qquad \sin z = \frac{e^{iz} - e^{-iz}}{2i} .
+   $$
+4. For real $x$ and $y$, $e^{x + iy} = e^x(\cos y + i\sin y)$. Hence $\lvert e^z\rvert = e^{\operatorname{Re} z}$,
+   and $\lvert e^{iy}\rvert = 1$ for real $y$.
+5. $\exp$ is a surjective homomorphism from the additive group $\mathbb{C}$ to the multiplicative group
+   $\mathbb{C}^\times$, with kernel $2\pi i\mathbb{Z}$. So $e^z = e^w$ if and only if
+   $z - w \in 2\pi i\mathbb{Z}$.
+</Theorem>
+
+Everything here rests on part 2, which says that the exponential turns sums into products. It allows us to
+treat the real and the imaginary part of $z = x + iy$ separately: $e^x$ is a positive real number, which
+gives the modulus, and $e^{iy}$ is a point of the unit circle.
+
+<Proof>
+**Part 1.** By <Ref id="01R7" number />(2) with $c = 0$, $\exp$ is entire, and differentiating term by term,
+$$
+\exp' z = \sum_{n \ge 1} \frac{n z^{n-1}}{n!} = \sum_{m \ge 0} \frac{z^m}{m!} = \exp z .
+$$
+For the cosine, write its series as $\sum a_n z^n$ with $a_{2k} = (-1)^k/(2k)!$ and $a_{2k+1} = 0$.
+Differentiating term by term,
+$$
+\cos' z = \sum_{k \ge 1} (-1)^k \frac{z^{2k-1}}{(2k-1)!} = -\sum_{j \ge 0} (-1)^j \frac{z^{2j+1}}{(2j+1)!} = -\sin z,
+$$
+putting $k = j + 1$. In the same way $\sin' = \cos$.
+
+**Part 2.** The series for $e^z$ and $e^w$ converge absolutely, so their Cauchy product converges to
+$e^z e^w$ (<Ref id="01MK" number />). Its $n$-th term is, by the binomial theorem,
+$$
+\sum_{k=0}^{n} \frac{z^k}{k!}\cdot\frac{w^{n-k}}{(n-k)!} = \frac{1}{n!}\sum_{k=0}^{n}\binom{n}{k} z^k w^{n-k} = \frac{(z + w)^n}{n!},
+$$
+so the product is $e^{z+w}$. Taking $w = -z$ gives $e^z e^{-z} = e^0 = 1$, so $e^z \ne 0$ and
+$e^{-z} = 1/e^z$. Induction gives $(e^z)^n = e^{nz}$ for $n \ge 0$, and then for $n \lt 0$ by taking
+inverses. Finally conjugation is a ring homomorphism, so it maps the partial sums
+$\sum_{n \le N} z^n/n!$ to $\sum_{n \le N}\bar z^n/n!$; it is continuous, since
+$\lvert \bar a - \bar b\rvert = \lvert a - b\rvert$, so it maps the limit $e^z$ to the limit
+$e^{\bar z}$.
+
+**Part 3.** Let $s_N$, $c_N$, $\sigma_N$ be the partial sums of the series for $e^{iz}$ (terms $n \le N$),
+$\cos z$ and $\sin z$ (terms $k \le N$). Since $i^{2k} = (-1)^k$ and $i^{2k+1} = (-1)^k i$, the terms of
+$s_{2N+1}$ with even $n = 2k$ add up to $c_N$, and those with odd $n = 2k + 1$ add up to $i\sigma_N$:
+$$
+s_{2N+1} = c_N + i\sigma_N .
+$$
+Let $N \to \infty$. The left side is a subsequence of a convergent sequence, so it tends to $e^{iz}$,
+and the right side tends to $\cos z + i\sin z$. This proves the first formula. The cosine series has
+only even powers and the sine series only odd ones, so $\cos(-z) = \cos z$ and $\sin(-z) = -\sin z$;
+hence $e^{-iz} = \cos z - i\sin z$. Adding and subtracting the two formulas gives the other two.
+
+**Part 4.** By parts 2 and 3, $e^{x + iy} = e^x e^{iy} = e^x(\cos y + i\sin y)$, where $\cos y$ and $\sin y$ are real.
+Then $\lvert e^{iy}\rvert^2 = \cos^2 y + \sin^2 y = 1$ (<Ref id="00NI" />), and since $e^x \gt 0$,
+$\lvert e^{x+iy}\rvert = e^x\lvert e^{iy}\rvert = e^x$.
+
+**Part 5.** By part 2, $\exp$ is a homomorphism into $\mathbb{C}^\times$.
+
+*Kernel.* Suppose $e^{x + iy} = 1$ with $x, y$ real. Taking moduli, $e^x = 1$, so $x = 0$ because the real
+exponential is injective (<Ref id="00NI" />). Then $\cos y + i\sin y = 1$, so $\sin y = 0$ and $\cos y = 1$.
+By <Ref id="00NI" />, $\sin y = 0$ means $y = m\pi$ for an integer $m$. From the identities
+$\cos(x + \pi/2) = -\sin x$ and $\sin(x + \pi/2) = \cos x$ of <Ref id="00NI" /> we get
+$\cos(x + \pi) = -\sin(x + \pi/2) = -\cos x$, hence $\cos(m\pi) = (-1)^m$ for $m \ge 0$ by induction
+from $\cos 0 = 1$, and for $m \lt 0$ because $\cos$ is even. So $\cos y = 1$ forces $m$ even,
+and $iy \in 2\pi i\mathbb{Z}$. Conversely $e^{2\pi ik} = \cos(2\pi k) + i\sin(2\pi k) = 1$, by the periodicity
+of $\cos$ and $\sin$.
+
+*Surjectivity.* Let $w \in \mathbb{C}^\times$ and write $w/\lvert w\rvert = u + iv$, so $u^2 + v^2 = 1$. By
+the angle theorem (<Ref id="01OU" number />) there is $t \in [0, 2\pi)$ with $(\cos t, \sin t) = (u, v)$. Then
+$$
+e^{\log\lvert w\rvert + it} = \lvert w\rvert(\cos t + i\sin t) = w .
+$$
+Finally, for a homomorphism, $e^z = e^w$ exactly when $e^{z - w} = 1$, that is, $z - w \in 2\pi i\mathbb{Z}$.
+</Proof>
+
+<Diagram name="00NQ-exp-of-a-strip" alt="Left: the strip of complex numbers with imaginary part between 0 and 2 pi. Vertical segments at real parts minus 0.7, 0 and 0.7 are solid; horizontal lines at heights the multiples of pi over 3 are dashed. The rectangle with real part between 0 and 0.7 and imaginary part between pi over 3 and 2 pi over 3 is shaded, and its corner 2 pi i over 3 is marked. Right: the images under exp. The vertical segments have become three concentric circles round 0, the dashed lines have become six rays from 0, and the shaded rectangle has become a curved cell between two circles and two rays. The marked corner goes to the point omega on the unit circle.">
+The exponential wraps a horizontal strip of height $2\pi$ round the point $0$. Vertical segments become
+circles, and horizontal lines become rays. The next strip above would be wrapped in exactly the same way.
+The marked corner $2\pi i/3$ goes to $\omega = e^{2\pi i/3}$.
+</Diagram>
+
+Part 4 tells us how $\exp$ maps the plane. On the horizontal line $\operatorname{Im} z = y$ the direction
+$e^{iy}$ is fixed and the modulus $e^x$ takes every positive value once, so the line goes to the open ray from $0$
+through $e^{iy}$. On the vertical line $\operatorname{Re} z = x$ the modulus $e^x$ is fixed, and the image
+runs round the circle $\lvert w\rvert = e^x$, once for each interval of length $2\pi$ in $y$. The value $0$ is
+never taken. By part 5, a strip $\lbrace a \le \operatorname{Im} z \lt a + 2\pi\rbrace$ contains exactly one
+solution of $e^z = w$ for each $w \ne 0$.
+
+**Some values.** From $\cos(\pi/2) = 0$, $\sin(\pi/2) = 1$, $\cos\pi = -1$ and $\sin\pi = 0$ we get
+$$
+e^{i\pi/2} = i, \qquad e^{i\pi} = -1, \qquad e^{2\pi i} = 1 .
+$$
+
+**The cube root of unity $\omega$.** Put $\omega = e^{2\pi i/3}$. Then $\omega^3 = e^{2\pi i} = 1$, and
+$\omega \ne 1$ because $2\pi i/3 \notin 2\pi i\mathbb{Z}$. From
+$0 = \omega^3 - 1 = (\omega - 1)(\omega^2 + \omega + 1)$ we get $\omega^2 + \omega + 1 = 0$, so
+$\omega = (-1 \pm i\sqrt 3)/2$ by the quadratic formula. The sign is decided by
+$\operatorname{Im}\omega = \sin(2\pi/3) \gt 0$, which holds because $0 \lt 2\pi/3 \lt \pi$ and $\sin$ is
+positive on $(0, \pi)$ (<Ref id="01OT" number />). So
+$$
+\omega = e^{2\pi i/3} = \frac{-1 + \sqrt{-3}}{2},
+$$
+the number from which the Eisenstein integers of <Ref id="0080" /> are built. Reading off real and imaginary
+parts, we find $\cos(2\pi/3) = -\tfrac12$ and $\sin(2\pi/3) = \sqrt 3/2$.
+
+<Exercise id="1UUF" kind="check">
+Where does the vertical line $\operatorname{Re} z = 0$ go under $\exp$? And the horizontal line
+$\operatorname{Im} z = \pi$?
+
+<Solution>
+The first goes round the unit circle, infinitely often. The second goes to the negative real numbers, since
+$e^{x + i\pi} = -e^x$.
+</Solution>
+</Exercise>
+
+## Polar form and roots
+
+Since $\exp$ is surjective onto $\mathbb{C}^\times$, every nonzero complex number $w$ has the form
+$e^{x + i\theta} = e^x e^{i\theta}$: a positive real number times a point of the unit circle. In this form
+multiplication is easy to picture, because
+$$
+re^{i\theta} \cdot r'e^{i\theta'} = rr'\,e^{i(\theta + \theta')} :
+$$
+the moduli are multiplied and the angles are added. So multiplication by $re^{i\theta}$ is a rotation
+through $\theta$ followed by scaling by $r$, as we saw without names for the angles in <Ref id="00NP" />.
+Powers are just as simple: $(re^{i\theta})^n = r^n e^{in\theta}$. Reading this backwards gives $n$-th roots.
+
+<Theorem id="01RA" name="Polar form and roots" label="Corollary">
+1. (Polar form) Every $w \in \mathbb{C}^\times$ can be written $w = re^{i\theta}$ with $r \gt 0$ and
+   $\theta \in \mathbb{R}$. Here $r = \lvert w\rvert$, and $\theta$ is unique up to adding an element of
+   $2\pi\mathbb{Z}$; exactly one choice lies in $(-\pi, \pi]$. Any such $\theta$ is called an *argument*
+   of $w$.
+2. (Roots) Let $n \ge 1$ and $w = re^{i\theta} \in \mathbb{C}^\times$. The equation $z^n = w$ has
+   exactly $n$ solutions in $\mathbb{C}$, namely
+   $$
+   z_k = r^{1/n} e^{i(\theta + 2\pi k)/n}, \qquad k = 0, 1, \dots, n - 1 .
+   $$
+   In particular the $n$-th roots of unity are $\zeta_n^k = e^{2\pi ik/n}$, $0 \le k \lt n$, where
+   $\zeta_n = e^{2\pi i/n}$, and they form a cyclic group of order $n$ generated by $\zeta_n$.
+</Theorem>
+
+<Proof>
+**Part 1.** The surjectivity argument produced $w = \lvert w\rvert e^{it}$. If
+$w = re^{i\theta}$ with $r \gt 0$, then $\lvert w\rvert = r\lvert e^{i\theta}\rvert = r$. If also
+$w = re^{i\theta'}$, then $e^{i(\theta - \theta')} = 1$, so $i(\theta - \theta') \in 2\pi i\mathbb{Z}$ by
+<Ref id="01R9" number />(5). Conversely adding $2\pi k$ to $\theta$ does not change $e^{i\theta}$. The set
+$\theta + 2\pi\mathbb{Z}$ meets the half-open interval $(-\pi, \pi]$ exactly once. For existence, let
+$k = \lfloor (\pi - \theta)/(2\pi)\rfloor$; then $k \le (\pi - \theta)/(2\pi) \lt k + 1$, which rearranges
+to $-\pi \lt \theta + 2\pi k \le \pi$. For uniqueness, two numbers in $(-\pi, \pi]$ differ by less than
+$2\pi$, so they cannot differ by a nonzero multiple of $2\pi$.
+
+**Part 2.** Every solution is nonzero, since $w \ne 0$, so write $z = se^{i\varphi}$ with $s \gt 0$. By <Ref id="01R9" number />(2), $z^n = s^n e^{in\varphi}$. By the uniqueness in part 1, $z^n = re^{i\theta}$ holds if and only if
+$s^n = r$ and $n\varphi - \theta \in 2\pi\mathbb{Z}$, that is, $s = r^{1/n}$ (the positive root of
+<Ref id="00NC" />) and $\varphi = (\theta + 2\pi k)/n$ for some integer $k$. Two values of $k$ give the
+same $z$ exactly when the corresponding $\varphi$ differ by a multiple of $2\pi$, that is, when the
+values of $k$ differ by a multiple of $n$. So $k = 0, \dots, n - 1$ give all solutions, each once. For
+$w = 1$ take $r = 1$, $\theta = 0$; then $z_k = e^{2\pi ik/n} = \zeta_n^k$ by <Ref id="01R9" number />(2). These $n$
+distinct numbers form a group under multiplication (the solutions of $z^n = 1$ are closed under
+products and inverses) and it is generated by $\zeta_n$, so it is cyclic of order $n$.
+</Proof>
+
+For example, let us solve $z^3 = 8i$. We have $8i = 8e^{i\pi/2}$, so the solutions have modulus $2$ and angles
+$\pi/6$, $\pi/6 + 2\pi/3 = 5\pi/6$ and $\pi/6 + 4\pi/3 = 3\pi/2$. They are
+$$
+2e^{i\pi/6} = \sqrt3 + i, \qquad 2e^{5\pi i/6} = -\sqrt3 + i, \qquad 2e^{3\pi i/2} = -2i .
+$$
+The three points are the corners of an equilateral triangle with centre $0$. In general the $n$ solutions of
+$z^n = w$ are equally spaced on a circle, and each is obtained from any other by multiplying by an $n$-th
+root of unity.
+
+## Logarithms
+
+A logarithm of $w$ is a solution $z$ of $e^z = w$. For $w = re^{i\theta}$ the real part of $z$ must be
+$\log r$, and the imaginary part must be an angle of $w$. The angle is determined only up to multiples of
+$2\pi$, so the solutions are the numbers $\log r + i(\theta + 2\pi k)$ with $k \in \mathbb{Z}$. To have a
+logarithm *function* we must choose one of them for each $w$. Any choice at all would give a function, but
+only a choice that varies continuously with $w$ is of use in calculus.
+
+Try to make such a choice on the unit circle. Start at $w = 1$ with the logarithm $0$ and move along
+$w = e^{it}$. As $t$ increases from $0$, the logarithm must follow continuously, so it is $it$. When $t$
+reaches $2\pi$ we are back at $w = 1$, but the logarithm has become $2\pi i$. The function we wanted would have
+to take both values at the point $1$. On a region that does not go round $0$ this conflict does not arise.
+So we define logarithms on open sets, and let the choice depend on the set.
+
+<Definition id="01RB" name="Branches of the logarithm">
+Let $U \subseteq \mathbb{C}^\times$ be open. A *branch of the logarithm* on $U$ is a continuous function
+$L \colon U \to \mathbb{C}$ with $e^{L(z)} = z$ for every $z \in U$. Given such $L$ and $s \in \mathbb{C}$,
+the corresponding *power* is $z^s = e^{sL(z)}$ on $U$.
+
+The *slit plane* is $\mathbb{C}^- = \mathbb{C} \setminus (-\infty, 0]$. For $z \in \mathbb{C}^-$ let
+$\operatorname{Arg} z$ be the argument of $z$ in $(-\pi, \pi]$ (<Ref id="01RA" number />), and put
+$$
+\operatorname{Log} z = \log\lvert z\rvert + i\operatorname{Arg} z,
+$$
+with $\log$ the real logarithm of <Ref id="00NI" />.
+</Definition>
+
+The slit plane is the plane cut open along the negative real axis, so that one can no longer walk round $0$.
+The next theorem confirms that $\operatorname{Log}$ is continuous there, and collects what we need about
+branches.
+
+<Theorem id="01RC" name="Logarithms">
+Let $U \subseteq \mathbb{C}^\times$ be open.
+
+1. Every branch $L$ of the logarithm on $U$ is holomorphic, with $L'(z) = 1/z$. For every $s \in \mathbb{C}$
+   the power $z^s = e^{sL(z)}$ is holomorphic on $U$ with derivative $s z^s/z$.
+2. If $U$ is connected and $L_1$, $L_2$ are branches on $U$, then $L_1 - L_2$ is a constant in
+   $2\pi i\mathbb{Z}$. Conversely, $L + 2\pi ik$ is a branch for every branch $L$ and every $k \in \mathbb{Z}$.
+3. (Principal branch) $\operatorname{Arg} z \in (-\pi, \pi)$ for $z \in \mathbb{C}^-$, and
+   $\operatorname{Log}$ is a branch of the logarithm on $\mathbb{C}^-$. It agrees with the real $\log$ on
+   $(0, \infty)$.
+4. For every $c \in \mathbb{C}^\times$ and $0 \lt r \le \lvert c\rvert$ there is a branch of the logarithm on
+   $B(c, r)$.
+5. If $U$ contains a circle $\lbrace \lvert z\rvert = \rho\rbrace$ with $\rho \gt 0$, then there is no
+   branch of the logarithm on $U$. In particular there is none on $\mathbb{C}^\times$.
+</Theorem>
+
+<Proof>
+**Part 1.** Let $z_0 \in U$ and $w_0 = L(z_0)$. For $z \in U$ with $z \ne z_0$ put $w = L(z)$.
+Then $w \ne w_0$, since $e^w = z \ne z_0 = e^{w_0}$. Write
+$$
+\frac{L(z) - L(z_0)}{z - z_0} = \frac{w - w_0}{e^w - e^{w_0}} .
+$$
+As $z \to z_0$, $w \to w_0$ because $L$ is continuous. By part 1 of <Ref id="01R0" number /> for $\exp$ at
+$w_0$, there is a function $\psi$, continuous at $w_0$ with $\psi(w_0) = e^{w_0} = z_0 \ne 0$, such that
+$e^w - e^{w_0} = \psi(w)(w - w_0)$. So the quotient above equals $1/\psi(L(z))$, and $\psi \circ L$ is
+continuous at $z_0$ with value $z_0$. Hence the quotient tends to $1/z_0$. The statement about $z^s$
+follows from the chain rule (<Ref id="01R0" number />):
+$(e^{sL(z)})' = e^{sL(z)} \cdot s/z = s z^s/z$.
+
+**Part 2.** The function $L_1 - L_2$ is holomorphic on $U$ with derivative $1/z - 1/z = 0$, so it is constant
+by <Ref id="01R4" number />, since $U$ is connected; call the constant $a$. Then
+$e^a = e^{L_1(z)}/e^{L_2(z)} = z/z = 1$, so $a \in 2\pi i\mathbb{Z}$. Conversely
+$e^{L(z) + 2\pi ik} = e^{L(z)} = z$ and $L + 2\pi ik$ is continuous.
+
+**Part 3.** For $z \in \mathbb{C}^-$, $\operatorname{Arg} z \ne \pi$: otherwise $z = \lvert z\rvert e^{i\pi} = -\lvert z\rvert$
+by <Ref id="01R9" number />(4), using $\cos\pi = -1$ and $\sin\pi = 0$, and $z$ would lie in $(-\infty, 0)$. By
+definition $e^{\operatorname{Log} z} = \lvert z\rvert e^{i\operatorname{Arg} z} = z$. For $z \gt 0$ the
+argument is $0$, so $\operatorname{Log} z = \log z$.
+
+It remains to show that $\operatorname{Arg}$ is continuous on $\mathbb{C}^-$; then so is $\operatorname{Log}$,
+because $z \mapsto \log\lvert z\rvert$ is continuous there. We use sequences (<Ref id="00NG" />). Let
+$z_k \to z$ in $\mathbb{C}^-$, put $\theta_k = \operatorname{Arg} z_k$ and $\theta = \operatorname{Arg} z$,
+and suppose that $\theta_k \not\to \theta$. Then there are $\varepsilon \gt 0$ and a subsequence with
+$\lvert \theta_{k_j} - \theta\rvert \ge \varepsilon$ for all $j$. The numbers $\theta_{k_j}$ lie in
+$[-\pi, \pi]$, so by Bolzano-Weierstrass (<Ref id="01MA" number />) a further subsequence converges
+to some $\phi \in [-\pi, \pi]$, with $\lvert\phi - \theta\rvert \ge \varepsilon$. Along it,
+$$
+e^{i\theta_{k_j}} = z_{k_j}/\lvert z_{k_j}\rvert \to z/\lvert z\rvert = e^{i\theta},
+$$
+while $e^{i\theta_{k_j}} \to e^{i\phi}$ by continuity of $\exp$ (it is holomorphic, hence continuous). So
+$e^{i\phi} = e^{i\theta}$, and $\phi - \theta \in 2\pi\mathbb{Z}$ by <Ref id="01R9" number />(5). If $\phi = \pm\pi$, then
+$z/\lvert z\rvert = e^{\pm i\pi} = -1$ and $z \lt 0$, which is impossible; so $\phi \in (-\pi, \pi)$, and
+then $\lvert\phi - \theta\rvert \lt 2\pi$ forces $\phi = \theta$. This contradicts
+$\lvert\phi - \theta\rvert \ge \varepsilon$.
+
+**Part 4.** Write $c = \lvert c\rvert e^{i\alpha}$ (<Ref id="01RA" number />). The disc $B(c, r)$ does not meet the ray
+$\lbrace -tc : t \ge 0\rbrace$, since $\lvert -tc - c\rvert = (1 + t)\lvert c\rvert \ge \lvert c\rvert \ge r$.
+So for $z \in B(c, r)$ the number $e^{-i\alpha}z$ is not in $(-\infty, 0]$: if $e^{-i\alpha}z = -s$ with
+$s \ge 0$, then $z = -se^{i\alpha} = -(s/\lvert c\rvert)c$ would lie on that ray. Hence
+$$
+L(z) = i\alpha + \operatorname{Log}(e^{-i\alpha}z)
+$$
+is defined on $B(c, r)$. It is continuous, as a composite of continuous maps, and
+$e^{L(z)} = e^{i\alpha}e^{-i\alpha}z = z$.
+
+**Part 5.** Suppose $L$ is a branch on $U \supseteq \lbrace\lvert z\rvert = \rho\rbrace$. For $t \in [0, 2\pi]$
+put
+$$
+k(t) = \frac{L(\rho e^{it}) - \log\rho - it}{2\pi i} .
+$$
+This is continuous in $t$, as $t \mapsto \rho e^{it}$ is continuous. Since
+$e^{L(\rho e^{it})} = \rho e^{it} = e^{\log\rho + it}$, <Ref id="01R9" number />(5) shows that $k(t) \in \mathbb{Z}$. A
+continuous map from the connected interval $[0, 2\pi]$ to $\mathbb{R}$ has an interval as its image
+(<Ref id="01PF" number /> and <Ref id="01PG" number />), and an interval inside $\mathbb{Z}$ is a single point, so $k$ is
+constant. But $\rho e^{2\pi i} = \rho = \rho e^{0}$, so $L(\rho e^{2\pi i}) = L(\rho e^{0})$, and
+$$
+k(2\pi) - k(0) = \frac{-2\pi i}{2\pi i} = -1 \ne 0,
+$$
+a contradiction.
+</Proof>
+
+Part 1 is worth noticing: we asked only for continuity, and holomorphy came for free. The reason is that a
+branch is a local inverse of a function whose derivative is never $0$.
+
+In part 2, connectedness is needed. If $U$ consists of two disjoint discs, we may use the branch $L$ on one
+disc and $L + 2\pi i$ on the other, and the difference from $L$ is not constant.
+
+**Values of the principal logarithm.** We have $\operatorname{Log} i = i\pi/2$, since $i = e^{i\pi/2}$ with
+$\pi/2 \in (-\pi, \pi)$. In the same way $\operatorname{Log}\omega = 2\pi i/3$. But $\omega^2 = e^{4\pi i/3}$,
+and $4\pi/3$ does not lie in $(-\pi, \pi)$. We have to subtract $2\pi$ and find
+$\operatorname{Log}(\omega^2) = -2\pi i/3$. So
+$$
+\operatorname{Log}(\omega \cdot \omega) = -\frac{2\pi i}{3} \ne \frac{4\pi i}{3} = \operatorname{Log}\omega + \operatorname{Log}\omega .
+$$
+The rule $\log(zw) = \log z + \log w$ of the real logarithm survives only up to multiples of $2\pi i$. The two
+sides always have the same exponential, by part 2 of <Ref id="01R9" number />, but they need not be equal.
+
+**The jump across the slit.** For small $t \gt 0$ the points $-1 + it$ and $-1 - it$ are close together, on
+opposite sides of the negative real axis. We claim that $\operatorname{Log}(-1 \pm it) \to \pm i\pi$ as
+$t \to 0$. The moduli tend to $1$, so only the arguments matter. By definition
+$-1 + it = \lvert -1 + it\rvert e^{i\theta}$ with $\theta = \operatorname{Arg}(-1 + it) \in (-\pi, \pi)$. Since
+$\sin\theta = t/\sqrt{1 + t^2}$ is positive, $\theta \in (0, \pi)$. The point $1 - it = -(-1 + it)$ then has
+argument $\theta - \pi \in (-\pi, 0)$, so $\theta = \pi + \operatorname{Arg}(1 - it)$. As $t \to 0$ the point
+$1 - it$ tends to $1$ inside the slit plane, where $\operatorname{Arg}$ is continuous, so
+$\operatorname{Arg}(1 - it) \to \operatorname{Arg} 1 = 0$ and $\theta \to \pi$. Taking complex conjugates gives
+$\operatorname{Arg}(-1 - it) = -\theta \to -\pi$. So $\operatorname{Log}$ jumps by $2\pi i$ across the slit.
+This is part 5 of the theorem in action. No branch can be continuous on the whole unit circle, and the
+principal one breaks at $-1$.
+
+**A complex power.** With the principal branch,
+$$
+i^i = e^{i\operatorname{Log} i} = e^{i \cdot i\pi/2} = e^{-\pi/2} = 0.2078\ldots,
+$$
+a positive real number. With the branch $\operatorname{Log} + 2\pi ik$ on $\mathbb{C}^-$ one gets
+$e^{-\pi/2 - 2\pi k}$ instead. A complex power has no meaning until a branch has been chosen. The exception
+is an integer exponent $n$: then $e^{nL(z)} = (e^{L(z)})^n = z^n$ for every branch.
+
+We shall meet part 5 of <Ref id="01RC" number /> from another side in <Ref id="00NR" />, where it reappears as the
+fact that the integral of $1/z$ round a circle is $2\pi i$ and not $0$.
+
+## The map to the punctured disc
+
+So far the periodicity of $\exp$ has been a nuisance. Now we use it. Consider the map
+$\tau \mapsto e^{2\pi i\tau}$ on the upper half-plane $\mathbb{H}$. The factor $2\pi i$ is chosen so that the
+period becomes $1$: replacing $\tau$ by $\tau + 1$ adds $2\pi i$ to the exponent and changes nothing. So the
+map identifies all the points $\tau, \tau \pm 1, \tau \pm 2, \dots$ of $\mathbb{H}$, and we shall see that it
+identifies no others.
+
+Write $D^\times = \lbrace w \in \mathbb{C} : 0 \lt \lvert w\rvert \lt 1\rbrace$ for the punctured open
+unit disc.
+
+<Theorem id="01RD" name="The map q">
+Let $q \colon \mathbb{H} \to \mathbb{C}$ be $q(\tau) = e^{2\pi i\tau}$.
+
+1. $q$ is holomorphic, $\lvert q(\tau)\rvert = e^{-2\pi\operatorname{Im}\tau}$, and $q$ maps $\mathbb{H}$
+   onto $D^\times$.
+2. For $\tau, \tau' \in \mathbb{H}$, $q(\tau) = q(\tau')$ if and only if $\tau - \tau' \in \mathbb{Z}$.
+3. (Local inverses) For every $\tau_0 \in \mathbb{H}$ there are an open disc $V \subseteq D^\times$
+   containing $q(\tau_0)$ and a holomorphic $t \colon V \to \mathbb{H}$ with $q(t(w)) = w$ for all
+   $w \in V$ and $t(q(\tau_0)) = \tau_0$.
+4. (Periodic functions) Let $f \colon \mathbb{H} \to \mathbb{C}$ be holomorphic with $f(\tau + 1) = f(\tau)$
+   for every $\tau \in \mathbb{H}$. Then there is exactly one function $g \colon D^\times \to \mathbb{C}$
+   with $f(\tau) = g(q(\tau))$ for every $\tau \in \mathbb{H}$, and $g$ is holomorphic.
+</Theorem>
+
+The idea of part 4 is to define $g(w)$ as the value of $f$ at any $\tau$ with $q(\tau) = w$. Periodicity
+makes this independent of the choice of $\tau$. To see that $g$ is holomorphic we need to choose $\tau$
+holomorphically as $w$ varies, and part 3 provides this, by means of a branch of the logarithm.
+
+<Proof>
+**Part 1.** $q$ is the composite of $\tau \mapsto 2\pi i\tau$ and $\exp$, so it is holomorphic by
+the chain rule. Since $\operatorname{Re}(2\pi i\tau) = -2\pi\operatorname{Im}\tau$, <Ref id="01R9" number />(4) gives
+$\lvert q(\tau)\rvert = e^{-2\pi\operatorname{Im}\tau}$, which lies in $(0, 1)$ when $\operatorname{Im}\tau \gt 0$,
+since the real exponential is increasing with $e^0 = 1$. So $q(\mathbb{H}) \subseteq D^\times$. Conversely let
+$w \in D^\times$. By <Ref id="01R9" number />(5) there is $z$ with $e^z = w$, and $e^{\operatorname{Re} z} = \lvert w\rvert \lt 1$
+gives $\operatorname{Re} z \lt 0$. Then $\tau = z/(2\pi i)$ has $\operatorname{Im}\tau = -\operatorname{Re} z/(2\pi) \gt 0$
+and $q(\tau) = w$.
+
+**Part 2.** By <Ref id="01R9" number />(5), $e^{2\pi i\tau} = e^{2\pi i\tau'}$ if and only if $2\pi i(\tau - \tau') \in 2\pi i\mathbb{Z}$,
+that is, $\tau - \tau' \in \mathbb{Z}$.
+
+**Part 3.** Let $w_0 = q(\tau_0)$ and $r = \min(\lvert w_0\rvert, 1 - \lvert w_0\rvert) \gt 0$, and let $V = B(w_0, r)$.
+For $w \in V$, $\lvert w\rvert \gt \lvert w_0\rvert - r \ge 0$ and $\lvert w\rvert \lt \lvert w_0\rvert + r \le 1$, so
+$V \subseteq D^\times$. Since $r \le \lvert w_0\rvert$, <Ref id="01RC" number />(4) gives a branch $L$ of the logarithm on
+$V$. Both $L(w_0)$ and $2\pi i\tau_0$ have exponential $w_0$, so they differ by some $2\pi ik$; replacing
+$L$ by $L + 2\pi ik$ (<Ref id="01RC" number />(2)) we may assume $L(w_0) = 2\pi i\tau_0$. Put $t = L/(2\pi i)$. It is
+holomorphic by <Ref id="01RC" number />(1), $q(t(w)) = e^{L(w)} = w$, and $t(w_0) = \tau_0$. Finally
+$e^{\operatorname{Re} L(w)} = \lvert w\rvert \lt 1$, so $\operatorname{Re} L(w) \lt 0$ and
+$\operatorname{Im} t(w) = -\operatorname{Re} L(w)/(2\pi) \gt 0$: $t$ maps $V$ into $\mathbb{H}$.
+
+**Part 4.** From $f(\tau + 1) = f(\tau)$ we get $f(\tau + n) = f(\tau)$ for every integer $n$, by induction for
+$n \ge 0$ and, for $n \lt 0$, by applying the case $-n$ at the point $\tau + n$. For $w \in D^\times$ choose
+$\tau$ with $q(\tau) = w$, by part 1, and put $g(w) = f(\tau)$. If also $q(\tau') = w$, then $\tau' = \tau + n$
+with $n \in \mathbb{Z}$ by part 2, so $f(\tau') = f(\tau)$: $g$ is well defined, and $f = g \circ q$ by
+construction. Any $g$ with $f = g \circ q$ must take these values, because $q$ is surjective; this is
+uniqueness. For holomorphy, let $w_0 \in D^\times$, choose $\tau_0$ with $q(\tau_0) = w_0$, and take $V$
+and $t$ as in part 3. For $w \in V$, $q(t(w)) = w$, so $g(w) = f(t(w))$. Thus $g = f \circ t$ on the open
+disc $V$, and it is complex differentiable at every point of $V$ by the chain rule. Since $w_0$ was
+arbitrary, $g$ is holomorphic on $D^\times$.
+</Proof>
+
+<Diagram name="00NQ-strip-to-punctured-disc" alt="Left: the vertical strip of the upper half-plane between real parts minus one half and one half, with horizontal segments at heights 0.06, 0.12 and 0.24, a dashed vertical line above 0, the two vertical edges, and the point 1/4 + 0.12 i marked. Right: the unit disc with the centre 0 drawn as a hollow point. The three segments have become concentric circles, the highest segment giving the smallest circle. The dashed line has become the radius from 0 to 1, and both edges have become the radius from 0 to minus 1. The marked point goes to a point on the middle circle straight above 0.">
+The strip $-\tfrac12 \le \operatorname{Re}\tau \lt \tfrac12$ is wrapped once round the punctured disc. Its two
+edges are glued together along the negative radius. The higher a point lies in $\mathbb{H}$, the closer its
+image is to the missing centre.
+</Diagram>
+
+Let us follow a few points. On the imaginary axis, $q(iy) = e^{-2\pi y}$ is real and decreases from $1$
+towards $0$ as $y$ runs from $0$ to $\infty$. On the line $\operatorname{Re}\tau = \tfrac12$ we have
+$q(\tfrac12 + iy) = e^{i\pi}e^{-2\pi y} = -e^{-2\pi y}$. A vertical strip
+$\lbrace x_0 \le \operatorname{Re}\tau \lt x_0 + 1\rbrace \cap \mathbb{H}$ contains exactly one point of each
+class $\tau + \mathbb{Z}$, so it is mapped bijectively onto $D^\times$.
+
+**Two periodic functions.** The function $f(\tau) = e^{2\pi i\tau} + 3e^{4\pi i\tau}$ has period $1$, and the
+corresponding function on $D^\times$ is $g(q) = q + 3q^2$. The function $\cos(2\pi\tau)$ also has period $1$.
+By Euler's formula
+$$
+\cos(2\pi\tau) = \frac{e^{2\pi i\tau} + e^{-2\pi i\tau}}{2} = \frac12\Bigl(q + \frac1q\Bigr) ,
+$$
+so here $g(q) = \tfrac12(q + q^{-1})$. The two behave differently as $\operatorname{Im}\tau \to \infty$, that is, as
+$q \to 0$. The first $g$ extends to a holomorphic function at $q = 0$. The second is unbounded
+near $0$. In the study of modular forms the missing point $q = 0$ is called the *cusp*, and the condition that
+$g$ extends holomorphically over it is part of the definition of a modular form.
+
+Periodicity is needed for part 4. The function $f(\tau) = \tau$ takes different values at $\tau$ and
+$\tau + 1$, which have the same image $q$, so it cannot be written as $g(q(\tau))$.
+
+## Exercises
+
+<Exercise id="030I" difficulty="1">
+Find all $z \in \mathbb{C}$ with $e^z = -1$, and all $z$ with $e^z = 2i$.
+
+<Solution>
+By <Ref id="01RA" number />, $-1 = 1 \cdot e^{i\pi}$, so one solution is $z = i\pi$, and by <Ref id="01R9" number />(5) the solutions are
+exactly $z = i\pi + 2\pi ik = (2k + 1)\pi i$, $k \in \mathbb{Z}$. Similarly $2i = 2e^{i\pi/2}$, and
+$e^{\log 2 + i\pi/2} = 2e^{i\pi/2} = 2i$, so the solutions are
+$$
+z = \log 2 + i\Bigl(\frac{\pi}{2} + 2\pi k\Bigr), \qquad k \in \mathbb{Z} .
+$$
+</Solution>
+</Exercise>
+
+<Exercise id="030J" difficulty="2">
+1. Show that the zeros of $\sin$ on $\mathbb{C}$ are exactly the real numbers $k\pi$, $k \in \mathbb{Z}$, and
+   that the zeros of $\cos$ are exactly $\pi/2 + k\pi$.
+2. Show that $\cos$ is unbounded on $\mathbb{C}$, although $\lvert\cos x\rvert \le 1$ for real $x$.
+
+<Solution>
+1. By Euler's formula, $\sin z = 0$ if and only if $e^{iz} = e^{-iz}$, that is, $e^{2iz} = 1$ (multiply by
+   $e^{iz} \ne 0$). By <Ref id="01R9" number />(5) this means $2iz \in 2\pi i\mathbb{Z}$, that is, $z \in \pi\mathbb{Z}$. For
+   the cosine, the identity $\cos(z + \pi/2) = -\sin z$ holds on $\mathbb{C}$: by Euler's formula and
+   $e^{i\pi/2} = i$,
+   $$
+   \cos(z + \tfrac{\pi}{2}) = \frac{ie^{iz} - ie^{-iz}}{2} = -\frac{e^{iz} - e^{-iz}}{2i} = -\sin z .
+   $$
+   So $\cos w = 0$ exactly when $w - \pi/2 \in \pi\mathbb{Z}$.
+2. For real $y$, $\cos(iy) = (e^{-y} + e^{y})/2$, which is real and at least $e^{\lvert y\rvert}/2$. This tends
+   to infinity as $y \to \infty$. On the real line $\cos^2 x + \sin^2 x = 1$ with both terms real and
+   nonnegative squares, so $\lvert\cos x\rvert \le 1$. The bound is a real phenomenon; it is lost as soon as
+   we leave the real axis. (Compare Liouville's theorem in <Ref id="00NS" />: a bounded entire function is
+   constant, so no nonconstant entire function could be bounded on $\mathbb{C}$.)
+</Solution>
+</Exercise>
+
+<Exercise id="030K" difficulty="2">
+Show that for all $z, w \in \mathbb{C}$,
+$$
+\cos^2 z + \sin^2 z = 1, \qquad \cos(z + w) = \cos z\cos w - \sin z\sin w, \qquad \sin(z + w) = \sin z\cos w + \cos z\sin w .
+$$
+Then give a second proof of the first identity using <Ref id="01R7" number />(5).
+
+<Solution>
+Put $a = e^{iz}$ and $b = e^{iw}$, so that $\cos z = (a + a^{-1})/2$, $\sin z = (a - a^{-1})/(2i)$, and
+similarly for $w$ with $b$. Then
+$$
+\cos^2 z + \sin^2 z = \frac{(a + a^{-1})^2 - (a - a^{-1})^2}{4} = \frac{4}{4} = 1 .
+$$
+For the addition formulas, $e^{i(z + w)} = ab$ by <Ref id="01R9" number />(2). Expanding,
+$$
+\cos z\cos w - \sin z\sin w = \frac{(a + a^{-1})(b + b^{-1})}{4} + \frac{(a - a^{-1})(b - b^{-1})}{4}
+= \frac{2ab + 2a^{-1}b^{-1}}{4} = \frac{ab + (ab)^{-1}}{2} = \cos(z + w),
+$$
+$$
+\sin z\cos w + \cos z\sin w = \frac{(a - a^{-1})(b + b^{-1}) + (a + a^{-1})(b - b^{-1})}{4i}
+= \frac{2ab - 2a^{-1}b^{-1}}{4i} = \sin(z + w) .
+$$
+
+Second proof. The function $h(z) = \cos^2 z + \sin^2 z$ is the sum of a power series centred at $0$ with
+infinite radius: by the Cauchy product theorem (<Ref id="01MK" number />), $\cos^2 z$ and $\sin^2 z$
+are sums of absolutely convergent series whose terms are collected by powers of $z$, and the sum of two
+power series is a power series. The constant series $1$ is another power series. By <Ref id="00NI" />, the
+two agree at every real $z$, in particular at $z_k = 1/k \to 0$. By <Ref id="01R7" number />(5) they have the same
+coefficients, so $h = 1$ on all of $\mathbb{C}$. The same argument transfers any identity between power
+series from the real line to $\mathbb{C}$; <Ref id="00NT" /> gives a version for all holomorphic functions.
+</Solution>
+</Exercise>
+
+<Exercise id="030L" difficulty="2">
+1. Show that $\sqrt z = e^{\operatorname{Log}(z)/2}$ is holomorphic on $\mathbb{C}^-$, that $(\sqrt z)^2 = z$, and
+   that its derivative is $1/(2\sqrt z)$.
+2. Show that there is no continuous function $s \colon \mathbb{C}^\times \to \mathbb{C}$ with $s(z)^2 = z$ for
+   every $z$.
+
+<Solution>
+1. By <Ref id="01RC" number />(1) with $s = 1/2$, $\sqrt z$ is holomorphic on $\mathbb{C}^-$ with derivative
+   $\tfrac12 \sqrt z/z$. Since $(\sqrt z)^2 = e^{\operatorname{Log} z} = z$ (<Ref id="01R9" number />(2)), $\sqrt z \ne 0$ and
+   $\sqrt z/z = 1/\sqrt z$; so the derivative is $1/(2\sqrt z)$.
+2. Suppose $s$ exists. For $t \in [0, 2\pi]$ put $\sigma(t) = s(e^{it})$, which is continuous. Both $\sigma(t)$
+   and $e^{it/2}$ square to $e^{it}$, so $\sigma(t) = \varepsilon(t)e^{it/2}$ with $\varepsilon(t) = \pm 1$ (a
+   number has at most two square roots, <Ref id="01RA" number />(2)). The function $\varepsilon(t) = \sigma(t)e^{-it/2}$ is
+   continuous with values in $\lbrace 1, -1\rbrace$; on the connected interval $[0, 2\pi]$ it is constant, as
+   in the proof of <Ref id="01RC" number />(5). But $\sigma(2\pi) = s(1) = \sigma(0)$ while $e^{i\pi} = -1 = -e^{0}$, so
+   $\varepsilon(2\pi) = -\varepsilon(0)$, a contradiction.
+
+   This also re-proves <Ref id="01RC" number />(5) for $\mathbb{C}^\times$: a branch $L$ would give the continuous square root
+   $e^{L/2}$.
+</Solution>
+</Exercise>
+
+<Exercise id="030M" difficulty="3">
+Show that the power series $\sum_{n \ge 1} z^n/n$ has radius of convergence $1$ and that its sum is
+$-\operatorname{Log}(1 - z)$ for every $z \in B(0, 1)$.
+
+<Hint>
+
+Compare derivatives, and use <Ref id="01R4" number />.
+
+</Hint>
+
+<Solution>
+By <Ref id="01R7" number />(1) the radius equals that
+of the derived series $\sum_{n \ge 1} z^{n-1}$, the geometric series, which converges for $\lvert z\rvert \lt 1$
+and diverges for $\lvert z\rvert \ge 1$ (<Ref id="01MD" number />(7)); by the uniqueness part of
+Cauchy-Hadamard (<Ref id="01ON" number />) its radius is $1$.
+
+Let $f(z) = \sum_{n \ge 1} z^n/n$ on $D = B(0, 1)$. By <Ref id="01R7" number />(2),
+$f'(z) = \sum_{n \ge 1} z^{n-1} = 1/(1 - z)$.
+
+For $z \in D$, $\operatorname{Re}(1 - z) = 1 - \operatorname{Re} z \gt 0$, so $1 - z \in \mathbb{C}^-$, and
+$g(z) = -\operatorname{Log}(1 - z)$ is defined on $D$. By the chain rule and <Ref id="01RC" number />(1),
+$g'(z) = -\frac{1}{1 - z} \cdot (-1) = 1/(1 - z)$.
+
+So $f - g$ has derivative $0$ on the connected open disc $D$ (a disc is convex, hence path-connected, hence
+connected, <Ref id="00NK" />), and is constant by <Ref id="01R4" number />. At $z = 0$,
+$f(0) = 0$ and $g(0) = -\operatorname{Log} 1 = 0$. Hence $f = g$ on $D$.
+
+For real $x \in (-1, 1)$ this gives the familiar $\sum x^n/n = -\log(1 - x)$, and taking $\exp$ of both sides
+gives $\exp\bigl(-\sum_{n \ge 1} z^n/n\bigr) = 1 - z$ on $D$, a formula that turns infinite products into
+sums in <Ref id="00NY" />.
+</Solution>
+</Exercise>
+
+<Exercise id="1UUG" difficulty="2">
+1. Show that $\sum_{n \ge 1} nq^n = \dfrac{q}{(1 - q)^2}$ for $\lvert q\rvert \lt 1$.
+2. For $\tau \in \mathbb{H}$, show that $\sin(\pi\tau) \ne 0$ and that, with $q = e^{2\pi i\tau}$,
+   $$
+   \frac{1}{\sin^2(\pi\tau)} = -4\sum_{n \ge 1} n q^n .
+   $$
+
+<Hint>
+
+Express $\sin^2(\pi\tau)$ through $q$ by Euler's formula.
+
+</Hint>
+
+<Solution>
+1. The geometric series $\sum_{n \ge 0} q^n$ has radius of convergence $1$ and sum $1/(1 - q)$. By part 2 of
+   <Ref id="01R7" number /> we may differentiate term by term, so $\sum_{n \ge 1} nq^{n-1} = 1/(1 - q)^2$ for
+   $\lvert q\rvert \lt 1$. Multiply by $q$.
+2. By <Ref id="030J" number /> the zeros of $\sin$ are the real numbers $k\pi$, and $\pi\tau$ is not real. So
+   $\sin(\pi\tau) \ne 0$. By Euler's formula
+   $$
+   \sin^2(\pi\tau) = \Bigl(\frac{e^{\pi i\tau} - e^{-\pi i\tau}}{2i}\Bigr)^2
+   = -\frac{q - 2 + q^{-1}}{4} = -\frac{(1 - q)^2}{4q} .
+   $$
+   Hence $1/\sin^2(\pi\tau) = -4q/(1 - q)^2$. Since $\lvert q\rvert \lt 1$, part 1 gives the formula.
+
+The left side has period $1$ in $\tau$, because $\sin(\pi\tau + \pi) = -\sin(\pi\tau)$. So we have found its function
+$g$ of $q$, and its expansion in powers of $q$.
+</Solution>
+</Exercise>
+
+## Where this leads
+
+This chapter supplied the holomorphic functions from which most others in the book are built. Every power
+series is holomorphic in its disc of convergence, and <Ref id="00NS" /> proves the converse: every
+holomorphic function is locally the sum of a power series. The exponential gives the path
+$t \mapsto e^{it}$ round the unit circle, and with it the integral of $1/z$ round a circle in
+<Ref id="00NR" />. That there is no logarithm on $\mathbb{C}^\times$ is what makes that integral different
+from $0$.
+
+The map $q$ is the reason modular forms have $q$-expansions. The simplest modular forms are holomorphic functions on
+$\mathbb{H}$ of period $1$, so each is $g(e^{2\pi i\tau})$ for a holomorphic $g$ on the punctured disc, and
+<Ref id="00NW" /> expands $g$ in powers of $q$. Much later, the same exponential appears
+in the Tate curve $\mathbb{C}^\times/q^{\mathbb{Z}}$, which describes an elliptic curve near a prime of
+multiplicative reduction.

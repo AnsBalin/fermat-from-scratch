@@ -1,0 +1,916 @@
+---
+id: "0692"
+title: "Lebesgue measure on Euclidean space"
+summary: "Lebesgue measure on $\\mathbb{R}^n$ from the volume of boxes: regularity, translation invariance and uniqueness, the effect of linear maps, the Cantor set and a non-measurable set."
+kind: construction
+area: analysis
+level: grad
+unit: measure-theory
+requires: ["0691", "00N3"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 90
+sources:
+  - "folland-real-analysis §1.5, §2.6"
+  - "tao-measure §1.2"
+  - "rudin-rca Ch. 2"
+lean: []
+tags: []
+---
+
+Everyone agrees on the volume of a box: a brick with sides $2$, $3$ and $5$ has volume $30$, and a
+box $[a_1, b_1] \times \cdots \times [a_n, b_n]$ in $\mathbb{R}^n$ has volume
+$(b_1 - a_1) \cdots (b_n - a_n)$. From boxes the Riemann integral of <Ref id="00NO" /> gets the
+volume of any region whose boundary is thin enough, such as a ball or a region under the graph of
+a continuous function. But many sets that arise naturally are not of this kind.
+
+Here are three questions that show the problem. What is the length of the set
+$\mathbb{Q} \cap [0, 1]$ of rationals between $0$ and $1$? It is dense in $[0, 1]$, yet it is only a
+countable collection of points, each of length $0$. What is the length of the Cantor set, which is
+left over when we remove from $[0, 1]$ the open middle third, then the open middle thirds of the
+two remaining intervals, and so on forever? And if a linear map $T \colon \mathbb{R}^n \to \mathbb{R}^n$
+is applied to a set, by what factor does its volume change?
+
+The previous chapter, <Ref id="0691" />, gives a method that answers all three. Start from a
+family of simple sets whose size we know and which behaves well under countable unions. Measure any
+set from outside by countable covers, and keep the sets that split every other set additively. In
+this chapter we apply that method to half-open boxes and their volume. The result is *Lebesgue
+measure* $\lambda_n$, defined on a family of sets that contains every open set, every closed set and
+far more. We then show that $\lambda_n$ is determined by small approximations (open sets from
+outside, compact sets from inside), that it is the only translation-invariant measure up to a
+constant, and that a linear map $T$ multiplies it by $\lvert\det T\rvert$. At the end we meet the
+Cantor set, which is uncountable but has measure $0$, and a set that cannot be measured at all.
+
+## Volume of boxes is a premeasure
+
+Throughout, $\mathbb{R}^n$ carries the sup norm $\lVert x\rVert_\infty = \max_i \lvert x_i\rvert$; the
+Euclidean norm gives the same open sets, closed sets and bounded sets (<Ref id="01O3" />). For
+$a, b \in \mathbb{R}^n$ we write $a \le b$ when $a_i \le b_i$ for every $i$.
+
+<Definition id="06E0" name="Half-open boxes and their volume" notation="$(a, b]$ $v$">
+For $a \le b$ in $\mathbb{R}^n$, the *half-open box* with corners $a$ and $b$ is
+$$
+(a, b] = (a_1, b_1] \times \cdots \times (a_n, b_n] = \lbrace x \in \mathbb{R}^n : a_i \lt x_i \le b_i \text{ for every } i \rbrace ,
+$$
+and its *volume* is $v((a, b]) = \prod_{i=1}^n (b_i - a_i)$. We write $\mathcal{I}_n$ for the family of
+all half-open boxes in $\mathbb{R}^n$.
+</Definition>
+
+The box $(a, b]$ is empty exactly when $a_i = b_i$ for some $i$, and then its volume is $0$. A
+nonempty box determines its corners: $a_i$ is the infimum and $b_i$ the supremum of the $i$-th
+coordinates of its points. So $v$ is well defined on $\mathcal{I}_n$, with $v(\varnothing) = 0$.
+
+We use half-open boxes rather than closed ones because they fit together without overlap. The
+interval $(0, 2]$ is the disjoint union of $(0, 1]$ and $(1, 2]$, while $[0, 2]$ is not a disjoint
+union of two closed intervals of positive length. The same holds in every dimension, and the
+next lemma makes it precise.
+
+Suppose we are given finitely many nonempty boxes. In each coordinate $i$, collect the $i$-th
+coordinates of all their corners and list them in increasing order,
+$s_{i,0} \lt s_{i,1} \lt \cdots \lt s_{i,k_i}$. The *grid cells* are the boxes
+$$
+(s_{1, j_1 - 1}, s_{1, j_1}] \times \cdots \times (s_{n, j_n - 1}, s_{n, j_n}], \qquad 1 \le j_i \le k_i .
+$$
+They are disjoint, because each real number $x_i$ in $(s_{i,0}, s_{i,k_i}]$ lies in exactly one of the
+intervals $(s_{i, j-1}, s_{i, j}]$. Figure 1 shows the grid for a box and three boxes that cover it.
+
+<Diagram name="0692-box-grid" alt="A shaded rectangle Q, partly covered by three overlapping rectangles Q1 (solid outline, lower left), Q2 (dashed, right) and Q3 (dotted, upper left). Thin grid lines extend every edge of all four rectangles across the picture, cutting it into small rectangular cells.">
+Extending every edge cuts the plane into grid cells. Each of the four boxes is a union of cells, and
+every cell inside $Q$ lies inside one of $Q_1, Q_2, Q_3$.
+</Diagram>
+
+<Theorem id="06E1" name="Grid lemma" label="Lemma">
+Let $Q_1, \dots, Q_m$ be nonempty half-open boxes in $\mathbb{R}^n$, and form their grid cells as above.
+
+1. A grid cell that meets some $Q_k$ is contained in $Q_k$.
+2. Each $Q_k$ is the disjoint union of the grid cells contained in it, and $v(Q_k)$ is the sum of
+   their volumes.
+</Theorem>
+
+<Proof>
+(1) Let $C = \prod_i (s_i, s'_i]$ be a cell, where $s_i \lt s'_i$ are consecutive grid points in
+coordinate $i$, and let $Q_k = \prod_i (c_i, d_i]$. If $C$ meets $Q_k$, then in each coordinate the
+intervals $(s_i, s'_i]$ and $(c_i, d_i]$ meet, so $c_i \lt s'_i$ and $s_i \lt d_i$. Now $c_i$ is a grid
+point below $s'_i$, and the grid point just below $s'_i$ is $s_i$, so $c_i \le s_i$. In the same way
+$d_i$ is a grid point above $s_i$, so $d_i \ge s'_i$. Hence $(s_i, s'_i] \subseteq (c_i, d_i]$ for
+every $i$, and $C \subseteq Q_k$.
+
+(2) In coordinate $i$, the grid points that lie in $[c_i, d_i]$ form a partition
+$c_i = s_{i, p} \lt s_{i, p+1} \lt \cdots \lt s_{i, q} = d_i$ of that interval, and
+$(c_i, d_i]$ is the disjoint union of the intervals $(s_{i, j-1}, s_{i, j}]$ with $p \lt j \le q$. Taking
+products, $Q_k$ is the disjoint union of the cells that use only these intervals, which are exactly
+the cells contained in $Q_k$. For the volumes, the lengths in coordinate $i$ add up to
+$d_i - c_i$, so multiplying out the product of sums gives
+$$
+v(Q_k) = \prod_{i=1}^n \sum_{j = p+1}^{q} (s_{i,j} - s_{i,j-1}) = \sum_{C \subseteq Q_k} v(C) ,
+$$
+since each term of the expanded product is the volume of one cell inside $Q_k$, and each such
+cell occurs once.
+</Proof>
+
+Recall from <Ref id="06C7" /> that a *semiring* of sets contains $\varnothing$, is closed under
+finite intersections, and the difference of two of its members is a finite disjoint union of
+members. The grid lemma shows at once that boxes form a semiring and that box volume adds up as it
+should over finitely many boxes.
+
+<Theorem id="06E2" name="Finite additivity and subadditivity of box volume" label="Corollary">
+1. $\mathcal{I}_n$ is a semiring.
+2. If $Q_1, \dots, Q_m \in \mathcal{I}_n$ are pairwise disjoint and contained in $Q \in \mathcal{I}_n$, then
+   $\sum_k v(Q_k) \le v(Q)$, with equality when $Q = Q_1 \cup \cdots \cup Q_m$.
+3. If $Q \subseteq Q_1 \cup \cdots \cup Q_m$ with $Q, Q_k \in \mathcal{I}_n$, then
+   $v(Q) \le \sum_k v(Q_k)$.
+</Theorem>
+
+<Proof>
+Empty boxes have volume $0$ and can be left out of every statement, so we assume all boxes are
+nonempty and use the grid of $Q$ and the $Q_k$ (or of the two boxes in (1)).
+
+(1) This is <Ref id="06C8" />, which builds the semiring of boxes from the semiring of half-open
+intervals. The grid gives a second view of it: by part (2) of the grid lemma $Q$ and $Q'$ are unions of
+cells, so $Q \setminus Q'$ is the union of the cells contained in $Q$ but not in $Q'$.
+
+(2) By the grid lemma, $v(Q_k)$ is the sum of $v(C)$ over the cells $C \subseteq Q_k$. A cell lies in at
+most one $Q_k$, because the $Q_k$ are disjoint, and all these cells lie in $Q$. So
+$\sum_k v(Q_k) \le \sum_{C \subseteq Q} v(C) = v(Q)$. If the $Q_k$ cover $Q$, every cell inside $Q$
+meets some $Q_k$, so lies in it by part (1), and the inequality is an equality.
+
+(3) Every cell $C \subseteq Q$ meets some $Q_k$, since the $Q_k$ cover $Q$, so $C \subseteq Q_k$. Hence
+$v(Q) = \sum_{C \subseteq Q} v(C) \le \sum_k \sum_{C \subseteq Q_k} v(C) = \sum_k v(Q_k)$.
+</Proof>
+
+Countably many boxes are harder, and this is where the real numbers enter. A countable union of
+boxes cannot be cut into a finite grid. Instead we use compactness to reduce a countable cover to
+a finite one. The price is that compactness needs closed sets to be covered by open ones, while our
+boxes are neither. So we shrink the box being covered a little, to make it closed, and enlarge the
+covering boxes a little, to make them open; the two small errors cost an arbitrary $\varepsilon$.
+
+<Theorem id="06E3" name="Countable subadditivity of box volume" label="Lemma">
+If $Q, Q_1, Q_2, \dots \in \mathcal{I}_n$ and $Q \subseteq \bigcup_{k \ge 1} Q_k$, then
+$v(Q) \le \sum_{k \ge 1} v(Q_k)$.
+</Theorem>
+
+<Proof>
+We may assume $Q = (a, b]$ is nonempty and $\sum_k v(Q_k) \lt \infty$. Let $\varepsilon \gt 0$.
+
+*Shrinking $Q$.* The function $\delta \mapsto \prod_i (b_i - a_i - \delta)$ is a polynomial, so it is
+continuous, and its value at $\delta = 0$ is $v(Q)$. Choose $\delta$ with
+$0 \lt \delta \lt \min_i (b_i - a_i)$ and $\prod_i (b_i - a_i - \delta) \ge v(Q) - \varepsilon$. Let
+$a' = a + (\delta, \dots, \delta)$. The closed box $K = [a'_1, b_1] \times \cdots \times [a'_n, b_n]$ lies in
+$Q$, and $v((a', b]) \ge v(Q) - \varepsilon$.
+
+*Enlarging the $Q_k$.* Write $Q_k = (c^k, d^k]$. In the same way choose $\eta_k \gt 0$ with
+$\prod_i (d^k_i + \eta_k - c^k_i) \le v(Q_k) + \varepsilon 2^{-k}$, and let $U_k$ be the open box
+$\prod_i (c^k_i, d^k_i + \eta_k)$. It is open: for $x \in U_k$, the ball of radius
+$r = \min_i \min(x_i - c^k_i,\, d^k_i + \eta_k - x_i) \gt 0$ in the sup norm lies in $U_k$.
+
+*Compactness.* The box $K$ is closed and bounded, so it is compact by the Heine-Borel theorem
+(<Ref id="01P0" />). It is covered by the open sets $U_k$, because $K \subseteq Q \subseteq \bigcup Q_k$
+and $Q_k \subseteq U_k$. By the definition of compactness (<Ref id="01OV" />) some finitely many cover
+it, say $K \subseteq U_1 \cup \cdots \cup U_N$. Then
+$$
+(a', b] \subseteq K \subseteq \bigcup_{k=1}^N U_k \subseteq \bigcup_{k=1}^N (c^k, d^k + \eta_k] ,
+$$
+where $d^k + \eta_k$ means $d^k$ with $\eta_k$ added to each coordinate. Finite subadditivity
+(<Ref id="06E2" />, part 3) gives
+$$
+v(Q) - \varepsilon \le v((a', b]) \le \sum_{k=1}^N \bigl(v(Q_k) + \varepsilon 2^{-k}\bigr) \le \sum_{k \ge 1} v(Q_k) + \varepsilon .
+$$
+Since $\varepsilon \gt 0$ was arbitrary, $v(Q) \le \sum_k v(Q_k)$.
+</Proof>
+
+<Theorem id="06E4" name="Box volume is a premeasure">
+The volume $v$ is a premeasure on the semiring $\mathcal{I}_n$: $v(\varnothing) = 0$, and if a box
+$Q$ is the disjoint union of boxes $Q_1, Q_2, \dots$, then $v(Q) = \sum_{k \ge 1} v(Q_k)$.
+</Theorem>
+
+<Proof>
+For each $N$, the boxes $Q_1, \dots, Q_N$ are disjoint and lie in $Q$, so
+$\sum_{k \le N} v(Q_k) \le v(Q)$ by <Ref id="06E2" /> (part 2). Letting $N \to \infty$ gives
+$\sum_k v(Q_k) \le v(Q)$. The reverse inequality is <Ref id="06E3" />, since the $Q_k$ cover $Q$.
+</Proof>
+
+## Lebesgue measure
+
+The method of the previous chapter now applies. From the premeasure $v$ on $\mathcal{I}_n$, the
+construction of <Ref id="06C2" /> defines an outer measure on all subsets of $\mathbb{R}^n$: the size
+of a set is the smallest total volume of a countable cover by boxes. Carathéodory's theorem
+(<Ref id="06C6" />) and the extension theorem (<Ref id="06CD" />) then do the rest.
+
+<Definition id="06E5" name="Lebesgue measure" notation="$\lambda_n^*$ $\mathcal{L}_n$ $\lambda_n$ $\lambda$">
+The *Lebesgue outer measure* of $A \subseteq \mathbb{R}^n$ is
+$$
+\lambda_n^*(A) = \inf \Bigl\lbrace \sum_{k \ge 1} v(Q_k) : Q_k \in \mathcal{I}_n,\ A \subseteq \bigcup_{k \ge 1} Q_k \Bigr\rbrace .
+$$
+A set $E \subseteq \mathbb{R}^n$ is *Lebesgue measurable* if
+$\lambda_n^*(A) = \lambda_n^*(A \cap E) + \lambda_n^*(A \setminus E)$ for every $A \subseteq \mathbb{R}^n$. The
+Lebesgue measurable sets form the *Lebesgue $\sigma$-algebra* $\mathcal{L}_n$, and *Lebesgue measure*
+is $\lambda_n = \lambda_n^*|_{\mathcal{L}_n}$. For $n = 1$ we write $\lambda$ for $\lambda_1$,
+$\lambda^*$ for $\lambda_1^*$ and $\mathcal{L}$ for $\mathcal{L}_1$.
+</Definition>
+
+Every set has a countable cover by boxes, for instance the boxes $(k, k + (1, \dots, 1)]$ with
+$k \in \mathbb{Z}^n$, so the infimum is over a nonempty set (though it may be $\infty$).
+
+<Theorem id="06E6" name="Lebesgue measure extends box volume">
+1. $\mathcal{L}_n$ is a $\sigma$-algebra, and $\lambda_n$ is a complete measure on it.
+2. Every half-open box $Q$ is Lebesgue measurable, with $\lambda_n(Q) = v(Q)$.
+3. $\mathcal{B}(\mathbb{R}^n) \subseteq \mathcal{L}_n$, and $\lambda_n$ is the only measure on
+   $\mathcal{B}(\mathbb{R}^n)$ that agrees with $v$ on half-open boxes.
+4. $(\mathbb{R}^n, \mathcal{L}_n, \lambda_n)$ is the completion of
+   $(\mathbb{R}^n, \mathcal{B}(\mathbb{R}^n), \lambda_n|_{\mathcal{B}(\mathbb{R}^n)})$.
+5. A set $N \subseteq \mathbb{R}^n$ with $\lambda_n^*(N) = 0$ lies in $\mathcal{L}_n$.
+</Theorem>
+
+<Proof>
+Part (1) is Carathéodory's theorem (<Ref id="06C6" />) for the outer measure $\lambda_n^*$.
+Since $v$ is a premeasure on the semiring $\mathcal{I}_n$ (<Ref id="06E4" />), Carathéodory's
+extension theorem (<Ref id="06CD" />) says that $\lambda_n^*$ agrees with $v$ on $\mathcal{I}_n$ and
+that every member of $\mathcal{I}_n$ is $\lambda_n^*$-measurable, which is (2), and that
+$\mathcal{L}_n \supseteq \sigma(\mathcal{I}_n)$.
+By <Ref id="06A6" />, the half-open boxes generate the Borel $\sigma$-algebra,
+$\sigma(\mathcal{I}_n) = \mathcal{B}(\mathbb{R}^n)$ (the empty box adds nothing),
+so $\mathcal{B}(\mathbb{R}^n) \subseteq \mathcal{L}_n$.
+
+The space $\mathbb{R}^n$ is the union of the boxes $(-m, m]^n$, $m \ge 1$, each of finite volume
+$(2m)^n$, so $v$ is $\sigma$-finite. Hence the uniqueness theorem for the extension
+(<Ref id="06CF" />) applies on $\sigma(\mathcal{I}_n) = \mathcal{B}(\mathbb{R}^n)$, which completes (3),
+and <Ref id="06CG" /> identifies $(\mathbb{R}^n, \mathcal{L}_n, \lambda_n)$ with the completion of its
+restriction to $\sigma(\mathcal{I}_n)$, which is (4).
+
+Part (5) is the last sentence of Carathéodory's theorem (<Ref id="06C6" />): a set of outer measure
+$0$ is $\lambda_n^*$-measurable.
+</Proof>
+
+A set $N$ with $\lambda_n^*(N) = 0$ is called *(Lebesgue) null*. By part (5) it is the same as a
+measurable set of measure $0$. A null set is one that, for every $\varepsilon \gt 0$, can be covered
+by countably many boxes of total volume less than $\varepsilon$.
+
+When integration is defined in <Ref id="0694" />, the integral with respect to Lebesgue measure is
+written $\int f\,d\lambda_n = \int f(x)\,dx$, as for the Riemann integral.
+
+Let us compute some values. Recall from <Ref id="06AD" /> that every measure is monotone and
+countably additive, and that it is continuous from below on increasing sequences and from above on
+decreasing sequences whose first set has finite measure.
+
+<Theorem id="06E7" name="First values of Lebesgue measure" label="Proposition">
+Let $a \le b$ in $\mathbb{R}^n$.
+
+1. The closed box $[a, b] = \prod_i [a_i, b_i]$ and the open box $(a, b) = \prod_i (a_i, b_i)$ are
+   Borel sets with $\lambda_n([a, b]) = \lambda_n((a, b)) = \prod_i (b_i - a_i)$.
+2. Every set $S$ with $(a, b) \subseteq S \subseteq [a, b]$ is Lebesgue measurable, with
+   $\lambda_n(S) = \prod_i (b_i - a_i)$.
+3. Every point, and every countable subset of $\mathbb{R}^n$, is null.
+4. For each $i$ and $c \in \mathbb{R}$, the coordinate hyperplane
+   $\lbrace x \in \mathbb{R}^n : x_i = c \rbrace$ is null.
+</Theorem>
+
+<Proof>
+(1) The closed box is closed and the open box is open, so both are Borel. Write $\mathbf{1}$ for
+$(1, \dots, 1)$. The closed box is the intersection of the decreasing half-open boxes
+$(a - \frac1m \mathbf{1}, b]$, the first of which has finite volume, so by continuity from above
+$$
+\lambda_n([a, b]) = \lim_{m \to \infty} \prod_i \Bigl(b_i - a_i + \frac1m\Bigr) = \prod_i (b_i - a_i) .
+$$
+If some $a_i = b_i$, the open box is empty and both sides of the claim for it are $0$. Otherwise,
+for $m$ large enough that $\frac1m \lt \min_i (b_i - a_i)$, the half-open boxes
+$(a, b - \frac1m \mathbf{1}]$ increase with union $(a, b)$, so continuity from below gives
+$\lambda_n((a, b)) = \lim_m \prod_i (b_i - a_i - \frac1m) = \prod_i (b_i - a_i)$.
+
+(2) The set $S \setminus (a, b)$ lies in $[a, b] \setminus (a, b)$, which has measure
+$\lambda_n([a, b]) - \lambda_n((a, b)) = 0$ (both are finite). So $S \setminus (a, b)$ is null, hence
+measurable by <Ref id="06E6" /> (5), and $S$ is the union of $(a, b)$ and a null set, with measure
+$\lambda_n((a, b))$.
+
+(3) A point $x$ is the closed box $[x, x]$, of measure $0$ by (1). A countable set is a countable
+disjoint union of points, so its measure is a sum of zeros.
+
+(4) Let $H = \lbrace x : x_i = c\rbrace$ and $\varepsilon \gt 0$. For each $m \ge 1$, the set
+$H \cap (-m, m]^n$ lies in the box whose $i$-th side is $(c - \varepsilon, c]$ and whose other sides
+are $(-m, m]$, of volume $\varepsilon (2m)^{n-1}$. So $\lambda_n(H \cap (-m, m]^n) \le \varepsilon(2m)^{n-1}$
+for every $\varepsilon$, which forces it to be $0$. ($H$ is closed, hence Borel.) As $H$ is the union of
+these sets over $m$, it is null.
+</Proof>
+
+So the answer to the first question of the opening is $\lambda(\mathbb{Q} \cap [0, 1]) = 0$, because
+the set is countable. Being dense does not make a set large.
+
+<Exercise id="06E8" kind="check">
+What is $\lambda_2$ of the closed unit square with its two diagonals removed?
+<Solution>
+It is $1$. First, the two diagonals are null. For every $m \ge 1$ the diagonal
+$\lbrace (t, t) : 0 \le t \le 1\rbrace$ lies in the union of the $m$ squares
+$[\frac{j-1}{m}, \frac jm]^2$, of total area $m \cdot \frac{1}{m^2} = \frac1m$, and the other diagonal is
+covered in the same way. Now the set $S$ in question lies in the closed square, and it contains the
+open square with the two diagonals removed. So
+$\lambda_2((0,1)^2) - 0 \le \lambda_2(S) \le \lambda_2([0,1]^2)$, and both bounds are $1$. (Later in
+this chapter the theorem on linear maps shows at once that every line segment is null.)
+</Solution>
+</Exercise>
+
+## Regularity
+
+A Lebesgue measurable set can be very complicated, but its measure can always be read off from
+simple sets: from open sets containing it, and from compact sets inside it. This is what makes
+Lebesgue measure a *Radon measure* in the sense of <Ref id="0699" />, and it is the property that
+the construction of Haar measure in <Ref id="069A" /> imitates.
+
+<Theorem id="06E9" name="Regularity of Lebesgue measure">
+For every $E \in \mathcal{L}_n$,
+$$
+\lambda_n(E) = \inf \lbrace \lambda_n(U) : U \supseteq E,\ U \text{ open} \rbrace = \sup \lbrace \lambda_n(K) : K \subseteq E,\ K \text{ compact} \rbrace .
+$$
+</Theorem>
+
+<Proof>
+Monotonicity gives $\lambda_n(K) \le \lambda_n(E) \le \lambda_n(U)$ for every such $K$ and $U$, so it is
+enough to find $U$ with $\lambda_n(U)$ close to $\lambda_n(E)$ from above, and $K$ with $\lambda_n(K)$
+close to it from below.
+
+**Outer regularity.** If $\lambda_n(E) = \infty$, take $U = \mathbb{R}^n$. Otherwise let
+$\varepsilon \gt 0$. Since $\lambda_n(E) = \lambda_n^*(E)$ is an infimum over covers, there are boxes
+$Q_k = (c^k, d^k]$ with $E \subseteq \bigcup_k Q_k$ and
+$\sum_k v(Q_k) \le \lambda_n(E) + \varepsilon$. As in the proof of <Ref id="06E3" />, choose
+$\eta_k \gt 0$ so that the open box $U_k = \prod_i (c^k_i, d^k_i + \eta_k)$ has
+$\lambda_n(U_k) \le v(Q_k) + \varepsilon 2^{-k}$; here $\lambda_n(U_k)$ is the product of its side
+lengths by <Ref id="06E7" />. The union $U = \bigcup_k U_k$ is open, contains $E$, and
+$$
+\lambda_n(U) \le \sum_k \lambda_n(U_k) \le \sum_k v(Q_k) + \varepsilon \le \lambda_n(E) + 2\varepsilon .
+$$
+
+**Inner regularity for bounded $E$.** Suppose $E \subseteq B = [-m, m]^n$. The set $B \setminus E$ is
+measurable with finite measure, so by outer regularity there is an open $V \supseteq B \setminus E$
+with $\lambda_n(V) \le \lambda_n(B \setminus E) + \varepsilon$. Let $K = B \setminus V$. It is closed
+(the intersection of the closed sets $B$ and $\mathbb{R}^n \setminus V$) and bounded, so compact by
+<Ref id="01P0" />. It lies in $E$: a point of $B$ outside $V$ is not in $B \setminus E$. Since
+$B \subseteq K \cup V$,
+$$
+\lambda_n(K) \ge \lambda_n(B) - \lambda_n(V) \ge \lambda_n(B) - \lambda_n(B \setminus E) - \varepsilon = \lambda_n(E) - \varepsilon ,
+$$
+using that $\lambda_n(B) = \lambda_n(E) + \lambda_n(B \setminus E)$ with all terms finite.
+
+**Inner regularity in general.** The sets $E_m = E \cap [-m, m]^n$ increase with union $E$, so
+$\lambda_n(E_m) \to \lambda_n(E)$ by continuity from below. Given any $t \lt \lambda_n(E)$, pick $m$
+with $\lambda_n(E_m) \gt t$, and then by the bounded case a compact $K \subseteq E_m \subseteq E$ with
+$\lambda_n(K) \gt t$. So the supremum is at least $\lambda_n(E)$.
+</Proof>
+
+Regularity gives a description of measurable sets that mentions only topology and null sets. A
+*$G_\delta$ set* is a countable intersection of open sets, and an *$F_\sigma$ set* is a countable union
+of closed sets. Both are Borel.
+
+<Theorem id="06EA" name="Measurable sets up to null sets" label="Corollary">
+For $E \subseteq \mathbb{R}^n$ the following are equivalent.
+
+1. $E$ is Lebesgue measurable.
+2. $E = G \setminus N$ with $G$ a $G_\delta$ set and $N$ null.
+3. $E = F \cup N'$ with $F$ an $F_\sigma$ set and $N'$ null.
+</Theorem>
+
+<Proof>
+(2) or (3) implies (1): $G$ and $F$ are Borel, so measurable by <Ref id="06E6" /> (3); null sets are
+measurable by part (5) of that theorem; and $\mathcal{L}_n$ is a $\sigma$-algebra.
+
+(1) implies (2). Let $E_m = E \cap (-m, m]^n$, a measurable set of finite measure. Fix $j \ge 1$.
+By outer regularity, for each $m$ there is an open $U_{m,j} \supseteq E_m$ with
+$\lambda_n(U_{m,j}) \le \lambda_n(E_m) + 2^{-m}/j$, so $\lambda_n(U_{m,j} \setminus E_m) \le 2^{-m}/j$
+(subtracting the finite number $\lambda_n(E_m)$). The open set $U_j = \bigcup_m U_{m,j}$ contains $E$,
+and $U_j \setminus E \subseteq \bigcup_m (U_{m,j} \setminus E_m)$, so
+$\lambda_n(U_j \setminus E) \le \sum_m 2^{-m}/j = 1/j$. Now $G = \bigcap_j U_j$ is a $G_\delta$ set
+containing $E$, and $G \setminus E \subseteq U_j \setminus E$ for every $j$, so $N = G \setminus E$ has
+measure at most $1/j$ for every $j$, that is, measure $0$. Since $E \subseteq G$, we have $E = G \setminus N$.
+
+(1) implies (3). The complement $\mathbb{R}^n \setminus E$ is measurable, so by what we just proved it
+equals $G \setminus N$ with $G$ a $G_\delta$ set, $N$ null and $N \subseteq G$. Taking complements,
+$E = (\mathbb{R}^n \setminus G) \cup N$. The set $F = \mathbb{R}^n \setminus G$ is a countable union of
+the closed complements of the open sets whose intersection is $G$, so it is $F_\sigma$, and $N' = N$ is
+null.
+</Proof>
+
+## Translations and linear maps
+
+For $E \subseteq \mathbb{R}^n$ and $x \in \mathbb{R}^n$ write $E + x = \lbrace e + x : e \in E\rbrace$. Moving a
+brick does not change its volume, and the same is true for every Lebesgue measurable set.
+
+<Theorem id="06EB" name="Translation invariance">
+For every $A \subseteq \mathbb{R}^n$ and $x \in \mathbb{R}^n$, $\lambda_n^*(A + x) = \lambda_n^*(A)$. If
+$E \in \mathcal{L}_n$, then $E + x \in \mathcal{L}_n$ and $\lambda_n(E + x) = \lambda_n(E)$.
+</Theorem>
+
+<Proof>
+Translation carries boxes to boxes of the same volume: $(a, b] + x = (a + x, b + x]$. So the boxes
+$Q_k$ cover $A$ exactly when the boxes $Q_k + x$ cover $A + x$, and the two covers have the same
+total volume. Taking infima, $\lambda_n^*(A + x) = \lambda_n^*(A)$.
+
+Now let $E \in \mathcal{L}_n$ and $A \subseteq \mathbb{R}^n$. Translation by $-x$ is a bijection carrying
+$A \cap (E + x)$ to $(A - x) \cap E$ and $A \setminus (E + x)$ to $(A - x) \setminus E$, where
+$A - x = A + (-x)$. Using the first part three times and the measurability of $E$ once,
+$$
+\lambda_n^*(A \cap (E + x)) + \lambda_n^*(A \setminus (E + x)) = \lambda_n^*((A - x) \cap E) + \lambda_n^*((A - x) \setminus E) = \lambda_n^*(A - x) = \lambda_n^*(A) .
+$$
+So $E + x$ is measurable, and $\lambda_n(E + x) = \lambda_n^*(E + x) = \lambda_n^*(E) = \lambda_n(E)$.
+</Proof>
+
+Translation invariance nearly characterises Lebesgue measure. To prove this we use the dyadic cubes
+of <Ref id="06A4" />, whose corners lie on finer and finer grids. For $m \ge 0$ and $k \in \mathbb{Z}^n$
+we write
+$$
+D_{m,k} = \bigl(2^{-m}k,\ 2^{-m}(k + \mathbf{1})\bigr] = \prod_{i=1}^n \bigl(2^{-m}k_i,\ 2^{-m}(k_i + 1)\bigr]
+$$
+for the dyadic cube of generation $m$ with index $k$, a half-open cube of side $2^{-m}$; here
+$\mathbf{1} = (1, \dots, 1)$. We need the three facts proved in <Ref id="06A5" />: (1) for fixed $m$
+the cubes $D_{m,k}$ are pairwise disjoint and cover $\mathbb{R}^n$; (2) two dyadic cubes are either
+disjoint or one contains the other; and (3) every open set $U \subseteq \mathbb{R}^n$ is a countable
+disjoint union of dyadic cubes. The third is the one that links dyadic cubes to topology, and we use
+it twice in this section, so we record it under its own name.
+
+<Theorem id="06EC" name="Open sets are disjoint unions of dyadic cubes" label="Lemma">
+This is <Ref id="06A5" />.
+</Theorem>
+
+Recall the uniqueness theorem <Ref id="06AJ" />: two measures on $\sigma(\mathcal{P})$, for a
+$\pi$-system $\mathcal{P}$ (a family closed under finite intersections), that agree on $\mathcal{P}$
+and are finite on countably many members $P_1, P_2, \dots$ of $\mathcal{P}$ whose union is the whole
+space, agree on $\sigma(\mathcal{P})$.
+
+<Theorem id="06ED" name="Uniqueness of translation-invariant measures">
+Let $\mu$ be a measure on $\mathcal{B}(\mathbb{R}^n)$ such that $\mu(B + x) = \mu(B)$ for every Borel set
+$B$ and every $x \in \mathbb{R}^n$, and $\mu(B) \lt \infty$ for every bounded Borel set $B$. Then
+$\mu = c\,\lambda_n$ on $\mathcal{B}(\mathbb{R}^n)$, where $c = \mu((0, 1]^n)$.
+</Theorem>
+
+<Proof>
+The idea is that translation invariance forces all dyadic cubes of one generation to have the same
+measure, and counting how many fill the unit cube fixes that measure.
+
+**Dyadic cubes.** Fix $m \ge 0$. The unit cube $(0, 1]^n$ is the disjoint union of the $2^{mn}$ dyadic
+cubes $D_{m,k}$ with $k \in \lbrace 0, \dots, 2^m - 1\rbrace^n$, and each of these is the translate
+$D_{m,0} + 2^{-m}k$. By additivity and translation invariance,
+$c = 2^{mn}\mu(D_{m,0})$, and $\mu(D_{m,k}) = \mu(D_{m,0}) = c\,2^{-mn}$ for every $k$. The same
+computation for $\lambda_n$ (or <Ref id="06E6" /> (2)) gives $\lambda_n(D_{m,k}) = 2^{-mn}$. So
+$\mu(D) = c\,\lambda_n(D)$ for every dyadic cube $D$.
+
+**A $\pi$-system.** Let $\mathcal{P}$ consist of $\varnothing$ and all finite disjoint unions of dyadic
+cubes of a common generation $m \ge 0$. A union of cubes of generation $m$ is also a union of cubes of any generation
+$p \ge m$, since each cube of generation $m$ is the disjoint union of the $2^{(p-m)n}$ cubes of generation $p$
+inside it (by parts 1 and 2 of <Ref id="06A5" />). So two members of
+$\mathcal{P}$ can be written with a common generation $p$, and their intersection is the union of the cubes
+of generation $p$ that occur in both, again a member: $\mathcal{P}$ is a $\pi$-system. By additivity and
+the first step, $\mu$ and $c\lambda_n$ agree on $\mathcal{P}$. Its members are Borel, and every open set
+is a countable union of members by <Ref id="06A5" /> (3), so $\sigma(\mathcal{P}) = \mathcal{B}(\mathbb{R}^n)$.
+
+**Exhaustion.** For $j \ge 1$ the cube $P_j = (-2^j, 2^j]^n$ is the disjoint union of the $2^{(j+1)n}$
+dyadic cubes of generation $0$ inside it, so $P_j \in \mathcal{P}$. The $P_j$ increase with union
+$\mathbb{R}^n$, and $\mu(P_j) \lt \infty$ because $P_j$ is bounded. The uniqueness theorem of
+<Ref id="06AJ" /> now gives $\mu = c\lambda_n$ on $\mathcal{B}(\mathbb{R}^n)$.
+</Proof>
+
+The finiteness hypothesis cannot be dropped: counting measure on $\mathcal{B}(\mathbb{R}^n)$, which
+gives each set its number of points, is translation invariant but is not a multiple of $\lambda_n$
+(it gives a single point measure $1$). The examples below come back to this.
+
+The second half of this section is about linear maps. For a matrix $T \in M_n(\mathbb{R})$ we also write $T$ for the map
+$x \mapsto Tx$ of $\mathbb{R}^n$. If $t_{ij}$ are its entries and
+$M_T = \max_i \sum_j \lvert t_{ij}\rvert$, then
+$$
+\lVert Tx - Ty\rVert_\infty \le M_T \lVert x - y\rVert_\infty \quad \text{for all } x, y \in \mathbb{R}^n , \tag{1}
+$$
+because the $i$-th coordinate of $T(x - y)$ is $\sum_j t_{ij}(x_j - y_j)$, of absolute value at most
+$\sum_j \lvert t_{ij}\rvert\,\lVert x - y\rVert_\infty$. In particular $T$ is continuous and maps
+bounded sets to bounded sets.
+
+<Theorem id="06EE" name="Linear images of null sets and of measurable sets" label="Lemma">
+Let $T \in \operatorname{GL}_n(\mathbb{R})$.
+
+1. If $B$ is Borel, then $T(B)$ is Borel.
+2. If $N$ is null, then $T(N)$ is null.
+3. If $E \in \mathcal{L}_n$, then $T(E) \in \mathcal{L}_n$.
+</Theorem>
+
+<Proof>
+(1) Let $S = T^{-1}$, a continuous map by the estimate (1) applied to $S$, so that $T(B) = S^{-1}(B)$. The family
+$\mathcal{A} = \lbrace B \subseteq \mathbb{R}^n : S^{-1}(B) \in \mathcal{B}(\mathbb{R}^n)\rbrace$ is a
+$\sigma$-algebra, because preimages commute with complements and countable unions. It contains every
+open set, because $S$ is continuous. So it contains $\mathcal{B}(\mathbb{R}^n)$, the smallest
+$\sigma$-algebra containing the open sets.
+
+(2) Let $\varepsilon \gt 0$. By outer regularity (<Ref id="06E9" />) there is an open $U \supseteq N$
+with $\lambda_n(U) \lt \varepsilon$, and by <Ref id="06A5" /> (3) it is a disjoint union of dyadic cubes
+$D_1, D_2, \dots$, with sides $\ell_1, \ell_2, \dots$, so $\sum_k \ell_k^n = \lambda_n(U) \lt \varepsilon$. If
+$z_k$ is the centre of $D_k$, every point $x \in D_k$ has $\lVert x - z_k\rVert_\infty \le \ell_k/2$, so by
+(1) the image $T(D_k)$ lies in the closed cube of side $M_T\ell_k$ centred at $Tz_k$. Hence
+$$
+\lambda_n^*(T(N)) \le \sum_k \lambda_n^*(T(D_k)) \le \sum_k (M_T \ell_k)^n \lt M_T^n\,\varepsilon .
+$$
+As $\varepsilon$ was arbitrary, $T(N)$ is null.
+
+(3) By <Ref id="06EA" />, $E = F \cup N'$ with $F$ Borel and $N'$ null. Then
+$T(E) = T(F) \cup T(N')$ is the union of a Borel set (by (1)) and a null set (by (2)), so it is
+measurable.
+</Proof>
+
+We can now prove the main theorem of this section. The idea is that $E \mapsto \lambda_n(T(E))$ is
+again a translation-invariant measure, so by uniqueness it is a constant multiple $c(T)$ of
+$\lambda_n$. The constant is multiplicative in $T$, and every invertible matrix is a product of
+elementary ones, so it is enough to find $c$ on elementary matrices.
+
+<Theorem id="06EF" name="Linear maps scale Lebesgue measure by the determinant">
+Let $T \in M_n(\mathbb{R})$ and $E \in \mathcal{L}_n$. Then $T(E) \in \mathcal{L}_n$ and
+$$
+\lambda_n(T(E)) = \lvert\det T\rvert\,\lambda_n(E) ,
+$$
+with the convention $0 \cdot \infty = 0$. If $T$ is invertible and $E$ is Borel, then $T(E)$ is Borel.
+</Theorem>
+
+<Proof>
+**Step 1: a constant for each invertible $T$.** Let $T \in \operatorname{GL}_n(\mathbb{R})$ and set
+$\mu_T(B) = \lambda_n(T(B))$ for Borel $B$; this makes sense by <Ref id="06EE" /> (1). Since $T$ is a
+bijection, it carries disjoint unions to disjoint unions, so $\mu_T$ is a measure. It is translation
+invariant, because $T(B + x) = T(B) + Tx$ and $\lambda_n$ is translation invariant
+(<Ref id="06EB" />). A bounded set has bounded image by (1), and a bounded set lies in a box of finite
+measure, so $\mu_T$ is finite on bounded sets. By <Ref id="06ED" />,
+$$
+\lambda_n(T(B)) = c(T)\,\lambda_n(B) \quad \text{for Borel } B, \qquad c(T) = \lambda_n\bigl(T((0, 1]^n)\bigr) .
+$$
+This extends to $E \in \mathcal{L}_n$. Write $E = F \cup N'$ with $F$ Borel and $N'$ null
+(<Ref id="06EA" />). Then $\lambda_n(E) = \lambda_n(F)$, since
+$\lambda_n(F) \le \lambda_n(E) \le \lambda_n(F) + \lambda_n(N')$; in the same way
+$\lambda_n(T(E)) = \lambda_n(T(F))$, as $T(N')$ is null by <Ref id="06EE" /> (2). So
+$\lambda_n(T(E)) = c(T)\lambda_n(E)$.
+
+**Step 2: $c$ is multiplicative and positive.** For invertible $S$ and $T$, apply Step 1 twice to
+the unit cube $Q_0 = (0, 1]^n$: $c(ST) = \lambda_n(S(T(Q_0))) = c(S)\lambda_n(T(Q_0)) = c(S)c(T)$,
+using that $T(Q_0)$ is Borel. Also $c(I) = 1$. Since $T(Q_0)$ is bounded, $c(T) \lt \infty$, and
+$c(T)c(T^{-1}) = c(I) = 1$, so $0 \lt c(T) \lt \infty$.
+
+**Step 3: elementary matrices.** The elementary matrices of <Ref id="00N1" /> are of three kinds.
+
+- *Swapping two coordinates*, $P$. Then $P^2 = I$, so $c(P)^2 = 1$ and $c(P) = 1 = \lvert\det P\rvert$.
+- *Scaling coordinate $i$ by $r \ne 0$*, $D_r$. The image $D_r(Q_0)$ is the product of $(0, 1]$ in
+  every coordinate except the $i$-th, where it is $(0, r]$ if $r \gt 0$ and $[r, 0)$ if $r \lt 0$. It lies
+  between an open and a closed box with side lengths $1, \dots, 1, \lvert r\rvert$, so
+  $c(D_r) = \lvert r\rvert = \lvert\det D_r\rvert$ by <Ref id="06E7" /> (2).
+- *Adding $r$ times coordinate $j$ to coordinate $i$*, $i \ne j$: $E_r = I + rE_{ij}$, where $E_{ij}$ is
+  the matrix with $1$ in position $(i, j)$ and $0$ elsewhere. Since $E_{ij}^2 = 0$ (as $i \ne j$),
+  $E_rE_s = E_{r+s}$. Unlike the first two kinds, $E_r$ turns the unit cube into a slanted solid,
+  so we cannot read off $c(E_r)$ from a box; instead we compute $c(E_{2r})$ in two ways. First,
+  $E_{2r} = E_rE_r$, so $c(E_{2r}) = c(E_r)^2$ by Step 2. On the other hand $D_2E_{ij}D_2^{-1} = 2E_{ij}$ (scaling
+  row $i$ by $2$, and column $i$, which is not column $j$, by $\frac12$ only touches zero entries), so
+  $E_{2r} = D_2E_rD_2^{-1}$ and, by Step 2, $c(E_{2r}) = c(D_2)c(E_r)c(D_2)^{-1} = c(E_r)$. Hence
+  $c(E_r)^2 = c(E_r)$, and as $c(E_r) \gt 0$ we get $c(E_r) = 1 = \det E_r$, since $E_r$ is triangular
+  with ones on the diagonal (<Ref id="01JG" />, part 5).
+
+**Step 4: invertible $T$.** By row reduction (<Ref id="01J1" />, part 4) there is a product $L$ of
+elementary matrices with $LT = I$, so $T = L^{-1}$; and the inverse of an elementary matrix is
+elementary (shown in the proof of part 1 of the same theorem). So $T = T_1 \cdots T_k$ with each $T_l$ elementary. By Steps
+2 and 3 and the multiplicativity of the determinant (<Ref id="01JG" />, part 1),
+$$
+c(T) = \prod_l c(T_l) = \prod_l \lvert\det T_l\rvert = \lvert\det T\rvert .
+$$
+Together with Step 1 and <Ref id="06EE" />, this proves the theorem for invertible $T$.
+
+**Step 5: singular $T$.** If $\det T = 0$, then $T$ is not invertible (<Ref id="01JI" />), so its image
+$W = T(\mathbb{R}^n)$ is a subspace of dimension at most $n - 1$. Choose a subspace $W' \supseteq W$ of
+dimension exactly $n - 1$, a basis $w_1, \dots, w_{n-1}$ of $W'$, and $w_n$ completing it to a basis of
+$\mathbb{R}^n$. The invertible matrix $S$ with columns $w_1, \dots, w_n$ maps the coordinate hyperplane
+$H = \lbrace x_n = 0\rbrace$ onto $W'$. As $H$ is null (<Ref id="06E7" />), so is $W' = S(H)$, by the
+invertible case. Hence $T(E) \subseteq W'$ is null, so measurable, and
+$\lambda_n(T(E)) = 0 = \lvert\det T\rvert\lambda_n(E)$.
+</Proof>
+
+Combined with translation invariance, the theorem says that every affine hyperplane
+$\lbrace x : \alpha \cdot x = \beta \rbrace$ with $\alpha \ne 0$ is null, since it is a translate of a
+linear hyperplane, which was shown to be null in Step 5. It also says that $\lambda_n$ is invariant
+under every orthogonal matrix and every matrix of determinant $\pm 1$: rotating or shearing a set
+does not change its measure.
+
+## Null sets that are large, and a set that is not measurable
+
+Countable sets are null, but null sets need not be countable. The standard example is the Cantor set.
+Let $C_0 = [0, 1]$, and obtain $C_{k+1}$ from $C_k$ by removing the open middle third of each of its
+intervals. Equivalently,
+$$
+C_{k+1} = \tfrac13 C_k \cup \bigl(\tfrac23 + \tfrac13 C_k\bigr) .
+$$
+By induction on $k$, $C_k$ is the disjoint union of $2^k$ closed intervals of length $3^{-k}$, namely
+$$
+\Bigl[\sum_{j=1}^k d_j 3^{-j},\ \sum_{j=1}^k d_j 3^{-j} + 3^{-k}\Bigr], \qquad d_1, \dots, d_k \in \lbrace 0, 2\rbrace .
+$$
+(Applying $x \mapsto x/3$ to the interval for $(d_1, \dots, d_k)$ gives the interval for
+$(0, d_1, \dots, d_k)$, and $x \mapsto \frac23 + x/3$ gives the one for $(2, d_1, \dots, d_k)$.) The
+*Cantor set* is $C = \bigcap_{k \ge 0} C_k$. Figure 2 shows the first stages.
+
+<Diagram name="0692-cantor-stages" alt="Five horizontal rows of bars over a scale from 0 to 1 marked at 1/3 and 2/3. Row C0 is the full interval; row C1 has the two outer thirds; each later row keeps the outer thirds of every bar in the row above, ending with sixteen short bars in row C4.">
+The stages $C_0, \dots, C_4$. Each stage keeps two thirds of the length of the one before, so
+$\lambda(C_k) = (2/3)^k$, yet each bar of $C_k$ contains points of $C$, and in fact uncountably many.
+</Diagram>
+
+<Theorem id="06EG" name="The Cantor set" label="Proposition">
+The Cantor set $C$ is compact, uncountable and null.
+</Theorem>
+
+<Proof>
+Each $C_k$ is a finite union of closed intervals, so closed, and $C$ is an intersection of closed
+sets inside $[0, 1]$, so closed and bounded, hence compact (<Ref id="01P0" />). It is measurable,
+being closed, and $\lambda(C) \le \lambda(C_k) = 2^k \cdot 3^{-k}$ for every $k$ (by
+<Ref id="06E7" /> and additivity), which tends to $0$. So $\lambda(C) = 0$.
+
+For uncountability, to each sequence $d = (d_1, d_2, \dots)$ with $d_j \in \lbrace 0, 2\rbrace$ attach
+$x(d) = \sum_{j \ge 1} d_j 3^{-j}$. For each $k$, the tail $\sum_{j \gt k} d_j 3^{-j}$ lies between $0$ and
+$\sum_{j \gt k} 2 \cdot 3^{-j} = 3^{-k}$, so $x(d)$ lies in the interval of $C_k$ labelled
+$(d_1, \dots, d_k)$. Hence $x(d) \in C$. The map $d \mapsto x(d)$ is injective: if $d \ne d'$ first
+differ at index $k$, say $d_k = 0$ and $d'_k = 2$, then
+$$
+x(d') - x(d) \ge 2 \cdot 3^{-k} - \sum_{j \gt k} 2 \cdot 3^{-j} = 2 \cdot 3^{-k} - 3^{-k} \gt 0 .
+$$
+Finally, the set of such sequences is uncountable, by Cantor's diagonal argument: given any list
+$d^{(1)}, d^{(2)}, \dots$ of them, the sequence with $m$-th term $2 - d^{(m)}_m$ differs from the
+$m$-th sequence in the $m$-th place, so it is not on the list. So $C$ contains an uncountable set.
+</Proof>
+
+So a set can be uncountable and still have measure $0$. In the other direction, there are closed
+sets with no interior and positive measure (<Ref id="06EK" /> below).
+
+We have measured a great many sets. Could we have measured all of them? The next theorem says no, at
+least if we want translation invariance, and its proof shows why: an equal share of $[0, 1)$ would
+have to be handed to each of countably many translates of one set. The proof uses the *axiom of
+choice* to pick that set, and this is essential, as we explain after the proof.
+
+<Theorem id="06EH" name="Vitali's theorem">
+Assume the axiom of choice.
+
+1. There is no measure $\mu$ defined on all subsets of $\mathbb{R}$ that is translation invariant
+   ($\mu(A + x) = \mu(A)$ for all $A \subseteq \mathbb{R}$, $x \in \mathbb{R}$) and has
+   $0 \lt \mu([0, 1]) \lt \infty$.
+2. In particular, there is a subset of $[0, 1)$ that is not Lebesgue measurable.
+</Theorem>
+
+<Proof>
+**The set.** Call $x, y \in [0, 1)$ equivalent if $x - y \in \mathbb{Q}$. This is an equivalence
+relation. By the axiom of choice there is a set $V \subseteq [0, 1)$ containing exactly one element of
+each equivalence class. Let $R = \mathbb{Q} \cap (-1, 1)$, a countably infinite set, and for $q \in R$
+let $V_q = V + q$.
+
+*The $V_q$ are pairwise disjoint.* If $v + q = v' + q'$ with $v, v' \in V$ and $q, q' \in R$, then
+$v - v' = q' - q \in \mathbb{Q}$, so $v$ and $v'$ are equivalent, so $v = v'$ (as $V$ has one element
+per class), and then $q = q'$.
+
+*They cover $[0, 1)$ and lie in $(-1, 2)$.* If $x \in [0, 1)$, let $v \in V$ be the element of its class;
+then $q = x - v \in \mathbb{Q}$ and $\lvert q\rvert \lt 1$ as both lie in $[0, 1)$, so $x \in V_q$. And
+$V_q \subseteq [0, 1) + (-1, 1) = (-1, 2)$.
+
+So
+$$
+[0, 1) \subseteq \bigsqcup_{q \in R} V_q \subseteq (-1, 2) . \tag{2}
+$$
+
+**(1).** Suppose $\mu$ is as in (1). First, $\mu([0, 1)) \gt 0$: otherwise every translate
+$[n, n + 1)$ would have measure $0$, so $\mu(\mathbb{R}) = 0$, contradicting $\mu([0, 1]) \gt 0$. Also
+$\mu([0, 1)) \le \mu([0, 1]) \lt \infty$, and
+$(-1, 2) \subseteq [-1, 0) \cup [0, 1) \cup [1, 2)$, three translates of $[0, 1)$, so
+$\mu((-1, 2)) \le 3\mu([0, 1)) \lt \infty$. By (2), countable additivity and translation invariance,
+$$
+0 \lt \mu([0, 1)) \le \sum_{q \in R} \mu(V) \le 3\mu([0, 1)) \lt \infty .
+$$
+But a sum of countably infinitely many copies of the number $\mu(V)$ is $0$ if $\mu(V) = 0$ and $\infty$
+otherwise. Neither lies strictly between $0$ and $\infty$, a contradiction.
+
+**(2).** If $V$ were Lebesgue measurable, then so would be every $V_q$, with $\lambda(V_q) = \lambda(V)$
+(<Ref id="06EB" />), and the argument of (1) with $\mu = \lambda$ on the sets in (2), all of which are
+measurable, gives $1 \le \sum_{q \in R}\lambda(V) \le 3$, the same contradiction. So $V$ is not
+measurable.
+</Proof>
+
+So the restriction to a $\sigma$-algebra in <Ref id="0690" /> is not a technicality: Lebesgue measure
+on $\mathcal{L}$ cannot be extended to a translation-invariant measure on all subsets of $\mathbb{R}$.
+
+<Aside kind="note">
+Solovay showed in 1970 that, if a certain large cardinal is consistent with the usual axioms, then
+there are models of set theory without the full axiom of choice (but with countable choices) in which
+every subset of $\mathbb{R}$ is Lebesgue measurable. So no proof of Vitali's theorem can avoid
+some form of choice. We do not use this fact anywhere.
+</Aside>
+
+## Examples
+
+**Rationals and a small dense open set.** Let $q_1, q_2, \dots$ list the rationals and fix
+$\varepsilon \gt 0$. The open set
+$$
+U = \bigcup_{k \ge 1} \bigl(q_k - \varepsilon 2^{-k},\ q_k + \varepsilon 2^{-k}\bigr)
+$$
+contains $\mathbb{Q}$, so it is dense in $\mathbb{R}$, and yet by subadditivity
+$\lambda(U) \le \sum_{k \ge 1} 2\varepsilon 2^{-k} = 2\varepsilon$. So an open set can be dense and
+still have small measure. Its complement $[0, 1] \setminus U$ is closed, has measure at least
+$1 - 2\varepsilon$, and contains no interval, since $U$ meets every interval. This also shows the force
+of regularity: a set of positive measure need not contain a box, so in <Ref id="06E9" /> we really need
+compact sets in general, not boxes.
+
+**Area of a parallelogram.** Let $T = \begin{pmatrix} 2 & 1 \\ 1 & 3 \end{pmatrix}$, whose columns are
+$Te_1 = (2, 1)$ and $Te_2 = (1, 3)$. The image of the unit square is the parallelogram with vertices
+$0$, $(2, 1)$, $(3, 4)$ and $(1, 3)$, and by <Ref id="06EF" /> its area is
+$\lvert\det T\rvert = \lvert 2 \cdot 3 - 1 \cdot 1\rvert = 5$. It does not matter whether we take the
+open, closed or half-open square, since they differ by null sets.
+
+<Diagram name="0692-parallelogram" alt="Left: the unit square with the standard basis vectors e1 and e2 along its sides, labelled with area 1. An arrow labelled T points right. Right: the parallelogram spanned by Te1 = (2, 1) and Te2 = (1, 3), with vertices 0, (2,1), (3,4), (1,3), labelled with area 5.">
+The map $T$ sends the unit square to the parallelogram spanned by its columns, and multiplies area
+by $\lvert\det T\rvert = 5$.
+</Diagram>
+
+More generally, the parallelogram spanned by $u, w \in \mathbb{R}^2$ has area
+$\lvert u_1w_2 - u_2w_1\rvert$, and the parallelepiped spanned by $n$ vectors in $\mathbb{R}^n$ has
+volume the absolute value of the determinant of the matrix with those columns.
+
+**Balls scale as $r^n$.** Let $B(0, r)$ be the open Euclidean ball of radius $r \gt 0$. Then
+$B(0, r) = rI(B(0, 1))$, and $\det(rI) = r^n$, so
+$$
+\lambda_n(B(0, r)) = r^n \lambda_n(B(0, 1)) .
+$$
+The constant $\omega_n = \lambda_n(B(0, 1))$ is positive and finite, as the ball contains the open cube
+$(-n^{-1/2}, n^{-1/2})^n$ and lies in $[-1, 1]^n$. Its value ($\omega_2 = \pi$, $\omega_3 = 4\pi/3$) is a
+computation with integrals, done once Lebesgue and Riemann integrals have been compared in
+<Ref id="0696" />. Translation invariance then gives $\lambda_n(B(x, r)) = \omega_n r^n$ for every
+centre $x$.
+
+**A translation-invariant measure that is not a multiple of $\lambda_n$.** Counting measure $\#$ on
+$\mathcal{B}(\mathbb{R}^n)$ is translation invariant, since translation is a bijection. It is not
+$c\lambda_n$ for any $c$: $\#(\lbrace 0\rbrace) = 1$ while $\lambda_n(\lbrace 0\rbrace) = 0$, and
+$\#((0, 1]^n) = \infty$. What fails in <Ref id="06ED" /> is the hypothesis that bounded sets have finite
+measure. Without it, the step $c = 2^{mn}\mu(D_{m,0})$ tells us nothing, as both sides are $\infty$.
+
+## Exercises
+
+<Exercise id="06EI" difficulty="1">
+Let $\Delta = \lbrace (x, y) \in \mathbb{R}^2 : x \ge 0,\ y \ge 0,\ x + y \le 1 \rbrace$. Show that
+$\lambda_2(\Delta) = \frac12$, without integrals. Then show that $\lambda_n(rE + x) = r^n\lambda_n(E)$ for
+every $E \in \mathcal{L}_n$, $r \gt 0$ and $x \in \mathbb{R}^n$.
+
+<Hint>
+
+Fit $\Delta$ and a copy of it together to make the unit square.
+
+</Hint>
+
+<Solution>
+Let $\Delta' = (1, 1) - \Delta$, the image of $\Delta$ under $z \mapsto -z$ followed by translation by
+$(1, 1)$. The map $z \mapsto -z$ is the matrix $-I$, of determinant $(-1)^2 = 1$, so by
+<Ref id="06EF" /> and <Ref id="06EB" />, $\lambda_2(\Delta') = \lambda_2(\Delta)$. A point $(x, y)$ of
+$[0, 1]^2$ lies in $\Delta$ if $x + y \le 1$ and in $\Delta'$ if $x + y \ge 1$, so
+$[0, 1]^2 = \Delta \cup \Delta'$, and $\Delta \cap \Delta'$ is the segment where $x + y = 1$, which lies in an
+affine line and so is null. Hence
+$$
+1 = \lambda_2([0, 1]^2) = \lambda_2(\Delta) + \lambda_2(\Delta') - \lambda_2(\Delta \cap \Delta') = 2\lambda_2(\Delta) ,
+$$
+and $\lambda_2(\Delta) = \frac12$.
+
+For the second claim, $rE = (rI)(E)$ with $\det(rI) = r^n$, so $\lambda_n(rE) = r^n\lambda_n(E)$ by
+<Ref id="06EF" />, and translating by $x$ does not change this (<Ref id="06EB" />).
+</Solution>
+</Exercise>
+
+<Exercise id="06EJ" difficulty="1">
+Let $E = [0, 1] \setminus \mathbb{Q}$. Show that $\lambda(E) = 1$, that $E$ contains no interval of positive
+length, and, for each $\varepsilon \gt 0$, find an explicit compact $K \subseteq E$ with
+$\lambda(K) \ge 1 - 2\varepsilon$.
+
+<Solution>
+$\mathbb{Q} \cap [0, 1]$ is countable, hence null, so $\lambda(E) = \lambda([0, 1]) - 0 = 1$. Every interval of
+positive length contains a rational, so it is not contained in $E$.
+
+Take the open set $U$ of the first example, built from an enumeration of $\mathbb{Q}$, with
+$\lambda(U) \le 2\varepsilon$ and $\mathbb{Q} \subseteq U$. Then $K = [0, 1] \setminus U$ is closed and
+bounded, hence compact; it misses every rational, so $K \subseteq E$; and
+$\lambda(K) \ge \lambda([0, 1]) - \lambda(U) \ge 1 - 2\varepsilon$. So inner regularity is realised here by
+compact sets with empty interior.
+</Solution>
+</Exercise>
+
+<Exercise id="06EK" difficulty="2">
+(A fat Cantor set.) Start with $F_0 = [0, 1]$. For $k \ge 1$, $F_{k-1}$ is a disjoint union of
+$2^{k-1}$ closed intervals of equal length $\ell_{k-1}$; obtain $F_k$ by removing from each of them the
+open interval of length $4^{-k}$ centred at its midpoint. Show that this is possible at every stage,
+that $F = \bigcap_k F_k$ is compact with $\lambda(F) = \frac12$, and that $F$ contains no interval of
+positive length.
+
+<Hint>
+
+Find $\ell_k$ explicitly from $\ell_k = (\ell_{k-1} - 4^{-k})/2$.
+
+</Hint>
+
+<Solution>
+We claim $\ell_k = 2^{-k-1} + 2^{-2k-1}$ for all $k \ge 0$. For $k = 0$ this is $\frac12 + \frac12 = 1$.
+If it holds for $k - 1$, then $\ell_{k-1} = 2^{-k} + 2^{-2k+1} \gt 2^{-2k} = 4^{-k}$, so the removal is
+possible, and each interval leaves two of length
+$$
+\ell_k = \frac{\ell_{k-1} - 4^{-k}}{2} = \frac{2^{-k} + 2 \cdot 2^{-2k} - 2^{-2k}}{2} = 2^{-k-1} + 2^{-2k-1} .
+$$
+So $F_k$ consists of $2^k$ intervals of length $\ell_k$ and $\lambda(F_k) = 2^k\ell_k = \frac12 + 2^{-k-1}$.
+
+Each $F_k$ is closed, so $F$ is closed and bounded, hence compact. The $F_k$ decrease and
+$\lambda(F_0) = 1 \lt \infty$, so by continuity from above
+$\lambda(F) = \lim_k (\frac12 + 2^{-k-1}) = \frac12$.
+
+If an interval $J$ of length $L \gt 0$ lay in $F$, then for each $k$ it would lie in $F_k$. Being
+connected, it would lie in one of the intervals of $F_k$, which are disjoint closed intervals (a
+connected subset of a finite disjoint union of closed intervals lies in one of them). So $L \le \ell_k$
+for every $k$. As $\ell_k \to 0$, this is impossible. Thus $F$ is a compact set with empty interior and
+positive measure: neither "closed" nor "nowhere dense" says anything about size in the sense of measure.
+</Solution>
+</Exercise>
+
+<Exercise id="06EL" difficulty="2">
+Let $f \colon [0, 1] \to \mathbb{R}$ be continuous. Show that its graph
+$\Gamma_f = \lbrace (x, f(x)) : 0 \le x \le 1 \rbrace$ is $\lambda_2$-null.
+
+<Solution>
+The graph is the image of the compact set $[0, 1]$ under the continuous map $x \mapsto (x, f(x))$, so it
+is compact (<Ref id="01P1" />, part 1), hence closed and measurable. Let $\varepsilon \gt 0$. As $[0, 1]$ is
+compact, $f$ is uniformly continuous (<Ref id="01P1" />, part 3), so there is $m \ge 1$ such that
+$\lvert f(x) - f(y)\rvert \le \varepsilon$ whenever $\lvert x - y\rvert \le 1/m$. For
+$j = 1, \dots, m$, let $I_j = [\frac{j-1}{m}, \frac jm]$; on $I_j$ the values of $f$ lie within
+$\varepsilon$ of $f(\frac jm)$. So the part of the graph over $I_j$ lies in the closed rectangle
+$I_j \times [f(\frac jm) - \varepsilon, f(\frac jm) + \varepsilon]$, of area $2\varepsilon/m$. The $m$
+rectangles cover $\Gamma_f$, so $\lambda_2(\Gamma_f) \le m \cdot 2\varepsilon/m = 2\varepsilon$. As
+$\varepsilon$ was arbitrary, $\lambda_2(\Gamma_f) = 0$.
+</Solution>
+</Exercise>
+
+<Exercise id="06EM" difficulty="2">
+Let $V \subseteq [0, 1)$ be the set constructed in the proof of <Ref id="06EH" />. Show that every
+Lebesgue measurable subset $A \subseteq V$ is null, and deduce that $\lambda^*(V) \gt 0$. Why does this not
+contradict the outer regularity theorem?
+
+<Solution>
+Let $A \subseteq V$ be measurable. For $q \in R = \mathbb{Q} \cap (-1, 1)$, the translates $A + q$ are
+measurable with $\lambda(A + q) = \lambda(A)$ (<Ref id="06EB" />), pairwise disjoint (they lie in the
+disjoint sets $V_q$), and contained in $(-1, 2)$. So
+$\sum_{q \in R}\lambda(A) = \lambda\bigl(\bigsqcup_q (A + q)\bigr) \le 3$. A countably infinite sum of a
+constant is finite only if the constant is $0$, so $\lambda(A) = 0$.
+
+If $\lambda^*(V) = 0$, then $V$ would be null and hence measurable (<Ref id="06E6" />, part 5), which
+<Ref id="06EH" /> rules out. So $\lambda^*(V) \gt 0$, although every measurable subset of $V$ has
+measure $0$.
+
+There is no contradiction: outer regularity (<Ref id="06E9" />) is a statement about measurable sets.
+For the outer measure of any set $A$ it is still true that $\lambda^*(A)$ is the infimum of $\lambda(U)$
+over open $U \supseteq A$ (the proof of outer regularity used only the definition of $\lambda^*$). What
+fails for $V$ is the inner approximation: compact subsets of $V$ are measurable, so all have measure
+$0 \lt \lambda^*(V)$.
+</Solution>
+</Exercise>
+
+<Exercise id="06EN" difficulty="3">
+(Steinhaus.) Let $E \in \mathcal{L}$ with $\lambda(E) \gt 0$. Show that the difference set
+$E - E = \lbrace a - b : a, b \in E\rbrace$ contains an open interval $(-\delta, \delta)$ with $\delta \gt 0$.
+
+<Hint>
+
+By regularity, find a compact $K \subseteq E$ and an open $U \supseteq K$ with
+$0 \lt \lambda(K)$ and $\lambda(U) \lt 2\lambda(K)$.
+
+</Hint>
+
+<Hint>
+
+If $K + t$ stays inside $U$, it cannot be disjoint from $K$.
+
+</Hint>
+
+<Solution>
+By inner regularity (<Ref id="06E9" />) there is a compact $K \subseteq E$ with $\lambda(K) \gt 0$, and
+$\lambda(K) \lt \infty$ as $K$ is bounded. By outer regularity there is an open $U \supseteq K$ with
+$\lambda(U) \lt 2\lambda(K)$. Then $U \ne \mathbb{R}$, so its complement $Z$ is a nonempty closed set
+disjoint from $K$.
+
+The function $x \mapsto d(x) = \inf_{z \in Z}\lvert x - z\rvert$ is continuous (indeed
+$\lvert d(x) - d(y)\rvert \le \lvert x - y\rvert$) and positive on $K$, since $Z$ is closed and misses
+$K$. By the extreme value theorem (<Ref id="01P1" />, part 2) it has a minimum $\delta \gt 0$ on the
+nonempty compact set $K$. If $\lvert t\rvert \lt \delta$ and $x \in K$, then $\lvert (x + t) - x\rvert \lt \delta \le d(x)$,
+so $x + t \notin Z$; hence $K + t \subseteq U$.
+
+Now suppose $\lvert t\rvert \lt \delta$ and $(K + t) \cap K = \varnothing$. Then $K$ and $K + t$ are disjoint
+subsets of $U$, each of measure $\lambda(K)$ (<Ref id="06EB" />), so
+$2\lambda(K) \le \lambda(U) \lt 2\lambda(K)$, which is absurd. So $K + t$ meets $K$: there are
+$a, b \in K$ with $a = b + t$, that is $t = a - b \in K - K \subseteq E - E$. This holds for every
+$t \in (-\delta, \delta)$.
+
+As an application, the Vitali set $V$ of <Ref id="06EH" /> cannot contain a measurable set of positive
+measure (as in the previous exercise), and Steinhaus's theorem gives a second reason: $V - V$ contains
+no nonzero rational, so it contains no interval around $0$.
+</Solution>
+</Exercise>
+
+## Where this leads
+
+We now have Lebesgue measure on $\mathbb{R}^n$, its regularity, and its behaviour under translations
+and linear maps. The next chapters build integration on it: measurable functions in <Ref id="0693" />
+and the Lebesgue integral in <Ref id="0694" />. In <Ref id="0696" /> the Lebesgue integral is compared
+with the Riemann integral of <Ref id="00NO" />, and the theorem on linear maps here becomes the
+linear case of the change of variables formula. Product measures in <Ref id="0697" /> show that
+$\lambda_m \otimes \lambda_n$ agrees with $\lambda_{m+n}$ on boxes.
+
+Translation invariance and uniqueness up to a constant are the two properties that Haar measure
+(<Ref id="069A" />) generalises to every locally compact group, and the determinant formula
+reappears as the module of an automorphism in <Ref id="069B" />. Regularity is the template for the
+Radon measures of <Ref id="0699" />.

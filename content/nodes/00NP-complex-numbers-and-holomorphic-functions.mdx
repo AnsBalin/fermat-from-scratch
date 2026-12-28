@@ -1,0 +1,917 @@
+---
+id: "00NP"
+title: "Complex numbers and holomorphic functions"
+summary: "The complex plane, complex differentiability, the Cauchy-Riemann equations, and Möbius transformations with the action of $\\mathrm{SL}_2(\\mathbb{R})$ on the upper half-plane."
+kind: definition
+area: complex-analysis
+level: undergrad
+unit: complex-analysis
+requires: ["00NN", "00NK", "00NI"]
+recommended: ["00NO", "00NM"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "ahlfors Ch. 1-3"
+  - "stein-shakarchi Ch. 1"
+lean:
+  - "DifferentiableAt"
+  - "HasDerivAt.hasFDerivAt"
+  - "UpperHalfPlane"
+  - "UpperHalfPlane.im_smul_eq_div_normSq"
+tags: []
+---
+
+Take the function $f(z) = z^2$ on the complex numbers and look at it near the point $z_0 = 1 + \tfrac12 i$,
+where its value is $z_0^2 = \tfrac34 + i$. If we move from $z_0$ to a nearby point $z_0 + h$, the value
+changes by
+$$
+(z_0 + h)^2 - z_0^2 = 2z_0 h + h^2 = (2 + i)h + h^2 .
+$$
+Dividing by $h$ gives $2 + i + h$. As $h$ shrinks to $0$, this tends to $2 + i$, and it does so whichever
+way $h$ approaches $0$: along the real axis, along the imaginary axis, or along a spiral. So $z^2$ has the
+derivative $2z_0 = 2 + i$ at $z_0$ in exactly the sense of one-variable calculus, with the complex number
+$h$ in place of a real one.
+
+The computation has a geometric meaning. For small $h$ the term $h^2$ is much smaller than $(2 + i)h$. So
+near $z_0$ the squaring function does almost the same thing to every small displacement $h$: it multiplies
+it by the fixed complex number $2 + i$. Multiplication by a nonzero complex number turns the plane through
+some angle and stretches it by some factor. A small square with a corner at $z_0$ should therefore be
+carried to something very close to a square again, turned and enlarged.
+
+<Diagram name="00NP-squaring-a-grid" alt="Left: a square grid of four by four small squares in the complex plane, with real part between one half and three halves and imaginary part between 0 and 1; one small square with a corner at the marked point z0 = 1 + i/2 is shaded. Right, at the same scale: the image of the grid under squaring. The bottom edge stays on the real axis and the other grid lines have become arcs of parabolas, still crossing at right angles, and the shaded square has become a slightly curved square with a corner at the marked point z0 squared = 3/4 + i, larger than the original and turned anticlockwise.">
+A square grid and its image under $z \mapsto z^2$, at the same scale. The lines bend, but each small
+square stays nearly square. The shaded one is turned and enlarged roughly as multiplication by
+$2z_0 = 2 + i$ prescribes.
+</Diagram>
+
+Now try complex conjugation, $g(z) = \bar z$. The change is $\overline{z_0 + h} - \bar z_0 = \bar h$, and
+the quotient is $\bar h / h$. If $h = t$ is real, this is $1$. If $h = it$ is purely imaginary, it is
+$-it/(it) = -1$. So the quotient has no limit as $h \to 0$, and $\bar z$ has no derivative in this
+sense at any point. Yet as a map of the plane $\mathbb{R}^2$ to itself, conjugation is the reflection
+$(x, y) \mapsto (x, -y)$, which is linear and as smooth as a map can be. A reflection simply is not
+multiplication by a complex number.
+
+So having a complex derivative is a much stronger condition than being smooth. In this chapter we make
+the condition precise, learn to compute with it, and express it through the real and imaginary parts of a
+function, where it becomes a pair of partial differential equations. The chapters that follow show how
+much this one condition forces.
+
+The second half of the chapter studies one family of functions that have a complex derivative, the maps
+$z \mapsto (az + b)/(cz + d)$. The map $z \mapsto -1/z$ is one of them, and it has a striking property: it
+sends the upper half of the plane, where the imaginary part is positive, to itself. Many more of these
+maps do the same. Much later in the book the central objects are functions on the upper half-plane that
+behave in a prescribed way under such maps, so we study the maps carefully now.
+
+## The complex plane
+
+We use the field $\mathbb{C}$ of complex numbers $z = x + iy$ with $x, y \in \mathbb{R}$, its real
+and imaginary parts $\operatorname{Re} z = x$ and $\operatorname{Im} z = y$, its conjugation
+$z \mapsto \bar z = x - iy$ and its modulus $\lvert z\rvert = \sqrt{x^2 + y^2}$, as in
+<Ref id="00ND" />. The facts we need about the modulus are collected in <Ref id="01M7" number />:
+$z\bar z = \lvert z\rvert^2$, $\lvert zw\rvert = \lvert z\rvert\,\lvert w\rvert$, $\lvert z\rvert = 0$ only
+for $z = 0$, and the triangle inequality. We write
+$\mathbb{C}^\times = \mathbb{C} \setminus \lbrace 0\rbrace$.
+
+Limits of complex functions are limits in a plane, so we first say which plane, and with which distance.
+
+<Definition id="01QX" name="The complex plane">
+We identify $\mathbb{C}$ with $\mathbb{R}^2$ by $x + iy \leftrightarrow (x, y)$, and give $\mathbb{C}$ the
+metric $d(z, w) = \lvert z - w\rvert$. We write
+$B(c, r) = \lbrace z : \lvert z - c\rvert \lt r\rbrace$ for the open disc of centre $c$ and radius
+$r \gt 0$, and $\bar B(c, r)$ for the closed disc. The *upper half-plane* is
+$$
+\mathbb{H} = \lbrace \tau \in \mathbb{C} : \operatorname{Im} \tau \gt 0 \rbrace .
+$$
+</Definition>
+
+The identification respects addition and multiplication by real numbers, so it is an isomorphism of real
+vector spaces. The modulus $\lvert z\rvert$ is the Euclidean norm of $(x, y)$, so $d$ is the usual
+distance in $\mathbb{R}^2$ (<Ref id="00NG" />). Every notion that depends only on distance, such as open
+set, continuity, compactness or connectedness, therefore means the same in $\mathbb{C}$ as in
+$\mathbb{R}^2$. What $\mathbb{C}$ has in addition is its multiplication, and this chapter is about the
+interplay of the two.
+
+Three consequences are used constantly. First, $\mathbb{C}$ is complete, and its closed bounded subsets
+are compact, because this holds for $\mathbb{R}^2$ (<Ref id="01O6" number />, <Ref id="01P0" number />). Second, a sequence $z_n$
+converges to $z$ exactly when $\operatorname{Re} z_n \to \operatorname{Re} z$ and
+$\operatorname{Im} z_n \to \operatorname{Im} z$ (<Ref id="01M8" number />). Third, sums and products of complex functions
+that are continuous at a point are continuous there. This follows by testing continuity with sequences
+(<Ref id="01O2" number />) and using the limit rules of <Ref id="01M8" number />. In particular polynomials in $z$ are continuous.
+
+The upper half-plane $\mathbb{H}$ is open, since it is the preimage of the open set $(0, \infty)$ under the
+continuous map $\operatorname{Im}$. The real line is its boundary and does not belong to it.
+
+## Complex differentiability
+
+A derivative is a limit of difference quotients, and here the variable moves in the plane. Let
+$U \subseteq \mathbb{C}$ be open, let $z_0 \in U$, and let
+$q \colon U \setminus \lbrace z_0\rbrace \to \mathbb{C}$ be a function. We say that $q(z)$ *tends to* $w$
+as $z \to z_0$, and write $\lim_{z \to z_0} q(z) = w$, if for every $\varepsilon \gt 0$ there is
+$\delta \gt 0$ such that $\lvert q(z) - w\rvert \lt \varepsilon$ for every $z \in U$ with
+$0 \lt \lvert z - z_0\rvert \lt \delta$. Equivalently, the function equal to $q$ away from $z_0$ and to $w$
+at $z_0$ is continuous at $z_0$.
+
+The condition concerns *all* points $z$ close to $z_0$, in every direction at once. On the real line there
+are only two directions from which to approach a point. In the plane there are infinitely many, and also
+curved routes. This is what made conjugation fail in the opening: two directions gave two different
+answers.
+
+<Definition id="01QY" name="Complex differentiability">
+Let $U \subseteq \mathbb{C}$ be open, $f \colon U \to \mathbb{C}$ and $z_0 \in U$.
+
+1. $f$ is *complex differentiable at $z_0$* if the limit
+   $$
+   f'(z_0) = \lim_{z \to z_0} \frac{f(z) - f(z_0)}{z - z_0}
+   $$
+   exists in $\mathbb{C}$. The number $f'(z_0)$ is the *derivative* of $f$ at $z_0$.
+2. $f$ is *holomorphic on $U$* if it is complex differentiable at every point of $U$. Its
+   derivative is then the function $f' \colon U \to \mathbb{C}$.
+3. A function that is holomorphic on all of $\mathbb{C}$ is called *entire*.
+</Definition>
+
+In the opening we found that $z^2$ is complex differentiable at every $z_0$, with derivative $2z_0$. (We
+did the case $z_0 = 1 + \tfrac12 i$; the general quotient is $2z_0 + h$.) So $z^2$ is entire, and its
+derivative is the function $2z$. We also found that $\bar z$ is complex differentiable at no point at all.
+
+There are functions between these two extremes. Take $f(z) = \lvert z\rvert^2$. At $z_0 = 0$ the
+difference quotient is
+$$
+\frac{\lvert h\rvert^2 - 0}{h} = \frac{h\bar h}{h} = \bar h ,
+$$
+which tends to $0$. So $f$ is complex differentiable at $0$, with $f'(0) = 0$. At any other point $z_0$ the
+difference quotient is
+$$
+\frac{(z_0 + h)(\bar z_0 + \bar h) - z_0\bar z_0}{h} = \bar z_0 + z_0\frac{\bar h}{h} + \bar h ,
+$$
+and this has no limit, because $\bar h/h$ takes the values $1$ and $-1$ at points arbitrarily close to $0$
+and $z_0 \ne 0$. So $\lvert z\rvert^2$ is complex differentiable at exactly one point. It is not holomorphic
+on any open set. This is the reason for the second part of the definition: differentiability at a single
+point can be an accident, and says little about the function elsewhere. The theorems of the coming chapters
+need the condition at every point of an open set.
+
+## Rules for derivatives
+
+We do not want to return to the limit each time. The familiar rules of calculus hold for complex
+derivatives, and they are proved in the same way. The proofs become short if we first restate the
+definition without a quotient: $f$ is complex differentiable at $z_0$ exactly when the difference
+$f(z) - f(z_0)$ is $z - z_0$ times a function that is continuous at $z_0$. For $f(z) = z^2$, for instance,
+$$
+z^2 - z_0^2 = (z + z_0)(z - z_0) ,
+$$
+the factor $z + z_0$ is continuous, and its value at $z_0$ is the derivative $2z_0$.
+
+<Theorem id="01R0" name="Rules for complex derivatives">
+Let $U \subseteq \mathbb{C}$ be open, $z_0 \in U$, and $f, g \colon U \to \mathbb{C}$.
+
+1. (Linear approximation) $f$ is complex differentiable at $z_0$ if and only if there is a function
+   $\varphi \colon U \to \mathbb{C}$, continuous at $z_0$, with $f(z) - f(z_0) = \varphi(z)(z - z_0)$
+   for all $z \in U$. Then $\varphi(z_0) = f'(z_0)$, and $f$ is continuous at $z_0$.
+2. If $f$ and $g$ are complex differentiable at $z_0$ and $\lambda \in \mathbb{C}$, so are
+   $f + \lambda g$ and $fg$, with $(f + \lambda g)'(z_0) = f'(z_0) + \lambda g'(z_0)$ and
+   $(fg)'(z_0) = f'(z_0)g(z_0) + f(z_0)g'(z_0)$. If moreover $g(z_0) \ne 0$, then $g \ne 0$ on a disc
+   $B(z_0, r)$, and $f/g$ is complex differentiable at $z_0$ with
+   $(f/g)'(z_0) = \bigl(f'(z_0)g(z_0) - f(z_0)g'(z_0)\bigr)/g(z_0)^2$.
+3. (Chain rule) Let $V \subseteq \mathbb{C}$ be open with $f(U) \subseteq V$, and $h \colon V \to \mathbb{C}$.
+   If $f$ is complex differentiable at $z_0$ and $h$ at $f(z_0)$, then $h \circ f$ is complex
+   differentiable at $z_0$ with $(h \circ f)'(z_0) = h'(f(z_0))\,f'(z_0)$.
+4. Constant functions have derivative $0$, and $z \mapsto z^n$ has derivative $nz^{n-1}$ for every
+   integer $n \ge 1$, and on $\mathbb{C}^\times$ for every integer $n \le -1$. Hence polynomials are
+   entire, with the derivative of $\sum_k c_k z^k$ equal to $\sum_k k c_k z^{k-1}$, and a quotient
+   $p/q$ of polynomials is holomorphic on the open set where $q \ne 0$.
+</Theorem>
+
+<Proof>
+**Part 1.** Suppose $f'(z_0)$ exists. Define $\varphi(z) = (f(z) - f(z_0))/(z - z_0)$ for
+$z \ne z_0$ and $\varphi(z_0) = f'(z_0)$. Then $f(z) - f(z_0) = \varphi(z)(z - z_0)$ for every
+$z \in U$ (for $z = z_0$ both sides are $0$), and $\varphi$ is continuous at $z_0$ by the definition of the
+limit. Conversely, if such a $\varphi$ exists, the difference quotient equals $\varphi(z)$ for
+$z \ne z_0$. By continuity it tends to $\varphi(z_0)$, so $f'(z_0)$ exists and equals $\varphi(z_0)$.
+Finally, $\varphi$ and $z \mapsto z - z_0$ are continuous at $z_0$, so their product is, and therefore
+$f(z) = f(z_0) + \varphi(z)(z - z_0)$ is continuous at $z_0$.
+
+**Part 2.** Write $f(z) - f(z_0) = \varphi(z)(z - z_0)$ and $g(z) - g(z_0) = \psi(z)(z - z_0)$ as in
+part 1. For the sum,
+$$
+(f + \lambda g)(z) - (f + \lambda g)(z_0) = \bigl(\varphi(z) + \lambda\psi(z)\bigr)(z - z_0) ,
+$$
+and the factor in front of $z - z_0$ is continuous at $z_0$ with value $f'(z_0) + \lambda g'(z_0)$. For the
+product, we add and subtract $f(z)g(z_0)$:
+$$
+\begin{aligned}
+f(z)g(z) - f(z_0)g(z_0) &= f(z)\bigl(g(z) - g(z_0)\bigr) + g(z_0)\bigl(f(z) - f(z_0)\bigr) \\
+&= \bigl(f(z)\psi(z) + g(z_0)\varphi(z)\bigr)(z - z_0) .
+\end{aligned}
+$$
+Since $f$ is continuous at $z_0$, the factor in front of $z - z_0$ is continuous at $z_0$, with value
+$f(z_0)g'(z_0) + g(z_0)f'(z_0)$. Part 1 gives both claims.
+
+For the quotient, let $g(z_0) \ne 0$. Since $g$ is continuous at $z_0$, there is $r \gt 0$ with
+$B(z_0, r) \subseteq U$ and $\lvert g(z) - g(z_0)\rvert \lt \lvert g(z_0)\rvert$ on $B(z_0, r)$. There
+$g(z) \ne 0$, since $g(z) = 0$ would give $\lvert g(z_0)\rvert \lt \lvert g(z_0)\rvert$. On that disc
+$$
+\frac{1}{g(z)} - \frac{1}{g(z_0)} = -\frac{g(z) - g(z_0)}{g(z)g(z_0)} = -\frac{\psi(z)}{g(z)g(z_0)}\,(z - z_0),
+$$
+and the factor in front of $z - z_0$ is continuous at $z_0$ with value $-g'(z_0)/g(z_0)^2$. So $1/g$
+is complex differentiable at $z_0$ with this derivative. (We apply part 1 on the open set $B(z_0, r)$. This
+is allowed, because the limit defining the derivative involves only points near $z_0$.) The product
+rule for $f \cdot (1/g)$ now gives
+$$
+\Bigl(\frac fg\Bigr)'(z_0) = \frac{f'(z_0)}{g(z_0)} - \frac{f(z_0)g'(z_0)}{g(z_0)^2} ,
+$$
+which is the quotient rule.
+
+**Part 3.** By part 1 for $h$, write $h(w) - h(f(z_0)) = \chi(w)(w - f(z_0))$ with $\chi$ continuous at
+$f(z_0)$ and $\chi(f(z_0)) = h'(f(z_0))$. Substituting $w = f(z)$,
+$$
+h(f(z)) - h(f(z_0)) = \chi(f(z))\bigl(f(z) - f(z_0)\bigr) = \chi(f(z))\,\varphi(z)\,(z - z_0) .
+$$
+The function $\chi \circ f$ is continuous at $z_0$, because $f$ is continuous at $z_0$ and $\chi$ at
+$f(z_0)$. So $\chi(f(z))\varphi(z)$ is continuous at $z_0$, with value $h'(f(z_0))f'(z_0)$, and part 1 gives
+the claim. This route avoids the usual trap in the chain rule, which is dividing by $f(z) - f(z_0)$ when
+that may be $0$.
+
+**Part 4.** For a constant the difference quotient is $0$. For $n \ge 1$,
+$$
+z^n - z_0^n = \Bigl(\sum_{k=0}^{n-1} z^k z_0^{n-1-k}\Bigr)(z - z_0) .
+$$
+The sum is a polynomial in $z$, so it is continuous, and at $z = z_0$ each of its $n$ terms is
+$z_0^{n-1}$. So the derivative is $nz_0^{n-1}$. For $n \le -1$ and $z_0 \ne 0$, put $m = \lvert n\rvert$ and
+apply the quotient rule to $1/z^m$: the derivative is
+$-m z_0^{m - 1}/z_0^{2m} = -m z_0^{-m-1} = n z_0^{n-1}$. The statement about polynomials follows by part 2, and that
+about quotients $p/q$ by the quotient rule. The set where $q \ne 0$ is open, as the preimage of the open set
+$\mathbb{C}^\times$ under the continuous map $q$.
+</Proof>
+
+This gives a large supply of holomorphic functions, and their derivatives are found exactly as in school
+calculus. For example $1/z$ is holomorphic on $\mathbb{C}^\times$ with derivative $-1/z^2$, and
+$$
+\frac{d}{dz}\,\frac{1}{z^2 + 1} = -\frac{2z}{(z^2 + 1)^2}
+\quad\text{on } \mathbb{C} \setminus \lbrace i, -i\rbrace .
+$$
+The one novelty is that a denominator may vanish at points that the real line does not show, here $i$ and
+$-i$.
+
+<Exercise id="1UUB" kind="check">
+Let $f$ be complex differentiable at $z_0$, and suppose that $\bar f$, the function
+$z \mapsto \overline{f(z)}$, is complex differentiable at $z_0$ as well. Which of $\operatorname{Re} f$ and
+$\lvert f\rvert^2$ are then complex differentiable at $z_0$?
+
+<Solution>
+Both. The rules apply to $\operatorname{Re} f = \tfrac12(f + \bar f)$ and to $\lvert f\rvert^2 = f\bar f$.
+</Solution>
+</Exercise>
+
+## The Cauchy-Riemann equations
+
+Write $f = u + iv$ with $u = \operatorname{Re} f$ and $v = \operatorname{Im} f$, which are real functions on
+$U$. Through the identification $\mathbb{C} = \mathbb{R}^2$, the same $f$ is a map
+$(x, y) \mapsto (u(x, y), v(x, y))$ from an open subset of $\mathbb{R}^2$ to $\mathbb{R}^2$. It may or may
+not be differentiable in the sense of <Ref id="00NN" />. To keep the two notions apart, we call that one
+*real differentiability*, and we write $u_x = \partial_1 u$, $u_y = \partial_2 u$, and so on, for the
+partial derivatives.
+
+Being real differentiable at $z_0$ means that near $z_0$ the map is approximated by some linear map of
+$\mathbb{R}^2$. A linear map of the plane is given by a $2 \times 2$ real matrix, so there are four real
+numbers to choose. Being complex differentiable means that the approximating linear map is multiplication
+by a complex number $w = \alpha + i\beta$, for which there are only two. We begin by recognising these
+special linear maps among all others.
+
+<Theorem id="01R1" name="Complex-linear maps of the plane" label="Lemma">
+Let $T \colon \mathbb{R}^2 \to \mathbb{R}^2$ be real linear, with matrix
+$\begin{pmatrix} p & q \\ r & s \end{pmatrix}$, and let $w = \alpha + i\beta \in \mathbb{C}$. Then
+$T(z) = wz$ for every $z \in \mathbb{C} = \mathbb{R}^2$ if and only if $p = s = \alpha$ and
+$r = -q = \beta$. In that case $\det T = \alpha^2 + \beta^2 = \lvert w\rvert^2$.
+</Theorem>
+
+<Proof>
+Multiplication by $w$ sends $x + iy$ to
+$$
+(\alpha + i\beta)(x + iy) = (\alpha x - \beta y) + i(\beta x + \alpha y),
+$$
+which is the real linear map with matrix $\begin{pmatrix} \alpha & -\beta \\ \beta & \alpha \end{pmatrix}$.
+A linear map is determined by its matrix, so $T$ is multiplication by $w$ exactly when its matrix is
+this one, that is, $p = s = \alpha$ and $r = -q = \beta$. The determinant is
+$\alpha \cdot \alpha - (-\beta)\beta = \alpha^2 + \beta^2$.
+</Proof>
+
+For $w = 2 + i$, the derivative of $z^2$ at $z_0 = 1 + \tfrac12 i$, the matrix is
+$\begin{pmatrix} 2 & -1 \\ 1 & 2 \end{pmatrix}$, of determinant $5 = 2^2 + 1^2$. So the small shaded
+square in the figure has its area multiplied by about $5$. The reflection $z \mapsto \bar z$ has matrix
+$\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$. Its diagonal entries differ, so it is not multiplication by
+any complex number.
+
+Multiplication by $w \ne 0$ does not distort shapes. It multiplies all lengths by $\lvert w\rvert$, since
+$\lvert wz\rvert = \lvert w\rvert\,\lvert z\rvert$. It also preserves angles. The dot product of
+$z = x + iy$ and $z' = x' + iy'$, as vectors in the plane, is $xx' + yy' = \operatorname{Re}(z\overline{z'})$,
+and
+$$
+\operatorname{Re}\bigl(wz\,\overline{wz'}\bigr) = \lvert w\rvert^2\operatorname{Re}(z\overline{z'}) .
+$$
+So the dot product is multiplied by $\lvert w\rvert^2$ and both lengths by $\lvert w\rvert$, and the cosine
+of the angle, which is the dot product divided by the two lengths, is unchanged. This is what the figure
+shows: where the derivative is not $0$, grid lines that cross at right angles still do so after squaring.
+
+Now we apply the lemma to the approximating linear map of $f$. Its matrix is the Jacobian matrix, whose
+rows are $(u_x, u_y)$ and $(v_x, v_y)$, and comparing entries turns complex differentiability into two
+equations.
+
+<Theorem id="01R2" name="The Cauchy-Riemann equations">
+Let $U \subseteq \mathbb{C}$ be open, $f = u + iv \colon U \to \mathbb{C}$ and
+$z_0 = x_0 + iy_0 \in U$. The following are equivalent.
+
+1. $f$ is complex differentiable at $z_0$.
+2. $f$ is real differentiable at $z_0$, and its derivative $Df(z_0)$ is multiplication by a complex
+   number.
+3. $f$ is real differentiable at $z_0$, and at $z_0$
+   $$
+   u_x = v_y, \qquad u_y = -v_x .
+   $$
+
+When they hold, $Df(z_0)$ is multiplication by $f'(z_0)$,
+$$
+f'(z_0) = u_x(z_0) + i v_x(z_0) = v_y(z_0) - i u_y(z_0),
+$$
+and the Jacobian determinant is $\det J_f(z_0) = \lvert f'(z_0)\rvert^2$.
+</Theorem>
+
+The equations need not be memorised separately from their reason. The matrix
+$\begin{pmatrix} u_x & u_y \\ v_x & v_y \end{pmatrix}$ must have the shape
+$\begin{pmatrix} \alpha & -\beta \\ \beta & \alpha \end{pmatrix}$: equal entries on the diagonal, opposite
+entries off it.
+
+<Proof>
+The idea is that both kinds of derivative are defined by the same estimate; only the
+kind of linear map allowed in it differs.
+
+**Conditions 1 and 2 are equivalent.** Let $w \in \mathbb{C}$. The difference quotient tends to $w$ if and
+only if
+$$
+\left\lvert \frac{f(z_0 + h) - f(z_0)}{h} - w \right\rvert = \frac{\lvert f(z_0 + h) - f(z_0) - wh\rvert}{\lvert h\rvert}
+$$
+tends to $0$ as $h \to 0$, that is, if and only if for every $\varepsilon \gt 0$ there is $\delta \gt 0$
+with $B(z_0, \delta) \subseteq U$ and
+$$
+\lvert f(z_0 + h) - f(z_0) - wh\rvert \le \varepsilon \lvert h\rvert \quad \text{whenever } \lvert h\rvert \lt \delta .
+$$
+Since $\lvert\cdot\rvert$ is the Euclidean norm on $\mathbb{R}^2$, this is exactly the definition
+of real differentiability at $z_0$ (<Ref id="00NN" />) with derivative the real linear map
+$h \mapsto wh$. So $f'(z_0) = w$ exists exactly when $f$ is real differentiable at $z_0$ with $Df(z_0)$
+equal to multiplication by $w$. (We used that $Df(z_0)$, when it exists, is unique, <Ref id="01Q8" number />.)
+
+**Conditions 2 and 3 are equivalent.** If $f$ is real differentiable at $z_0$, the matrix of $Df(z_0)$ is the
+Jacobian matrix
+$$
+J_f(z_0) = \begin{pmatrix} u_x & u_y \\ v_x & v_y \end{pmatrix}
+$$
+evaluated at $z_0$ (basic properties of the derivative, <Ref id="01Q8" number />). By <Ref id="01R1" number /> this is the
+matrix of multiplication by a complex number $w$ exactly when $u_x = v_y$ and $v_x = -u_y$, and then
+$w = u_x + iv_x = v_y - iu_y$ and $\det J_f(z_0) = \lvert w\rvert^2$. Since $w = f'(z_0)$ by the first
+part, all the remaining claims follow.
+</Proof>
+
+Let us test the theorem on the functions we know.
+
+**The square.** For $f(z) = z^2 = (x^2 - y^2) + i(2xy)$ we have $u_x = 2x = v_y$ and
+$u_y = -2y = -v_x$. The equations hold everywhere, and $f'(z) = u_x + iv_x = 2x + 2iy = 2z$, as before. The
+Jacobian determinant is
+$$
+\det\begin{pmatrix} 2x & -2y \\ 2y & 2x \end{pmatrix} = 4(x^2 + y^2) = \lvert 2z\rvert^2 .
+$$
+It vanishes only at $0$. There the picture of small squares going to small squares breaks down, and $z^2$
+is not even injective near $0$, since $h$ and $-h$ have the same square.
+
+**Conjugation.** For $f(z) = \bar z$ we have $u = x$ and $v = -y$, so $u_x = 1$ and $v_y = -1$. The first
+equation fails everywhere, in agreement with the opening.
+
+**The modulus squared.** For $f(z) = \lvert z\rvert^2$ we have $u = x^2 + y^2$ and $v = 0$. The equations
+read $2x = 0$ and $2y = 0$, so they hold only at $z = 0$, the one point where we found a derivative.
+
+Condition 3 of the theorem asks for real differentiability, and not merely for partial derivatives that
+satisfy the two equations. The next function shows the difference.
+
+**The equations at one point are not enough.** Let $f(x + iy) = \sqrt{\lvert xy\rvert}$, a real-valued
+function, so that $v = 0$. On both axes $f = 0$, so $u_x(0) = u_y(0) = 0$, and the Cauchy-Riemann equations
+hold at $0$. But $f$ is not complex differentiable at $0$. Along the real axis the difference quotient is
+$f(t)/t = 0$. Along the diagonal, $h = t(1 + i)$ with $t \gt 0$ gives
+$$
+\frac{f(h) - f(0)}{h} = \frac{t}{t(1 + i)} = \frac{1}{1 + i},
+$$
+which does not tend to $0$. So the difference quotient has no limit. Partial derivatives look at $f$ only
+along the two axes, and miss what happens on the diagonal. By <Ref id="01R2" number /> the missing ingredient must be real
+differentiability, since together with the equations it would force complex differentiability.
+
+When the partial derivatives exist everywhere and are continuous, this difficulty disappears, because such
+a function is real differentiable. This gives the most practical form of the criterion.
+
+<Theorem id="01R3" name="Holomorphic and continuously differentiable" label="Corollary">
+Let $U \subseteq \mathbb{C}$ be open and $f = u + iv \colon U \to \mathbb{C}$.
+
+1. If $f$ is holomorphic on $U$ and $f'$ is continuous on $U$, then $f$ is $C^1$ as a map from
+   $U \subseteq \mathbb{R}^2$ to $\mathbb{R}^2$, with $u_x = v_y = \operatorname{Re} f'$ and
+   $v_x = -u_y = \operatorname{Im} f'$.
+2. Conversely, if $u$ and $v$ are $C^1$ on $U$ and satisfy the Cauchy-Riemann equations at every
+   point of $U$, then $f$ is holomorphic on $U$ and $f'$ is continuous.
+</Theorem>
+
+<Proof>
+**Part 1.** By <Ref id="01R2" number />, at every point of $U$ the partial derivatives exist, with
+$u_x = v_y = \operatorname{Re} f'$ and $v_x = -u_y = \operatorname{Im} f'$. These functions are continuous,
+since $f'$, $\operatorname{Re}$ and $\operatorname{Im}$ are continuous. So $f$ is $C^1$.
+
+**Part 2.** A map with continuous partial derivatives is real differentiable (<Ref id="01Q9" number />), so $f$ is real
+differentiable at every point of $U$. The Cauchy-Riemann equations hold everywhere, so by <Ref id="01R2" number /> $f$ is
+complex differentiable at every point, with $f' = u_x + iv_x$. This is continuous, because $u_x$ and $v_x$
+are.
+</Proof>
+
+We shall see in <Ref id="00NS" /> that the derivative of a holomorphic function is automatically
+continuous, and even holomorphic. So the hypothesis on $f'$ in part 1 will turn out to be redundant. Until
+that is proved we have to state it.
+
+<Exercise id="1UUC" kind="check">
+Is $f(x + iy) = (x^2 - y^2) - 2ixy$ holomorphic on $\mathbb{C}$?
+
+<Solution>
+No. Here $u_x = 2x$ and $v_y = -2x$, which agree only when $x = 0$; and $u_y = -2y$, $-v_x = 2y$, which
+agree only when $y = 0$. So $f$ is complex differentiable only at $0$. In fact $f(z) = \bar z^2$.
+</Solution>
+</Exercise>
+
+## Functions with zero derivative
+
+In one-variable calculus a function on an interval with derivative $0$ is constant. The same is true here,
+and we shall use it whenever two functions have the same derivative and we want to compare them.
+
+<Theorem id="01R4" name="Zero derivative">
+Let $U \subseteq \mathbb{C}$ be open and connected, and $f$ holomorphic on $U$ with $f'(z) = 0$ for
+every $z \in U$. Then $f$ is constant.
+</Theorem>
+
+<Proof>
+Let $z \in U$ and choose $r \gt 0$ with $B(z, r) \subseteq U$. By <Ref id="01R2" number />, at every
+point $w$ of $U$ the real derivative $Df(w)$ is multiplication by $f'(w) = 0$, the zero map. The disc
+$B(z, r)$ is convex, so the mean value inequality (<Ref id="01QC" number />) with $M = 0$ shows that $f$ is
+constant on $B(z, r)$. Thus $f$ is locally constant, and a locally constant map on a connected space is
+constant (<Ref id="01PI" number />).
+</Proof>
+
+Connectedness cannot be dropped. On the union of two disjoint discs, the function equal to $0$ on one
+disc and $1$ on the other has derivative $0$ everywhere and is not constant.
+
+If $f$ and $g$ are holomorphic on a connected open set and $f' = g'$, the theorem applied to $f - g$ shows
+that $f$ and $g$ differ by a constant. A single common value then makes them equal. A second use is in
+<Ref id="030E" number />: a holomorphic function on a connected open set that takes only real values must be constant,
+because the Cauchy-Riemann equations with $v = 0$ force $f' = 0$. So functions such as
+$\operatorname{Re} z$, $\lvert z\rvert$ and $\lvert z\rvert^2$ are not holomorphic on any disc.
+
+## Möbius transformations
+
+We now turn to the maps $z \mapsto (az + b)/(cz + d)$. The simplest are $z \mapsto z + b$, which translates
+the plane, $z \mapsto az$, which multiplies by a complex number, and
+$$
+S(z) = -\frac1z ,
+$$
+which will be our guiding example. Suppose we compose two of them, say first $T(z) = z + 1$ and then $S$. We
+get $S(T(z)) = -1/(z + 1)$, again of the same form. Now write down the coefficients of the three maps
+as matrices:
+$$
+\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}
+= \begin{pmatrix} 0 & -1 \\ 1 & 1 \end{pmatrix} .
+$$
+The product of the matrices of $S$ and $T$ is the matrix of $S \circ T$. We shall prove that composition of
+these maps always corresponds to multiplication of matrices.
+
+There is one obstacle. The map $S$ is not defined at $0$, and it never takes the value $0$. For $c \ne 0$ the
+general map is not defined at $z = -d/c$, and it never takes the value $a/c$. A statement about all
+compositions would need a list of exceptions. We remove the exceptions by adding one point $\infty$ to the
+plane, so that $S$ exchanges $0$ and $\infty$.
+
+<Definition id="01QZ" name="Möbius transformations">
+Put $\hat{\mathbb{C}} = \mathbb{C} \cup \lbrace \infty\rbrace$, where $\infty$ is a new point. For
+$$
+g = \begin{pmatrix} a & b \\ c & d \end{pmatrix} \in \operatorname{GL}_2(\mathbb{C})
+$$
+the *Möbius transformation* of $g$ is the map $\hat{\mathbb{C}} \to \hat{\mathbb{C}}$,
+$z \mapsto g \cdot z$, given as follows.
+
+- If $c = 0$, then $g \cdot z = (az + b)/d$ for $z \in \mathbb{C}$, and $g \cdot \infty = \infty$.
+- If $c \ne 0$, then $g \cdot z = (az + b)/(cz + d)$ for $z \in \mathbb{C}$ with $z \ne -d/c$,
+  $g \cdot (-d/c) = \infty$, and $g \cdot \infty = a/c$.
+</Definition>
+
+This makes sense. If $c = 0$, then $ad = \det g \ne 0$, so $d \ne 0$ and we may divide by it. If $c \ne 0$
+and $z \ne -d/c$, then $cz + d \ne 0$. The set $\hat{\mathbb{C}}$ is called the *Riemann sphere*. It carries a
+natural topology, in which it is compact (<Ref id="01Q0" number />), but in this chapter we use it only as a set.
+
+The condition $\det g \ne 0$ is there for a reason. If $ad = bc$, the numerator and the denominator are
+proportional, and the map collapses: for instance $(2z + 2)/(z + 1) = 2$ wherever it is defined.
+
+The composition rule could be checked by substituting one fraction into the other, but then the cases
+involving $\infty$ multiply. There is a better way: write a point of $\hat{\mathbb{C}}$ as a ratio. For
+$v = \begin{pmatrix} v_1 \\ v_2 \end{pmatrix} \in \mathbb{C}^2$ with $v \ne 0$, put
+$$
+[v] = v_1/v_2 \in \mathbb{C} \ \text{ if } v_2 \ne 0, \qquad [v] = \infty \ \text{ if } v_2 = 0 .
+$$
+The number $z$ is then represented by the column $(z, 1)$ or by any nonzero multiple of it, and $\infty$ by
+$(1, 0)$. In these terms the fraction $(az + b)/(cz + d)$ is the ratio of the two entries of the vector
+$g\begin{pmatrix} z \\ 1 \end{pmatrix}$. So a Möbius transformation is just the linear map $g$, seen through
+ratios, and linear maps compose by multiplying matrices.
+
+<Theorem id="01R5" name="Möbius transformations">
+1. For $v, v' \in \mathbb{C}^2 \setminus \lbrace 0\rbrace$, $[v] = [v']$ if and only if $v' = \lambda v$
+   for some $\lambda \in \mathbb{C}^\times$, and every point of $\hat{\mathbb{C}}$ is $[v]$ for some
+   $v$. For $g \in \operatorname{GL}_2(\mathbb{C})$,
+   $$
+   g \cdot [v] = [gv] .
+   $$
+2. For $g, h \in \operatorname{GL}_2(\mathbb{C})$ and $z \in \hat{\mathbb{C}}$:
+   $(gh) \cdot z = g \cdot (h \cdot z)$ and $I_2 \cdot z = z$. Hence each Möbius transformation is a
+   bijection of $\hat{\mathbb{C}}$, with inverse the Möbius transformation of $g^{-1}$.
+3. $g \cdot z = z$ for every $z \in \hat{\mathbb{C}}$ if and only if $g = \lambda I_2$ is a nonzero
+   scalar matrix. So $g \mapsto (z \mapsto g \cdot z)$ is a group homomorphism from
+   $\operatorname{GL}_2(\mathbb{C})$ to the bijections of $\hat{\mathbb{C}}$, with kernel the nonzero
+   scalar matrices.
+4. For $g = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$, the map $z \mapsto g \cdot z$ is holomorphic on
+   the open set $\lbrace z \in \mathbb{C} : cz + d \ne 0\rbrace$, with derivative
+   $$
+   \frac{d}{dz}\,\frac{az + b}{cz + d} = \frac{ad - bc}{(cz + d)^2} .
+   $$
+</Theorem>
+
+<Proof>
+**Part 1.** If $v' = \lambda v$ with $\lambda \ne 0$, then $v_2' = 0$ exactly when $v_2 = 0$, and
+if $v_2 \ne 0$ then $v_1'/v_2' = v_1/v_2$; so $[v'] = [v]$. Conversely, suppose $[v] = [v']$. If both
+equal $\infty$, then $v = (v_1, 0)$ and $v' = (v_1', 0)$ with $v_1, v_1' \ne 0$, and
+$\lambda = v_1'/v_1$ works. If both equal $z \in \mathbb{C}$, then $v = v_2(z, 1)$ and $v' = v_2'(z, 1)$,
+and $\lambda = v_2'/v_2$ works. Every $z \in \mathbb{C}$ is $[(z, 1)]$, and $\infty = [(1, 0)]$.
+
+For the formula, note $gv \ne 0$ since $g$ is invertible, so $[gv]$ is defined, and by what we just
+proved it depends only on $[v]$. So it suffices to check $g \cdot [v] = [gv]$ for $v = (z, 1)$ and
+$v = (1, 0)$. We have
+$$
+g\begin{pmatrix} z \\ 1 \end{pmatrix} = \begin{pmatrix} az + b \\ cz + d \end{pmatrix}, \qquad
+g\begin{pmatrix} 1 \\ 0 \end{pmatrix} = \begin{pmatrix} a \\ c \end{pmatrix} .
+$$
+If $c = 0$, then $[gv] = (az + b)/d$ for $v = (z, 1)$ and $[gv] = \infty$ for $v = (1, 0)$. If
+$c \ne 0$, then $[gv] = (az + b)/(cz + d)$ when $cz + d \ne 0$, $[gv] = \infty$ when $z = -d/c$, and
+$[gv] = a/c$ for $v = (1, 0)$. In every case this is the definition of $g \cdot [v]$.
+
+**Part 2.** Write $z = [v]$. By part 1, $(gh) \cdot z = [(gh)v] = [g(hv)] = g \cdot [hv] = g \cdot (h \cdot z)$, and
+$I_2 \cdot z = [v] = z$. Then $g^{-1} \cdot (g \cdot z) = (g^{-1}g) \cdot z = z$ and likewise
+$g \cdot (g^{-1} \cdot z) = z$, so the Möbius transformations of $g$ and $g^{-1}$ are inverse bijections.
+
+**Part 3.** A scalar matrix $\lambda I_2$ sends $v$ to $\lambda v$, so it fixes every $[v]$. Conversely, suppose
+$g$ fixes every point. From $g \cdot \infty = \infty$ we get $c = 0$ (if $c \ne 0$ then
+$g \cdot \infty = a/c \in \mathbb{C}$). Then $g \cdot 0 = b/d = 0$ gives $b = 0$, and
+$g \cdot 1 = a/d = 1$ gives $a = d$. So $g = aI_2$, with $a \ne 0$. By part 2 the map from
+$\operatorname{GL}_2(\mathbb{C})$ to the group of bijections of $\hat{\mathbb{C}}$ is a homomorphism, and
+we have just computed its kernel.
+
+**Part 4.** The set where $cz + d \ne 0$ is open, and on it $g \cdot z = (az + b)/(cz + d)$ is a quotient of
+polynomials. By the quotient rule (<Ref id="01R0" number />) its derivative is
+$$
+\frac{a(cz + d) - (az + b)c}{(cz + d)^2} = \frac{ad - bc}{(cz + d)^2} .
+$$
+</Proof>
+
+Part 3 says that a matrix and its nonzero multiples give the same map, and that this is the only ambiguity.
+For example $S$ is given by $\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$ and also by its negative. The
+square of this matrix is $-I_2$, a scalar matrix, and accordingly $S(S(z)) = -1/(-1/z) = z$. For part 4, the
+derivative of $S$ is $1/z^2$, in agreement with the formula: $ad - bc = 1$ and $cz + d = z$.
+
+<Exercise id="1UUD" kind="check">
+Which matrix gives the inverse of $z \mapsto (2z + 1)/(z + 1)$? Check the answer on $z = 0$.
+
+<Solution>
+The matrix $\begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix}$ has determinant $1$ and inverse
+$\begin{pmatrix} 1 & -1 \\ -1 & 2 \end{pmatrix}$. So the inverse map is $w \mapsto (w - 1)/(-w + 2)$. The
+original map sends $0$ to $1$, and the inverse sends $1$ to $0$.
+</Solution>
+</Exercise>
+
+## The action on the upper half-plane
+
+Consider $S(\tau) = -1/\tau$ for $\tau = x + iy$ in $\mathbb{H}$. Multiplying numerator and denominator by
+$\bar\tau$ gives
+$$
+-\frac{1}{\tau} = -\frac{\bar\tau}{\lvert\tau\rvert^2} = \frac{-x + iy}{x^2 + y^2} .
+$$
+The imaginary part is $y/\lvert\tau\rvert^2$, which is again positive. So $S$ maps the upper half-plane to
+itself. The point $i$ stays where it is, and $2i$ and $\tfrac12 i$ are exchanged. The same computation works
+for every *real* matrix, and the determinant enters as a factor.
+
+<Theorem id="01R6" name="The action on the upper half-plane">
+Let $g = \begin{pmatrix} a & b \\ c & d \end{pmatrix} \in \operatorname{GL}_2(\mathbb{R})$.
+
+1. For every $\tau \in \mathbb{C}$ with $c\tau + d \ne 0$,
+   $$
+   \operatorname{Im}(g \cdot \tau) = \frac{\det(g)\,\operatorname{Im}\tau}{\lvert c\tau + d\rvert^2} .
+   $$
+2. If $\tau \in \mathbb{H}$, then $c\tau + d \ne 0$. If $\det g \gt 0$, then $g$ maps $\mathbb{H}$
+   bijectively onto $\mathbb{H}$.
+3. $\operatorname{SL}_2(\mathbb{R})$ acts on $\mathbb{H}$ by $(g, \tau) \mapsto g \cdot \tau$: that is,
+   $(gh)\cdot\tau = g \cdot (h \cdot \tau)$ and $I_2 \cdot \tau = \tau$. For $g \in \operatorname{SL}_2(\mathbb{R})$
+   the map $\tau \mapsto g \cdot \tau$ is holomorphic on $\mathbb{H}$ with derivative $(c\tau + d)^{-2}$.
+4. The action is transitive: for $\tau = x + iy \in \mathbb{H}$,
+   $$
+   \begin{pmatrix} \sqrt y & x/\sqrt y \\ 0 & 1/\sqrt y \end{pmatrix} \cdot i = \tau .
+   $$
+</Theorem>
+
+In particular $\operatorname{Im}(g \cdot \tau) = \operatorname{Im}\tau/\lvert c\tau + d\rvert^2$ for
+$g \in \operatorname{SL}_2(\mathbb{R})$, the group of real matrices of determinant $1$. The proof of the first
+part is the computation we did for $S$. The others follow from it and from what we know about Möbius
+transformations.
+
+<Proof>
+**Part 1.** Multiply numerator and denominator by the conjugate of $c\tau + d$, which is
+$c\bar\tau + d$ since $c$ and $d$ are real:
+$$
+g \cdot \tau = \frac{(a\tau + b)(c\bar\tau + d)}{\lvert c\tau + d\rvert^2}
+= \frac{ac\lvert\tau\rvert^2 + ad\,\tau + bc\,\bar\tau + bd}{\lvert c\tau + d\rvert^2} .
+$$
+The denominator and the numbers $ac\lvert\tau\rvert^2$ and $bd$ are real, and
+$\operatorname{Im}(ad\,\tau + bc\,\bar\tau) = (ad - bc)\operatorname{Im}\tau$. This gives the formula.
+
+**Part 2.** Let $\tau \in \mathbb{H}$. If $c \ne 0$, then $\operatorname{Im}(c\tau + d) = c\operatorname{Im}\tau \ne 0$.
+If $c = 0$, then $c\tau + d = d \ne 0$ because $ad = \det g \ne 0$. Either way $c\tau + d \ne 0$, so
+$g \cdot \tau \in \mathbb{C}$, and if $\det g \gt 0$ then $\operatorname{Im}(g \cdot \tau) \gt 0$ by part 1.
+So $g$ maps $\mathbb{H}$ into $\mathbb{H}$. The inverse matrix $g^{-1}$ is real with
+$\det g^{-1} = 1/\det g \gt 0$, so it also maps $\mathbb{H}$ into $\mathbb{H}$, and by <Ref id="01R5" number />(2) the
+two restrictions to $\mathbb{H}$ are inverse to each other. Hence $g$ is a bijection of $\mathbb{H}$.
+
+**Part 3.** The action axioms are <Ref id="01R5" number />(2), restricted to $\mathbb{H}$, which is legitimate by part 2. The map
+is holomorphic on $\mathbb{H}$ with derivative $(ad - bc)/(c\tau + d)^2 = (c\tau + d)^{-2}$ by <Ref id="01R5" number />(4), since $\mathbb{H}$ lies in the open set where $c\tau + d \ne 0$.
+
+**Part 4.** The matrix has determinant $\sqrt y \cdot (1/\sqrt y) - 0 = 1$, and lower-left entry $0$, so it
+sends $i$ to $(\sqrt y\, i + x/\sqrt y)/(1/\sqrt y) = x + iy$.
+</Proof>
+
+Both conditions on $g$ in part 2 are needed. The real matrix $\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$
+has determinant $-1$ and sends $\tau$ to $-\tau$, so it maps $\mathbb{H}$ onto the lower half-plane. This
+agrees with part 1, which gives $\operatorname{Im}(g \cdot \tau) = -\operatorname{Im}\tau$. For a matrix that is not real,
+even determinant $1$ is not enough: $\begin{pmatrix} i & 0 \\ 0 & -i \end{pmatrix}$ has determinant
+$-i^2 = 1$ and also sends $\tau$ to $-\tau$.
+
+Transitivity, part 4, says that $\operatorname{SL}_2(\mathbb{R})$ can move $i$ to any point of $\mathbb{H}$, and
+so any point to any other. No point of $\mathbb{H}$ is special for this group. The matrices that keep $i$ in
+place are determined in <Ref id="030F" number />: they are the rotation matrices.
+
+## From the half-plane to the disc
+
+The upper half-plane is unbounded, and it is sometimes easier to look at a bounded region instead. One
+Möbius transformation, with complex coefficients, turns $\mathbb{H}$ into the open unit disc $B(0, 1)$. It is
+called the *Cayley map*:
+$$
+C(\tau) = g \cdot \tau = \frac{\tau - i}{\tau + i} , \qquad
+g = \begin{pmatrix} 1 & -i \\ 1 & i \end{pmatrix}, \quad \det g = 2i .
+$$
+The modulus $\lvert C(\tau)\rvert$ is the distance from $\tau$ to $i$ divided by the distance from $\tau$ to
+$-i$. A point is in the upper half-plane exactly when it is closer to $i$ than to $-i$, so we expect
+$\lvert C(\tau)\rvert \lt 1$ exactly for $\tau \in \mathbb{H}$. To confirm this, use
+$\lvert w\rvert^2 = w\bar w$: for every $\tau \in \mathbb{C}$,
+$$
+\lvert \tau + i\rvert^2 - \lvert \tau - i\rvert^2
+= (\tau + i)(\bar\tau - i) - (\tau - i)(\bar\tau + i) = -2i\tau + 2i\bar\tau = 4\operatorname{Im}\tau . \tag{1}
+$$
+
+If $\tau \in \mathbb{H}$, then (1) gives $\lvert \tau - i\rvert \lt \lvert \tau + i\rvert$, so $\tau \ne -i$ and
+$\lvert C(\tau)\rvert \lt 1$. Conversely, let $\lvert w\rvert \lt 1$. The inverse of $g$ is a multiple of
+$\begin{pmatrix} i & i \\ -1 & 1 \end{pmatrix}$, and multiples give the same map (<Ref id="01R5" number />, part 3), so the
+point with $C(\tau) = w$ is
+$$
+\tau = \frac{iw + i}{-w + 1} = i\,\frac{1 + w}{1 - w} ,
+$$
+a complex number since $w \ne 1$. From $\lvert\tau - i\rvert = \lvert w\rvert\,\lvert\tau + i\rvert$ we get
+$\lvert\tau - i\rvert \lt \lvert\tau + i\rvert$. (Here $\tau + i \ne 0$, since otherwise $\tau - i$ would be
+$0$ as well.) So $\operatorname{Im}\tau \gt 0$ by (1). Hence $C$ restricts to a bijection
+$\mathbb{H} \to B(0, 1)$, which is holomorphic with derivative $2i/(\tau + i)^2$ by part 4 of <Ref id="01R5" number />.
+
+<Diagram name="00NP-cayley-map" alt="Left: the upper half-plane with the horizontal lines at heights one half, 1 and 2 drawn solid and the vertical lines through minus 1, 0 and 1 drawn dashed. The points i and 1 + i on the line at height 1 are marked. Right: the unit disc. The three horizontal lines have become three circles that touch the boundary circle at the point 1, one inside the other. The vertical lines have become the horizontal diameter and two circular arcs ending at the point 1 and meeting the boundary at right angles. The image of i is the centre 0 and the image of 1 + i is marked below and to the right of the centre.">
+The Cayley map $C$ carries $\mathbb{H}$ onto the unit disc. The horizontal lines at heights $\tfrac12$, $1$
+and $2$ become circles touching the boundary at $1$. The dashed vertical lines become the horizontal
+diameter and two arcs ending at $1$. All crossings are still at right angles.
+</Diagram>
+
+Some values are $C(i) = 0$ and
+$$
+C(1 + i) = \frac{1}{1 + 2i} = \frac{1 - 2i}{5} ,
+$$
+of modulus squared $\tfrac15$. The real line, where (1) gives $\lvert C(\tau)\rvert = 1$, goes to the unit
+circle without the point $1$, and $\infty$ goes to $1$. So moving straight up in $\mathbb{H}$ means
+approaching the boundary point $1$ of the disc. This behaviour "as $\operatorname{Im}\tau \to \infty$" will
+matter a great deal for functions on $\mathbb{H}$.
+
+## Exercises
+
+<Exercise id="030D" difficulty="1">
+Verify the Cauchy-Riemann equations for $f(z) = 1/z$ on $\mathbb{C}^\times$ by writing $f = u + iv$
+explicitly, and check that $\det J_f(z) = \lvert z\rvert^{-4}$.
+
+<Solution>
+For $z = x + iy \ne 0$, $1/z = \bar z/\lvert z\rvert^2$, so with $\rho = x^2 + y^2$,
+$$
+u = \frac{x}{\rho}, \qquad v = -\frac{y}{\rho} .
+$$
+By the quotient rule in one variable,
+$$
+u_x = \frac{\rho - 2x^2}{\rho^2} = \frac{y^2 - x^2}{\rho^2}, \qquad
+v_y = -\frac{\rho - 2y^2}{\rho^2} = \frac{y^2 - x^2}{\rho^2},
+$$
+$$
+u_y = -\frac{2xy}{\rho^2}, \qquad v_x = \frac{2xy}{\rho^2} .
+$$
+So $u_x = v_y$ and $u_y = -v_x$ at every point of $\mathbb{C}^\times$. The partial derivatives are
+continuous there, so by <Ref id="01R3" number /> the function is holomorphic, with
+$f'(z) = u_x + iv_x = \bigl((y^2 - x^2) + 2ixy\bigr)/\rho^2 = -(x - iy)^2/\rho^2 = -\bar z^2/\lvert z\rvert^4 = -1/z^2$,
+as <Ref id="01R0" number /> predicts. Finally
+$\det J_f = u_x v_y - u_y v_x = \bigl((y^2 - x^2)^2 + 4x^2y^2\bigr)/\rho^4 = \rho^2/\rho^4 = \lvert z\rvert^{-4}$,
+which is $\lvert f'(z)\rvert^2 = \lvert z\rvert^{-4}$.
+</Solution>
+</Exercise>
+
+<Exercise id="030E" difficulty="2">
+Let $U$ be a connected open subset of $\mathbb{C}$ and $f$ holomorphic on $U$.
+
+1. Show that if $f$ takes only real values, then $f$ is constant.
+2. Show that if $\lvert f\rvert$ is constant on $U$, then $f$ is constant.
+
+Why are these false for real-differentiable maps of the plane?
+
+<Solution>
+Write $f = u + iv$. By <Ref id="01R2" number />, $f$ is real differentiable, so the partial derivatives of $u$ and $v$
+exist, and they satisfy the Cauchy-Riemann equations at every point.
+
+1. Here $v = 0$, so $v_x = v_y = 0$, hence $u_x = v_y = 0$ and $f' = u_x + iv_x = 0$ on $U$. By <Ref id="01R4" number />,
+   $f$ is constant.
+2. Let $\lvert f\rvert^2 = u^2 + v^2 = k$ on $U$. If $k = 0$, then $f = 0$. Otherwise differentiate
+   with respect to $x$ and to $y$ (product rule for partial derivatives):
+   $$
+   u u_x + v v_x = 0, \qquad u u_y + v v_y = 0 .
+   $$
+   Substitute $v_x = -u_y$ and $v_y = u_x$:
+   $$
+   u\,u_x - v\,u_y = 0, \qquad v\,u_x + u\,u_y = 0 .
+   $$
+   This is a linear system for $(u_x, u_y)$ with matrix $\begin{pmatrix} u & -v \\ v & u \end{pmatrix}$,
+   whose determinant is $u^2 + v^2 = k \ne 0$. So $u_x = u_y = 0$ at every point, hence
+   $f' = u_x + iv_x = u_x - iu_y = 0$, and $f$ is constant by <Ref id="01R4" number />.
+
+For real-differentiable maps both statements fail. The map $(x, y) \mapsto x$, that is
+$z \mapsto \operatorname{Re} z$, is real valued and not constant. The map $z \mapsto z/\lvert z\rvert$ on the connected open set
+$\mathbb{C}^\times$ is real differentiable (its components $x/\sqrt{x^2 + y^2}$ and
+$y/\sqrt{x^2 + y^2}$ have continuous partial derivatives), has modulus $1$ everywhere, and is not
+constant. The proofs
+used the Cauchy-Riemann equations at every step.
+</Solution>
+</Exercise>
+
+<Exercise id="030F" difficulty="2">
+Let $g \in \operatorname{SL}_2(\mathbb{R})$.
+
+1. Show that $g$ acts trivially on $\mathbb{H}$ (that is, $g \cdot \tau = \tau$ for every
+   $\tau \in \mathbb{H}$) if and only if $g = \pm I_2$. Conclude that the quotient group
+   $\operatorname{PSL}_2(\mathbb{R}) = \operatorname{SL}_2(\mathbb{R})/\lbrace \pm I_2\rbrace$ acts on
+   $\mathbb{H}$ and that only its identity element acts trivially.
+2. Show that the matrices fixing $i$ are exactly the rotation matrices
+   $\begin{pmatrix} \cos t & -\sin t \\ \sin t & \cos t \end{pmatrix}$, $t \in \mathbb{R}$.
+
+Part 1 is not a consequence of <Ref id="01R5" number />(3) alone, which is about fixing every point of
+$\hat{\mathbb{C}}$, a larger set than $\mathbb{H}$.
+
+<Solution>
+1. Certainly $\pm I_2$ act trivially. Conversely, let $g = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$
+   fix every $\tau \in \mathbb{H}$. Then $a\tau + b = \tau(c\tau + d)$, that is,
+   $$
+   c\tau^2 + (d - a)\tau - b = 0 \quad \text{for every } \tau \in \mathbb{H} .
+   $$
+   A polynomial with infinitely many roots is zero, and $\mathbb{H}$ is infinite, so $c = 0$,
+   $d = a$ and $b = 0$. Then $\det g = a^2 = 1$, so $a = \pm 1$ and $g = \pm I_2$.
+   The subgroup $\lbrace \pm I_2\rbrace$ is normal (it is central), and it acts trivially, so the
+   action descends to the quotient: $(\pm g) \cdot \tau = g \cdot \tau$ is well defined and the axioms
+   hold because they hold for $\operatorname{SL}_2(\mathbb{R})$. An element $\pm g$ of the quotient acts
+   trivially exactly when $g$ does, that is, when $g = \pm I_2$, the identity of the quotient.
+2. $g \cdot i = i$ means $ai + b = i(ci + d) = -c + di$, that is, $b = -c$ and $a = d$. Then
+   $\det g = a^2 + c^2 = 1$. By the angle theorem (<Ref id="01OU" number />) there is $t$ with
+   $(\cos t, \sin t) = (a, c)$, and then $g$ is the rotation matrix of $t$. Conversely, each rotation
+   matrix has $a = d = \cos t$, $b = -c = -\sin t$ and determinant $\cos^2 t + \sin^2 t = 1$, so it lies in
+   $\operatorname{SL}_2(\mathbb{R})$ and fixes $i$ by the same computation.
+
+With <Ref id="01R6" number />(4), part 2 identifies $\mathbb{H}$ with the coset space
+$\operatorname{SL}_2(\mathbb{R})/\operatorname{SO}_2(\mathbb{R})$, where $\operatorname{SO}_2(\mathbb{R})$
+is the group of rotation matrices: $g \mapsto g \cdot i$ is surjective and $g \cdot i = h \cdot i$
+exactly when $h^{-1}g$ fixes $i$.
+</Solution>
+</Exercise>
+
+<Exercise id="030G" difficulty="2">
+Write $\tau = x + iy$. Show that the measure $dx\,dy/y^2$ on $\mathbb{H}$ is invariant under
+$\operatorname{SL}_2(\mathbb{R})$: for every $g \in \operatorname{SL}_2(\mathbb{R})$ and every continuous
+$f \colon \mathbb{H} \to [0, \infty)$,
+$$
+\int_{\mathbb{H}} f(\tau)\,\frac{dx\,dy}{y^2} = \int_{\mathbb{H}} f(g \cdot \tau)\,\frac{dx\,dy}{y^2},
+$$
+both sides being integrals of nonnegative continuous functions over the open set $\mathbb{H}$, with
+values in $[0, \infty]$. Use the change of variables theorem of <Ref id="00NO" />.
+
+<Hint>
+
+Apply the theorem to $\varphi(\tau) = g \cdot \tau$, after checking its hypotheses with
+<Ref id="01R3" number /> and <Ref id="01R6" number />.
+
+</Hint>
+
+<Solution>
+Let $g = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$ and $\varphi \colon \mathbb{H} \to \mathbb{H}$,
+$\varphi(\tau) = g \cdot \tau$. We check the hypotheses of the change of variables theorem for
+nonnegative functions (<Ref id="00NO" />): $\varphi$ is a $C^1$ bijection between open subsets of
+$\mathbb{R}^2$ with $\det J_\varphi \ne 0$ everywhere.
+
+- It is a bijection of $\mathbb{H}$ by <Ref id="01R6" number />(2).
+- It is holomorphic with derivative $\varphi'(\tau) = (c\tau + d)^{-2}$, which is continuous on
+  $\mathbb{H}$ (a quotient of continuous functions with nonvanishing denominator). By <Ref id="01R3" number />, $\varphi$
+  is $C^1$.
+- By <Ref id="01R2" number />, $\det J_\varphi(\tau) = \lvert\varphi'(\tau)\rvert^2 = \lvert c\tau + d\rvert^{-4} \ne 0$.
+
+Now apply the theorem to the continuous nonnegative function $F(w) = f(w)/(\operatorname{Im} w)^2$ on
+$V = \mathbb{H}$:
+$$
+\int_{\mathbb{H}} F = \int_{\mathbb{H}} F(\varphi(\tau))\,\lvert\det J_\varphi(\tau)\rvert
+= \int_{\mathbb{H}} \frac{f(g \cdot \tau)}{(\operatorname{Im} g \cdot \tau)^2}\,\frac{1}{\lvert c\tau + d\rvert^4} .
+$$
+By <Ref id="01R6" number />(1) with $\det g = 1$, $(\operatorname{Im} g \cdot \tau)^2 = (\operatorname{Im}\tau)^2/\lvert c\tau + d\rvert^4$,
+so the integrand on the right is $f(g \cdot \tau)/(\operatorname{Im}\tau)^2$. The left side is
+$\int_{\mathbb{H}} f\,dx\,dy/y^2$, which proves the claim (as an equality in $[0, \infty]$).
+
+The same computation applies when $\varphi$ is restricted to an open subset $W \subseteq \mathbb{H}$, which it maps
+bijectively onto $g \cdot W$. With $f = 1$ it shows that the hyperbolic area $\int dx\,dy/y^2$ of $W$ equals that of
+$g \cdot W$. This is the area used for fundamental domains of $\operatorname{SL}_2(\mathbb{Z})$
+and, later, in the Petersson inner product on modular forms.
+</Solution>
+</Exercise>
+
+<Exercise id="030H" difficulty="3">
+Let $U \subseteq \mathbb{C}$ be open and $f$ holomorphic on $U$ with $f'$ continuous and nowhere zero.
+Show that $f(U)$ is open, and that if $f$ is injective then the inverse $f^{-1} \colon f(U) \to U$ is
+holomorphic with $(f^{-1})'(f(z)) = 1/f'(z)$.
+
+<Solution>
+By <Ref id="01R3" number />, $f$ is a $C^1$ map from $U \subseteq \mathbb{R}^2$ to $\mathbb{R}^2$, and by <Ref id="01R2" number />
+its Jacobian determinant $\lvert f'(z)\rvert^2$ is nonzero everywhere, so $Df(z)$ is invertible for every
+$z \in U$. The global inverse corollary (<Ref id="01QF" number />) gives that $f(U)$ is open (take $W = U$),
+and, when $f$ is injective, that $f^{-1}$ is $C^1$ with $D(f^{-1})(f(z)) = Df(z)^{-1}$.
+
+It remains to see that $f^{-1}$ is complex differentiable. By <Ref id="01R2" number />, $Df(z)$ is multiplication by
+$f'(z) \ne 0$. Its inverse linear map is multiplication by $1/f'(z)$, since
+$(1/f'(z)) \cdot (f'(z) h) = h$. So $D(f^{-1})(w)$, for $w = f(z)$, is multiplication by a complex
+number, and by <Ref id="01R2" number /> (condition 2) $f^{-1}$ is complex differentiable at $w$ with derivative
+$1/f'(z)$.
+
+The continuity hypothesis on $f'$ is needed only to apply the inverse function theorem, which asks for
+a $C^1$ map; once <Ref id="00NS" /> shows that $f'$ is always continuous, the statement holds for every
+holomorphic $f$ with $f'$ nowhere zero.
+</Solution>
+</Exercise>
+
+<Exercise id="1UUE" difficulty="1">
+Let $S(\tau) = -1/\tau$. Show that $S$ maps the horizontal line $\lbrace \operatorname{Im}\tau = 1\rbrace$
+onto the circle of centre $\tfrac12 i$ and radius $\tfrac12$, without the point $0$. Which point of the line
+goes to the top of the circle?
+
+<Solution>
+For $w \in \mathbb{C}$ we have
+$\lvert w - \tfrac12 i\rvert^2 = \lvert w\rvert^2 - \operatorname{Im} w + \tfrac14$. So $w$ lies on the circle
+exactly when $\lvert w\rvert^2 = \operatorname{Im} w$.
+
+Let $\tau = x + i$ and $w = S(\tau)$. Then $w \ne 0$, $\lvert w\rvert^2 = 1/\lvert\tau\rvert^2$, and
+$\operatorname{Im} w = \operatorname{Im}\tau/\lvert\tau\rvert^2 = 1/\lvert\tau\rvert^2$ by part 1 of <Ref id="01R6" number />. So
+$w$ lies on the circle. Conversely, let $w \ne 0$ lie on the circle, so that
+$\operatorname{Im} w = \lvert w\rvert^2 \gt 0$. Put $\tau = S(w)$. Then
+$\operatorname{Im}\tau = \operatorname{Im} w/\lvert w\rvert^2 = 1$, and $S(\tau) = S(S(w)) = w$. So every point of
+the circle except $0$ is reached.
+
+The top of the circle is $i$, and it is the image of $i$. The points $x + i$ with $\lvert x\rvert$ large go
+to points close to $0$.
+</Solution>
+</Exercise>
+
+## Where this leads
+
+This chapter fixed what a holomorphic function is and gave three ways to recognise one: the limit of
+difference quotients, the Cauchy-Riemann equations, and the rules for building new holomorphic
+functions from old ones. The next chapter, <Ref id="00NQ" />, adds the most important source of examples.
+Every power series is holomorphic inside its disc of convergence, and the exponential function becomes a
+holomorphic function on all of $\mathbb{C}$. The theorem on zero derivatives is used there to show that two
+logarithms on a connected set differ by a constant.
+
+The identity $\det J_f = \lvert f'\rvert^2$ links complex analysis to the real calculus of
+<Ref id="00NN" />. It is how the holomorphic inverse function theorem is proved in <Ref id="00NT" />,
+and how areas transform in the change of variables formula of <Ref id="00NO" />.
+
+The action of $\operatorname{SL}_2(\mathbb{R})$ on $\mathbb{H}$ is taken up in <Ref id="002I" />, which
+restricts it to the subgroup $\operatorname{SL}_2(\mathbb{Z})$ of integer matrices and describes a region that
+represents every orbit. The factor $(c\tau + d)^{-2}$, which appeared here as the derivative of
+$\tau \mapsto g \cdot \tau$, is the first instance of the factors $(c\tau + d)^k$ in the definition of modular
+forms of weight $k$. Weight $2$ is the case that matters for elliptic curves.

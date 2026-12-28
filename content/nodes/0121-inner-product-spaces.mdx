@@ -1,0 +1,665 @@
+---
+id: "0121"
+title: "Inner product spaces"
+summary: "Real and complex inner products, the Cauchy-Schwarz inequality, Gram-Schmidt and orthonormal bases, orthogonal projection, and the adjoint of a linear map."
+kind: definition
+area: linear-algebra
+level: undergrad
+unit: linear-algebra
+requires: ["0120"]
+recommended: ["0086"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "axler Ch. 6 and §7.A"
+  - "halmos Ch. III"
+lean:
+  - "Inner"
+  - "InnerProductSpace"
+  - "LinearMap.adjoint"
+tags: []
+---
+
+Let $w = (2, 1)$ and $v = (3, 4)$ in the plane. Which point of the line through $0$ and $w$ is closest
+to $v$? The points of the line are the multiples $cw$, so we must choose the number $c$. School
+geometry suggests dropping a perpendicular from $v$ to the line. The point $cw$ is its foot
+when $v - cw$ is perpendicular to $w$, and the dot product turns this into an equation for $c$:
+$$
+0 = (v - cw) \cdot w = v \cdot w - c\,(w \cdot w) = 10 - 5c .
+$$
+So $c = 2$, and the closest point should be $p = (4, 2)$. The perpendicular is $v - p = (-1, 2)$, of length
+$\sqrt5$.
+
+<Diagram name="0121-closest-point" alt="The line through 0 and w = (2, 1) in the plane, and the vector v = (3, 4). The perpendicular from v meets the line at p = cw = (4, 2), with a right angle marked there, and is labelled u = v - cw. A dashed segment joins v to another point q of the line, between 0 and w.">
+The perpendicular from $v$ meets the line $\mathbb{R}w$ at $p$. Any other point $q$ of the line is
+further from $v$, because $q$, $p$ and $v$ form a right-angled triangle in which the segment from $q$
+to $v$ is the longest side.
+</Diagram>
+
+Look at what the computation used. We expanded the dot product, which needs only that it is
+linear in each argument. We divided by $w \cdot w$, which needs $w \cdot w \neq 0$ for $w \neq 0$. We did
+not use that the vectors lie in a plane, or even that they have coordinates. So the same argument
+should work for vectors in $\mathbb{R}^n$, and for polynomials or matrices, as soon as we have
+something that behaves like the dot product. In the language of <Ref id="0120" />, over the real
+numbers that something is a symmetric bilinear form whose quadratic form is positive definite.
+
+Over the complex numbers the dot product is the wrong thing to copy. Already on $\mathbb{C}$ it would give
+$i \cdot i = -1$, a negative "squared length". On $\mathbb{C}^2$ the nonzero vector $(1, i)$ would have
+squared length $1 + i^2 = 0$. The squared length that we want for a complex number $z$ is
+$\lvert z\rvert^2 = z\bar z$, which is never negative. So on $\mathbb{C}^n$ we put a conjugate on the
+second vector:
+$$
+\langle v, w\rangle = v_1\overline{w_1} + \dots + v_n\overline{w_n}.
+$$
+Now $\langle v, v\rangle = \lvert v_1\rvert^2 + \dots + \lvert v_n\rvert^2$, which is positive for
+$v \neq 0$. There is a price. The expression $\langle v, w\rangle$ is linear in $v$, but not quite linear in
+$w$: multiplying $w$ by $c$ multiplies $\langle v, w\rangle$ by $\bar c$.
+
+In this chapter we define inner products over $\mathbb{R}$ and $\mathbb{C}$ together, and find out how much of
+plane geometry survives. At the end we use them to study linear maps.
+
+## Inner products
+
+Throughout, $\mathbb{K}$ is $\mathbb{R}$ or $\mathbb{C}$, and $\bar c$ is the complex conjugate of
+$c \in \mathbb{K}$ (so $\bar c = c$ when $\mathbb{K} = \mathbb{R}$).
+
+<Definition id="021P" name="Inner product">
+An *inner product* on a $\mathbb{K}$-vector space $V$ is a map
+$\langle \cdot\,, \cdot \rangle \colon V \times V \to \mathbb{K}$ such that for all
+$u, v, w \in V$ and $a \in \mathbb{K}$:
+1. $\langle au + v, w\rangle = a\langle u, w\rangle + \langle v, w\rangle$ (linear in the first variable);
+2. $\langle w, v\rangle = \overline{\langle v, w\rangle}$;
+3. $\langle v, v\rangle > 0$ for $v \neq 0$.
+
+A vector space with a chosen inner product is an *inner product space*.
+The *norm* is $\lVert v\rVert = \sqrt{\langle v, v\rangle}$. Vectors $v, w$ are *orthogonal* if
+$\langle v, w\rangle = 0$. A list $e_1, \dots, e_k$ is *orthonormal* if
+$\langle e_i, e_j\rangle$ is $1$ for $i = j$ and $0$ otherwise. For a subset $U \subseteq V$,
+$U^\perp = \lbrace v : \langle u, v\rangle = 0 \text{ for all } u \in U \rbrace$.
+</Definition>
+
+Three remarks show that the definition makes sense and fix how we calculate with it.
+
+- *The number $\langle v, v\rangle$ is real.* Condition (2) with $w = v$ says that
+  $\langle v, v\rangle$ equals its own conjugate. So the inequality in (3) is meaningful also over
+  $\mathbb{C}$.
+- *The zero vector.* Taking $a = 1$ and $u = v = 0$ in (1) gives
+  $\langle 0, w\rangle = 2\langle 0, w\rangle$, so $\langle 0, w\rangle = 0$. In particular the norm
+  of $0$ is $0$, and by (3) no other vector has norm $0$.
+- *The second variable.* Conditions (1) and (2) together give
+  $$
+  \langle w, au + v\rangle = \overline{\langle au + v, w\rangle} = \bar a\langle w, u\rangle + \langle w, v\rangle .
+  $$
+  A map with this property, additive and pulling scalars out as their conjugates, is called
+  *conjugate-linear*. So an inner product is conjugate-linear in its second variable.
+
+The formula of the opening defines an inner product on $\mathbb{C}^n$, and on $\mathbb{R}^n$, where it is the dot product.
+We call it the *standard inner product*. The standard basis of $\mathbb{K}^n$ is orthonormal for it.
+
+Over $\mathbb{R}$ the conjugate does nothing, and (2) says that the form is symmetric. So a real inner
+product is exactly a symmetric bilinear form whose quadratic form $v \mapsto \langle v, v\rangle$ is
+positive definite, in the sense of <Ref id="0120" />. Over $\mathbb{C}$ an inner product is not a
+bilinear form, because of the conjugates.
+
+The norm scales as a length should: $\lVert av\rVert = \lvert a\rvert\lVert v\rVert$, since
+$\langle av, av\rangle = a\bar a\langle v, v\rangle = \lvert a\rvert^2\langle v, v\rangle$. So every
+nonzero vector $v$ can be scaled to the vector $v/\lVert v\rVert$ of norm $1$.
+
+<Aside kind="note">
+Some books, especially in physics, make the inner product linear in the *second* variable. We make
+it linear in the first, which is also the convention for the inner products on modular forms used
+later in the book.
+</Aside>
+
+<Exercise id="1UTN" kind="check">
+In $\mathbb{C}^2$ with the standard inner product, compute $\langle v, w\rangle$ and
+$\langle w, v\rangle$ for $v = (1, i)$ and $w = (1, 1)$, and the norm of $v$.
+
+<Solution>
+
+We get $\langle v, w\rangle = 1 \cdot 1 + i \cdot 1 = 1 + i$ and
+$\langle w, v\rangle = 1 \cdot 1 + 1 \cdot \bar i = 1 - i$, which is the conjugate of the first, as
+condition (2) says. The norm of $v$ is $\sqrt{1 \cdot 1 + i \cdot \bar i} = \sqrt2$.
+
+</Solution>
+</Exercise>
+
+## Lengths and the Cauchy-Schwarz inequality
+
+In the opening example $v = (3, 4)$ has $\lVert v\rVert^2 = 25$. The foot $p = (4, 2)$ has
+$\lVert p\rVert^2 = 20$ and the perpendicular $(-1, 2)$ has squared length $5$. The equation $25 = 20 + 5$ is
+Pythagoras' theorem for the triangle in the figure. In particular the shadow $p$ of $v$ on the line is no longer than $v$
+itself. This last remark, written out for a general inner product, is the most useful inequality of the
+subject.
+
+<Theorem id="021R" name="Pythagoras and Cauchy-Schwarz">
+Let $V$ be an inner product space over $\mathbb{K}$ and $v, w \in V$.
+1. If $\langle v, w\rangle = 0$ then $\lVert v + w\rVert^2 = \lVert v\rVert^2 + \lVert w\rVert^2$.
+2. (Cauchy-Schwarz) $\lvert\langle v, w\rangle\rvert \le \lVert v\rVert\lVert w\rVert$, with
+   equality if and only if $v$ and $w$ are linearly dependent.
+3. (Triangle inequality) $\lVert v + w\rVert \le \lVert v\rVert + \lVert w\rVert$.
+</Theorem>
+
+<Proof>
+**(1)** Expanding with the first two conditions of the definition,
+$$
+\lVert v + w\rVert^2 = \lVert v\rVert^2 + \langle v, w\rangle + \langle w, v\rangle + \lVert w\rVert^2 . \tag{*}
+$$
+The two middle terms are $0$ and its conjugate.
+
+**(2)** If $w = 0$, both sides are $0$, and $v, w$ are dependent. So let $w \neq 0$. As in the
+opening, we drop a perpendicular from $v$ to the line through $w$. Put
+$$
+c = \frac{\langle v, w\rangle}{\lVert w\rVert^2} \qquad \text{and} \qquad u = v - cw .
+$$
+Then $\langle u, w\rangle = \langle v, w\rangle - c\lVert w\rVert^2 = 0$. So $u$ is orthogonal to $w$, and
+hence to $cw$. Pythagoras, applied to $v = u + cw$, gives
+$$
+\lVert v\rVert^2 = \lVert u\rVert^2 + \lvert c\rvert^2\lVert w\rVert^2
+= \lVert u\rVert^2 + \frac{\lvert\langle v, w\rangle\rvert^2}{\lVert w\rVert^2}
+\ge \frac{\lvert\langle v, w\rangle\rvert^2}{\lVert w\rVert^2}.
+$$
+Multiplying by $\lVert w\rVert^2$ and taking square roots of these non-negative numbers gives the
+inequality.
+
+Equality holds exactly when $\lVert u\rVert = 0$, that is, when $u = 0$ and $v = cw$. In that case $v$ and $w$
+are dependent. Conversely, if $v$ and $w$ are dependent, then $v = aw$ for some $a \in \mathbb{K}$, because $w \neq 0$. Then
+$c = a\langle w, w\rangle/\lVert w\rVert^2 = a$, so $u = 0$ and equality holds.
+
+**(3)** Write $\operatorname{Re} z$ for the real part of $z$. The middle terms of $(*)$ are conjugate to
+each other, so their sum is $2\operatorname{Re}\langle v, w\rangle$. Since
+$\operatorname{Re} z \le \lvert z\rvert$, part (2) gives
+$$
+\lVert v + w\rVert^2 \le \lVert v\rVert^2 + 2\lVert v\rVert\lVert w\rVert + \lVert w\rVert^2 = (\lVert v\rVert + \lVert w\rVert)^2 .
+$$
+Taking square roots gives the triangle inequality.
+</Proof>
+
+For $v = (3, 4)$ and $w = (2, 1)$ the Cauchy-Schwarz inequality says $10 \le 5\sqrt5$, and
+$5\sqrt5 = \sqrt{125}$ is indeed larger than $10 = \sqrt{100}$. Applied to $(a_1, \dots, a_n)$ and
+$(1, \dots, 1)$ in $\mathbb{R}^n$, it says
+$$
+(a_1 + \dots + a_n)^2 \le n\,(a_1^2 + \dots + a_n^2) ,
+$$
+with equality only when all $a_i$ are equal. This is not evident without the theorem.
+
+Over $\mathbb{R}$ the inequality also lets us define angles. For nonzero $v$ and $w$ the number
+$\langle v, w\rangle / (\lVert v\rVert\lVert w\rVert)$ lies between $-1$ and $1$, so it is $\cos\theta$ for exactly
+one angle $\theta$ with $0 \le \theta \le \pi$. In the plane this is the usual angle.
+
+Positivity, condition (3), cannot be dropped. For the symmetric form
+$h(x, y) = x_1y_1 - x_2y_2$ on $\mathbb{R}^2$, take $v = (1, 1)$ and $w = (1, 0)$. Then $h(v, w) = 1$, but
+$h(v, v)h(w, w) = 0 \cdot 1 = 0$, so the inequality $h(v, w)^2 \le h(v, v)h(w, w)$ is false.
+
+## Gram-Schmidt
+
+Coordinates are easiest to compute in an orthonormal basis. If $v = a_1e_1 + \dots + a_ne_n$ with
+$e_1, \dots, e_n$ orthonormal, then taking the inner product with $e_l$ leaves only one term, and
+$a_l = \langle v, e_l\rangle$. There is no system of equations to solve. So we want to know that
+orthonormal bases exist, and how to find one.
+
+The perpendicular of the opening shows the way. Start with the basis $v_1 = (2, 1)$, $v_2 = (3, 4)$ of
+$\mathbb{R}^2$. Scale the first vector to norm $1$, which gives $e_1 = (2, 1)/\sqrt5$. Replace the
+second vector by its perpendicular to the first line, $u_2 = v_2 - 2v_1 = (-1, 2)$, and scale that, which gives
+$e_2 = (-1, 2)/\sqrt5$. For a longer list we continue in the same way: from each new vector we
+subtract its components along the vectors already found, and scale what is left.
+
+<Theorem id="021S" name="Gram-Schmidt">
+Let $v_1, \dots, v_k$ be linearly independent in an inner product space $V$. There is an orthonormal
+list $e_1, \dots, e_k$ with $\operatorname{span}(e_1, \dots, e_j) = \operatorname{span}(v_1, \dots, v_j)$
+for each $j$, given recursively by
+$$
+u_j = v_j - \sum_{i \lt j} \langle v_j, e_i\rangle e_i, \qquad e_j = u_j / \lVert u_j\rVert.
+$$
+Consequently every finite-dimensional inner product space has an orthonormal basis, and every
+orthonormal list in it extends to one. If $e_1, \dots, e_n$ is an orthonormal basis, then for every
+$v \in V$
+$$
+v = \sum_{i=1}^n \langle v, e_i\rangle e_i, \qquad \lVert v\rVert^2 = \sum_{i=1}^n \lvert\langle v, e_i\rangle\rvert^2.
+$$
+</Theorem>
+
+<Proof>
+**Step 1: the process works.** We show by induction on $j$ that $e_1, \dots, e_j$ are well defined and
+orthonormal, and span the same space as $v_1, \dots, v_j$. For $j = 0$ both lists are empty.
+Suppose that the claim holds for $j - 1$.
+
+*We never divide by $0$.* The vector $u_j$ is $v_j$ minus an element of
+$\operatorname{span}(e_1, \dots, e_{j-1}) = \operatorname{span}(v_1, \dots, v_{j-1})$. If $u_j$ were
+$0$, then $v_j$ would lie in the span of $v_1, \dots, v_{j-1}$, which contradicts independence. So $u_j \neq 0$ and
+$e_j$ is defined.
+
+*The new vector is orthogonal to the old ones.* For $l \lt j$,
+$$
+\langle u_j, e_l\rangle = \langle v_j, e_l\rangle - \sum_{i \lt j}\langle v_j, e_i\rangle\langle e_i, e_l\rangle
+= \langle v_j, e_l\rangle - \langle v_j, e_l\rangle = 0,
+$$
+because $\langle e_i, e_l\rangle$ is $1$ for $i = l$ and $0$ otherwise. So $e_j$ is orthogonal to
+$e_1, \dots, e_{j-1}$, and it has norm $1$.
+
+*The spans agree.* By construction $e_j$ is a combination of $v_j$ and $e_1, \dots, e_{j-1}$, and $v_j$ is a combination of
+$e_1, \dots, e_j$. Together with the claim for $j - 1$, this shows that each of the two lists lies in the
+span of the other.
+
+**Step 2: orthonormal bases exist.** First, an orthonormal list is linearly independent: if
+$\sum_i a_ie_i = 0$, then taking the inner product with $e_l$ gives $a_l = 0$. Now let $e_1, \dots, e_k$ be an
+orthonormal list in a finite-dimensional $V$. Extend it to a basis
+$e_1, \dots, e_k, v_{k+1}, \dots, v_n$ (<Ref id="01IJ" number />) and apply the process. It leaves
+$e_1, \dots, e_k$ unchanged, because each of them is already orthogonal to the earlier ones and has norm
+$1$. The result is an orthonormal basis that contains the given list. Starting from the empty list, we
+see that every finite-dimensional $V$ has an orthonormal basis.
+
+**Step 3: the formulas.** Let $v = \sum_i a_ie_i$. The inner product with $e_l$ gives
+$a_l = \langle v, e_l\rangle$, which is the first formula. For the second,
+$$
+\langle v, v\rangle = \sum_{i,l} a_i\bar a_l\langle e_i, e_l\rangle = \sum_i \lvert a_i\rvert^2 .
+$$
+</Proof>
+
+The second formula is Pythagoras' theorem in dimension $n$. The first says that a vector is the sum of
+its components along the axes $\mathbb{K}e_i$. In the example, $v = (3, 4)$ has
+$\langle v, e_1\rangle = 10/\sqrt5 = 2\sqrt5$ and $\langle v, e_2\rangle = 5/\sqrt5 = \sqrt5$, and
+$(2\sqrt5)^2 + (\sqrt5)^2 = 20 + 5 = 25 = \lVert v\rVert^2$.
+
+If the vectors $v_1, \dots, v_k$ are dependent, the process breaks down at a definite place. The first $v_j$ that lies in
+the span of the earlier vectors has $u_j = 0$, and $u_j$ cannot be scaled to norm $1$.
+
+## Orthogonal projection
+
+We return to the question of the closest point, now for a subspace $U$ of any finite dimension in place
+of the line. With an orthonormal basis of $U$ at hand, the answer can be written down: add up the
+components of $v$ along the basis vectors.
+
+<Theorem id="021T" name="Orthogonal projection">
+Let $V$ be an inner product space and $U \subseteq V$ a finite-dimensional subspace with orthonormal
+basis $e_1, \dots, e_k$. Then $V = U \oplus U^\perp$, and the projection onto $U$ along $U^\perp$ is
+$P_U(v) = \sum_{i=1}^k \langle v, e_i\rangle e_i$. Moreover $P_U(v)$ is the unique point of $U$
+closest to $v$: $\lVert v - u\rVert > \lVert v - P_U(v)\rVert$ for every $u \in U$ other than $P_U(v)$.
+</Theorem>
+
+Here "the projection onto $U$ along $U^\perp$" is the linear map that sends $v = p + q$, with $p \in U$ and
+$q \in U^\perp$, to $p$. We call it the *orthogonal projection* onto $U$.
+
+<Proof>
+**The decomposition.** For $v \in V$ put $p = \sum_i\langle v, e_i\rangle e_i \in U$. For each $l$,
+$$
+\langle v - p, e_l\rangle = \langle v, e_l\rangle - \langle v, e_l\rangle = 0 .
+$$
+So $v - p$ is orthogonal to each $e_l$. By conjugate-linearity in the second variable, it is
+orthogonal to every vector of $U$. Hence $v = p + (v - p)$ with $p \in U$ and $v - p \in U^\perp$, and
+$V = U + U^\perp$. If $u \in U \cap U^\perp$, then $\langle u, u\rangle = 0$, so $u = 0$. So the sum is
+direct, and $p$ is the component of $v$ in $U$, that is, $p = P_U(v)$.
+
+**The closest point.** Let $u \in U$. Then
+$$
+v - u = \bigl(v - P_U(v)\bigr) + \bigl(P_U(v) - u\bigr) .
+$$
+The first summand lies in $U^\perp$ and the second in $U$, so they are orthogonal. By Pythagoras
+$$
+\lVert v - u\rVert^2 = \lVert v - P_U(v)\rVert^2 + \lVert P_U(v) - u\rVert^2 .
+$$
+This is larger than $\lVert v - P_U(v)\rVert^2$ unless $u = P_U(v)$.
+</Proof>
+
+The second half of the proof is the figure of the opening, with $q = u$ and $p = P_U(v)$. The formula for $P_U$ uses an
+orthonormal basis, but its result does not depend on which one we choose, because $U$ alone determines
+the decomposition.
+
+For the line $U = \mathbb{R}w$ with $w = (2, 1)$ and $e_1 = w/\sqrt5$, we get for
+$v = (v_1, v_2)$
+$$
+P_U(v) = \tfrac15(2v_1 + v_2)\,(2, 1), \qquad \text{with matrix } \
+\frac15\begin{pmatrix} 4 & 2 \\ 2 & 1 \end{pmatrix},
+$$
+and it sends $(3, 4)$ to $\tfrac15(20, 10) = (4, 2)$, as it should.
+
+Compare the theorem with the lemma on orthogonal complements for bilinear forms (<Ref id="01L2" number />). There we had to
+assume that the form is nondegenerate on $U$. Here positivity guarantees this for every $U$, because
+$\langle u, u\rangle = 0$ is impossible for $u \neq 0$. The space $V$ may have infinite dimension,
+but the finite dimension of $U$ is needed, as the last example below shows.
+
+## The adjoint
+
+We turn from vectors to linear maps. For a real $m \times n$ matrix $A$ and vectors
+$v \in \mathbb{R}^n$, $w \in \mathbb{R}^m$, write the dot product as a matrix product,
+$v \cdot w = v^{\mathsf{T}}w$. Then
+$$
+(Av) \cdot w = (Av)^{\mathsf{T}}w = v^{\mathsf{T}}A^{\mathsf{T}}w = v \cdot (A^{\mathsf{T}}w).
+$$
+So a matrix applied on one side of the dot product can be moved to the other side, if we replace it by its
+transpose. For example, let $A = \begin{pmatrix} 1 & 2 \\ 0 & 1 \end{pmatrix}$, $v = (3, 4)$ and
+$w = (2, 1)$. Then $Av = (11, 4)$ and $(Av) \cdot w = 26$. On the other side
+$A^{\mathsf{T}}w = (2, 5)$ and $v \cdot (A^{\mathsf{T}}w) = 6 + 20 = 26$.
+
+The property "it can be moved to the other side" makes sense for every inner product space, with no
+matrices in sight.
+
+<Definition id="021Q" name="The adjoint">
+Let $V$ and $W$ be finite-dimensional inner product spaces over $\mathbb{K}$ and
+$T \colon V \to W$ linear. An *adjoint* of $T$ is a linear map $T^* \colon W \to V$ with
+$$
+\langle Tv, w\rangle = \langle v, T^*w\rangle \quad \text{for all } v \in V, w \in W.
+$$
+For a matrix $A \in M_{m \times n}(\mathbb{K})$ we write $A^* = \overline{A}^{\mathsf{T}}$ for the
+conjugate transpose.
+</Definition>
+
+On the left the inner product is that of $W$, and on the right that of $V$. For the dot product, the
+computation above shows that $A^{\mathsf{T}}$ is an adjoint of $A$. Over $\mathbb{C}$ a conjugate
+appears. For multiplication by a complex number $a$ on $\mathbb{C}$ we have
+$\langle av, w\rangle = av\bar w = v\,\overline{\bar aw} = \langle v, \bar aw\rangle$, so the adjoint is
+multiplication by $\bar a$.
+
+Does every $T$ have an adjoint? For a fixed $w$, the vector $T^*w$ has to satisfy
+$\langle v, T^*w\rangle = \langle Tv, w\rangle$ for all $v$. The right-hand side is a linear
+functional of $v$. So the question becomes whether a given functional can be written as
+$\langle \cdot\,, u\rangle$ for some vector $u$. On $\mathbb{R}^n$ it can, because a functional is
+$v \mapsto y_1v_1 + \dots + y_nv_n$ for some $y$, which is the dot product with $y$. The first part of the
+theorem shows that this is always so in finite dimension, and the rest follows from it.
+
+<Theorem id="021U" name="Riesz representation and adjoints">
+Let $V$ and $W$ be finite-dimensional inner product spaces over $\mathbb{K}$.
+1. For every linear functional $\lambda \colon V \to \mathbb{K}$ there is a unique $w \in V$ with
+   $\lambda(v) = \langle v, w\rangle$ for all $v$.
+2. Every linear $T \colon V \to W$ has exactly one adjoint $T^*$. Moreover $(S + T)^* = S^* + T^*$,
+   $(aT)^* = \bar aT^*$, $(T^*)^* = T$, $(RT)^* = T^*R^*$ for linear $R \colon W \to X$ into a third
+   finite-dimensional inner product space $X$, and the
+   identity is its own adjoint.
+3. If $A$ is the matrix of $T$ in orthonormal bases of $V$ and $W$, the matrix of $T^*$ in the same
+   bases is $A^*$.
+4. $\ker T^* = (\operatorname{im} T)^\perp$.
+</Theorem>
+
+<Proof>
+We use one observation several times. If $\langle v, w\rangle = \langle v, w'\rangle$ for all
+$v \in V$, then $w = w'$. Indeed $\langle v, w - w'\rangle = 0$ for all $v$, and taking $v = w - w'$
+gives $\lVert w - w'\rVert = 0$.
+
+**(1)** Uniqueness is the observation. For existence, take an orthonormal basis $e_1, \dots, e_n$ of $V$ and
+put $w = \sum_i \overline{\lambda(e_i)}\,e_i$. By conjugate-linearity in the second variable,
+$$
+\langle e_l, w\rangle = \sum_i \lambda(e_i)\langle e_l, e_i\rangle = \lambda(e_l) .
+$$
+Both $\lambda$ and $\langle \cdot\,, w\rangle$ are linear, and they agree on a basis, so they are equal.
+
+**(2)** *Existence and uniqueness.* Fix $w \in W$. The map $v \mapsto \langle Tv, w\rangle$ is a linear
+functional on $V$. By (1) there is exactly one vector in $V$, which we call $T^*w$, with
+$\langle Tv, w\rangle = \langle v, T^*w\rangle$ for all $v$. So there is exactly one map $T^*$ with the
+required property, and we must check that it is linear. For $w, w' \in W$, $a \in \mathbb{K}$ and every $v \in V$,
+$$
+\begin{aligned}
+\langle v, T^*(aw + w')\rangle &= \langle Tv, aw + w'\rangle = \bar a\langle Tv, w\rangle + \langle Tv, w'\rangle \\
+&= \bar a\langle v, T^*w\rangle + \langle v, T^*w'\rangle = \langle v, aT^*w + T^*w'\rangle .
+\end{aligned}
+$$
+The scalar $a$ came out conjugated and went back in conjugated. By the observation,
+$T^*(aw + w') = aT^*w + T^*w'$.
+
+*The rules.* In each case we show that the map on the right-hand side has the property that defines the
+adjoint on the left. As there is only one adjoint, the two are equal. For all $v$, $w$ and $x$ in the
+relevant spaces,
+$$
+\begin{aligned}
+\langle (S + T)v, w\rangle &= \langle Sv, w\rangle + \langle Tv, w\rangle = \langle v, (S^* + T^*)w\rangle, \\
+\langle aTv, w\rangle &= a\langle v, T^*w\rangle = \langle v, \bar aT^*w\rangle, \\
+\langle T^*w, v\rangle &= \overline{\langle v, T^*w\rangle} = \overline{\langle Tv, w\rangle} = \langle w, Tv\rangle, \\
+\langle RTv, x\rangle &= \langle Tv, R^*x\rangle = \langle v, T^*R^*x\rangle .
+\end{aligned}
+$$
+The third line says that $T$ is the adjoint of $T^*$. For the identity map $I$,
+$\langle Iv, w\rangle = \langle v, w\rangle = \langle v, Iw\rangle$.
+
+**(3)** Let $e_1, \dots, e_n$ and $f_1, \dots, f_m$ be the orthonormal bases of $V$ and $W$. The $j$-th column of
+$A$ holds the coordinates of $Te_j$, and by the formula for coordinates in an orthonormal basis
+(<Ref id="021S" number />) $A_{ij} = \langle Te_j, f_i\rangle$. In the same way the $(i, j)$ entry of the
+matrix of $T^*$ is
+$$
+\langle T^*f_j, e_i\rangle = \overline{\langle e_i, T^*f_j\rangle} = \overline{\langle Te_i, f_j\rangle} = \overline{A_{ji}} ,
+$$
+which is the $(i, j)$ entry of $A^*$.
+
+**(4)** By the observation, $T^*w = 0$ if and only if $\langle v, T^*w\rangle = 0$ for all $v$. This says that
+$\langle Tv, w\rangle = 0$ for all $v$, that is, $w \in (\operatorname{im} T)^\perp$.
+</Proof>
+
+In part 3 the bases must be orthonormal. On $\mathbb{R}^2$ let $T$ be the map $(x_1, x_2) \mapsto (x_1, 0)$. Its
+matrix in the standard basis is $\operatorname{diag}(1, 0)$, which equals its transpose, so
+$T^* = T$. In the basis $(1, 0), (1, 1)$, which is not orthonormal, both vectors are sent to $(1, 0)$, so the matrix of
+$T$ is $\begin{pmatrix} 1 & 1 \\ 0 & 0 \end{pmatrix}$. As $T^* = T$, this is also the matrix of
+$T^*$, and it is not the transpose of itself.
+
+The matrix $\tfrac15\begin{pmatrix} 4 & 2 \\ 2 & 1 \end{pmatrix}$ of the projection onto the line through
+$(2, 1)$ is symmetric. So this projection is its own adjoint. Exercise 6 shows that this is no
+accident of the example: among the projections, the orthogonal ones are exactly those with $P^* = P$.
+
+**Adjoint and transpose.** The star here does not mean the dual space $V^*$ of <Ref id="00N2" />. The
+transpose $T^{\mathsf{t}}$ of that chapter goes from $W^*$ to $V^*$, between spaces of functionals,
+and sends $\lambda$ to $\lambda \circ T$. The adjoint $T^*$ goes from $W$ to $V$, between the spaces themselves. Part 1
+of the theorem connects them, because it matches functionals with vectors. If $\lambda = \langle \cdot\,, w\rangle$ is the functional on $W$ that
+matches $w$, then
+$$
+T^{\mathsf{t}}\lambda = \lambda \circ T = \langle T\,\cdot\,, w\rangle = \langle \cdot\,, T^*w\rangle ,
+$$
+which is the functional on $V$ that matches $T^*w$. So the adjoint is the transpose, read through the
+inner products. Over $\mathbb{C}$ the matching $w \mapsto \langle \cdot\,, w\rangle$ is conjugate-linear,
+and this is why the matrix of the adjoint is the conjugate transpose and not the transpose.
+
+## Examples
+
+**Gram-Schmidt on polynomials.** On the real polynomials of degree at most $2$, put
+$$
+\langle f, g\rangle = f(-1)g(-1) + f(0)g(0) + f(1)g(1).
+$$
+This is bilinear and symmetric. For positivity, note that
+$\langle f, f\rangle = f(-1)^2 + f(0)^2 + f(1)^2$ is a sum of squares, and it is $0$ only if $f$
+vanishes at $-1$, $0$ and $1$. A nonzero polynomial of degree at most $2$ has at most two roots
+(<Ref id="01A6" number />, part 2). So $\langle f, f\rangle > 0$ for $f \neq 0$, and we have an inner product.
+
+We apply Gram-Schmidt to $1, x, x^2$.
+
+- First, $\lVert 1\rVert^2 = 1 + 1 + 1 = 3$, so $e_1 = 1/\sqrt3$.
+- Next, $\langle x, 1\rangle = -1 + 0 + 1 = 0$, so $x$ is already orthogonal to $e_1$. As
+  $\lVert x\rVert^2 = 1 + 0 + 1 = 2$, we get $e_2 = x/\sqrt2$.
+- Finally, $\langle x^2, 1\rangle = 1 + 0 + 1 = 2$ and $\langle x^2, x\rangle = -1 + 0 + 1 = 0$. So
+  $u_3 = x^2 - \tfrac{2}{\sqrt3}e_1 = x^2 - \tfrac23$. Its values at $-1, 0, 1$ are
+  $\tfrac13, -\tfrac23, \tfrac13$, so $\lVert u_3\rVert^2 = \tfrac19 + \tfrac49 + \tfrac19 = \tfrac23$ and
+  $e_3 = \sqrt{3/2}\,(x^2 - \tfrac23)$.
+
+Now let $U$ be the polynomials of degree at most $1$, with orthonormal basis $e_1, e_2$. The
+projection of $x^2$ onto $U$ is
+$$
+P_U(x^2) = \langle x^2, e_1\rangle e_1 + \langle x^2, e_2\rangle e_2 = \tfrac{2}{\sqrt3} \cdot \tfrac{1}{\sqrt3} + 0 = \tfrac23 .
+$$
+By the theorem on orthogonal projection, the constant $\tfrac23$ is the polynomial of degree at most $1$
+closest to $x^2$ in this norm. In other words, among all straight lines $y = g(x)$ it has the least sum of
+squared errors at the three points. This is the method of least squares, which fits a line to data. Here
+the best line is horizontal, at the average of the values $1, 0, 1$.
+
+<Diagram name="0121-best-line" alt="The parabola x squared with the three points at x = -1, 0, 1 marked, at heights 1, 0 and 1, and the horizontal line at height two thirds. Dashed vertical segments join each marked point to the line; they have lengths one third, two thirds and one third.">
+The horizontal line at height $\tfrac23$ fits the three marked points best. The dashed errors have lengths
+$\tfrac13, \tfrac23, \tfrac13$, and every other straight line has a larger sum of squared errors than
+their $\tfrac19 + \tfrac49 + \tfrac19 = \tfrac23$.
+</Diagram>
+
+**The trace inner product.** On $M_n(\mathbb{C})$ put
+$$
+\langle X, Y\rangle = \operatorname{tr}(XY^*) = \sum_{i,j} X_{ij}\overline{Y_{ij}} .
+$$
+The second expression shows that this is the standard inner product on $\mathbb{C}^{n^2}$, with the entries written
+in a square. For a fixed matrix $A$, let $L_A(X) = AX$, a linear map from $M_n(\mathbb{C})$ to
+itself. To find its adjoint we use that
+$\operatorname{tr}(MN) = \sum_{i,j} M_{ij}N_{ji} = \operatorname{tr}(NM)$ and that $(A^*Y)^* = Y^*A$:
+$$
+\langle AX, Y\rangle = \operatorname{tr}(AXY^*) = \operatorname{tr}(XY^*A) = \operatorname{tr}\bigl(X(A^*Y)^*\bigr) = \langle X, A^*Y\rangle .
+$$
+So $(L_A)^* = L_{A^*}$. We found the adjoint from its defining property, without writing down the
+$n^2 \times n^2$ matrix of $L_A$.
+
+**What fails in infinite dimension.** Let $V$ be the space of real sequences $(a_0, a_1, \dots)$
+with only finitely many nonzero terms, with $\langle a, b\rangle = \sum_n a_nb_n$. The sum is finite, and this
+is an inner product. Consider the linear functional $\lambda(a) = \sum_n a_n$.
+
+*Part 1 of the theorem on adjoints fails.* Suppose that $\lambda = \langle \cdot\,, w\rangle$ for some
+$w \in V$. Evaluating on the sequence with a single $1$ in place $n$ gives $w_n = 1$, for every $n$.
+Then $w$ has infinitely many nonzero terms and is not in $V$. Our proof wrote $w$ as a sum over an
+orthonormal basis, and here that sum would be infinite.
+
+*Orthogonal projection fails.* Let $U = \ker\lambda$, the sequences with sum $0$. Suppose that
+$b \in U^\perp$. For $m \neq n$ the sequence with $1$ in place $m$, $-1$ in place $n$ and $0$ elsewhere lies in $U$, so
+$b_m - b_n = 0$. So all terms of $b$ are equal, and since only finitely many are nonzero, $b = 0$.
+Hence $U^\perp = 0$ and $U \oplus U^\perp = U \neq V$. The theorem on orthogonal projection does not apply,
+because $U$ has infinite dimension.
+
+## Exercises
+
+<Exercise id="036N" difficulty="1">
+Apply Gram-Schmidt to $v_1 = (1, i)$, $v_2 = (1, 0)$ in $\mathbb{C}^2$ with the standard inner
+product.
+
+<Solution>
+
+First $\lVert v_1\rVert^2 = 1 \cdot 1 + i \cdot \bar i = 2$, so $e_1 = (1, i)/\sqrt2$. Next
+$\langle v_2, e_1\rangle = (1 \cdot 1 + 0 \cdot \bar i)/\sqrt2 = 1/\sqrt2$, so
+$u_2 = (1, 0) - \tfrac12(1, i) = (\tfrac12, -\tfrac i2)$, with
+$\lVert u_2\rVert^2 = \tfrac14 + \tfrac14 = \tfrac12$, and $e_2 = (1, -i)/\sqrt2$. As a check,
+$\langle e_2, e_1\rangle = \tfrac12(1 + (-i)\bar i) = \tfrac12(1 + (-i)(-i)) = \tfrac12(1 - 1) = 0$.
+Note the conjugate: with the plain dot product, $(1, i) \cdot (1, i)$ would be $0$, and we could
+not have scaled $v_1$ to norm $1$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="036O" difficulty="2">
+Prove the polarisation identities: over $\mathbb{R}$,
+$\langle v, w\rangle = \tfrac14(\lVert v + w\rVert^2 - \lVert v - w\rVert^2)$, and over $\mathbb{C}$,
+$\langle v, w\rangle = \tfrac14\sum_{k=0}^{3} i^k\lVert v + i^kw\rVert^2$. Deduce that a linear map
+$T \colon V \to W$ with $\lVert Tv\rVert = \lVert v\rVert$ for all $v$ satisfies
+$\langle Tv, Tw\rangle = \langle v, w\rangle$ for all $v, w$.
+
+<Solution>
+
+For a scalar $c$,
+$\lVert v + cw\rVert^2 = \lVert v\rVert^2 + \bar c\langle v, w\rangle + c\langle w, v\rangle + \lvert c\rvert^2\lVert w\rVert^2$.
+Over $\mathbb{R}$, subtracting the cases $c = 1$ and $c = -1$ gives
+$2\langle v, w\rangle + 2\langle w, v\rangle = 4\langle v, w\rangle$, as the form is symmetric.
+Over $\mathbb{C}$, take $c = i^k$ and multiply by $i^k$. Now sum over $k = 0, 1, 2, 3$. The terms
+$\lVert v\rVert^2 + \lVert w\rVert^2$ are multiplied by $\sum_k i^k = 1 + i - 1 - i = 0$; the term $i^k\overline{i^k}\langle v, w\rangle = \langle v, w\rangle$
+contributes $4\langle v, w\rangle$; the term $i^{2k}\langle w, v\rangle$ contributes
+$\sum_k (-1)^k\langle w, v\rangle = 0$. Dividing by $4$ gives the identity.
+
+If $T$ preserves norms, it preserves each $\lVert v + i^kw\rVert$, as $T(v + i^kw) = Tv + i^kTw$;
+the identities then give $\langle Tv, Tw\rangle = \langle v, w\rangle$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="036P" difficulty="2">
+Let $T \colon V \to W$ be linear between finite-dimensional inner product spaces. Show that
+$\operatorname{im} T^* = (\ker T)^\perp$ and that $\operatorname{rank} T^* = \operatorname{rank} T$.
+
+<Solution>
+
+Apply part 4 of the theorem to $T^*$, using $(T^*)^* = T$: $\ker T = (\operatorname{im} T^*)^\perp$.
+For a subspace $U$ of a finite-dimensional space, $(U^\perp)^\perp = U$: by the theorem on orthogonal
+projection, $V = U \oplus U^\perp$ and $V = U^\perp \oplus (U^\perp)^\perp$, so $U$ and $(U^\perp)^\perp$ both have dimension
+$\dim V - \dim U^\perp$; and $U \subseteq (U^\perp)^\perp$, so they are equal. Taking
+$\perp$ of both sides gives $(\ker T)^\perp = \operatorname{im} T^*$.
+
+Then $\operatorname{rank} T^* = \dim V - \dim\ker T = \operatorname{rank} T$ by rank-nullity (<Ref id="01IY" number />).
+
+</Solution>
+</Exercise>
+
+<Exercise id="036Q" difficulty="3">
+Let $v_1, \dots, v_k$ be vectors in a real inner product space and $G$ the matrix with entries
+$G_{ij} = \langle v_i, v_j\rangle$. Show that $\det G \ge 0$, with equality if and only if
+$v_1, \dots, v_k$ are linearly dependent. What does the case $k = 2$ say?
+
+<Solution>
+
+If the vectors are dependent, $\sum_j c_jv_j = 0$ with some $c_j \neq 0$. Then
+$(Gc)_i = \sum_j\langle v_i, v_j\rangle c_j = \langle v_i, \sum_j c_jv_j\rangle = 0$, so $G$ has a
+nonzero null vector and $\det G = 0$.
+
+If they are independent, they are a basis of $U = \operatorname{span}(v_1, \dots, v_k)$, and $G$ is
+the Gram matrix in this basis of the restriction of $\langle \cdot\,, \cdot\rangle$ to $U$. That
+restriction is a symmetric bilinear form whose quadratic form is positive definite, so its Gram
+matrix in any basis has positive determinant by the theorem on positive definite forms (<Ref id="021O" number />). So $\det G > 0$.
+
+For $k = 2$, $\det G = \lVert v_1\rVert^2\lVert v_2\rVert^2 - \langle v_1, v_2\rangle^2 \ge 0$, which is
+the Cauchy-Schwarz inequality, with its equality case.
+
+</Solution>
+</Exercise>
+
+<Exercise id="1UTO" difficulty="1">
+Let $U \subseteq \mathbb{R}^3$ be the plane $x_1 + x_2 + x_3 = 0$, with the dot product. Find the
+point of $U$ closest to $v = (1, 2, 3)$, and the distance from $v$ to $U$.
+
+<Hint>
+
+It is easier to project onto the line $U^\perp$.
+
+</Hint>
+
+<Solution>
+
+The equation of $U$ says that $\langle x, n\rangle = 0$ for $n = (1, 1, 1)$. So $U = L^\perp$ for the line
+$L = \mathbb{R}n$. The theorem on orthogonal projection, applied to $L$, writes $v$ as a vector of $L$ plus a
+vector of $L^\perp = U$. The first is
+$$
+P_L(v) = \frac{\langle v, n\rangle}{\lVert n\rVert^2}\,n = \frac63\,(1, 1, 1) = (2, 2, 2) ,
+$$
+and the second is $v - P_L(v) = (-1, 0, 1)$. The coordinates of $(-1, 0, 1)$ add up to $0$, so it does lie in $U$.
+
+The vector $(2, 2, 2)$ is a multiple of $n$, so it is orthogonal to $U$. So
+$v = (-1, 0, 1) + (2, 2, 2)$ is also the decomposition of $v$ along $V = U \oplus U^\perp$, and
+$P_U(v) = (-1, 0, 1)$ is the closest point. The distance is
+$\lVert (2, 2, 2)\rVert = \sqrt{12} = 2\sqrt3$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="1UTP" difficulty="2">
+Let $V$ be a finite-dimensional inner product space and $P \colon V \to V$ linear with $P^2 = P$. Show that
+$P$ is the orthogonal projection onto $U = \operatorname{im} P$ if and only if $P^* = P$.
+
+<Solution>
+
+Suppose first that $P = P_U$ is the orthogonal projection onto $U$. Let $v, w \in V$. The vector $Pv$
+lies in $U$ and $w - Pw$ lies in $U^\perp$, so $\langle Pv, w - Pw\rangle = 0$, that is,
+$\langle Pv, w\rangle = \langle Pv, Pw\rangle$. Exchanging the roles of $v$ and $w$ gives
+$\langle Pw, v\rangle = \langle Pw, Pv\rangle$, and taking conjugates,
+$\langle v, Pw\rangle = \langle Pv, Pw\rangle$. So $\langle Pv, w\rangle = \langle v, Pw\rangle$ for all
+$v, w$, which says that $P^* = P$.
+
+Conversely, let $P^* = P$ and $P^2 = P$. Write $v = Pv + (v - Pv)$. The first term is in $U$. An
+element of $U$ has the form $Px$, and
+$$
+\langle Px, v - Pv\rangle = \langle x, P(v - Pv)\rangle = \langle x, Pv - P^2v\rangle = 0 .
+$$
+So $v - Pv \in U^\perp$, and $Pv$ is the component of $v$ in $U$ for the decomposition
+$V = U \oplus U^\perp$. Hence $P = P_U$.
+
+The map with matrix $\begin{pmatrix} 1 & 1 \\ 0 & 0 \end{pmatrix}$ in the standard basis of $\mathbb{R}^2$ satisfies
+$P^2 = P$ but not $P^* = P$. It projects onto the first axis along the line spanned by $(1, -1)$, which is
+not perpendicular to that axis.
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+An inner product gives lengths, and perpendiculars that find closest points. Orthonormal bases make
+coordinates easy to compute, and every linear map between finite-dimensional inner product spaces has
+an adjoint.
+
+- A linear map from a space to itself that equals its own adjoint, such as a symmetric real matrix,
+  can be diagonalised in an orthonormal basis. This is the spectral theorem of <Ref id="00NA" />.
+- Much later, the cusp forms used in the proof carry an inner product, the Petersson inner product.
+  Certain operators on them, the Hecke operators at primes not dividing the level, have adjoints
+  that can be written down explicitly.
+- In representation theory, averaging an inner product over a finite group gives one that the group
+  preserves.

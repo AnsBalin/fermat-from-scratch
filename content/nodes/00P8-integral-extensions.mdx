@@ -1,0 +1,789 @@
+---
+id: "00P8"
+title: "Integral extensions"
+summary: "Integral elements, integral closure, finiteness criteria, and the lying-over, going-up and incomparability theorems for integral extensions."
+kind: theorem
+area: commutative-algebra
+level: grad
+unit: commutative-algebra
+requires: ["00P4"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 90
+sources:
+  - "atiyah-macdonald Ch. 5"
+  - "matsumura §9"
+  - "dummit-foote §9.3"
+lean:
+  - "IsIntegral"
+  - "Algebra.IsIntegral"
+  - "integralClosure"
+  - "IsIntegrallyClosed"
+  - "Ideal.exists_ideal_over_prime_of_isIntegral"
+  - "UniqueFactorizationMonoid.instIsIntegrallyClosed"
+  - "Polynomial.uniqueFactorizationMonoid"
+  - "MvPolynomial.uniqueFactorizationMonoid"
+tags: []
+---
+
+The number $\omega = (1 + \sqrt 5)/2$ is not in $\mathbb{Z}[\sqrt 5]$, yet it behaves like an
+integer. It satisfies $\omega^2 = \omega + 1$, so it is a root of $x^2 - x - 1$, a polynomial with
+integer coefficients and leading coefficient $1$. By contrast $1/2$ is a root of $2x - 1$ but of no
+monic polynomial over $\mathbb{Z}$: if $(1/2)^n + c_1(1/2)^{n-1} + \cdots + c_n = 0$ with
+$c_i \in \mathbb{Z}$, multiplying by $2^n$ gives $1 = -2(c_1 + 2c_2 + \cdots + 2^{n-1}c_n)$, which
+is impossible. Over a field, being a root of some nonzero polynomial is the notion of an algebraic
+element. Over a ring, the useful notion insists that the polynomial be monic, and the resulting
+elements are called integral.
+
+Integral elements are to a ring what algebraic elements are to a field, and they behave as well.
+Sums and products of integral elements are integral. An element that is integral over a ring of
+integral elements is itself integral. And an element $b$ is integral over $A$ exactly when the ring
+$A[b]$ is finitely generated as an $A$-module; this is how all of these facts are proved.
+
+The second half of the chapter is about prime ideals. Suppose $B$ is integral over a subring $A$.
+Then every prime ideal of $A$ is the intersection with $A$ of some prime ideal of $B$, and a chain
+of prime ideals in $A$ can be lifted to a chain in $B$. These facts are what dimension theory and
+the arithmetic of rings of integers rest on.
+
+## Integral elements
+
+Throughout, rings are commutative with $1$, and $A$ is a subring of a ring $B$ unless we say
+otherwise. For $b_1, \dots, b_n \in B$ we write $A[b_1, \dots, b_n]$ for the smallest subring of $B$
+containing $A$ and the $b_i$; it consists of the polynomial expressions in the $b_i$ with
+coefficients in $A$.
+
+<Definition id="02A0" name="Integral elements and finite algebras">
+Let $A \subseteq B$ be rings.
+
+1. An element $b \in B$ is *integral over $A$* if there are $n \ge 1$ and $a_1, \dots, a_n \in A$
+   with
+   $$
+   b^n + a_1b^{n-1} + \cdots + a_{n-1}b + a_n = 0 .
+   $$
+   Such an equation is an *equation of integral dependence* of $b$ over $A$.
+2. The ring $B$ is *integral over $A$*, and $A \subseteq B$ is an *integral extension*, if every
+   element of $B$ is integral over $A$.
+3. The ring $B$ is *finite over $A$* if $B$ is finitely generated as an $A$-module.
+</Definition>
+
+Every $a \in A$ is integral, as a root of $x - a$. When $A$ and $B$ are fields, $b$ is integral over
+$A$ exactly when it is algebraic: a nonzero polynomial over a field can be divided by its leading
+coefficient. The definitions also make sense for any ring homomorphism $\varphi \colon A \to B$,
+with $\varphi(A)$ in place of $A$, and we use them in that sense when $\varphi$ is not injective.
+
+The first theorem is the bridge between integrality and modules. Its last condition looks odd, but
+it is the one that is easy to verify in practice. Recall that a module $M$ over a ring $R$ is
+*faithful* if $rM = 0$ implies $r = 0$.
+
+<Theorem id="02A1" name="Integrality and finite generation" label="Proposition">
+Let $A \subseteq B$ be rings and $b \in B$. The following are equivalent.
+
+1. The element $b$ is integral over $A$.
+2. The ring $A[b]$ is finitely generated as an $A$-module.
+3. The ring $A[b]$ is contained in a subring $C \subseteq B$ that is finitely generated as an
+   $A$-module.
+4. There is a faithful $A[b]$-module $M$ that is finitely generated as an $A$-module.
+</Theorem>
+
+The key step is (4) implies (1). Multiplication by $b$ is an $A$-linear map of the finitely
+generated module $M$, and the determinant trick (<Ref id="024F" />) produces a monic polynomial
+over $A$ that this map satisfies.
+
+<Proof>
+**(1) implies (2).** Let $b^n + a_1b^{n-1} + \cdots + a_n = 0$. We show that
+$A[b] = A + Ab + \cdots + Ab^{n-1}$. Every element of $A[b]$ is an $A$-linear combination of powers
+$b^m$, so it suffices that each $b^m$ lies in the right-hand side $N$. This is true for $m < n$. For
+$m \ge n$, multiply the equation by $b^{m-n}$:
+$$
+b^m = -(a_1b^{m-1} + a_2b^{m-2} + \cdots + a_nb^{m-n}),
+$$
+and by induction on $m$ the terms on the right lie in $N$, so $b^m \in N$.
+
+**(2) implies (3).** Take $C = A[b]$.
+
+**(3) implies (4).** Take $M = C$. It is an $A[b]$-module since $A[b] \subseteq C$ and $C$ is a ring.
+It is faithful: if $yC = 0$ for $y \in A[b]$, then $y = y \cdot 1 = 0$ since $1 \in C$.
+
+**(4) implies (1).** Let $M$ be generated as an $A$-module by $n \ge 1$ elements (we may always
+add the generator $0$), and let
+$\phi \colon M \to M$ be multiplication by $b$. It is $A$-linear, and $\phi(M) \subseteq M = A \cdot M$.
+The determinant trick (<Ref id="024F" />: if $M$ is generated by $n$ elements, $I$ is an ideal and
+$\phi(M) \subseteq IM$, then $\phi^n + a_1\phi^{n-1} + \cdots + a_n = 0$ with $a_i \in I^i$), applied
+with $I = A$, gives $a_1, \dots, a_n \in A$ with
+$$
+\phi^n + a_1\phi^{n-1} + \cdots + a_n = 0 \quad \text{as an endomorphism of } M .
+$$
+Since $\phi^k$ is multiplication by $b^k$, this says that the element
+$y = b^n + a_1b^{n-1} + \cdots + a_n$ of $A[b]$ satisfies $yM = 0$. As $M$ is faithful, $y = 0$, which
+is an equation of integral dependence for $b$.
+</Proof>
+
+Condition (3) is what makes integral elements closed under the ring operations. To use it we need
+to know that finiteness passes along towers.
+
+<Theorem id="02A2" name="Finite over finite is finite" label="Lemma">
+Let $A \subseteq B \subseteq C$ be rings. If $B$ is finite over $A$ and $C$ is finite over $B$, then
+$C$ is finite over $A$. If $b_1, \dots, b_n \in B$ are integral over $A$, then $A[b_1, \dots, b_n]$ is
+finite over $A$.
+</Theorem>
+
+<Proof>
+Let $B = Ab_1 + \cdots + Ab_r$ and $C = Bc_1 + \cdots + Bc_s$. An element of $C$ is
+$\sum_j \beta_jc_j$ with $\beta_j \in B$, and writing $\beta_j = \sum_i \alpha_{ij}b_i$ with
+$\alpha_{ij} \in A$ gives $\sum_{i,j} \alpha_{ij}\,b_ic_j$. So the $rs$ products $b_ic_j$ generate $C$
+as an $A$-module.
+
+For the second statement put $A_k = A[b_1, \dots, b_k]$, so $A_0 = A$ and $A_k = A_{k-1}[b_k]$.
+The element $b_k$ is integral over $A$, hence over the larger ring $A_{k-1}$ (the same equation
+works). By the proposition, $A_k$ is finite over $A_{k-1}$. By the first statement and induction on
+$k$, each $A_k$ is finite over $A$.
+</Proof>
+
+<Theorem id="02A3" name="Integral elements form a ring" label="Corollary">
+Let $A \subseteq B$ be rings.
+
+1. The set $C$ of elements of $B$ that are integral over $A$ is a subring of $B$ containing $A$.
+2. If $B$ is finite over $A$, then $B$ is integral over $A$.
+3. (Transitivity.) If $A \subseteq B \subseteq D$, $B$ is integral over $A$ and $D$ is integral over
+   $B$, then $D$ is integral over $A$.
+4. Every element of $B$ that is integral over $C$ lies in $C$.
+</Theorem>
+
+<Proof>
+(1) Let $b, c \in C$. By the lemma, $A[b, c]$ is a subring of $B$ that is finite over $A$, and it
+contains $b + c$, $b - c$ and $bc$. By (3) implies (1) of the proposition, these three elements are
+integral over $A$. Also $A \subseteq C$, so $C$ is a subring.
+
+(2) Every $b \in B$ lies in the subring $B$ itself, which is finite over $A$. Apply (3) implies (1).
+
+(3) Let $d \in D$, with $d^n + b_1d^{n-1} + \cdots + b_n = 0$ and $b_i \in B$. The ring
+$B' = A[b_1, \dots, b_n]$ is finite over $A$ by the lemma, since each $b_i$ is integral over $A$. The
+same equation shows that $d$ is integral over $B'$, so $B'[d]$ is finite over $B'$, and therefore
+finite over $A$ by the lemma. It contains $d$, so $d$ is integral over $A$ by the proposition.
+
+(4) Let $b \in B$ be integral over $C$. Then $C[b]$ is finite over $C$ by the proposition, hence
+integral over $C$ by (2). Since $C$ is integral over $A$, transitivity (3) applied to
+$A \subseteq C \subseteq C[b]$ shows that $b$ is integral over $A$, that is, $b \in C$.
+</Proof>
+
+<Exercise id="0389" kind="check">
+Is $\sqrt 2 + \sqrt 3$ integral over $\mathbb{Z}$? Answer without finding its minimal polynomial.
+<Solution>
+Yes. Both $\sqrt 2$ and $\sqrt 3$ are integral, as roots of $x^2 - 2$ and $x^2 - 3$, and sums of
+integral elements are integral by the corollary. (Its equation is $x^4 - 10x^2 + 1 = 0$.)
+</Solution>
+</Exercise>
+
+## Integral closure and normal domains
+
+Part (1) of the corollary says that the elements of $B$ integral over $A$ form a subring. We give it
+a name. We also name the domains that already contain every integral element of their field of
+fractions. The opening shows that $\mathbb{Z}[\sqrt 5]$ is not such a domain: the element
+$\omega = (1 + \sqrt 5)/2$ is a quotient of two of its elements and is integral over it, but does
+not lie in it.
+
+<Definition id="02A4" name="Integral closure and normal domains">
+Let $A \subseteq B$ be rings. The subring of elements of $B$ that are integral over $A$ is the
+*integral closure of $A$ in $B$*. The ring $A$ is *integrally closed in $B$* if its integral closure
+in $B$ is $A$ itself. A domain $A$ is *integrally closed*, or *normal*, if it is integrally closed in
+its field of fractions $\operatorname{Frac}(A)$.
+</Definition>
+
+Part (4) of the corollary says that the integral closure of $A$ in $B$ is integrally closed in $B$.
+The introduction already showed the model case: $\mathbb{Z}$ is normal, because a fraction in lowest
+terms with denominator other than $\pm 1$ cannot satisfy a monic equation. The same argument works in
+any unique factorisation domain.
+
+<Theorem id="02A5" name="Unique factorisation domains are normal" label="Proposition" lean="UniqueFactorizationMonoid.instIsIntegrallyClosed">
+Every unique factorisation domain is integrally closed. In particular $\mathbb{Z}$ is integrally
+closed.
+</Theorem>
+
+<Proof>
+Let $A$ be a UFD with fraction field $K$, and let $x \in K$ be integral over $A$, with
+$x^n + c_1x^{n-1} + \cdots + c_n = 0$, $c_i \in A$. If $x = 0$ there is nothing to prove. Otherwise
+write $x = a/b$ with $a, b \in A$ nonzero. Among all such expressions choose one for which the number
+of irreducible factors of $b$, counted with multiplicity, is least; this number is well defined by
+unique factorisation, and is $0$ exactly when $b$ is a unit. Then no irreducible $\pi$ divides both
+$a$ and $b$: otherwise $a = \pi a'$, $b = \pi b'$, and $x = a'/b'$ with fewer factors in $b'$.
+
+Multiplying the equation by $b^n$ gives
+$$
+a^n = -b\,(c_1a^{n-1} + c_2a^{n-2}b + \cdots + c_nb^{n-1}) .
+$$
+Suppose $b$ is not a unit, and let $\pi$ be an irreducible factor of $b$. In a UFD every irreducible
+element is prime (<Ref id="019Y" />), and $\pi \mid a^n$, so $\pi \mid a$. This contradicts the choice
+of $a/b$. So $b$ is a unit and $x = ab^{-1} \in A$.
+
+The ring $\mathbb{Z}$ is a UFD by <Ref id="019Z" />.
+</Proof>
+
+Polynomial rings $k[x_1, \dots, x_n]$ over a field $k$ are unique factorisation domains too, so they
+are normal as well. For one variable this is already known: $k[x]$ is a principal ideal domain, hence
+a UFD (<Ref id="019Z" />). For several variables it needs an argument of its own, which we give in
+the next section (<Ref id="02B3" />).
+
+Integral closure behaves well under localisation. We use the language of <Ref id="00P4" />: for a
+multiplicative subset $S$ of $A$ and an $A$-algebra $B$, the module $S^{-1}B$ is a ring, the
+localisation of $B$ at the image of $S$. Localisation is exact (<Ref id="026K" />), so an inclusion
+$A \subseteq B$ gives an inclusion $S^{-1}A \subseteq S^{-1}B$, and we regard $S^{-1}A$ as a subring
+of $S^{-1}B$. Recall also that $x/1 = 0$ in $S^{-1}B$ exactly when $ux = 0$ for some $u \in S$
+(<Ref id="026F" />, part 3).
+
+<Theorem id="02A6" name="Integral closure commutes with localisation" label="Proposition">
+Let $A \subseteq B$ be rings, $C$ the integral closure of $A$ in $B$, and $S \subseteq A$ a
+multiplicative subset.
+
+1. If $B$ is integral over $A$, then $S^{-1}B$ is integral over $S^{-1}A$.
+2. The integral closure of $S^{-1}A$ in $S^{-1}B$ is $S^{-1}C$.
+3. If $A$ is a normal domain and $0 \notin S$, then $S^{-1}A$ is a normal domain.
+</Theorem>
+
+<Proof>
+(1) Let $b/s \in S^{-1}B$ and $b^n + a_1b^{n-1} + \cdots + a_n = 0$ with $a_i \in A$. Dividing by
+$s^n$ gives
+$$
+\Big(\frac bs\Big)^n + \frac{a_1}{s}\Big(\frac bs\Big)^{n-1} + \cdots + \frac{a_n}{s^n} = 0,
+$$
+an equation of integral dependence over $S^{-1}A$.
+
+(2) By (1) applied to $A \subseteq C$, every element of $S^{-1}C$ is integral over $S^{-1}A$.
+Conversely let $b/s$ be integral over $S^{-1}A$:
+$$
+\Big(\frac bs\Big)^n + \frac{a_1}{s_1}\Big(\frac bs\Big)^{n-1} + \cdots + \frac{a_n}{s_n} = 0,
+\qquad a_i \in A,\ s_i \in S .
+$$
+Put $t = s_1 \cdots s_n$ and multiply by $(st)^n$. Since $t/s_i \in A$, the coefficient
+$e_i = (a_i/s_i)\,s^it^i$ is (the image of) an element of $A$, and we get
+$$
+\frac{(tb)^n + e_1(tb)^{n-1} + \cdots + e_n}{1} = 0 \quad \text{in } S^{-1}B .
+$$
+So there is $u \in S$ with $u\big((tb)^n + e_1(tb)^{n-1} + \cdots + e_n\big) = 0$ in $B$. Multiplying
+by $u^{n-1}$,
+$$
+(utb)^n + (ue_1)(utb)^{n-1} + (u^2e_2)(utb)^{n-2} + \cdots + u^ne_n = 0 .
+$$
+So $utb$ is integral over $A$, that is, $utb \in C$, and $b/s = utb/(uts) \in S^{-1}C$.
+
+(3) Let $K = \operatorname{Frac}(A)$. Since $0 \notin S$, the elements of $S$ are already invertible
+in $K$, and $x/s \mapsto xs^{-1}$ identifies $S^{-1}K$ with $K$. (It is injective because
+$ux = 0$ with $0 \ne u$ in the field $K$ forces $x = 0$.) Under this identification $S^{-1}A$ is the
+subring of fractions $a/s$ of $K$, a domain whose fraction field is $K$. By (2) with $B = K$ and
+$C = A$, the integral closure of $S^{-1}A$ in $K$ is $S^{-1}A$.
+</Proof>
+
+## Polynomial rings over a unique factorisation domain
+
+By the proposition that unique factorisation domains are normal (<Ref id="02A5" />), the ring
+$k[x_1, \dots, x_n]$ is normal as soon as we know that it is a unique factorisation domain. For $n \ge 2$ we cannot argue as for $k[x]$, because $k[x, y]$ is not a
+principal ideal domain. Indeed, suppose the ideal $(x, y)$ were generated by one polynomial $d$.
+Then $d$ divides $x$, and comparing degrees in $y$ (<Ref id="019B" />) shows that $d$ does not
+involve $y$; by symmetry it does not involve $x$ either, so $d$ is a constant. It is not $0$,
+because $(x, y) \ne 0$, so $d$ is a unit and $(x, y)$ is the whole ring. But every element
+$xf + yg$ of $(x, y)$ has constant term $0$, so $1 \notin (x, y)$. In the same way $(2, x)$ is not
+principal in $\mathbb{Z}[x]$.
+
+Instead we show that unique factorisation passes from a ring $A$ to the polynomial ring $A[x]$, and
+then add the variables one at a time. The tool is Gauss's lemma, which <Ref id="01A8" /> proves for
+$A = \mathbb{Z}$: a polynomial with integer coefficients that factors over $\mathbb{Q}$ already
+factors over $\mathbb{Z}$. The proof there reduces modulo a prime $p$ and uses that
+$\mathbb{F}_p[x]$ is a domain. That argument works with any prime element of a domain in place of
+$p$, and in a UFD every irreducible element is prime. We do not use greatest common divisors of
+several elements, which <Ref id="0084" /> does not develop for a general UFD; we work with
+irreducible factors directly.
+
+Throughout this section $A$ is a unique factorisation domain and $K = \operatorname{Frac}(A)$. We
+regard $A[x]$ as a subring of $K[x]$.
+
+<Definition id="02B0" name="Primitive polynomial">
+A polynomial $f \in A[x]$ is *primitive* if $f \ne 0$ and no irreducible element of $A$ divides all
+the coefficients of $f$.
+</Definition>
+
+For example $2x + 3$ is primitive in $\mathbb{Z}[x]$ and $2x + 4$ is not. A nonzero constant
+$a \in A$ is primitive exactly when it is a unit: a nonzero non-unit of a UFD is a product of
+irreducible elements (<Ref id="019X" />), so it has an irreducible factor.
+
+<Theorem id="02B1" name="Gauss's lemma over a unique factorisation domain" label="Lemma">
+Let $A$ be a UFD with fraction field $K$.
+
+1. Let $\pi \in A$ be irreducible and $g, h \in A[x]$. If $\pi$ divides every coefficient of $gh$,
+   then $\pi$ divides every coefficient of $g$ or every coefficient of $h$. In particular, a
+   product of two primitive polynomials is primitive.
+2. Every nonzero $F \in K[x]$ can be written as $F = cf$ with $c \in K$ nonzero and $f \in A[x]$
+   primitive.
+3. If $f \in A[x]$ is primitive, $c \in K$ and $cf \in A[x]$, then $c \in A$.
+4. If $cf = c'f'$ with $c, c' \in K$ nonzero and $f, f' \in A[x]$ primitive, then $c' = uc$ for a
+   unit $u$ of $A$.
+</Theorem>
+
+Part 1 is the reduction argument of <Ref id="01A8" />. Part 2 clears denominators and then removes
+common irreducible factors one at a time. Part 3 is the heart of the matter: a primitive polynomial
+cannot be multiplied into $A[x]$ by a fraction that is not in $A$. Part 4 says that the
+decomposition in part 2 is unique up to units of $A$.
+
+<Proof>
+(1) The element $\pi$ is prime, because $A$ is a UFD (<Ref id="019Y" />). So the ideal $\pi A$ is
+prime and $\bar A = A/\pi A$ is a domain (<Ref id="019P" />, parts 4 and 1). Reducing every
+coefficient modulo $\pi$ is a ring homomorphism $A[x] \to \bar A[x]$, $f \mapsto \bar f$, and
+$\bar f = 0$ exactly when $\pi$ divides every coefficient of $f$. By hypothesis
+$\bar g\,\bar h = \overline{gh} = 0$. Since $\bar A[x]$ is a domain (<Ref id="019B" />), $\bar g = 0$ or
+$\bar h = 0$, which is the claim.
+
+For the second statement let $g$ and $h$ be primitive. They are nonzero, so $gh \ne 0$ by
+<Ref id="019B" />. If an irreducible element divided every coefficient of $gh$, it would divide
+every coefficient of $g$ or of $h$ by the first statement, which is impossible.
+
+(2) Let $d \in A$ be the product of the denominators of the coefficients of $F$, written as
+fractions. Then $d \ne 0$ and $g_0 = dF$ is a nonzero element of $A[x]$. Choose a nonzero
+coefficient $a$ of $g_0$, say the coefficient of $x^j$, and let $N$ be the number of irreducible
+factors of $a$, counted with multiplicity; it is well defined by unique factorisation, and it is
+$0$ when $a$ is a unit.
+
+If $g_0$ is primitive we stop. Otherwise some irreducible $\pi_1$ divides every coefficient of $g_0$,
+and $g_0 = \pi_1g_1$ with $g_1 \in A[x]$. The coefficient of $x^j$ in $g_1$ is $a/\pi_1$, which has
+$N - 1$ irreducible factors. Repeating, after $r \le N$ steps we reach
+$g_0 = \pi_1 \cdots \pi_r\,g_r$ with $g_r$ primitive, because the coefficient of $x^j$ cannot lose
+more than $N$ irreducible factors. Then $F = cf$ with $c = \pi_1 \cdots \pi_r/d$ and $f = g_r$.
+
+(3) If $c = 0$ there is nothing to prove. Otherwise, as in the proof of <Ref id="02A5" />, write
+$c = a/b$ with $a, b \in A$ nonzero and the number of irreducible factors of $b$ as small as
+possible; then no irreducible element divides both $a$ and $b$. Put $g = cf \in A[x]$, so that
+$bg = af$. Suppose $b$ is not a unit, and let $\pi$ be an irreducible factor of $b$. Then $\pi$
+divides every coefficient of $bg$, which is the product of the constant polynomial $a$ and $f$. By
+part 1, $\pi$ divides $a$ or $\pi$ divides every coefficient of $f$. The first is excluded by the
+choice of $a/b$ and the second because $f$ is primitive. So $b$ is a unit and $c = ab^{-1} \in A$.
+
+(4) The polynomial $(c/c')f = f'$ lies in $A[x]$, so $c/c' \in A$ by part 3. In the same way
+$c'/c \in A$. These two elements of $A$ multiply to $1$, so $u = c'/c$ is a unit of $A$.
+</Proof>
+
+Before the theorem we record the units. If $fg = 1$ in $A[x]$, then
+$\deg f + \deg g = \deg 1 = 0$ by <Ref id="019B" />, so $f$ and $g$ are constants, that is,
+elements of $A$ with product $1$. So the units of $A[x]$ are the units of $A$. In the same way the
+units of $K[x]$ are the nonzero constants.
+
+<Theorem id="02B2" name="Polynomial rings over a UFD" long="Polynomial rings over a unique factorisation domain" lean="Polynomial.uniqueFactorizationMonoid">
+Let $A$ be a UFD with fraction field $K$. Then $A[x]$ is a UFD. Its irreducible elements are
+exactly
+
+- the irreducible elements of $A$, viewed as constant polynomials, and
+- the primitive polynomials of positive degree that are irreducible in $K[x]$.
+</Theorem>
+
+The plan is to factor in $K[x]$, which is a UFD because it is a principal ideal domain
+(<Ref id="019Z" />), and then use Gauss's lemma to bring the factors back to $A[x]$. Prime elements
+are what make uniqueness work (<Ref id="019Y" />), so most of the proof shows that both kinds of
+irreducible element are prime.
+
+<Proof>
+Call the two kinds of element in the statement *type (a)* and *type (b)*. We use the parts of the
+lemma above by number.
+
+*Step 1: elements of type (a) and (b) are irreducible in $A[x]$.* Let $\pi$ be irreducible in $A$.
+It is nonzero, and not a unit of $A[x]$ because the units of $A[x]$ are those of $A$. If
+$\pi = gh$ in $A[x]$, then $\deg g + \deg h = 0$, so $g, h \in A$, and one of them is a unit of $A$
+because $\pi$ is irreducible in $A$.
+
+Let $f$ be of type (b). It is nonzero and, having positive degree, not a unit. If $f = gh$ in
+$A[x]$, then since $f$ is irreducible in $K[x]$, one factor, say $g$, is a unit of $K[x]$, that is,
+a nonzero constant $a \in A$. Then $a$ divides every coefficient of $f$. As $f$ is primitive, no
+irreducible element divides $a$, so $a$ is a unit of $A$, hence of $A[x]$.
+
+*Step 2: every irreducible element $p$ of $A[x]$ has type (a) or (b).* If $\deg p = 0$, then
+$p \in A$ is nonzero and not a unit. If $p = bc$ in $A$, this is also a factorisation in $A[x]$, so
+$b$ or $c$ is a unit; thus $p$ is irreducible in $A$, of type (a).
+
+Let $\deg p \ge 1$. By parts 2 and 3, $p = cp_0$ with $c \in A$ and $p_0$ primitive. The factor
+$p_0$ has positive degree, so it is not a unit, and as $p$ is irreducible, $c$ is a unit. Then $p$ is
+primitive: an irreducible element dividing every coefficient of $p$ would divide every coefficient
+of $p_0 = c^{-1}p$. It remains to see that $p$ is irreducible in $K[x]$. It is not zero and not a
+unit there, having positive degree. Suppose $p = GH$ with $G, H \in K[x]$. By part 2 write
+$G = cg$ and $H = dh$ with $c, d \in K$ nonzero and $g, h$ primitive. Then
+$p = (cd)(gh)$ with $gh$ primitive by part 1, and also $p = 1 \cdot p$ with $p$ primitive. By
+part 4, $cd = u$ is a unit of $A$, so $p = (ug)h$ is a factorisation in $A[x]$. One of $ug$ and $h$
+is a unit of $A[x]$, hence a constant, and then $G$ or $H$ is a nonzero constant, a unit of $K[x]$.
+
+*Step 3: factorisations exist.* Let $f \in A[x]$ be nonzero and not a unit. By parts 2 and 3,
+$f = cf_0$ with $c \in A$ and $f_0$ primitive. If $\deg f = 0$, then $f$ is a nonzero non-unit of
+$A$, a product of irreducible elements of $A$, which are irreducible in $A[x]$ by Step 1.
+
+Let $\deg f \ge 1$. In the UFD $K[x]$ write $f_0 = F_1 \cdots F_r$ with each $F_i$ irreducible in
+$K[x]$, so of positive degree. By part 2, $F_i = c_ig_i$ with $c_i \in K$ nonzero and $g_i$
+primitive. Each $g_i = c_i^{-1}F_i$ is an associate of $F_i$ in $K[x]$, so it is irreducible there
+(<Ref id="019F" />, part 4), and $g_i$ has type (b). Now
+$$
+f_0 = (c_1 \cdots c_r)(g_1 \cdots g_r),
+$$
+where $g_1 \cdots g_r$ is primitive by part 1 and induction on $r$. Comparing with
+$f_0 = 1 \cdot f_0$, part 4 shows that $u = c_1 \cdots c_r$ is a unit of $A$. If $c$ is a unit, then
+$f = (cug_1)g_2 \cdots g_r$, and $cug_1$ is again of type (b): it is primitive and an associate of
+$g_1$ in $K[x]$. Otherwise $c = \pi_1 \cdots \pi_s$ with the $\pi_j$ irreducible in $A$, and
+$f = \pi_1 \cdots \pi_s\,(ug_1)g_2 \cdots g_r$. Either way $f$ is a product of irreducible elements
+of $A[x]$, by Step 1.
+
+*Step 4: irreducible elements are prime.* Let $p$ be irreducible in $A[x]$ and suppose $p \mid gh$
+with $g, h \in A[x]$. If $g = 0$ or $h = 0$, then $p$ divides it. Otherwise $gh \ne 0$, and by
+Step 2 there are two cases.
+
+If $p = \pi$ has type (a), then $\pi$ divides every coefficient of $gh$, so by part 1 it divides
+every coefficient of $g$ or of $h$, that is, $\pi \mid g$ or $\pi \mid h$ in $A[x]$.
+
+If $p$ has type (b), then $p$ is irreducible in the UFD $K[x]$, hence prime there
+(<Ref id="019Y" />). It divides $gh$ in $K[x]$, so it divides $g$ or $h$ there, say $g = pQ$ with
+$Q \in K[x]$. Here $Q \ne 0$ because $g \ne 0$, so by part 2, $Q = cq$ with $c \in K$ and $q$
+primitive. Then $g = c\,(pq)$, where $pq$ is primitive by part 1 and $g \in A[x]$. Part 3 gives
+$c \in A$, so $g = p \cdot (cq)$ with $cq \in A[x]$, and $p \mid g$ in $A[x]$.
+
+By Steps 3 and 4 and <Ref id="019Y" />, $A[x]$ is a UFD, and by Steps 1 and 2 its irreducible
+elements are those listed.
+</Proof>
+
+<Theorem id="02B3" name="Polynomial rings over a field are integrally closed" label="Corollary" lean="MvPolynomial.uniqueFactorizationMonoid">
+Let $A$ be a UFD and $n \ge 0$. Then $A[x_1, \dots, x_n]$ is a UFD and is integrally closed. In
+particular, for every field $k$, the rings $k[x_1, \dots, x_n]$ and $\mathbb{Z}[x_1, \dots, x_n]$
+are unique factorisation domains and are integrally closed.
+</Theorem>
+
+<Proof>
+We induct on $n$; for $n = 0$ the ring is $A$. For $n \ge 1$, collecting the terms of a polynomial
+in $x_1, \dots, x_n$ according to the power of $x_n$ writes it uniquely as a polynomial in $x_n$
+whose coefficients are polynomials in $x_1, \dots, x_{n-1}$, and this identifies
+$A[x_1, \dots, x_n]$ with $A[x_1, \dots, x_{n-1}][x_n]$ as rings. By induction
+$A[x_1, \dots, x_{n-1}]$ is a UFD, so $A[x_1, \dots, x_n]$ is a UFD by the theorem, and it is
+integrally closed by <Ref id="02A5" />.
+
+A field $k$ is a UFD, because it has no nonzero non-units and both conditions of
+<Ref id="019X" /> are empty; and $\mathbb{Z}$ is a UFD by <Ref id="019Z" />.
+</Proof>
+
+As an illustration of the theorem, $x^2 + y^2 - 1$ is irreducible in $k[x, y] = k[x][y]$ whenever
+$2 \ne 0$ in $k$. It is primitive as a polynomial in $y$ over $k[x]$, since its leading coefficient
+is $1$. It is irreducible over the field $k(x)$, since a factorisation of a quadratic in $y$ would
+give a root $y = r(x) \in k(x)$ with $r^2 = 1 - x^2$. Such an $r$ lies in $k[x]$, because $k[x]$ is
+normal and $r$ is a root of the monic polynomial $Y^2 - (1 - x^2)$. But then
+$\deg(r^2) = 2\deg r$ is even and $r^2 = 1 - x^2$ has degree $2$, so $r = ax + b$ with $a^2 = -1$,
+$2ab = 0$ and $b^2 = 1$. Then $b \ne 0$, so $a = 0$ (here $2 \ne 0$ is used), contradicting $a^2 = -1$.
+
+## Prime ideals in integral extensions
+
+From now on $A \subseteq B$ is an integral extension. For a prime $\mathfrak q$ of $B$, the
+*contraction* $\mathfrak q \cap A$ is a prime of $A$: it is the preimage of $\mathfrak q$ under the
+inclusion, and $A/(\mathfrak q \cap A) \to B/\mathfrak q$ is injective, so $A/(\mathfrak q \cap A)$ is
+a domain (<Ref id="019P" />). We say $\mathfrak q$ *lies over* $\mathfrak q \cap A$. Reducing an
+equation of integral dependence modulo $\mathfrak q$ shows that the domain $B/\mathfrak q$ is
+integral over its subring $A/(\mathfrak q \cap A)$. So many questions about primes reduce to
+integral extensions of domains, where the next lemma is the basic tool.
+
+<Theorem id="02A7" name="Nonzero ideals meet the subring" label="Lemma">
+Let $A \subseteq B$ be an integral extension with $B$ a domain, and let $J$ be a nonzero ideal of
+$B$. Then $J \cap A \ne 0$.
+</Theorem>
+
+<Proof>
+Pick $b \in J$ with $b \ne 0$, and an equation of integral dependence
+$b^n + a_1b^{n-1} + \cdots + a_n = 0$ of least possible degree $n$. If $a_n = 0$, then
+$b\,(b^{n-1} + a_1b^{n-2} + \cdots + a_{n-1}) = 0$. For $n = 1$ this reads $b = 0$, which is false.
+For $n \ge 2$, since $B$ is a domain and $b \ne 0$, the second factor vanishes, an equation of degree
+$n - 1$, against the choice of $n$. So $a_n \ne 0$, and
+$$
+a_n = -b\,(b^{n-1} + a_1b^{n-2} + \cdots + a_{n-1}) \in J \cap A .
+$$
+</Proof>
+
+<Theorem id="02A8" name="Fields in integral extensions" label="Proposition">
+Let $A \subseteq B$ be an integral extension of domains. Then $B$ is a field if and only if $A$ is a
+field.
+</Theorem>
+
+<Proof>
+Suppose $A$ is a field and $0 \ne b \in B$. By the lemma, the ideal $bB$ contains a nonzero
+$a \in A$, which is a unit of $A$. So $bB$ contains $1 = a^{-1}a$, and $b$ is a unit of $B$.
+
+Suppose $B$ is a field and $0 \ne a \in A$. The inverse $a^{-1} \in B$ is integral over $A$:
+$$
+a^{-m} + c_1a^{-(m-1)} + \cdots + c_m = 0, \qquad c_i \in A .
+$$
+Multiplying by $a^{m-1}$ gives $a^{-1} = -(c_1 + c_2a + \cdots + c_ma^{m-1})$, which lies in $A$.
+</Proof>
+
+<Theorem id="02A9" name="Maximal ideals lie over maximal ideals" label="Corollary">
+Let $A \subseteq B$ be integral, $\mathfrak q$ a prime of $B$ and $\mathfrak p = \mathfrak q \cap A$.
+Then $\mathfrak q$ is maximal if and only if $\mathfrak p$ is maximal.
+</Theorem>
+
+<Proof>
+As explained above, $B/\mathfrak q$ is a domain integral over its subring $A/\mathfrak p$. By the
+proposition, $B/\mathfrak q$ is a field exactly when $A/\mathfrak p$ is, and by
+<Ref id="019P" /> this says that $\mathfrak q$ is maximal exactly when $\mathfrak p$ is.
+</Proof>
+
+<Theorem id="02AA" name="Incomparability">
+Let $A \subseteq B$ be integral and let $\mathfrak q \subseteq \mathfrak q'$ be primes of $B$ with
+$\mathfrak q \cap A = \mathfrak q' \cap A$. Then $\mathfrak q = \mathfrak q'$.
+</Theorem>
+
+<Proof>
+Let $\mathfrak p = \mathfrak q \cap A$ and pass to the integral extension of domains
+$A/\mathfrak p \subseteq B/\mathfrak q$. The ideal $\mathfrak q'/\mathfrak q$ of $B/\mathfrak q$
+meets $A/\mathfrak p$ in $0$: if $a \in A$ and $a + \mathfrak q \in \mathfrak q'/\mathfrak q$, then
+$a \in \mathfrak q' \cap A = \mathfrak p$, so $a + \mathfrak p = 0$. By the lemma,
+$\mathfrak q'/\mathfrak q = 0$, that is, $\mathfrak q' = \mathfrak q$.
+</Proof>
+
+The main theorem of the section says that every prime of $A$ has a prime of $B$ over it. The idea
+is to make $\mathfrak p$ maximal by localising at it. Over a maximal ideal the corollary does the
+work: any maximal ideal of the localised $B$ lies over the unique maximal ideal of $A_{\mathfrak p}$.
+
+<Theorem id="02AB" name="Lying over" lean="Ideal.exists_ideal_over_prime_of_isIntegral">
+Let $A \subseteq B$ be integral and $\mathfrak p$ a prime of $A$. There is a prime $\mathfrak q$ of
+$B$ with $\mathfrak q \cap A = \mathfrak p$.
+</Theorem>
+
+<Proof>
+Let $S = A \setminus \mathfrak p$, and write $A_{\mathfrak p} = S^{-1}A$ and
+$B_{\mathfrak p} = S^{-1}B$. We use three facts from <Ref id="00P4" />: $A_{\mathfrak p}$ is a local
+ring with maximal ideal $\mathfrak pA_{\mathfrak p}$ (<Ref id="026P" />); the preimage of
+$\mathfrak pA_{\mathfrak p}$ under $A \to A_{\mathfrak p}$ is $\mathfrak p$ (<Ref id="026M" />,
+since $\mathfrak p \cap S = \varnothing$); and $A_{\mathfrak p} \subseteq B_{\mathfrak p}$ by
+exactness (<Ref id="026K" />). By part (1) of the proposition on localisation, $B_{\mathfrak p}$ is integral over
+$A_{\mathfrak p}$.
+
+The ring $A_{\mathfrak p}$ is not zero, because $1/1 = 0$ would need $s \cdot 1 = 0$ for some
+$s \in S$ (<Ref id="026F" />, part 3), and $0 \notin S$. So $B_{\mathfrak p} \supseteq A_{\mathfrak p}$ is not zero, and it has a
+maximal ideal $\mathfrak n$ (<Ref id="01UE" />, applied to the ideal $0 \ne B_{\mathfrak p}$). By the
+corollary on maximal ideals, $\mathfrak n \cap A_{\mathfrak p}$ is a maximal ideal of
+$A_{\mathfrak p}$, so it equals $\mathfrak pA_{\mathfrak p}$.
+
+Let $\mathfrak q$ be the preimage of $\mathfrak n$ under $B \to B_{\mathfrak p}$, $b \mapsto b/1$; it is
+a prime of $B$. For $a \in A$, the element $a/1$ of $B_{\mathfrak p}$ is the image of
+$a/1 \in A_{\mathfrak p}$, so
+$$
+a \in \mathfrak q \iff a/1 \in \mathfrak n \iff a/1 \in \mathfrak n \cap A_{\mathfrak p} = \mathfrak pA_{\mathfrak p} \iff a \in \mathfrak p .
+$$
+So $\mathfrak q \cap A = \mathfrak p$.
+</Proof>
+
+<Theorem id="02AC" name="Going up" label="Corollary">
+Let $A \subseteq B$ be integral, let $\mathfrak p \subseteq \mathfrak p'$ be primes of $A$, and let
+$\mathfrak q$ be a prime of $B$ with $\mathfrak q \cap A = \mathfrak p$. There is a prime
+$\mathfrak q' \supseteq \mathfrak q$ of $B$ with $\mathfrak q' \cap A = \mathfrak p'$. Consequently a
+chain $\mathfrak p_0 \subseteq \mathfrak p_1 \subseteq \cdots \subseteq \mathfrak p_r$ of primes of $A$
+and a prime $\mathfrak q_0$ over $\mathfrak p_0$ extend to a chain
+$\mathfrak q_0 \subseteq \cdots \subseteq \mathfrak q_r$ in $B$ with $\mathfrak q_i \cap A = \mathfrak p_i$.
+</Theorem>
+
+<Proof>
+The extension $A/\mathfrak p \subseteq B/\mathfrak q$ is integral, and $\mathfrak p'/\mathfrak p$ is a
+prime of $A/\mathfrak p$. By lying over there is a prime of $B/\mathfrak q$ over it. Such a prime is
+$\mathfrak q'/\mathfrak q$ for a prime $\mathfrak q' \supseteq \mathfrak q$ of $B$, and "lies over
+$\mathfrak p'/\mathfrak p$" means: for $a \in A$, $a + \mathfrak q \in \mathfrak q'/\mathfrak q$ if and
+only if $a \in \mathfrak p'$. That is, $\mathfrak q' \cap A = \mathfrak p'$. The statement about chains
+follows by induction on $r$.
+</Proof>
+
+If the chain in $A$ is strict, so is the lifted chain, since equal primes have equal contractions.
+Incomparability gives a converse: a strict chain in $B$ contracts to a strict chain in $A$. These
+two facts are what <Ref id="00PA" /> needs to show that integral extensions preserve dimension.
+
+## Examples
+
+**The golden ratio.** Let $\omega = (1 + \sqrt 5)/2$, so $\omega^2 = (6 + 2\sqrt 5)/4 = \omega + 1$.
+The ring $\mathbb{Z}[\sqrt 5]$ has fraction field $\mathbb{Q}(\sqrt 5) = \lbrace a + b\sqrt 5 : a, b \in \mathbb{Q}\rbrace$,
+since any $a + b\sqrt 5$ can be written over a common denominator. The element $\omega$ of this field is
+integral over $\mathbb{Z}$, hence over $\mathbb{Z}[\sqrt 5]$, but it is not in $\mathbb{Z}[\sqrt 5]$,
+whose elements have integer coordinates. So $\mathbb{Z}[\sqrt 5]$ is not normal.
+
+We now find the integral closure of $\mathbb{Z}$ in $K = \mathbb{Q}(\sqrt 5)$. The map
+$\sigma(a + b\sqrt 5) = a - b\sqrt 5$ is a ring automorphism of $K$: it is additive, and both
+$(a + b\sqrt 5)(c + d\sqrt 5)$ and its image expand to $(ac + 5bd) \pm (ad + bc)\sqrt 5$. Let
+$\alpha = a + b\sqrt 5$ be integral over $\mathbb{Z}$. Applying $\sigma$ to an equation of integral
+dependence shows that $\sigma(\alpha) = a - b\sqrt 5$ is integral too. By the corollary on integral
+elements, so are
+$$
+\alpha + \sigma(\alpha) = 2a, \qquad \alpha\,\sigma(\alpha) = a^2 - 5b^2 .
+$$
+These are rational numbers integral over the normal ring $\mathbb{Z}$, so $u = 2a$ and $a^2 - 5b^2$ are
+integers. Put $v = 2b$. Then $5v^2 = u^2 - 4(a^2 - 5b^2)$ is an integer, and if $v = r/s$ in lowest
+terms then $s^2 \mid 5r^2$ forces $s = 1$; so $v \in \mathbb{Z}$. Finally
+$u^2 - 5v^2 = 4(a^2 - 5b^2) \equiv 0 \pmod 4$ gives $u^2 \equiv v^2 \pmod 4$, so $u \equiv v \pmod 2$
+(squares are $0$ or $1$ modulo $4$ according to parity). Then
+$$
+\alpha = \frac{u + v\sqrt 5}{2} = \frac{u - v}{2} + v\,\omega \in \mathbb{Z} + \mathbb{Z}\omega .
+$$
+Conversely $\mathbb{Z} + \mathbb{Z}\omega = \mathbb{Z}[\omega]$ (because $\omega^2 = \omega + 1$) and
+consists of integral elements. So the integral closure of $\mathbb{Z}$ in $\mathbb{Q}(\sqrt 5)$ is
+$\mathbb{Z}[\omega]$, and $\mathbb{Z}[\sqrt 5]$ is a subring of index $2$ in it.
+
+**The cusp.** Let $k$ be a field and $A = k[t^2, t^3] \subseteq k[t]$. Every $t^m$ with $m \ge 2$ is a
+product of copies of $t^2$ and $t^3$, so $A$ is the set of polynomials with no term in $t$; in
+particular $t \notin A$. The fraction field of $A$ is $k(t)$, because $t = t^3/t^2$. The element $t$ is
+a root of the monic polynomial $X^2 - t^2 \in A[X]$, so it is integral over $A$, and $A$ is not
+normal. Its integral closure in $k(t)$ is $k[t]$: the ring $k[t]$ is integral over $A$ (it is generated
+by the integral element $t$), and anything in $k(t)$ integral over $A$ is integral over $k[t]$, hence
+lies in $k[t]$, which is normal as a UFD.
+
+Geometrically, $A$ is the ring of the plane cusp $y^2 = x^3$. Indeed the map
+$k[x, y] \to A$, $x \mapsto t^2$, $y \mapsto t^3$, is surjective with kernel $(y^2 - x^3)$. The kernel
+contains $y^2 - x^3$. Conversely, dividing by $y^2 - x^3$, which is monic in $y$, every polynomial is
+congruent to some $f(x) + y\,g(x)$, and this maps to $f(t^2) + t^3g(t^2)$, whose even and odd parts are
+$f(t^2)$ and $t^3g(t^2)$; it is zero only when $f = g = 0$. The integral closure $k[t]$ is the ring of
+the line, which maps onto the cusp by $t \mapsto (t^2, t^3)$.
+
+**Several primes over one.** The Gaussian integers $\mathbb{Z}[i]$ are integral over $\mathbb{Z}$,
+since $i^2 + 1 = 0$. Over the prime $(5)$ of $\mathbb{Z}$ lie the two ideals $(2 + i)$ and $(2 - i)$.
+Modulo $2 + i$ we have $i \equiv -2$, so every $a + bi$ is congruent to the integer $a - 2b$, and
+$5 = (2 + i)(2 - i)$ lies in $(2 + i)$. The ring homomorphism $\mathbb{Z}[i] \to \mathbb{F}_5$,
+$a + bi \mapsto a - 2b \bmod 5$, is well defined because $(-2)^2 + 1 = 5 \equiv 0$. It sends
+$2 + i$ to $2 - 2 = 0$, and it is surjective. So $\mathbb{Z}[i]/(2 + i)$ has at most $5$ elements and maps onto
+$\mathbb{F}_5$, hence is isomorphic to $\mathbb{F}_5$, and $(2 + i)$ is a maximal ideal lying over
+$(5)$. By symmetry (complex conjugation) so is $(2 - i)$, and the two differ because
+$2 - i \equiv 4 \not\equiv 0$ modulo $2 + i$. Lying over guarantees at least one prime over each
+prime of $A$, not exactly one; incomparability says only that the primes over $(5)$ are not
+contained in one another.
+
+<Diagram name="00P8-primes-of-gaussian-integers" alt="Two rows of prime ideals. The bottom row lists primes of the integers: (0), (2), (3), (5), (7), (13). The top row lists primes of the Gaussian integers, each joined by a line to the prime of the integers it contracts to: (0) over (0), (1+i) over (2), (3) over (3), (2+i) and (2-i) over (5), (7) over (7), (3+2i) and (3-2i) over (13). The prime (5) and the two primes over it are framed.">
+Over each prime of $\mathbb{Z}$ lies at least one prime of $\mathbb{Z}[i]$, as lying over promises,
+and sometimes two, as over $(5)$ and $(13)$. The primes over one prime are never contained in one
+another. Every line joins a maximal ideal to a maximal ideal, except the one joining the two zero
+ideals.
+</Diagram>
+
+**Integrality is needed.** The extension $\mathbb{Z} \subseteq \mathbb{Q}$ is not integral, and
+lying over fails: the only prime of $\mathbb{Q}$ is $0$, so no prime lies over $(p)$. In
+$\mathbb{Z} \subseteq \mathbb{Z}[x]$ incomparability fails: the primes $0 \subsetneq (x)$ of
+$\mathbb{Z}[x]$ both contract to $0$, since a nonzero integer is not a multiple of $x$, and $(x)$ is
+prime because $\mathbb{Z}[x]/(x) \cong \mathbb{Z}$ is a domain.
+
+## Exercises
+
+<Exercise id="038A" difficulty="1" about="02A5">
+Let $\zeta = (-1 + \sqrt{-3})/2 \in \mathbb{C}$. Show that $\zeta$ is integral over $\mathbb{Z}$, lies
+in the fraction field of $\mathbb{Z}[\sqrt{-3}]$, and is not in $\mathbb{Z}[\sqrt{-3}]$. Conclude that
+$\mathbb{Z}[\sqrt{-3}]$ is not a UFD.
+
+<Solution>
+
+We compute $\zeta^2 = (1 - 2\sqrt{-3} - 3)/4 = (-1 - \sqrt{-3})/2$, so
+$\zeta^2 + \zeta + 1 = (-1 - \sqrt{-3} - 1 + \sqrt{-3} + 2)/2 = 0$. So $\zeta$ is a root of the monic
+polynomial $x^2 + x + 1 \in \mathbb{Z}[x]$, hence integral over $\mathbb{Z}$ and over
+$\mathbb{Z}[\sqrt{-3}]$. It equals $(-1 + \sqrt{-3})/2$, a quotient of two elements of
+$\mathbb{Z}[\sqrt{-3}]$, so it lies in the fraction field. The elements of $\mathbb{Z}[\sqrt{-3}]$ are
+$a + b\sqrt{-3}$ with $a, b \in \mathbb{Z}$, and these coordinates are unique because $\sqrt{-3}$ is
+not real; $\zeta$ has coordinates $-1/2, 1/2$. So $\mathbb{Z}[\sqrt{-3}]$ is not integrally closed,
+and by the proposition on unique factorisation domains it is not a UFD.
+
+</Solution>
+</Exercise>
+
+<Exercise id="038B" difficulty="2" about="02A4">
+Show that the integral closure of $\mathbb{Z}$ in $\mathbb{Q}(i) = \lbrace a + bi : a, b \in \mathbb{Q}\rbrace$
+is $\mathbb{Z}[i]$.
+
+<Solution>
+
+The element $i$ is integral, as a root of $x^2 + 1$, so $\mathbb{Z}[i]$ consists of integral elements
+by the corollary on integral elements. Conversely, let $\alpha = a + bi$ with $a, b \in \mathbb{Q}$ be
+integral over $\mathbb{Z}$. Complex conjugation is a ring automorphism of $\mathbb{Q}(i)$, and
+applying it to an equation of integral dependence shows that $\bar\alpha = a - bi$ is integral. So
+$\alpha + \bar\alpha = 2a$ and $\alpha\bar\alpha = a^2 + b^2$ are integral over $\mathbb{Z}$ and
+rational, hence integers, because $\mathbb{Z}$ is normal.
+
+Put $u = 2a \in \mathbb{Z}$ and $v = 2b$. Then $v^2 = 4(a^2 + b^2) - u^2$ is an integer, so $v$ is a
+rational root of the monic polynomial $x^2 - v^2 \in \mathbb{Z}[x]$, and $v \in \mathbb{Z}$, again
+because $\mathbb{Z}$ is normal. Now $u^2 + v^2 = 4(a^2 + b^2) \equiv 0 \pmod 4$. Squares are
+$0$ or $1$ modulo $4$, according as the integer is even or odd, so $u$ and $v$ are both even. Hence
+$a = u/2$ and $b = v/2$ are integers, and $\alpha \in \mathbb{Z}[i]$.
+
+Compare the example of $\mathbb{Q}(\sqrt 5)$: there $u^2 - 5v^2 \equiv u^2 - v^2$ modulo $4$, and
+$u$, $v$ may both be odd, which is where the extra elements $(u + v\sqrt 5)/2$ come from.
+
+</Solution>
+</Exercise>
+
+<Exercise id="038C" difficulty="2" about="02AB">
+Let $\varphi \colon A \to B$ be a ring homomorphism such that $B$ is integral over the subring
+$\varphi(A)$. Show that a prime $\mathfrak p$ of $A$ is of the form $\varphi^{-1}(\mathfrak q)$ for a
+prime $\mathfrak q$ of $B$ if and only if $\mathfrak p \supseteq \ker\varphi$. In particular, if
+$\varphi$ is injective and $B$ is finite over $\varphi(A)$, every prime of $A$ is of this form.
+
+<Solution>
+
+If $\mathfrak p = \varphi^{-1}(\mathfrak q)$, then $\ker\varphi = \varphi^{-1}(0) \subseteq \varphi^{-1}(\mathfrak q) = \mathfrak p$.
+
+Conversely let $\mathfrak p \supseteq \ker\varphi$ and write $A' = \varphi(A)$. By the first
+isomorphism theorem $\varphi$ induces an isomorphism $A/\ker\varphi \cong A'$. Under it the prime
+$\mathfrak p/\ker\varphi$ of $A/\ker\varphi$ corresponds to the ideal $\mathfrak p' = \varphi(\mathfrak p)$
+of $A'$, which is prime, and $\varphi^{-1}(\mathfrak p') = \mathfrak p + \ker\varphi = \mathfrak p$.
+By lying over for the integral extension $A' \subseteq B$, there is a prime $\mathfrak q$ of $B$ with
+$\mathfrak q \cap A' = \mathfrak p'$. Then
+$\varphi^{-1}(\mathfrak q) = \varphi^{-1}(\mathfrak q \cap A') = \varphi^{-1}(\mathfrak p') = \mathfrak p$.
+
+If $\varphi$ is injective, $\ker\varphi = 0$ is contained in every prime; and if $B$ is finite over
+$\varphi(A)$ it is integral over it by the corollary on integral elements. So every prime of $A$ is a
+contraction.
+
+</Solution>
+</Exercise>
+
+<Exercise id="038D" difficulty="2" about="02AB">
+Let $k$ be a field, $A = k[x]$ and $B = k[x, x^{-1}] \subseteq k(x)$. Show that no prime of $B$ lies
+over the prime $(x)$ of $A$. Deduce that $x^{-1}$ is not integral over $k[x]$, and then prove this
+directly.
+
+<Solution>
+
+If $\mathfrak q$ were a prime of $B$ with $\mathfrak q \cap A = (x)$, then $x \in \mathfrak q$. But
+$x$ is a unit of $B$, so $\mathfrak q = B$, which is not a prime. So lying over fails for
+$A \subseteq B$. If $x^{-1}$ were integral over $A$, then $B = A[x^{-1}]$ would be integral over $A$
+by the corollary on integral elements, and lying over would hold. So $x^{-1}$ is not integral.
+
+Directly: suppose $x^{-n} + a_1x^{-(n-1)} + \cdots + a_n = 0$ with $a_i \in k[x]$. Multiplying by $x^n$
+gives $1 = -x(a_1 + a_2x + \cdots + a_nx^{n-1})$, so $x$ would be a unit of $k[x]$, which it is not,
+having degree $1$. This is the argument of the opening, with $2$ replaced by $x$.
+
+</Solution>
+</Exercise>
+
+<Exercise id="038E" difficulty="3" about="02A6">
+Let $A$ be a domain. Show that $A$ is normal if and only if $A_{\mathfrak m}$ is normal for every
+maximal ideal $\mathfrak m$ of $A$.
+
+<Hint>
+
+Look at the $A$-module $C/A$, where $C$ is the integral closure of $A$ in its fraction field.
+
+</Hint>
+
+<Solution>
+
+Let $K = \operatorname{Frac}(A)$ and let $C$ be the integral closure of $A$ in $K$, so that $A$ is normal
+exactly when the $A$-module $C/A$ is zero. Fix a maximal ideal $\mathfrak m$ and let
+$S = A \setminus \mathfrak m$. As in the proof of part (3) of the proposition on localisation, we
+identify $S^{-1}K$ with $K$, and then $A_{\mathfrak m}$ is a subring of $K$ with fraction field $K$. By
+part (2), the integral closure of $A_{\mathfrak m}$ in $K$ is $C_{\mathfrak m}$. By exactness of
+localisation (<Ref id="026K" />), the sequence $0 \to A \to C \to C/A \to 0$ gives
+$(C/A)_{\mathfrak m} \cong C_{\mathfrak m}/A_{\mathfrak m}$. So $A_{\mathfrak m}$ is normal exactly when
+$(C/A)_{\mathfrak m} = 0$.
+
+Now $C/A = 0$ if and only if $(C/A)_{\mathfrak m} = 0$ for every maximal $\mathfrak m$, because a
+module vanishes exactly when all its localisations at maximal ideals vanish (<Ref id="026Q" />). This
+is the claim. (One direction also follows from part (3) of the proposition directly.)
+
+</Solution>
+</Exercise>
+
+## Where this leads
+
+- <Ref id="00P9" /> proves Noether normalisation: every finitely generated algebra over a field is
+  finite over a polynomial ring. With the proposition on fields in integral extensions it gives
+  Zariski's lemma and the Nullstellensatz.
+- <Ref id="00PA" /> uses lying over, going up and incomparability to show that an integral extension
+  does not change Krull dimension.
+- Discrete valuation rings (<Ref id="00PB" />) are the normal Noetherian local domains of dimension
+  one; there and in <Ref id="00PD" /> the normality of polynomial rings over a field supplies
+  examples. <Ref id="00PD" /> also shows that integral closure in a finite separable extension is a finite
+  module. The ring of integers of a number field is the integral closure of $\mathbb{Z}$ in it
+  (<Ref id="00Q0" />); the computation for $\mathbb{Q}(\sqrt 5)$ above is the first example.

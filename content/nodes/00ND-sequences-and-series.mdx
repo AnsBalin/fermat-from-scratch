@@ -1,0 +1,1289 @@
+---
+id: "00ND"
+title: "Sequences and series"
+summary: "Convergent and Cauchy sequences, monotone convergence and Bolzano-Weierstrass, tests for series, absolute convergence, rearrangements, products of series and double series."
+kind: theorem
+area: analysis
+level: undergrad
+unit: analysis
+requires: ["00NC"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "rudin-pma Ch. 3"
+  - "abbott Ch. 2"
+lean:
+  - "tendsto_atTop_ciSup"
+  - "tendsto_subseq_of_bounded"
+  - "cauchySeq_tendsto_of_complete"
+  - "Real.summable_nat_pow_inv"
+  - "Real.tendsto_sum_range_one_div_nat_succ_atTop"
+  - "Summable.of_norm"
+  - "HasSum"
+  - "tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm"
+  - "Summable.tsum_prod"
+tags: []
+---
+
+In the opening of <Ref id="00NC" /> we met a rule that improves an approximation to $\sqrt 2$:
+replace $q$ by the average of $q$ and $2/q$. Starting from $1$, it produces
+$$
+1, \quad \frac32, \quad \frac{17}{12}, \quad \frac{577}{408}, \quad \frac{665857}{470832}, \quad \dots
+$$
+The squares of these numbers are $1$, $2.25$, $2.0069\ldots$, $2.000006\ldots$, and so on. We would
+like to say that the numbers approach $\sqrt 2$. But no term of the list equals $\sqrt 2$. So what
+exactly are we claiming? The claim cannot be about any single term. It has to be about how the terms
+behave as we go further and further along the list. The first aim of this chapter is to make such
+claims precise. The second is to use the completeness of $\mathbb{R}$ to show that lists which ought
+to have a limit do have one.
+
+Infinite sums are the other main topic. What should the sum
+$$
+1 - \frac12 + \frac13 - \frac14 + \frac15 - \frac16 + \cdots
+$$
+mean? We cannot add infinitely many numbers, but we can add the first few and watch what happens. The
+totals after $1, 2, 3, \dots$ terms are
+$$
+1, \quad 0.5, \quad 0.833\ldots, \quad 0.583\ldots, \quad 0.783\ldots, \quad 0.616\ldots, \quad \dots
+$$
+They jump up and down, but the jumps get smaller, and we shall prove that the totals approach a number
+$S$, which is about $0.693$. So an infinite sum is again a statement about a list, the list of its
+finite partial sums.
+
+Sums raise one question that lists do not. Does the order of the terms matter? For finite sums it
+does not. Let us take the same fractions in a different order, one positive term followed by two
+negative ones:
+$$
+1 - \frac12 - \frac14 + \frac13 - \frac16 - \frac18 + \frac15 - \frac1{10} - \frac1{12} + \cdots .
+$$
+Each fraction still occurs exactly once, with the same sign as before. The totals after $3, 6, 9, 12$
+terms are $0.25$, $0.2916\ldots$, $0.3083\ldots$, $0.3173\ldots$. They approach about $0.347$, not
+$0.693$. We shall prove that the new sum is exactly half of the old one. So the order can matter.
+
+This is more than a curiosity. Later in the book we need sums over all pairs of integers, such as
+$\sum (m^2 + n^2)^{-2}$ over all $(m, n) \ne (0, 0)$. Such pairs come in no natural order, and we need
+to know that it is safe to use whichever order is convenient. The last part of this chapter finds the
+exact condition: the sum of the *absolute values* of the terms must be finite. For the alternating sum
+above it is not, since we shall see that $1 + \frac12 + \frac13 + \cdots$ grows beyond every bound.
+When it is finite, every order and every way of grouping the terms gives the same answer.
+
+These two examples, the rule for $\sqrt 2$ and the alternating sum, will accompany us through the
+chapter.
+
+## Sequences and limits
+
+Real numbers, with their absolute value, suprema and $n$-th roots, are as in <Ref id="00NC" />. We
+also use the field $\mathbb{C}$ of complex numbers $z = a + bi$ with $a, b \in \mathbb{R}$ and
+$i^2 = -1$ (<Ref id="0080" />). We write $\operatorname{Re} z = a$ and $\operatorname{Im} z = b$ for
+the real and imaginary parts of $z$, and $\bar z = a - bi$ for its conjugate. Conjugation is a ring
+homomorphism, that is, it respects sums and products.
+
+Most of what we prove holds for complex numbers as well as for real ones, and later chapters need it
+in both cases. For that we need to know what it means for a complex number to be small. Picture
+$a + bi$ as the point $(a, b)$ of the plane. By Pythagoras its distance from the origin is
+$\sqrt{a^2 + b^2}$.
+
+<Definition id="01M1" name="Modulus">
+The *modulus* of $z = a + bi \in \mathbb{C}$ is $\lvert z\rvert = \sqrt{a^2 + b^2}$, the
+nonnegative square root (<Ref id="01LV" number />).
+</Definition>
+
+For example, $\lvert 3 + 4i\rvert = \sqrt{9 + 16} = 5$. For real $z$ the modulus is the absolute
+value, since $\lvert a\rvert \ge 0$ and $\lvert a\rvert^2 = a^2$. So it is harmless to use the same
+notation for both, and $\lvert z - w\rvert$ is the distance between $z$ and $w$ in the plane.
+
+Every estimate in this chapter is made with the triangle inequality. For real numbers it was
+proved in <Ref id="01LR" number />. The first lemma extends it, and the other rules for the absolute
+value, to complex numbers.
+
+<Theorem id="01M7" name="The modulus" label="Lemma">
+For $z, w \in \mathbb{C}$: $z\bar z = \lvert z\rvert^2$; $\lvert \bar z\rvert = \lvert z\rvert$;
+$\lvert zw\rvert = \lvert z\rvert\,\lvert w\rvert$;
+$\max(\lvert \operatorname{Re} z\rvert, \lvert \operatorname{Im} z\rvert) \le \lvert z\rvert \le \lvert \operatorname{Re} z\rvert + \lvert \operatorname{Im} z\rvert$;
+$\lvert z\rvert = 0$ only for $z = 0$; and
+$$
+\lvert z + w\rvert \le \lvert z\rvert + \lvert w\rvert, \qquad \bigl\lvert\, \lvert z\rvert - \lvert w\rvert \,\bigr\rvert \le \lvert z - w\rvert .
+$$
+</Theorem>
+
+<Proof>
+Write $z = a + bi$ with $a, b$ real. We use throughout that squaring is increasing on numbers $\ge 0$.
+So to compare two numbers $\ge 0$ it is enough to compare their squares.
+
+**Conjugates and products.** First, $z\bar z = (a + bi)(a - bi) = a^2 + b^2 = \lvert z\rvert^2$, and
+$\lvert \bar z\rvert = \sqrt{a^2 + (-b)^2} = \lvert z\rvert$. Since conjugation respects products,
+$$
+\lvert zw\rvert^2 = zw \cdot \bar z\,\bar w = (z\bar z)(w \bar w) = \lvert z\rvert^2\,\lvert w\rvert^2 ,
+$$
+and so $\lvert zw\rvert = \lvert z\rvert\,\lvert w\rvert$.
+
+**Real and imaginary parts.** We have
+$a^2 \le a^2 + b^2 \le a^2 + 2\lvert a\rvert\,\lvert b\rvert + b^2 = (\lvert a\rvert + \lvert b\rvert)^2$.
+Taking square roots gives $\lvert a\rvert \le \lvert z\rvert \le \lvert a\rvert + \lvert b\rvert$, and
+in the same way $\lvert b\rvert \le \lvert z\rvert$. In particular, if $\lvert z\rvert = 0$, then
+$a = b = 0$.
+
+**The triangle inequality.** The number $\bar z w$ is the conjugate of $z \bar w$, and a number plus
+its conjugate is twice its real part. So
+$$
+z\bar w + \bar z w = 2\operatorname{Re}(z \bar w) \le 2\lvert z\bar w\rvert = 2\lvert z\rvert\,\lvert w\rvert .
+$$
+Hence
+$$
+\lvert z + w\rvert^2 = (z + w)(\bar z + \bar w) = \lvert z\rvert^2 + z\bar w + \bar z w + \lvert w\rvert^2 \le (\lvert z\rvert + \lvert w\rvert)^2 ,
+$$
+and taking square roots gives the first inequality. The second follows from the first exactly as
+for real numbers (<Ref id="01LR" number />, part 8), by writing $z = (z - w) + w$ and
+$w = (w - z) + z$.
+</Proof>
+
+Throughout, $\mathbb{K}$ stands for $\mathbb{R}$ or $\mathbb{C}$. Statements that involve the order
+$\lt$ are made only for real numbers.
+
+Now we can say what "approach" means. Suppose someone claims that a list of numbers approaches
+$L$. We prescribe a tolerance, say $1/1000$, and ask whether the terms are within that tolerance of
+$L$. The first few need not be. But from some point on all of them should be, and this should be so
+for every tolerance that we care to prescribe, however small.
+
+<Definition id="01M2" name="Sequences, limits, Cauchy sequences">
+A *sequence* in $\mathbb{K}$ is a function $\mathbb{Z}_{\ge 1} \to \mathbb{K}$, $n \mapsto a_n$,
+written $(a_n)$. (Sequences indexed from $0$ or from another integer are treated in the same way.)
+
+- $(a_n)$ *converges to* $L \in \mathbb{K}$, written $a_n \to L$ or $\lim_{n \to \infty} a_n = L$,
+  if for every real $\varepsilon \gt 0$ there is $N$ such that $\lvert a_n - L\rvert \lt \varepsilon$
+  for all $n \ge N$. It is *convergent* if it converges to some $L$, and *divergent* otherwise.
+- $(a_n)$ is *bounded* if there is a real $M$ with $\lvert a_n\rvert \le M$ for all $n$.
+- $(a_n)$ is *Cauchy* if for every real $\varepsilon \gt 0$ there is $N$ such that
+  $\lvert a_m - a_n\rvert \lt \varepsilon$ for all $m, n \ge N$.
+- A *subsequence* of $(a_n)$ is a sequence $(a_{n_k})_{k \ge 1}$ where $n_1 \lt n_2 \lt \cdots$ are
+  integers.
+- A real sequence is *nondecreasing* if $a_n \le a_{n+1}$ for all $n$, *nonincreasing* if
+  $a_n \ge a_{n+1}$ for all $n$, and *monotone* if it is one of the two. A real sequence *tends to
+  $+\infty$* if for every real $M$ there is $N$ with $a_n \gt M$ for all $n \ge N$.
+</Definition>
+
+<Diagram name="00ND-limit-band" alt="The first eighteen terms of a sequence plotted as points at heights a_n above the positions n. They lie alternately above and below a horizontal line at height L and get closer to it. A shaded horizontal band runs from L minus epsilon to L plus epsilon. A vertical dashed line at n = N separates the early terms, some of which lie outside the band, from the later ones, which all lie inside it.">
+Convergence to $L$: for a given $\varepsilon$, all terms from the $N$-th on lie in the band of
+half-width $\varepsilon$ around $L$. A narrower band needs a larger $N$. What the earlier terms do is
+irrelevant.
+</Diagram>
+
+**A first limit.** Let $a_n = \frac{2n + 1}{n + 1}$. For large $n$ the added ones should hardly
+matter, so we expect the limit $2$. Indeed
+$$
+\lvert a_n - 2\rvert = \Bigl\lvert \frac{(2n + 1) - (2n + 2)}{n + 1} \Bigr\rvert = \frac{1}{n + 1} .
+$$
+For the tolerance $\varepsilon = 1/1000$ we may take $N = 1000$. In general, given
+$\varepsilon \gt 0$, choose an integer $N \ge 1/\varepsilon$. For $n \ge N$ we have
+$n + 1 \gt 1/\varepsilon$, so $\lvert a_n - 2\rvert \lt \varepsilon$. So $a_n \to 2$.
+
+**A sequence with no limit.** Let $a_n = (-1)^n$. If it had a limit $L$, then with $\varepsilon = 1$
+we would have $\lvert 1 - L\rvert \lt 1$ and $\lvert -1 - L\rvert \lt 1$, by taking a large even $n$
+and a large odd $n$. The triangle inequality would give $2 = \lvert 1 - (-1)\rvert \lt 2$, which is
+false. The sequence is bounded, but it does not settle down. It has subsequences that do: the terms
+with $n$ even are all $1$.
+
+A Cauchy sequence is one whose terms eventually stay close to *each other*. The definition does not
+mention a limit, and this is what makes it useful: we can often check that a sequence is Cauchy
+without knowing what its limit should be. We used the same notion for sequences of rationals in
+<Ref id="00NC" />, where the limits did not yet exist. Note that the condition concerns all pairs
+$m, n \ge N$, not only neighbouring terms. The partial sums of $1 + \frac12 + \frac13 + \cdots$ have
+neighbouring terms at distance $1/n$, which tends to $0$, and yet we shall see that they grow beyond
+every bound.
+
+One remark about subsequences is used repeatedly. Since $n_1 \lt n_2 \lt \cdots$ are positive
+integers, $n_k \ge k$ for every $k$, by induction on $k$. So the $k$-th term of a subsequence comes
+from at least as far along as the $k$-th term of the sequence.
+
+We do not want to return to $\varepsilon$ and $N$ for every new limit. The next theorem collects the
+rules that let us compute limits from known ones. None of them needs completeness; the rules for real
+sequences hold just as well inside $\mathbb{Q}$.
+
+<Theorem id="01M8" name="Limits">
+Let $(a_n)$, $(b_n)$ be sequences in $\mathbb{K}$ with $a_n \to a$ and $b_n \to b$.
+
+1. The limit is unique, and a convergent sequence is bounded. Every subsequence of $(a_n)$ also
+   converges to $a$.
+2. $a_n + b_n \to a + b$, $a_n b_n \to ab$, and $\lvert a_n\rvert \to \lvert a\rvert$. If $b \ne 0$,
+   then $b_n \ne 0$ for all large $n$, and $a_n / b_n \to a/b$ (taken over those $n$).
+3. A complex sequence $(z_n)$ converges to $z$ if and only if $\operatorname{Re} z_n \to \operatorname{Re} z$
+   and $\operatorname{Im} z_n \to \operatorname{Im} z$.
+4. (Real sequences) If $a_n \le b_n$ for all large $n$, then $a \le b$. If $a_n \le c_n \le b_n$
+   for all large $n$ and $a = b$, then $c_n \to a$ (the squeeze rule).
+5. $1/n \to 0$, and $r^n \to 0$ for every $r \in \mathbb{C}$ with $\lvert r\rvert \lt 1$.
+</Theorem>
+
+Here "for all large $n$" means "for all $n$ from some point on". If two conditions each hold for all
+large $n$, then both hold together for all large $n$: take the later of the two starting points. The
+proofs below use this all the time.
+
+<Proof>
+**(1)** *Uniqueness.* Suppose $a_n \to a$ and $a_n \to a'$ with $a \ne a'$, and take
+$\varepsilon = \lvert a - a'\rvert/2$. For large $n$, the term $a_n$ is within $\varepsilon$ of both,
+so
+$\lvert a - a'\rvert \le \lvert a - a_n\rvert + \lvert a_n - a'\rvert \lt 2\varepsilon = \lvert a - a'\rvert$,
+which is impossible.
+
+*Boundedness.* Take $\varepsilon = 1$ and the corresponding $N$. For $n \ge N$ we have
+$\lvert a_n\rvert \lt \lvert a\rvert + 1$. Only finitely many terms come earlier, so
+$M = \max(\lvert a_1\rvert, \dots, \lvert a_{N-1}\rvert, \lvert a\rvert + 1)$ bounds the sequence.
+
+*Subsequences.* If $\lvert a_n - a\rvert \lt \varepsilon$ for $n \ge N$, then
+$\lvert a_{n_k} - a\rvert \lt \varepsilon$ for $k \ge N$, because $n_k \ge k$.
+
+**(2)** *Sums.* Given $\varepsilon$, for large $n$ both $\lvert a_n - a\rvert$ and
+$\lvert b_n - b\rvert$ are less than $\varepsilon/2$, so
+$\lvert (a_n + b_n) - (a + b)\rvert \lt \varepsilon$.
+
+*Products.* By (1) there is $M \ge 1$ that bounds $\lvert b\rvert$ and every $\lvert a_n\rvert$. Then
+$$
+\lvert a_n b_n - ab\rvert = \lvert a_n(b_n - b) + b(a_n - a)\rvert \le M\lvert b_n - b\rvert + M\lvert a_n - a\rvert ,
+$$
+which is less than $\varepsilon$ once both differences are less than $\varepsilon/(2M)$.
+
+*Modulus.* By the second triangle inequality,
+$\bigl\lvert\,\lvert a_n\rvert - \lvert a\rvert\,\bigr\rvert \le \lvert a_n - a\rvert$.
+
+*Quotients.* Let $b \ne 0$. We first keep $b_n$ away from $0$. There is $N$ with
+$\lvert b_n - b\rvert \lt \lvert b\rvert/2$ for $n \ge N$, and then
+$\lvert b_n\rvert \ge \lvert b\rvert - \lvert b_n - b\rvert \gt \lvert b\rvert/2 \gt 0$. For such $n$,
+$$
+\left\lvert \frac{1}{b_n} - \frac1b \right\rvert = \frac{\lvert b - b_n\rvert}{\lvert b_n\rvert\,\lvert b\rvert} \le \frac{2}{\lvert b\rvert^2} \lvert b_n - b\rvert .
+$$
+Given $\varepsilon$, the right side is less than $\varepsilon$ for large $n$. So $1/b_n \to 1/b$, and
+$a_n/b_n = a_n \cdot (1/b_n) \to a/b$ by the product rule.
+
+**(3)** By <Ref id="01M7" number />,
+$\lvert \operatorname{Re} z_n - \operatorname{Re} z\rvert \le \lvert z_n - z\rvert$, and the same
+holds for the imaginary parts. This gives one direction. Conversely,
+$\lvert z_n - z\rvert \le \lvert \operatorname{Re}(z_n - z)\rvert + \lvert \operatorname{Im}(z_n - z)\rvert$,
+and for large $n$ each of the two terms is less than $\varepsilon/2$.
+
+**(4)** Suppose $a \gt b$ and let $\varepsilon = (a - b)/2$, so that
+$a - \varepsilon = b + \varepsilon$ is the midpoint. For large $n$ we have
+$a_n \gt a - \varepsilon = b + \varepsilon \gt b_n$, contrary to the hypothesis. For the squeeze rule,
+given $\varepsilon$, for large $n$ we have
+$a - \varepsilon \lt a_n \le c_n \le b_n \lt a + \varepsilon$.
+
+**(5)** Given $\varepsilon \gt 0$, the Archimedean property gives $N$ with $1/N \lt \varepsilon$
+(<Ref id="01LT" number />, part 2). Then $0 \lt 1/n \le 1/N \lt \varepsilon$ for $n \ge N$.
+
+For $r^n$, the case $r = 0$ is immediate, so let $0 \lt \lvert r\rvert \lt 1$. Then
+$1/\lvert r\rvert \gt 1$, and we write $1/\lvert r\rvert = 1 + h$ with $h \gt 0$. All terms in the
+binomial expansion of $(1 + h)^n$ are positive, and the first two are $1$ and $nh$. So
+$(1 + h)^n \ge 1 + nh \gt nh$, and
+$$
+\lvert r^n\rvert = \frac{1}{(1 + h)^n} \lt \frac{1}{nh} .
+$$
+The right side is $\frac1h \cdot \frac1n$, which tends to $0$ by the first part and the product rule. So
+$r^n \to 0$ by the squeeze rule applied to $0 \le \lvert r^n\rvert \le \frac{1}{nh}$.
+</Proof>
+
+With these rules the first limit above takes one line:
+$\frac{2n + 1}{n + 1} = \frac{2 + 1/n}{1 + 1/n} \to \frac{2 + 0}{1 + 0} = 2$.
+
+Part 4 needs some care. A strict inequality between the terms gives only $\le$ between the limits. For
+instance $0 \lt 1/n$ for every $n$, but both sides have the limit $0$.
+
+<Exercise id="1UTV" kind="check">
+Suppose that $q_n \ne 0$ for all $n$, that $q_{n+1} = \frac12\bigl(q_n + \frac{2}{q_n}\bigr)$, and that
+$(q_n)$ converges to a real number $L \ne 0$. What can $L$ be?
+<Solution>
+The sequence $q_2, q_3, \dots$ is a subsequence of $(q_n)$, so it also converges to $L$. By the rules
+for sums and quotients, the right side converges to $\frac12\bigl(L + \frac2L\bigr)$. Limits are
+unique, so $L = \frac12\bigl(L + \frac2L\bigr)$. This gives $L = 2/L$, so $L^2 = 2$ and $L$ is
+$\sqrt 2$ or $-\sqrt 2$.
+</Solution>
+</Exercise>
+
+The check shows what the rules can do and what they cannot. They identify the limit of the sequence
+from the opening, *provided that there is one*. To know that there is one we need something new.
+
+## Monotone convergence, Bolzano-Weierstrass and the Cauchy criterion
+
+The next three theorems are where the completeness of $\mathbb{R}$ enters. Each of them produces a
+limit without our having to name it in advance. The first comes straight from the least upper bound
+property, the second is deduced from the first, and the third from the second.
+
+<Theorem id="01M9" name="Monotone convergence">
+A nondecreasing real sequence that is bounded above converges to $\sup_n a_n$. A nonincreasing real
+sequence that is bounded below converges to $\inf_n a_n$. A nondecreasing sequence that is not
+bounded above tends to $+\infty$.
+</Theorem>
+
+The candidate for the limit is the supremum of the terms. No term exceeds it, and since it is the
+*least* upper bound, some term comes close to it. After that term the sequence can only move closer.
+
+<Proof>
+Let $(a_n)$ be nondecreasing and bounded above, and let $L = \sup_n a_n$, which exists by the least
+upper bound property. Given $\varepsilon \gt 0$, the number $L - \varepsilon$ is not an upper bound,
+so $a_N \gt L - \varepsilon$ for some $N$. For $n \ge N$ we have
+$L - \varepsilon \lt a_N \le a_n \le L$, so $\lvert a_n - L\rvert \lt \varepsilon$.
+
+If $(a_n)$ is nonincreasing and bounded below, then $(-a_n)$ is nondecreasing and bounded above. So
+$-a_n \to \sup_n(-a_n) = -\inf_n a_n$ (<Ref id="01LT" number />, part 3), and $a_n \to \inf_n a_n$.
+
+If $(a_n)$ is nondecreasing and not bounded above, then for every $M$ some $a_N \gt M$, and
+$a_n \ge a_N \gt M$ for all $n \ge N$.
+</Proof>
+
+**The rule for $\sqrt 2$ converges.** Let $q_1 = 1$ and
+$q_{n+1} = \frac12\bigl(q_n + \frac{2}{q_n}\bigr) = \frac{q_n^2 + 2}{2q_n}$. All $q_n$ are positive. A
+short computation gives
+$$
+q_{n+1}^2 - 2 = \frac{(q_n^2 + 2)^2 - 8q_n^2}{4q_n^2} = \frac{(q_n^2 - 2)^2}{4q_n^2} \ge 0 ,
+$$
+so $q_n^2 \ge 2$ for all $n \ge 2$. For these $n$ we have
+$q_n - q_{n+1} = \frac{q_n^2 - 2}{2q_n} \ge 0$. So from the second term on, the sequence is
+nonincreasing, and it is bounded below by $0$. By monotone convergence it has a limit $L \ge 0$. Since
+$q_n^2 \ge 2$ for $n \ge 2$, also $L^2 \ge 2$, so $L \ne 0$. By the quick check above $L = \sqrt 2$.
+This settles the claim with which we began. In Example 1 we shall see how fast the convergence is.
+
+Many sequences are not monotone. They may still be bounded, and then the second theorem finds a
+limit for *some* of the terms, though perhaps not for all of them.
+
+<Theorem id="01MA" name="Bolzano-Weierstrass">
+1. Every real sequence has a monotone subsequence.
+2. Every bounded sequence in $\mathbb{R}$ or in $\mathbb{C}$ has a convergent subsequence.
+</Theorem>
+
+For part 1, imagine the terms as the heights of a range of mountains that stretches away to the right.
+Call an index a *peak* if nothing further to the right is higher, so that a climber standing there can
+see all the way to the horizon. Either there are infinitely many peaks, and then their heights form a
+nonincreasing subsequence. Or there are only finitely many, and then beyond the last one every term is
+followed by a higher one, which lets us climb for ever.
+
+<Diagram name="00ND-peaks" alt="Fourteen points of a sequence joined by line segments, like a mountain range. Five of them, which are at least as high as every point to their right, are framed as peaks. From each peak a dashed horizontal line runs to the right, above all later points. The heights of the peaks decrease from left to right.">
+Peaks of a sequence (framed). From each peak the view to the right is unobstructed, so the heights of
+the peaks can only go down.
+</Diagram>
+
+<Proof>
+**(1)** Call an index $m$ a *peak* if $a_m \ge a_n$ for every $n \gt m$.
+
+Suppose there are infinitely many peaks $m_1 \lt m_2 \lt \cdots$. Since $m_k$ is a peak and
+$m_{k+1} \gt m_k$, we have $a_{m_k} \ge a_{m_{k+1}}$ for every $k$. So $(a_{m_k})$ is a nonincreasing
+subsequence.
+
+Suppose there are only finitely many peaks. Choose $n_1$ larger than all of them. Since $n_1$ is not a
+peak, there is $n_2 \gt n_1$ with $a_{n_2} \gt a_{n_1}$. Since $n_2$ is not a peak either, there is
+$n_3 \gt n_2$ with $a_{n_3} \gt a_{n_2}$. Continuing in this way we get an increasing subsequence.
+
+**(2)** For a bounded real sequence, (1) gives a monotone subsequence. It is bounded, so it converges
+by <Ref id="01M9" number />. Now let $(z_n)$ be a bounded complex sequence. The real parts are
+bounded, because $\lvert \operatorname{Re} z_n\rvert \le \lvert z_n\rvert$, so some subsequence
+$(z_{n_k})$ has convergent real parts. The imaginary parts of this subsequence are bounded, so a
+further subsequence $(z_{n_{k_j}})$ has convergent imaginary parts. Its real parts still converge, by
+<Ref id="01M8" number />, part 1. So it converges, by part 3 of the same theorem.
+</Proof>
+
+Boundedness is needed in part 2. The sequence $1, 2, 3, \dots$ has no convergent subsequence, since
+every subsequence is unbounded. For the sequence $(-1)^n$, the peaks are the even indices, and the
+theorem finds the constant subsequence $1, 1, 1, \dots$.
+
+The third theorem answers the question of convergence for all sequences at once, monotone or not,
+and it does so without mentioning the limit.
+
+<Theorem id="01MB" name="Cauchy criterion">
+A sequence in $\mathbb{R}$ or in $\mathbb{C}$ converges if and only if it is Cauchy.
+</Theorem>
+
+One direction is easy: terms that are all close to a limit are close to each other. For the other, the
+idea is to find a limit for some of the terms by Bolzano-Weierstrass. Since the terms of a Cauchy
+sequence are close to each other, all the others must follow.
+
+<Proof>
+Let $a_n \to a$. Given $\varepsilon$, choose $N$ with $\lvert a_n - a\rvert \lt \varepsilon/2$ for
+$n \ge N$. Then $\lvert a_m - a_n\rvert \le \lvert a_m - a\rvert + \lvert a - a_n\rvert \lt \varepsilon$
+for $m, n \ge N$. So a convergent sequence is Cauchy.
+
+Conversely, let $(a_n)$ be Cauchy. It is bounded: with $\varepsilon = 1$ and the corresponding $N$ we
+have $\lvert a_n\rvert \lt \lvert a_N\rvert + 1$ for $n \ge N$, and only finitely many terms come
+earlier. By <Ref id="01MA" number /> some subsequence converges, say $a_{n_k} \to a$. Given
+$\varepsilon$, choose $N$ with $\lvert a_m - a_n\rvert \lt \varepsilon/2$ for $m, n \ge N$, and then
+$k \ge N$ with $\lvert a_{n_k} - a\rvert \lt \varepsilon/2$. Since $n_k \ge k \ge N$, for every
+$n \ge N$ we get
+$$
+\lvert a_n - a\rvert \le \lvert a_n - a_{n_k}\rvert + \lvert a_{n_k} - a\rvert \lt \varepsilon .
+$$
+So $a_n \to a$.
+</Proof>
+
+This is the form in which completeness is used most often. It fails in $\mathbb{Q}$. The sequence from
+the opening consists of rational numbers. It converges in $\mathbb{R}$, so it is Cauchy. But its only
+possible limit is $\sqrt 2$, so it has no limit in $\mathbb{Q}$.
+
+## Upper and lower limits
+
+Consider the sequence $a_n = (-1)^n(1 + 1/n)$, which begins
+$$
+-2, \quad \tfrac32, \quad -\tfrac43, \quad \tfrac54, \quad -\tfrac65, \quad \tfrac76, \quad \dots
+$$
+It has no limit, but its behaviour in the long run is still clear. The terms keep jumping between
+values near $1$ and values near $-1$. We would like to record these two numbers: the largest value
+that the terms keep coming back to, and the smallest. We shall need the first of them for a test of
+convergence below, applied to a sequence that need not converge.
+
+How can we extract the number $1$ from the sequence? The supremum of all terms is $3/2$, but this
+value is taken only once, near the beginning. So we discard the beginning. The supremum of the terms
+from the $n$-th on is $3/2, 3/2, 5/4, 5/4, 7/6, \dots$ for $n = 1, 2, 3, 4, 5, \dots$. As we discard
+more and more terms, this supremum decreases towards $1$.
+
+<Definition id="01M3" name="Upper and lower limits">
+Let $(a_n)$ be a real sequence. If it is not bounded above, put $\limsup a_n = +\infty$. If it is
+bounded above, let $s_n = \sup \lbrace a_k : k \ge n \rbrace$, and
+put $\limsup a_n = \inf_n s_n$ if $(s_n)$ is bounded below, and $\limsup a_n = -\infty$ otherwise.
+Define $\liminf a_n = -\limsup(-a_n)$.
+</Definition>
+
+<Diagram name="00ND-limsup" alt="The first twelve terms of the sequence (minus 1) to the n times (1 plus 1 over n) plotted as points, with even terms just above height 1 and odd terms just below height minus 1. A descending staircase above the points shows s_n, the supremum of the terms from the n-th on, falling from 3/2 towards the dashed line at height 1. A second dashed line at height minus 1 marks the lower limit.">
+The sequence $a_n = (-1)^n(1 + 1/n)$. The staircase shows $s_n$, the supremum of the terms from the
+$n$-th on. It descends to the upper limit $1$; the lower limit is $-1$.
+</Diagram>
+
+The numbers $s_n$ form a nonincreasing sequence, since the supremum is taken over fewer and fewer
+terms. So if they are bounded below, they converge to their infimum by <Ref id="01M9" number />, and
+$\limsup a_n = \lim_n s_n$. This explains the name. The symbols $\pm\infty$ are not real numbers; they
+only record that a sequence runs off. We use the conventions $-\infty \lt x \lt +\infty$ for real $x$.
+If $(a_n)$ is bounded, say by $M$, then all $s_n$ lie between $-M$ and $M$, so $\limsup a_n$ and
+$\liminf a_n$ are real numbers.
+
+So the upper limit of a bounded sequence always exists, whether or not the sequence converges. The
+next theorem says what it measures. Take any margin $\varepsilon$, however small. Eventually all terms
+stay below $\limsup a_n + \varepsilon$, and infinitely often they come above
+$\limsup a_n - \varepsilon$.
+
+<Theorem id="01MC" name="Upper and lower limits">
+Let $(a_n)$ be a bounded real sequence and $L = \limsup a_n$.
+
+1. For every $\varepsilon \gt 0$: $a_n \lt L + \varepsilon$ for all large $n$, and
+   $a_n \gt L - \varepsilon$ for infinitely many $n$.
+2. Some subsequence of $(a_n)$ converges to $L$, and every convergent subsequence has limit at most
+   $L$. The corresponding statements hold for $\liminf a_n$, with the inequalities reversed.
+3. $\liminf a_n \le \limsup a_n$, and $(a_n)$ converges if and only if they are equal, in which case
+   both equal $\lim a_n$.
+4. If $(a_n)$ is a real sequence that is not bounded above, then $a_n \gt M$ for infinitely many $n$,
+   for every real $M$.
+</Theorem>
+
+<Proof>
+Let $s_n = \sup_{k \ge n} a_k$, so that $L = \inf_n s_n$.
+
+**(1)** Since $L + \varepsilon$ is not a lower bound of the numbers $s_n$, some
+$s_N \lt L + \varepsilon$. For $n \ge N$ the term $a_n$ is among those over which $s_N$ is the
+supremum, so $a_n \le s_N \lt L + \varepsilon$. For the second claim, let $N$ be arbitrary. Since
+$s_N \ge L \gt L - \varepsilon$, the number $L - \varepsilon$ is not an upper bound of
+$\lbrace a_k : k \ge N \rbrace$. So $a_k \gt L - \varepsilon$ for some $k \ge N$. As $N$ was
+arbitrary, this happens for infinitely many $k$.
+
+**(2)** We choose $n_1 \lt n_2 \lt \cdots$ one after the other, so that
+$\lvert a_{n_j} - L\rvert \lt 1/j$. By (1) with $\varepsilon = 1/j$, all large $n$ satisfy
+$a_n \lt L + 1/j$, and infinitely many $n$ satisfy $a_n \gt L - 1/j$. So there are infinitely many $n$
+that satisfy both, and we can pick one that is larger than $n_{j-1}$. Then $a_{n_j} \to L$.
+
+Now let some subsequence converge to $c$. For every $\varepsilon \gt 0$ its terms are eventually less
+than $L + \varepsilon$, so $c \le L + \varepsilon$ by <Ref id="01M8" number />, part 4. Since
+$\varepsilon$ was arbitrary, $c \le L$. The statements for $\liminf a_n = -\limsup(-a_n)$ follow by
+applying these to $(-a_n)$.
+
+**(3)** By (2), some subsequence converges to $\liminf a_n$, and its limit is at most $\limsup a_n$.
+If $a_n \to a$, every subsequence converges to $a$, so by (2) both $\limsup a_n$ and $\liminf a_n$
+equal $a$. Conversely, suppose both equal $L$, and let $\varepsilon \gt 0$. By (1),
+$a_n \lt L + \varepsilon$ for all large $n$. Applied to $(-a_n)$, whose upper limit is $-L$, (1) gives
+$-a_n \lt -L + \varepsilon$ for all large $n$. Together, $L - \varepsilon \lt a_n \lt L + \varepsilon$
+for all large $n$, so $a_n \to L$.
+
+**(4)** If only finitely many $a_n$ exceeded $M$, the sequence would be bounded above by the largest of
+$M$ and those finitely many terms.
+</Proof>
+
+## Series
+
+We turn to infinite sums. As the opening suggested, we make sense of $a_1 + a_2 + a_3 + \cdots$ by
+looking at the finite totals $a_1$, $a_1 + a_2$, $a_1 + a_2 + a_3$, and so on, and asking whether they
+converge.
+
+<Definition id="01M4" name="Series">
+Let $(a_n)_{n \ge 1}$ be a sequence in $\mathbb{K}$. The *series* $\sum_{n \ge 1} a_n$ is the
+sequence of *partial sums* $s_N = \sum_{n=1}^{N} a_n$. It *converges* if $(s_N)$ converges, and then
+$\sum_{n=1}^{\infty} a_n$ denotes the limit, the *sum* of the series. The series *converges
+absolutely* if $\sum_{n \ge 1} \lvert a_n\rvert$ converges, and it *converges conditionally* if it
+converges but not absolutely. For a series of nonnegative real terms we write
+$\sum a_n \lt \infty$ if it converges and $\sum a_n = \infty$ if its partial sums tend to $+\infty$.
+</Definition>
+
+For example, the partial sums of $\frac12 + \frac14 + \frac18 + \cdots$ are
+$\frac12, \frac34, \frac78, \dots$. The $N$-th one is $1 - 2^{-N}$, so the series converges, and its
+sum is $1$. Its terms are positive, so it converges absolutely. As for sequences, a series may start
+at $n = 0$ or at any other integer. Changing or omitting finitely many terms shifts all later partial
+sums by the same amount, so it may change the sum but not the convergence.
+
+Since a series is a sequence of partial sums, the first facts about series come directly from the
+theorems on sequences. The most useful of them is part 4, the comparison test: to show that a series
+converges, bound its terms by those of a series already known to converge.
+
+<Theorem id="01MD" name="First facts about series">
+Let $(a_n)$ be a sequence in $\mathbb{K}$.
+
+1. (Cauchy criterion) $\sum a_n$ converges if and only if for every $\varepsilon \gt 0$ there is $N$
+   with $\bigl\lvert \sum_{n=M+1}^{M'} a_n \bigr\rvert \lt \varepsilon$ for all $M' \gt M \ge N$.
+2. If $\sum a_n$ converges, then $a_n \to 0$.
+3. If $a_n \ge 0$ for all $n$, then $\sum a_n$ converges if and only if its partial sums are bounded;
+   otherwise $\sum a_n = \infty$.
+4. (Comparison) If $\lvert a_n\rvert \le b_n$ for all large $n$ and $\sum b_n$ converges, then
+   $\sum a_n$ converges absolutely.
+5. An absolutely convergent series converges, and
+   $\bigl\lvert \sum_{n=1}^{\infty} a_n \bigr\rvert \le \sum_{n=1}^{\infty} \lvert a_n\rvert$.
+6. If $\sum a_n = A$ and $\sum b_n = B$ converge and $c \in \mathbb{K}$, then
+   $\sum (a_n + b_n) = A + B$ and $\sum c a_n = cA$.
+7. (Geometric series) For $r \in \mathbb{C}$ with $\lvert r\rvert \lt 1$, $\sum_{n \ge 0} r^n$ converges
+   absolutely to $1/(1 - r)$. For $\lvert r\rvert \ge 1$ it diverges.
+</Theorem>
+
+<Proof>
+Write $s_N$ for the partial sums of $\sum a_n$.
+
+**(1)** For $M' \gt M$ we have $s_{M'} - s_M = \sum_{n=M+1}^{M'} a_n$. So the condition says that
+$(s_N)$ is Cauchy, and by <Ref id="01MB" number /> this is equivalent to convergence.
+
+**(2)** Take $M' = M + 1$ in (1): $\lvert a_{M+1}\rvert \lt \varepsilon$ for all $M \ge N$.
+
+**(3)** The partial sums are nondecreasing. By <Ref id="01M9" number /> they converge if they are
+bounded, and tend to $+\infty$ if they are not. In the second case they do not converge, since a
+convergent sequence is bounded.
+
+**(4)** Suppose $\lvert a_n\rvert \le b_n$ for $n \ge n_0$. For $M' \gt M \ge n_0$ we have
+$\sum_{n=M+1}^{M'} \lvert a_n\rvert \le \sum_{n=M+1}^{M'} b_n$. By (1) for $\sum b_n$, the right side
+is less than $\varepsilon$ when $M$ is large. So $\sum \lvert a_n\rvert$ satisfies the condition in
+(1), and it converges.
+
+**(5)** By the triangle inequality,
+$\bigl\lvert \sum_{n=M+1}^{M'} a_n \bigr\rvert \le \sum_{n=M+1}^{M'} \lvert a_n\rvert$. So if
+$\sum \lvert a_n\rvert$ satisfies the condition in (1), so does $\sum a_n$. For the inequality, every
+partial sum satisfies
+$\lvert s_N\rvert \le \sum_{n \le N} \lvert a_n\rvert \le \sum_{n=1}^{\infty} \lvert a_n\rvert$. Let
+$N \to \infty$: the left side tends to the modulus of the sum, and the inequality passes to the limit
+(<Ref id="01M8" number />, parts 2 and 4).
+
+**(6)** The partial sums of $\sum(a_n + b_n)$ are the sums of the partial sums, and those of
+$\sum ca_n$ are $c$ times the partial sums. Apply <Ref id="01M8" number />, part 2.
+
+**(7)** Multiplying out gives $(1 - r)(1 + r + \dots + r^N) = 1 - r^{N+1}$, since all other terms
+cancel. So for $r \ne 1$,
+$$
+\sum_{n=0}^{N} r^n = \frac{1 - r^{N+1}}{1 - r} .
+$$
+If $\lvert r\rvert \lt 1$, then $r^{N+1} \to 0$ by <Ref id="01M8" number />, part 5, so the partial
+sums tend to $1/(1 - r)$. The same computation with $\lvert r\rvert$ in place of $r$ shows that the
+convergence is absolute. If $\lvert r\rvert \ge 1$, then $\lvert r^n\rvert \ge 1$ for all $n$, so the
+terms do not tend to $0$, and the series diverges by (2).
+</Proof>
+
+Part 2 is a quick way to recognise divergence, but it does not work backwards. The terms of
+$1 + \frac12 + \frac13 + \cdots$ tend to $0$, and we shall see shortly that this series diverges.
+
+The geometric series is the standard series to compare with. In $\sum r^n$, the $n$-th root of the
+$n$-th term is $r$, and the quotient of two consecutive terms is also $r$. For a general series we can
+look at the same two quantities. If one of them eventually stays below a fixed number less than $1$,
+the terms shrink at least as fast as those of a convergent geometric series.
+
+<Theorem id="01ME" name="Root and ratio tests">
+Let $(a_n)$ be a sequence in $\mathbb{K}$.
+
+1. (Root test) Let $L = \limsup \lvert a_n\rvert^{1/n}$. If $L \lt 1$, then $\sum a_n$ converges
+   absolutely. If $L \gt 1$ (including $L = +\infty$), then $\sum a_n$ diverges.
+2. (Ratio test) Suppose $a_n \ne 0$ for all $n \ge n_0$. If there are $q \lt 1$ and $N \ge n_0$ with
+   $\lvert a_{n+1}\rvert \le q \lvert a_n\rvert$ for all $n \ge N$, then $\sum a_n$ converges
+   absolutely. If $\lvert a_{n+1}\rvert \ge \lvert a_n\rvert$ for all $n \ge N$, then $\sum a_n$
+   diverges. In particular the series converges absolutely if
+   $\limsup \lvert a_{n+1}/a_n\rvert \lt 1$ and diverges if $\liminf \lvert a_{n+1}/a_n\rvert \gt 1$.
+</Theorem>
+
+<Proof>
+**(1)** Write $r_n = \lvert a_n\rvert^{1/n} \ge 0$. Suppose $L \lt 1$, and choose $q$ with
+$L \lt q \lt 1$. Then $(r_n)$ is bounded above, since otherwise $L = +\infty$. The numbers
+$\sup_{k \ge N} r_k$ have infimum $L \lt q$, so one of them is less than $q$, say the one for $N$. For
+$n \ge N$ this gives $r_n \lt q$, that is, $\lvert a_n\rvert \lt q^n$. Now compare with the geometric
+series $\sum q^n$.
+
+Suppose $L \gt 1$. If $L$ is finite, then $(r_n)$ is bounded, and <Ref id="01MC" number />, part 1,
+with $\varepsilon = L - 1$ gives $r_n \gt 1$ for infinitely many $n$. If $L = +\infty$, part 4 of that
+theorem gives the same. For those $n$ we have $\lvert a_n\rvert \gt 1$. So the terms do not tend to
+$0$, and the series diverges by <Ref id="01MD" number />, part 2.
+
+**(2)** In the first case, induction gives $\lvert a_n\rvert \le q^{n-N}\lvert a_N\rvert$ for
+$n \ge N$, and we compare with the geometric series $\sum_{n \ge N} \lvert a_N\rvert q^{n - N}$. In
+the second case $\lvert a_n\rvert \ge \lvert a_N\rvert \gt 0$ for all $n \ge N$, so the terms do not
+tend to $0$.
+
+For the last sentence, write $\rho_n = \lvert a_{n+1}/a_n\rvert$. If $\limsup \rho_n = \lambda \lt 1$,
+put $q = (1 + \lambda)/2$, which lies between $\lambda$ and $1$. As in (1), $\rho_n \lt q$ for all
+large $n$, and the first case applies. If $\liminf \rho_n \gt 1$, then $\limsup(-\rho_n) \lt -1$. The
+sequence $(-\rho_n)$ is bounded above by $0$, so again as in (1), $-\rho_n \lt -1$ for all large $n$.
+That is, $\rho_n \gt 1$ for all large $n$, and the second case applies.
+</Proof>
+
+The root test uses an upper limit because the roots need not converge. Take the series
+$$
+\frac12 + \frac1{3^2} + \frac1{2^3} + \frac1{3^4} + \frac1{2^5} + \cdots ,
+$$
+whose $n$-th term is $2^{-n}$ for odd $n$ and $3^{-n}$ for even $n$. The $n$-th roots alternate
+between $\frac12$ and $\frac13$. They have no limit, but their upper limit is $\frac12 \lt 1$, so the
+series converges.
+
+Neither test says anything when the relevant limit equals $1$. This happens for two important series,
+the sums of $1/n$ and of $1/n^2$. They are settled by hand.
+
+<Theorem id="01MG" name="Sums of reciprocal powers">
+$\sum_{n \ge 1} 1/n = \infty$, and $\sum_{n \ge 1} 1/n^k$ converges for every integer $k \ge 2$.
+</Theorem>
+
+For the first sum the idea is to group the terms so that every group contributes at least $\frac12$:
+$$
+1 + \frac12 + \Bigl(\frac13 + \frac14\Bigr) + \Bigl(\frac15 + \frac16 + \frac17 + \frac18\Bigr) + \cdots .
+$$
+The first bracket is at least $2 \cdot \frac14$ and the second is at least $4 \cdot \frac18$.
+
+<Proof>
+Let $h_N = \sum_{n=1}^{N} 1/n$. For $j \ge 1$, the $2^{j-1}$ terms with $2^{j-1} \lt n \le 2^j$ are
+each at least $2^{-j}$, so together they contribute at least $\frac12$. Hence $h_{2^m} \ge 1 + m/2$.
+The partial sums are unbounded, and $\sum 1/n = \infty$ by <Ref id="01MD" number />, part 3.
+
+For $k = 2$ we compare with a sum that can be computed. For $n \ge 2$,
+$$
+\frac{1}{n^2} \le \frac{1}{n(n-1)} = \frac{1}{n-1} - \frac1n .
+$$
+When we add the right sides from $n = 2$ to $N$, all terms cancel except the first and the last, and
+we get $1 - 1/N$. So $\sum_{n=1}^{N} 1/n^2 \le 2$ for every $N$, and the series converges by part 3 of
+the same theorem. For $k \ge 2$ we have $1/n^k \le 1/n^2$, and comparison (part 4) applies.
+</Proof>
+
+The divergence is very slow. The sum of the first million terms of $\sum 1/n$ is only about $14.4$. So
+the behaviour of the first few totals is no guide to the convergence of a series.
+
+The alternating sum from the opening has terms of the same size as $\sum 1/n$, so it does not converge
+absolutely. But its totals did seem to settle down. A series whose terms alternate in sign and shrink
+to $0$ can converge without converging absolutely, because consecutive terms partly cancel.
+
+<Theorem id="01MF" name="Alternating series">
+Let $(b_n)_{n \ge 1}$ be a nonincreasing real sequence with $b_n \to 0$. Then
+$\sum_{n \ge 1} (-1)^{n+1} b_n$ converges, and its sum $S$ satisfies
+$\lvert S - s_N\rvert \le b_{N+1}$ for every $N$, where $s_N$ is the $N$-th partial sum.
+</Theorem>
+
+The partial sums jump up and down, and each jump is no longer than the one before. So the totals after
+an odd number of terms descend, the totals after an even number of terms climb, and the two approach
+each other.
+
+<Diagram name="00ND-alternating" alt="The first twelve partial sums of 1 minus one half plus one third and so on, plotted as points above N = 1 to 12 and joined by line segments that zigzag. The odd partial sums, framed, start at 1 and decrease. The even partial sums, filled, start at one half and increase. Both approach a dashed horizontal line at height S, about 0.693.">
+Partial sums of $1 - \frac12 + \frac13 - \frac14 + \cdots$. The odd ones (framed) decrease and the
+even ones (filled) increase, so the sum $S$ lies between any two neighbours.
+</Diagram>
+
+<Proof>
+For every $m \ge 1$,
+$$
+\begin{aligned}
+s_{2m+2} - s_{2m} &= b_{2m+1} - b_{2m+2} \ge 0, \\
+s_{2m+1} - s_{2m-1} &= -b_{2m} + b_{2m+1} \le 0, \\
+s_{2m+1} - s_{2m} &= b_{2m+1} \ge 0 .
+\end{aligned}
+$$
+The last line uses that a nonincreasing sequence with limit $0$ has no negative terms. So the even
+partial sums are nondecreasing, the odd ones are nonincreasing, and
+$s_2 \le s_{2m} \le s_{2m+1} \le s_1$. By <Ref id="01M9" number /> both subsequences converge. Their
+limits agree because $s_{2m+1} - s_{2m} = b_{2m+1} \to 0$. Call the common limit $S$. Given
+$\varepsilon$, both $\lvert s_{2m} - S\rvert$ and $\lvert s_{2m+1} - S\rvert$ are less than
+$\varepsilon$ for large $m$, so $s_N \to S$.
+
+Moreover $S = \sup_m s_{2m} = \inf_m s_{2m+1}$. So $S$ is at least every even partial sum and at most
+every odd one. Of two consecutive partial sums $s_N$ and $s_{N+1}$, one is even and the other odd, so
+$S$ lies between them. Hence $\lvert S - s_N\rvert \le \lvert s_{N+1} - s_N\rvert = b_{N+1}$.
+</Proof>
+
+With $b_n = 1/n$ the theorem says that the alternating sum of the opening converges to a number $S$,
+and that $S$ lies between $s_2 = \frac12$ and $s_3 = \frac56$. By <Ref id="01MG" number /> the
+convergence is conditional.
+
+It is not enough that the terms alternate in sign and tend to $0$. Take
+$$
+1 - 1 + \frac12 - \frac1{2^2} + \frac13 - \frac1{3^2} + \frac14 - \frac1{4^2} + \cdots .
+$$
+The first $2K$ terms add up to $\sum_{k=1}^{K} \frac1k - \sum_{k=1}^{K} \frac1{k^2}$. The first of
+these sums is unbounded and the second is at most $2$, so the series diverges. What fails is that the
+sizes of the terms do not decrease steadily: $\frac12, \frac14, \frac13, \frac19, \frac14, \dots$ goes
+up and down.
+
+## Unordered sums
+
+We now come to the question of order. For a sum over all pairs $(m, n)$ of integers there is no
+natural first, second and third term. We could choose an order, but then we should have to ask whether
+the answer depends on the choice. It is better to define a sum that uses no order at all. The idea is
+that a number $S$ deserves to be called the sum if every sufficiently large finite part of the family
+adds up to nearly $S$, whatever that finite part looks like.
+
+<Definition id="01M6" name="Unordered sums">
+Let $I$ be a set and $(a_i)_{i \in I}$ a family in $\mathbb{K}$. For a finite set $F \subseteq I$
+write $a_F = \sum_{i \in F} a_i$.
+
+- The family is *absolutely summable* if there is a real $M$ with
+  $\sum_{i \in F} \lvert a_i\rvert \le M$ for every finite $F \subseteq I$.
+- The family *has sum* $S \in \mathbb{K}$, written $\sum_{i \in I} a_i = S$, if for every real
+  $\varepsilon \gt 0$ there is a finite $F_0 \subseteq I$ such that
+  $\lvert a_F - S\rvert \lt \varepsilon$ for every finite $F$ with $F_0 \subseteq F \subseteq I$.
+- An *enumeration* of $I$ is a bijection $e \colon \mathbb{Z}_{\ge 1} \to I$.
+</Definition>
+
+Compare the second item with the definition of a limit. There, a tolerance $\varepsilon$ is answered
+by a point $N$ in the sequence, and everything beyond it must comply. Here it is answered by a finite
+set $F_0$, and every larger finite set must comply. If $I$ is finite, we can take $F_0 = I$, and the
+sum is the ordinary finite sum.
+
+A family has at most one sum. If $S$ and $S'$ both qualify, with finite sets $F_0$ and $F_0'$ for a
+given $\varepsilon$, then $F = F_0 \cup F_0'$ contains both, so
+$\lvert S - S'\rvert \le \lvert S - a_F\rvert + \lvert a_F - S'\rvert \lt 2\varepsilon$. This holds
+for every $\varepsilon \gt 0$, so $S = S'$.
+
+Absolute summability asks only that the finite sums of absolute values stay bounded. For the family
+$2^{-m}3^{-n}$, indexed by pairs $(m, n)$ with $m, n \ge 0$, this is quickly checked. A finite set of
+pairs lies in some square $0 \le m, n \le N$, and the sum over the square is
+$$
+\Bigl(\sum_{m=0}^{N} 2^{-m}\Bigr)\Bigl(\sum_{n=0}^{N} 3^{-n}\Bigr) \le \frac{1}{1 - \frac12} \cdot \frac{1}{1 - \frac13} = 2 \cdot \frac32 = 3 .
+$$
+
+The next theorem is the main tool for sums whose order is not fixed. It says that an absolutely
+summable family has a sum, and that we may compute it in any way we like. We may list the terms in any
+order (part 2). We may also cut the index set into pieces, sum each piece, and then sum the results
+(part 3).
+
+<Theorem id="01MH" name="Absolutely summable families">
+Let $(a_i)_{i \in I}$ be an absolutely summable family in $\mathbb{K}$, and let
+$M = \sup_F \sum_{i \in F} \lvert a_i\rvert$ over finite $F \subseteq I$.
+
+1. The family has a sum $S$, and $\lvert S\rvert \le M$. If all $a_i$ are real and $\ge 0$, then
+   $S = M$.
+2. For every enumeration $e$ of $I$, the series $\sum_{n \ge 1} a_{e(n)}$ converges absolutely, and
+   its sum is $S$. Conversely, a sequence $(a_n)_{n \ge 1}$ is absolutely summable as a family on
+   $\mathbb{Z}_{\ge 1}$ if and only if $\sum a_n$ converges absolutely, and then the two sums agree.
+3. (Grouping) Let $I$ be the disjoint union of subsets $I_j$, $j \in J$. Then each family
+   $(a_i)_{i \in I_j}$ is absolutely summable, with sum $S_j$ say; the family $(S_j)_{j \in J}$ is
+   absolutely summable; and $\sum_{j \in J} S_j = S$.
+
+Finally, a criterion for absolute summability. Let $(a_i)_{i \in I}$ be any family and
+$I = \bigsqcup_{j \in J} I_j$ as in part 3.
+
+4. If each $(\lvert a_i\rvert)_{i \in I_j}$ is absolutely summable, with sum $T_j$, and
+   $(T_j)_{j \in J}$ is absolutely summable, then $(a_i)_{i \in I}$ is absolutely summable.
+</Theorem>
+
+The key to part 1 is that almost all of the total $M$ is already collected by some finite set.
+Whatever lies outside that set contributes almost nothing, no matter how much of it we take and in
+which order. Part 2 follows because the first $N$ terms of an enumeration eventually contain any given
+finite set. Part 3 is the longest step. We approximate the total $S$ by one finite set, approximate
+each group sum $S_j$ by a finite part of its group, and choose these sets so that they fit together.
+Part 4 is a short bound on finite sums.
+
+<Proof>
+**(1)** *Finite sets that collect almost everything.* For each $k \ge 1$ choose a finite
+$G_k \subseteq I$ with $\sum_{G_k} \lvert a_i\rvert \gt M - 1/k$, and put
+$F_k = G_1 \cup \dots \cup G_k$. Then $F_1 \subseteq F_2 \subseteq \cdots$, and still
+$\sum_{F_k} \lvert a_i\rvert \gt M - 1/k$, since adding more absolute values only increases the sum.
+The key estimate is this:
+$$
+\text{if } H \subseteq I \text{ is finite and } H \cap F_k = \varnothing, \text{ then } \sum_{i \in H} \lvert a_i\rvert \lt \frac1k . \tag{1}
+$$
+Indeed
+$\sum_{H} \lvert a_i\rvert + \sum_{F_k} \lvert a_i\rvert = \sum_{H \cup F_k} \lvert a_i\rvert \le M$,
+and the second sum on the left is greater than $M - 1/k$.
+
+*The candidate.* Let $t_k = a_{F_k}$. For $j \ge k$, (1) with $H = F_j \setminus F_k$ gives
+$\lvert t_j - t_k\rvert = \lvert a_{F_j \setminus F_k}\rvert \lt 1/k$. So $(t_k)$ is Cauchy, and it
+converges to some $S$ by <Ref id="01MB" number />. Letting $j \to \infty$ gives
+$\lvert S - t_k\rvert \le 1/k$.
+
+*It is the sum.* Let $\varepsilon \gt 0$, choose $k$ with $2/k \lt \varepsilon$, and put $F_0 = F_k$.
+For every finite $F \supseteq F_k$, (1) with $H = F \setminus F_k$ gives
+$$
+\lvert a_F - S\rvert \le \lvert a_{F \setminus F_k}\rvert + \lvert t_k - S\rvert \lt \frac1k + \frac1k \lt \varepsilon .
+$$
+
+*Its size.* Since $\lvert t_k\rvert \le \sum_{F_k} \lvert a_i\rvert \le M$ for all $k$, also
+$\lvert S\rvert \le M$. If all $a_i \ge 0$, then $M - 1/k \lt t_k \le M$, so $S = \lim t_k = M$.
+
+**(2)** Let $e$ be an enumeration, and let $\sigma_N = \sum_{n=1}^{N} a_{e(n)}$. This is the sum over
+the finite set $\lbrace e(1), \dots, e(N) \rbrace$. Given $\varepsilon$, let $F_0$ be as in the
+definition of the sum. Each element of $F_0$ is $e(n)$ for some $n$, so there is $N_0$ such that
+$F_0 \subseteq \lbrace e(1), \dots, e(N) \rbrace$ for all $N \ge N_0$. For these $N$ we have
+$\lvert \sigma_N - S\rvert \lt \varepsilon$. So $\sigma_N \to S$. The partial sums of
+$\sum \lvert a_{e(n)}\rvert$ are sums over finite sets, so they are at most $M$, and the series
+converges absolutely by <Ref id="01MD" number />, part 3.
+
+For the converse statement, let $I = \mathbb{Z}_{\ge 1}$. If the family is absolutely summable, the
+identity enumeration shows that $\sum a_n$ converges absolutely with sum $S$. Suppose instead that
+$\sum \lvert a_n\rvert$ converges with sum $A$. Every finite $F \subseteq \mathbb{Z}_{\ge 1}$ lies in
+some $\lbrace 1, \dots, N \rbrace$, so
+$\sum_F \lvert a_n\rvert \le \sum_{n \le N} \lvert a_n\rvert \le A$. So the family is absolutely
+summable, and by what was just shown its sum is $\sum_{n=1}^{\infty} a_n$.
+
+**(3)** A finite subset of $I_j$ is a finite subset of $I$, so each $(a_i)_{i \in I_j}$ is absolutely
+summable. By (1) it has a sum $S_j$ with $\lvert S_j\rvert \le M_j$, where $M_j$ is the supremum of
+$\sum_F \lvert a_i\rvert$ over finite $F \subseteq I_j$.
+
+*The family $(S_j)$ is absolutely summable.* Let $J' \subseteq J$ be finite and nonempty, with $r$
+elements, and let $\delta \gt 0$. For $j \in J'$ choose a finite $G_j \subseteq I_j$ with
+$\sum_{G_j} \lvert a_i\rvert \gt M_j - \delta/r$. The sets $G_j$ are disjoint, and their union $G$ is a
+finite subset of $I$, so
+$$
+\sum_{j \in J'} \lvert S_j\rvert \le \sum_{j \in J'} M_j \lt \sum_{i \in G} \lvert a_i\rvert + \delta \le M + \delta .
+$$
+As $\delta$ was arbitrary, $\sum_{j \in J'} \lvert S_j\rvert \le M$.
+
+*Its sum is $S$.* Let $\varepsilon \gt 0$. Choose a finite $F_0 \subseteq I$ with
+$\lvert a_F - S\rvert \lt \varepsilon$ for all finite $F \supseteq F_0$. Let $J_0$ be the set of those
+$j$ for which $I_j$ meets $F_0$; it is finite. We show that $J_0$ is the finite set that the
+definition of the sum of $(S_j)$ asks for. So let $J' \supseteq J_0$ be finite, with $r$ elements. For
+each $j \in J'$ there is a finite $H_j \subseteq I_j$ such that
+$\lvert a_H - S_j\rvert \lt \varepsilon/(r + 1)$ for all finite $H$ with
+$H_j \subseteq H \subseteq I_j$. We enlarge $H_j$ to $G_j = H_j \cup (F_0 \cap I_j)$, which does not
+spoil this. Let $G$ be the union of the $G_j$ for $j \in J'$. Then $G$ is finite, and it contains
+$F_0$, because every element of $F_0$ lies in some $I_j$ with $j \in J_0 \subseteq J'$. As the $G_j$
+are disjoint, $a_G = \sum_{j \in J'} a_{G_j}$, and so
+$$
+\Bigl\lvert \sum_{j \in J'} S_j - S \Bigr\rvert \le \sum_{j \in J'} \lvert S_j - a_{G_j}\rvert + \lvert a_G - S\rvert \lt \frac{r\varepsilon}{r + 1} + \varepsilon \lt 2\varepsilon .
+$$
+Since $\varepsilon$ was arbitrary, $\sum_{j \in J} S_j = S$.
+
+**(4)** Let $F \subseteq I$ be finite, and let $J_F$ be the finite set of those $j$ for which $I_j$
+meets $F$. For $j \in J_F$, the sum of $\lvert a_i\rvert$ over $F \cap I_j$ is at most $T_j$, because
+by (1) the sum $T_j$ of a nonnegative family is the supremum of its finite sums. Hence
+$$
+\sum_{i \in F} \lvert a_i\rvert = \sum_{j \in J_F} \ \sum_{i \in F \cap I_j} \lvert a_i\rvert \le \sum_{j \in J_F} T_j .
+$$
+The right side is bounded by the supremum of the finite sums of $(T_j)$, which is finite by assumption.
+</Proof>
+
+In practice we often use part 4 first and part 3 afterwards. Part 4, applied to absolute values, tells
+us that the family is absolutely summable. Part 3 then allows us to regroup the original terms. The
+most common case is a table of numbers $a_{mn}$ with infinitely many rows and columns. We can add the
+entries of each row and then add the row sums, or we can start with the columns.
+
+<Theorem id="01MI" name="Double series" label="Corollary">
+Let $(a_{mn})_{m, n \ge 0}$ be complex numbers such that $\sum_{n \ge 0} \lvert a_{mn}\rvert$
+converges for each $m$, with sum $T_m$, and $\sum_{m \ge 0} T_m$ converges. Then the family
+$(a_{mn})$ on $\mathbb{Z}_{\ge 0}^2$ is absolutely summable, the iterated series
+$$
+\sum_{m=0}^{\infty} \sum_{n=0}^{\infty} a_{mn} \quad\text{and}\quad \sum_{n=0}^{\infty} \sum_{m=0}^{\infty} a_{mn}
+$$
+both converge (every inner and outer series absolutely), and both equal $\sum_{(m, n)} a_{mn}$.
+</Theorem>
+
+<Proof>
+Parts 1 to 4 below are those of <Ref id="01MH" number />. For each $m$ the series
+$\sum_n \lvert a_{mn}\rvert$ converges, so by part 2 the family $(\lvert a_{mn}\rvert)_n$ is absolutely
+summable with sum $T_m$. Also $(T_m)_m$ is an absolutely summable family, because $\sum T_m$ converges.
+By part 4 with the rows as pieces, the whole family is absolutely summable. Call its sum $S$.
+
+Part 3 with the rows as pieces says that the row sums $R_m$ form an absolutely summable family with
+sum $S$. By part 2, $R_m = \sum_{n=0}^{\infty} a_{mn}$ and $\sum_m R_m$ converges absolutely to $S$.
+Part 3 with the columns as pieces gives in the same way that every column series converges absolutely,
+and that the sum of the column sums is $S$.
+</Proof>
+
+The hypothesis is about absolute values, and it cannot be dropped. Consider the table with $1$ on the
+diagonal, $-1$ just to the right of it, and $0$ everywhere else:
+$$
+\begin{array}{rrrrr}
+1 & -1 & 0 & 0 & \cdots \\
+0 & 1 & -1 & 0 & \cdots \\
+0 & 0 & 1 & -1 & \cdots \\
+0 & 0 & 0 & 1 & \cdots \\
+\vdots & \vdots & \vdots & \vdots & \ddots
+\end{array}
+$$
+Every row adds up to $1 - 1 = 0$, so the sum of the row sums is $0$. The first column adds up to $1$,
+and every other column to $-1 + 1 = 0$, so the sum of the column sums is $1$. The two iterated sums
+exist and differ. The corollary does not apply, because the absolute values in each row add up to
+$T_m = 2$, and $\sum_m T_m$ diverges.
+
+## Rearrangements and the Cauchy product
+
+We return to series, whose terms do come in an order, and ask what happens when the order is changed.
+We also want to multiply two series. To see how, multiply out
+$$
+(a_0 + a_1 x + a_2 x^2 + \cdots)(b_0 + b_1 x + b_2 x^2 + \cdots)
+$$
+as if these were polynomials, and collect the terms with the same power of $x$. The coefficient of
+$x^n$ is $a_0 b_n + a_1 b_{n-1} + \dots + a_n b_0$. For $x = 1$ this suggests how to arrange the
+products $a_k b_l$ in a series.
+
+<Definition id="01M5" name="Rearrangements and the Cauchy product">
+A *rearrangement* of $\sum_{n \ge 1} a_n$ is a series $\sum_{n \ge 1} a_{\sigma(n)}$, where
+$\sigma \colon \mathbb{Z}_{\ge 1} \to \mathbb{Z}_{\ge 1}$ is a bijection. The *Cauchy product* of
+$\sum_{n \ge 0} a_n$ and $\sum_{n \ge 0} b_n$ is the series $\sum_{n \ge 0} c_n$ with
+$$
+c_n = \sum_{k=0}^{n} a_k b_{n-k} = a_0 b_n + a_1 b_{n-1} + \dots + a_n b_0 .
+$$
+</Definition>
+
+Since $\sigma$ is a bijection, a rearrangement uses every term exactly once. The second sum in the
+opening is a rearrangement of the first.
+
+The question whether reordering can change the sum now has an answer with two sides. For an absolutely
+convergent series it cannot. For a conditionally convergent real series it can, and there is no limit
+to what can happen: a suitable order reaches any real number we choose.
+
+<Theorem id="01MJ" name="Rearrangements">
+1. If $\sum a_n$ converges absolutely, every rearrangement converges absolutely, to the same sum.
+2. (Riemann) If $\sum a_n$ is a conditionally convergent series of real numbers and $L \in \mathbb{R}$,
+   then some rearrangement of $\sum a_n$ converges to $L$.
+</Theorem>
+
+Part 1 is a case of what we proved about unordered sums. For part 2 the idea is to steer. A
+conditionally convergent series has an unlimited supply of positive terms and an unlimited supply of
+negative terms. We add positive terms until the running total passes $L$, then negative terms until it
+falls below $L$, then positive terms again, and so on. Each time we overshoot by at most the last term
+used, and the terms shrink to $0$.
+
+<Diagram name="00ND-steering" alt="Running totals of a rearrangement of the alternating harmonic series, plotted as points joined by line segments over a horizontal dashed line at height 1. Positive terms are added until the total is above the line, then one negative term brings it below, and so on. The overshoots above and below the line get smaller.">
+The terms of $1 - \frac12 + \frac13 - \cdots$ rearranged to approach $L = 1$: first $1 + \frac13$,
+then $-\frac12$, then $+\frac15$, then $-\frac14$, then $+\frac17 + \frac19$, and so on.
+</Diagram>
+
+<Proof>
+**(1)** By <Ref id="01MH" number />, part 2, $(a_n)_{n \ge 1}$ is an absolutely summable family with sum
+$S = \sum a_n$. A bijection $\sigma$ is an enumeration of $\mathbb{Z}_{\ge 1}$, so by the same part
+$\sum a_{\sigma(n)}$ converges absolutely to $S$.
+
+**(2)** *The two supplies.* Let $a_n^+ = \max(a_n, 0)$ and $a_n^- = \max(-a_n, 0)$, so that
+$a_n = a_n^+ - a_n^-$ and $\lvert a_n\rvert = a_n^+ + a_n^-$. We claim that $\sum a_n^+ = \infty$ and
+$\sum a_n^- = \infty$. If $\sum a_n^+$ converged, then $\sum a_n^- = \sum (a_n^+ - a_n)$ would
+converge too, and so would $\sum \lvert a_n\rvert$, contrary to the hypothesis. The same argument
+applies with $+$ and $-$ exchanged. In particular there are infinitely many $n$ with $a_n \ge 0$ and
+infinitely many with $a_n \lt 0$. List the first kind in increasing order as
+$p(1) \lt p(2) \lt \cdots$ and the second kind as $q(1) \lt q(2) \lt \cdots$. The partial sums of
+$\sum_k a_{p(k)}$ are those of $\sum a_n^+$ with some zero terms left out, so
+$\sum_k a_{p(k)} = \infty$. Similarly $\sum_k \lvert a_{q(k)}\rvert = \infty$. Finally, $a_n \to 0$
+because $\sum a_n$ converges, so $a_{p(k)} \to 0$ and $a_{q(k)} \to 0$.
+
+*The stages.* Stage 1 takes $a_{p(1)}, a_{p(2)}, \dots$ in turn, at least one of them, and stops as
+soon as the running total exceeds $L$. Stage 2 continues with $a_{q(1)}, a_{q(2)}, \dots$ and stops as
+soon as the running total is below $L$. Stage 3 resumes the $p$-list where stage 1 left off, and so
+on, alternating. Each stage ends after finitely many terms, because the unused terms of either list
+still have an infinite sum. Each stage uses at least one term: from stage 2 on, a stage begins on the
+wrong side of $L$. So every $a_{p(k)}$ and every $a_{q(k)}$ is used exactly once, and we have a
+rearrangement $\sum a_{\sigma(n)}$.
+
+*The overshoots.* Let $u_j$ be the absolute value of the last term of stage $j$. The last terms of the
+odd stages are $p$-terms with strictly increasing index, and those of the even stages are $q$-terms with
+strictly increasing index. So $u_j \to 0$.
+
+*Convergence.* Consider a running total $t$ during stage $j + 1$, with $j \ge 2$, and suppose first
+that $j + 1$ is odd, so that the stage adds terms $\ge 0$. Stage $j$ ended with its first total below
+$L$. Just before its last term the total was at least $L$. (If that term was also the first of the
+stage, this holds because stage $j - 1$ ended above $L$.) So at the end of stage $j$ the total is at
+least $L - u_j$. During stage $j + 1$ the total does not decrease. It is at most $L$ until the last term is
+added, and then it is at most $L + u_{j+1}$. Hence
+$$
+L - u_j \le t \le L + u_{j+1} .
+$$
+When $j + 1$ is even, the same argument with the two sides exchanged gives
+$L - u_{j+1} \le t \le L + u_j$. Since $u_j \to 0$, the running totals, which are the partial sums of
+the rearrangement, converge to $L$.
+</Proof>
+
+Now we multiply two series. It is not evident that the Cauchy product converges, or that its sum is the
+product of the two sums. For absolutely convergent series both are true.
+
+<Theorem id="01MK" name="Cauchy product">
+If $\sum_{n \ge 0} a_n = A$ and $\sum_{n \ge 0} b_n = B$ converge absolutely, then their Cauchy
+product $\sum_{n \ge 0} c_n$ converges absolutely, and its sum is $AB$.
+</Theorem>
+
+We regard all the products $a_k b_l$ as a single family, indexed by the points $(k, l)$ of a
+quarter-plane. The sum over one row of points gives $a_k B$, and the sum over one diagonal
+$k + l = n$ gives $c_n$. The family is absolutely summable, so grouping by rows and
+grouping by diagonals give the same total.
+
+<Diagram name="00ND-rows-diagonals" alt="Two copies of a five by five grid of points, the first points of a quarter-plane, with k increasing downwards and l increasing to the right. In the left copy each row is enclosed in a band; the rows are labelled a0 B, a1 B, a2 B and so on. In the right copy the points are joined along the diagonals k + l = n, labelled c0, c1, c2, c3 and c4.">
+One family of products $a_k b_l$, grouped in two ways. Row $k$ adds up to $a_k B$, so the rows give
+$AB$. The diagonal $k + l = n$ adds up to $c_n$.
+</Diagram>
+
+<Proof>
+Let $\alpha = \sum \lvert a_k\rvert$ and $\beta = \sum \lvert b_l\rvert$. Consider the family
+$(a_k b_l)$ indexed by $(k, l) \in \mathbb{Z}_{\ge 0}^2$. A finite set of pairs lies in some square
+$0 \le k, l \le N$, and
+$$
+\sum_{k, l \le N} \lvert a_k b_l\rvert = \Bigl(\sum_{k \le N} \lvert a_k\rvert\Bigr)\Bigl(\sum_{l \le N} \lvert b_l\rvert\Bigr) \le \alpha\beta .
+$$
+So the family is absolutely summable. Let $P$ be its sum. We compute $P$ twice, using parts 2 and 3 of
+<Ref id="01MH" number />.
+
+*By diagonals.* Cut $\mathbb{Z}_{\ge 0}^2$ into the finite sets
+$D_n = \lbrace (k, l) : k + l = n \rbrace$. The sum over $D_n$ is the finite sum $c_n$. By part 3, the
+family $(c_n)$ is absolutely summable with sum $P$, so by part 2 the series $\sum c_n$ converges
+absolutely to $P$.
+
+*By rows.* Cut instead into the sets of pairs with a given $k$. The sum over such a row is
+$\sum_l a_k b_l = a_k B$. By parts 3 and 2, $P = \sum_k a_k B = AB$.
+</Proof>
+
+The theorem remains true if only one of the two series converges absolutely; this is Mertens' theorem,
+<Ref id="02YQ" number />. It fails if both converge only conditionally, as Example 4 shows.
+
+## Examples
+
+**Example 1: how fast the rule for $\sqrt 2$ converges.** We proved that the sequence with $q_1 = 1$ and
+$q_{n+1} = \frac{q_n^2 + 2}{2q_n}$ converges to $\sqrt 2$. The errors satisfy
+$$
+q_{n+1} - \sqrt 2 = \frac{q_n^2 - 2\sqrt 2\, q_n + 2}{2q_n} = \frac{(q_n - \sqrt 2)^2}{2q_n} .
+$$
+So each error is the *square* of the previous one, divided by $2q_n$. Once the error is small, the
+number of correct decimals roughly doubles at every step. The terms
+$1, \frac32, \frac{17}{12}, \frac{577}{408}, \frac{665857}{470832}$ have errors of about
+$$
+-0.41, \quad 0.086, \quad 0.0025, \quad 2.1 \times 10^{-6}, \quad 1.6 \times 10^{-12} .
+$$
+
+**Example 2: $n^{1/n} \to 1$.** Two effects compete here: $n$ grows, but we take higher and higher
+roots. Write $n^{1/n} = 1 + h_n$. Since $n \ge 1$, we have $h_n \ge 0$. For $n \ge 2$, the binomial
+expansion of $(1 + h_n)^n$ has only terms $\ge 0$, and one of them is $\binom{n}{2} h_n^2$. So
+$$
+n = (1 + h_n)^n \ge \binom{n}{2} h_n^2 = \frac{n(n - 1)}{2} h_n^2 ,
+$$
+and $0 \le h_n \le \sqrt{2/(n - 1)}$. The right side is less than a given $\varepsilon$ once
+$n \gt 1 + 2/\varepsilon^2$, so $h_n \to 0$.
+
+This limit decides the root test for a series such as $\sum n x^n$ with $x \in \mathbb{C}$. Here
+$(n \lvert x\rvert^n)^{1/n} = n^{1/n}\lvert x\rvert \to \lvert x\rvert$. So the series converges
+absolutely for $\lvert x\rvert \lt 1$ and diverges for $\lvert x\rvert \gt 1$.
+
+**Example 3: a rearrangement with half the sum.** Let $S$ be the sum of
+$1 - \frac12 + \frac13 - \cdots$. We saw that $S \ge \frac12$. The rearrangement in the opening
+consists of blocks of three terms,
+$$
+\frac{1}{2k - 1} - \frac{1}{4k - 2} - \frac{1}{4k} \qquad (k = 1, 2, 3, \dots) .
+$$
+Every term of the original series is used exactly once. The odd denominators $2k - 1$ appear in order.
+The even denominators are those of the form $4k - 2$ and those of the form $4k$, and each of them
+appears once. Now $\frac{1}{2k-1} - \frac{1}{4k-2} = \frac{1}{4k - 2}$, so the block equals
+$$
+\frac{1}{4k - 2} - \frac{1}{4k} = \frac12 \left(\frac{1}{2k - 1} - \frac{1}{2k}\right) .
+$$
+The bracket consists of two consecutive terms of the original series. So the total after $K$ blocks is
+half of the original partial sum $s_{2K}$, and it tends to $S/2$. A total that stops inside block
+$K + 1$ differs from the total after $K$ blocks by at most $\frac{1}{2K + 1}$, which tends to $0$. So
+the rearranged series converges to $S/2$. Since $S \gt 0$, this is not $S$. (The exact value of $S$ is
+$\log 2 = 0.693\ldots$, for the logarithm defined in <Ref id="00NI" />.)
+
+**Example 4: a Cauchy product that diverges.** Let $a_n = b_n = \frac{(-1)^n}{\sqrt{n + 1}}$ for
+$n \ge 0$. Both series converge by <Ref id="01MF" number />, but not absolutely, since
+$\frac{1}{\sqrt{n+1}} \ge \frac{1}{n + 1}$. In the Cauchy product all products $a_k b_{n-k}$ have the
+same sign $(-1)^k(-1)^{n-k} = (-1)^n$, so nothing cancels:
+$$
+\lvert c_n\rvert = \sum_{k=0}^{n} \frac{1}{\sqrt{(k + 1)(n - k + 1)}} .
+$$
+Each factor under the root is at most $n + 1$, so each of the $n + 1$ terms is at least
+$\frac{1}{n + 1}$, and $\lvert c_n\rvert \ge 1$. The terms do not tend to $0$, so $\sum c_n$ diverges.
+
+**Example 5: squaring the geometric series.** For $\lvert r\rvert \lt 1$, the series
+$\sum_{n \ge 0} r^n$ converges absolutely to $1/(1 - r)$. Its Cauchy product with itself has
+$c_n = \sum_{k=0}^{n} r^k r^{n-k} = (n + 1) r^n$, since all $n + 1$ products are equal to $r^n$. So
+<Ref id="01MK" number /> gives
+$$
+\sum_{n=0}^{\infty} (n + 1) r^n = \frac{1}{(1 - r)^2} \qquad (\lvert r\rvert \lt 1).
+$$
+For $r = \frac12$ this says that $1 + \frac22 + \frac34 + \frac48 + \frac5{16} + \cdots = 4$.
+
+## Exercises
+
+<Exercise id="02YN" difficulty="1">
+Let $a_n = (-1)^n (1 + 1/n)$. Find $\limsup a_n$ and $\liminf a_n$, and decide whether $(a_n)$
+converges.
+
+<Solution>
+For even $n$ we have $a_n = 1 + 1/n \gt 1$, and for odd $n$ we have $a_n = -1 - 1/n \lt -1$. The numbers
+$1 + 1/k$ decrease as $k$ grows, so the supremum $s_n = \sup_{k \ge n} a_k$ is attained at the smallest
+even $k \ge n$. This $k$ is $n$ or $n + 1$, so $1 \lt s_n \le 1 + 1/n$ and $s_n \to 1$. Hence
+$\limsup a_n = 1$.
+
+The sequence $-a_n$ is $1 + 1/n$ for odd $n$ and negative for even $n$. The same argument with the
+smallest odd $k \ge n$ gives $\limsup(-a_n) = 1$, so $\liminf a_n = -1$. Since $-1 \ne 1$, the
+sequence diverges by <Ref id="01MC" number />, part 3. Concretely, the even terms converge to $1$ and
+the odd terms to $-1$.
+</Solution>
+</Exercise>
+
+<Exercise id="02YO" difficulty="2">
+Show that $\sum_{k \ge 0} 1/k!$ converges, and, writing $e$ for its sum, that
+$(1 + 1/n)^n \to e$.
+
+<Hint>
+
+Expand $(1 + 1/n)^n$ by the binomial theorem and compare term by term with $\sum 1/k!$.
+
+</Hint>
+
+<Solution>
+*Convergence.* For $k \ge 1$ we have $k! \ge 2^{k-1}$, because each of the $k - 1$ factors
+$2, 3, \dots, k$ is at least $2$. So $1/k! \le 2^{1-k}$, and the series converges by comparison with a
+geometric series (<Ref id="01MD" number />, parts 4 and 7). Let $e_m = \sum_{k=0}^{m} 1/k!$. Then
+$e_m \to e$ and $e_m \le e$.
+
+*Upper bound.* By the binomial theorem,
+$$
+t_n \coloneqq \Bigl(1 + \frac1n\Bigr)^n = \sum_{k=0}^{n} \binom{n}{k} \frac{1}{n^k} = \sum_{k=0}^{n} \frac{1}{k!} \prod_{j=0}^{k-1} \Bigl(1 - \frac{j}{n}\Bigr) ,
+$$
+because
+$\binom{n}{k}\frac{1}{n^k} = \frac{1}{k!} \cdot \frac{n}{n} \cdot \frac{n - 1}{n} \cdots \frac{n - k + 1}{n}$.
+Every factor $1 - j/n$ lies between $0$ and $1$, so $t_n \le e_n \le e$.
+
+*Lower bound.* Fix $m$. For $n \ge m$, leaving out the terms with $k \gt m$, which are $\ge 0$, gives
+$$
+t_n \ge \sum_{k=0}^{m} \frac{1}{k!} \prod_{j=0}^{k-1} \Bigl(1 - \frac{j}{n}\Bigr) .
+$$
+Let $n \to \infty$ with $m$ fixed. The right side is a finite sum of finite products of sequences
+$1 - j/n$ that tend to $1$, so it tends to $e_m$. So, given $\varepsilon \gt 0$, for all large $n$ the
+right side is greater than $e_m - \varepsilon/2$, and then $t_n \gt e_m - \varepsilon/2$.
+
+*Conclusion.* Given $\varepsilon \gt 0$, choose $m$ with $e_m \gt e - \varepsilon/2$. By the lower
+bound, $t_n \gt e_m - \varepsilon/2 \gt e - \varepsilon$ for all large $n$, and by the upper bound
+$t_n \le e$. So $t_n \to e$.
+</Solution>
+</Exercise>
+
+<Exercise id="02YP" difficulty="3">
+Let $s \ge 2$ be an integer. Show that the family $\bigl((m^2 + n^2)^{-s}\bigr)$ indexed by
+$(m, n) \in \mathbb{Z}^2 \setminus \lbrace (0, 0) \rbrace$ is absolutely summable, so that its sum
+does not depend on any ordering or grouping. Show that for $s = 1$ it is not.
+
+<Hint>
+
+Group the pairs by $r = \max(\lvert m\rvert, \lvert n\rvert)$.
+
+</Hint>
+
+<Solution>
+*The groups.* For $r \ge 1$ let $I_r$ be the set of pairs with
+$\max(\lvert m\rvert, \lvert n\rvert) = r$. In the plane these are the integer points on the boundary
+of the square with corners $(\pm r, \pm r)$. The sets $I_r$ are finite and disjoint, and their union
+is $\mathbb{Z}^2 \setminus \lbrace (0, 0) \rbrace$. The pairs with
+$\max(\lvert m\rvert, \lvert n\rvert) \le r$ form a square of $(2r + 1)^2$ points, so $I_r$ has
+$(2r + 1)^2 - (2r - 1)^2 = 8r$ elements.
+
+*The size of the terms.* For $(m, n) \in I_r$ we have $r^2 \le m^2 + n^2 \le 2r^2$, because one
+coordinate has absolute value $r$ and both have absolute value at most $r$. So the sum $T_r$ of the
+$8r$ positive terms over $I_r$ satisfies
+$$
+\frac{8r}{(2r^2)^s} \le T_r \le \frac{8r}{r^{2s}} = 8 r^{1 - 2s} .
+$$
+
+*The case $s \ge 2$.* Here $T_r \le 8r^{1-2s} \le 8 r^{-3}$, so $\sum_r T_r$ converges by comparison
+with <Ref id="01MG" number />. By <Ref id="01MH" number />, part 2, the family $(T_r)$ is absolutely
+summable, and by part 4 so is the whole family. Parts 1 to 3 then say that the sum exists and that
+every enumeration and every grouping gives it.
+
+*The case $s = 1$.* Here $T_r \ge 8r/(2r^2) = 4/r$. If the family were absolutely summable, then part 3
+would make $(T_r)$ absolutely summable, and $\sum_r T_r$ would converge by part 2. But
+$\sum 4/r = \infty$. So for $s = 1$ the family is not absolutely summable.
+</Solution>
+</Exercise>
+
+<Exercise id="02YQ" difficulty="3">
+(Mertens) Suppose $\sum_{n \ge 0} a_n = A$ converges absolutely and $\sum_{n \ge 0} b_n = B$
+converges, perhaps only conditionally. Show that the Cauchy product $\sum c_n$ converges to $AB$.
+
+<Hint>
+
+Let $B_j$ be the partial sums of $\sum b_n$. Show that
+$\sum_{n=0}^{N} c_n = \sum_{k=0}^{N} a_k B_{N-k}$, and replace $B_{N-k}$ by $B$ plus an error.
+
+</Hint>
+
+<Solution>
+Let $A_N, B_N, C_N$ be the partial sums up to index $N$, let $\alpha = \sum \lvert a_n\rvert$, and let
+$\beta_j = B_j - B$, so that $\beta_j \to 0$. Collecting the terms of $C_N$ by the index of $a$,
+$$
+C_N = \sum_{n=0}^{N} \sum_{k=0}^{n} a_k b_{n-k} = \sum_{k=0}^{N} a_k \sum_{l=0}^{N-k} b_l = \sum_{k=0}^{N} a_k B_{N-k} = A_N B + \gamma_N ,
+$$
+where $\gamma_N = \sum_{k=0}^{N} a_k \beta_{N-k}$. Since $A_N B \to AB$, it is enough to show that
+$\gamma_N \to 0$.
+
+In the sum $\gamma_N$ at least one factor of each term is small: if $k$ is far from $N$, then
+$\beta_{N-k}$ is small, and if $k$ is close to $N$, then $a_k$ is small. The sequence $(\beta_j)$
+converges, so it is bounded, say $\lvert \beta_j\rvert \le \beta^*$. Let $\varepsilon \gt 0$ and
+choose $J \ge 1$ with $\lvert \beta_j\rvert \lt \varepsilon$ for $j \ge J$. For $N \ge J$ split
+$\gamma_N$ at $k = N - J$:
+$$
+\lvert \gamma_N\rvert \le \sum_{k=0}^{N-J} \lvert a_k\rvert\,\lvert \beta_{N-k}\rvert + \sum_{k=N-J+1}^{N} \lvert a_k\rvert\,\lvert \beta_{N-k}\rvert \le \varepsilon\alpha + \beta^* \sum_{k=N-J+1}^{N} \lvert a_k\rvert .
+$$
+In the first sum $N - k \ge J$, which is why $\lvert\beta_{N-k}\rvert \lt \varepsilon$. The last sum
+has $J$ terms, with indices at least $N - J + 1$. Since $a_k \to 0$, it tends to $0$ as $N \to \infty$
+with $J$ fixed. Hence $\lvert \gamma_N\rvert \lt \varepsilon(\alpha + 1)$ for all large $N$. As
+$\varepsilon$ was arbitrary, $\gamma_N \to 0$.
+</Solution>
+</Exercise>
+
+<Exercise id="02YR" difficulty="1">
+Show that the root test and the ratio test give no information about $\sum 1/n$ or about
+$\sum 1/n^2$, although one of these series diverges and the other converges.
+
+<Solution>
+Let $a_n = 1/n$. The ratios are $\frac{n}{n + 1} = 1 - \frac{1}{n + 1} \to 1$, so their upper and
+lower limits both equal $1$ (<Ref id="01MC" number />, part 3). There is no fixed $q \lt 1$ that
+bounds them for all large $n$, and they are never $\ge 1$. So neither hypothesis of the ratio test
+holds. The roots are $1/n^{1/n} \to 1$ by Example 2, so the upper limit in the root test is $1$.
+
+For $a_n = 1/n^2$ the ratios are $\bigl(\frac{n}{n + 1}\bigr)^2 \to 1$, again always less than $1$, and
+the roots are $1/(n^{1/n})^2 \to 1$. So in both cases the tests are inconclusive, while
+<Ref id="01MG" number /> shows that $\sum 1/n$ diverges and $\sum 1/n^2$ converges. A ratio that is less
+than $1$ for every $n$ is not enough for the ratio test: the ratios must stay below a fixed $q \lt 1$.
+</Solution>
+</Exercise>
+
+<Exercise id="1UTW" difficulty="2">
+Let $(a_i)_{i \in I}$ be a family of real numbers that has a sum in the sense of
+<Ref id="01M6" number />. Show that it is absolutely summable. So for real numbers "has a sum,
+whatever the order" and "absolutely summable" mean the same.
+
+<Hint>
+
+Take $\varepsilon = 1$ in the definition. What does it say about the sum over a finite set that is
+disjoint from $F_0$?
+
+</Hint>
+
+<Solution>
+Let $S$ be the sum, and let $F_0$ be the finite set that the definition gives for $\varepsilon = 1$.
+Let $H \subseteq I$ be finite and disjoint from $F_0$. Then $F_0$ and $F_0 \cup H$ both contain $F_0$,
+so
+$$
+\lvert a_H\rvert = \lvert a_{F_0 \cup H} - a_{F_0}\rvert \le \lvert a_{F_0 \cup H} - S\rvert + \lvert S - a_{F_0}\rvert \lt 2 .
+$$
+Apply this to the set $H^+$ of those $i \in H$ with $a_i \ge 0$, and to the set $H^-$ of those with
+$a_i \lt 0$. There is no cancellation within either set, so $\sum_{H^+} \lvert a_i\rvert \lt 2$ and
+$\sum_{H^-} \lvert a_i\rvert \lt 2$. Hence $\sum_{H} \lvert a_i\rvert \lt 4$.
+
+Now let $F \subseteq I$ be any finite set. It is the union of $F \cap F_0$ and a finite set disjoint
+from $F_0$, so $\sum_F \lvert a_i\rvert \le \sum_{F_0} \lvert a_i\rvert + 4$. This bound does not
+depend on $F$. (For complex numbers the same result follows by applying this one to the real and the
+imaginary parts.)
+</Solution>
+</Exercise>
+
+## Where this leads
+
+Sequences are how every later limit is defined. In <Ref id="00NE" /> continuity is phrased through
+sequences, and Bolzano-Weierstrass gives maxima of continuous functions on closed intervals. In
+<Ref id="00NG" /> convergence and Cauchy sequences are defined in any metric space, and the Cauchy
+criterion becomes the statement that $\mathbb{R}$ and $\mathbb{C}$ are complete. Power series and the
+exponential function, in <Ref id="00NI" />, rest on the root test: the radius of convergence of a
+power series is read off from $\limsup \lvert a_n\rvert^{1/n}$.
+
+The theorem on absolutely summable families is what permits every lattice sum in the book. The
+Eisenstein series of the units on elliptic curves and modular forms are sums over all nonzero pairs
+$(m, n)$, built from terms like those of <Ref id="02YP" number />. They can be regrouped and reordered
+precisely because they are absolutely summable.

@@ -1,0 +1,960 @@
+---
+id: "07J1"
+title: "Fourier series"
+summary: "The functions $e^{2\\pi inx}$ form an orthonormal basis of $L^2(\\mathbb{R}/\\mathbb{Z})$: Fejér's theorem, Parseval, pointwise and absolute convergence, and tori of any dimension."
+kind: theorem
+area: analysis
+level: grad
+unit: fourier-analysis
+requires: ["07J0"]
+recommended: ["00NY"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 90
+sources:
+  - "stein-shakarchi-fourier Ch. 2-4"
+  - "katznelson Ch. I-II"
+  - "folland-real-analysis Ch. 8 (§8.3-8.4)"
+lean:
+  - "fourierBasis"
+  - "hasSum_fourier_series_L2"
+tags: []
+---
+
+A tuning fork, a tide gauge and a rotating wheel all produce functions that repeat after a fixed
+time. The simplest repeating functions are the pure waves $\cos 2\pi nx$ and $\sin 2\pi nx$, or in
+complex form $e^{2\pi inx}$, for integers $n$: they repeat each time $x$ grows by $1$. Adding finitely many
+of them with various amplitudes gives another function of period $1$, and it is not hard to
+recover the amplitudes from the sum. The question of this page runs the other way. Given an arbitrary
+function of period $1$, is it a superposition of pure waves, and in what sense does the infinite sum
+converge to it?
+
+There is a formula for the only possible amplitudes, because the pure waves are orthogonal to each other
+in $L^2$. So half of the work has been done for us by Hilbert space theory: what remains is to show that
+the waves are *all* of an orthonormal basis, that no function has been overlooked. This is a
+statement about approximation, and it is here that analysis enters. The key is
+to replace the partial sums of the series by their averages, which are given by convolution with a
+positive function that concentrates at $0$. The averages behave better than the partial sums themselves, and
+once we know that they converge, much of what we want to know about the series follows.
+
+## Functions on the circle
+
+We write $e(x) = e^{2\pi ix}$ for real $x$. Then $e(x + y) = e(x)e(y)$, $\overline{e(x)} = e(-x)$,
+$\lvert e(x)\rvert = 1$, and $e(x) = 1$ exactly when $x \in \mathbb{Z}$ (<Ref id="01R9" />).
+
+The *circle* is the quotient group $\mathbb{R}/\mathbb{Z}$ with the quotient topology. It is Hausdorff,
+since $\mathbb{Z}$ is closed in $\mathbb{R}$ (<Ref id="01PQ" number />, part 2), and compact, being the
+image of $[0, 1]$. A function on $\mathbb{R}/\mathbb{Z}$ is the same thing as a function $f$ on
+$\mathbb{R}$ that is *$1$-periodic*: $f(x + 1) = f(x)$ for all $x$. We pass between the two without
+changing the letter. By the universal property of the quotient topology (<Ref id="01PO" number />, part 1), continuous
+functions on $\mathbb{R}/\mathbb{Z}$ are the continuous $1$-periodic functions on $\mathbb{R}$; we write
+$C(\mathbb{R}/\mathbb{Z})$ for the space of complex-valued ones, with the norm
+$\lVert f\rVert_\infty = \sup\lvert f\rvert$. Likewise we call $f$ measurable if it is Lebesgue measurable on
+$\mathbb{R}$, and $C^k$ if it is $k$ times continuously differentiable on $\mathbb{R}$. We put
+$$
+\int_{\mathbb{R}/\mathbb{Z}} f(x)\,dx = \int_0^1 f(x)\,dx .
+$$
+The measure behind this integral is the image of Lebesgue measure on $[0, 1)$ under
+$x \mapsto x + \mathbb{Z}$. It has total mass $1$. The spaces $L^p(\mathbb{R}/\mathbb{Z})$, $1 \le p \le \infty$, are the $L^p$ spaces of
+this measure (<Ref id="06Q3" />), so restriction to $[0, 1)$ identifies
+$L^p(\mathbb{R}/\mathbb{Z})$ with $L^p([0, 1))$. Since the total mass is $1$,
+$$
+\lVert f\rVert_1 \le \lVert f\rVert_p \le \lVert f\rVert_\infty , \qquad
+C(\mathbb{R}/\mathbb{Z}) \subseteq L^\infty(\mathbb{R}/\mathbb{Z}) \subseteq L^p(\mathbb{R}/\mathbb{Z}) \subseteq L^1(\mathbb{R}/\mathbb{Z})
+$$
+by <Ref id="06QC" />. The interval $[0, 1)$ is only a convenient choice, as the next lemma shows.
+
+<Theorem id="07M0" name="Integrals over a period" label="Lemma">
+Let $f$ be a measurable function on $\mathbb{R}/\mathbb{Z}$, either with values in $[0, \infty]$ or in
+$L^1(\mathbb{R}/\mathbb{Z})$, and let $a \in \mathbb{R}$. Then
+$$
+\int_a^{a+1}f(x)\,dx = \int_0^1f(x + a)\,dx = \int_0^1f(a - x)\,dx = \int_0^1f(x)\,dx .
+$$
+</Theorem>
+
+<Proof>
+We use that Lebesgue integrals are unchanged by translation and by $x \mapsto -x$
+(<Ref id="06M7" number />, part 3). In particular $\int_m^{m+1}f = \int_0^1 f$ for every integer $m$.
+The interval $[a, a + 1)$ contains exactly one integer $m$. Translating $[a, m)$ by $1$ and using
+$f(x + 1) = f(x)$,
+$$
+\int_a^{a+1}f = \int_a^mf + \int_m^{a+1}f = \int_{a+1}^{m+1}f + \int_m^{a+1}f = \int_m^{m+1}f = \int_0^1f .
+$$
+Translation by $a$ turns $\int_0^1f(x + a)\,dx$ into $\int_a^{a+1}f$, and $x \mapsto a - x$ turns
+$\int_0^1f(a - x)\,dx$ into $\int_{a-1}^{a}f$. Both equal $\int_0^1f$ by what was just shown.
+</Proof>
+
+So the integral on $\mathbb{R}/\mathbb{Z}$ is invariant under the translations of the group. Such a measure
+on a compact group is called its *Haar probability measure*.
+
+We shall also need to know that a function is close to its small translates.
+
+<Theorem id="07M1" name="Translation on the circle" label="Lemma">
+1. Every $f \in C(\mathbb{R}/\mathbb{Z})$ is bounded and uniformly continuous on $\mathbb{R}$. So
+   $\sup_x\lvert f(x - t) - f(x)\rvert \to 0$ as $t \to 0$.
+2. For $1 \le p \lt \infty$, $C(\mathbb{R}/\mathbb{Z})$ is dense in $L^p(\mathbb{R}/\mathbb{Z})$.
+3. For $1 \le p \lt \infty$ and $f \in L^p(\mathbb{R}/\mathbb{Z})$, $\lVert f(\cdot - t) - f\rVert_p \to 0$
+   as $t \to 0$.
+</Theorem>
+
+<Proof>
+(1) On the compact interval $[-1, 2]$ the function $f$ is bounded and uniformly continuous (<Ref id="01P1" />).
+Every value of $f$ is taken on $[0, 1]$, so $f$ is bounded. Given $\varepsilon \gt 0$, choose
+$\delta \in (0, 1)$ such that
+$\lvert f(u) - f(v)\rvert \lt \varepsilon$ for all $u, v \in [-1, 2]$ with $\lvert u - v\rvert \lt \delta$. If $\lvert x - y\rvert \lt \delta$, let $m$ be the integer with
+$x - m \in [0, 1)$; then $y - m \in [-1, 2]$, and
+$\lvert f(x) - f(y)\rvert = \lvert f(x - m) - f(y - m)\rvert \lt \varepsilon$.
+
+(2) By <Ref id="06QE" />, every element of $L^p((0, 1)) = L^p([0, 1))$ is a limit of
+functions $g \in C_c((0, 1))$. Such a $g$ vanishes near $0$ and near $1$, so its $1$-periodic extension,
+with value $0$ at the integers, is continuous.
+
+(3) Let $\varepsilon \gt 0$ and choose $g \in C(\mathbb{R}/\mathbb{Z})$ with $\lVert f - g\rVert_p \lt \varepsilon$.
+Translation preserves $\lVert\cdot\rVert_p$ by the previous lemma (<Ref id="07M0" number />), so
+$$
+\begin{aligned}
+\lVert f(\cdot - t) - f\rVert_p &\le \lVert f(\cdot - t) - g(\cdot - t)\rVert_p + \lVert g(\cdot - t) - g\rVert_p + \lVert g - f\rVert_p \\
+&\lt 2\varepsilon + \lVert g(\cdot - t) - g\rVert_\infty ,
+\end{aligned}
+$$
+and by (1) the last term is less than $\varepsilon$ when $\lvert t\rvert$ is small enough.
+</Proof>
+
+## Fourier coefficients and convolution
+
+For $n \in \mathbb{Z}$ let $e_n(x) = e(nx)$, a continuous function on $\mathbb{R}/\mathbb{Z}$. These functions are
+orthonormal in $L^2(\mathbb{R}/\mathbb{Z})$ for the inner product $\langle f, g\rangle = \int_0^1f\bar g$. Indeed
+$e_m\overline{e_n} = e_{m-n}$, and
+$$
+\int_0^1e(kx)\,dx = \begin{cases}1 & \text{if } k = 0,\\ \dfrac{e(k) - e(0)}{2\pi ik} = 0 & \text{if } k \in \mathbb{Z},\ k \ne 0.\end{cases}
+$$
+Suppose now that $f = \sum_{\lvert n\rvert \le N}a_ne_n$ is a finite combination of the $e_n$. Taking the inner product with $e_n$ gives
+$a_n = \langle f, e_n\rangle = \int_0^1f(x)e(-nx)\,dx$. This formula makes sense for every integrable $f$.
+
+<Definition id="07M2" name="Fourier coefficients and Fourier series" notation="$c_n(f)$ $S_N(f)$ $\sigma_N(f)$ $e_n$">
+Let $f \in L^1(\mathbb{R}/\mathbb{Z})$. For $n \in \mathbb{Z}$ the $n$-th *Fourier coefficient* of $f$ is
+$$
+c_n(f) = \int_0^1f(x)e(-nx)\,dx .
+$$
+The *Fourier series* of $f$ is the series $\sum_{n \in \mathbb{Z}}c_n(f)e_n$. Its (symmetric) *partial sums*, and
+the averages of these, the *Cesàro means* or *Fejér means*, are
+$$
+S_N(f) = \sum_{\lvert n\rvert \le N}c_n(f)e_n \quad (N \ge 0), \qquad
+\sigma_N(f) = \frac1N\sum_{M=0}^{N-1}S_M(f) \quad (N \ge 1).
+$$
+A *trigonometric polynomial* is a finite linear combination of the functions $e_n$, $n \in \mathbb{Z}$.
+</Definition>
+
+The word "series" in the definition is formal: nothing is claimed yet about convergence. When we say that the
+Fourier series converges at a point $x$, we mean that the symmetric partial sums $S_N(f)(x)$ converge as $N \to \infty$. For
+$f \in L^2(\mathbb{R}/\mathbb{Z})$ we have $c_n(f) = \langle f, e_n\rangle$. The
+following rules are used constantly. The integral on $\mathbb{R}/\mathbb{Z}$ is linear, so $f \mapsto c_n(f)$ is linear.
+
+<Theorem id="07M3" name="First rules for Fourier coefficients" label="Proposition">
+Let $f \in L^1(\mathbb{R}/\mathbb{Z})$, $n, k \in \mathbb{Z}$ and $a \in \mathbb{R}$.
+
+1. $\lvert c_n(f)\rvert \le \lVert f\rVert_1$.
+2. The translate $f(\cdot - a)$ has coefficients $e(-na)c_n(f)$.
+3. $c_n(e_kf) = c_{n-k}(f)$, $c_n(\bar f) = \overline{c_{-n}(f)}$, and $x \mapsto f(-x)$ has coefficients $c_{-n}(f)$.
+</Theorem>
+
+<Proof>
+Part 1 holds since $\lvert e(-nx)\rvert = 1$. For part 2, apply the invariance of the integral to
+$h(x) = f(x)e(-n(x + a))$, whose translate is $h(x - a) = f(x - a)e(-nx)$:
+$$
+\int_0^1f(x - a)e(-nx)\,dx = \int_0^1f(x)e(-nx)e(-na)\,dx = e(-na)c_n(f) .
+$$
+In part 3, the first formula is $e(kx)e(-nx) = e(-(n - k)x)$; the second is
+$\overline{\int_0^1f(x)e(nx)\,dx} = \int_0^1\overline{f(x)}e(-nx)\,dx$; the third is
+$\int_0^1f(-x)e(-nx)\,dx = \int_0^1f(x)e(nx)\,dx$, by the invariance under $x \mapsto -x$.
+</Proof>
+
+The partial sums and their averages are obtained from $f$ by an operation that uses the group
+structure of $\mathbb{R}/\mathbb{Z}$.
+
+<Theorem id="07M4" name="Convolution on the circle" long="Convolution on the circle" notation="$f * g$">
+Let $f, g \in L^1(\mathbb{R}/\mathbb{Z})$.
+
+1. For almost every $x$ the function $t \mapsto f(x - t)g(t)$ is integrable over $[0, 1)$. The function
+   $$
+   (f * g)(x) = \int_0^1f(x - t)g(t)\,dt ,
+   $$
+   set equal to $0$ where the integral does not converge absolutely, lies in $L^1(\mathbb{R}/\mathbb{Z})$, and
+   $\lVert f * g\rVert_1 \le \lVert f\rVert_1\lVert g\rVert_1$. It is called the *convolution* of $f$ and $g$. Moreover
+   $f * g = g * f$.
+2. If $g$ is continuous, the integral converges absolutely for every $x$, and $f * g$ is continuous.
+3. $c_n(f * g) = c_n(f)c_n(g)$ for every $n \in \mathbb{Z}$.
+4. $f * e_n = c_n(f)e_n$ for every $n \in \mathbb{Z}$.
+</Theorem>
+
+<Proof>
+(1) For a fixed $x$, changing $f$ or $g$ on a null set changes $t \mapsto f(x - t)g(t)$ only on a null set,
+because translates and reflections of null sets are null. So we may assume that $f$ and $g$ are Borel functions
+(<Ref id="06GF" />, applied on $[0, 1)$ and extended periodically). Then
+$(x, t) \mapsto f(x - t)g(t)$ is a Borel function on $\mathbb{R}^2$, as $(x, t) \mapsto x - t$ is continuous. By Tonelli's theorem
+(<Ref id="06OC" />) and the invariance of the integral,
+$$
+\int_0^1\int_0^1\lvert f(x - t)g(t)\rvert\,dt\,dx = \int_0^1\lvert g(t)\rvert\int_0^1\lvert f(x - t)\rvert\,dx\,dt = \lVert f\rVert_1\lVert g\rVert_1 \lt \infty .
+$$
+By Fubini's theorem the inner integral without absolute values converges absolutely for almost every
+$x$ and defines an integrable function of $x$, whose $L^1$ norm is at most the double integral above. It is
+$1$-periodic since $f$ is. Finally, for fixed $x$ the substitution $t \mapsto x - t$, which preserves integrals over a period,
+gives $\int_0^1f(x - t)g(t)\,dt = \int_0^1f(t)g(x - t)\,dt$, one side converging absolutely exactly when the other does.
+
+(2) If $g$ is continuous it is bounded, so $t \mapsto f(x - t)g(t)$ is integrable for every $x$. By the symmetry just proved,
+$$
+\begin{aligned}
+\lvert(f * g)(x) - (f * g)(y)\rvert &= \Bigl\lvert\int_0^1f(t)\bigl(g(x - t) - g(y - t)\bigr)dt\Bigr\rvert \\
+&\le \lVert f\rVert_1\sup_{u}\lvert g(u + x - y) - g(u)\rvert ,
+\end{aligned}
+$$
+which tends to $0$ as $y \to x$ by uniform continuity.
+
+(3) The function $f(x - t)g(t)e(-nx)$ has the same absolute value as $f(x - t)g(t)$, so Fubini's theorem
+applies to it. Writing $e(-nx) = e(-n(x - t))e(-nt)$, we get
+$$
+\begin{aligned}
+c_n(f * g) &= \int_0^1g(t)e(-nt)\Bigl(\int_0^1f(x - t)e(-n(x - t))\,dx\Bigr)dt \\
+&= c_n(f)\int_0^1g(t)e(-nt)\,dt = c_n(f)c_n(g) .
+\end{aligned}
+$$
+
+(4) By the symmetry in (1), $(f * e_n)(x) = \int_0^1f(t)e(n(x - t))\,dt = e(nx)c_n(f)$.
+</Proof>
+
+## The kernels of Dirichlet and Fejér
+
+By part 4 of the last theorem (<Ref id="07M4" number />) and linearity, $S_N(f) = f * D_N$ and $\sigma_N(f) = f * F_N$ with
+$$
+D_N = \sum_{\lvert n\rvert \le N}e_n , \qquad F_N = \frac1N\sum_{M=0}^{N-1}D_M .
+$$
+So one function $D_N$ describes the $N$-th partial sum for every $f$ at once. It is called the
+*Dirichlet kernel*, and $F_N$ is the *Fejér kernel*. Both have closed forms.
+
+<Theorem id="07M5" name="Dirichlet and Fejér kernels" label="Lemma" notation="$D_N$ $F_N$">
+For $x \in \mathbb{R} \setminus \mathbb{Z}$,
+$$
+\begin{gathered}
+D_N(x) = \frac{\sin((2N + 1)\pi x)}{\sin\pi x} \quad (N \ge 0), \\
+F_N(x) = \frac1N\Bigl(\frac{\sin N\pi x}{\sin\pi x}\Bigr)^2 \quad (N \ge 1),
+\end{gathered}
+$$
+while $D_N(x) = 2N + 1$ and $F_N(x) = N$ for $x \in \mathbb{Z}$. Moreover
+$F_N = \sum_{\lvert n\rvert \lt N}\bigl(1 - \frac{\lvert n\rvert}{N}\bigr)e_n$. Both kernels are even, and $\int_0^1D_N = \int_0^1F_N = 1$.
+The Fejér kernel has two further properties:
+
+1. $F_N(x) \ge 0$ for every $x$;
+2. for $0 \lt \delta \le \frac12$, $\displaystyle\sup_{\delta \le \lvert x\rvert \le 1/2}F_N(x) \le \frac{1}{N\sin^2\pi\delta} \to 0$ as $N \to \infty$.
+</Theorem>
+
+<Proof>
+Multiply $D_N(x)$ by $e(x/2) - e(-x/2) = 2i\sin\pi x$. The sum telescopes:
+$$
+\begin{aligned}
+\sum_{n=-N}^{N}\bigl(e((n + \tfrac12)x) - e((n - \tfrac12)x)\bigr) &= e((N + \tfrac12)x) - e(-(N + \tfrac12)x) \\
+&= 2i\sin((2N + 1)\pi x) .
+\end{aligned}
+$$
+Since $\sin\pi x \ne 0$ for $x \notin \mathbb{Z}$, the formula for $D_N$ follows. For $F_N$ we use
+$2\sin A\sin B = \cos(A - B) - \cos(A + B)$ with $A = (2M + 1)\pi x$ and $B = \pi x$. Again the sum telescopes:
+$$
+\begin{aligned}
+\sum_{M=0}^{N-1}\sin((2M + 1)\pi x)\sin\pi x &= \frac12\sum_{M=0}^{N-1}\bigl(\cos2M\pi x - \cos2(M + 1)\pi x\bigr) \\
+&= \frac{1 - \cos2N\pi x}{2} = \sin^2N\pi x .
+\end{aligned}
+$$
+Dividing by $N\sin^2\pi x$ gives the formula. For $x \in \mathbb{Z}$, $D_N(x)$ is a sum of $2N + 1$ ones, and
+$F_N(x) = \frac1N\sum_{M=0}^{N-1}(2M + 1) = N$.
+
+In the double sum defining $F_N$, the function $e_n$ occurs in $D_M$ exactly when $M \ge \lvert n\rvert$, which holds for
+$N - \lvert n\rvert$ of the values $M = 0, \dots, N - 1$ if $\lvert n\rvert \lt N$ and for none otherwise. This gives the coefficients
+$1 - \lvert n\rvert/N$. Since the coefficients of $e_n$ and $e_{-n}$ agree, both kernels are even, and their integrals are the
+coefficients of $e_0$, which are $1$.
+
+Property 1 is read off the closed form. For property 2, $\sin$ is increasing on $[0, \pi/2]$, so $\lvert\sin\pi x\rvert \ge \sin\pi\delta \gt 0$
+for $\delta \le \lvert x\rvert \le \frac12$, and the numerator in the closed form is at most $1$.
+</Proof>
+
+<Diagram name="07J1-kernels" alt="Two graphs over the interval from -1/2 to 1/2. On the left, the Dirichlet kernels D_4 (dashed) and D_10 (solid): a central peak, of height 21 for D_10, flanked by oscillations above and below the axis whose size does not die out towards the ends. On the right, the Fejér kernels F_4 (dashed) and F_10 (solid): a central peak, of height 10 for F_10, and small bumps that stay above the axis and are nearly flat away from the centre.">
+Both kernels have integral $1$. The Dirichlet kernel oscillates in sign, and its side waves do not shrink as $N$ grows.
+The Fejér kernel is never negative, and almost all of its mass gathers near $0$. The vertical scales of the two graphs differ.
+</Diagram>
+
+The value $(f * F_N)(x) = \int f(x - t)F_N(t)\,dt$ is therefore a weighted average of the values of $f$, and for large $N$ nearly
+all the weight is given to points close to $x$. For $D_N$ this description fails, since the positive and
+negative parts cancel in a delicate way: in fact $\lVert D_N\rVert_1 \to \infty$, as <Ref id="07MQ" number /> shows.
+
+## Fejér's theorem and completeness
+
+<Theorem id="07M6" name="Fejér's theorem">
+1. If $f \in C(\mathbb{R}/\mathbb{Z})$, then $\sigma_N(f) \to f$ uniformly.
+2. If $1 \le p \lt \infty$ and $f \in L^p(\mathbb{R}/\mathbb{Z})$, then $\lVert\sigma_N(f) - f\rVert_p \to 0$.
+3. Let $f \in L^1(\mathbb{R}/\mathbb{Z})$, $x \in \mathbb{R}$ and $\ell \in \mathbb{C}$, and suppose that $f(x + t) + f(x - t) \to 2\ell$ as
+   $t \to 0$ through positive values. Then $\sigma_N(f)(x) \to \ell$.
+</Theorem>
+
+<Proof>
+Since $\int F_N = 1$, for every $x$ at which $f$ is defined
+$$
+\sigma_N(f)(x) - f(x) = \int_{-1/2}^{1/2}F_N(t)\bigl(f(x - t) - f(x)\bigr)dt . \tag{$*$}
+$$
+In each part we split the integral into $\lvert t\rvert \lt \delta$, where the bracket is small, and
+$\lvert t\rvert \ge \delta$, where $F_N$ is small. Positivity of $F_N$ is what allows us to
+bound the first piece.
+
+(1) Let $\varepsilon \gt 0$ and choose $\delta \in (0, \frac12)$ with $\lvert f(x - t) - f(x)\rvert \le \varepsilon$ for all $x$ and all
+$\lvert t\rvert \lt \delta$. By ($*$),
+$$
+\begin{aligned}
+\lvert\sigma_N(f)(x) - f(x)\rvert &\le \varepsilon\int_{\lvert t\rvert \lt \delta}F_N(t)\,dt + 2\lVert f\rVert_\infty\int_{\delta \le \lvert t\rvert \le 1/2}F_N(t)\,dt \\
+&\le \varepsilon + 2\lVert f\rVert_\infty\sup_{\delta \le \lvert t\rvert \le 1/2}F_N(t) .
+\end{aligned}
+$$
+The bound does not depend on $x$, and by property 2 of <Ref id="07M5" number /> the last term tends to $0$ as $N \to \infty$. So
+$\lVert\sigma_N(f) - f\rVert_\infty \le 2\varepsilon$ for all large $N$.
+
+(2) The measure $F_N(t)\,dt$ on $[-\frac12, \frac12]$ has total mass $1$, so for it the $1$-norm is at most the $p$-norm
+(<Ref id="06QC" number />, part 1, if $p \gt 1$; for $p = 1$ there is nothing to show). Applied to $t \mapsto f(x - t) - f(x)$ this gives, for almost every $x$,
+$$
+\lvert\sigma_N(f)(x) - f(x)\rvert^p \le \int_{-1/2}^{1/2}F_N(t)\lvert f(x - t) - f(x)\rvert^p\,dt .
+$$
+As in the proof for convolution we may take $f$ to be a Borel function. Integrate over $x \in [0, 1)$ and exchange the integrals by Tonelli's theorem. With
+$\omega(t) = \lVert f(\cdot - t) - f\rVert_p$,
+$$
+\lVert\sigma_N(f) - f\rVert_p^p \le \int_{-1/2}^{1/2}F_N(t)\,\omega(t)^p\,dt .
+$$
+Here $\omega \le 2\lVert f\rVert_p$ and $\omega(t) \to 0$ as $t \to 0$, by the lemma on translation (<Ref id="07M1" number />). Splitting the
+integral as in part 1 shows that its upper limit as $N \to \infty$ is at most $\varepsilon^p$ for every $\varepsilon \gt 0$.
+
+(3) Write $\sigma_N(f)(x) = \int_{-1/2}^{1/2}F_N(t)f(x - t)\,dt$ and substitute $t \mapsto -t$ in the part over $(-\frac12, 0)$. As $F_N$ is
+even, this gives $\sigma_N(f)(x) = \int_0^{1/2}F_N(t)\bigl(f(x + t) + f(x - t)\bigr)dt$ and $\int_0^{1/2}F_N = \frac12$. Hence
+$$
+\sigma_N(f)(x) - \ell = \int_0^{1/2}F_N(t)\bigl(f(x + t) + f(x - t) - 2\ell\bigr)dt .
+$$
+Given $\varepsilon \gt 0$, choose $\delta$ such that the bracket is at most $\varepsilon$ in absolute value for
+$0 \lt t \lt \delta$. The part of the integral over $(0, \delta)$ is then at most $\varepsilon/2$. The integral of $\lvert f(x + t)\rvert + \lvert f(x - t)\rvert$
+over $(0, \frac12)$ is $\lVert f\rVert_1$, so the rest is at most $\sup_{\delta \le t \le 1/2}F_N(t)\cdot(\lVert f\rVert_1 + \lvert\ell\rvert)$, which
+tends to $0$.
+</Proof>
+
+In part 3, if $f$ is continuous at $x$ then $\ell = f(x)$, and if $f$ jumps at $x$ then $\ell$ is the mean of the two one-sided limits.
+A convergent sequence has the same limit as the sequence of its averages. So if the partial sums $S_N(f)(x)$ converge at all at a point where $f$ is continuous,
+they converge to $f(x)$.
+
+Each $\sigma_N(f)$ is a trigonometric polynomial, which gives the density statements we were after.
+
+<Theorem id="07M7" name="Density of trigonometric polynomials and uniqueness" label="Corollary">
+1. (Weierstrass) Trigonometric polynomials are dense in $C(\mathbb{R}/\mathbb{Z})$ for the norm $\lVert\cdot\rVert_\infty$, and
+   in $L^p(\mathbb{R}/\mathbb{Z})$ for $1 \le p \lt \infty$.
+2. If $f, g \in L^1(\mathbb{R}/\mathbb{Z})$ and $c_n(f) = c_n(g)$ for all $n \in \mathbb{Z}$, then $f = g$ almost everywhere. If $f$ and $g$
+   are moreover continuous, then $f = g$ everywhere.
+</Theorem>
+
+<Proof>
+Part 1 is parts 1 and 2 of Fejér's theorem (<Ref id="07M6" number />). For part 2, all coefficients of $h = f - g$ vanish, so $\sigma_N(h) = 0$ for every $N$, and
+$\lVert h\rVert_1 = \lim\lVert h - \sigma_N(h)\rVert_1 = 0$. If $h$ is continuous and $h(x_0) \ne 0$, then $h$ is nonzero on an
+interval around $x_0$, which has positive measure; so a continuous $h$ that vanishes almost everywhere is zero.
+</Proof>
+
+<Theorem id="07M8" name="Fourier series in L²" long="The exponentials are an orthonormal basis of L²" lean="fourierBasis hasSum_fourier_series_L2">
+The functions $e_n$, $n \in \mathbb{Z}$, form an orthonormal basis of the Hilbert space $L^2(\mathbb{R}/\mathbb{Z})$. Consequently, for
+$f, g \in L^2(\mathbb{R}/\mathbb{Z})$:
+
+1. $f = \sum_{n \in \mathbb{Z}}c_n(f)e_n$, the sum converging unconditionally in $L^2$; in particular $\lVert S_N(f) - f\rVert_2 \to 0$;
+2. (Parseval) $\displaystyle\int_0^1\lvert f(x)\rvert^2\,dx = \sum_{n \in \mathbb{Z}}\lvert c_n(f)\rvert^2$ and
+   $\displaystyle\int_0^1f(x)\overline{g(x)}\,dx = \sum_{n \in \mathbb{Z}}c_n(f)\overline{c_n(g)}$;
+3. (Riesz-Fischer) every family $(a_n)_{n \in \mathbb{Z}}$ with $\sum\lvert a_n\rvert^2 \lt \infty$ is the family of Fourier coefficients of
+   exactly one element of $L^2(\mathbb{R}/\mathbb{Z})$.
+</Theorem>
+
+<Proof>
+We saw that $(e_n)$ is orthonormal, and by the last corollary (<Ref id="07M7" number />) its linear span is dense in $L^2(\mathbb{R}/\mathbb{Z})$. For an orthonormal family in a Hilbert space,
+density of the span is equivalent to each of the expansions in 1 and 2 (<Ref id="07KE" />).
+Part 3 is the statement that an orthonormal basis indexed by $\mathbb{Z}$ identifies the Hilbert space with $\ell^2(\mathbb{Z})$ (<Ref id="07KI" />).
+</Proof>
+
+<Theorem id="07M9" name="Riemann-Lebesgue lemma" label="Corollary">
+If $f \in L^1(\mathbb{R}/\mathbb{Z})$, then $c_n(f) \to 0$ as $\lvert n\rvert \to \infty$.
+</Theorem>
+
+<Proof>
+Let $\varepsilon \gt 0$ and choose a trigonometric polynomial $P$ with $\lVert f - P\rVert_1 \lt \varepsilon$ (<Ref id="07M7" number />). For all but finitely many $n$ we have
+$c_n(P) = 0$, and then $\lvert c_n(f)\rvert = \lvert c_n(f - P)\rvert \le \lVert f - P\rVert_1 \lt \varepsilon$.
+</Proof>
+
+## Smoothness and the size of the coefficients
+
+The smoother a function is, the faster its Fourier coefficients tend to $0$. The mechanism is that differentiation multiplies the $n$-th
+coefficient by $2\pi in$. We prove this in a form that also covers functions with corners and jumps.
+
+<Definition id="07MA" name="Piecewise C¹ function" notation="$f(x+)$ $f(x-)$">
+A function $f$ on $\mathbb{R}/\mathbb{Z}$ is *piecewise $C^1$* if there are points $0 = a_0 \lt a_1 \lt \dots \lt a_r = 1$ such that on each
+open interval $(a_{j-1}, a_j)$ the function $f$ is continuously differentiable, and both $f$ and $f'$ have finite one-sided limits at the two end points. We write
+$f(x+)$ and $f(x-)$ for the limits of $f$ at $x$ from the right and from the left, and set $f'(x) = 0$ at the points of $a_j + \mathbb{Z}$.
+</Definition>
+
+The values of $f$ at the points $a_j$ are arbitrary. Both $f$ and $f'$ are bounded, and $f(x+) = f(x-) = f(x)$ for $x \notin \lbrace a_j\rbrace + \mathbb{Z}$.
+
+<Theorem id="07MB" name="Coefficients of the derivative" label="Lemma">
+Let $f$ be piecewise $C^1$ on $\mathbb{R}/\mathbb{Z}$, with $a_1, \dots, a_r$ as in the definition. For every $n \in \mathbb{Z}$,
+$$
+2\pi in\,c_n(f) = c_n(f') + \sum_{j=1}^r\bigl(f(a_j+) - f(a_j-)\bigr)e(-na_j) .
+$$
+In particular $c_n(f') = 2\pi in\,c_n(f)$ if $f$ is continuous.
+</Theorem>
+
+<Proof>
+Let $F(x) = f(x)e(-nx)$. On $(a_{j-1}, a_j)$ it is differentiable, with $F'(x) = f'(x)e(-nx) - 2\pi in\,f(x)e(-nx)$. Both $F$ and $F'$ extend to continuous functions on
+$[a_{j-1}, a_j]$, so the fundamental theorem of calculus (<Ref id="01NI" number />, part 3) gives $\int_{a_{j-1}}^{a_j}F' = F(a_j-) - F(a_{j-1}+)$.
+Adding over $j = 1, \dots, r$, and using that $F(a_0+) = F(a_r+)$ by periodicity,
+$$
+\begin{aligned}
+c_n(f') - 2\pi in\,c_n(f) &= \sum_{j=1}^r\bigl(F(a_j-) - F(a_{j-1}+)\bigr) \\
+&= -\sum_{j=1}^r\bigl(F(a_j+) - F(a_j-)\bigr) ,
+\end{aligned}
+$$
+and $F(a_j\pm) = f(a_j\pm)e(-na_j)$.
+</Proof>
+
+Here $c_n(f') \to 0$ by the Riemann-Lebesgue lemma. So if $f$ has a single jump, of size $J \ne 0$, then $\lvert2\pi n\,c_n(f)\rvert \to \lvert J\rvert$: the coefficients
+decay like $1/\lvert n\rvert$ and no faster. If $f$ has no jumps, its coefficients are smaller than those of $f'$ by the factor $1/(2\pi\lvert n\rvert)$, and with
+more derivatives we can repeat the argument.
+
+<Theorem id="07MC" name="Absolutely convergent Fourier series">
+1. If $f \in L^1(\mathbb{R}/\mathbb{Z})$ and $\sum_n\lvert c_n(f)\rvert \lt \infty$, then $\sum_nc_n(f)e_n$ converges absolutely and uniformly to a continuous
+   function that equals $f$ almost everywhere. If $f$ is continuous, the sum is $f(x)$ at every point $x$.
+2. If $f$ is continuous and piecewise $C^1$, then $\sum_n\lvert c_n(f)\rvert \lt \infty$, so its Fourier series converges to $f$ absolutely and uniformly. Moreover, for $N \ge 1$,
+   $$
+   \lVert S_N(f) - f\rVert_\infty \le \frac{\lVert f'\rVert_2}{\pi\sqrt{2N}} .
+   $$
+</Theorem>
+
+<Proof>
+(1) Since $\lvert c_n(f)e_n(x)\rvert = \lvert c_n(f)\rvert$, the Weierstrass M-test (<Ref id="01OH" />) shows that the series converges
+absolutely and uniformly. Its sum $g$ is continuous (<Ref id="01OE" />), and by uniform convergence we may integrate term by term (<Ref id="01OK" />):
+$$
+c_m(g) = \sum_nc_n(f)\int_0^1e_n(x)e(-mx)\,dx = c_m(f) \qquad (m \in \mathbb{Z}).
+$$
+By uniqueness (<Ref id="07M7" number />) $g = f$ almost everywhere, and everywhere if $f$ is continuous.
+
+(2) By the lemma on the derivative (<Ref id="07MB" number />), $\lvert c_n(f)\rvert = \lvert c_n(f')\rvert/(2\pi\lvert n\rvert)$ for $n \ne 0$. The function $f'$ is bounded, so it lies in $L^2$. By the Cauchy-Schwarz inequality
+in $\ell^2$ and Parseval's identity (<Ref id="07M8" number />), for every $N \ge 1$
+$$
+\begin{aligned}
+\sum_{\lvert n\rvert \gt N}\lvert c_n(f)\rvert &\le \frac{1}{2\pi}\Bigl(\sum_{\lvert n\rvert \gt N}\frac{1}{n^2}\Bigr)^{1/2}\Bigl(\sum_n\lvert c_n(f')\rvert^2\Bigr)^{1/2} \le \frac{1}{2\pi}\Bigl(\frac2N\Bigr)^{1/2}\lVert f'\rVert_2 \\
+&= \frac{\lVert f'\rVert_2}{\pi\sqrt{2N}} ,
+\end{aligned}
+$$
+where we used $\sum_{n \gt N}\frac1{n^2} \le \sum_{n \gt N}\bigl(\frac1{n-1} - \frac1n\bigr) = \frac1N$. So $\sum\lvert c_n(f)\rvert$ converges, part 1
+applies, and $\lvert f(x) - S_N(f)(x)\rvert \le \sum_{\lvert n\rvert \gt N}\lvert c_n(f)\rvert$ gives the estimate.
+</Proof>
+
+<Theorem id="07MD" name="Differentiability and decay">
+Let $k \ge 0$ be an integer.
+
+1. If $f \in C^k(\mathbb{R}/\mathbb{Z})$, then $c_n(f^{(k)}) = (2\pi in)^kc_n(f)$ for all $n$. Hence $\lvert c_n(f)\rvert \le (2\pi\lvert n\rvert)^{-k}\lVert f^{(k)}\rVert_1$
+   for $n \ne 0$, and $n^kc_n(f) \to 0$ as $\lvert n\rvert \to \infty$.
+2. If $(a_n)_{n \in \mathbb{Z}}$ are complex numbers with $\sum_n\lvert n\rvert^k\lvert a_n\rvert \lt \infty$, then $f = \sum_na_ne_n$ is a $C^k$ function on $\mathbb{R}/\mathbb{Z}$ with
+   $c_n(f) = a_n$, and $f^{(j)} = \sum_n(2\pi in)^ja_ne_n$ for $0 \le j \le k$, all these series converging absolutely and uniformly.
+3. The map $f \mapsto (c_n(f))_{n \in \mathbb{Z}}$ is a bijection from $C^\infty(\mathbb{R}/\mathbb{Z})$ to the set of *rapidly decreasing* families, that is, families
+   $(a_n)_{n \in \mathbb{Z}}$ such that $\sup_n\lvert n\rvert^k\lvert a_n\rvert \lt \infty$ for every $k \ge 0$.
+</Theorem>
+
+<Proof>
+(1) The formula follows by applying <Ref id="07MB" number /> to $f, f', \dots, f^{(k-1)}$, which are continuous and $C^1$. The estimate is $\lvert c_n(f^{(k)})\rvert \le \lVert f^{(k)}\rVert_1$, and
+$(2\pi i)^kn^kc_n(f) = c_n(f^{(k)}) \to 0$ by the Riemann-Lebesgue lemma (<Ref id="07M9" number />).
+
+(2) For $0 \le j \le k$ and $n \ne 0$ we have $\lvert n\rvert^j \le \lvert n\rvert^k$, so the series $\sum(2\pi in)^ja_ne_n$ converges absolutely and uniformly by the M-test; call its sum
+$f_j$, a continuous function. The partial sums of $f_{j+1}$ are the derivatives of the partial sums of $f_j$. So the theorem on limits of derivatives
+(<Ref id="01OL" />, applied to real and imaginary parts on bounded intervals) gives $f_j' = f_{j+1}$ for $j \lt k$. Hence $f = f_0$ is $C^k$ and
+$f^{(j)} = f_j$. Integrating term by term gives $c_n(f) = a_n$.
+
+(3) If $f$ is smooth, part 1 for every $k$ shows that its coefficients are rapidly decreasing. The map is injective by uniqueness (<Ref id="07M7" number />). If $(a_n)$ is rapidly decreasing, then for every $k$ there is a constant $C$ with
+$\lvert n\rvert^k\lvert a_n\rvert \le C\lvert n\rvert^{-2}$ for $n \ne 0$, so $\sum\lvert n\rvert^k\lvert a_n\rvert$ converges. By part 2 for every $k$, $\sum a_ne_n$ is a smooth function with coefficients $a_n$.
+</Proof>
+
+## Convergence at a point
+
+For functions with jumps the series cannot converge uniformly, since a uniform limit of the continuous functions $S_N(f)$ is continuous. It may still converge at each point. The following criterion covers the cases that occur in practice. It asks
+that the symmetric means $\frac12(f(x + t) + f(x - t))$ approach the proposed limit $\ell$ fast enough, as $t \to 0$, for the singularity of $1/t$ to become integrable.
+
+<Theorem id="07ME" name="Dini's criterion">
+Let $f \in L^1(\mathbb{R}/\mathbb{Z})$, $x \in \mathbb{R}$ and $\ell \in \mathbb{C}$, and suppose that
+$$
+\int_0^{1/2}\frac{\lvert f(x + t) + f(x - t) - 2\ell\rvert}{t}\,dt \lt \infty .
+$$
+Then $S_N(f)(x) \to \ell$ as $N \to \infty$.
+</Theorem>
+
+<Proof>
+The idea is to write the difference $S_N(f)(x) - \ell$ in terms of Fourier coefficients of a fixed integrable function, so that the Riemann-Lebesgue lemma applies.
+
+Put $\varphi(t) = f(x + t) + f(x - t) - 2\ell$. The Dirichlet kernel is even with integral $1$ (<Ref id="07M5" number />), so $\int_0^{1/2}D_N = \frac12$ and
+$$
+\begin{gathered}
+S_N(f)(x) - \ell = \int_0^{1/2}D_N(t)\varphi(t)\,dt = \int_0^{1/2}g(t)\sin((2N + 1)\pi t)\,dt , \\
+g(t) = \frac{\varphi(t)}{\sin\pi t} .
+\end{gathered}
+$$
+To see that $g$ is integrable we compare $\sin\pi t$ with $t$: we claim that $\sin\pi t \ge 2t$ for $0 \le t \le \frac12$. The function $\sin u/u$ has derivative $(u\cos u - \sin u)/u^2$. The numerator vanishes at $u = 0$ and has derivative $-u\sin u \le 0$ on $[0, \pi/2]$, so
+it is at most $0$ there. Hence $\sin u/u$ decreases on $(0, \pi/2]$ to its value $2/\pi$ at $u = \pi/2$, which is the claim for $u = \pi t$. It follows that $\lvert g(t)\rvert \le \lvert\varphi(t)\rvert/(2t)$, so $g$ is integrable on $(0, \frac12)$ by hypothesis.
+
+It remains to apply the Riemann-Lebesgue lemma (<Ref id="07M9" number />). Let $G_+$ and $G_-$ be the functions on $\mathbb{R}/\mathbb{Z}$ that equal $g(t)e(t/2)$ and $g(t)e(-t/2)$ for $0 \lt t \lt \frac12$, and $0$ on the rest of $[0, 1)$. They lie in
+$L^1(\mathbb{R}/\mathbb{Z})$. Since $2i\sin((2N + 1)\pi t) = e(Nt)e(t/2) - e(-Nt)e(-t/2)$,
+$$
+S_N(f)(x) - \ell = \frac{1}{2i}\bigl(c_{-N}(G_+) - c_N(G_-)\bigr) \to 0 .
+$$
+</Proof>
+
+<Theorem id="07MF" name="Pointwise convergence" label="Corollary">
+Let $f \in L^1(\mathbb{R}/\mathbb{Z})$ and $x \in \mathbb{R}$.
+
+1. If there are $C, \alpha, \delta \gt 0$ with $\lvert f(x + t) - f(x)\rvert \le C\lvert t\rvert^\alpha$ for $\lvert t\rvert \lt \delta$, then $S_N(f)(x) \to f(x)$. This holds in particular if $f$ is differentiable at $x$.
+2. If $f$ is piecewise $C^1$, then $S_N(f)(x) \to \frac12\bigl(f(x+) + f(x-)\bigr)$ for every $x$.
+3. (Localisation) If $g \in L^1(\mathbb{R}/\mathbb{Z})$ agrees with $f$ almost everywhere in a neighbourhood of $x$, then $S_N(f)(x) - S_N(g)(x) \to 0$.
+</Theorem>
+
+<Proof>
+In the integral of Dini's criterion (<Ref id="07ME" number />) the part over $\delta \le t \le \frac12$ is always finite, because there $1/t \le 1/\delta$ and $f$ is integrable. So only small $t$ matter.
+
+(1) Take $\ell = f(x)$. For $0 \lt t \lt \delta$ the integrand is at most $2Ct^{\alpha-1}$, which is integrable on $(0, \delta)$ since $\alpha \gt 0$. If $f$ is differentiable at $x$, the quotient $(f(x + t) - f(x))/t$ is bounded for small $t \ne 0$, and we may take $\alpha = 1$.
+
+(2) Take $\ell = \frac12(f(x+) + f(x-))$ and choose $\delta$ such that $f$ is $C^1$ on $(x, x + \delta)$ and on $(x - \delta, x)$. If $\lvert f'\rvert \le K$, then
+$f(x + t) - f(x+) = \int_x^{x+t}f'$ gives $\lvert f(x + t) - f(x+)\rvert \le Kt$ for $0 \lt t \lt \delta$, and likewise
+$\lvert f(x - t) - f(x-)\rvert \le Kt$. So the integrand is at most $2K$ on $(0, \delta)$.
+
+(3) Apply Dini's criterion to $f - g$ with $\ell = 0$; the integrand vanishes almost everywhere for small $t$.
+</Proof>
+
+Part 3 is perhaps unexpected. Every coefficient $c_n(f)$ depends on $f$ on the whole circle, and yet whether the series converges at $x$, and to what, depends only on
+the behaviour of $f$ near $x$.
+
+<Aside kind="history">
+
+Continuity of $f$ at $x$, or even everywhere, is not enough for $S_N(f)(x)$ to converge: du Bois-Reymond constructed a continuous function whose Fourier series diverges at a point in
+the 1870s. Kolmogorov found a function in $L^1$ whose series diverges almost everywhere (1923), while Carleson proved in 1966 that for $f \in L^2$, and so for continuous $f$, the series converges to
+$f$ almost everywhere. We do not use any of these results.
+
+</Aside>
+
+## Tori of higher dimension
+
+In this section $n \ge 1$ is the dimension, and the frequencies are integer vectors $m = (m_1, \dots, m_n)$. The *torus* $\mathbb{R}^n/\mathbb{Z}^n$ is a compact Hausdorff group, isomorphic to $(\mathbb{R}/\mathbb{Z})^n$ (<Ref id="01PQ" number />, part 5). Functions on it are the functions $f$ on
+$\mathbb{R}^n$ that are $\mathbb{Z}^n$-periodic: $f(x + m) = f(x)$ for all $m \in \mathbb{Z}^n$. As in one variable, continuity, measurability and differentiability are read on $\mathbb{R}^n$, and
+$$
+\int_{\mathbb{R}^n/\mathbb{Z}^n}f(x)\,dx = \int_{[0, 1)^n}f(x)\,dx , \qquad L^p(\mathbb{R}^n/\mathbb{Z}^n) = L^p([0, 1)^n) .
+$$
+By Fubini's theorem and the lemma on integrals over a period, applied in each variable, this integral is invariant under translations by $\mathbb{R}^n$ and under $x \mapsto -x$. For $m \in \mathbb{Z}^n$ let
+$$
+\begin{gathered}
+e_m(x) = e(m \cdot x) , \quad m \cdot x = m_1x_1 + \dots + m_nx_n , \\
+c_m(f) = \int_{[0, 1)^n}f(x)e(-m \cdot x)\,dx \quad (f \in L^1(\mathbb{R}^n/\mathbb{Z}^n)),
+\end{gathered}
+$$
+and $\lvert m\rvert_\infty = \max_j\lvert m_j\rvert$.
+
+<Theorem id="07MG" name="Fourier series on a torus" notation="$c_m(f)$">
+Let $n \ge 1$.
+
+1. The functions $e_m$, $m \in \mathbb{Z}^n$, form an orthonormal basis of $L^2(\mathbb{R}^n/\mathbb{Z}^n)$. In particular $\int\lvert f\rvert^2 = \sum_{m \in \mathbb{Z}^n}\lvert c_m(f)\rvert^2$ for $f \in L^2(\mathbb{R}^n/\mathbb{Z}^n)$.
+2. If $f$ is continuous on $\mathbb{R}^n/\mathbb{Z}^n$ and $\sum_{m \in \mathbb{Z}^n}\lvert c_m(f)\rvert \lt \infty$, then
+   $$
+   f(x) = \sum_{m \in \mathbb{Z}^n}c_m(f)e(m \cdot x) \quad \text{for every } x \in \mathbb{R}^n ,
+   $$
+   and the series converges absolutely and uniformly.
+3. If $f$ is $C^k$ on $\mathbb{R}^n/\mathbb{Z}^n$ and $k \ge 0$, there is a constant $C$ with $\lvert c_m(f)\rvert \le C\lvert m\rvert_\infty^{-k}$ for all $m \ne 0$. If $k \ge n + 1$, then $\sum_m\lvert c_m(f)\rvert \lt \infty$, so part 2 applies to $f$.
+4. The map $f \mapsto (c_m(f))$ is a bijection from $C^\infty(\mathbb{R}^n/\mathbb{Z}^n)$ to the set of families $(a_m)_{m \in \mathbb{Z}^n}$ with $\sup_m\lvert m\rvert_\infty^k\lvert a_m\rvert \lt \infty$ for every $k \ge 0$. The series $\sum a_me_m$ of such a family may be
+   differentiated term by term any number of times.
+</Theorem>
+
+<Proof>
+(1) We use induction on $n$. The case $n = 1$ is <Ref id="07M8" number />. For $n \ge 2$ write $x = (x', x_n)$ with $x' \in \mathbb{R}^{n-1}$ and $m = (m', m_n)$; then $e_m(x) = e_{m'}(x')e_{m_n}(x_n)$. By induction and the case $n = 1$, the functions $e_{m'}$ and $e_{m_n}$ form orthonormal bases of $L^2([0, 1)^{n-1})$ and of $L^2([0, 1))$. The products of two orthonormal bases form an
+orthonormal basis of $L^2$ of the product measure (<Ref id="07KM" number />, part 2). Lebesgue measure on $[0, 1)^n$ is the completion of the product measure (<Ref id="06OA" />). Every function measurable for the completion agrees almost everywhere with one
+measurable for the product $\sigma$-algebra (<Ref id="06GE" />), so the two measures have the same $L^2$ space.
+
+(2) The family $(c_m(f)e_m(x))_m$ is absolutely summable for every $x$. For any enumeration of $\mathbb{Z}^n$ the series converges uniformly by the M-test, to a continuous function $g$ on $\mathbb{R}^n/\mathbb{Z}^n$ that does not depend on the enumeration (<Ref id="01MH" number />, part 2). The partial sums are bounded by $\sum\lvert c_m(f)\rvert$, so dominated convergence (<Ref id="06K0" />) lets us integrate term by term, and $c_m(g) = c_m(f)$ for all $m$. Both $f$ and $g$ are bounded, hence in $L^2$, and $f - g$ is orthogonal to every
+$e_m$. By part 1, $f - g = 0$ in $L^2$, that is, $f = g$ almost everywhere. The set where $f \ne g$ is open and null, and a nonempty open set contains a box of positive measure, so $f = g$ everywhere.
+
+(3) For $1 \le j \le n$ and a $C^1$ function $h$ on $\mathbb{R}^n/\mathbb{Z}^n$ we have $c_m(\partial_jh) = 2\pi im_jc_m(h)$: by Fubini's theorem we may integrate first over $x_j$, and in that variable this is the one-dimensional formula for the coefficients of the derivative (<Ref id="07MB" number />). Applying this $k$ times,
+$c_m(\partial_j^kf) = (2\pi im_j)^kc_m(f)$. Given $m \ne 0$, choose $j$ with $\lvert m_j\rvert = \lvert m\rvert_\infty$. Then
+$$
+\lvert c_m(f)\rvert = \frac{\lvert c_m(\partial_j^kf)\rvert}{(2\pi\lvert m\rvert_\infty)^k} \le \frac{C}{\lvert m\rvert_\infty^k} , \qquad C = (2\pi)^{-k}\max_{1 \le j \le n}\lVert\partial_j^kf\rVert_1 .
+$$
+Now let $r \ge 1$ and count the $m \in \mathbb{Z}^n$ with $\lvert m\rvert_\infty = r$. Some coordinate is $\pm r$, which gives $2n$ choices for the position and the sign, and the other $n - 1$ coordinates have at most $2r + 1 \le 3r$ values each. So there are at most $2n(3r)^{n-1}$ such $m$, and for $k \ge n + 1$
+$$
+\sum_{m \ne 0}\lvert c_m(f)\rvert \le \sum_{r=1}^\infty2n(3r)^{n-1}\,\frac{C}{r^{n+1}} = 2n\,3^{n-1}C\sum_{r=1}^\infty\frac1{r^2} \lt \infty .
+$$
+
+(4) If $f$ is smooth, its coefficients satisfy the condition by part 3 for every $k$, and $f$ is determined by them by part 2. Conversely let $(a_m)$ satisfy the condition. For all integers $k_1, \dots, k_n \ge 0$ with sum $k$,
+$$
+\Bigl\lvert\prod_j(2\pi im_j)^{k_j}\,a_m\Bigr\rvert \le (2\pi)^k\lvert m\rvert_\infty^k\lvert a_m\rvert ,
+$$
+and this is at most a constant times $\lvert m\rvert_\infty^{-n-1}$, so by the count in part 3 its sum over $m \ne 0$ converges. Hence $\sum_ma_me_m$ and all the series obtained by differentiating it term by term converge uniformly to continuous functions. Applying the theorem on limits of derivatives (<Ref id="01OL" />) in one variable at a time, with the others fixed, we see that the sum $f$ has partial derivatives of all orders, given by the
+differentiated series, and that these are continuous. So $f$ is smooth. Its coefficients are the $a_m$, by term by term integration.
+</Proof>
+
+Part 2 needs no differentiability of $f$, only the two hypotheses given. This is the form in which the theorem is used for functions made by summing over a lattice, where the coefficients can be computed and estimated
+directly. The exponent $n + 1$ in part 3 is convenient rather than best possible; <Ref id="07MN" number /> lowers it.
+
+## Equidistribution
+
+Take an irrational number $\alpha$ and mark the points $\alpha, 2\alpha, 3\alpha, \dots$ on the circle $\mathbb{R}/\mathbb{Z}$. They never repeat. Do they fill the circle evenly, or do they prefer some arcs to others?
+
+<Definition id="07MH" name="Equidistributed sequence">
+A sequence $(x_k)_{k \ge 1}$ in $\mathbb{R}/\mathbb{Z}$ is *equidistributed* if for all $0 \le a \lt b \le 1$
+$$
+\lim_{K \to \infty}\frac1K\,\#\bigl\lbrace 1 \le k \le K : x_k \in [a, b) + \mathbb{Z}\bigr\rbrace = b - a .
+$$
+</Definition>
+
+So each arc receives its fair share of the points in the long run. Checking all arcs directly is hard, but Fourier analysis reduces the question to exponential sums, one for each frequency.
+
+<Theorem id="07MI" name="Weyl's criterion">
+For a sequence $(x_k)_{k \ge 1}$ in $\mathbb{R}/\mathbb{Z}$ the following are equivalent:
+
+1. $(x_k)$ is equidistributed;
+2. $\displaystyle\lim_{K \to \infty}\frac1K\sum_{k=1}^Kf(x_k) = \int_0^1f(x)\,dx$ for every $f \in C(\mathbb{R}/\mathbb{Z})$;
+3. $\displaystyle\lim_{K \to \infty}\frac1K\sum_{k=1}^Ke(nx_k) = 0$ for every integer $n \ne 0$.
+</Theorem>
+
+<Proof>
+We show that (1) and (2) are equivalent, and that (2) and (3) are. The first equivalence holds because continuous functions and indicator functions of arcs can be
+approximated by each other, the second because trigonometric polynomials are dense in the continuous functions.
+
+For a bounded function $f$ on $\mathbb{R}/\mathbb{Z}$ write $A_K(f) = \frac1K\sum_{k=1}^Kf(x_k)$. It is linear in $f$, it satisfies $\lvert A_K(f)\rvert \le \sup\lvert f\rvert$, and $A_K(f) \le A_K(g)$ if $f \le g$ are real-valued. Condition (1) says that
+$A_K(\mathbf{1}_{[a, b) + \mathbb{Z}}) \to \int_0^1\mathbf{1}_{[a, b)}$.
+
+*(1) implies (2).* Let $f \in C(\mathbb{R}/\mathbb{Z})$ and $\varepsilon \gt 0$. By uniform continuity there is $r \ge 1$ such that $f$ varies by at most $\varepsilon$ on each closed interval $[\frac{j-1}{r}, \frac jr]$, $1 \le j \le r$. Let $I_j = [\frac{j-1}{r}, \frac jr)$ and $s = \sum_jf(\frac jr)\mathbf{1}_{I_j + \mathbb{Z}}$, so that
+$\lvert f - s\rvert \le \varepsilon$. By (1) and linearity $A_K(s) \to \int_0^1s$. Since $\lvert A_K(f) - A_K(s)\rvert \le \varepsilon$ and $\lvert\int_0^1f - \int_0^1s\rvert \le \varepsilon$, we get
+$\lvert A_K(f) - \int_0^1f\rvert \le 3\varepsilon$ for all large $K$.
+
+*(2) implies (3).* Take $f = e_n$, whose integral is $0$ for $n \ne 0$.
+
+*(3) implies (2).* We have $A_K(e_0) = 1 = \int_0^1e_0$, so by (3) and linearity $A_K(P) \to \int_0^1P$ for every trigonometric polynomial $P$. Given $f \in C(\mathbb{R}/\mathbb{Z})$ and $\varepsilon \gt 0$, choose $P$ with
+$\lVert f - P\rVert_\infty \le \varepsilon$, which is possible by the density of trigonometric polynomials (<Ref id="07M7" number />). As in the first step, $\lvert A_K(f) - \int_0^1f\rvert \le 3\varepsilon$ for all large $K$.
+
+*(2) implies (1).* Let $0 \le a \lt b \le 1$. If $b - a = 1$ there is nothing to prove. Otherwise let $\delta \gt 0$ with $2\delta \lt b - a$ and $2\delta \lt 1 - (b - a)$. Let $g_-$ be the continuous function on $\mathbb{R}/\mathbb{Z}$ that is $1$ on $[a + \delta, b - \delta]$, is $0$ on $[b, a + 1]$, and is linear on
+$[a, a + \delta]$ and on $[b - \delta, b]$. Let $g_+$ be the one that is $1$ on $[a, b]$, is $0$ on $[b + \delta, a + 1 - \delta]$, and is linear on $[b, b + \delta]$ and on $[a - \delta, a]$. Then $g_- \le \mathbf{1}_{[a, b) + \mathbb{Z}} \le g_+$, and the integrals of $g_-$ and $g_+$
+are $b - a - \delta$ and $b - a + \delta$. By (2), for all large $K$
+$$
+b - a - 2\delta \le A_K(g_-) \le A_K(\mathbf{1}_{[a, b) + \mathbb{Z}}) \le A_K(g_+) \le b - a + 2\delta .
+$$
+Since $\delta$ can be taken arbitrarily small, (1) follows.
+</Proof>
+
+<Theorem id="07MJ" name="Multiples of an irrational number" label="Corollary">
+Let $\alpha \in \mathbb{R}$. The sequence $(k\alpha)_{k \ge 1}$ in $\mathbb{R}/\mathbb{Z}$ is equidistributed if and only if $\alpha$ is irrational.
+</Theorem>
+
+<Proof>
+Let $\alpha$ be irrational and $n \ne 0$. Then $n\alpha \notin \mathbb{Z}$, so $e(n\alpha) \ne 1$, and summing the geometric progression,
+$$
+\Bigl\lvert\frac1K\sum_{k=1}^Ke(nk\alpha)\Bigr\rvert = \frac1K\Bigl\lvert\frac{e(n\alpha)\bigl(e(nK\alpha) - 1\bigr)}{e(n\alpha) - 1}\Bigr\rvert \le \frac{2}{K\lvert e(n\alpha) - 1\rvert} \to 0 .
+$$
+Weyl's criterion (<Ref id="07MI" number />) applies. If $\alpha = p/q$ with $q \ge 1$, take $n = q$: all the terms $e(qk\alpha)$ equal $1$, and condition (3) fails.
+</Proof>
+
+## Examples
+
+**The sawtooth.** Let $s$ be the function on $\mathbb{R}/\mathbb{Z}$ with $s(x) = x - \frac12$ for $0 \lt x \lt 1$ and $s(0) = 0$. Its integral is $0$, so $c_0(s) = 0$. It is piecewise $C^1$ with $s' = 1$ away from the integers, and its only jump is at the integers, from $\frac12$ to $-\frac12$. The lemma on the coefficients of the derivative (<Ref id="07MB" number />) gives, for $n \ne 0$,
+$2\pi in\,c_n(s) = c_n(1) - 1 = -1$. So
+$$
+\begin{gathered}
+c_n(s) = -\frac{1}{2\pi in} , \\
+S_N(s)(x) = -\sum_{n=1}^N\frac{e(nx) - e(-nx)}{2\pi in} = -\sum_{n=1}^N\frac{\sin2\pi nx}{\pi n} .
+\end{gathered}
+$$
+The function $s$ is differentiable away from the integers and the mean of its one-sided limits at $0$ is $0 = s(0)$. By the corollary to Dini's criterion (<Ref id="07MF" number />),
+$$
+x - \frac12 = -\sum_{n=1}^\infty\frac{\sin2\pi nx}{\pi n} \qquad (0 \lt x \lt 1) .
+$$
+The series converges at every point, but not uniformly on $(0, 1)$. All its terms vanish at the integers, so uniform convergence on $(0, 1)$ would be uniform convergence on the whole circle, and $s$ would be continuous. Nor does it
+converge absolutely in general: for $x = \frac14$ we get $\frac\pi4 = 1 - \frac13 + \frac15 - \frac17 + \cdots$, where the absolute values have a divergent sum. Parseval's identity reads
+$$
+\frac1{12} = \int_0^1\Bigl(x - \frac12\Bigr)^2dx = \sum_{n \ne 0}\frac{1}{4\pi^2n^2} = \frac{1}{2\pi^2}\sum_{n=1}^\infty\frac{1}{n^2} , \qquad \text{so} \quad \sum_{n=1}^\infty\frac1{n^2} = \frac{\pi^2}{6} .
+$$
+
+**A parabola.** Let $q(x) = x^2 - x + \frac16$ for $0 \le x \le 1$. Since $q(0) = q(1)$, this defines a continuous function on $\mathbb{R}/\mathbb{Z}$, and it is piecewise $C^1$ with $q' = 2s$. The constant $\frac16$ makes the integral zero: $\frac13 - \frac12 + \frac16 = 0$. For $n \ne 0$,
+$$
+\begin{gathered}
+c_n(q) = \frac{c_n(2s)}{2\pi in} = -\frac{2}{(2\pi in)^2} = \frac{1}{2\pi^2n^2} , \\
+\text{so} \quad x^2 - x + \frac16 = \sum_{n=1}^\infty\frac{\cos2\pi nx}{\pi^2n^2} \quad (0 \le x \le 1),
+\end{gathered}
+$$
+absolutely and uniformly. At $x = 0$ this gives $\sum1/n^2 = \pi^2/6$ again. For Parseval's identity write $u = x - \frac12$, so that $q = u^2 - \frac1{12}$ and
+$$
+\int_0^1q^2 = \int_{-1/2}^{1/2}\Bigl(u^4 - \frac{u^2}{6} + \frac1{144}\Bigr)du = \frac1{80} - \frac1{72} + \frac1{144} = \frac1{180} .
+$$
+On the other side we have $2\sum_{n \ge 1}\frac{1}{4\pi^4n^4}$. Hence $\sum_{n \ge 1}1/n^4 = \frac{2\pi^4}{180} = \frac{\pi^4}{90}$. Both values agree with the general formula for $\zeta(2k)$ obtained from partial fractions in <Ref id="01T8" />. The functions $s$ and $q$ are the first two members of a sequence: integrating again and again, and choosing the constant to make the integral zero each time, gives polynomials on $[0, 1]$ whose Fourier coefficients are multiples of $n^{-k}$.
+
+**The square wave and the Gibbs phenomenon.** Let $h = 1$ on $(0, \frac12)$, $h = -1$ on $(\frac12, 1)$, and $h(0) = h(\frac12) = 0$. Here $h' = 0$ and there are two jumps, of size $2$ at $0$ and $-2$ at $\frac12$. So for $n \ne 0$, $2\pi in\,c_n(h) = 2 - 2e(-n/2) = 2 - 2(-1)^n$, which gives
+$$
+\begin{gathered}
+c_n(h) = \frac{2}{\pi in} \text{ for odd } n , \quad c_n(h) = 0 \text{ for even } n , \\
+S_{2m-1}(h)(x) = \frac4\pi\sum_{j=1}^m\frac{\sin(2\pi(2j - 1)x)}{2j - 1} .
+\end{gathered}
+$$
+
+<Diagram name="07J1-gibbs" alt="The square wave, equal to 1 on the left half of the unit interval and to -1 on the right half, drawn as a thick grey line, with two partial sums of its Fourier series. The partial sum S_5, dashed, makes three broad waves about the height 1. The partial sum S_31, solid, follows the square wave closely in the middle of each half but overshoots near 0, 1/2 and 1. A dotted line at height 1.179 marks the size of the overshoot, which both partial sums reach.">
+As $N$ grows the partial sums of the square wave settle down at each point away from the jumps, but the height of the first peak next to a jump tends to about $1.179$, not to $1$. The peak only moves closer to the jump.
+</Diagram>
+
+The partial sums converge to $h$ at every point, but in the picture they overshoot next to the jump, by an amount that does not tend to $0$. This is the *Gibbs phenomenon*. To find the size of the overshoot we locate the first peak. Differentiating and using $2\cos((2j - 1)\theta)\sin\theta = \sin2j\theta - \sin(2j - 2)\theta$ with $\theta = 2\pi x$, we find
+$$
+S_{2m-1}(h)'(x) = 8\sum_{j=1}^m\cos(2\pi(2j - 1)x) = \frac{4\sin4\pi mx}{\sin2\pi x} \qquad (0 \lt x \lt \tfrac12) .
+$$
+So the first maximum to the right of $0$ is at $x = \frac1{4m}$. Its height is
+$$
+\begin{gathered}
+S_{2m-1}(h)\Bigl(\frac{1}{4m}\Bigr) = \frac4\pi\sum_{j=1}^m\frac{\sin\frac{(2j-1)\pi}{2m}}{2j - 1} = \frac2\pi\sum_{j=1}^m\frac\pi m\cdot\frac{\sin u_j}{u_j} , \\
+u_j = \frac{(2j - 1)\pi}{2m} .
+\end{gathered}
+$$
+The points $u_j$ are the midpoints of the $m$ equal parts of $[0, \pi]$, so this is a Riemann sum for the function $\sin u/u$, which is continuous on $[0, \pi]$ with value $1$ at $0$. As $m \to \infty$ the height converges to
+$$
+\frac2\pi\int_0^\pi\frac{\sin u}{u}\,du = 1.17897\ldots
+$$
+For $m = 3$ and $m = 16$ the exact heights are $1.18835\ldots$ and $1.17930\ldots$. The overshoot tends to about $0.179$, or $9\%$ of the size of the jump. There is no contradiction with convergence at each point, because the peak moves towards $0$. By contrast the Fejér means never overshoot: since $F_N \ge 0$ has integral $1$, $\lvert\sigma_N(h)\rvert \le 1$.
+
+**Leading digits of powers of two.** The number $2^k$ has first decimal digit $d$ exactly when $\log_{10}d \le k\log_{10}2 - m \lt \log_{10}(d + 1)$ for some integer $m$. The number $\log_{10}2$ is irrational, since $2^q = 10^p$ is impossible for integers $p, q \ge 1$. So the multiples of $\log_{10}2$ are equidistributed modulo $1$, and the proportion of the numbers $2^1, \dots, 2^K$ that begin with the digit $d$ tends, as $K \to \infty$, to $\log_{10}(d + 1) - \log_{10}d =
+\log_{10}(1 + \frac1d)$. For $d = 1$ this is $0.30102\ldots$; among $2^1, \dots, 2^{1000}$ exactly $301$ begin with $1$.
+
+## Exercises
+
+<Exercise id="07MK" difficulty="1">
+Use the Fourier series of the square wave $h$ from the examples.
+
+1. What does Parseval's identity for $h$ say about the odd integers?
+2. Evaluate the series at $x = \frac18$ to find the sum of
+   $1 + \frac13 - \frac15 - \frac17 + \frac19 + \frac1{11} - \cdots$, where the signs change after every second term.
+
+<Solution>
+(1) We have $\int_0^1\lvert h\rvert^2 = 1$ and $\lvert c_n(h)\rvert^2 = \frac{4}{\pi^2n^2}$ for odd $n$, $0$ for even $n$. The odd integers come in pairs $\pm n$, so
+$1 = 2\sum_{n \ge 1 \text{ odd}}\frac{4}{\pi^2n^2}$, that is,
+$$
+1 + \frac1{3^2} + \frac1{5^2} + \cdots = \frac{\pi^2}{8} .
+$$
+This agrees with $\sum1/n^2 = \pi^2/6$: the even $n$ contribute a quarter of the full sum, and $\frac34\cdot\frac{\pi^2}{6} = \frac{\pi^2}{8}$.
+
+(2) At $x = \frac18$ the function $h$ is differentiable with $h(\frac18) = 1$, so the partial sums converge to $1$. The $j$-th term involves $\sin((2j - 1)\frac\pi4)$, which for $j = 1, 2, 3, 4$ is
+$\frac1{\sqrt2}, \frac1{\sqrt2}, -\frac1{\sqrt2}, -\frac1{\sqrt2}$ and then repeats. Hence
+$$
+\begin{gathered}
+1 = \frac4\pi\cdot\frac{1}{\sqrt2}\Bigl(1 + \frac13 - \frac15 - \frac17 + \cdots\Bigr) , \\
+1 + \frac13 - \frac15 - \frac17 + \cdots = \frac{\pi}{2\sqrt2} = 1.1107\ldots
+\end{gathered}
+$$
+</Solution>
+</Exercise>
+
+<Exercise id="07ML" difficulty="1">
+Fejér's theorem excludes $p = \infty$ for functions that are not continuous. Let $h$ be the square wave.
+
+1. Show that $\lVert h - g\rVert_\infty \ge 1$ for every $g \in C(\mathbb{R}/\mathbb{Z})$. Conclude that trigonometric polynomials are not dense in $L^\infty(\mathbb{R}/\mathbb{Z})$.
+2. At which point does the proof of part 2 of Fejér's theorem break down for $p = \infty$?
+
+<Solution>
+(1) Let $g$ be continuous and $\varepsilon \gt 0$. There is $\delta \in (0, \frac12)$ with $\lvert g(x) - g(0)\rvert \lt \varepsilon$ for $\lvert x\rvert \lt \delta$. On $(0, \delta)$ we have $\lvert h - g\rvert \ge \lvert1 - g(0)\rvert - \varepsilon$, and on
+$(-\delta, 0)$ we have $\lvert h - g\rvert \ge \lvert1 + g(0)\rvert - \varepsilon$. Both intervals have positive measure, so
+$$
+\lVert h - g\rVert_\infty \ge \max\bigl(\lvert1 - g(0)\rvert, \lvert1 + g(0)\rvert\bigr) - \varepsilon \ge 1 - \varepsilon ,
+$$
+because $\lvert1 - g(0)\rvert + \lvert1 + g(0)\rvert \ge 2$. Let $\varepsilon \to 0$. Trigonometric polynomials are continuous, so none is closer to $h$ than $1$.
+
+(2) The proof used that $\lVert f(\cdot - t) - f\rVert_p \to 0$ as $t \to 0$. For $p = \infty$ this is false: if $0 \lt t \lt \frac12$, then $h(x - t) - h(x) = -2$ for $0 \lt x \lt t$, so $\lVert h(\cdot - t) - h\rVert_\infty = 2$ for all such $t$.
+</Solution>
+</Exercise>
+
+<Exercise id="07MM" difficulty="2" name="Wirtinger's inequality">
+Let $f$ be a continuous, piecewise $C^1$ function on $\mathbb{R}/\mathbb{Z}$ with $\int_0^1f = 0$. Show that
+$$
+\int_0^1\lvert f(x)\rvert^2\,dx \le \frac{1}{4\pi^2}\int_0^1\lvert f'(x)\rvert^2\,dx ,
+$$
+with equality if and only if $f(x) = ae(x) + be(-x)$ for some $a, b \in \mathbb{C}$. What goes wrong without the hypothesis $\int_0^1f = 0$?
+
+<Solution>
+We have $c_0(f) = 0$ and $c_n(f') = 2\pi in\,c_n(f)$. By Parseval's identity for $f$ and for $f'$,
+$$
+\int_0^1\lvert f'\rvert^2 - 4\pi^2\int_0^1\lvert f\rvert^2 = 4\pi^2\sum_{n \ne 0}(n^2 - 1)\lvert c_n(f)\rvert^2 \ge 0 ,
+$$
+since $n^2 \ge 1$ for $n \ne 0$. Equality holds if and only if $c_n(f) = 0$ whenever $n^2 \ne 1$. Then $f$ and $c_1(f)e_1 + c_{-1}(f)e_{-1}$ are continuous functions with the same coefficients, so they are equal. Conversely, functions of this form have $c_n = 0$ for $n \ne \pm1$ and give equality.
+
+Without $\int_0^1f = 0$ the inequality fails for a nonzero constant $f$: the right side is $0$ and the left side is not. In general the term $n = 0$ contributes $-4\pi^2\lvert c_0(f)\rvert^2$ to the difference above.
+</Solution>
+</Exercise>
+
+<Exercise id="07MN" difficulty="2" name="Fewer derivatives suffice on a torus">
+Let $f$ be a $C^k$ function on $\mathbb{R}^n/\mathbb{Z}^n$ with $k \gt n/2$. Show that $\sum_{m \in \mathbb{Z}^n}\lvert c_m(f)\rvert \lt \infty$.
+
+<Hint>
+
+Imitate the proof for continuous, piecewise $C^1$ functions of one variable: use the Cauchy-Schwarz inequality, and Parseval's identity for the derivatives $\partial_j^kf$.
+
+</Hint>
+
+<Solution>
+For $1 \le j \le n$ we have $c_m(\partial_j^kf) = (2\pi im_j)^kc_m(f)$, and $\partial_j^kf$ is continuous, so it lies in $L^2$. Since $\lvert m\rvert_\infty^{2k} \le \sum_j\lvert m_j\rvert^{2k}$, Parseval's identity gives
+$$
+B = \sum_m\lvert m\rvert_\infty^{2k}\lvert c_m(f)\rvert^2 \le (2\pi)^{-2k}\sum_{j=1}^n\lVert\partial_j^kf\rVert_2^2 \lt \infty .
+$$
+By the Cauchy-Schwarz inequality
+$$
+\sum_{m \ne 0}\lvert c_m(f)\rvert = \sum_{m \ne 0}\lvert m\rvert_\infty^{-k}\cdot\lvert m\rvert_\infty^k\lvert c_m(f)\rvert \le \Bigl(\sum_{m \ne 0}\lvert m\rvert_\infty^{-2k}\Bigr)^{1/2}B^{1/2} .
+$$
+There are at most $2n(3r)^{n-1}$ integer vectors $m$ with $\lvert m\rvert_\infty = r$, so the first sum is at most $2n\,3^{n-1}\sum_{r \ge 1}r^{n-1-2k}$. As $2k$ and $n$ are integers with $2k \gt n$, the exponent is at most $-2$, and the sum converges.
+</Solution>
+</Exercise>
+
+<Exercise id="07MO" difficulty="2" name="Periodic holomorphic functions">
+Let $\mathbb{H} = \lbrace\tau \in \mathbb{C} : \operatorname{Im}\tau \gt 0\rbrace$ and let $f \colon \mathbb{H} \to \mathbb{C}$ be holomorphic with $f(\tau + 1) = f(\tau)$. For $y \gt 0$ put
+$$
+c_n(y) = \int_0^1f(x + iy)e(-nx)\,dx .
+$$
+
+1. Show that $c_n'(y) = -2\pi n\,c_n(y)$, and deduce that $c_n(y) = a_ne^{-2\pi ny}$ with a constant $a_n \in \mathbb{C}$.
+2. Show that $f(\tau) = \sum_{n \in \mathbb{Z}}a_ne^{2\pi in\tau}$ for all $\tau \in \mathbb{H}$, the series converging absolutely.
+3. Show that if $f(x + iy)$ is bounded for $y \ge 1$, then $a_n = 0$ for all $n \lt 0$.
+
+<Solution>
+(1) The function $(x, y) \mapsto f(x + iy)$ has continuous partial derivatives $f'(x + iy)$ in $x$ and $if'(x + iy)$ in $y$. For $y$ in a small closed interval inside $(0, \infty)$ and $x \in [0, 1]$ the second one is bounded, so we may differentiate under the integral sign (<Ref id="06K4" />). For fixed $y$ let $g(x) = f(x + iy)$, a $C^1$ function on $\mathbb{R}/\mathbb{Z}$ with $g'(x) = f'(x + iy)$. Then
+$$
+\begin{aligned}
+c_n'(y) &= i\int_0^1f'(x + iy)e(-nx)\,dx = i\,c_n(g') = i\cdot2\pi in\,c_n(g) \\
+&= -2\pi n\,c_n(y) .
+\end{aligned}
+$$
+Hence $c_n(y)e^{2\pi ny}$ has derivative $0$ on $(0, \infty)$, so it is a constant $a_n$.
+
+(2) Fix $y$. The function $g$ is $C^1$ and $1$-periodic, so its Fourier series converges to it absolutely at every point:
+$$
+f(x + iy) = \sum_nc_n(y)e(nx) = \sum_na_ne^{-2\pi ny}e^{2\pi inx} = \sum_na_ne^{2\pi in(x + iy)} .
+$$
+
+(3) If $\lvert f(x + iy)\rvert \le M$ for $y \ge 1$, then $\lvert a_n\rvert e^{-2\pi ny} = \lvert c_n(y)\rvert \le M$ for $y \ge 1$. For $n \lt 0$ let $y \to \infty$ in $\lvert a_n\rvert \le Me^{2\pi ny}$ to get $a_n = 0$.
+
+With $q = e^{2\pi i\tau}$ the expansion reads $f = \sum a_nq^n$. This is the $q$-expansion used for modular forms.
+</Solution>
+</Exercise>
+
+<Exercise id="07MP" difficulty="3" name="Fejér's theorem on a torus">
+For $N \ge 1$ and $x \in \mathbb{R}^n$ let $\Phi_N(x) = F_N(x_1)F_N(x_2)\cdots F_N(x_n)$, and for $f \in L^1(\mathbb{R}^n/\mathbb{Z}^n)$ put
+$\sigma_N(f)(x) = \int_{[0, 1)^n}f(x - t)\Phi_N(t)\,dt$.
+
+1. Show that $\sigma_N(f)$ is a finite linear combination of the functions $e_m$, and find the coefficients.
+2. Show that $\sigma_N(f) \to f$ uniformly if $f$ is continuous, and that $\lVert\sigma_N(f) - f\rVert_1 \to 0$ for every $f \in L^1(\mathbb{R}^n/\mathbb{Z}^n)$.
+3. Deduce that an integrable $f$ on $\mathbb{R}^n/\mathbb{Z}^n$ with $c_m(f) = 0$ for all $m \in \mathbb{Z}^n$ is $0$ almost everywhere.
+
+<Hint>
+
+If some coordinate of $t \in [-\frac12, \frac12]^n$ satisfies $\lvert t_j\rvert \ge \delta$, integrate over the other coordinates first.
+
+</Hint>
+
+<Solution>
+(1) Multiplying out the sums for the factors, $\Phi_N = \sum_mw_me_m$ with $w_m = \prod_j\bigl(1 - \frac{\lvert m_j\rvert}{N}\bigr)$, the sum being over the finitely many $m$ with $\lvert m\rvert_\infty \lt N$. The substitution $t \mapsto x - t$, which preserves the integral over the torus, gives
+$\int f(x - t)e(m \cdot t)\,dt = \int f(t)e(m \cdot (x - t))\,dt = c_m(f)e_m(x)$. So $\sigma_N(f) = \sum_{\lvert m\rvert_\infty \lt N}w_mc_m(f)e_m$.
+
+(2) The function $\Phi_N$ is nonnegative with integral $1$. For $0 \lt \delta \lt \frac12$ let $T_\delta$ be the set of $t \in [-\frac12, \frac12]^n$ with $\lvert t_j\rvert \ge \delta$ for at least one $j$. Integrating first over the coordinates other than $t_j$, each of which gives a factor $1$,
+$$
+\int_{T_\delta}\Phi_N(t)\,dt \le \sum_{j=1}^n\int_{\delta \le \lvert t_j\rvert \le 1/2}F_N(t_j)\,dt_j \le \frac{n}{N\sin^2\pi\delta} \to 0 \qquad (N \to \infty) .
+$$
+Suppose $f$ is continuous. It is uniformly continuous on $\mathbb{R}^n$, because it is so on the compact cube $[-1, 2]^n$ and any two points at distance less than $1$ can be moved into this cube by the same integer vector. Given $\varepsilon \gt 0$ choose $\delta$ with $\lvert f(x - t) - f(x)\rvert \le \varepsilon$ whenever $\lvert t_j\rvert \lt \delta$ for all $j$. Then
+$$
+\lvert\sigma_N(f)(x) - f(x)\rvert \le \int\Phi_N(t)\lvert f(x - t) - f(x)\rvert\,dt \le \varepsilon + 2\lVert f\rVert_\infty\int_{T_\delta}\Phi_N ,
+$$
+which is at most $2\varepsilon$ for all large $N$ and all $x$.
+
+Now let $f \in L^1$, taken to be a Borel function (<Ref id="06GF" />). By Tonelli's theorem and the invariance of the integral under translation, $\lVert\sigma_N(f)\rVert_1 \le \lVert f\rVert_1$. By <Ref id="06QE" /> there is a continuous function $g$ with compact support in $(0, 1)^n$, extended periodically, with $\lVert f - g\rVert_1 \lt \varepsilon$. Hence
+$$
+\begin{aligned}
+\lVert\sigma_N(f) - f\rVert_1 &\le \lVert\sigma_N(f - g)\rVert_1 + \lVert\sigma_N(g) - g\rVert_1 + \lVert g - f\rVert_1 \\
+&\le 2\varepsilon + \lVert\sigma_N(g) - g\rVert_\infty ,
+\end{aligned}
+$$
+and the last term tends to $0$ by the continuous case.
+
+(3) If all $c_m(f)$ vanish, then $\sigma_N(f) = 0$ for every $N$ by (1), and $\lVert f\rVert_1 = \lim\lVert f - \sigma_N(f)\rVert_1 = 0$.
+</Solution>
+</Exercise>
+
+<Exercise id="07MQ" difficulty="3" name="The norm of the Dirichlet kernel">
+Show that
+$$
+\int_0^1\lvert D_N(x)\rvert\,dx \ge \frac{4}{\pi^2}\sum_{k=1}^N\frac1k ,
+$$
+so $\lVert D_N\rVert_1 \to \infty$. Deduce that there is no constant $C$ with $\lVert S_N(f)\rVert_\infty \le C\lVert f\rVert_\infty$ for all $N$ and all $f \in C(\mathbb{R}/\mathbb{Z})$.
+
+<Hint>
+
+For the first part use $\sin\pi x \le \pi x$ and substitute $u = (2N + 1)\pi x$.
+
+</Hint>
+
+<Hint>
+
+For the second part, $S_N(f)(0) = \int_0^1f(t)D_N(t)\,dt$, since $D_N$ is even. Which $f$ with $\lvert f\rvert \le 1$ would make this equal to $\lVert D_N\rVert_1$? Approximate it by continuous functions.
+
+</Hint>
+
+<Solution>
+Since $D_N$ is even and $0 \lt \sin\pi x \le \pi x$ for $0 \lt x \le \frac12$,
+$$
+\begin{aligned}
+\lVert D_N\rVert_1 &= 2\int_0^{1/2}\frac{\lvert\sin((2N + 1)\pi x)\rvert}{\sin\pi x}\,dx \ge \frac2\pi\int_0^{1/2}\frac{\lvert\sin((2N + 1)\pi x)\rvert}{x}\,dx \\
+&= \frac2\pi\int_0^{(N + \frac12)\pi}\frac{\lvert\sin u\rvert}{u}\,du .
+\end{aligned}
+$$
+On $[(k - 1)\pi, k\pi]$ we have $\frac1u \ge \frac{1}{k\pi}$, and $\int\lvert\sin u\rvert\,du = 2$ over this interval. Adding over $k = 1, \dots, N$ gives
+$\lVert D_N\rVert_1 \ge \frac2\pi\sum_{k=1}^N\frac{2}{k\pi}$, which is the claim. The harmonic series diverges (<Ref id="01MG" />).
+
+For the second part fix $N$. For $j \ge 1$ let $f_j = D_N/(\lvert D_N\rvert + \frac1j)$. This is a continuous function on $\mathbb{R}/\mathbb{Z}$ with $\lVert f_j\rVert_\infty \le 1$, and
+$$
+\begin{aligned}
+S_N(f_j)(0) &= \int_0^1f_j(-t)D_N(t)\,dt = \int_0^1\frac{D_N(t)^2}{\lvert D_N(t)\rvert + \frac1j}\,dt \\
+&\ge \int_0^1\Bigl(\lvert D_N(t)\rvert - \frac1j\Bigr)dt = \lVert D_N\rVert_1 - \frac1j ,
+\end{aligned}
+$$
+because $D^2 \ge (D - \frac1j)(D + \frac1j)$ with $D = \lvert D_N(t)\rvert$. If a constant $C$ as in the question existed, then $\lVert D_N\rVert_1 \le C + \frac1j$ for all $j$ and all $N$, contradicting the first part. For the Fejér means the constant $C = 1$ works, since $\lVert F_N\rVert_1 = 1$.
+</Solution>
+</Exercise>
+
+<Exercise id="07MR" difficulty="3" name="Squares times an irrational number">
+Let $\alpha$ be irrational. Show that the sequence $(k^2\alpha)_{k \ge 1}$ is equidistributed in $\mathbb{R}/\mathbb{Z}$.
+
+<Hint>
+
+For $n \ne 0$ expand $\bigl\lvert\sum_{k \le K}e(nk^2\alpha)\bigr\rvert^2$ as a double sum over $k$ and $l$, and collect the terms with the same difference $h = k - l$. For fixed $h$ the sum over $l$ is a geometric progression.
+
+</Hint>
+
+<Hint>
+
+The bound for the geometric progression is good unless $2nh\alpha$ is close to an integer. The multiples of $2n\alpha$ are equidistributed, so this happens for few $h$.
+
+</Hint>
+
+<Solution>
+Fix $n \ne 0$, let $\beta = 2n\alpha$, which is irrational, and let $T_K = \sum_{k=1}^Ke(nk^2\alpha)$. By Weyl's criterion we must show $T_K/K \to 0$. With $k = l + h$ we have $k^2 - l^2 = 2hl + h^2$, so
+$$
+\lvert T_K\rvert^2 = \sum_{k, l = 1}^Ke(n(k^2 - l^2)\alpha) = \sum_{\lvert h\rvert \lt K}e(nh^2\alpha)\sum_{l}e(hl\beta) ,
+$$
+where for each $h$ the variable $l$ runs over the integers with $1 \le l \le K$ and $1 \le l + h \le K$, an interval of $K - \lvert h\rvert$ consecutive integers. The inner sum is at most $K$ in absolute value. If $h \ne 0$, then $h\beta \notin \mathbb{Z}$, and summing the geometric progression bounds it by
+$$
+\frac{2}{\lvert e(h\beta) - 1\rvert} = \frac{1}{\lvert\sin\pi h\beta\rvert} .
+$$
+Let $0 \lt \delta \lt \frac12$. Call $h \ne 0$ *bad* if $h\beta \in ([0, \delta) \cup [1 - \delta, 1)) + \mathbb{Z}$, and *good* otherwise. For good $h$ we have $\lvert\sin\pi h\beta\rvert \ge \sin\pi\delta$, so the inner sum is at most $1/\sin\pi\delta$. Let $B_K$ be the number of bad $h$ with $\lvert h\rvert \lt K$. The multiples of $\beta$ and of $-\beta$ are equidistributed by the corollary on
+multiples of an irrational number, so $B_K/K \to 2 \cdot 2\delta = 4\delta$. Counting the term $h = 0$, the bad $h$ and the good $h$ separately,
+$$
+\frac{\lvert T_K\rvert^2}{K^2} \le \frac{1}{K^2}\Bigl(K + B_KK + \frac{2K}{\sin\pi\delta}\Bigr) = \frac1K + \frac{B_K}{K} + \frac{2}{K\sin\pi\delta} \longrightarrow 4\delta .
+$$
+So the upper limit of $\lvert T_K\rvert^2/K^2$ is at most $4\delta$ for every small $\delta$, and hence it is $0$.
+</Solution>
+</Exercise>
+
+## Where this leads
+
+Two results of this page are used again and again. The first is that a continuous function on $\mathbb{R}^n/\mathbb{Z}^n$ with absolutely summable coefficients equals its Fourier series at every point (<Ref id="07MG" number />, part 2). Applied to a function of the form $\sum_{m \in \mathbb{Z}^n}f(x + m)$, it gives the Poisson summation formula (<Ref id="07J6" />), from which come the transformation law of theta functions and
+the functional equations of zeta functions. The second is that the functions $e_m$ form an orthonormal basis of $L^2$ (part 1 of the same theorem). They are exactly the characters of the group $\mathbb{R}^n/\mathbb{Z}^n$, and on <Ref id="07JC" /> we prove the same statement for the characters of any compact abelian group, where no list of characters is available beforehand.
+
+The Fourier expansion of a periodic holomorphic function, worked out in <Ref id="07MO" number />, is the $q$-expansion of a modular form. Its coefficients carry the arithmetic in the later parts of the book.

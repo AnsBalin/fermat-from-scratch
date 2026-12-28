@@ -1,0 +1,75 @@
+name: check
+
+# A branch is checked once it has a pull request; checking its pushes as well ran everything twice.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Full history, so the graph check can compare with the PR's base branch.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Tool tests
+        run: npm test
+
+      - name: Graph check
+        if: github.event_name != 'pull_request'
+        run: npm run check
+
+      # On a PR, also compare with the base branch: no id may disappear, renamed units keep
+      # `formerly`, and the job page lists the page references this PR renumbers.
+      - name: Graph check against the base branch
+        if: github.event_name == 'pull_request'
+        run: npm run check -- --base "origin/${{ github.base_ref }}" --summary-md "$GITHUB_STEP_SUMMARY"
+
+      - name: Graph check (JSON report)
+        if: always()
+        run: npm run --silent check:json > graph-report.json || true
+
+      # The uploads are a convenience. Artifact storage is limited, so they are kept briefly, and a full quota does not fail the check.
+      - name: Upload graph report
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: graph-report
+          path: graph-report.json
+          retention-days: 7
+
+      # A pull request builds the pages it can alter, or all of them if it touches the site's code.
+      # The push to main after the merge always builds every page.
+      - name: Choose the pages to build
+        if: github.event_name == 'pull_request'
+        run: |
+          pages="$(node tools/changed-pages.mjs --base "origin/${{ github.base_ref }}")"
+          echo "FLT_PAGES=$pages" >> "$GITHUB_ENV"
+          echo "Pages built: $pages" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Build site
+        run: npm run build
+
+      - name: Upload site
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: site/dist
+          retention-days: 3

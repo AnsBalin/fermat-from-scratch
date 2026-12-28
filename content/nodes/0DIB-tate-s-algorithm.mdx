@@ -1,0 +1,564 @@
+---
+id: "0DIB"
+title: "Tate's algorithm"
+summary: "Tate's algorithm for a minimal equation and the Kodaira type of an elliptic curve, in every residue characteristic."
+kind: theorem
+area: elliptic-curves
+level: grad
+unit: elliptic-curves
+requires: ["00RM"]
+depth: full
+status: reviewed
+written_by: claude-opus-5-6
+est_minutes: 70
+sources:
+  - "silverman-advanced Ch. IV.9"
+  - "tate1975"
+tags: []
+---
+
+Let $p \ge 5$ and compare the curves $y^2 = x^3 + p^k$ over $\mathbb{Q}_p$ for $k = 1, 2, \dots, 5$. Each
+equation is minimal, since its discriminant $-432p^{2k}$ has valuation $2k \lt 12$, and each reduces to the same
+cuspidal cubic $y^2 = x^3$. So the reduced curve cannot tell the five apart. What distinguishes them is the power of $p$
+in the equation, which the reduction forgets.
+
+Tate's algorithm is a systematic way to extract this information. It starts from any Weierstrass equation with
+integral coefficients and applies a short list of divisibility tests, translating the coordinates between one
+test and the next. It ends with a minimal equation, a symbol called the Kodaira type, and the order $c$ of
+the quotient $E(K)/E_0(K)$, where $E_0(K)$ is the subgroup of points with nonsingular reduction. It works in every residue characteristic, including $2$ and $3$, where the criterion for
+minimality by $v(\Delta)$ and $v(c_4)$ (<Ref id="01EY" number />) fails.
+
+Two things have to be proved about it. Every step can be carried out, until the algorithm stops at a minimal equation; and the type depends only on the curve, not on the choices made on the way. The
+proofs need only translations of the coordinates and valuations. How the type determines the order $c$ is the subject of <Ref id="0DIC" />.
+
+## Slopes and leading coefficients
+
+Throughout, $K$ is a field with a surjective discrete valuation $v \colon K^\times \to \mathbb{Z}$, extended by
+$v(0) = +\infty$. We write $R$ for its valuation ring, $\pi$ for a uniformiser, which we fix, and $k = R/\pi R$
+for the residue field, which we assume to be **perfect**. We do not assume that $K$ is complete until we say so.
+An elliptic curve $E$ over $K$ is given by a Weierstrass equation
+$$
+W \colon\quad y^2 + a_1xy + a_3y = x^3 + a_2x^2 + a_4x + a_6
+$$
+with coefficients in $R$, and $\Delta_W \ne 0$ is its discriminant.
+
+Every change of variables in the algorithm, except the one in its last step, is a *translation*
+$$
+x = x' + r, \qquad y = y' + sx' + t, \qquad r, s, t \in R,
+$$
+that is, an admissible change with $u = 1$. We call it the translation by $(r, s, t)$. It does not change the
+discriminant, and by <Ref id="01DF" number /> the new coefficients are
+$$
+\begin{aligned}
+a_1' &= a_1 + 2s, \qquad a_2' = a_2 - sa_1 + 3r - s^2, \qquad a_3' = a_3 + ra_1 + 2t,\\
+a_4' &= a_4 - sa_3 + 2ra_2 - (t + rs)a_1 + 3r^2 - 2st,\\
+a_6' &= a_6 + ra_4 + r^2a_2 + r^3 - ta_3 - t^2 - rta_1 .
+\end{aligned} \tag{1}
+$$
+
+These formulas have a symmetry that organises the whole page. Give $x$ and $r$ the weight $2$, $y$ and $t$ the
+weight $3$, $s$ the weight $1$, and $a_i$ the weight $i$. Then every term of $W$ has weight $6$, and every term
+in the formula for $a_i'$ has weight $i$.
+
+An example shows how the weights will be used. Consider
+$$
+y^2 + py = x^3 + p^2x + p^4 \qquad\text{over } \mathbb{Q}_p .
+$$
+Its reduction is the cuspidal cubic $y^2 = x^3$, which tells us nothing about the powers of $p$ in the equation.
+The change of variables with $u = p$ would replace $a_i$ by $a_i/p^i$, but this is too much, since $a_3 = p$ is
+not divisible by $p^3$. Let us pretend for a moment that $p$ had fractional powers, and scale by less: put
+$x = p^{2\sigma}X$ and $y = p^{3\sigma}Y$ with a rational number $\sigma$ between $0$ and $1$. Every term of the
+equation has weight $6$, so after division by $p^{6\sigma}$ the coefficient $a_i$ has become $a_i/p^{i\sigma}$:
+$$
+Y^2 + p^{1 - 3\sigma}Y = X^3 + p^{2 - 4\sigma}X + p^{4 - 6\sigma} .
+$$
+The three exponents are nonnegative for $\sigma \le \frac13$, $\sigma \le \frac12$ and $\sigma \le \frac23$
+respectively. So $\sigma = \frac13$ is the largest value for which the new coefficients are still integral. For
+this $\sigma$ the equation is
+$$
+Y^2 + Y = X^3 + p^{2/3}X + p^2, \qquad\text{with reduction}\qquad Y^2 + Y = X^3 .
+$$
+This reduction is more informative than $y^2 = x^3$. It shows which coefficient prevented us from scaling
+further, namely $a_3$, and the polynomial $Y^2 + Y$ on its left side will turn out to describe the points of
+$E(\mathbb{Q}_p)$ that reduce to the cusp. In the same way, the best scaling for $y^2 = x^3 + p^k$ has
+$\sigma = \frac k6$. It leads to $Y^2 = X^3 + 1$ for each $k$, and the five curves of the introduction are told
+apart by the number $\sigma$.
+
+For a general equation, the scaling by $\sigma$ leaves the coefficients integral exactly when
+$v(a_i) \ge i\sigma$ for every $i$. This has a simple picture. Plot the point $(i, v(a_i))$ for each nonzero
+coefficient, and draw the line of slope $\sigma$ through the origin: no point may lie below the line. This is the
+reason for the word *slope* below, which has nothing to do with the slopes of chords and tangents of the curve.
+
+<Diagram name="00RN-example-slope" alt="A coordinate system with the index i from 0 to 6 on the horizontal axis and the valuation on the vertical axis. Three points are marked: (3,1) for a_3 = p, (4,2) for a_4 = p squared, and (6,4) for a_6 = p to the fourth. The line of slope 1/3 through the origin passes through the point of a_3, and the other two points lie above it at distances 2/3 and 2.">
+The equation $y^2 + py = x^3 + p^2x + p^4$. The line through the origin can be raised until it meets the first
+point, that of $a_3$, and then it has slope $\frac13$. The heights of the other points above the line,
+$\frac23$ and $2$, are the exponents of $p$ in the scaled equation $Y^2 + Y = X^3 + p^{2/3}X + p^2$.
+</Diagram>
+
+We do not need to adjoin fractional powers of $\pi$ to make this precise. A coefficient $a_i$ contributes to the
+reduction of the scaled equation only if $v(a_i) = i\sigma$ exactly. Then $i\sigma$ is an integer, and
+$a_i/\pi^{i\sigma}$ is an element of $K$. All other coefficients contribute $0$. The following notation records
+this, for coefficients and for other quantities.
+
+<Definition id="09Z3" name="leading coefficient" notation="$[z]_\rho$">
+Let $\rho \ge 0$ be a rational number and let $z \in K$ with $v(z) \ge \rho$. The *leading coefficient of $z$ at
+level $\rho$* is the element $[z]_\rho \in k$ given by
+$$
+[z]_\rho = \begin{cases} \text{the residue class of } z/\pi^\rho & \text{if } \rho \in \mathbb{Z},\\ 0 & \text{if } \rho \notin \mathbb{Z}. \end{cases}
+$$
+</Definition>
+
+Three properties are used all the time.
+
+- $[z]_\rho = 0$ if and only if $v(z) \gt \rho$. For $\rho \notin \mathbb{Z}$ both statements hold automatically.
+- If $v(z), v(w) \ge \rho$, then $[z + w]_\rho = [z]_\rho + [w]_\rho$.
+- If $v(z) \ge \rho$ and $v(w) \ge \tau$, then $v(zw) \ge \rho + \tau$ and $[zw]_{\rho + \tau} = [z]_\rho[w]_\tau$.
+
+The first two are immediate, and so is the third when $\rho$ and $\tau$ are integers. Suppose that they are not
+both integers. Then the right side of the third formula is $0$. One of the inequalities $v(z) \ge \rho$,
+$v(w) \ge \tau$ is strict, as a valuation is an integer, so $v(zw) \gt \rho + \tau$ and the left side is $0$ as
+well.
+
+<Definition id="09Z4" name="slope and leading equation">
+Let $\sigma \ge 0$ be a rational number. The equation $W$ has *slope at least $\sigma$* if $v(a_i) \ge i\sigma$
+for $i = 1, 2, 3, 4, 6$. In that case put $A_i = [a_i]_{i\sigma}$. The *leading equation* of $W$ at slope
+$\sigma$ is the Weierstrass equation
+$$
+y^2 + A_1xy + A_3y = x^3 + A_2x^2 + A_4x + A_6 \qquad\text{over } k .
+$$
+</Definition>
+
+So the leading equation is the reduction of the scaled equation in the example above. At slope $0$ it is the
+reduction of $W$ itself. At a slope $\sigma \gt 0$, only those $A_i$ with
+$i\sigma \in \mathbb{Z}$ can be nonzero, so the leading equation is much simpler than a general one. For
+$\sigma \lt 1$ the interesting slopes are the fractions $j/i$ with $i \in \lbrace 1, 2, 3, 4, 6\rbrace$.
+Together with $1$ they form the set
+$$
+S = \lbrace 0,\ \tfrac16,\ \tfrac14,\ \tfrac13,\ \tfrac12,\ \tfrac23,\ \tfrac34,\ \tfrac56,\ 1\rbrace .
+$$
+For $\sigma \in S$ with $\sigma \lt 1$ let $\sigma^+$ be the next element of $S$. If the leading equation at
+slope $\sigma$ is $y^2 = x^3$, so that $v(a_i) \gt i\sigma$ for every $i$, then $W$ has slope at least
+$\sigma^+$. Indeed $v(a_i)/i$ is greater than $\sigma$, and it either is at least $1$ or lies in $S$; in both
+cases it is at least $\sigma^+$.
+
+## The algorithm
+
+The idea of the algorithm is to push the slope up. As long as the leading equation can be turned into
+$y^2 = x^3$ by a translation, we translate, and the slope increases to the next element of $S$. If this happens
+at every slope below $1$, then $\pi^i$ divides $a_i$ for all $i$, the equation is not minimal, and we divide.
+Otherwise the leading equation at some slope $\sigma \lt 1$ is an obstruction, and the type records $\sigma$ and
+the nature of the obstruction.
+
+<Diagram name="00RN-slopes" alt="A grid with one column for each coefficient a_1, a_2, a_3, a_4, a_6 and the valuation as height. Rays leave the origin with slopes 1/6, 1/4, 1/3, 1/2, 2/3, 3/4, 5/6 and 1, labelled II, III, IV, I_n star, IV star, III star, II star and not minimal. Filled dots mark the grid points on the rays: a_6 at height 1 for slope 1/6, a_4 at height 1 for 1/4, a_3 at 1 and a_6 at 2 for 1/3, a_2 at 1, a_4 at 2 and a_6 at 3 for 1/2, a_3 at 2 and a_6 at 4 for 2/3, a_4 at 3 for 3/4, a_6 at 5 for 5/6.">
+An equation has slope at least $\sigma$ when all its points $(i, v(a_i))$ lie on or above the ray of slope
+$\sigma$. The filled grid points on a ray show which coefficients can appear in the leading equation, and so
+what is tested at that slope: at $\sigma = \frac13$ only $a_3$ and $a_6$ matter, at $\sigma = \frac34$ only
+$a_4$. The squares lie on the ray of slope $1$: if all points lie on or above it, then $\pi^i \mid a_i$ for every $i$.
+</Diagram>
+
+A repeated root of a polynomial over $k$ will be used to translate the coordinates, so it has to lie in $k$. The
+following remark guarantees this. It is one of the two places where we need $k$ to be perfect; the other is the
+existence of a $k$-rational singular point on the reduced cubic. Let
+$f \in k[T]$ be a nonzero polynomial of degree at most $3$ with a repeated root in $\bar k$. Then $f$ has exactly one
+repeated root, and every automorphism of $\bar k$ over $k$ fixes it, because such an automorphism permutes the
+roots of $f$ and preserves multiplicities. As $k$ is perfect, $\bar k/k$ is a Galois extension, so the repeated
+root lies in $k$. If $f$ is a cubic with a double root and a simple root, the simple root lies in $k$ for the
+same reason.
+
+<Definition id="09Z5" name="Tate's algorithm">
+Start with a Weierstrass equation $W$ for $E$ with coefficients in $R$. After each change of variables the new
+equation is again called $W$, and its coefficients $a_i$.
+
+**Step 0.** If $\pi \nmid \Delta_W$, stop: the type is $\mathrm{I}_0$. If $\pi \mid \Delta_W$, the reduced cubic
+has exactly one singular point, and it is rational over $k$ (<Ref id="01F2" number />). Translate so that this
+point is $(0, 0)$; then $\pi \mid a_3, a_4, a_6$. If $\pi \nmid b_2$, stop: the type is $\mathrm{I}_n$ with
+$n = v(\Delta_W)$. If $\pi \mid b_2$, the polynomial $T^2 + \tilde a_1T - \tilde a_2$, whose discriminant is
+$\tilde b_2 = 0$, has a double root $\tilde m \in k$. Lift it to $m \in R$ and translate by $(0, m, 0)$. Now $W$
+has slope at least $\frac16$.
+
+**Steps 1 to 7.** Let $\sigma$ run through $\frac16, \frac14, \frac13, \frac12, \frac23, \frac34, \frac56$. When
+$\sigma$ is reached, $W$ has slope at least $\sigma$. Let $A_i = [a_i]_{i\sigma}$ be the coefficients of the
+leading equation, and put
+$$
+Q(Y) = Y^2 + A_3Y - A_6, \qquad F(T) = T^3 + A_2T^2 + A_4T + A_6 .
+$$
+
+| step | $\sigma$ | leading equation | stop if | type |
+| --- | --- | --- | --- | --- |
+| 1 | $1/6$ | $y^2 = x^3 + A_6$ | $A_6 \ne 0$ | $\mathrm{II}$ |
+| 2 | $1/4$ | $y^2 = x^3 + A_4x$ | $A_4 \ne 0$ | $\mathrm{III}$ |
+| 3 | $1/3$ | $y^2 + A_3y = x^3 + A_6$ | $Q$ has two distinct roots in $\bar k$ | $\mathrm{IV}$ |
+| 4 | $1/2$ | $y^2 = x^3 + A_2x^2 + A_4x + A_6$ | $F$ has no triple root | $\mathrm{I}_n^*$, $n \ge 0$ (see below) |
+| 5 | $2/3$ | $y^2 + A_3y = x^3 + A_6$ | $Q$ has two distinct roots in $\bar k$ | $\mathrm{IV}^*$ |
+| 6 | $3/4$ | $y^2 = x^3 + A_4x$ | $A_4 \ne 0$ | $\mathrm{III}^*$ |
+| 7 | $5/6$ | $y^2 = x^3 + A_6$ | $A_6 \ne 0$ | $\mathrm{II}^*$ |
+
+If the step does not stop, make the leading equation equal to $y^2 = x^3$. In steps 1, 2, 6 and 7 it already is.
+In steps 3 and 5 let $\beta \in R$ be a lift of the double root of $Q$ and translate by
+$(0, 0, \pi^{3\sigma}\beta)$. In step 4 let $\gamma \in R$ be a lift of the triple root of $F$ and translate by
+$(\pi\gamma, 0, 0)$. Now $W$ has slope at least $\sigma^+$; go to the next step.
+
+**Step 4, types $\mathrm{I}_n^*$.** If $F$ has three distinct roots in $\bar k$, the type is $\mathrm{I}_0^*$.
+If $F$ has a double root and a simple root, let $\gamma \in R$ be a lift of the double root and translate by
+$(\pi\gamma, 0, 0)$, which moves the double root to $0$. Then the
+following conditions hold for $n = 1$:
+$$
+v(a_2) = 1, \quad v(a_1) \ge \tfrac12, \quad v(a_3) \ge \tfrac{n + 3}2, \quad v(a_4) \ge \tfrac{n + 4}2, \quad v(a_6) \ge n + 3 . \tag{$2_n$}
+$$
+For $n = 1, 2, 3, \dots$ in turn, with $W$ satisfying $(2_n)$, put $A_2 = [a_2]_1$, $A_3 = [a_3]_{(n + 3)/2}$,
+$A_4 = [a_4]_{(n + 4)/2}$, $A_6 = [a_6]_{n + 3}$ and
+$$
+Q_n = \begin{cases} Y^2 + A_3Y - A_6 & \text{if } n \text{ is odd,}\\ A_2X^2 + A_4X + A_6 & \text{if } n \text{ is even.}\end{cases}
+$$
+If $Q_n$ has two distinct roots in $\bar k$, stop: the type is $\mathrm{I}_n^*$. Otherwise let $\beta \in R$ be
+a lift of its double root, and translate by $(0, 0, \pi^{(n + 3)/2}\beta)$ if $n$ is odd, by
+$(\pi^{(n + 2)/2}\beta, 0, 0)$ if $n$ is even. Then $W$ satisfies $(2_{n + 1})$.
+
+**Step 8.** If no earlier step stops, $W$ has slope at least $1$, that is, $\pi^i \mid a_i$ for every $i$.
+Replace $a_i$ by $a_i/\pi^i$, which is the admissible change of variables with $u = \pi$, $r = s = t = 0$, and
+go back to step 0.
+</Definition>
+
+## Running the algorithm by hand
+
+The definition is written so that the proofs are short. For a computation it is better to have the inequalities
+$v(a_i) \ge i\sigma$ in terms of integers. As $v(a_i)$ is an integer, it is then at least $i\sigma$ rounded up.
+The following table lists these bounds for each slope, the quantity to be computed next, and the translation to be
+made if the algorithm goes on. Here $\beta, \gamma \in R$ are lifts of the double root of the quadratic
+polynomial and of the triple root of the cubic polynomial, and all polynomials are to be read modulo $\pi$.
+
+| $\sigma$ | $v(a_1), v(a_2), v(a_3), v(a_4), v(a_6)$ are at least | compute modulo $\pi$ | translation |
+| --- | --- | --- | --- |
+| $1/6$ | $1, 1, 1, 1, 1$ | $a_6/\pi$ | none |
+| $1/4$ | $1, 1, 1, 1, 2$ | $a_4/\pi$ | none |
+| $1/3$ | $1, 1, 1, 2, 2$ | $Y^2 + \frac{a_3}{\pi}Y - \frac{a_6}{\pi^2}$ | $y = y' + \pi\beta$ |
+| $1/2$ | $1, 1, 2, 2, 3$ | $T^3 + \frac{a_2}{\pi}T^2 + \frac{a_4}{\pi^2}T + \frac{a_6}{\pi^3}$ | $x = x' + \pi\gamma$ |
+| $2/3$ | $1, 2, 2, 3, 4$ | $Y^2 + \frac{a_3}{\pi^2}Y - \frac{a_6}{\pi^4}$ | $y = y' + \pi^2\beta$ |
+| $3/4$ | $1, 2, 3, 3, 5$ | $a_4/\pi^3$ | none |
+| $5/6$ | $1, 2, 3, 4, 5$ | $a_6/\pi^5$ | none |
+| $1$ | $1, 2, 3, 4, 6$ | | divide $a_i$ by $\pi^i$ |
+
+If the cubic polynomial at $\sigma = \frac12$ has a double root and a simple root, we put $x = x' + \pi\gamma$, where
+$\gamma$ is now a lift of the double root, and enter the loop for $\mathrm{I}_n^*$. There $v(a_1) \ge 1$ and $v(a_2) = 1$ throughout, and the conditions $(2_n)$ read as follows.
+
+| $n$ | $v(a_3), v(a_4), v(a_6)$ are at least | compute modulo $\pi$ | translation |
+| --- | --- | --- | --- |
+| $2j - 1$ | $j + 1,\ j + 2,\ 2j + 2$ | $Y^2 + \frac{a_3}{\pi^{j + 1}}Y - \frac{a_6}{\pi^{2j + 2}}$ | $y = y' + \pi^{j + 1}\beta$ |
+| $2j$ | $j + 2,\ j + 2,\ 2j + 3$ | $\frac{a_2}{\pi}X^2 + \frac{a_4}{\pi^{j + 2}}X + \frac{a_6}{\pi^{2j + 3}}$ | $x = x' + \pi^{j + 1}\beta$ |
+
+These bounds are also a check on the arithmetic: if one of them fails after a translation, a mistake has been made.
+
+**The singular point.** Step 0 asks for the singular point $(x_0, y_0)$ of the reduced cubic when
+$\pi \mid \Delta_W$. At this point both partial derivatives of the equation vanish, so in $k$ we have
+$$
+2y_0 + a_1x_0 + a_3 = 0, \qquad a_1y_0 = 3x_0^2 + 2a_2x_0 + a_4 .
+$$
+If $\operatorname{char} k \ne 2$, completing the square shows that $x_0$ is the repeated root of
+$4x^3 + b_2x^2 + 2b_4x + b_6$, and then $y_0 = -(a_1x_0 + a_3)/2$. If $\operatorname{char} k = 2$ and
+$\pi \nmid a_1$, the first condition gives $x_0 = a_3/a_1$ and the second gives $y_0 = (x_0^2 + a_4)/a_1$. If
+$\operatorname{char} k = 2$ and $\pi \mid a_1$, the first condition gives $a_3 = 0$ and the second gives
+$x_0^2 = a_4$ in $k$. Then the equation itself gives
+$y_0^2 = x_0^3 + a_2x_0^2 + a_4x_0 + a_6 = a_2a_4 + a_6$, because $x_0^3 = a_4x_0$ and $2 = 0$. Over
+$\mathbb{F}_2$ every element is its own square root, so in this last case simply $x_0 = a_4$ and
+$y_0 = a_2a_4 + a_6$.
+
+**Repeated roots.** A quadratic polynomial $Y^2 + AY + B$ over $k$ has a double root exactly when $A^2 - 4B = 0$.
+In characteristic $2$ this condition is $A = 0$, and the double root is the square root of $B$. A repeated root of
+the cubic $F$ is a common root of $F$ and of its derivative $3T^2 + 2A_2T + A_4$. If $\gamma$ is this
+common root, the third root is $-A_2 - 2\gamma$, since the three roots have sum $-A_2$. So $\gamma$ is a triple root
+if and only if $3\gamma + A_2 = 0$.
+
+**A first run.** Take $y^2 = x^3 + x^2 + 4x + 4$ over $\mathbb{Q}_2$, with $\pi = 2$ and $k = \mathbb{F}_2$.
+Here $b_2 = 4$, $b_4 = 8$, $b_6 = 16$, $b_8 = 4 \cdot 4 - 16 = 0$ and
+$\Delta = -8 \cdot 8^3 - 27 \cdot 16^2 + 9 \cdot 4 \cdot 8 \cdot 16 = -6400 = -2^8 \cdot 5^2$. After each
+translation we list the coefficients $(a_1, a_2, a_3, a_4, a_6)$.
+
+- *Step 0.* Modulo $2$ we have $a_4 = 0$ and $a_2a_4 + a_6 = 0$, so the reduced cubic $y^2 = x^3 + x^2$ is
+  singular at $(0, 0)$. The number $b_2 = 4$ is even, so the singular point is a cusp. The double root of
+  $T^2 - 1 = (T + 1)^2$ over $\mathbb{F}_2$ is $1$, and $y = y' + x'$ gives
+  $$
+  y^2 + 2xy = x^3 + 4x + 4, \qquad (2, 0, 0, 4, 4) .
+  $$
+- *Steps 1 and 2.* Both $a_6/2 = 2$ and $a_4/2 = 2$ are $0$ modulo $2$, so we go on without a translation.
+- *Step 3.* We have $a_3/2 = 0$ and $a_6/4 = 1$, so $Q = Y^2 - 1 = (Y + 1)^2$ has the double root $1$. The
+  substitution $y = y' + 2$ gives
+  $$
+  y^2 + 2xy + 4y = x^3, \qquad (2, 0, 4, 0, 0) .
+  $$
+- *Step 4.* The polynomial $F = T^3$ has the triple root $0$, and no translation is needed.
+- *Step 5.* We have $a_3/4 = 1$ and $a_6/16 = 0$, so $Q = Y^2 + Y$ has the distinct roots $0$ and $1$. The
+  algorithm stops with type $\mathrm{IV}^*$.
+
+The index $c$ can also be read off from the last polynomial. On <Ref id="0DIC" /> we shall prove that for type $\mathrm{IV}^*$ it is
+$3$ if the roots of $Q$ lie in $k$ and $1$ if they do not. Here they lie in $\mathbb{F}_2$, so $c = 3$. The rules
+for the other types are in the table of <Ref id="09Z0" number />, and <Ref id="09ZK" number /> asks for two
+longer runs.
+
+## The algorithm is well defined
+
+Several assertions are built into the description: that each translation has the effect claimed for it, and that
+the process ends. We also have to show that the type does not depend on the choices, such as the lifts $m$,
+$\beta$, $\gamma$. All this rests on two lemmas about translations. The first says that a suitably divisible
+translation acts on leading equations as a translation over $k$. The second says that a translation between two
+equations of large slope is automatically divisible in this sense.
+
+<Theorem id="09Z6" name="translations and leading equations" label="Lemma">
+Let $W'$ be the translate of $W$ by $(r, s, t)$, and denote the quantities belonging to $W'$ with a prime.
+
+1. Let $W$ have slope at least $\sigma \ge 0$, and let $v(r) \ge 2\sigma$, $v(s) \ge \sigma$,
+   $v(t) \ge 3\sigma$. Then $W'$ has slope at least $\sigma$, and its leading equation is the translate of the
+   leading equation of $W$ by $([r]_{2\sigma}, [s]_\sigma, [t]_{3\sigma})$. In particular, for
+   $\sigma = \frac13, \frac23$ we have $Q'(Y) = Q(Y + [t]_{3\sigma})$, for $\sigma = \frac12$ we have
+   $F'(T) = F(T + [r]_1)$, and for $\sigma = \frac16, \frac14, \frac34, \frac56$ the leading equations are
+   equal.
+2. Let $n \ge 1$, let $W$ satisfy $(2_n)$, and let $v(r) \ge \frac{n + 2}2$, $v(s) \ge \frac12$,
+   $v(t) \ge \frac{n + 3}2$. Then $W'$ satisfies $(2_n)$, and $A_2' = A_2$. If $n$ is odd, then
+   $Q_n'(Y) = Q_n(Y + [t]_{(n + 3)/2})$. If $n$ is even, then $Q_n'(X) = Q_n(X + [r]_{(n + 2)/2})$.
+</Theorem>
+
+<Proof>
+(1) Every term in the formula (1) for $a_i'$ has weight $i$: it is an integer times a product of quantities
+among $r, s, t, a_j$ whose weights add up to $i$. By hypothesis each factor has valuation at least $\sigma$
+times its weight. So $v(a_i') \ge i\sigma$, and since leading coefficients are additive and multiplicative,
+$[a_i']_{i\sigma}$ is given by the same formula in the leading coefficients of $r, s, t$ and the $a_j$. This is
+the first claim. For $\sigma \in S$ with $0 \lt \sigma \lt 1$, the number $\sigma$ is not an integer, so
+$[s]_\sigma = A_1 = 0$. For $\sigma = \frac13, \frac23$ also $[r]_{2\sigma} = A_2 = A_4 = 0$, and with
+$\tau = [t]_{3\sigma}$ the formulas become $A_3' = A_3 + 2\tau$ and $A_6' = A_6 - \tau A_3 - \tau^2$. Hence
+$$
+Q(Y + \tau) = Y^2 + (A_3 + 2\tau)Y + \tau^2 + A_3\tau - A_6 = Q'(Y) .
+$$
+For $\sigma = \frac12$ we have $[t]_{3/2} = A_3 = 0$, and with $\rho = [r]_1$ the formulas become
+$A_2' = A_2 + 3\rho$, $A_4' = A_4 + 2\rho A_2 + 3\rho^2$ and $A_6' = A_6 + \rho A_4 + \rho^2A_2 + \rho^3$, which
+are the coefficients of $F(T + \rho)$. For $\sigma = \frac16, \frac14, \frac34, \frac56$ none of $2\sigma$,
+$\sigma$, $3\sigma$ is an integer, so the translation of the leading equation is by $(0, 0, 0)$.
+
+(2) We argue in the same way with other weights, namely
+$$
+\begin{array}{c|cccccc}
+\text{quantity} & a_1, s & a_2 & r & a_3, t & a_4 & a_6\\ \hline
+\text{weight} & \frac12 & 1 & \frac{n + 2}2 & \frac{n + 3}2 & \frac{n + 4}2 & n + 3
+\end{array}
+$$
+By hypothesis every quantity has valuation at least its weight. In the formulas (1) the terms for $a_i'$ again
+have the weight of $a_i$, with three exceptions: $3r$ in $a_2'$, $3r^2$ in $a_4'$ and $r^3$ in $a_6'$. The
+weights of these three exceed the weights of $a_2$, $a_4$ and $a_6$ by $\frac n2 \gt 0$, so they contribute
+nothing to the leading coefficients. (For instance $ra_1$ in $a_3'$ has weight $\frac{n + 2}2 + \frac12$, and
+$rta_1$ in $a_6'$ has weight $\frac{n + 2}2 + \frac{n + 3}2 + \frac12 = n + 3$.) Also
+$[a_1]_{1/2} = [s]_{1/2} = 0$. So all the inequalities in $(2_n)$ hold for $W'$, and $A_2' = A_2 \ne 0$, which
+gives $v(a_2') = 1$. If $n$ is odd, $\frac{n + 2}2$ is not an integer, so $r$ and $a_4$ have leading coefficient
+$0$, and $A_3' = A_3 + 2\tau$, $A_6' = A_6 - \tau A_3 - \tau^2$ with $\tau = [t]_{(n + 3)/2}$. If $n$ is even,
+$\frac{n + 3}2$ is not an integer, so $t$ and $a_3$ have leading coefficient $0$, and $A_4' = A_4 + 2\rho A_2$,
+$A_6' = A_6 + \rho A_4 + \rho^2A_2$ with $\rho = [r]_{(n + 2)/2}$. These are the coefficients of $Q_n(Y + \tau)$
+and of $Q_n(X + \rho)$.
+</Proof>
+
+<Theorem id="09Z7" name="translations between equations of large slope" label="Lemma">
+Let $W$ and $W'$ have coefficients in $R$, and let $W'$ be the translate of $W$ by $(r, s, t)$ with
+$r, s, t \in R$.
+
+1. Let $\sigma \in S$. If $W$ and $W'$ both have slope at least $\sigma$, then $v(r) \ge 2\sigma$,
+   $v(s) \ge \sigma$ and $v(t) \ge 3\sigma$.
+2. Let $n \ge 1$. If $W$ and $W'$ both satisfy $(2_n)$, then $v(r) \ge \frac{n + 2}2$, $v(s) \ge \frac12$ and
+   $v(t) \ge \frac{n + 3}2$.
+</Theorem>
+
+<Proof>
+(1) We use induction on $\sigma$. For $\sigma = 0$ there is nothing to prove. Suppose that the claim holds for
+some $\sigma \in S$ with $\sigma \lt 1$, and let $W$ and $W'$ have slope at least $\sigma^+$. Then their leading
+equations at slope $\sigma$ are both $y^2 = x^3$. By the induction hypothesis and part 1 of
+<Ref id="09Z6" number />, the translation by
+$(\rho, \varsigma, \tau) = ([r]_{2\sigma}, [s]_\sigma, [t]_{3\sigma})$ takes $y^2 = x^3$ to itself. A
+translation takes singular points to singular points, and $(0, 0)$ is the only singular point of $y^2 = x^3$. So
+$\rho = \tau = 0$. Then the formula for $a_2'$ gives $0 = -\varsigma^2$, and $\varsigma = 0$. Hence
+$v(r) \gt 2\sigma$, $v(s) \gt \sigma$ and $v(t) \gt 3\sigma$. Each of the numbers $v(r)/2$, $v(s)$, $v(t)/3$ is
+greater than $\sigma$ and is a fraction with denominator $1$, $2$ or $3$, so it is at least $1$ or lies in $S$.
+Therefore it is at least $\sigma^+$.
+
+(2) We use induction on $n$. Let $n = 1$. The conditions $(2_1)$ imply slope at least $\frac12$, so by part 1 we
+have $v(r) \ge 1$, $v(s) \ge \frac12$ and $v(t) \ge \frac32$, hence $v(t) \ge 2$. At slope $\frac12$ the
+conditions $(2_1)$ give $A_4 = A_6 = 0$ and $A_2 \ne 0$, for $W$ and for $W'$. So $F$ and $F'$ both have the
+double root $0$ and a nonzero simple root. As $F'(T) = F(T + [r]_1)$, the double root of $F'$ is that of $F$
+minus $[r]_1$, so $[r]_1 = 0$ and $v(r) \ge 2$. This is more than we need.
+
+Suppose that the claim holds for $n$, and let $W$ and $W'$ satisfy $(2_{n + 1})$. Then they satisfy $(2_n)$, and
+in the notation for $n$ we have $A_3 = A_4 = A_6 = 0$ for both. So $Q_n$ and $Q_n'$ both have the double root
+$0$, and part 2 of <Ref id="09Z6" number /> gives $[t]_{(n + 3)/2} = 0$ if $n$ is odd and $[r]_{(n + 2)/2} = 0$
+if $n$ is even. For the other parity these leading coefficients vanish because the levels are not integers. So
+$v(r) \gt \frac{n + 2}2$ and $v(t) \gt \frac{n + 3}2$. As $2v(r)$ and $2v(t)$ are integers,
+$v(r) \ge \frac{n + 3}2$ and $v(t) \ge \frac{n + 4}2$, which is the claim for $n + 1$.
+</Proof>
+
+We can now state the main theorem. Recall that $E_0(K)$ is the subgroup of points with nonsingular reduction
+(<Ref id="01F6" number />, <Ref id="01F7" number />), computed from a minimal equation of $E$. It does not
+matter which one (<Ref id="0A37" number />): by <Ref id="01F0" number /> two minimal equations are related by a change of variables with
+$u \in R^\times$ and $r, s, t \in R$. Its reduction is an invertible change of variables over $k$ between the
+two reduced cubics, compatible with reduction of points, and it matches their singular points. We put
+$$
+c = [E(K) : E_0(K)] .
+$$
+When $k$ is finite, $c$ is called the *Tamagawa number* of $E$ over $K$.
+
+<Theorem id="09Z0" name="Tate's algorithm" long="Tate's algorithm: Kodaira types and the index of E_0(K)">
+Let $K$ be a field with a surjective discrete valuation and perfect residue field $k$, and let $E$ be an
+elliptic curve over $K$ with a Weierstrass equation $W$ with coefficients in $R$.
+
+1. Every step of the algorithm can be carried out as described. The algorithm stops after finitely many steps,
+   with exactly one of the types
+   $$
+   \mathrm{I}_0,\quad \mathrm{I}_n\ (n \ge 1),\quad \mathrm{II},\quad \mathrm{III},\quad \mathrm{IV},\quad \mathrm{I}_n^*\ (n \ge 0),\quad \mathrm{IV}^*,\quad \mathrm{III}^*,\quad \mathrm{II}^* .
+   $$
+2. The equation at which it stops is minimal. The equation $W$ itself is minimal if and only if step 8 is never
+   reached. The type depends only on $E$, not on $W$ or on the choices made. We call it the *Kodaira type* of
+   $E$.
+3. The reduction is good for $\mathrm{I}_0$, multiplicative for $\mathrm{I}_n$ with $n \ge 1$, and additive for
+   all other types.
+4. If $K$ is complete, the group $E(K)/E_0(K)$ and its order $c$ are as follows, where $Q$, $F$, $Q_n$ are the
+   polynomials of the step at which the algorithm stops.
+
+| type | condition | $c$ | $E(K)/E_0(K)$ |
+| --- | --- | --- | --- |
+| $\mathrm{I}_0$ | | $1$ | trivial |
+| $\mathrm{I}_n$, $n \ge 1$ | split | $n$ | cyclic |
+| $\mathrm{I}_n$, $n \ge 1$ | nonsplit, $n$ odd | $1$ | trivial |
+| $\mathrm{I}_n$, $n \ge 1$ | nonsplit, $n$ even | $1$ or $2$; it is $2$ if $k$ is finite | cyclic |
+| $\mathrm{II}$, $\mathrm{II}^*$ | | $1$ | trivial |
+| $\mathrm{III}$, $\mathrm{III}^*$ | | $2$ | $\mathbb{Z}/2$ |
+| $\mathrm{IV}$, $\mathrm{IV}^*$ | roots of $Q$ in $k$ | $3$ | $\mathbb{Z}/3$ |
+| $\mathrm{IV}$, $\mathrm{IV}^*$ | roots of $Q$ not in $k$ | $1$ | trivial |
+| $\mathrm{I}_0^*$ | $F$ has $N$ roots in $k$ | $1 + N$, which is $1$, $2$ or $4$ | $(\mathbb{Z}/2)^i$ with $2^i = 1 + N$ |
+| $\mathrm{I}_n^*$, $n \ge 1$ | roots of $Q_n$ in $k$ | $4$ | $\mathbb{Z}/4$ if $n$ is odd, $(\mathbb{Z}/2)^2$ if $n$ is even |
+| $\mathrm{I}_n^*$, $n \ge 1$ | roots of $Q_n$ not in $k$ | $2$ | $\mathbb{Z}/2$ |
+
+</Theorem>
+
+We prove the first three parts here. The proof of part 4 is of a different kind, since it needs a study of the points that reduce to a cusp. It is given on <Ref id="0DIC" />, and
+nothing on the present page depends on it.
+
+<Proof>
+**The steps can be carried out.** In step 0, the singular point is unique and rational over $k$ by
+<Ref id="01F2" number />, which uses that $k$ is perfect. After it has been moved to $(0, 0)$ the reduced
+equation is $y^2 + \tilde a_1xy = x^3 + \tilde a_2x^2$ (<Ref id="01F5" number />). If $\tilde b_2 = 0$, then
+$T^2 + \tilde a_1T - \tilde a_2 = (T - \tilde m)^2$ with $\tilde m \in k$, so
+$y^2 + \tilde a_1xy - \tilde a_2x^2 = (y - \tilde mx)^2$, and the translation by $(0, m, 0)$ makes the reduced
+equation $y^2 = x^3$. So the slope is at least $0^+ = \frac16$.
+
+In steps 1 to 7 the leading equation has the form given in the table, because $A_i = 0$ whenever
+$i\sigma \notin \mathbb{Z}$. If the step does not stop, the repeated root lies in $k$, as we saw before the
+definition. In steps 3 and 5, part 1 of <Ref id="09Z6" number /> shows that after the translation $Q$ has the
+double root $0$, so $Q = Y^2$ and $A_3 = A_6 = 0$. In step 4 the same lemma gives $F = T^3$. So the leading
+equation is now $y^2 = x^3$, and the slope is at least $\sigma^+$.
+
+If $F$ has a double root and a simple root, then after the translation in step 4 we have $F = T^2(T + A_2)$ with
+$A_2 \ne 0$. So $v(a_2) = 1$, $v(a_4) \ge 3$, $v(a_6) \ge 4$, and $v(a_1) \ge \frac12$ and $v(a_3) \ge \frac32$
+from the slope; as $v(a_3)$ is an integer, it is at least $2$. This is $(2_1)$. Next let $W$ satisfy $(2_n)$ and
+let $Q_n$ have a double root. By part 2 of <Ref id="09Z6" number /> the translation moves the double root to
+$0$. If $n$ is odd, then $Q_n = Y^2$, so $v(a_3) \gt \frac{n + 3}2$ and $v(a_6) \gt n + 3$, while
+$v(a_4) \gt \frac{n + 4}2$ since $\frac{n + 4}2$ is not an integer. If $n$ is even, then $Q_n = A_2X^2$, so
+$v(a_4) \gt \frac{n + 4}2$ and $v(a_6) \gt n + 3$, while $v(a_3) \gt \frac{n + 3}2$ since $\frac{n + 3}2$ is not
+an integer. In both cases all three valuations are larger than required by at least $\frac12$, and $v(a_6)$ by
+at least $1$. This is $(2_{n + 1})$.
+
+**The algorithm stops.** The loop over $n$ in step 4 does not change $\Delta_W$. We claim that $(2_n)$ implies
+$$
+v(\Delta_W) \ge n + 6, \tag{3}
+$$
+so the loop is finite. With the weights of part 2 of <Ref id="09Z6" number />, every term of
+$b_2 = a_1^2 + 4a_2$ has weight $1$, every term of $b_4 = 2a_4 + a_1a_3$ has weight $\frac{n + 4}2$, every term
+of $b_6 = a_3^2 + 4a_6$ has weight $n + 3$, and every term of
+$b_8 = a_1^2a_6 + 4a_2a_6 - a_1a_3a_4 + a_2a_3^2 - a_4^2$ has weight $n + 4$. So the four terms of
+$\Delta = -b_2^2b_8 - 8b_4^3 - 27b_6^2 + 9b_2b_4b_6$ have valuations at least
+$$
+n + 6, \qquad \tfrac{3n + 12}2, \qquad 2n + 6, \qquad \tfrac{3n + 12}2,
+$$
+and $n + 6$ is the least of these. This proves (3). Finally, step 8 lowers $v(\Delta_W) \ge 0$ by $12$, so it is
+reached only finitely often.
+
+**The final equation is minimal.** We show: *if $W$ is not minimal, then the algorithm applied to $W$ reaches
+step 8.* Suppose that some equation $W^*$ for $E$ has coefficients in $R$ and smaller discriminant valuation,
+and let the change of variables with parameters $u, r, s, t$ take $W$ to $W^*$. From
+$\Delta_W = u^{12}\Delta_{W^*}$ we get $v(u) \ge 1$, and then $r, s, t \in R$ by <Ref id="01EZ" number />. Let
+$V$ be the translate of $W$ by $(r, s, t)$. The change from $W$ to $W^*$ is this translation followed by the
+scaling $x \mapsto u^2x$, $y \mapsto u^3y$, so $a_i(V) = u^ia_i(W^*)$ and $V$ has slope at least $1$. In
+particular the leading equation of $V$ at every slope below $1$ is $y^2 = x^3$.
+
+Now run the algorithm on $W$. At every moment before step 8 the current equation $W$ is a translate of $V$ over
+$R$. In step 0, $\pi \mid \Delta_W = \Delta_V$, and the reduced cubic is a translate of $y^2 = x^3$, so its
+singular point is a cusp and $\pi \mid b_2$: the algorithm does not stop. When it reaches the slope $\sigma$,
+both $W$ and $V$ have slope at least $\sigma$, so by <Ref id="09Z7" number /> and <Ref id="09Z6" number /> the
+leading equation of $W$ is a translate of that of $V$, in the way described in <Ref id="09Z6" number />. So
+$A_6 = 0$ in steps 1 and 7, $A_4 = 0$ in steps 2 and 6, $Q$ is a translate of $Y^2$ in steps 3 and 5, and $F$ is
+a translate of $T^3$ in step 4. The algorithm does not stop at any of these steps, and it reaches step 8.
+
+Apply this to the equation with which the algorithm enters step 0 for the last time. From there it stops without
+reaching step 8, so this equation is minimal, and so are its translates, among them the final one. If $W$ is
+minimal, step 8 is never reached, because it would produce an equation with smaller discriminant valuation. If
+step 8 is never reached, $W$ is minimal by what we have shown.
+
+**The type depends only on $E$.** Consider two runs of the algorithm for the same curve $E$. We only look at the
+part of each run after the last visit to step 8, and we have just seen that this part starts from a minimal
+equation, say $W_1$ in the first run and $W_2$ in the second. By <Ref id="01F0" number /> the change of
+variables from $W_1$ to $W_2$ has parameters $u \in R^\times$ and $r, s, t \in R$; it is a translation followed
+by the scaling by $u$. Undo this scaling throughout the second run, that is, replace each $a_i$ by $u^ia_i$ and
+each translation $(r', s', t')$ by $(u^2r', us', u^3t')$. The result is a run of the algorithm with the same
+type, because leading coefficients are multiplied by powers of $\tilde u \in k^\times$, and the roots of $Q$,
+$F$ and $Q_n$ are multiplied by powers of $\tilde u$ too. So we may assume that $W_2$ is a translate of $W_1$
+over $R$. Then at every moment the equation of the first run is a translate over $R$ of that of the second.
+
+The two discriminants are equal, so both runs stop with $\mathrm{I}_0$ or neither does. The reduced cubics are
+translates of each other, so both have a node or both have a cusp. If both have a node, both runs give
+$\mathrm{I}_n$ with the same $n = v(\Delta)$. Otherwise both equations have slope at least $\frac16$ when step 1
+begins. As long as neither run has stopped, both equations have slope at least $\sigma$ when the slope $\sigma$
+is reached, and by <Ref id="09Z7" number /> and part 1 of <Ref id="09Z6" number /> the polynomials to be tested
+agree up to a substitution $Y \mapsto Y + \tau$ or $T \mapsto T + \rho$. Such a substitution does not affect the
+test, so both runs stop with the same type or both continue. The same holds in the loop over $n$ in step 4, by
+part 2 of the two lemmas.
+
+The type does not depend on the uniformiser $\pi$ either. Let $\pi' = \varepsilon\pi$ with $\varepsilon \in R^\times$.
+At an integer level $\rho$, the leading coefficient with respect to $\pi$ is $\tilde\varepsilon^\rho$ times the
+one with respect to $\pi'$. So passing from $\pi$ to $\pi'$ divides the roots of $Q$, of $F$ and of $Q_n$ by
+$\tilde\varepsilon^\rho$, where $\rho$ is $3\sigma$, $1$, and $\frac{n + 3}2$ or $\frac{n + 2}2$ respectively.
+The outcome of each test is the same, and a translation that is allowed for $\pi$, such as the one by
+$(0, 0, \pi^{3\sigma}\beta)$, is allowed for $\pi'$. Hence the part of a run after the last visit to step 8 is
+also a run with respect to $\pi'$, and it stops with the same type.
+
+**The reduction.** The algorithm gives $\mathrm{I}_0$ exactly when $\pi \nmid \Delta$, which is good reduction.
+When $\pi \mid \Delta$ and the singular point is at $(0, 0)$, the slopes of the tangent lines are the roots of
+$T^2 + \tilde a_1T - \tilde a_2$, of discriminant $\tilde b_2$. So the singular point is a node, and the
+reduction multiplicative, exactly when $\pi \nmid b_2$. The final equation is minimal, so the type of its
+reduced cubic is the reduction type of $E$ (<Ref id="01F3" number />).
+</Proof>
+
+## Examples
+
+**A run that restarts.** Take $y^2 = x^3 + 64$ over $\mathbb{Q}_2$. The slope is $1$, so step 8 replaces the
+equation by $y^2 = x^3 + 1$. Its reduction over $\mathbb{F}_2$ is singular at $(0, 1)$, and $y = y' + 1$ gives
+$y^2 + 2y = x^3$. All its coefficients except $a_3 = 2$ are $0$, so steps 1 and 2 do not stop. In step 3 we have $Q = Y^2 + Y$, which has the distinct roots $0$ and $1$, and the type is $\mathrm{IV}$.
+
+## Exercises
+
+<Exercise id="09ZE" difficulty="2" about="09Z5">
+Let $k$ be a field of characteristic $3$ containing an element $\theta$ that is not a cube in $k$, for instance
+$k = \mathbb{F}_3(\theta)$ with an indeterminate $\theta$. Let $K$ be the field of formal Laurent series
+$k((\pi))$ and $E \colon y^2 = x^3 + \pi x + \theta$. Show that $E$ is an elliptic curve with $v(\Delta) = 3$,
+that step 0 of the algorithm cannot be carried out, and that $E(K) = E_0(K)$ although the reduced cubic is
+singular.
+
+<Solution>
+For $y^2 = x^3 + Ax + B$ we have $\Delta = -16(4A^3 + 27B^2)$. In characteristic $3$ this is
+$-64\pi^3 = -\pi^3 \ne 0$, of valuation $3$. So the equation is minimal, as a smaller valuation would have to
+differ from $3$ by a multiple of $12$. The reduced cubic is $y^2 = x^3 + \theta$. The partial derivatives
+of $y^2 - x^3 - \theta$ are $2y$ and $-3x^2 = 0$, so a singular point has $y = 0$ and $x^3 = -\theta$. Over
+$\bar k$ there is exactly one, $(-\theta^{1/3}, 0)$, and it is not rational over $k$, since $\theta$ is not a
+cube. So we cannot move it to $(0, 0)$ by a translation with $r \in R$. A point of $E(K)$ reduces to a point
+with coordinates in $k$, so never to the singular point, and $E(K) = E_0(K)$. The field $k$ is not perfect, and
+this is what the hypothesis on $k$ excludes.
+</Solution>
+</Exercise>
+
+## Where this leads
+
+On <Ref id="0DIC" /> the leading equations at which the algorithm stops are used to compute the group $E(K)/E_0(K)$, which proves part 4 of <Ref id="09Z0" number />. There we also see that the algorithm takes the same course over an
+unramified extension, so that the index of $E_0(L)$ in $E(L)$ is bounded uniformly over all unramified extensions $L$ of $K$.
+
+For a given curve over $\mathbb{Q}$, running the algorithm at each prime dividing the discriminant produces
+the global minimal equation and all reduction types, which is how the tables of elliptic curves are computed.

@@ -1,0 +1,728 @@
+---
+id: "0020"
+title: "Frobenius elements"
+summary: "At a prime unramified in a Galois extension, the Frobenius element is the unique element of the decomposition group lifting $x \\mapsto x^{Np}$; in $G_K$ it is well defined up to conjugacy and inertia."
+kind: definition
+area: algebraic-number-theory
+level: grad
+unit: algebraic-number-theory
+requires: ["001Z", "00OI"]
+recommended: []
+depth: full
+status: reviewed
+written_by: claude-opus-5-5
+est_minutes: 70
+sources:
+  - "neukirch Ch. I §9"
+  - "marcus Ch. 4"
+  - "ddt Ch. 1"
+lean: []
+tags: ["needs-split"]
+---
+
+Take the Gaussian integers $\mathbb{Z}[i]$ and the prime $3$. The polynomial $x^2 + 1$ has no root
+modulo $3$, so $3$ stays prime in $\mathbb{Z}[i]$ and the residue ring $\mathbb{Z}[i]/(3)$ is a field
+with $9$ elements. A finite field of characteristic $3$ has a distinguished automorphism, the
+Frobenius map $x \mapsto x^3$. On the other side, $\mathbb{Q}(i)/\mathbb{Q}$ has a distinguished
+automorphism too, complex conjugation $c$. They match: for $x = a + bi$ with $a, b \in \mathbb{Z}$,
+$$
+x^3 = a^3 + 3a^2bi - 3ab^2 - b^3 i \equiv a^3 - b^3 i \equiv a - bi = c(x) \pmod{3},
+$$
+using $a^3 \equiv a$ and $b^3 \equiv b$ modulo $3$. So complex conjugation reduces modulo $3$ to the
+Frobenius map of the residue field. The prime $5$ behaves differently: it factors as
+$5 = (2 + i)(2 - i)$, and the residue field $\mathbb{Z}[i]/(2 + i)$ has only $5$ elements. On a field
+with $5$ elements the map $x \mapsto x^5$ is the identity, so here it is the identity of
+$\mathbb{Q}(i)$, not complex conjugation, that reduces to the Frobenius map.
+
+In every Galois extension of number fields and at every prime that does not ramify, there is exactly
+one automorphism that reduces to the Frobenius map of the residue field in this way. It is called the
+*Frobenius element* of the prime. Through it, each unramified prime picks out an element of the Galois
+group, and much of what we learn about Galois groups in this book we learn one prime at a time in this
+way. In particular, the statement that an elliptic curve over $\mathbb{Q}$ is modular is, in the end, an
+equality between the traces of Frobenius elements acting on its torsion points and the coefficients of
+a modular form.
+
+We first prove existence and uniqueness for finite Galois extensions of number fields, derive the
+basic properties, and compute Frobenius elements in cyclotomic and quadratic fields. The last section
+extends the definition to infinite Galois extensions such as $\overline{\mathbb{Q}}/\mathbb{Q}$, where a
+Frobenius element is defined only up to inertia and conjugacy.
+
+<Aside kind="note">
+We use the *arithmetic* Frobenius throughout, the one that induces $x \mapsto x^{N\mathfrak{p}}$ on the
+residue field, as fixed in the glossary. Some sources, especially in geometry, use its inverse, the
+*geometric* Frobenius; formulas such as $\chi_p(\operatorname{Frob}_\ell) = \ell$ for the cyclotomic
+character then become $\chi_p(\operatorname{Frob}_\ell) = \ell^{-1}$. When we need the geometric
+Frobenius we write it as $\operatorname{Frob}^{-1}$.
+</Aside>
+
+## The Frobenius element at an unramified prime
+
+Throughout this section $K$ is a number field, $L/K$ is a finite Galois extension with group
+$G = \operatorname{Gal}(L/K)$, $\mathfrak{p}$ is a nonzero prime of $\mathcal{O}_K$, and $\mathfrak{P}$
+is a prime of $\mathcal{O}_L$ lying over $\mathfrak{p}$. Every $\sigma \in G$ maps $\mathcal{O}_L$ onto
+itself, since $\sigma$ sends a root of a monic polynomial with integer coefficients to another root of
+the same polynomial. We write
+$$
+k_\mathfrak{p} = \mathcal{O}_K/\mathfrak{p}, \qquad k_\mathfrak{P} = \mathcal{O}_L/\mathfrak{P}, \qquad q = N\mathfrak{p} = \#k_\mathfrak{p},
+$$
+and $e = e(\mathfrak{P}/\mathfrak{p})$, $f = f(\mathfrak{P}/\mathfrak{p}) = [k_\mathfrak{P} : k_\mathfrak{p}]$
+for the ramification index and the residue degree (<Ref id="00Q3" />). Both residue fields are
+finite, and $k_\mathfrak{P}$ has $q^f$ elements.
+
+We use the following facts about decomposition and inertia groups from <Ref id="001Z" />.
+The *decomposition group* is $D_\mathfrak{P} = \lbrace \sigma \in G : \sigma(\mathfrak{P}) = \mathfrak{P}\rbrace$.
+Each $\sigma \in D_\mathfrak{P}$ induces an automorphism $\bar\sigma$ of $k_\mathfrak{P}$ over $k_\mathfrak{p}$,
+by $\bar\sigma(x \bmod \mathfrak{P}) = \sigma(x) \bmod \mathfrak{P}$, and the *inertia group*
+$I_\mathfrak{P}$ is the kernel of $\sigma \mapsto \bar\sigma$: the $\sigma \in D_\mathfrak{P}$ with
+$\sigma(x) \equiv x \pmod{\mathfrak{P}}$ for all $x \in \mathcal{O}_L$.
+
+1. $G$ acts transitively on the primes of $\mathcal{O}_L$ over $\mathfrak{p}$. Hence all of them have
+   the same $e$ and $f$, and if there are $g$ of them then $efg = [L : K]$ (<Ref id="03HR" />).
+2. The map $D_\mathfrak{P} \to \operatorname{Gal}(k_\mathfrak{P}/k_\mathfrak{p})$, $\sigma \mapsto \bar\sigma$,
+   is a surjective homomorphism, and its kernel $I_\mathfrak{P}$ has order $e$ (<Ref id="03HV" />).
+3. For $\tau \in G$, $D_{\tau\mathfrak{P}} = \tau D_\mathfrak{P}\tau^{-1}$ and $I_{\tau\mathfrak{P}} = \tau I_\mathfrak{P}\tau^{-1}$
+   (<Ref id="03HU" />, part 2).
+4. Let $M$ be an intermediate field, $H = \operatorname{Gal}(L/M)$ and $\mathfrak{P}_M = \mathfrak{P} \cap \mathcal{O}_M$.
+   The decomposition and inertia groups of $\mathfrak{P}$ for $L/M$ are $D_\mathfrak{P} \cap H$ and
+   $I_\mathfrak{P} \cap H$ (<Ref id="03HX" />). If $H$ is normal in $G$, the images of $D_\mathfrak{P}$ and $I_\mathfrak{P}$
+   under restriction $G \to \operatorname{Gal}(M/K)$ are the decomposition and inertia groups of
+   $\mathfrak{P}_M$ (<Ref id="03I0" />).
+
+Finally, from <Ref id="01W4" />: $\operatorname{Gal}(k_\mathfrak{P}/k_\mathfrak{p})$ is cyclic of order $f$,
+generated by the $q$-power map $\operatorname{Frob}_q \colon x \mapsto x^q$.
+
+We say that $\mathfrak{P}$ is *unramified* over $\mathfrak{p}$ when $e = 1$, and that $\mathfrak{p}$ is
+unramified in $L$ when every prime over it is unramified; by fact 1 it is enough that one of them is.
+For an unramified $\mathfrak{P}$, fact 2 says that $\sigma \mapsto \bar\sigma$ is an *isomorphism*
+$D_\mathfrak{P} \cong \operatorname{Gal}(k_\mathfrak{P}/k_\mathfrak{p})$. The Frobenius element is the
+element of $D_\mathfrak{P}$ that corresponds to $\operatorname{Frob}_q$.
+
+<Theorem id="03R0" name="Existence and uniqueness of the Frobenius element">
+Let $L/K$ be a finite Galois extension of number fields with group $G$, let $\mathfrak{p}$ be a nonzero
+prime of $\mathcal{O}_K$, $q = N\mathfrak{p}$, and let $\mathfrak{P}$ be a prime of $\mathcal{O}_L$ over
+$\mathfrak{p}$ with $e(\mathfrak{P}/\mathfrak{p}) = 1$. There is exactly one $\sigma \in G$ such that
+$$
+\sigma(x) \equiv x^{q} \pmod{\mathfrak{P}} \quad \text{for every } x \in \mathcal{O}_L.
+$$
+This $\sigma$ lies in $D_\mathfrak{P}$, and $D_\mathfrak{P}$ is cyclic of order $f(\mathfrak{P}/\mathfrak{p})$,
+generated by $\sigma$.
+</Theorem>
+
+<Proof>
+*Existence.* By fact 2 there is $\sigma \in D_\mathfrak{P}$ with $\bar\sigma = \operatorname{Frob}_q$, and
+$\bar\sigma = \operatorname{Frob}_q$ is exactly the displayed congruence.
+
+*Uniqueness.* First, any $\sigma \in G$ satisfying the congruence lies in $D_\mathfrak{P}$. Indeed, if
+$x \in \mathfrak{P}$ then $\sigma(x) \equiv x^q \equiv 0 \pmod{\mathfrak{P}}$, so $\sigma(\mathfrak{P}) \subseteq \mathfrak{P}$.
+Now $\sigma(\mathfrak{P})$ is a nonzero prime ideal of $\mathcal{O}_L$, because $\sigma$ is a ring
+automorphism of $\mathcal{O}_L$, and nonzero primes of $\mathcal{O}_L$ are maximal because $\mathcal{O}_L$ is a Dedekind
+domain (<Ref id="03FQ" />).
+A maximal ideal contained in a proper ideal equals it, so $\sigma(\mathfrak{P}) = \mathfrak{P}$.
+If $\sigma, \sigma' \in D_\mathfrak{P}$ both satisfy the congruence, then
+$\bar\sigma = \bar\sigma' = \operatorname{Frob}_q$, so $\sigma^{-1}\sigma'$ lies in the kernel
+$I_\mathfrak{P}$, which has order $e = 1$. Hence $\sigma = \sigma'$.
+
+*Generation.* Since $e = 1$, the map $\sigma \mapsto \bar\sigma$ is an isomorphism from $D_\mathfrak{P}$
+onto $\operatorname{Gal}(k_\mathfrak{P}/k_\mathfrak{p})$, which is cyclic of order $f$ generated by
+$\operatorname{Frob}_q$. The preimage of a generator generates, so $\sigma$ generates $D_\mathfrak{P}$.
+</Proof>
+
+<Definition id="03R1" name="Frobenius element" notation="$\operatorname{Frob}_\mathfrak{P}$">
+In the situation of the theorem, the element $\sigma$ is the *Frobenius element* of $\mathfrak{P}$ in
+$L/K$, written $\operatorname{Frob}_\mathfrak{P}$, or $\operatorname{Frob}_\mathfrak{P}(L/K)$ when the
+extension must be named.
+</Definition>
+
+The condition $e = 1$ cannot be dropped. If $e \gt 1$, the elements $\sigma \in D_\mathfrak{P}$ with
+$\bar\sigma = \operatorname{Frob}_q$ form a coset $\sigma_0 I_\mathfrak{P}$, which has $e$ elements, and
+nothing singles one of them out. In $\mathbb{Q}(i)$ at $2$, for example, $(2) = (1 + i)^2$ and the
+residue field $\mathbb{Z}[i]/(1 + i)$ is $\mathbb{F}_2$, on which $x \mapsto x^2$ is the identity.
+Both elements of $G = \lbrace 1, c\rbrace$ fix $(1+i)$, since $c(1 + i) = 1 - i = -i(1 + i)$, and both induce
+the identity of $\mathbb{F}_2$. So both satisfy the congruence of the theorem.
+
+## Properties of Frobenius elements
+
+The Frobenius element depends on the prime $\mathfrak{P}$ upstairs, but only through conjugation; it
+determines how $\mathfrak{p}$ splits; and it behaves well when we pass to a smaller or a larger field.
+
+<Theorem id="03R2" name="Properties of the Frobenius element">
+Let $L/K$ be a finite Galois extension of number fields with group $G$, and let $\mathfrak{p}$ be a
+nonzero prime of $\mathcal{O}_K$, unramified in $L$, with $q = N\mathfrak{p}$. Let $\mathfrak{P}$ be a
+prime of $\mathcal{O}_L$ over $\mathfrak{p}$.
+
+1. For every $\tau \in G$, $\operatorname{Frob}_{\tau\mathfrak{P}} = \tau \operatorname{Frob}_\mathfrak{P} \tau^{-1}$.
+   Hence the set $\lbrace \operatorname{Frob}_{\mathfrak{P}'} : \mathfrak{P}' \mid \mathfrak{p}\rbrace$ is a
+   conjugacy class of $G$. If $G$ is abelian it has one element.
+2. The order of $\operatorname{Frob}_\mathfrak{P}$ is $f = f(\mathfrak{P}/\mathfrak{p})$, and the
+   number of primes of $\mathcal{O}_L$ over $\mathfrak{p}$ is $g = [L : K]/f$.
+3. Let $M$ be an intermediate field with $\operatorname{Gal}(L/M)$ normal in $G$, and
+   $\mathfrak{P}_M = \mathfrak{P} \cap \mathcal{O}_M$. Then $\mathfrak{p}$ is unramified in $M$ and
+   $\operatorname{Frob}_\mathfrak{P}|_M = \operatorname{Frob}_{\mathfrak{P}_M}(M/K)$.
+4. Let $M$ be any intermediate field, $\mathfrak{P}_M = \mathfrak{P} \cap \mathcal{O}_M$ and
+   $f_M = f(\mathfrak{P}_M/\mathfrak{p})$. Then $\mathfrak{P}$ is unramified over $\mathfrak{P}_M$ and
+   $\operatorname{Frob}_\mathfrak{P}(L/M) = \operatorname{Frob}_\mathfrak{P}(L/K)^{f_M}$.
+</Theorem>
+
+<Proof>
+Write $\sigma = \operatorname{Frob}_\mathfrak{P}$. Each part checks the defining congruence for a candidate
+element and then invokes the uniqueness in <Ref id="03R0" />.
+
+(1) Let $\tau \in G$ and $y \in \mathcal{O}_L$, and put $x = \tau^{-1}(y) \in \mathcal{O}_L$. Since
+$\sigma(x) - x^q \in \mathfrak{P}$, applying $\tau$ gives
+$\tau\sigma\tau^{-1}(y) - y^q = \tau\bigl(\sigma(x) - x^q\bigr) \in \tau\mathfrak{P}$. The prime
+$\tau\mathfrak{P}$ lies over $\mathfrak{p}$ and is unramified (as $\mathfrak{p}$ is unramified in $L$), so
+by uniqueness $\tau\sigma\tau^{-1} = \operatorname{Frob}_{\tau\mathfrak{P}}$. By fact 1 every prime over
+$\mathfrak{p}$ has the form $\tau\mathfrak{P}$, so the Frobenius elements of the primes over $\mathfrak{p}$
+are exactly the conjugates $\tau\sigma\tau^{-1}$, $\tau \in G$: a conjugacy class. In an abelian group every
+conjugacy class has one element.
+
+(2) By <Ref id="03R0" />, $\sigma$ generates the cyclic group $D_\mathfrak{P}$ of order $f$, so its order
+is $f$. By fact 1, $efg = [L : K]$ with $e = 1$.
+
+(3) Restriction is a homomorphism $G \to \operatorname{Gal}(M/K)$, because $\operatorname{Gal}(L/M)$ is
+normal and so $M/K$ is Galois (Galois correspondence). By fact 4 the inertia group of $\mathfrak{P}_M$ is
+the image of $I_\mathfrak{P} = 1$, so it is trivial, and its order is $e(\mathfrak{P}_M/\mathfrak{p})$
+by fact 2 applied to $M/K$. So $\mathfrak{P}_M$ is unramified over $\mathfrak{p}$, and by fact 1 for
+$M/K$ so is every prime of $\mathcal{O}_M$ over $\mathfrak{p}$. For $x \in \mathcal{O}_M \subseteq \mathcal{O}_L$
+we have $\sigma(x) - x^q \in \mathfrak{P} \cap \mathcal{O}_M = \mathfrak{P}_M$, and $\sigma|_M \in \operatorname{Gal}(M/K)$.
+By uniqueness in $M/K$, $\sigma|_M = \operatorname{Frob}_{\mathfrak{P}_M}(M/K)$.
+
+(4) Let $H = \operatorname{Gal}(L/M)$. By fact 4 the inertia group of $\mathfrak{P}$ in $L/M$ is
+$I_\mathfrak{P} \cap H = 1$, so $\mathfrak{P}$ is unramified over $\mathfrak{P}_M$ (fact 2 for $L/M$), and
+$\tau = \operatorname{Frob}_\mathfrak{P}(L/M) \in H$ exists. The residue field of $\mathfrak{P}_M$ has
+$q^{f_M}$ elements, so $\tau(x) \equiv x^{q^{f_M}} \pmod{\mathfrak{P}}$ for all $x \in \mathcal{O}_L$.
+On the other hand, $\sigma^j(x) \equiv x^{q^j} \pmod{\mathfrak{P}}$ for all $j \ge 0$, by induction on $j$:
+the case $j = 0$ is trivial, and if it holds for $j$, then
+$$
+\sigma^{j+1}(x) = \sigma\bigl(\sigma^j(x)\bigr) \equiv \sigma^j(x)^q \equiv \bigl(x^{q^j}\bigr)^q = x^{q^{j+1}} \pmod{\mathfrak{P}},
+$$
+the first congruence being the defining property of $\sigma$ applied to $\sigma^j(x) \in \mathcal{O}_L$.
+So $\tau$ and $\sigma^{f_M}$ both lie in $D_\mathfrak{P}$ (they fix $\mathfrak{P}$, $\tau$ because it lies
+in the decomposition group of $\mathfrak{P}$ for $L/M$) and both induce $x \mapsto x^{q^{f_M}}$ on
+$k_\mathfrak{P}$. Since $\sigma \mapsto \bar\sigma$ is injective on $D_\mathfrak{P}$ ($I_\mathfrak{P} = 1$),
+$\tau = \sigma^{f_M}$.
+</Proof>
+
+Part 1 justifies the following notation. For $\mathfrak{p}$ unramified in $L$ we write
+$\operatorname{Frob}_\mathfrak{p}$ for the conjugacy class of the $\operatorname{Frob}_\mathfrak{P}$,
+$\mathfrak{P} \mid \mathfrak{p}$, and for any one of its members when only the class matters, as in
+"the order of $\operatorname{Frob}_\mathfrak{p}$" or "$\operatorname{Frob}_\mathfrak{p} = 1$". When $G$ is
+abelian, $\operatorname{Frob}_\mathfrak{p}$ is a single element of $G$. Over $K = \mathbb{Q}$ we write
+$\operatorname{Frob}_p$ or $\operatorname{Frob}_\ell$ for the prime $p\mathbb{Z}$ or $\ell\mathbb{Z}$.
+
+The splitting of an unramified prime is read off from the order of its Frobenius element. A prime
+$\mathfrak{p}$ *splits completely* in $L$ if $\mathfrak{p}\mathcal{O}_L$ is a product of $[L : K]$
+distinct primes, that is, $e = f = 1$.
+
+<Theorem id="03R3" name="Frobenius and splitting" label="Corollary">
+Let $L/K$ be a finite Galois extension of number fields and $\mathfrak{p}$ a nonzero prime of
+$\mathcal{O}_K$ unramified in $L$. Then $\mathfrak{p}$ splits completely in $L$ if and only if
+$\operatorname{Frob}_\mathfrak{p} = 1$. More generally, every prime over $\mathfrak{p}$ has residue degree
+equal to the order of $\operatorname{Frob}_\mathfrak{p}$.
+</Theorem>
+
+<Proof>
+By <Ref id="03R2" />, part 2, the residue degree $f$ is the order of $\operatorname{Frob}_\mathfrak{P}$, the
+same for every $\mathfrak{P} \mid \mathfrak{p}$ since conjugate elements have the same order. With $e = 1$,
+$\mathfrak{p}$ splits completely exactly when $f = 1$, that is, when the Frobenius element is $1$.
+</Proof>
+
+## Computing Frobenius elements from roots
+
+To find $\operatorname{Frob}_\mathfrak{P}$ in practice we need to know it on a set of generators of $L$
+over $K$. The roots of a polynomial are the natural choice, and when they stay distinct modulo
+$\mathfrak{P}$ they also prove that $\mathfrak{P}$ is unramified.
+
+<Theorem id="03R4" name="Frobenius from the roots of a polynomial" label="Proposition">
+Let $L/K$ be a finite Galois extension of number fields with group $G$, $\mathfrak{p}$ a nonzero prime of
+$\mathcal{O}_K$, $q = N\mathfrak{p}$, and $\mathfrak{P}$ a prime of $\mathcal{O}_L$ over $\mathfrak{p}$.
+Suppose $L$ is generated over $K$ by the roots $\alpha_1, \dots, \alpha_n$ of a monic polynomial
+$h \in \mathcal{O}_K[x]$ that splits in $L$, and that these roots are pairwise incongruent modulo
+$\mathfrak{P}$. Then $\mathfrak{P}$ is unramified over $\mathfrak{p}$, and $\operatorname{Frob}_\mathfrak{P}$
+is the unique $\sigma \in G$ such that $\sigma(\alpha_i) \equiv \alpha_i^q \pmod{\mathfrak{P}}$ for
+$i = 1, \dots, n$. The roots are pairwise incongruent modulo $\mathfrak{P}$ whenever
+$\operatorname{disc}(h) \notin \mathfrak{p}$.
+</Theorem>
+
+<Proof>
+The roots are integral over $\mathcal{O}_K$, hence over $\mathbb{Z}$, so they lie in $\mathcal{O}_L$. An
+element of $G$ permutes them, and is determined by this permutation, because they generate $L$.
+
+Let $\tau \in I_\mathfrak{P}$. Then $\tau(\alpha_i) \equiv \alpha_i \pmod{\mathfrak{P}}$ for each $i$.
+Now $\tau(\alpha_i)$ is one of the roots, and the only root congruent to $\alpha_i$ is $\alpha_i$ itself,
+so $\tau(\alpha_i) = \alpha_i$ for every $i$, and $\tau = 1$. So $I_\mathfrak{P} = 1$, and by fact 2
+$e(\mathfrak{P}/\mathfrak{p}) = \# I_\mathfrak{P} = 1$.
+
+The Frobenius element satisfies the congruence for each $\alpha_i$ by definition. Conversely, let
+$\sigma \in G$ satisfy it. For each $i$, both $\sigma(\alpha_i)$ and $\operatorname{Frob}_\mathfrak{P}(\alpha_i)$
+are roots congruent to $\alpha_i^q$ modulo $\mathfrak{P}$, so they are equal. Since $\sigma$ and
+$\operatorname{Frob}_\mathfrak{P}$ agree on generators of $L$, they are equal.
+
+For the last sentence, $\operatorname{disc}(h) = \prod_{i \lt j}(\alpha_i - \alpha_j)^2$
+(<Ref id="01WU" />) is fixed by $G$, which permutes the factors up to sign, so it lies in $K$; it is a
+product of algebraic integers, so it lies in $\mathcal{O}_L \cap K = \mathcal{O}_K$. If
+$\alpha_i - \alpha_j \in \mathfrak{P}$ for some $i \ne j$, then $\operatorname{disc}(h) \in \mathfrak{P} \cap \mathcal{O}_K = \mathfrak{p}$.
+</Proof>
+
+The main application is to cyclotomic extensions. Recall from <Ref id="01X9" /> that for a number field
+$K$, an integer $m \ge 1$ and a primitive $m$-th root of unity $\zeta$ in an algebraic closure of $K$, the
+extension $K(\zeta)/K$ is Galois, and that $\sigma \mapsto a_\sigma$, where
+$\sigma(\xi) = \xi^{a_\sigma}$ for all $\xi \in \mu_m$, is an injective homomorphism
+$\operatorname{Gal}(K(\zeta)/K) \to (\mathbb{Z}/m)^\times$. We write $\mathfrak{p} \nmid m$ to mean
+$m \notin \mathfrak{p}$; if $p$ is the characteristic of $k_\mathfrak{p}$, then $\mathfrak{p} \cap \mathbb{Z} = p\mathbb{Z}$,
+so this means $p \nmid m$.
+
+<Theorem id="03R5" name="Frobenius in cyclotomic extensions">
+Let $K$ be a number field, $m \ge 1$, and $L = K(\zeta)$ with $\zeta$ a primitive $m$-th root of unity.
+Let $\mathfrak{p}$ be a nonzero prime of $\mathcal{O}_K$ with $\mathfrak{p} \nmid m$. Then $\mathfrak{p}$ is
+unramified in $L$, and $\operatorname{Frob}_\mathfrak{p}$ is the element of $\operatorname{Gal}(L/K)$ with
+$$
+\operatorname{Frob}_\mathfrak{p}(\xi) = \xi^{N\mathfrak{p}} \quad \text{for every } \xi \in \mu_m ,
+$$
+that is, $a_{\operatorname{Frob}_\mathfrak{p}} = N\mathfrak{p} \bmod m$. The primes of $L$ over $\mathfrak{p}$
+have residue degree equal to the order of $N\mathfrak{p}$ in $(\mathbb{Z}/m)^\times$. In particular, for
+$K = \mathbb{Q}$ and a prime $p \nmid m$, $\operatorname{Frob}_p$ is the automorphism $\zeta \mapsto \zeta^p$.
+</Theorem>
+
+<Proof>
+The idea is that the $m$-th roots of unity stay distinct modulo any prime not dividing $m$, which we see
+from a product formula.
+
+For $m = 1$ there is nothing to prove, as $L = K$. Let $m \ge 2$. The $m$-th roots of unity are
+$1, \zeta, \dots, \zeta^{m-1}$, the roots of $h = x^m - 1 \in \mathcal{O}_K[x]$, and they generate $L$.
+Since $x^m - 1 = \prod_{j=0}^{m-1}(x - \zeta^j)$, dividing by $x - 1$ gives
+$1 + x + \dots + x^{m-1} = \prod_{j=1}^{m-1}(x - \zeta^j)$, and setting $x = 1$ gives
+$$
+m = \prod_{j=1}^{m-1} (1 - \zeta^j).
+$$
+Let $\mathfrak{P}$ be a prime of $\mathcal{O}_L$ over $\mathfrak{p}$. Then $m \notin \mathfrak{P}$, since
+$\mathfrak{P} \cap \mathcal{O}_K = \mathfrak{p}$ and $m \notin \mathfrak{p}$. If
+$\zeta^i \equiv \zeta^j \pmod{\mathfrak{P}}$ with $0 \le i \lt j \lt m$, then
+$1 - \zeta^{j-i} = \zeta^{-i}(\zeta^i - \zeta^j) \in \mathfrak{P}$, and $1 - \zeta^{j-i}$ is one of the
+factors of $m$ above, so $m \in \mathfrak{P}$, a contradiction. So the roots of $h$ are pairwise
+incongruent modulo $\mathfrak{P}$.
+
+By <Ref id="03R4" />, $\mathfrak{P}$ is unramified, and $\sigma = \operatorname{Frob}_\mathfrak{P}$ satisfies
+$\sigma(\zeta) \equiv \zeta^{N\mathfrak{p}} \pmod{\mathfrak{P}}$. Both sides are $m$-th roots of unity, and
+distinct $m$-th roots of unity are incongruent, so $\sigma(\zeta) = \zeta^{N\mathfrak{p}}$, and then
+$\sigma(\xi) = \xi^{N\mathfrak{p}}$ for every $\xi = \zeta^k$. As this holds for every $\mathfrak{P}$, all
+Frobenius elements over $\mathfrak{p}$ are this one element (as they must be, $G$ being abelian). The
+residue degree is the order of $\sigma$ (<Ref id="03R3" />), which is the order of
+$a_\sigma = N\mathfrak{p} \bmod m$ because $\sigma \mapsto a_\sigma$ is injective.
+</Proof>
+
+In particular $N\mathfrak{p} \bmod m$ always lies in the image of $\operatorname{Gal}(L/K)$ in
+$(\mathbb{Z}/m)^\times$; for $K = \mathbb{Q}$ the image is everything (<Ref id="01X9" />). The theorem
+is the source of the formula $\chi_p(\operatorname{Frob}_\ell) = \ell$ for the cyclotomic character
+(<Ref id="0023" />), and <Ref id="0007" /> uses it to describe how every prime splits in
+$\mathbb{Q}(\zeta_m)$.
+
+Quadratic fields give the second standard example. Let $d \ne 0, 1$ be a squarefree integer and
+$p$ an odd prime with $p \nmid d$. The *Legendre symbol* $\bigl(\frac{d}{p}\bigr)$ is $1$ if $d$ is a
+nonzero square modulo $p$ and $-1$ otherwise. We need *Euler's criterion*:
+$d^{(p-1)/2} \equiv \bigl(\frac dp\bigr) \pmod p$. To see it, note that squaring is a homomorphism of
+$\mathbb{F}_p^\times$ with kernel $\lbrace \pm 1\rbrace$ (as $p$ is odd), so there are exactly $(p-1)/2$
+nonzero squares. If $d \equiv c^2$ then $d^{(p-1)/2} \equiv c^{p-1} \equiv 1$. The polynomial
+$x^{(p-1)/2} - 1$ has at most $(p-1)/2$ roots in the field $\mathbb{F}_p$, and the squares are already
+$(p-1)/2$ of them, so a non-square $d$ has $d^{(p-1)/2} \not\equiv 1$; but its square is
+$d^{p-1} \equiv 1$, so $d^{(p-1)/2} \equiv -1$.
+
+<Theorem id="03R6" name="Frobenius in quadratic fields" label="Proposition">
+Let $d \ne 0, 1$ be a squarefree integer and $p$ an odd prime with $p \nmid d$. Then $p$ is unramified in
+$\mathbb{Q}(\sqrt d)$ and
+$$
+\operatorname{Frob}_p(\sqrt d) = \Bigl(\frac{d}{p}\Bigr)\sqrt d .
+$$
+So $p$ splits completely in $\mathbb{Q}(\sqrt d)$ if $d$ is a square modulo $p$, and stays prime otherwise.
+</Theorem>
+
+<Proof>
+Apply <Ref id="03R4" /> to $h = x^2 - d$, whose roots $\pm\sqrt d$ generate $\mathbb{Q}(\sqrt d)$. Its
+discriminant is $(2\sqrt d)^2 = 4d$, which is not divisible by $p$ because $p$ is odd and $p \nmid d$.
+So $p$ is unramified, and for $\mathfrak{P} \mid p$ the Frobenius element sends $\sqrt d$ to the root
+congruent to
+$$
+\sqrt d^{\,p} = d^{(p-1)/2}\sqrt d \equiv \Bigl(\frac dp\Bigr)\sqrt d \pmod{\mathfrak{P}},
+$$
+by Euler's criterion, which is the root $\bigl(\frac dp\bigr)\sqrt d$. The Galois group is abelian, so
+this is $\operatorname{Frob}_p$. By <Ref id="03R3" />, $p$ splits completely if $\operatorname{Frob}_p = 1$;
+otherwise $f = 2 = [\mathbb{Q}(\sqrt d) : \mathbb{Q}]$ and $g = 1$, so $p$ stays prime.
+</Proof>
+
+## Frobenius elements in infinite Galois extensions
+
+The Galois representations of the proof of Fermat's Last Theorem are representations of
+$G_\mathbb{Q} = \operatorname{Gal}(\overline{\mathbb{Q}}/\mathbb{Q})$, so we need Frobenius elements in
+infinite Galois extensions. The definitions carry over directly, but two things change. The inertia
+group of $\overline{K}/K$ is not trivial, so there the Frobenius element is defined only up to inertia;
+and the facts we used about finite extensions must be proved again, which we do by a compactness
+argument that assembles the finite cases.
+
+Let $K$ be a number field and $L/K$ a Galois extension inside a fixed algebraic closure
+$\overline{K}$, of finite or infinite degree, with group $G = \operatorname{Gal}(L/K)$ and the Krull
+topology (<Ref id="01XZ" />). Let $\mathcal{O}_L$ be the set of elements of $L$ that are integral over
+$\mathbb{Z}$. Recall that $\mathcal{F}(L/K)$ denotes the set of intermediate fields $M$ finite and Galois
+over $K$ (<Ref id="01XY" />). Since every element of $L$ lies in some $M \in \mathcal{F}(L/K)$
+(<Ref id="01Y1" />, part 1), $\mathcal{O}_L$ is the union of the rings $\mathcal{O}_M$, and it is a ring,
+integral over $\mathcal{O}_K$.
+
+A *prime of $L$ over $\mathfrak{p}$* is a prime ideal $\mathfrak{P}$ of $\mathcal{O}_L$ with
+$\mathfrak{P} \cap \mathcal{O}_K = \mathfrak{p}$. One exists by lying over for the integral extension
+$\mathcal{O}_K \subseteq \mathcal{O}_L$ (<Ref id="02AB" />). For
+$M \in \mathcal{F}(L/K)$ put $\mathfrak{P}_M = \mathfrak{P} \cap \mathcal{O}_M$, a prime of $\mathcal{O}_M$
+over $\mathfrak{p}$; then $\mathfrak{P}$ is the union of the $\mathfrak{P}_M$. The residue field
+$k_{\mathfrak{P}_M} = \mathcal{O}_M/\mathfrak{P}_M$ embeds in $\mathcal{O}_L/\mathfrak{P}$, because
+$\mathfrak{P} \cap \mathcal{O}_M = \mathfrak{P}_M$, and $\mathcal{O}_L/\mathfrak{P}$ is the union of these
+finite fields. So $k_\mathfrak{P} = \mathcal{O}_L/\mathfrak{P}$ is a field, algebraic over $k_\mathfrak{p}$,
+and $\mathfrak{P}$ is a maximal ideal. Each $k_{\mathfrak{P}_M}$, with $q^{f_M}$ elements, is exactly the
+set of roots of $x^{q^{f_M}} - x$ in $k_\mathfrak{P}$, since it supplies $q^{f_M}$ roots and the polynomial
+has no more. So every automorphism of $k_\mathfrak{P}$ maps each $k_{\mathfrak{P}_M}$ onto itself.
+
+The decomposition group $D_\mathfrak{P}$, the reduction $\sigma \mapsto \bar\sigma$ and the inertia group
+$I_\mathfrak{P}$ are defined by the same words as in the finite case.
+
+<Theorem id="03R7" name="Decomposition and inertia in infinite extensions" label="Proposition">
+Let $L/K$ be a Galois extension, $K$ a number field, $\mathfrak{p}$ a nonzero prime of $\mathcal{O}_K$,
+$q = N\mathfrak{p}$, and $\mathfrak{P}$ a prime of $L$ over $\mathfrak{p}$.
+
+1. $G$ acts transitively on the primes of $L$ over $\mathfrak{p}$.
+2. For every $M \in \mathcal{F}(L/K)$, restriction maps $D_\mathfrak{P}$ onto the decomposition group
+   $D_{\mathfrak{P}_M}$ of $\mathfrak{P}_M$ in $\operatorname{Gal}(M/K)$.
+3. The map $D_\mathfrak{P} \to \operatorname{Gal}(k_\mathfrak{P}/k_\mathfrak{p})$, $\sigma \mapsto \bar\sigma$,
+   is a surjective homomorphism with kernel $I_\mathfrak{P}$, so
+   $D_\mathfrak{P}/I_\mathfrak{P} \cong \operatorname{Gal}(k_\mathfrak{P}/k_\mathfrak{p})$.
+4. For $\tau \in G$, $D_{\tau\mathfrak{P}} = \tau D_\mathfrak{P}\tau^{-1}$ and $I_{\tau\mathfrak{P}} = \tau I_\mathfrak{P}\tau^{-1}$.
+</Theorem>
+
+The proofs of parts 1 to 3 share one device. Call a subset $X \subseteq G$ *determined on $M$*, for
+$M \in \mathcal{F}(L/K)$, if whether $\sigma \in X$ depends only on $\sigma|_M$. Such a set is a union of
+cosets of $\operatorname{Gal}(L/M)$, finitely many since $\operatorname{Gal}(L/M)$ has finite index. The
+subgroup $\operatorname{Gal}(L/M)$ is open (<Ref id="01Y1" />, part 4), hence closed (<Ref id="01XR" />,
+part 3), so its cosets are closed and $X$ is closed. The group $G$ is profinite (<Ref id="01Y2" />), hence
+compact (<Ref id="01XR" />, part 1). So we have the following principle.
+
+*Compactness principle.* Let $M_0 \in \mathcal{F}(L/K)$ and suppose that for every $M \in \mathcal{F}(L/K)$
+containing $M_0$ we have a nonempty set $X_M \subseteq G$ determined on $M$, with $X_{M'} \subseteq X_M$
+whenever $M \subseteq M'$. Then $\bigcap_M X_M$ is nonempty. Indeed, the $X_M$ are closed, and any
+finitely many $X_{M_1}, \dots, X_{M_r}$ contain $X_{M'}$ for the compositum $M' = M_1 \cdots M_r$, which
+lies in $\mathcal{F}(L/K)$ by <Ref id="01Y1" />, part 3, and is nonempty. A family of closed sets in a
+compact space with this finite intersection property has nonempty intersection.
+
+We also use that for $M \subseteq M'$ in $\mathcal{F}(L/K)$ and $\sigma \in G$, if
+$\sigma(\mathfrak{P}_{M'}) = \mathfrak{P}'_{M'}$ then $\sigma(\mathfrak{P}_M) = \mathfrak{P}'_M$: intersect
+both sides with $\mathcal{O}_M$, using $\sigma(\mathcal{O}_M) = \mathcal{O}_M$ (<Ref id="01Y1" />, part 2).
+
+<Proof>
+(1) Let $\mathfrak{P}'$ be another prime of $L$ over $\mathfrak{p}$. For $M \in \mathcal{F}(L/K)$ let
+$X_M = \lbrace \sigma \in G : \sigma(\mathfrak{P}_M) = \mathfrak{P}'_M\rbrace$, which is determined on $M$.
+It is nonempty: fact 1 for $M/K$ gives $\rho \in \operatorname{Gal}(M/K)$ with
+$\rho(\mathfrak{P}_M) = \mathfrak{P}'_M$, and $\rho$ extends to some $\sigma \in G$ (<Ref id="01Y2" />). By
+the remark before the proof, $X_{M'} \subseteq X_M$ when $M \subseteq M'$. The compactness principle (with
+$M_0 = K$) gives $\sigma$ with $\sigma(\mathfrak{P}_M) = \mathfrak{P}'_M$ for every $M$, and taking the
+union over $M$ gives $\sigma(\mathfrak{P}) = \mathfrak{P}'$.
+
+(2) Restriction maps $D_\mathfrak{P}$ into $D_{\mathfrak{P}_M}$ by the remark before the proof. Let
+$\delta \in D_{\mathfrak{P}_M}$. For $M' \in \mathcal{F}(L/K)$ containing $M$ let
+$X_{M'} = \lbrace \sigma \in G : \sigma|_M = \delta,\ \sigma(\mathfrak{P}_{M'}) = \mathfrak{P}_{M'}\rbrace$,
+determined on $M'$. It is nonempty: by fact 4 for $M'/K$ and the normal subgroup
+$\operatorname{Gal}(M'/M)$, restriction maps $D_{\mathfrak{P}_{M'}}$ onto $D_{\mathfrak{P}_M}$, so some
+$\rho \in D_{\mathfrak{P}_{M'}}$ restricts to $\delta$, and $\rho$ extends to $G$. The sets decrease, so
+some $\sigma$ lies in all of them. Then $\sigma|_M = \delta$, and $\sigma$ fixes $\mathfrak{P}_{M'}$ for
+every $M' \supseteq M$; every $M'' \in \mathcal{F}(L/K)$ lies in such an $M'$ (namely $MM''$), so $\sigma$
+fixes every $\mathfrak{P}_{M''}$ and hence $\mathfrak{P}$. So $\sigma \in D_\mathfrak{P}$ restricts to $\delta$.
+
+(3) Reduction is a homomorphism, by the same computation as in the finite case, and its kernel is
+$I_\mathfrak{P}$ by definition. Let $\psi \in \operatorname{Gal}(k_\mathfrak{P}/k_\mathfrak{p})$. For
+$M \in \mathcal{F}(L/K)$ let $Y_M$ be the set of $\sigma \in G$ with $\sigma|_M \in D_{\mathfrak{P}_M}$ whose
+reduction agrees with $\psi$ on $k_{\mathfrak{P}_M}$; this makes sense because $\psi$ maps
+$k_{\mathfrak{P}_M}$ onto itself, and $Y_M$ is determined on $M$. It is nonempty by fact 2 for $M/K$ and
+<Ref id="01Y2" />. If $M \subseteq M'$, then $Y_{M'} \subseteq Y_M$, by the remark before the proof and
+because $k_{\mathfrak{P}_M} \subseteq k_{\mathfrak{P}_{M'}}$. A $\sigma$ in every $Y_M$ fixes every
+$\mathfrak{P}_M$, so lies in $D_\mathfrak{P}$, and $\bar\sigma$ agrees with $\psi$ on every
+$k_{\mathfrak{P}_M}$, hence on their union $k_\mathfrak{P}$.
+
+(4) If $\sigma\mathfrak{P} = \mathfrak{P}$ then $(\tau\sigma\tau^{-1})(\tau\mathfrak{P}) = \tau\mathfrak{P}$,
+and conversely, so $D_{\tau\mathfrak{P}} = \tau D_\mathfrak{P}\tau^{-1}$. If $\sigma \in I_\mathfrak{P}$ and
+$y = \tau(x) \in \mathcal{O}_L$, then $\tau\sigma\tau^{-1}(y) - y = \tau(\sigma(x) - x) \in \tau\mathfrak{P}$,
+so $\tau I_\mathfrak{P}\tau^{-1} \subseteq I_{\tau\mathfrak{P}}$; applying this to $\tau^{-1}$ and
+$\tau\mathfrak{P}$ gives the reverse inclusion.
+</Proof>
+
+Now the $q$-power map $\operatorname{Frob}_q \colon x \mapsto x^q$ is an automorphism of $k_\mathfrak{P}$ over
+$k_\mathfrak{p}$: it is injective as a field homomorphism, and it maps each finite subfield
+$k_{\mathfrak{P}_M}$ into itself, hence onto itself, so it is onto the union.
+
+<Definition id="03R8" name="Frobenius elements in a Galois extension" notation="$\operatorname{Frob}_\mathfrak{P}$">
+Let $L/K$ be a Galois extension, $K$ a number field, $\mathfrak{p}$ a nonzero prime of $\mathcal{O}_K$ and
+$\mathfrak{P}$ a prime of $L$ over $\mathfrak{p}$. A *Frobenius element* at $\mathfrak{P}$ is an element
+$\sigma \in D_\mathfrak{P}$ with $\bar\sigma = \operatorname{Frob}_{N\mathfrak{p}}$, that is,
+$\sigma(x) \equiv x^{N\mathfrak{p}} \pmod{\mathfrak{P}}$ for all $x \in \mathcal{O}_L$. We write
+$\operatorname{Frob}_\mathfrak{P}$ for any one of them. We say $\mathfrak{p}$ is *unramified* in $L$ if
+$I_\mathfrak{P} = 1$ for one, and hence for every, prime $\mathfrak{P}$ of $L$ over $\mathfrak{p}$.
+</Definition>
+
+The condition $I_\mathfrak{P} = 1$ does not depend on the choice of $\mathfrak{P}$, by parts 1 and 4 of the
+proposition.
+
+By the proposition, Frobenius elements at $\mathfrak{P}$ exist, and they form exactly one coset
+$\operatorname{Frob}_\mathfrak{P} I_\mathfrak{P}$ of the inertia group. Replacing $\mathfrak{P}$ by
+$\tau\mathfrak{P}$ replaces this coset by its conjugate under $\tau$, by the computation in part 1 of
+<Ref id="03R2" />, which did not use finiteness. For a finite extension and $\mathfrak{p}$ unramified, the
+coset has one element and the definition agrees with <Ref id="03R1" />. And the two notions are
+compatible: if $M \in \mathcal{F}(L/K)$ and $\mathfrak{p}$ is unramified in $M$, then for every
+Frobenius element $\sigma$ at $\mathfrak{P}$,
+$$
+\sigma|_M = \operatorname{Frob}_{\mathfrak{P}_M}(M/K),
+$$
+because $\sigma|_M$ satisfies the defining congruence modulo $\mathfrak{P}_M$ on $\mathcal{O}_M$, and that
+element is unique. This is how a Frobenius element in $G_K$ is used: through its images in finite
+quotients.
+
+For $L = \overline{K}$ the residue field $k_\mathfrak{P}$ is an algebraic closure of $k_\mathfrak{p}$. It is
+algebraic over $k_\mathfrak{p}$, and it contains a field with $q^n$ elements for every $n \ge 1$: the
+polynomial $x^{q^n - 1} - 1$ has $q^n - 1$ distinct roots in $\overline{K}$, which stay distinct modulo
+$\mathfrak{P}$ by the argument in the proof of <Ref id="03R5" /> (as $p \nmid q^n - 1$), and together
+with $0$ they are $q^n$ roots of $x^{q^n} - x$ in $k_\mathfrak{P}$, which therefore form a subfield. A
+field $k$ algebraic over $\mathbb{F}_q$ containing a subfield $k_n$ with $q^n$ elements for every $n$ is
+algebraically closed. Indeed, let $E/k$ be a finite extension and $\alpha \in E$. Then $\alpha$ is algebraic
+over $\mathbb{F}_q$, so $\mathbb{F}_q(\alpha)$ is a finite field, with $q^n$ elements say, and its elements
+are roots of $x^{q^n} - x$ (<Ref id="01W6" />, part 1). So are the $q^n$ elements of $k_n$, and the
+polynomial has at most $q^n$ roots in $E$, so $\mathbb{F}_q(\alpha) = k_n \subseteq k$ and $\alpha \in k$.
+
+So for $L = \overline{K}$, part 3 of the proposition reads
+$D_\mathfrak{P}/I_\mathfrak{P} \cong \operatorname{Gal}(\overline{\mathbb{F}}_q/\mathbb{F}_q)$. This is the group
+isomorphic to $\hat{\mathbb{Z}}$ of <Ref id="00OI" />, Example 1, and under that isomorphism the class of
+$\operatorname{Frob}_\mathfrak{P}$ corresponds to the generator $1$.
+
+In a finite extension, inertia is trivial at every unramified prime. In $\overline{\mathbb{Q}}/\mathbb{Q}$
+we can see directly that inertia need not be trivial. Take
+$K = \mathbb{Q}$, $L = \overline{\mathbb{Q}}$, $p = 2$ and $M = \mathbb{Q}(i)$, in which $2$ is ramified with
+$k_{\mathfrak{P}_M} = \mathbb{F}_2$, as we saw after <Ref id="03R1" />. By part 2 of the proposition,
+complex conjugation $c \in D_{\mathfrak{P}_M}$ is $\sigma|_M$ for some $\sigma \in D_\mathfrak{P}$. By part 3,
+applied to the Galois extension $L/M$ and the prime $\mathfrak{P}$ over $\mathfrak{P}_M$, there is
+$\rho \in D_\mathfrak{P} \cap \operatorname{Gal}(L/M)$ with $\bar\rho = \bar\sigma$, since $\bar\sigma$ fixes
+$k_{\mathfrak{P}_M} = \mathbb{F}_2$. Then $\sigma\rho^{-1} \in I_\mathfrak{P}$ and
+$(\sigma\rho^{-1})|_M = c \ne 1$.
+
+Frobenius elements in an infinite extension are used through representations of its Galois group.
+Let $\rho \colon G \to \operatorname{GL}_n(F)$ be a homomorphism,
+for any field $F$. We say $\rho$ is *unramified at $\mathfrak{p}$* if $\rho(I_\mathfrak{P}) = 1$ for one
+prime $\mathfrak{P}$ over $\mathfrak{p}$; then $\rho(I_{\tau\mathfrak{P}}) = \rho(\tau)\rho(I_\mathfrak{P})\rho(\tau)^{-1} = 1$
+for every other. For such $\rho$:
+
+- $\rho(\operatorname{Frob}_\mathfrak{P})$ does not depend on the choice of Frobenius element at $\mathfrak{P}$,
+  since any two differ by an element of $I_\mathfrak{P}$;
+- changing $\mathfrak{P}$ conjugates $\rho(\operatorname{Frob}_\mathfrak{P})$ in $\operatorname{GL}_n(F)$.
+
+So the conjugacy class of $\rho(\operatorname{Frob}_\mathfrak{p})$ in $\operatorname{GL}_n(F)$ is well
+defined, and with it its trace and characteristic polynomial. This is the meaning of
+$\operatorname{tr}\rho(\operatorname{Frob}_\ell)$ in every statement of the form
+"$\operatorname{tr}\rho(\operatorname{Frob}_\ell) = a_\ell$" later in the book.
+
+## Examples
+
+**Quadratic and cyclotomic fields.** In $\mathbb{Q}(i) = \mathbb{Q}(\zeta_4)$, <Ref id="03R5" /> gives
+$\operatorname{Frob}_p(i) = i^p$ for every odd prime $p$: the identity if $p \equiv 1 \pmod 4$ and complex
+conjugation if $p \equiv 3 \pmod 4$. This agrees with <Ref id="03R6" /> for $d = -1$, since by Euler's
+criterion $\bigl(\frac{-1}{p}\bigr) = (-1)^{(p-1)/2}$. So odd $p$ splits in $\mathbb{Z}[i]$ exactly when
+$p \equiv 1 \pmod 4$, as in the opening for $p = 3$ and $p = 5$.
+
+In $\mathbb{Q}(\zeta_5)$, with Galois group $(\mathbb{Z}/5)^\times$ cyclic of order $4$, the Frobenius
+element at $p \ne 5$ is $\sigma_p \colon \zeta_5 \mapsto \zeta_5^p$, and the residue degree of the primes
+over $p$ is the order of $p$ modulo $5$.
+
+| $p$ | $p \bmod 5$ | order $f$ | $g = 4/f$ | $\Phi_5 \bmod p$ |
+| --- | --- | --- | --- | --- |
+| $2$ | $2$ | $4$ | $1$ | irreducible |
+| $11$ | $1$ | $1$ | $4$ | $(x+2)(x+6)(x+7)(x+8)$ |
+| $19$ | $4$ | $2$ | $2$ | $(x^2+5x+1)(x^2-4x+1)$ |
+| $29$ | $4$ | $2$ | $2$ | $(x^2+6x+1)(x^2-5x+1)$ |
+
+The last column, computed independently, factors $\Phi_5 = x^4 + x^3 + x^2 + x + 1$ modulo $p$; its
+factor degrees are $f$ repeated $g$ times, as the Dedekind-Kummer theorem predicts
+(<Ref id="03H9" />), once we know that
+$\mathbb{Z}[\zeta_5]$ is the ring of integers (<Ref id="0007" />).
+
+**A non-abelian example.** Let $L = \mathbb{Q}(\sqrt[3]2, \omega)$ with $\omega = \zeta_3$, the splitting
+field of $h = x^3 - 2$, with Galois group $G \cong S_3$ acting on the roots
+$\alpha_1 = \sqrt[3]{2}$, $\alpha_2 = \omega\sqrt[3]2$, $\alpha_3 = \omega^2\sqrt[3]2$. The discriminant of
+$h$ is $-108 = -2^2 \cdot 3^3$, so for every prime $p \ge 5$, <Ref id="03R4" /> applies: $p$ is unramified,
+and $\operatorname{Frob}_\mathfrak{P}$ permutes the roots as $x \mapsto x^p$ permutes their reductions
+$\bar\alpha_1, \bar\alpha_2, \bar\alpha_3 \in k_\mathfrak{P}$. Those reductions are the three distinct roots
+of $\bar h = x^3 - 2$ in $k_\mathfrak{P}$, and $x \mapsto x^p$ fixes exactly the ones lying in
+$\mathbb{F}_p$. So the number of roots of $x^3 - 2$ in $\mathbb{F}_p$ is the number of roots fixed by
+$\operatorname{Frob}_\mathfrak{P}$.
+
+- $p = 5$: $x^3 - 2 \equiv (x + 2)(x^2 - 2x - 1) \pmod 5$ with the quadratic factor irreducible, so
+  there is one root in $\mathbb{F}_5$. The Frobenius element fixes one root and swaps the other two: it is
+  a transposition, of order $2$. So $f = 2$ and $g = 3$.
+- $p = 7$: $x^3 - 2$ has no root in $\mathbb{F}_7$ (the cubes modulo $7$ are $0, \pm 1$), so the Frobenius
+  element fixes no root: it is a $3$-cycle, and $f = 3$, $g = 2$.
+- $p = 31$: $x^3 - 2 \equiv (x - 4)(x - 7)(x + 11) \pmod{31}$, three roots, so
+  $\operatorname{Frob}_\mathfrak{P} = 1$ and $31$ splits completely into $6$ primes.
+
+Here the Frobenius elements over $5$ form the class of the three transpositions: which transposition
+depends on the prime $\mathfrak{P}$ over $5$, as part 1 of <Ref id="03R2" /> says.
+
+## Exercises
+
+<Exercise id="03R9" difficulty="1" about="03R5">
+Let $K = \mathbb{Q}(i)$ and $L = K(\zeta_3)$. Use <Ref id="03R5" /> to find the Frobenius element and the
+residue degree in $L/K$ of the primes $(2 + i)$ and $(7)$ of $\mathbb{Z}[i]$. (You may use that
+$(2 + i)$ has norm $5$ and that $7$ stays prime in $\mathbb{Z}[i]$.)
+
+<Solution>
+Here $m = 3$, and neither prime contains $3$: $N(2+i) = 5$ and $N(7) = 49$ are prime to $3$. So both are
+unramified in $L$, and $a_{\operatorname{Frob}} = N\mathfrak{p} \bmod 3$.
+
+For $\mathfrak{p} = (2 + i)$: $N\mathfrak{p} = 5 \equiv 2 \pmod 3$, so $\operatorname{Frob}_\mathfrak{p}(\zeta_3) = \zeta_3^2$,
+the nontrivial element of $\operatorname{Gal}(L/K)$. Its order is $2$, so the residue degree is $2$ and
+$(2 + i)$ stays prime in $L$.
+
+For $\mathfrak{p} = (7)$: $N\mathfrak{p} = 49 \equiv 1 \pmod 3$, so $\operatorname{Frob}_\mathfrak{p} = 1$, and
+$(7)$ splits completely into two primes of $L$. Over $\mathbb{Q}$, $L = \mathbb{Q}(\zeta_{12})$ and $7$ has
+order $2$ modulo $12$, so $f(\mathfrak{P}/7) = 2$; this is consistent, since the residue degree $2$ is
+already reached in $\mathbb{Q}(i)$.
+</Solution>
+</Exercise>
+
+<Exercise id="03RA" difficulty="2" about="03R4">
+Let $K$ be a number field, $h \in \mathcal{O}_K[x]$ monic of degree $n$ with $\operatorname{disc}(h) \notin \mathfrak{p}$,
+$L$ its splitting field over $K$, and $\mathfrak{P}$ a prime of $L$ over $\mathfrak{p}$. Number the roots
+$\alpha_1, \dots, \alpha_n$ of $h$, so that $\operatorname{Frob}_\mathfrak{P}$ gives a permutation of
+$\lbrace 1, \dots, n\rbrace$. Show that the lengths of the cycles of this permutation are the degrees of the
+irreducible factors of $h$ modulo $\mathfrak{p}$ (*Dedekind's theorem*). Check it against the
+$x^3 - 2$ example.
+
+<Hint>
+
+The reductions $\bar\alpha_i$ are distinct, and $\operatorname{Frob}_\mathfrak{P}$ acts on them as
+$x \mapsto x^q$. What is the orbit of $\bar\alpha_i$ under this map?
+
+</Hint>
+
+<Solution>
+Let $q = N\mathfrak{p}$ and $\sigma = \operatorname{Frob}_\mathfrak{P}$, which exists by <Ref id="03R4" />.
+Reduction modulo $\mathfrak{P}$ gives $\bar h = \prod_i (x - \bar\alpha_i)$ in $k_\mathfrak{P}[x]$, and
+the $\bar\alpha_i$ are distinct by <Ref id="03R4" />. So $\bar h$, which is the reduction of $h$ modulo
+$\mathfrak{p}$ viewed in $k_\mathfrak{P}[x]$, is separable, and $i \mapsto \bar\alpha_i$ identifies
+$\lbrace 1, \dots, n\rbrace$ with the roots of $\bar h$ in $k_\mathfrak{P}$. Under this identification
+$\sigma$ acts as $\beta \mapsto \beta^q$, because $\overline{\sigma(\alpha_i)} = \bar\alpha_i^{\,q}$.
+
+The cycle of $\sigma$ through $\beta = \bar\alpha_i$ is $\beta, \beta^q, \beta^{q^2}, \dots$. Let $g$ be the
+minimal polynomial of $\beta$ over $k_\mathfrak{p}$, of degree $d$. By <Ref id="01W5" />, part 1,
+$\beta, \beta^q, \dots, \beta^{q^{d-1}}$ are distinct and $g = \prod_{j=0}^{d-1}(x - \beta^{q^j})$; also
+$\beta^{q^d} = \beta$, since $\beta$ lies in $k_\mathfrak{p}(\beta)$, which has $q^d$ elements. So the cycle
+through $\beta$ has length $d$ and consists of the roots of $g$. Each monic irreducible factor of $\bar h$
+in $k_\mathfrak{p}[x]$ is the minimal polynomial of each of its roots, and the factors are distinct since
+$\bar h$ is separable. So cycles correspond to irreducible factors, with length equal to degree.
+
+For $x^3 - 2$ modulo $5$ the factor degrees are $1, 2$, matching a transposition; modulo $7$ they are $3$,
+matching a $3$-cycle; modulo $31$ they are $1, 1, 1$, matching the identity.
+</Solution>
+</Exercise>
+
+<Exercise id="03RB" difficulty="2" about="03R2">
+Let $L_1, L_2$ be finite Galois extensions of a number field $K$ inside a common algebraic closure, and
+$\mathfrak{p}$ a nonzero prime of $\mathcal{O}_K$. Show that $\mathfrak{p}$ splits completely in the
+compositum $L_1L_2$ if and only if it splits completely in both $L_1$ and $L_2$.
+
+<Solution>
+Let $L = L_1L_2$, which is Galois over $K$, with $G = \operatorname{Gal}(L/K)$, and let $\mathfrak{P}$ be a
+prime of $L$ over $\mathfrak{p}$. The map $r \colon G \to \operatorname{Gal}(L_1/K) \times \operatorname{Gal}(L_2/K)$,
+$\sigma \mapsto (\sigma|_{L_1}, \sigma|_{L_2})$, is injective, since $L$ is generated by $L_1$ and $L_2$.
+
+If $\mathfrak{p}$ splits completely in $L$, then it is unramified there and $\operatorname{Frob}_\mathfrak{P} = 1$
+(<Ref id="03R3" />), so by <Ref id="03R2" />, part 3, it is unramified in $L_i$ with Frobenius
+$\operatorname{Frob}_\mathfrak{P}|_{L_i} = 1$, and it splits completely in $L_i$.
+
+Conversely, suppose $\mathfrak{p}$ splits completely in $L_1$ and $L_2$. By fact 4 of the first section,
+the image of $I_\mathfrak{P}$ in $\operatorname{Gal}(L_i/K)$ is the inertia group of
+$\mathfrak{P} \cap \mathcal{O}_{L_i}$, which is trivial. So $r(I_\mathfrak{P}) = 1$, and as $r$ is injective,
+$I_\mathfrak{P} = 1$: $\mathfrak{p}$ is unramified in $L$. Now $r(\operatorname{Frob}_\mathfrak{P}) =
+(\operatorname{Frob}_{\mathfrak{P}_1}, \operatorname{Frob}_{\mathfrak{P}_2}) = (1, 1)$, where
+$\mathfrak{P}_i = \mathfrak{P} \cap \mathcal{O}_{L_i}$, so $\operatorname{Frob}_\mathfrak{P} = 1$ and
+$\mathfrak{p}$ splits completely in $L$.
+</Solution>
+</Exercise>
+
+<Exercise id="03RC" difficulty="1" about="03R1">
+Show that, for $\mathfrak{P}$ unramified in a finite Galois extension $L/K$, the inverse
+$\operatorname{Frob}_\mathfrak{P}^{-1}$ (the geometric Frobenius) is the unique $\sigma \in G$ with
+$\sigma(x)^{N\mathfrak{p}} \equiv x \pmod{\mathfrak{P}}$ for all $x \in \mathcal{O}_L$. What does it do to
+$\zeta_m$ in $K(\zeta_m)$ for $\mathfrak{p} \nmid m$?
+
+<Solution>
+Put $\tau = \operatorname{Frob}_\mathfrak{P}^{-1}$ and $q = N\mathfrak{p}$. For $x \in \mathcal{O}_L$, apply the
+defining congruence of $\operatorname{Frob}_\mathfrak{P}$ to $\tau(x) \in \mathcal{O}_L$:
+$x = \operatorname{Frob}_\mathfrak{P}(\tau(x)) \equiv \tau(x)^q \pmod{\mathfrak{P}}$. Conversely, if
+$\sigma(x)^q \equiv x$ for all $x$, then $\sigma \in D_\mathfrak{P}$ (for $x \in \mathfrak{P}$, $\sigma(x)^q \in \mathfrak{P}$
+and $\mathfrak{P}$ is prime, so $\sigma(x) \in \mathfrak{P}$; then argue as in <Ref id="03R0" />), and
+$\bar\sigma$ is the inverse of $\operatorname{Frob}_q$ on $k_\mathfrak{P}$. As reduction is injective on
+$D_\mathfrak{P}$, $\sigma = \tau$.
+
+In $K(\zeta_m)$, $\tau(\zeta_m) = \zeta_m^{b}$ where $b$ is the inverse of $N\mathfrak{p}$ modulo $m$, since
+$\tau$ is the inverse of $\zeta_m \mapsto \zeta_m^{N\mathfrak{p}}$. So with the geometric convention the
+cyclotomic character takes the value $N\mathfrak{p}^{-1}$ at Frobenius.
+</Solution>
+</Exercise>
+
+<Exercise id="03RD" difficulty="3" about="03R2">
+Let $L = \mathbb{Q}(\sqrt[3]2, \omega)$ as in the examples, $M = \mathbb{Q}(\sqrt[3]{2})$, and for a prime
+$\mathfrak{P}$ of $L$ over $5$ let $\operatorname{Frob}_\mathfrak{P}$ be the transposition fixing the root
+$\alpha_k$, and $\mathfrak{P}_M = \mathfrak{P} \cap \mathcal{O}_M$.
+
+1. Show that $\mathfrak{P} \mapsto \operatorname{Frob}_\mathfrak{P}$ is a bijection from the primes of $L$ over
+   $5$ to the three transpositions.
+2. Using <Ref id="03R2" />, part 4, show that $f(\mathfrak{P}_M/5) = 2$ when $k \ne 1$.
+3. Deduce that $5\mathcal{O}_M = \mathfrak{q}_1\mathfrak{q}_2$ with residue degrees $1$ and $2$, and that
+   $f(\mathfrak{P}_M/5) = 1$ when $k = 1$.
+
+<Hint>
+
+$\operatorname{Frob}_\mathfrak{P}(L/M)$ lies in $\operatorname{Gal}(L/M)$, the subgroup of elements fixing
+$\alpha_1$. For part 3, count the primes of $L$ over each prime of $M$.
+
+</Hint>
+
+<Solution>
+From the examples, $5$ is unramified in $L$ with $f = 2$, $g = 3$, and the Frobenius elements over $5$ form
+the class of transpositions.
+
+(1) By <Ref id="03R2" />, part 1, $\tau\mathfrak{P} \mapsto \tau\operatorname{Frob}_\mathfrak{P}\tau^{-1}$, so the
+map is onto the conjugacy class of transpositions, which has $3$ elements. There are $g = 3$ primes, so it
+is a bijection.
+
+(2) Let $H = \operatorname{Gal}(L/M)$, of order $2$, generated by the transposition $t$ fixing $\alpha_1$. Write
+$f_M = f(\mathfrak{P}_M/5)$. The residue fields form a tower
+$\mathbb{F}_5 \subseteq k_{\mathfrak{P}_M} \subseteq k_\mathfrak{P}$, so $f_M$ divides $f = 2$. By
+<Ref id="03R2" />, part 4, $\sigma^{f_M} = \operatorname{Frob}_\mathfrak{P}(L/M) \in H$, where
+$\sigma = \operatorname{Frob}_\mathfrak{P}$. If $k \ne 1$ then $\sigma \ne t$, so $\sigma \notin H$, and
+$f_M = 1$ is impossible. Hence $f_M = 2$.
+
+(3) By (1) and (2), two of the three primes of $L$ over $5$ lie over primes of $M$ of residue degree $2$.
+In $M$ the primes over $5$ satisfy $\sum e_i f_i = 3$ (<Ref id="00Q3" />), and every $e_i = 1$:
+ramification indices multiply in towers, and $e(\mathfrak{P}/5) = 1$ for every $\mathfrak{P}$ of $L$.
+A prime of degree $2$ uses up $2$
+of the $3$, so there is exactly one, $\mathfrak{q}_2$, and the rest is one prime $\mathfrak{q}_1$ of degree
+$1$. Over $\mathfrak{q}_2$, a prime $\mathfrak{P}$ of $L$ has $f(\mathfrak{P}/\mathfrak{q}_2) = 2/2 = 1$, so
+there are $[L : M] = 2$ primes of $L$ over $\mathfrak{q}_2$ ($e = 1$, $f = 1$, $efg = 2$). Over
+$\mathfrak{q}_1$, $f(\mathfrak{P}/\mathfrak{q}_1) = 2$, so there is exactly one. The two primes with
+$k \ne 1$ lie over $\mathfrak{q}_2$ by (2), so they are the two primes over $\mathfrak{q}_2$, and the prime
+with $k = 1$ lies over $\mathfrak{q}_1$: its $f_M$ is $1$. This matches $x^3 - 2 \equiv (x + 2)(x^2 - 2x - 1) \pmod 5$.
+</Solution>
+</Exercise>
+
+## Where this leads
+
+The cyclotomic case, <Ref id="03R5" />, is used at once in <Ref id="0007" /> to find how every prime splits
+in $\mathbb{Q}(\zeta_n)$, and it gives the value $\chi_p(\operatorname{Frob}_\ell) = \ell$ of the cyclotomic
+character (<Ref id="0023" />). The Chebotarev density theorem (<Ref id="00QI" /> for cyclotomic extensions,
+<Ref id="0021" /> in general) says that every conjugacy class of a Galois group is
+$\operatorname{Frob}_\mathfrak{p}$ for a positive proportion of primes; this is how traces of Frobenius
+determine a Galois representation and how the auxiliary primes of the Taylor-Wiles method are found.
+Artin $L$-functions (<Ref id="003F" />) are Euler products over the characteristic polynomials of
+$\rho(\operatorname{Frob}_\mathfrak{p})$, and the Galois groups $G_{K,S}$ of extensions unramified
+outside a finite set $S$ (<Ref id="00QV" />) are generated topologically by Frobenius elements. Finally,
+the decomposition group in $G_K$ is identified with the absolute Galois group of the completion
+$K_\mathfrak{p}$ in <Ref id="00QB" />.
