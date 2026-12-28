@@ -164,6 +164,10 @@ test('unit order: followed where requires allows; conflicts and omissions report
   assert.deepEqual(plain.units[0].hidden, ['A004']);
   assert.equal(plain.refs.get('A002'), 'U 101.3');
   assert.equal(plain.refs.has('A004'), false);
+  // The overview is page 0, a redirect hub or not, and the other pages count from 1.
+  const withIntro = layoutUnits(nodes, [{ id: 'u', code: 'U 101', overview: 'A004' }]);
+  assert.equal(withIntro.refs.get('A004'), 'U 101.0');
+  assert.equal(withIntro.refs.get('A001'), 'U 101.1');
   const ordered = layoutUnits(nodes, [{ id: 'u', code: 'U 101', order: ['A002', 'A003', 'A001'] }]);
   // A003 needs A001, so A001 moves up just enough.
   assert.deepEqual(ordered.units[0].pages, ['A002', 'A001', 'A003']);

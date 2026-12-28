@@ -44,7 +44,9 @@ const data = {
     difficultyLabel: DIFFICULTY_LABEL[u.difficulty],
     minutes: u.minutes,
     url: unitUrl(u.id),
-    pages: (u.overview ? [u.overview, ...u.pages] : u.pages).map((p) => ({ id: p.id, title: texToPlain(p.data.title), url: nodeUrl(p.id) })),
+    // The introduction comes first, as page 0.
+    intro: !!u.overview,
+    pages: (u.overview ? [u.overview, ...u.pages] : u.pages).map((p) => ({ id: p.id, title: p === u.overview ? 'Introduction' : texToPlain(p.data.title), url: nodeUrl(p.id) })),
   })),
   difficulties: DIFFICULTIES.map((d) => ({ key: d, label: DIFFICULTY_LABEL[d] })),
   edges: shown.flatMap((n) => [
@@ -598,7 +600,7 @@ const pageCount = (u: (typeof units.list)[number]) => u.pages.length + (u.overvi
             <a class="btn btn--primary" href="${u.url}">Open unit <span class="btn__arrow" aria-hidden="true">→</span></a>
             <button type="button" class="btn" id="map-expand">Show its pages</button>
           </div>
-          <ol class="map-unit-pages">${pages}</ol>`,
+          <ol class="map-unit-pages" start="${u.intro ? 0 : 1}">${pages}</ol>`,
           true,
         );
         document.getElementById('map-expand')!.addEventListener('click', () => showView('unit', undefined, u.id));
