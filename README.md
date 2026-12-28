@@ -78,9 +78,9 @@ Other commands:
 
 Errors (exit code 1): front matter that fails `schema/node.schema.json`; a filename id that differs
 from the front matter id, or a filename that is not `<ID>-<lowercase-kebab-slug>.mdx`; duplicate ids;
-`requires`, `recommended` or `<Ref id>` pointing to an unknown id; a node listing itself; cycles in
+`requires`, `recommended`, `<Ref id>` or `<Ref unit>` pointing to an unknown id; a node listing itself; cycles in
 `requires` (the cycle is printed); a missing root `0000`; orphans, i.e. nodes from which no chain of
-dependants leads up to `0000` (unit overviews with `redirect: true` excepted); the unit rules (see CONTRACT.md); ids outside a claimed block;
+dependants leads up to `0000` (pages marked `scope: course` and unit overviews with `redirect: true` excepted); the unit rules (see CONTRACT.md); ids outside a claimed block;
 open needs on a reviewed page; a drafted or later page without `written_by`; prose over 2500 words from `drafted` on (unless tagged
 `needs-split`); reference codes written into a body; a bare `{`, `}` or `<` outside maths, code and
 components (it breaks the MDX build); a unit `order` that contradicts `requires`.

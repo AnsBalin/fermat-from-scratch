@@ -38,6 +38,7 @@ async function textNames(): Promise<TextNames> {
       const name = text ?? (number ? undefined : long ? (r.long ?? r.name) : r.name);
       return name ? `${name} (${resultLabel(r)})` : resultLabel(r);
     },
+    unit: (id) => (units.byId.has(id) ? `[${units.byId.get(id)!.title}](${mdUrl(unitUrl(id))})` : id),
     label: (id) => results.has(id) ? resultLabel(results.get(id)!) : undefined,
     cite: (key, at) => `[${cite(key, at)}]`,
     source: (s) => parseResultSource(s).map((x: { key: string; at?: string; adapted?: boolean }) => `${x.adapted ? 'adapted from ' : ''}${cite(x.key, x.at)}`).join('; '),

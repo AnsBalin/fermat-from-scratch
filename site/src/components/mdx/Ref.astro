@@ -5,17 +5,20 @@ import { renderInlineTex, texToPlain } from '../../lib/tex';
 // theorem (Theorem ALG 101.7.4)", or "Lemma ALG 101.7.2" when it has no name. <Ref id="0190" long />
 // uses the result's long name. <Ref id="0190" number /> gives only the reference, "Theorem ALG 101.7.4",
 // for text that already names the result. <Ref id="...">custom text</Ref> overrides the link text.
-import { getGraph } from '../../lib/graph';
+// <Ref unit="rings" /> links to a whole unit, using its title.
+import { getGraph, getUnits, unitUrl } from '../../lib/graph';
 import { pageUrl } from '../../lib/rewrites';
 import { getResults, resultUrl, resultLabel } from '../../lib/results';
 
 interface Props {
-  id: string;
+  id?: string;
+  unit?: string;
   long?: boolean;
   number?: boolean;
 }
 
-const { id, long = false, number = false } = Astro.props;
+const { id = '', unit: unitId, long = false, number = false } = Astro.props;
+const unit = unitId ? (await getUnits()).byId.get(unitId) : undefined;
 const g = await getGraph();
 const target = g.byId.get(id);
 const result = target ? undefined : (await getResults(Astro.locals.rewrites)).get(id);
@@ -31,7 +34,11 @@ const resultText = result
 ---
 
 {
-  target ? (
+  unit ? (
+    <a class="node-ref" href={unitUrl(unit.id)} title={unit.summary}>
+      {hasText ? <slot /> : unit.title}
+    </a>
+  ) : target ? (
     <a class="node-ref" href={await pageUrl(id, Astro.locals.rewrites)} title={texToPlain(target.data.summary)}>
       {hasText ? <slot /> : <Fragment set:html={renderInlineTex(target.data.title)} />}
     </a>
@@ -41,7 +48,7 @@ const resultText = result
     </a>
   ) : (
     <span class="node-ref node-ref--missing" title="Unknown id: run npm run check">
-      {hasText ? <slot /> : `[missing ${id}]`}
+      {hasText ? <slot /> : `[missing ${unitId ?? id}]`}
     </span>
   )
 }

@@ -7,6 +7,8 @@
 export interface TextNames {
   /** Text for <Ref id />; `text` is the link's own words, if it has any. */
   ref(id: string, opts: { number: boolean; long: boolean; text?: string }): string;
+  /** The title of a unit, for <Ref unit />. */
+  unit(id: string): string;
   /** "Lemma ALG 101.7.2" */
   label(id: string): string | undefined;
   /** "[DDT, Lemma 4.11]" */
@@ -46,7 +48,7 @@ export function pageText(mdx: string, names: TextNames): string {
 
   let s = mdx.replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
   s = replace(s, 'Notation', () => '');
-  s = replace(s, 'Ref', (a, text) => names.ref(a.id, { number: 'number' in a, long: 'long' in a, text: text || undefined }));
+  s = replace(s, 'Ref', (a, text) => a.unit ? text || names.unit(a.unit) : names.ref(a.id, { number: 'number' in a, long: 'long' in a, text: text || undefined }));
   s = replace(s, 'Cite', (a) => names.cite(a.key, a.at));
   s = replace(s, 'Diagram', (a, inner) => block(`[Diagram: ${a.alt}]\n\n${a.caption ?? ''}${inner.trim()}`));
   s = replace(s, 'Figure', (a, inner) => block(`[Figure: ${a.alt ?? ''}]\n\n${a.caption ?? ''}${inner.trim()}`));

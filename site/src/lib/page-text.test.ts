@@ -4,6 +4,7 @@ import { pageText, type TextNames } from './page-text.ts';
 
 const names: TextNames = {
   ref: (id, o) => o.text ?? (o.number ? `Lemma ${id}` : `name of ${id}`),
+  unit: (id) => `unit ${id}`,
   label: (id) => ({ '0001': 'Lemma X 1.1', '0002': 'Exercise X 1.1' })[id],
   cite: (key, at) => `[${key}${at ? `, ${at}` : ''}]`,
   source: (s) => s,
@@ -27,6 +28,7 @@ test('exercises keep their hints and solutions', () => {
 
 test('links, citations, figures and comments become words', () => {
   assert.equal(text('See <Ref id="0003" /> or <Ref id="0003">this</Ref> <Cite key="ddt" at="Ch. 2" />.{/* NEEDS: x */}'), 'See name of 0003 or this [ddt, Ch. 2].');
+  assert.equal(text('In <Ref unit="rings" />, or <Ref unit="rings">there</Ref>.'), 'In unit rings, or there.');
   assert.equal(text('<Diagram name="a" alt="A > B">\n\nCaption $x$.\n\n</Diagram>'), '[Diagram: A > B]\n\nCaption $x$.');
   assert.equal(text('<Notation id="0009" symbol="$x$" />'), '');
 });
