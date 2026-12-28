@@ -1,4 +1,4 @@
-// The plain text files for readers' AI tools: /nodes/<id>.md, /units/<id>.md and /llms.txt.
+// The plain text files for readers' AI tools: /nodes/<id>.md, /contents/<id>.md and /llms.txt.
 // A page's file has the page itself, then the statement of every earlier result it uses, so that it
 // can be understood without opening anything else.
 import { REF_RE } from '../../../tools/lib/results.mjs';
