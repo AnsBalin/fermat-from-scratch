@@ -7,7 +7,6 @@ const names: TextNames = {
   label: (id) => ({ '0001': 'Lemma X 1.1', '0002': 'Exercise X 1.1' })[id],
   cite: (key, at) => `[${key}${at ? `, ${at}` : ''}]`,
   source: (s) => s,
-  unit: (id) => `unit ${id}`,
 };
 const text = (s: string) => pageText(s, names);
 

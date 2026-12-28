@@ -12,10 +12,6 @@ import Theorem from './Theorem.astro';
 import Definition from './Definition.astro';
 import Proof from './Proof.astro';
 import Notation from './Notation.astro';
-// Used by content/history.mdx only; the checker does not allow them in the pages of the book.
-import Picture from './Picture.astro';
-import Pictures from './Pictures.astro';
-import Unit from './Unit.astro';
 
 export const mdxComponents = {
   Ref,
@@ -31,7 +27,4 @@ export const mdxComponents = {
   Definition,
   Proof,
   Notation,
-  Picture,
-  Pictures,
-  Unit,
 };

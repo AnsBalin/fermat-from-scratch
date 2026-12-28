@@ -41,10 +41,6 @@ async function textNames(): Promise<TextNames> {
     label: (id) => results.has(id) ? resultLabel(results.get(id)!) : undefined,
     cite: (key, at) => `[${cite(key, at)}]`,
     source: (s) => parseResultSource(s).map((x: { key: string; at?: string; adapted?: boolean }) => `${x.adapted ? 'adapted from ' : ''}${cite(x.key, x.at)}`).join('; '),
-    unit: (id) => {
-      const u = units.byId.get(id)!;
-      return `[${u.title} (${u.code})](${mdUrl(unitUrl(id))})`;
-    },
   };
 }
 
