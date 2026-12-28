@@ -182,7 +182,7 @@ export function getUnits(): Promise<Units> {
 }
 
 export function unitUrl(id: string): string {
-  return withBase(`/contents/${id}/`);
+  return withBase(`/units/${id}/`);
 }
 
 // ------------------------------------------------------------------ previous and next
