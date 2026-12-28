@@ -10,7 +10,7 @@ _Fermat From Scratch_ is a project to map out the proof of [Fermat's Last Theore
 
 It is intended to be entirely self-contained, meaning that it does not rely on any prerequisite knowledge or imported theorems. The result is this---frankly---_huge_ book, which spans a great deal of undergraduate and graduate mathematics before even getting into Ribet's theorem or the modularity theorem.
 
-How huge, you ask? Certainly larger than I had assumed it would be _a priori_. At the time of writing, the text runs to around 3.7 million words (not including mathematical symbols), spread across 800 pages and grouped into 45 '[Units](/units/)'. That makes it longer than Proust's _In Search of Lost Time_ and even Steven Erikson's _Malazan Book of the Fallen_ (though, mercifully, shorter than Robert Jordan's _The Wheel of Time_).
+How huge, you ask? Certainly larger than I had assumed it would be _a priori_. At the time of writing, the text runs to around 3.7 million words (not including mathematical symbols), spread across 800 pages and grouped into 45 '[Units](/contents/)'. That makes it longer than Proust's _In Search of Lost Time_ and even Steven Erikson's _Malazan Book of the Fallen_ (though, mercifully, shorter than Robert Jordan's _The Wheel of Time_).
 
 ## Why is this?
 
@@ -42,7 +42,7 @@ Where applicable, the foot of a page also gives references to Lean proofs: the n
 
 It's worth first having a look at the [Map](/map/) to get a sense of this book's scope, and a rough idea of its internal dependencies.
 
-Otherwise, look at the [Units](/units/) page and dive into whatever topic you like.
+Otherwise, look at the [Contents](/contents/) page and dive into whatever topic you like.
 
 Look out for the bookmark icon (<svg viewBox="0 0 16 16" width="16" height="16" style="vertical-align: -0.15em" role="img" aria-label="a ribbon"><path d="M4 2h8v12l-4-3.2L4 14z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>) next to every section heading and boxed result. This will add a reference to your bookmarks list that lets you quickly return to a location in the future. The bookmarks dropdown provides a link to copy your bookmarks to another device.
 

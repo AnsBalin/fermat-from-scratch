@@ -21,7 +21,7 @@ CONTRACT.md                    the shared contract
 CLAUDE.md                      rules for AI sessions
 schema/node.schema.json        JSON Schema for node front matter (source of truth)
 content/nodes/<ID>-<slug>.mdx  one file per node
-content/introduction.mdx       the text of the Introduction page, where "Start here" goes
+content/introduction.mdx       the text of the Introduction page, where "Introduction" on the front page goes
 content/about.md               the text of the About page (plain Markdown)
 content/history.mdx            the text of the history page; its pictures are in site/public/history/
 content/units.yaml             the units (courses) that group the nodes
@@ -42,7 +42,7 @@ site/                          Astro site that renders content/nodes
   src/components/mdx/          components usable in node bodies
   src/lib/search.ts            the search: matching and ranking, in the reader's browser
   src/lib/bookmarks.ts         bookmarks, kept in the reader's browser (bookmark-store.ts reads and writes them)
-  src/lib/ai-text.ts           plain text copies for AI tools: /llms.txt, /nodes/<id>.md, /units/<id>.md (page-text.ts turns components into text)
+  src/lib/ai-text.ts           plain text copies for AI tools: /llms.txt, /nodes/<id>.md, /contents/<id>.md (page-text.ts turns components into text)
   src/components/interactives/ React widgets for <Interactive name="..." />, see registry.ts
   src/pages/                   / (contents), /nodes/[id], /map
   public/diagrams/             SVG diagrams for <Figure>

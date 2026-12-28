@@ -5,8 +5,8 @@ import type { SearchRecord } from './search.ts';
 
 const record = (type: SearchRecord['type'], id: string, kind: string, name: string, code: string, url: string): SearchRecord => ({ id, type, kind, name, code, url, place: '', text: '', uses: 0 });
 const records = [
-  record('unit', 'groups', 'Unit', 'Groups', 'ALG 101', '/units/groups/'),
-  record('unit', 'curves', 'Unit', 'Curves', 'EC 201', '/units/curves/'),
+  record('unit', 'groups', 'Unit', 'Groups', 'ALG 101', '/contents/groups/'),
+  record('unit', 'curves', 'Unit', 'Curves', 'EC 201', '/contents/curves/'),
   record('page', '0001', 'Page', 'Tenth', 'ALG 101.10', '/nodes/0001/'),
   record('page', '0002', 'Page', 'Second', 'ALG 101.2', '/nodes/0002/'),
   record('page', '0003', 'Page', 'Curves, an overview', 'EC 201', '/nodes/0003/'),
