@@ -48,7 +48,7 @@ Look out for the bookmark icon (<svg viewBox="0 0 16 16" width="16" height="16" 
 
 ## How to contribute
 
-Use the "Report a problem" button at the bottom of any page to flag an issue (the more detail, the better!).
+I welcome direct contributions via [the GitHub repo](https://github.com/AnsBalin/fermat-from-scratch). Otherwise, use the "Report a problem" button at the bottom of any page to flag an issue (the more detail, the better!).
 
 ## Licence
 
