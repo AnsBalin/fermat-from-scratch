@@ -193,6 +193,22 @@ test('pages of an optional unit need not reach the root, and nothing on the rout
   assert.deepEqual(w.check().errors.map((e) => [e.code, e.id]), [['orphan', '000Z']]);
 });
 
+test('a link to a unit must name one', (t) => {
+  const w = workspace(t);
+  edit(w.file('0004'), (s) => s + '\nSee <Ref unit="basics" />.\n');
+  assert.deepEqual(w.check().errors, []);
+  edit(w.file('0004'), (s) => s + '\nSee <Ref unit="nowhere" />.\n');
+  assert.deepEqual(codes(w.check().errors), ['dangling-ref']);
+});
+
+test('a page nothing uses is an orphan unless marked scope: course', (t) => {
+  const w = workspace(t);
+  for (const id of ['0000', '0001', '0003', '0004', '000Z']) edit(w.file(id), (s) => s.replace(/"0002"(, )?/g, '').replace('<Ref id="0002" />', ''));
+  assert.deepEqual(w.check().errors.map((e) => [e.code, e.id]), [['orphan', '0002']]);
+  addFrontMatter(w.file('0002'), 'scope: course');
+  assert.deepEqual(w.check().errors, []);
+});
+
 test('redirect hubs must be hubs', (t) => {
   const w = workspace(t);
   addFrontMatter(w.file('0002'), 'redirect: true');

@@ -73,7 +73,8 @@ change; ids never change.
   may set `redirect: true`: it is then left out of the unit's numbering and the map. No other page may
   (`redirect-not-overview`).
 - Reference another node in prose with the MDX component `<Ref id="00A7" />` (renders as a link
-  with the target's title). Do not hard-code URLs between nodes.
+  with the target's title). Do not hard-code URLs between nodes. `<Ref unit="rings" />` links to a whole
+  unit in the same way; use it only when no single page or result is meant.
 - Results (theorems, lemmas, definitions, notation) take ids from the same space and the same
   claimed blocks: see "Results" below. A page id and a result id never coincide.
 
@@ -304,7 +305,7 @@ A node earns its place through the chain of nodes that use it up to `0000`; this
 `requires`, never written down. Reaching `0000` only through unit overview hubs does not count:
 the checker warns `unanchored`. Nodes that are there for course completeness (material a full
 course at that level teaches and later units may lean on, without a current consumer) set
-`scope: course`.
+`scope: course`, and are then allowed not to reach `0000` at all.
 
 ### Units
 
@@ -312,7 +313,8 @@ Units group the nodes into courses that a reader can take in order. Early units 
 undergraduate and graduate courses; later ones follow the papers of the proof. Units are listed in
 `content/units.yaml` (schema: `schema/units.schema.json`), each with an `id` (lowercase-kebab),
 a course `code`, `title`, `difficulty` (`undergraduate | graduate | advanced`), one-sentence `summary` and an
-optional `overview` node (usually a chapter hub in that unit). Every node names exactly one unit
+optional `overview` node that introduces it (no unit has one at present: the unit's own page lists its
+pages, so link to the unit with `<Ref unit>`). Every node names exactly one unit
 in its `unit` field.
 
 - **Optional units.** `optional: true` marks a unit that the proof does not use and that is kept for its own

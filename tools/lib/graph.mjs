@@ -37,6 +37,8 @@ const STATUS_RANK = { stub: 0, outlined: 1, drafted: 2, reviewed: 3, polished: 4
 
 export const ID_RE = /^[0-9A-Z]{4}$/;
 export const FILENAME_RE = /^([0-9A-Z]{4})-([a-z0-9]+(?:-[a-z0-9]+)*)\.mdx$/;
+/** <Ref unit="rings" />: a link to a whole unit. */
+const UNIT_REF_RE = /<Ref\s+[^>]*?unit\s*=\s*["']([^"']*)["']/g;
 const REF_RE = /<Ref\s+[^>]*?id\s*=\s*["']([^"']*)["']/g;
 
 export function loadSchema() {
@@ -564,9 +566,17 @@ export function checkGraph(dir = DEFAULT_NODES_DIR, { unitsPath, blocksPath, rem
   }
 
   // Reachability: every node must be reached from 0000 by following requires edges.
-  // Pages of a unit marked `optional: true` are exempt.
+  // Pages of a unit marked `optional: true` are exempt, and so are pages marked `scope: course`.
   const unitList = unitsPath ? (loadUnits(unitsPath).units ?? []) : [];
   const optionalUnits = new Set(unitList.filter((u) => u?.optional === true).map((u) => u.id));
+  if (unitsPath) {
+    const unitIds = new Set(unitList.map((u) => u?.id));
+    for (const [id, n] of byId) {
+      for (const m of n.body.matchAll(UNIT_REF_RE)) {
+        if (!unitIds.has(m[1])) err('dangling-ref', `<Ref unit="${m[1]}"> names no unit`, { file: n.file, id });
+      }
+    }
+  }
   let reached = new Set();
   if (files.length > 0 && !byId.has(ROOT_ID)) {
     err('no-root', `root node ${ROOT_ID} (Fermat's Last Theorem) is missing`);
@@ -576,7 +586,7 @@ export function checkGraph(dir = DEFAULT_NODES_DIR, { unitsPath, blocksPath, rem
     for (const [id, n] of byId) {
       if (reached.has(id) && optionalUnits.has(n.unit)) {
         err('optional-required', `belongs to the optional unit "${n.unit}" but a chain of nodes requiring it reaches ${ROOT_ID}: drop \`optional\` from the unit, or the edge into it`, { file: n.file, id });
-      } else if (!reached.has(id) && !n.redirect && !optionalUnits.has(n.unit)) {
+      } else if (!reached.has(id) && !n.redirect && n.scope !== 'course' && !optionalUnits.has(n.unit)) {
         err('orphan', `does not lead to ${ROOT_ID}: no chain of nodes requiring it reaches the root`, { file: n.file, id });
       }
     }
