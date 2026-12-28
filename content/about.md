@@ -42,7 +42,7 @@ Where applicable, the foot of a page also gives references to Lean proofs: the n
 
 It's worth first having a look at the [Map](/map/) to get a sense of this book's scope, and a rough idea of its internal dependencies.
 
-Otherwise, look at the [Units](/units/) page and dive into whatever topic you like.
+Otherwise, look at the [Contents](/units/) page and dive into whatever topic you like.
 
 Look out for the bookmark icon (<svg viewBox="0 0 16 16" width="16" height="16" style="vertical-align: -0.15em" role="img" aria-label="a ribbon"><path d="M4 2h8v12l-4-3.2L4 14z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>) next to every section heading and boxed result. This will add a reference to your bookmarks list that lets you quickly return to a location in the future. The bookmarks dropdown provides a link to copy your bookmarks to another device.
 
