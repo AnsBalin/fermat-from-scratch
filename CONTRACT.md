@@ -333,7 +333,7 @@ in its `unit` field.
   capital letters for the subject, then three digits whose first digit is the difficulty
   (1 undergraduate, 2 graduate, 3 advanced). Codes are unique; the checker enforces both rules.
   A node's reference, e.g. `EC 201.7`, is its unit's code plus its place in the unit's reading
-  order (an overview node gets the bare code). References are computed by the site and change
+  order (an overview node is number 0, e.g. `NT 101.0`). References are computed by the site and change
   when nodes are added or moved, like section numbers in a book: never store or link by them.
 - The order of `content/units.yaml` is only a tie-break: the site numbers units in an order that
   respects the unit map.

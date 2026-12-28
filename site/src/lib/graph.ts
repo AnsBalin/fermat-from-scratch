@@ -119,7 +119,7 @@ export interface Units {
   byId: Map<string, Unit>;
   /**
    * Page id -> reference, e.g. "EC 201.7": the unit's code and the page's place in the unit's
-   * reading order. An overview page gets the bare unit code. References follow the reading order,
+   * reading order. An overview page is number 0. References follow the reading order,
    * so they change when pages are added; links always use page ids.
    */
   refs: Map<string, string>;
