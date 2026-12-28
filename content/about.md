@@ -28,11 +28,11 @@ I'll let you be the judge of that. It's certainly AI, but I have worked quite ha
 
 My Claude spent close to 10 billion tokens on this, and I hope that it shows in the result! Of course there will be mistakes. Of course some of it will sound sloppy. *Of course I haven't read it all*. Yet. But this is a starting point, and my hope is that it may one day evolve into a canonical reference on the topic.
 
-The FLT lean formalisation was used extensively in the scaffolding of this project (although it doesn't follow the lean proof exactly and takes a more didactic, educational approach). Every page of the book has gone through multiple rounds of planning, authoring, reviewing and editing by multiple agents, including rounds to improve the quality of its teaching. I understand this will never locally match a human written textbook for teaching quality. 
+The FLT lean formalisation was used extensively in the scaffolding of this project (although it doesn't follow the lean proof exactly and takes a more didactic, educational approach). Every page of the book has gone through multiple rounds of planning, authoring, reviewing and editing by multiple agents, including rounds to improve the quality of its teaching. 
 
-The tradeoff being made here is one of breadth and completeness at the expense of suffering through AI generated text. That is why every page has a badge at the top declaring whether it was AI-written or human-written (allowing for possible future human rewrites).
+I understand this will never locally match a human written textbook for teaching quality, but globally this tradeoff achieves a level of breadth, completeness, consistency and correctness that no single individual could match on a project of this scope. Every page carries a badge declaring whether it was AI-written or human-written, which I have put there both to be candid about the text's source, while also allowing for possible future human rewrites.
 
-While I believe this tradeoff has value, it is certainly not the only way people should consider learning. I have tried to ensure that reference material is well documented through bibliographies and citations and readers are encouraged to seek primary sources wherever relevant or useful.
+While I believe this tradeoff has value, it is certainly not the only way people should consider learning. I have tried to ensure that reference material is well documented through bibliographies and citations and readers are encouraged to seek primary sources wherever relevant or useful. Where pages list textbook sources, the references are canonical only, and have not been checked (nor were the texts available to the agents who cite them).
 
 ## How to use this book
 
