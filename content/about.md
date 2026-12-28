@@ -8,8 +8,6 @@ written_by: human
 
 _Fermat From Scratch_ is a project to map out the proof of [Fermat's Last Theorem](/nodes/0000/) and work through it, step by step, from first principles (or at least some workable definition of 'first principles').
 
-Fermat's Last Theorem states that the equation a<sup>n</sup> + b<sup>n</sup> = c<sup>n</sup> has no positive integer solution for (a, b, c) when n ≥ 3. Fermat claimed the theorem around 1637, famously writing in his copy of Diophantus: "I have discovered a truly marvelous proof of this, which this margin is too narrow to contain." But it wasn't until 1995 when the first complete proof was published by Andrew Wiles and Richard Taylor.
-
 It is intended to be entirely self-contained, meaning that it does not rely on any prerequisite knowledge or imported theorems. The result is this---frankly---_huge_ book, which spans a great deal of undergraduate and graduate mathematics before even getting into Ribet's theorem or the modularity theorem.
 
 How huge, you ask? Certainly larger than I had assumed it would be _a priori_. At the time of writing, the text runs to around 3.7 million words (not including mathematical symbols), spread across 800 pages and grouped into 45 '[Units](/contents/)'. That makes it longer than Proust's _In Search of Lost Time_ and even Steven Erikson's _Malazan Book of the Fallen_ (though, mercifully, shorter than Robert Jordan's _The Wheel of Time_).
